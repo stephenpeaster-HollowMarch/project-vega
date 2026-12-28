@@ -63,12 +63,14 @@ func _ready():
  add_child(feedback)
 
 const VICTORY_TIME:=1.25
-var victory:=-1.0
+const BREACH_TIME:=1.1
+var finish_time:=-1.0
 
 func _process(_dt):
- if victory>=0 and not feedback.modal.visible and not feedback.capturing:
-  victory+=_dt
-  if victory>=VICTORY_TIME: victory=-1
+ if finish_time>=0 and not feedback.modal.visible and not feedback.capturing:
+  finish_time+=_dt
+  var duration:=VICTORY_TIME if b.result=="Bridge secured" else BREACH_TIME
+  if finish_time>=duration: finish_time=-1
   queue_redraw()
  if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
   feedback.frame()
@@ -79,7 +81,7 @@ const SKILLS = ["OVERDRIVE", "REPULSE"]
 const VIOLET = Color("d6acff")
 
 func select(index: int):
- victory=-1
+ finish_time=-1
  selected = index
  b = Battle.new(selected)
  playing = false
@@ -98,8 +100,8 @@ func _physics_process(dt):
   var old_health = b.health
   var old_cache = b.cache_number
   b.tick(dt)
-  if b.result=="Bridge secured":
-   victory=0
+  if b.result!="":
+   finish_time=0
    steering_touch=-1
   if b.opened and old_cache==1 and b.gained>0 and not learned_double:
    learned_double=true
@@ -124,17 +126,24 @@ const DEPLOY=Rect2(31,662,478,76)
 # of boss fire, enough for 200 allies with either commander and no skill.
 const BOSS_GOAL:=200
 
+func loss_detail()->String:
+ if b.result=="Boss broke through": return "Dreadnought   %d HP left"%int(b.boss)
+ return "%d drones crossed   /   0 HP left"%b.passed
+
 func run_tip()->String:
  if b.result=="Bridge secured":
   if b.recruits==256 and b.rails<Battle.MAX_RAILS:
    return "Charge both sides for +30% boss damage."
   return "Try the other commander for a new challenge."
+ if b.result=="Boss broke through" and b.aim_lane()!=1:
+  return "Hold center to fire at the boss."
  if b.result=="Boss broke through" and b.cache_number>=2 and b.recruits<BOSS_GOAL:
   return "Aim for %d recruits before the boss."%BOSS_GOAL
  if b.charge>=1:
   return "Use %s when the line is under pressure."%SKILLS[selected].capitalize()
  if b.result=="Boss broke through":
   return "Face the boss in the center lane."
+ if b.lane!=1: return "Return to center before the line breaks."
  if not b.kills:
   return "Move to the center when enemies approach."
  if not b.cache_number:
@@ -148,7 +157,7 @@ func steer(pos: Vector2, pressed: bool):
     for i in 2:
      if Rect2(31+248*i,305,230,310).has_point(pos): select(i)
     return
-   victory=-1
+   finish_time=-1
    b = Battle.new(selected)
    if battlefield: battlefield.follow(270,10)
    x = 270
@@ -199,11 +208,11 @@ func _input(e):
  if playing and b.result=="" and (pause_key or (click and e.pressed and PAUSE.has_point(e.position))):
   set_break(true)
   return
- if victory>=0:
+ if finish_time>=0:
   if (click and e.pressed and COMMENT.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_C):
    feedback.open(self)
-  elif victory>.3 and ((click and e.pressed) or (e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_SPACE,KEY_ESCAPE])):
-   victory=-1
+  elif finish_time>.3 and ((click and e.pressed) or (e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_SPACE,KEY_ESCAPE])):
+   finish_time=-1
    queue_redraw()
   get_viewport().set_input_as_handled()
   return
@@ -434,11 +443,12 @@ func _draw():
  var accent = [GOLD,VIOLET][selected]
  if in_3d():
   battlefield.sync(b,x,formation)
-  battlefield.breakup(victory)
+  battlefield.breakup(finish_time if b.result=="Bridge secured" else -1)
  else:
   flat_bridge()
- if victory>=0:
-  draw_victory(accent)
+ if finish_time>=0:
+  if b.result=="Bridge secured": draw_victory(accent)
+  else: draw_breach()
   return
  for i in 3:
   if in_3d() or (b.recruits==256 and i!=1): continue
@@ -506,7 +516,7 @@ func _draw():
    var won:bool=b.result=="Bridge secured"
    var report:="Squad remaining   %d"%b.recruits if won else "Enemies through   %d"%b.passed
    if won and b.rails: report+="   /   Boss damage +%d%%"%(b.rails*Battle.RAIL_PERCENT)
-   if b.boss>0: report="Dreadnought   %d HP left"%int(b.boss)
+   if not won: report=loss_detail()
    draw_rect(Rect2(31,765,478,152),INK)
    label(270,802,report,21,accent)
    label(270,846,"NEXT CHALLENGE" if won else "NEXT ATTEMPT",16,BLUE)
@@ -538,7 +548,7 @@ func draw_victory(accent:Color):
  var y:float=b.boss_visual_y()
  var cx:float=battlefield.screen_x(270,y+53) if in_3d() else 270.0
  var center:=Vector2(cx,y)
- var t:=minf(1,victory/.82)
+ var t:=minf(1,finish_time/.82)
  if t<1:
   var fade:=1-t
   draw_circle(center,92*sqrt(t),Color(GOLD,.35*fade))
@@ -548,8 +558,8 @@ func draw_victory(accent:Color):
    var dir:=Vector2.RIGHT.rotated(TAU*i/24.0)
    var tip:=center+dir*(24+(130+i%5*23)*t)+Vector2.DOWN*95*t*t
    draw_line(tip-dir*(24*fade),tip,Color(Color.WHITE if i%3==0 else GOLD,fade),4)
- if victory>.55:
-  var fade:=clampf((victory-.55)*5,0,1)
+ if finish_time>.55:
+  var fade:=clampf((finish_time-.55)*5,0,1)
   var banner_y:=int(446+16*(1-fade))
   draw_rect(Rect2(0,banner_y-54,540,82),Color(INK,.93*fade))
   for side in [-1,1]:
@@ -563,3 +573,34 @@ func draw_victory(accent:Color):
  portrait.paint(self,Rect2(12,866,86,86),Portrait.Face.VICTORY,selected==Battle.Hero.NYX)
  label(318,906,"BRIDGE SECURED",29,accent)
  label(318,934,"%d KILLS     /     %.1f s"%[b.kills,b.time],18)
+
+
+func draw_breach():
+ var boss:bool=b.result=="Boss broke through"
+ if not in_3d():
+  reds.enemies(self,b)
+  blues.allies(self,b.recruits,formation)
+  if b.boss>0: dot(Vector2(270,b.boss_visual_y()),45,RED)
+  dot(Vector2(x,714),21,[GOLD,VIOLET][selected])
+ # The last drone has already left the active queue. Its ID survives compaction.
+ var impact:=Vector2(270,Battle.LINE)
+ if boss:
+  if in_3d(): impact.x=battlefield.screen_x(270,b.boss_visual_y()+53)
+ else:
+  impact.x=Battle.enemy_x(b.kills+b.passed-1,in_3d())
+  if in_3d(): impact=battlefield.enemy_screen(impact.x,Battle.LINE)
+ var pulse:=minf(1,finish_time/.6)
+ draw_rect(Rect2(0,95,540,764),Color(RED,.18*(1-pulse)))
+ draw_line(Vector2(0,Battle.LINE),Vector2(540,Battle.LINE),RED,4)
+ draw_arc(impact,22+80*pulse,0,TAU,48,Color(RED,1-pulse),5)
+ draw_arc(impact,24,0,TAU,32,Color.WHITE,3)
+ for side in [-1,1]:
+  draw_line(impact+Vector2(10,side*10),impact-Vector2(10,side*10),RED,5)
+ draw_rect(Rect2(0,0,540,95),INK)
+ label(172,56,"LINE BREACHED",24,RED)
+ draw_rect(COMMENT,Color("23445d"))
+ label(454,35,"Comment",20,BLUE)
+ draw_rect(Rect2(0,859,540,101),INK)
+ portrait.paint(self,Rect2(12,866,86,86),Portrait.Face.WARNING,selected==Battle.Hero.NYX)
+ label(318,902,"BOSS BREAKTHROUGH" if boss else "DRONE BREAKTHROUGH",23,RED)
+ label(318,933,loss_detail(),18)
