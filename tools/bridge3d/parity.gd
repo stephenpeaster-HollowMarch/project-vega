@@ -1,0 +1,75 @@
+extends SceneTree
+const Game=preload("res://src/main.gd")
+const Battle=preload("res://src/battle.gd")
+
+func _init():
+ call_deferred("run")
+
+func run():
+ var game=Game.new()
+ root.add_child(game)
+ var scene=game.battlefield
+ if not scene:
+  quit(2)
+  return
+ for strategy in 3:
+  var pilot:=1 if strategy==2 else 0
+  game.select(pilot)
+  game.steer(Vector2(270,700),true)
+  var ref=Battle.new(pilot)
+  var checkpoints=0
+  for i in 6000:
+   var lane=1 if strategy==0 or ref.time>=72 or (ref.head < ref.threats.size() and ref.threats[ref.head]>560) else (0 if ref.recruits<4 else 2)
+   ref.lane=lane
+   game.steer(Vector2(90+180*lane,400),true)
+   if ref.charge>=1:
+    game.steer(Vector2(100,900),true)
+    ref.activate()
+   ref.tick(1.0/60)
+   game._physics_process(1.0/60)
+   if i%30==0 or ref.result!="":
+    scene.sync(game.b,game.x)
+    var count=ref.threats.size()-ref.head
+    assert(scene.swarm.visible_instance_count==count)
+    assert(scene.allies.visible_instance_count==ref.recruits)
+    assert(scene.boss.visible==(ref.boss>0))
+    assert(game.b.health==ref.health and game.b.kills==ref.kills and game.b.result==ref.result)
+    assert(game.b.cache_number==ref.cache_number and game.b.charge==ref.charge)
+    if count:
+     assert(is_equal_approx(scene.buffers[0][(count-1)*12+11],scene.world(270,ref.threats[ref.head]+8).z))
+    checkpoints+=1
+   if ref.result!="":break
+  assert(game.history.size()>0 and ref.result==("Vega fell" if strategy==0 else "Bridge secured"))
+  var replay=Battle.new(pilot)
+  for code in game.history:
+   replay.lane=(code-48)%3
+   if code>=51: replay.activate()
+   replay.tick(1.0/60)
+  assert(replay.result==ref.result and replay.kills==ref.kills and replay.time==ref.time and replay.health==ref.health)
+  print("Matched ",game.history.size()," ticks, ",checkpoints," checkpoints, ",ref.result)
+ game.menu.deploy.emit()
+ var touch=InputEventScreenTouch.new()
+ touch.pressed=true
+ touch.position=Vector2(62,401)
+ game._input(touch)
+ assert(game.b.lane==0)
+ var drag=InputEventScreenDrag.new()
+ drag.position=Vector2(450,433)
+ game._input(drag)
+ assert(game.b.lane==2)
+ game._physics_process(1.0/60)
+ var saved=game.b
+ touch.position=Vector2(290,31)
+ game._input(touch)
+ assert(not game.in_3d() and game.b==saved and game.history.size()==1)
+ var key=InputEventKey.new()
+ key.pressed=true
+ key.keycode=KEY_G
+ game._input(key)
+ assert(game.in_3d() and game.b==saved and game.history.size()==1)
+ var dense=Battle.new()
+ dense.threats.resize(2048)
+ dense.threats.fill(390.0)
+ scene.sync(dense,270)
+ assert(scene.swarm.visible_instance_count==2048)
+ quit()

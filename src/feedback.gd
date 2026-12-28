@@ -167,6 +167,7 @@ func open(game):
   "platform":OS.get_name(),"viewport":str(get_viewport().size),
   "frames":{"recent_us":ordered,"fps":fps,"max_ms":peak}}
  summary.text="%s   /   %.1fs   /   %d enemies   /   %d allies\n%d FPS recent   ·   %d ms slowest frame" % [hero,b.time,state.enemies,b.recruits,fps,peak]
+ if game.battlefield: report["renderer"]="bridge-3d" if game.in_3d() else "bridge-2d"
  sent=false
  note.clear()
  note.editable=true

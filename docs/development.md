@@ -2,14 +2,19 @@
 
 ## Current milestone
 
-A readable 3D bridge battle in Godot 4.7.2 with the full enemy count. Preserve the working 2D game and feedback flow while testing independently. Stephen approved Vega v04, the left cel-shaded finish and a reactive HUD portrait. The three rigid studies in tools/vega-lab are disposable. Metatron is researching production methods and has all three reference sheets. Review her findings before selecting a production pipeline. New art direction and primary animation require Stephen's review.
+Stephen has delegated game, art and animation decisions. Keep the approved Vega v04 and crisp cel shading. Preserve reversible review copies. Metatron has the reference sheets and is researching production methods. Consult her findings before committing to a production pipeline.
 
-## Next engineering work
+The main game remains at /. The [isolated Godot build](../tools/bridge3d/README.md) at /bridge/ shares the battle, feedback and controls. Two wins and one loss matched 10,859 replay ticks in aggregate, with 366 state checkpoints. Tested Chromium with touch at 390×844 and keyboard and mouse at 1280×720. Browser 3D ran around 7 FPS on software rendering in a short test. The studio models, drone and Nyx are provisional. The native simulation and streaming tests do not certify device performance.
 
-1. Drive the native 3D crowd with a repeatable real Battle replay in a separate test scene. Include squad losses, cache and boss, verify count and positions at checkpoints against the simulation. Keep the synthetic stress cases.
-2. Measure actual rendered frame intervals using Compatibility rendering on web and native builds. Compare baseline, animated crowd and hero costs separately. Preserve all enemies. Do not infer hardware performance from a headless run.
-3. Prototype controlled cel lighting and a rotating bust inspection scene with neutral lighting and close and gameplay views. Use the chosen reference. Keep rough meshes out of production.
-4. Prioritize reproducible playtest issues as they arise. Verify hero-specific defeat text and preserve existing replay compatibility.
+## Priority · Full-quality 3D on inexpensive phones and PCs
+
+Target smooth 60 FPS in browsers with full enemy counts. A lower-detail fallback does not satisfy this milestone. The low-end device should only need video decode and input if using remote rendering. Test both efficient client rendering and streaming. No paid infrastructure without budget approval.
+
+Initial isolated localhost Chromium tests used WebGL disabled, 540×960 native llvmpipe software rendering and WebCodecs. A short early battle measured 29 FPS at 19.3 Mbps JPEG and 39.9 FPS at 1.31 Mbps H.264. H.264 averaged 28.1 FPS at 1.79 Mbps starting at 2048 enemies and 256 allies, decreasing as they fought. This is lossy video, a short sample and no WAN latency. The test WebRTC connection did not establish. No stream is published.
+
+1. Establish repeatable sustained-load benchmarks with frame percentiles and input-to-display timestamps. Test bounded video queues under simulated latency, packet loss and bandwidth constraints. Address the connection issue and measure realistic costs, hardware acceleration and video quality before a remote trial.
+2. Reduce GPU overdraw without reducing enemies, improve crowd readability, profile native and browser separately. Verify replay parity and the HUD after changes.
+3. Prototype the detailed rotating bust in neutral lighting. Keep the scale studies out of production. Test actual physical phones and desktop GPUs when available.
 
 ## Verified baseline
 

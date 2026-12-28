@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Breakwater stream test</title>
+<style>body{margin:0;background:#0b1020;color:white;display:grid;place-items:center;height:100dvh}
+canvas{height:min(100dvh,177.7778vw);width:auto;touch-action:none}output{position:fixed;right:1em;bottom:1em;background:#131a2eaa;font:12px monospace;pointer-events:none}</style>
+<canvas width="540" height="960"></canvas><output>Connecting</output>
+<script>
+const ws=new WebSocket('ws://127.0.0.1:19761'),canvas=document.querySelector('canvas'),info=document.querySelector('output'),context=canvas.getContext('2d')
+let count=0,bytes=0,start=0,drawn=0,received=0,last=1
+ws.onmessage=async e=>{
+ const id=++received
+ const frame=await createImageBitmap(e.data)
+ if(id>drawn){
+  context.drawImage(frame,0,0);drawn=id
+  if(!start)start=performance.now()
+  count++;bytes+=e.data.size
+  const dt=performance.now()-start
+  if(dt>500)info.textContent=(1000*(count-1)/dt).toFixed(1)+' fps · '+(bytes*.008/dt).toFixed(1)+' Mbps'
+  if(ws.readyState===1)ws.send('ack:'+id)
+ }
+ frame.close()
+}
+ws.onclose=()=>info.textContent='Session ended'
+function send(lane){
+ if(ws.readyState!==1)return
+ if(lane==='skill')ws.send(lane)
+ else{last=Math.max(0,Math.min(2,lane));ws.send(String(last))}
+}
+function move(e){
+ const b=canvas.getBoundingClientRect()
+ if((e.clientY-b.top)/b.height>.902){if(e.type==='pointerdown')send('skill')}
+ else send(Math.floor(3*(e.clientX-b.left)/b.width))
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);move(e)}
+canvas.onpointermove=e=>{if(e.buttons)move(e)}
+onkeydown=e=>{
+ if(['ArrowLeft','a'].includes(e.key))send(last-1)
+ if(['ArrowRight','d'].includes(e.key))send(last+1)
+ if(e.code==='Space')send('skill')
+}
+</script></html>

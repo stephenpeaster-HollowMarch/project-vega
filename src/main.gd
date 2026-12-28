@@ -19,7 +19,22 @@ const COMMENT = Rect2(377,4,154,49)
 var menu = preload("res://src/title.gd").new()
 const HOME = Rect2(9,4,130,49)
 
+var battlefield
+const GRAPHICS=Rect2(224,2,132,55)
+var steering_touch := -1
+
+func in_3d() -> bool:
+ return battlefield != null and battlefield.visible
+
+func toggle_graphics():
+ battlefield.visible=not battlefield.visible
+ queue_redraw()
+
 func _ready():
+ if ProjectSettings.get_setting("bullet_belles/bridge_3d",false):
+  battlefield = load("res://stage/bridge.gd").new()
+  add_child(battlefield)
+
  add_child(menu)
  menu.deploy.connect(func(): menu.hide(); select(0); steer(Vector2(270,700),true))
  menu.commanders.connect(func(): menu.hide(); select(0))
@@ -91,15 +106,24 @@ func _input(e):
   select(0)
   menu.show()
   return
+ if playing and b.result=="" and battlefield and ((click and e.pressed and GRAPHICS.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_G)):
+  toggle_graphics()
+  get_viewport().set_input_as_handled()
+  return
  if playing and ((click and e.pressed and COMMENT.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_C)):
   get_viewport().set_input_as_handled()
   feedback.open(self)
   return
  if (e is InputEventMouseMotion or e is InputEventScreenDrag) and e.position.y<95: return
- if e is InputEventScreenTouch and e.pressed:
-  steer(e.position,true)
+ if e is InputEventScreenTouch:
+  if e.pressed:
+   if playing and b.result=="" and e.position.y<95: return
+   if e.position.y<866: steering_touch=e.index
+   steer(e.position,true)
+  elif e.index==steering_touch:
+   steering_touch=-1
  elif e is InputEventScreenDrag:
-  steer(e.position,false)
+  if e.index==steering_touch: steer(e.position,false)
  elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
   steer(e.position,true)
  elif e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
@@ -123,15 +147,22 @@ func dot(p, r, color):
  draw_circle(p,r,color)
  draw_circle(p-Vector2(r*.25,r*.35),r*.45,color.lightened(.35))
 
-func _draw():
+func flat_bridge():
  draw_rect(Rect2(0,0,540,960),INK)
- var accent = [GOLD,VIOLET][selected]
  for i in 3:
   var left := 180*i
   draw_rect(Rect2(left+5,95,170,764),Color("29455b") if i==b.lane else Color("192f44"))
   for j in 16:
    draw_line(Vector2(left+6,110+j*47),Vector2(left+174,110+j*47),Color("ffffff0e"),2)
-  label(left+90,654,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.lane else Color("96a9c1"))
+
+func _draw():
+ var accent = [GOLD,VIOLET][selected]
+ if in_3d():
+  battlefield.sync(b,x)
+ else:
+  flat_bridge()
+ for i in 3:
+  label(90+180*i,654,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.lane else Color("96a9c1"))
  for i in [0,2]:
   var cx = 90+i*180
   var tint := BLUE if i==0 else GOLD
@@ -139,21 +170,29 @@ func _draw():
   draw_rect(Rect2(cx-65,275,130,100),tint,false,3)
   label(cx,321,"FULL" if b.recruits==256 else ("+1" if i==0 else b.reward()),30,tint)
   label(cx,354,"DEFEND" if b.recruits==256 else str(b.small_hp if i==0 else b.cache_hp)+" HP",17)
- reds.enemies(self,b)
+ if not in_3d(): reds.enemies(self,b)
  if b.boss>0:
-  dot(Vector2(270,b.boss_y),45,RED)
-  label(270,b.boss_y+6,int(b.boss),20,INK)
+  if not in_3d(): dot(Vector2(270,b.boss_y),45,RED)
+  label(270,b.boss_y+6,int(b.boss),20,Color.WHITE if in_3d() else INK)
  draw_line(Vector2(5,710),Vector2(535,710),RED,2)
  if b.flash>0:
   var aim = 90+180*b.fired_lane
   for i in mini(b.recruits+1,14):
    var offset = sin(i*17.2)
    draw_line(Vector2(x+offset*49,718),Vector2(aim+offset*24,b.target),GOLD if b.boost>0 else BLUE,2)
- blues.allies(self,b.recruits,x)
- dot(Vector2(x,714),21,accent)
- label(x,721,PILOTS[selected].left(1),20,INK)
+ if not in_3d():
+  blues.allies(self,b.recruits,x)
+  dot(Vector2(x,714),21,accent)
+  label(x,721,PILOTS[selected].left(1),20,INK)
+ else:
+  draw_rect(Rect2(0,859,540,101),INK)
  draw_rect(Rect2(0,0,540,95),INK)
- label(158,34,"BREAKWATER   /   %02ds" % int(b.time),16,GOLD)
+ if battlefield and playing and b.result=="":
+  label(109,34,"BREAKWATER / %02ds" % int(b.time),16,GOLD)
+  draw_rect(GRAPHICS,Color("23445d"))
+  label(290,36,"Use 2D" if in_3d() else "Use 3D",18,BLUE)
+ else:
+  label(158,34,"BREAKWATER   /   %02ds" % int(b.time),16,GOLD)
  label(270,79,"%s  %d/5       SQUAD  %d       KILLS  %d" % [PILOTS[selected],b.health,b.recruits,b.kills],19)
  if playing and b.result=="":
   var bar := Rect2(15,876,510,67)
@@ -171,7 +210,8 @@ func _draw():
   label(74,35,"‹ Menu",20,BLUE)
   label(270,95,"01   /   OPERATION BREAKWATER",17,BLUE)
   label(270,164,"BULLET BELLES",51)
-  label(270,213,b.result if playing else "Choose your commander",25,accent)
+  var outcome = "Nyx fell" if selected==1 and b.result=="Vega fell" else b.result
+  label(270,213,outcome if playing else "Choose your commander",25,accent)
   label(270,253,("%d kills   /   %ds" % [b.kills,b.time]) if playing else "Hold the bridge. Defeat the boss.",18)
   for i in 2:
    var cx := 146+i*248
