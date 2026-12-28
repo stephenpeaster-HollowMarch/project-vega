@@ -151,7 +151,7 @@ func run():
   var pilot:=1 if strategy==2 else 0
   game.select(pilot)
   game.steer(Vector2(270,700),true)
-  var ref=Battle.new(pilot)
+  var ref=Battle.new(pilot,true)
   var checkpoints=0
   for i in 6000:
    var lane=1 if strategy==0 or ref.time>=72 or (ref.head < ref.threats.size() and ref.threats[ref.head]>560) else (0 if ref.recruits<4 else 2)
@@ -170,6 +170,7 @@ func run():
     assert(scene.allies.visible_instance_count==ref.recruits)
     assert(scene.boss.visible==(ref.boss>0))
     assert(game.b.health==ref.health and game.b.kills==ref.kills and game.b.result==ref.result)
+    assert(game.b.belt.snapshot()==ref.belt.snapshot())
     assert(game.b.cache_number==ref.cache_number and game.b.charge==ref.charge)
     for j in count:
      var rank=count-1-j
@@ -184,7 +185,7 @@ func run():
     checkpoints+=1
    if ref.result!="":break
   assert(game.history.size()>0 and ref.result==("Vega fell" if strategy==0 else "Bridge secured"))
-  var replay=Battle.new(pilot)
+  var replay=Battle.new(pilot,true)
   for code in game.history:
    replay.lane=(code-48)%3
    if code>=51: replay.activate()

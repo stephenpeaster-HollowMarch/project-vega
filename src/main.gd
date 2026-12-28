@@ -96,7 +96,7 @@ const VIOLET = Color("d6acff")
 func select(index: int):
  finish_time=-1
  selected = index
- b = Battle.new(selected)
+ b = Battle.new(selected,battlefield!=null)
  playing = false
  x = 270
  queue_redraw()
@@ -125,7 +125,7 @@ func _physics_process(dt):
    if b.result=="Bridge secured": records.record(selected,history.size(),b.boss_entry)
    finish_time=0
    steering_touch=-1
-  if b.opened and old_cache==1 and b.gained>0 and not learned_double:
+  if b.opened and (b.belt.last_hit.effect==Battle.Conveyor.DOUBLE if b.belt else old_cache==1) and b.gained>0 and not learned_double:
    learned_double=true
    returning_from_double=true
   if b.lane==1: returning_from_double=false
@@ -187,7 +187,7 @@ func steer(pos: Vector2, pressed: bool):
      if Rect2(31+248*i,305,230,345).has_point(pos): select(i)
     return
    finish_time=-1
-   b = Battle.new(selected)
+   b = Battle.new(selected,battlefield!=null)
    if battlefield: battlefield.follow(270,10)
    x = 270
    formation=Formation.new()
@@ -316,65 +316,99 @@ func flat_bridge():
    draw_line(Vector2(left+6,110+j*47),Vector2(left+width-6,110+j*47),Color("ffffff0e"),2)
 
 func cache_caption()->String:
+ if b.belt and b.belt.focus[2]:
+  match b.belt.focus[2].effect:
+   Battle.Conveyor.HEAL: return "Repair"
+   Battle.Conveyor.POWER: return "Skill charge"
  var total:int=b.cache_total()
  if not total: return "Recruit first"
  if total==Formation.CAPACITY: return "+%d TO MAX"%(total-b.recruits)
  return "%d TOTAL"%total
 
-func draw_pickup(lane:int,tint:Color,hp:int,maximum:int):
- var point:Vector2=battlefield.supply_target(lane)
- var aimed:bool=lane==b.aim_lane()
- var color:=Color.WHITE if aimed else tint
- var box:=Rect2(point-Vector2(35,31),Vector2(70,62))
- # Brackets and impacts follow the same projected target as the tracers.
- for sx in [-1,1]:
-  for sy in [-1,1]:
-   var corner:=point+Vector2(sx*35,sy*31)
-   draw_polyline(PackedVector2Array([corner-Vector2(sx*11,0),corner,corner-Vector2(0,11)]),color,4 if aimed else 2)
- reactions.gate_hit(self,box,lane,b.time)
- var px:=point.x-42 if lane==0 else point.x
- if lane==0:
-  for y in battlefield.belt_rows:
-   if y>1000: continue
-   var center:=Vector2(battlefield.screen_x(battlefield.supply_x(0,y),y),y-5)
-   var phase:=fmod(b.time*1.3+y*.015,1.0)
-   var radius:float=45*(battlefield.ZOOM+(y-480)*battlefield.SLOPE)
-   draw_set_transform(center,0,Vector2(1,.45))
-   draw_arc(Vector2.ZERO,radius*(.65+.73*phase),0,TAU,32,Color(BLUE,1-phase),3,true)
-   draw_set_transform(Vector2.ZERO)
-   if y==battlefield.active_row or y>605: continue
-   var x_tag:float=battlefield.screen_x(battlefield.supply_x(0,y),y)+34
-   draw_rect(Rect2(x_tag-16,y-42,32,21),INK)
-   label(x_tag,y-26,"+1",16,BLUE)
- var badge:=Rect2(px-32,point.y-16,64,32)
- bevel(badge,tint)
- label(px,point.y+8,"+1" if lane==0 else b.reward(),22,color)
- var top:float=battlefield.active_row+5
- var panel:=Rect2(point.x-55+(lane-1)*8,top,110,27)
- draw_rect(panel,INK)
- label(panel.get_center().x,top+18,"%d HP"%hp,16,color)
- draw_rect(Rect2(panel.position.x,top+22,110,5),Color("384961"))
- draw_rect(Rect2(panel.position.x,top+22,110.0*hp/maximum,5),tint)
- if lane==2:
-  draw_rect(Rect2(panel.position.x,top+27,110,27),Color("06152ad9"))
-  label(panel.get_center().x,top+47,cache_caption(),16,GOLD if b.cache_total() else RED)
+func draw_pickups(lane:int):
+ if not b.belt: return
+ for item in b.belt.tracks[lane]:
+  if item.y>1000: continue
+  var p:Vector2=battlefield.supply_target(lane,item.y)
+  if p.x< -40 or p.x>580: continue
+  var tint:=BLUE if lane==0 else GOLD
+  if item.effect==Battle.Conveyor.DOUBLE: tint=VIOLET
+  if item.effect==Battle.Conveyor.HEAL: tint=Color("6affba")
+  if item.effect==Battle.Conveyor.POWER: tint=Color("f5a1ff")
+  var age:float=b.time-item.broken_at
+  if item.hp<=0:
+   if age<.44: pickup_burst(p,tint,age,lane)
+   continue
+  var selected_item:bool=item==b.belt.focus[lane] and b.recruits<256
+  var aimed:bool=selected_item and lane==b.aim_lane()
+  var light:=.5+.5*sin(b.time*5+item.y*.017)
+  var center:=Vector2(p.x,item.y-5)
+  reactions.glow(self,center,Vector2(114,54),Color(tint,.3+.14*light))
+  draw_set_transform(center,0,Vector2(1,.43))
+  var radius:float=45*(battlefield.ZOOM+(item.y-480)*battlefield.SLOPE)
+  draw_arc(Vector2.ZERO,radius+3,0,TAU,24,Color(tint,.2+.12*light),8,true)
+  draw_arc(Vector2.ZERO,radius+3,0,TAU,24,Color(tint,.6),2,true)
+  draw_set_transform(Vector2.ZERO)
+  if b.recruits==256: continue
+  if selected_item:
+   for sx in [-1,1]:
+    for sy in [-1,1]:
+     var corner:=p+Vector2(sx,sy)*(34+light*3)
+     draw_polyline(PackedVector2Array([corner-Vector2(sx*11,0),corner,corner-Vector2(0,11)]),Color.WHITE if aimed else tint,3)
+   for i in 5:
+    var f:=fmod(b.time*1.25+i*.2,1.0)
+    var spark:=center+Vector2(sin(i*8+f*2)*32,-f*78)
+    draw_line(spark,spark+Vector2(0,6),Color(tint,sin(f*PI)),2,true)
+  # Separate the reward and durability so the actual model stays visible.
+  var width:=100 if item.effect==Battle.Conveyor.POWER else 70
+  var px:=clampf(p.x,width*.5+3,537-width*.5)
+  var top:float=item.y-81
+  var panel:=Rect2(px-width*.5,top,width,25)
+  var text_color:=Color.WHITE if aimed else tint
+  var opacity:=1.0-smoothstep(600,672,item.y)
+  if opacity<=0: continue
+  draw_rect(panel,Color(INK,.91*opacity))
+  draw_rect(Rect2(px-width*.5,top,width,2),Color(tint,opacity))
+  if aimed: draw_rect(panel.grow(1),Color.WHITE,false,2)
+  label(px,top+20,item.caption(),18,Color(text_color,opacity))
+  var health:=Rect2(px-32,item.y+2,64,22)
+  draw_rect(health,Color(INK,.88*opacity))
+  label(px,item.y+17,"%d HP"%item.hp,15,Color(Color.WHITE,opacity))
+  draw_rect(Rect2(px-32,item.y+20,64,4),Color("442639",opacity))
+  draw_rect(Rect2(px-32,item.y+20,64.0*item.hp/item.maximum,4),Color(tint,opacity))
+  if b.time-item.hit_at<.105: reactions.gate_hit(self,panel,lane,b.time)
+
+func pickup_burst(p:Vector2,tint:Color,age:float,lane:int):
+ var t:=age/.44
+ var fade:=1-t
+ var radius:=sqrt(t)*63
+ reactions.glow(self,p,Vector2(178,178),Color(tint,fade))
+ reactions.glow(self,p,Vector2(202,21),Color(Color.WHITE,fade*fade))
+ draw_arc(p,12+radius,0,TAU,32,Color(tint,fade*fade),5*fade,true)
+ for i in 14:
+  var dir:=Vector2.RIGHT.rotated(i*2.4)
+  var offset:=dir*radius*(.55+.15*(i%5))
+  var end:=p+offset+Vector2.DOWN*(52*t*t if lane==2 else -42*t)
+  draw_line(end-dir*14*fade,end,Color(tint,fade*.35),6,true)
+  draw_line(end-dir*11*fade,end,Color(Color.WHITE if i%3==0 else tint,fade),2,true)
 
 func target_panel(i:int):
  var cx:=74+i*196
  var tint:=BLUE if i==0 else GOLD
  var hp:int=b.small_hp if i==0 else b.cache_hp
  var maximum:int=b.small_max if i==0 else b.cache_max
+ if in_3d(): draw_pickups(i)
  if b.recruits==Formation.CAPACITY:
   draw_full_squad(cx,i==0)
   return
- if in_3d():
-  draw_pickup(i,tint,hp,maximum)
- else:
+ if not in_3d():
   var panel:=Rect2(cx-68,265,136,116)
   draw_rect(panel,INK)
   reactions.gate_hit(self,panel,i,b.time)
   draw_rect(panel,tint if i==b.aim_lane() else tint.darkened(.3),false,3)
-  label(cx,308,"+1" if i==0 else b.reward(),31,tint)
+  var text:String="+1" if i==0 else b.reward()
+  if b.belt: text=b.belt.focus[i].caption() if b.belt.focus[i] else "WAIT"
+  label(cx,308,text,22 if text.length()>5 else 31,tint)
   label(cx,342,str(hp)+" HP",18)
   draw_rect(Rect2(cx-53,354,106,9),Color("334961"))
   draw_rect(Rect2(cx-53,354,106.0*hp/maximum,9),tint)
@@ -383,6 +417,7 @@ func target_panel(i:int):
   if not in_3d():
    draw_rect(Rect2(cx-68,381,136,32),INK)
    label(cx,403,cache_caption(),16,GOLD if total else RED)
+  if b.belt: return
   if total and not learned_double and b.cache_number==1 and not guiding and b.time<Battle.BOSS_AT-5 and b.time>=reactions.injury_until:
    draw_cache_tip(458)
   elif b.cache_number>=2 and b.time<Battle.BOSS_AT-5 and b.time>=reactions.injury_until:
@@ -474,9 +509,14 @@ func draw_guide():
  if lane<0: return
  var cx:=90 if lane==0 or (lane==1 and b.lane==0) else 450
  var tint:=BLUE if lane==0 else GOLD
+ if in_3d():
+  # Keep the instruction off the moving items.
+  bevel(Rect2(180,552,180,38),tint)
+  label(270,577,["← MOVE LEFT","GO CENTER","MOVE RIGHT →"][lane],18,tint)
+  return
  bevel(Rect2(cx-76,484,152,64),tint)
  label(cx,510,["MOVE LEFT","GO CENTER","MOVE RIGHT"][lane],17,tint)
- label(cx,534,["Build squad","Stop the rush","Get +33"][lane],17)
+ label(cx,534,["Build squad","Stop the rush","Get "+b.reward()][lane],17)
  var sign_x:=1 if lane==2 or (lane==1 and cx==90) else -1
  var center:=Vector2(cx+sign_x*5*sin(b.time*6),570)
  draw_polyline(PackedVector2Array([center+Vector2(-sign_x*10,-10),center+Vector2(sign_x*4,0),center+Vector2(-sign_x*10,10)]),tint,4)

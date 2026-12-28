@@ -1,0 +1,92 @@
+extends RefCounted
+
+# A slot is reused only after it has travelled below the viewport.
+const ROWS:=10
+const ENTRY:=145.0
+const PITCH:=110.0
+const SPEED:=62.0
+const START:=354.0
+const DOUBLE:=-1
+const HEAL:=-2
+const POWER:=-3
+const PADS:=[2,1,5,9,3,7,10,4,8,6]
+const DRUMS:=[33,12,POWER,24,HEAL,18,40,15,DOUBLE,21]
+const ARMOR:=[64,32,44,52,60,42,84,36,96,48]
+
+class Pickup:
+ var y:=0.0
+ var hp:=0
+ var maximum:=0
+ var effect:=0
+ var lap:=-1
+ var hit_at:=-10.0
+ var broken_at:=-10.0
+
+ func caption()->String:
+  match effect:
+   DOUBLE: return "×2"
+   HEAL: return "+1 HP"
+   POWER: return "+25% SKILL"
+  return "+%d"%effect
+
+ func total(count:int)->int:
+  return mini(256,count*2 if effect==DOUBLE else count+maxi(0,effect))
+
+var tracks:=[[],[],[]]
+var focus:Array[Pickup]=[null,null,null]
+var last_hit:Pickup
+
+func _init():
+ for lane in [0,2]:
+  for i in ROWS:
+   var item:=Pickup.new()
+   item.effect=PADS[i] if lane==0 else DRUMS[i]
+   tracks[lane].append(item)
+ advance(0,0)
+
+static func position_at(i:int,seconds:float)->float:
+ return ENTRY+fposmod(START-ENTRY+PITCH*i+seconds*SPEED,ROWS*PITCH)
+
+func advance(seconds:float,squad:int):
+ for i in ROWS:
+  var y:=position_at(i,seconds)
+  var lap:=floori((START-ENTRY+PITCH*i+seconds*SPEED)/(ROWS*PITCH))
+  for lane in [0,2]:
+   var item:Pickup=tracks[lane][i]
+   item.y=y
+   if item.lap==lap: continue
+   item.lap=lap
+   item.maximum=(1+item.effect*2 if lane==0 else ARMOR[i])
+   item.hp=item.maximum if squad<256 else 0
+   item.hit_at=-10
+   item.broken_at=-10
+ for lane in [0,2]: select_target(lane)
+
+func select_target(lane:int):
+ # Stay on a damaged item through lane switches until it passes the gun.
+ var current:=focus[lane]
+ if current and current.hp>0 and current.y<=600: return
+ focus[lane]=null
+ var best:=INF
+ for item:Pickup in tracks[lane]:
+  if item.hp<=0 or item.y<240 or item.y>600: continue
+  var distance:=absf(item.y-450)
+  if distance<best:
+   best=distance
+   focus[lane]=item
+
+func hit(lane:int,damage:int,seconds:float)->Pickup:
+ last_hit=focus[lane]
+ last_hit.hit_at=seconds
+ last_hit.hp=maxi(0,last_hit.hp-damage)
+ if last_hit.hp==0:
+  last_hit.broken_at=seconds
+  select_target(lane)
+ return last_hit
+
+func snapshot()->String:
+ var values:=PackedStringArray()
+ for lane in [0,2]:
+  values.append(str(tracks[lane].find(focus[lane])))
+  for item:Pickup in tracks[lane]: values.append(str(item.hp))
+ return ",".join(values)

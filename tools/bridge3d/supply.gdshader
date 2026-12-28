@@ -1,0 +1,38 @@
+shader_type spatial;
+render_mode unshaded;
+uniform float clock;
+uniform bool hologram;
+varying vec3 paint;
+varying float height;
+varying vec3 status;
+
+void vertex() {
+ height = VERTEX.y;
+ status = INSTANCE_CUSTOM.xyz;
+ paint = COLOR.rgb;
+ // Float only the projection. The metal pedestal stays on the deck.
+ if (hologram && height > .38) {
+  VERTEX.y += .075 * sin(clock * 4.0 + INSTANCE_CUSTOM.w * 6.283);
+ }
+}
+
+void fragment() {
+ vec3 n = normalize(NORMAL);
+ float edge = 1.0 - abs(dot(n, VIEW));
+ float key = max(0.0,dot(n,normalize(vec3(-.55,.75,.5))));
+ vec3 light = hologram ? vec3(.08,.86,1.) : vec3(1.,.56,.09);
+ vec3 color = paint * (.64 + .46 * smoothstep(.22,.38,key));
+ if (height > .02) {
+  float shine = pow(max(0.,dot(n,normalize(VIEW+vec3(-.55,.75,.5)))),18.);
+  color += light * edge * edge * .46 + vec3(.55,.53,.46) * shine;
+  if (hologram && height > .38) {
+   float scan = smoothstep(.82,1.,sin(height*10.-clock*5.));
+   color += light * .22 + vec3(.38,.65,.74) * scan;
+  }
+  float pulse = .5 + .5 * sin(clock*6.);
+  color += light * status.z * (.08 + .15*pulse);
+  color += vec3(1.,.13,.03)*status.y*(.12+.34*pulse);
+  color = mix(color,vec3(1.),status.x*.86);
+ }
+ ALBEDO = color;
+}

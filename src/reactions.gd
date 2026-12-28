@@ -10,6 +10,7 @@ var right_until:=0.0
 var loss_until:=0.0
 var injury_until:=0.0
 var left_gain:=0
+var bonus_text:=""
 var right_gain:=0
 var lost:=0
 var injured:=0
@@ -18,6 +19,21 @@ var full_until:=0.0
 var last_rails:=0
 var trailing_hp:=0.0
 var last_time:=0.0
+
+# A single shared falloff texture avoids full-viewport bloom on mobile.
+static var halo:GradientTexture2D
+func glow(canvas,point:Vector2,size:Vector2,tint:Color):
+ if not halo:
+  halo=GradientTexture2D.new()
+  halo.width=64
+  halo.height=64
+  halo.fill=GradientTexture2D.FILL_RADIAL
+  halo.fill_from=Vector2(.5,.5)
+  halo.fill_to=Vector2(1,.5)
+  halo.gradient=Gradient.new()
+  halo.gradient.offsets=PackedFloat32Array([0,.25,.62,1])
+  halo.gradient.colors=PackedColorArray([Color.WHITE,Color(1,1,1,.62),Color(1,1,1,.15),Color(1,1,1,0)])
+ canvas.draw_texture_rect(halo,Rect2(point-size*.5,size),false,tint)
 
 func full_strength(time:float)->float:
  return clampf((full_until-time)/.85,0,1)
@@ -33,6 +49,7 @@ func tick(b):
  elif b.gained>0 or b.rails>last_rails: full_until=b.time+.85
  last_rails=b.rails
  if b.opened:
+  bonus_text=b.bonus
   right_gain=b.gained
   right_until=b.time+1.2
  elif b.gained:
@@ -113,7 +130,8 @@ func volley(canvas,b,scene):
     end.y=scene.approach(end.y)
     end.x=scene.screen_x(end.x,end.y)
    else:
-    end=scene.supply_target(b.fired_lane)+Vector2(sin(i*17.2)*14,0)
+    var row:float=b.belt.last_hit.y if b.belt and b.belt.last_hit else scene.active_row
+    end=scene.supply_target(b.fired_lane,row)+Vector2(sin(i*17.2)*14,0)
    if i==0:
     origin=scene.muzzle(origins[0].x,b.hero)
    else:
@@ -136,7 +154,8 @@ func volley(canvas,b,scene):
   if age<.055:
    var center:=sparks[0]
    var radius:=18*(1-age/.055)
-   canvas.draw_circle(center,radius*1.6,Color(hue,.18))
+   glow(canvas,center,Vector2.ONE*radius*6,Color(hue,.88))
+   glow(canvas,center,Vector2(8,1)*radius,Color.WHITE)
    for j in 8:
     var ray:=Vector2.RIGHT.rotated(j*PI/4+age*8)
     canvas.draw_line(center,center+ray*radius*(1.45 if j%2 else .79),hue,3,true)
@@ -212,7 +231,7 @@ func paint(canvas,b):
   badge(canvas,90,203+12*(left_until-b.time),"+%d SQUAD"%left_gain,CYAN)
  if right_until>b.time:
   var caption:="+%d SQUAD"%right_gain if right_gain else "NO SQUAD"
-  badge(canvas,450,203+10*(right_until-b.time),caption,AMBER)
+  badge(canvas,450,203+10*(right_until-b.time),bonus_text if bonus_text else caption,AMBER)
  if loss_until>b.time:
   badge(canvas,90,426,"−%d SQUAD"%lost,RED)
  if injury_until>b.time:

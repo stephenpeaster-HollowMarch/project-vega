@@ -69,7 +69,14 @@ var casualties := 0
 var wounds := 0
 
 
-func _init(selected: Hero = Hero.VEGA):
+const Conveyor=preload("res://src/conveyor.gd")
+var belt:Conveyor
+var bonus:=""
+
+func _init(selected: Hero = Hero.VEGA,individual:=false):
+ if individual:
+  belt=Conveyor.new()
+  sync_targets()
  hero = selected
  impact_y.resize(MAX_TRACERS)
 
@@ -144,14 +151,40 @@ func activate():
    boost = REPULSE_TIME
   charge = 0
 
+func sync_targets():
+ var pad:=belt.focus[0]
+ var drum:=belt.focus[2]
+ small_hp=pad.hp if pad else 0
+ small_max=pad.maximum if pad else 1
+ cache_hp=drum.hp if drum else 0
+ cache_max=drum.maximum if drum else 1
+
+func hit_pickup(damage:int):
+ var item:=belt.hit(fired_lane,damage,time)
+ if item.hp==0:
+  var before:=recruits
+  recruits=item.total(before)
+  gained=recruits-before
+  opened=fired_lane==2
+  if opened: cache_number+=1
+  if item.effect==Conveyor.HEAL:
+   bonus="+1 HP" if health<5 else "FULL HP"
+   health=mini(5,health+1)
+  elif item.effect==Conveyor.POWER:
+   bonus="+%d%% SKILL"%roundi(minf(.25,1-charge)*100)
+   charge=minf(1,charge+.25)
+ sync_targets()
+
 func reward() -> String:
+ if belt: return belt.focus[2].caption() if belt.focus[2] else "WAIT"
  return "+33" if cache_number % 2 == 0 else "×2"
 
 func cache_total()->int:
+ if belt: return belt.focus[2].total(recruits) if belt.focus[2] else recruits
  return mini(256,recruits+33 if reward()=="+33" else recruits*2)
 
 func aim_lane() -> int:
- return 1 if recruits==256 else lane
+ return 1 if recruits==256 or (belt and lane!=1 and not belt.focus[lane]) else lane
 
 func charge_rail(dt:float):
  if not rails_enabled or rails==MAX_RAILS: return
@@ -202,7 +235,9 @@ func shoot():
  impact_count = 0
  boss_damage = 0
  target = 327
- if fired_lane == 0:
+ if belt and fired_lane!=1:
+  hit_pickup(damage)
+ elif fired_lane == 0:
   small_hp -= damage
   if small_hp <= 0:
    gained=1
@@ -240,10 +275,14 @@ func tick(dt: float):
  if result != "":
   return
  gained=0
+ bonus=""
  opened=false
  casualties=0
  wounds=0
  time += dt
+ if belt:
+  belt.advance(time,recruits)
+  sync_targets()
  charge_rail(dt)
  flash -= dt
  boost = maxf(0, boost - dt)

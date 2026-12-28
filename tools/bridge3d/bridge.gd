@@ -88,7 +88,7 @@ var belts:Array[MultiMesh]=[]
 var belt_rows:=PackedFloat32Array()
 var active_row:=354.0
 
-# Each belt shares one mesh. Progress belongs to the track.
+var supply_materials:Array[ShaderMaterial]=[]
 func drum(st:SurfaceTool,pos:Vector3,r:float,h:float,tint:Color):
  var up:=Vector3.UP*h
  for i in 16:
@@ -119,18 +119,18 @@ func ground_actor(parent:Node3D,radius:Vector3,offset:Vector3):
  parent.add_child(shade)
 
 const ACTIVE_PAD:=354
-const PITCH:=110.0
-const ROWS:=10
-const ENTRY:=145.0
+const PITCH:=Battle.Conveyor.PITCH
+const ROWS:=Battle.Conveyor.ROWS
+const ENTRY:=Battle.Conveyor.ENTRY
 
 func supply_x(lane:int,y:float)->float:
  # Curve toward the outer rails before passing the firing line.
  var belt:=(half_width(y)+edge(y))*.5+91*(1-smoothstep(200,258,y))
  return 270+(lane-1)*lerpf(belt,245,smoothstep(540,718,y))
 
-func supply_target(lane:int)->Vector2:
- var k:=ZOOM+(active_row-480)*SLOPE
- return Vector2(screen_x(supply_x(lane,active_row),active_row),active_row-50*k)
+func supply_target(lane:int,row:float=active_row)->Vector2:
+ var k:=ZOOM+(row-480)*SLOPE
+ return Vector2(screen_x(supply_x(lane,row),row),row-50*k)
 
 func supply_tracks():
  add_child(supplies)
@@ -162,6 +162,13 @@ func supply_tracks():
   st.index()
   var batch:=MultiMesh.new()
   batch.transform_format=MultiMesh.TRANSFORM_3D
+  var glow:=ShaderMaterial.new()
+  glow.shader=preload("res://stage/supply.gdshader")
+  glow.set_shader_parameter("hologram",lane==0)
+  st.set_material(glow)
+  supply_materials.append(glow)
+  batch.use_colors=true
+  batch.use_custom_data=true
   batch.mesh=st.commit()
   batch.instance_count=ROWS
   belts.append(batch)
@@ -170,27 +177,36 @@ func supply_tracks():
   supplies.add_child(node)
  scroll_supplies(0)
 
-func scroll_supplies(seconds:float,drain_time:=0.0):
- # Stop admitting new items at the squad cap. The items already on
- # the belt continue downstream at their original size and speed.
- var visible_rows:=0
+func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
+ var counts:=[0,0]
  var nearest:=INF
+ for material in supply_materials: material.set_shader_parameter("clock",seconds)
  for i in ROWS:
-  var y:=ENTRY+fposmod(ACTIVE_PAD-ENTRY+PITCH*i+seconds*62,ROWS*PITCH)
+  var y:=Battle.Conveyor.position_at(i,seconds)
   belt_rows[i]=y
   if absf(y-ACTIVE_PAD)<nearest:
    nearest=absf(y-ACTIVE_PAD)
    active_row=belt_rows[i]
-  if y<ENTRY+drain_time*62: continue
+  if y<ENTRY+drain_time*Battle.Conveyor.SPEED: continue
   for side in 2:
-   var pos:=world(supply_x(side*2,y),y)+Vector3.UP*.1
-   belts[side].set_instance_transform(visible_rows,Transform3D(Basis.IDENTITY,pos))
-  visible_rows+=1
- for belt in belts: belt.visible_instance_count=visible_rows
- supplies.visible=visible_rows>0
+   var lane:=side*2
+   var state:=Color(0,0,0,float(i)/ROWS)
+   if items:
+    var item:Battle.Conveyor.Pickup=items.tracks[lane][i]
+    if item.hp<=0: continue
+    state.r=clampf(1-(seconds-item.hit_at)/.105,0,1)
+    state.g=1-float(item.hp)/item.maximum
+    state.b=1 if items.focus[lane]==item else 0
+   var pos:=world(supply_x(lane,y),y)+Vector3.UP*.1
+   var slot:int=counts[side]
+   belts[side].set_instance_transform(slot,Transform3D(Basis.IDENTITY,pos))
+   belts[side].set_instance_color(slot,Color.WHITE)
+   belts[side].set_instance_custom_data(slot,state)
+   counts[side]+=1
+ for side in 2: belts[side].visible_instance_count=counts[side]
+ supplies.visible=counts[0]+counts[1]>0
 
-# One unlit distant plane. Camera translation gives the foreground rails
-# more parallax than the islands. All playable geometry stays in front.
+# The foreground rails move faster than the distant island plane.
 func coast():
  var distance:=105.0
  var quad:=QuadMesh.new()
@@ -730,7 +746,7 @@ func sync(b:Battle,x:float,formation):
   last_revision=formation.revision
  var drain:=0.0
  if b.recruits==256: drain=t-formation.belt_stop if formation.belt_stop>=0 else INF
- scroll_supplies(t,drain)
+ scroll_supplies(t,drain,b.belt)
  lit=lanes[b.aim_lane()]
  for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0
