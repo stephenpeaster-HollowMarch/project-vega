@@ -8,6 +8,8 @@ const Crowd = preload("res://src/crowd.gd")
 var reds = Crowd.new(5,RED,1024)
 var blues = Crowd.new(3.3,BLUE,256)
 var b = Battle.new()
+const Portrait = preload("res://src/portrait.gd")
+var portrait = Portrait.new()
 var playing := false
 var feedback = preload("res://src/feedback.gd").new()
 var history := PackedByteArray()
@@ -46,7 +48,10 @@ func _physics_process(dt):
   history.append(48+b.lane+(3 if pending_skill else 0))
   if pending_skill: b.activate()
   pending_skill=false
+  var old_health = b.health
+  var old_cache = b.cache_number
   b.tick(dt)
+  portrait.update(b,old_health,old_cache)
   x = move_toward(x, 100 + b.lane * 170, dt * 1450)
   queue_redraw()
 
@@ -58,6 +63,7 @@ func steer(pos: Vector2, pressed: bool):
     return
    b = Battle.new(selected)
    x = 270
+   portrait = Portrait.new()
    playing = true
    history.clear()
    feedback.reset_samples()
@@ -149,10 +155,16 @@ func _draw():
  draw_rect(Rect2(0,0,540,95),INK)
  label(158,34,"BREAKWATER   /   %02ds" % int(b.time),16,GOLD)
  label(270,79,"%s  %d/5       SQUAD  %d       KILLS  %d" % [PILOTS[selected],b.health,b.recruits,b.kills],19)
- draw_rect(Rect2(15,876,510,67),Color("2b405a"))
- draw_rect(Rect2(15,876,510*b.charge,67),Color("28647e") if b.charge<1 else Color("aa541a"))
- var skill = SKILLS[selected]
- label(270,917,skill+"  •  ACTIVE" if b.boost>0 else ("TAP FOR "+skill if b.charge>=1 else skill+"  %d%%" % int(b.charge*100)),22)
+ if playing and b.result=="":
+  var bar := Rect2(15,876,510,67)
+  if selected == Battle.Hero.VEGA:
+   portrait.paint(self,Rect2(12,866,86,86),portrait.expression(b))
+   bar = Rect2(107,870,420,78)
+  draw_rect(bar,Color("2b405a"))
+  draw_rect(Rect2(bar.position,Vector2(bar.size.x*b.charge,bar.size.y)),Color("28647e") if b.charge<1 else Color("aa541a"))
+  var skill = SKILLS[selected]
+  var message = skill+"  •  ACTIVE" if b.boost>0 else ("TAP FOR "+skill if b.charge>=1 else skill+"  %d%%" % int(b.charge*100))
+  label(bar.get_center().x,917,message,22)
  if not playing or b.result!="":
   draw_rect(Rect2(0,0,540,960),Color("0a1424f9"))
   draw_rect(HOME,Color("23445d"))
@@ -167,8 +179,12 @@ func _draw():
    var panel := Rect2(cx-115,305,230,310)
    draw_rect(panel,Color("1f3149") if selected==i else INK)
    draw_rect(panel,c if selected==i else Color("30445f"),false,3)
-   draw_arc(Vector2(cx,387),48,0,TAU,64,c,2,true)
-   label(cx,405,PILOTS[i].left(1),52,c)
+   if i==Battle.Hero.VEGA:
+    var face = portrait.expression(b) if playing and selected==i else Portrait.Face.SIGNATURE
+    portrait.paint(self,Rect2(cx-63,321,126,126),face)
+   else:
+    draw_arc(Vector2(cx,387),48,0,TAU,64,c,2,true)
+    label(cx,405,PILOTS[i].left(1),52,c)
    label(cx,482,PILOTS[i],28)
    label(cx,514,["Plasma cannon","Heavy railgun"][i],18)
    label(cx,562,SKILLS[i],19,c)
