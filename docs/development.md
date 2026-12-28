@@ -12,7 +12,9 @@ Target smooth 60 FPS in browsers with full enemy counts. A lower-detail fallback
 
 Initial isolated localhost Chromium tests used WebGL disabled, 540×960 native llvmpipe software rendering and WebCodecs. A short early battle measured 29 FPS at 19.3 Mbps JPEG and 39.9 FPS at 1.31 Mbps H.264. H.264 averaged 28.1 FPS at 1.79 Mbps starting at 2048 enemies and 256 allies, decreasing as they fought. This is lossy video, a short sample and no WAN latency. The test WebRTC connection did not establish. No stream is published.
 
-1. Establish repeatable sustained-load benchmarks with frame percentiles and input-to-display timestamps. Test bounded video queues under simulated latency, packet loss and bandwidth constraints. Address the connection issue and measure realistic costs, hardware acceleration and video quality before a remote trial.
+The [sustained streaming trial](../tools/bridge3d/BENCHMARK.md) supersedes early FPS estimates for dense scenes. The harness measures delivery to browser canvas with WebGL disabled, preserves 2,048 enemies and 256 allies and includes byte-level render comparisons. In this workspace source /workspace/scratch/measure-env for the extracted Xvfb and PyAV packages.
+
+1. Validate WebRTC ICE and transport with diagnostics, then measure input-to-display on actual hardware. Test hardware encoding, real loss and network jitter before a remote trial. Keep development servers private. Ask for a spending decision before provisioning paid infrastructure.
 2. Reduce GPU overdraw without reducing enemies, improve crowd readability, profile native and browser separately. Verify replay parity and the HUD after changes.
 3. Prototype the detailed rotating bust in neutral lighting. Keep the scale studies out of production. Test actual physical phones and desktop GPUs when available.
 

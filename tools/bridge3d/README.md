@@ -16,3 +16,5 @@ This is a single-client engineering measurement with a 90-second timeout. No pub
 4. For the JPEG baseline omit --raw, omit the Python encoder and serve client.html on a localhost static server. The baseline and H.264 tests both use the same native viewport.
 
 The server reads back the viewport, streams raw RGB over loopback and encodes H.264 in software. This pipeline needs bounded queues under network pressure, latency measurement, authentication and per-player isolation before any remote trial. Test the final models and animation on actual devices and networks. No physical phone or GPU performance is inferred from these results.
+
+For the isolated sustained-load test, see [benchmark instructions and measurements](BENCHMARK.md). Neither the synthetic crowd nor simulated link affects the playable web build.

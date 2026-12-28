@@ -31,8 +31,9 @@ func block(at:Vector3,size:Vector3,color:Color)->MeshInstance3D:
  return place(shape,at)
 
 # Bake a single low-cost armored drone mesh with a contrasting visor.
-func drone(tint:Color)->ArrayMesh:
+func drone(tint:Color,facing:=1)->ArrayMesh:
  var surface:=SurfaceTool.new()
+ var omit_hidden:bool="--optimized" in OS.get_cmdline_user_args()
  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
  var cube:=BoxMesh.new()
  var a:=cube.get_mesh_arrays()
@@ -45,6 +46,9 @@ func drone(tint:Color)->ArrayMesh:
   [Vector3(0,.063,0),Vector3(.213,.125,.135),Color("151b2d")]]
  for part in parts:
   for index in a[Mesh.ARRAY_INDEX]:
+   # Camera is orthographic. The drones never rotate or cast shadows here.
+   var normal:Vector3=a[Mesh.ARRAY_NORMAL][index]
+   if omit_hidden and normal.y<=0 and normal.z*facing<=0: continue
    surface.set_color(part[2])
    surface.set_normal(a[Mesh.ARRAY_NORMAL][index])
    surface.add_vertex(part[0]+a[Mesh.ARRAY_VERTEX][index]*part[1])
@@ -116,7 +120,7 @@ func _ready():
  for slot in 2:
   var batch:MultiMesh=[swarm,allies][slot]
   batch.transform_format=MultiMesh.TRANSFORM_3D
-  batch.mesh=red if slot==0 else drone(Color("54caff"))
+  batch.mesh=red if slot==0 else drone(Color("54caff"),-1)
   allocate(batch,slot,1024 if slot==0 else 256)
   batch.visible_instance_count=0
   var unit:=MultiMeshInstance3D.new()
@@ -133,7 +137,7 @@ func _ready():
   part.material_override=cel
   part.lod_bias=.35
  hero.scale*=1.23
- alternate=place(drone(Color("bf7cff")),Vector3.ZERO)
+ alternate=place(drone(Color("bf7cff"),-1),Vector3.ZERO)
  alternate.scale=Vector3(-3,3,-3)
  var ring:=TorusMesh.new()
  ring.inner_radius=.51
