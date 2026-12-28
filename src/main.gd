@@ -6,6 +6,18 @@ const RED = Color("ff5366")
 const INK = Color("101c2d")
 var b = Battle.new()
 var playing := false
+var selected := 0
+const PILOTS = ["VEGA", "NYX"]
+const SKILLS = ["OVERDRIVE", "REPULSE"]
+const VIOLET = Color("d6acff")
+
+func select(index: int):
+ selected = index
+ b = Battle.new(selected)
+ playing = false
+ x = 270
+ queue_redraw()
+
 var x := 270.0
 
 func _physics_process(dt):
@@ -17,7 +29,10 @@ func _physics_process(dt):
 func steer(pos: Vector2, pressed: bool):
  if not playing or b.result != "":
   if pressed:
-   b = Battle.new()
+   if pos.y < 642:
+    select(0 if pos.x < 270 else 1)
+    return
+   b = Battle.new(selected)
    x = 270
    playing = true
   return
@@ -37,7 +52,9 @@ func _input(e):
   steer(e.position,false)
  elif e is InputEventKey and e.pressed and not e.echo:
   if not playing or b.result != "":
-   steer(Vector2.ZERO,true)
+   if e.keycode in [KEY_LEFT,KEY_A,KEY_1]: select(0)
+   elif e.keycode in [KEY_RIGHT,KEY_D,KEY_2]: select(1)
+   elif e.keycode in [KEY_ENTER,KEY_SPACE]: steer(Vector2(270,680),true)
    return
   match e.keycode:
    KEY_SPACE: b.activate()
@@ -54,6 +71,7 @@ func dot(p, r, color):
 
 func _draw():
  draw_rect(Rect2(0,0,540,960),INK)
+ var accent = [GOLD,VIOLET][selected]
  for i in 3:
   var left := 180*i
   draw_rect(Rect2(left+5,95,170,764),Color("29455b") if i==b.lane else Color("192f44"))
@@ -81,17 +99,35 @@ func _draw():
    draw_line(Vector2(x+offset*49,718),Vector2(aim+offset*24,b.target),GOLD if b.boost>0 else BLUE,2)
  for i in b.recruits:
   dot(Vector2(x+((i*7)%16-7.5)*10,750+int(i/16)*6.5),3.3,BLUE)
- dot(Vector2(x,714),21,GOLD)
- label(x,721,"V",20,INK)
+ dot(Vector2(x,714),21,accent)
+ label(x,721,PILOTS[selected].left(1),20,INK)
  draw_rect(Rect2(0,0,540,95),INK)
  label(270,31,"BREAKWATER   /   %02ds" % int(b.time),16,GOLD)
- label(270,70,"VEGA  %d/5       SQUAD  %d       KILLS  %d" % [b.health,b.recruits,b.kills],19)
+ label(270,70,"%s  %d/5       SQUAD  %d       KILLS  %d" % [PILOTS[selected],b.health,b.recruits,b.kills],19)
  draw_rect(Rect2(15,876,510,67),Color("2b405a"))
  draw_rect(Rect2(15,876,510*b.charge,67),Color("28647e") if b.charge<1 else Color("aa541a"))
- label(270,917,"OVERDRIVE  •  3×" if b.boost>0 else ("TAP FOR OVERDRIVE" if b.charge>=1 else "OVERDRIVE  %d%%" % int(b.charge*100)),22)
+ var skill = SKILLS[selected]
+ label(270,917,skill+"  •  ACTIVE" if b.boost>0 else ("TAP FOR "+skill if b.charge>=1 else skill+"  %d%%" % int(b.charge*100)),22)
  if not playing or b.result!="":
-  draw_rect(Rect2(0,395,540,221),INK)
-  label(270,447,b.result if playing else "OPERATION BREAKWATER",29,GOLD)
-  label(270,492,"Drag to aim  •  Center stops the horde",21)
-  label(270,529,"Shoot side targets to grow your squad",20)
-  label(270,581,"TAP TO RETRY" if playing else "TAP TO START",20,BLUE)
+  draw_rect(Rect2(0,0,540,960),Color("0a1424f9"))
+  label(270,95,"P R O J E C T    /    V E G A",17,BLUE)
+  label(270,164,"BREAKWATER",51)
+  label(270,213,b.result if playing else "Choose your commander",25,accent)
+  label(270,253,("%d kills   /   %ds" % [b.kills,b.time]) if playing else "Hold the bridge. Defeat the boss.",18)
+  for i in 2:
+   var cx := 146+i*248
+   var c := GOLD if i==0 else VIOLET
+   var panel := Rect2(cx-115,305,230,310)
+   draw_rect(panel,Color("1f3149") if selected==i else INK)
+   draw_rect(panel,c if selected==i else Color("30445f"),false,3)
+   draw_arc(Vector2(cx,387),48,0,TAU,64,c,2,true)
+   label(cx,405,PILOTS[i].left(1),52,c)
+   label(cx,482,PILOTS[i],28)
+   label(cx,514,["Plasma cannon","Heavy railgun"][i],18)
+   label(cx,562,SKILLS[i],19,c)
+   label(cx,588,["3× fire for 5s","Push enemies back"][i],17)
+  draw_rect(Rect2(31,662,478,76),accent)
+  label(270,711,("RETRY" if playing else "DEPLOY")+"   /   "+PILOTS[selected],25,INK)
+  label(270,800,"Drag or use A / D to switch lanes",20)
+  label(270,836,"Sides recruit. Center defends.",20)
+  label(270,872,"Tap the ability bar or press Space",18,BLUE)

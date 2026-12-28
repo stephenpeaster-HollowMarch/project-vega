@@ -1,6 +1,9 @@
 extends RefCounted
 
 # Order of columns: recruits, horde, supply cache.
+# Temporary loadouts for comparing sustained fire and burst damage.
+enum Hero { VEGA, NYX }
+var hero: Hero
 var lane := 1
 var recruits := 0
 var health := 5
@@ -22,9 +25,20 @@ var target := 0.0
 var fired_lane := 1
 
 
+func _init(selected: Hero = Hero.VEGA):
+ hero = selected
+
 func activate():
  if result == "" and charge >= 1:
-  boost = 5
+  if hero == Hero.VEGA:
+   boost = 5
+  else:
+   # Repulse moves enemies back without changing their order.
+   for i in threats.size():
+    threats[i] = maxf(115, threats[i] - 330)
+   if boss > 0:
+    boss_y = maxf(112, boss_y - 160)
+   boost = 0.35
   charge = 0
 
 func reward() -> String:
@@ -32,8 +46,10 @@ func reward() -> String:
 
 func shoot():
  var damage := 1 + mini(recruits, 4) + maxi(0,recruits-4) / 4
+ if hero == Hero.NYX:
+  damage *= 2
  flash = 0.075
- fired_lane = lane
+ fired_lane = 1 if recruits == 256 else lane
  target = 327
  if lane == 0 and recruits < 256:
   small_hp -= damage
@@ -78,7 +94,7 @@ func tick(dt: float):
  volley -= dt
  if volley <= 0:
   shoot()
-  volley += 1.0 / (18 if boost > 0 else 6)
+  volley += 1.0 / (3 if hero == Hero.NYX else (18 if boost > 0 else 6))
  while threats.size() and threats[0] >= 710:
   threats.pop_front()
   if recruits > 0:
