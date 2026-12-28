@@ -102,14 +102,23 @@ func ground_actor(parent:Node3D,radius:Vector3,offset:Vector3):
  shade.mesh=st.commit()
  parent.add_child(shade)
 
+const ACTIVE_PAD:=354
+const TRACK_ROWS:=[277,ACTIVE_PAD,453,565]
+
+func supply_x(lane:int,y:float)->float:
+ return 270+(lane-1)*(half_width(y)+edge(y))*.5
+
+func supply_target(lane:int)->Vector2:
+ var k:=ZOOM+(ACTIVE_PAD-480)*SLOPE
+ return Vector2(screen_x(supply_x(lane,ACTIVE_PAD),ACTIVE_PAD),ACTIVE_PAD-50*k)
+
 func supply_tracks():
  var st:=surface()
  var metal:=Color("1a2338")
  var cyan:=Color("26eaff")
- for y in [277,354,453,565]:
-  var dx:float=(half_width(y)+edge(y))*.5
-  var left:=world(270-dx,y)+Vector3.UP*.1
-  var right:=world(270+dx,y)+Vector3.UP*.1
+ for y in TRACK_ROWS:
+  var left:=world(supply_x(0,y),y)+Vector3.UP*.1
+  var right:=world(supply_x(2,y),y)+Vector3.UP*.1
   for base in [left,right]:
    contact(st,base+Vector3(-.2,-.06,.11),Vector3(1.13,0,1.09))
   drum(st,right,.99,.25,metal)
@@ -120,6 +129,10 @@ func supply_tracks():
   drum(st,left,1,.22,metal)
   drum(st,left+Vector3.UP*.22,.88,.08,cyan)
   drum(st,left+Vector3.UP*.3,.64,.04,Color("aaffff"))
+  if y==ACTIVE_PAD:
+   drum(st,right+Vector3.UP*.29,.89,.1,Color("ffca58"))
+   drum(st,left+Vector3.UP*.345,.47,.035,Color("1eb1dc"))
+  plate(st,left+Vector3(0,1.98,.21),Vector3(.4,.09,.03),Color("dfffff"),.4,0)
   plate(st,left+Vector3.UP*2.49,Vector3(.47,.5,.4),cyan,.76,0)
   plate(st,left+Vector3.UP*1.8,Vector3(.68,.91,.39),cyan,.55,0)
   for side in [-1,1]:

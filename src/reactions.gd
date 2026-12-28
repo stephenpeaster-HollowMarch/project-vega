@@ -108,6 +108,8 @@ func volley(canvas,b,scene):
    elif b.fired_lane==1:
     end.y=scene.approach(end.y)
     end.x=scene.screen_x(end.x,end.y+53 if b.boss_damage else end.y)
+   else:
+    end=scene.supply_target(b.fired_lane)+Vector2(sin(i*17.2)*14,0)
    origin.x=scene.screen_x(origin.x,731 if i==0 else origin.y+9)
    if i==0: origin+=Vector2(12,-53) if b.hero==Battle.Hero.NYX else Vector2(25,-13)
 

@@ -29,8 +29,15 @@ func run():
  for piece in scene.debris: assert(not piece.visible)
  assert(scene.approach(115)>scene.DECK_TOP and scene.approach(Battle.LINE)==Battle.LINE)
  assert(scene.half_width(scene.approach(115))>170 and scene.half_width(710)>130)
+ game.steer(game.DEPLOY.get_center(),true)
  for x in [76,464,270]:
   scene.follow(x,1)
+  for lane in [0,2]:
+   var pad=scene.world(scene.supply_x(lane,scene.ACTIVE_PAD),scene.ACTIVE_PAD)
+   var target=scene.supply_target(lane)
+   assert(absf(scene.cam.unproject_position(pad).x-target.x)<.1)
+   game.steer(target,true)
+   assert(game.b.lane==lane)
   for depth in [115,240,559,560,710]:
    for px in [196,270,344]:
     var point=scene.enemy_screen(px,depth)
@@ -126,6 +133,7 @@ func run():
  dense.recruits=256
  dense.lane=2
  scene.sync(dense,270,game.formation)
+ assert(not scene.supplies.visible)
  assert(scene.lit.position.x==0 and scene.allies.visible_instance_count==256)
  assert(is_equal_approx(scene.buffers[1][255*12+3],scene.world(game.formation.points[255].x,game.formation.points[255].y+4).x))
  assert(scene.swarm.visible_instance_count==2048)

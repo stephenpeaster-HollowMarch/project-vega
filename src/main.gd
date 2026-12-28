@@ -280,6 +280,42 @@ func flat_bridge():
   for j in 16:
    draw_line(Vector2(left+6,110+j*47),Vector2(left+width-6,110+j*47),Color("ffffff0e"),2)
 
+func cache_caption()->String:
+ var total:int=b.cache_total()
+ if not total: return "Recruit first"
+ if total==Formation.CAPACITY: return "+%d TO MAX"%(total-b.recruits)
+ return "%d TOTAL"%total
+
+func draw_pickup(lane:int,tint:Color,hp:int,maximum:int):
+ var point:Vector2=battlefield.supply_target(lane)
+ var aimed:bool=lane==b.aim_lane()
+ var color:=Color.WHITE if aimed else tint
+ var box:=Rect2(point-Vector2(35,31),Vector2(70,62))
+ # Brackets and impacts follow the same projected target as the tracers.
+ for sx in [-1,1]:
+  for sy in [-1,1]:
+   var corner:=point+Vector2(sx*35,sy*31)
+   draw_polyline(PackedVector2Array([corner-Vector2(sx*11,0),corner,corner-Vector2(0,11)]),color,4 if aimed else 2)
+ reactions.gate_hit(self,box,lane,b.time)
+ var px:=point.x-42 if lane==0 else point.x
+ if lane==0:
+  for y in battlefield.TRACK_ROWS:
+   if y==battlefield.ACTIVE_PAD: continue
+   var x_tag:float=battlefield.screen_x(battlefield.supply_x(0,y),y)+34
+   draw_rect(Rect2(x_tag-16,y-42,32,21),INK)
+   label(x_tag,y-26,"+1",16,BLUE)
+ var badge:=Rect2(px-32,point.y-16,64,32)
+ bevel(badge,tint)
+ label(px,point.y+8,"+1" if lane==0 else b.reward(),22,color)
+ var panel:=Rect2(point.x-55+(lane-1)*8,359,110,27)
+ draw_rect(panel,INK)
+ label(panel.get_center().x,377,"%d HP"%hp,16,color)
+ draw_rect(Rect2(panel.position.x,381,110,5),Color("384961"))
+ draw_rect(Rect2(panel.position.x,381,110.0*hp/maximum,5),tint)
+ if lane==2:
+  draw_rect(Rect2(panel.position.x,386,110,27),INK)
+  label(panel.get_center().x,406,cache_caption(),16,GOLD if b.cache_total() else RED)
+
 func target_panel(i:int):
  var cx:=74+i*196
  var tint:=BLUE if i==0 else GOLD
@@ -289,22 +325,7 @@ func target_panel(i:int):
   draw_full_squad(cx,i==0)
   return
  if in_3d():
-  for y in [277,354,453,565]:
-   var dx:float=(battlefield.half_width(y)+battlefield.edge(y))*.5
-   var px:float=battlefield.screen_x(270+(-dx if i==0 else dx),y)
-   var k:float=battlefield.ZOOM+(y-480)*battlefield.SLOPE
-   if i==0: px+=34
-   var py:float=y-44*k
-   if i==2 and y==453: continue
-   var size:=20 if y==354 else 15
-   var width:=36 if i==0 else 44
-   draw_rect(Rect2(px-width*.5,py-14,width,23),INK)
-   label(px,py+5,"+1" if i==0 else b.reward(),size,tint)
-  var panel:=Rect2(cx-58,355,116,26)
-  reactions.gate_hit(self,Rect2(cx-40,293,80,59),i,b.time)
-  draw_rect(panel,INK)
-  label(cx,373,str(hp)+" HP",16,tint)
-  draw_rect(Rect2(cx-58,377,116.0*hp/maximum,4),tint)
+  draw_pickup(i,tint,hp,maximum)
  else:
   var panel:=Rect2(cx-68,265,136,116)
   draw_rect(panel,INK)
@@ -316,8 +337,9 @@ func target_panel(i:int):
   draw_rect(Rect2(cx-53,354,106.0*hp/maximum,9),tint)
  if i==2:
   var total:int=b.cache_total()
-  draw_rect(Rect2(cx-68,381,136,32),INK)
-  label(cx,403,"%d TOTAL"%total if total else "Recruit first",16,GOLD if total else RED)
+  if not in_3d():
+   draw_rect(Rect2(cx-68,381,136,32),INK)
+   label(cx,403,cache_caption(),16,GOLD if total else RED)
   if total and not learned_double and b.cache_number==1 and not guiding and b.time<Battle.BOSS_AT-5 and b.time>=reactions.injury_until:
    draw_cache_tip(458)
   elif b.cache_number>=2 and b.time<Battle.BOSS_AT-5 and b.time>=reactions.injury_until:
@@ -516,6 +538,24 @@ func sunbreak_header():
  label(270,81,PILOTS[selected]+"  %d/5"%b.health,17,BLUE)
  label(442,81,"SQUAD  %d"%b.recruits,18,BLUE)
 
+func ability_icon(tint:Color,lit:bool):
+ var ink:=Color.WHITE if lit else tint
+ if selected==Battle.Hero.VEGA:
+  for i in [-1,0,1]:
+   var p:=Vector2(338-i*5,901+i*14)
+   var tip:=p+Vector2(14,-4)
+   draw_line(p-Vector2(17,-5),tip,tint,4)
+   draw_line(p,tip,ink,7)
+   draw_circle(tip,3.5,ink)
+ else:
+  # Twin shock fronts pushing away from a central core.
+  var p:=Vector2(339,903)
+  draw_circle(p,6,ink)
+  for side in [-1,1]:
+   for offset in [9,17]:
+    var edge:=p+Vector2(side*offset,0)
+    draw_polyline(PackedVector2Array([edge+Vector2(0,-14),edge+Vector2(8*side,0),edge+Vector2(0,14)]),tint,3)
+
 func sunbreak_controls():
  var ready:bool=b.charge>=1
  var active:bool=b.boost>0
@@ -529,6 +569,7 @@ func sunbreak_controls():
   draw_colored_polygon(PackedVector2Array([p,p+Vector2(8,-17),p+Vector2(32,-17),p+Vector2(24,0)]),tint if i<b.health else Color("3d455c"))
  label(180,909,PILOTS[selected],16,BLUE)
  var button:=PackedVector2Array([Vector2(312,865),Vector2(532,865),Vector2(532,929),Vector2(510,953),Vector2(267,953),Vector2(312,865)])
+ if ready: draw_polyline(button,Color(tint,.32+.14*sin(b.time*5)),10)
  draw_colored_polygon(button,tint.darkened(.71) if ready or active else INK)
  draw_polyline(button,tint if ready or active else BLUE,3)
  var fill:float=b.boost/(Battle.OVERDRIVE_TIME if selected==0 else Battle.REPULSE_TIME) if active else b.charge
@@ -540,10 +581,11 @@ func sunbreak_controls():
    if distance>=Battle.PUSH_LIMIT: desc="MAX DELAY  %.1f s"%(distance/Battle.BOSS_SPEED)
    elif b.head==b.threats.size():
     fill=distance/Battle.PUSH_LIMIT
-    desc="MAX PUSH IN %.1f s"%(ceilf(10*(Battle.PUSH_LIMIT-distance)/Battle.BOSS_SPEED)/10)
+    desc="MAX IN %.1f s"%(ceilf(10*(Battle.PUSH_LIMIT-distance)/Battle.BOSS_SPEED)/10)
  if active: desc="3× FIRE   %.1f s"%b.boost if selected==0 else "PUSHING BACK"
- label(418,897,SKILLS[selected],22,tint if ready or active else Color.WHITE)
- label(413,922,desc,16)
+ ability_icon(tint if ready or active else BLUE,ready or active)
+ label(446,897,SKILLS[selected],21,tint if ready or active else Color.WHITE)
+ label(443,922,desc,15 if desc.length()>15 else 16)
  draw_rect(Rect2(310,934,194,6),Color("47516b"))
  draw_rect(Rect2(310,934,194*fill,6),tint if ready or active else BLUE)
 

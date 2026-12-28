@@ -43,6 +43,16 @@ func check():
  var game=Game.new()
  root.add_child(game)
  game.menu.deploy.emit()
+ for test in [[0,0,"33 TOTAL"],[1,0,"Recruit first"],[1,24,"48 TOTAL"],[0,250,"+6 TO MAX"],[1,240,"+16 TO MAX"]]:
+  game.b.cache_number=test[0]
+  game.b.recruits=test[1]
+  assert(game.cache_caption()==test[2])
+  var predicted=game.b.cache_total()
+  game.b.lane=2
+  game.b.cache_hp=1
+  game.b.shoot()
+  assert(game.b.recruits==predicted and game.b.gained==predicted-test[1])
+ game.b=Battle.new()
  assert(game.guide_lane()==0)
  game.b.lane=0
  assert(game.guide_lane()==-1)
