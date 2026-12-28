@@ -81,3 +81,20 @@ The fixture repeats three frozen states with 2,048 enemies and 256 stationary re
 | Recovery | 2369 / 3986 | 891 / 1773 |
 
 Single runs on the same cloud workspace with Godot 4.7.2. The previous run used b7ed5e0. The cached version stores one float per enemy ID encountered, reuses columns across retries and computes depth directly into the instance buffer. The fixed-length mission bounds cache growth. Revisit the cache before adding endless waves.
+
+## Full-army Overdrive browser regression
+
+Run `bash tools/bridge3d/overdrive.sh` on Linux with the matching Godot Web release template, Node, Playwright and Chromium. Set CHROME to override /usr/bin/chromium. This creates an isolated export in build and serves it on an ephemeral loopback port. Never publish the fixture. It disables saves, replenishes 2,048 enemies and 256 recruits after each tick, and sustains Vega’s ability. The timed renderer remains 3D.
+
+The browser uses Chromium SwiftShader at 405 × 720 CSS pixels with the 540 × 960 game viewport. Four blocks run with impact effects on, off, off, on. Each discards ten frames and records 24 Godot frame-post-draw intervals. The control clears sampled kills before drawing, preserving the battle, volleys and tracers. The runner checks full counts, active ability, impact history and fragment visibility before accepting samples. The output includes raw microseconds and nearest-rank median/p95 milliseconds.
+
+This is a synthetic software rasterizer stress test. It measures whole frame intervals, including catch-up simulation and fixture work. It cannot isolate GPU time, measure input latency, or predict a physical phone’s performance. Run multiple trials before attributing small differences to any one effect.
+
+Chromium 156.0.8078.79, Godot 4.7.2, one trial per build, 48 samples per mode. The first run overlapped other tests. Compare within each row only.
+
+| Build | Control median / p95 ms | Hits median / p95 ms |
+| --- | ---: | ---: |
+| 703eda6 sparks | 459.2 / 607.0 | 488.1 / 664.0 |
+| Sparks and 3D armor | 433.8 / 482.7 | 431.8 / 510.4 |
+
+Both modes were very slow. Disabling the impact visuals alone did not restore responsiveness. The armor trial showed similar medians and a slower tail with hits. Next separate the cost of crowd geometry, simulation catch-up and software rasterization in isolated fixtures before changing game quality.

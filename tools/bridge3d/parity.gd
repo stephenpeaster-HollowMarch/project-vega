@@ -29,6 +29,21 @@ func run():
  if not scene:
   quit(2)
   return
+ # Full shot history stays bounded. Empty frames, pre-contact and
+ # expired hits must hide all geometry on the following redraw.
+ var hits:=PackedVector4Array()
+ for id in Game.Reactions.HIT_LIMIT:
+  hits.append(Vector4(Battle.enemy_x(id,true),115+id*25,1.,id))
+ scene.scatter(hits,.99)
+ assert(scene.fragments.visible_instance_count==0)
+ scene.scatter(hits,1.11)
+ assert(scene.fragments.visible_instance_count==2*hits.size())
+ assert(scene.fragments.instance_count==2*hits.size())
+ scene.scatter(hits,1.+Game.Reactions.HIT_LIFE)
+ assert(scene.fragments.visible_instance_count==0)
+ scene.scatter(hits,1.1)
+ scene.scatter(PackedVector4Array(),1.1)
+ assert(scene.fragments.visible_instance_count==0)
  # Fragments must reassemble exactly at the instant of defeat.
  assert(scene.boss.mesh.get_surface_count()==1 and scene.debris.size()==6)
  var intact=scene.boss.mesh.get_faces()

@@ -777,6 +777,7 @@ func _draw():
  var accent = [GOLD,VIOLET][selected]
  if in_3d():
   battlefield.sync(b,x,formation)
+  battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
   battlefield.breakup(finish_time if b.result=="Bridge secured" else -1)
  else:
   flat_bridge()

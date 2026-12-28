@@ -60,7 +60,18 @@ func compare():
   var point=game.battlefield.enemy_screen(game.b.enemy_x(0,true),115.)
   var area=Rect2i(Vector2i(point)-Vector2i(24,24),Vector2i(48,48))
   var lit=await redraw_at(game,.09)
+  var batch=game.battlefield.fragments
+  var left=batch.get_instance_transform(0)
+  var right=batch.get_instance_transform(1)
+  if batch.visible_instance_count!=2 or left.origin.x>=right.origin.x or left.origin.y<=0:
+   push_error("Armor did not split above the impact")
+   quit(1)
+   return
   var held=await redraw_at(game,.09)
+  if not left.is_equal_approx(batch.get_instance_transform(0)):
+   push_error("Armor drifted during frozen redraw")
+   quit(1)
+   return
   var saved=game.reactions.hits
   game.reactions.hits=PackedVector4Array()
   var clear=await redraw_at(game,.09)

@@ -436,6 +436,42 @@ func plate(st:SurfaceTool,center:Vector3,size:Vector3,color:Color,cut:float,angl
   st.set_normal((b-a).cross(dz).normalized())
   for v in [a+dz,b+dz,b-dz,a+dz,b-dz,a-dz]: st.add_vertex(v)
 
+# Reuse the hit history so debris, tracer contact and pause share one clock.
+# Two independently tumbling halves per sampled casualty, in one draw.
+const Reactions=preload("res://src/reactions.gd")
+var fragments:=MultiMesh.new()
+
+func init_fragments():
+ var mesh:=surface()
+ plate(mesh,Vector3.ZERO,Vector3(.18,.14,.11),Color("ca1936"),.44,0)
+ plate(mesh,Vector3(0,.028,.056),Vector3(.145,.025,.01),Color("ffca62"),.25,0)
+ mesh.index()
+ fragments.transform_format=MultiMesh.TRANSFORM_3D
+ fragments.mesh=mesh.commit()
+ fragments.instance_count=Reactions.HIT_LIMIT*2
+ fragments.visible_instance_count=0
+ var batch:=MultiMeshInstance3D.new()
+ batch.multimesh=fragments
+ add_child(batch)
+
+func scatter(hits:PackedVector4Array,now:float):
+ var active:=0
+ for hit in hits:
+  var t:float=(now-hit.z)/Reactions.HIT_LIFE
+  if t<0 or t>=1: continue
+  var row:=approach(hit.y)+8
+  var origin:=world(270+(hit.x-270)*column(row),row)
+  var unit:=depth_size(row)*SCALE/pixels(row)
+  var size:=unit*(1.-smoothstep(.56,1.,t))
+  var variation:=sin(hit.w*2.4)
+  for side in [-1.,1.]:
+   var lift:float=.32*(1.-t)+(2.4+side*variation*.65)*t*(1.-t)
+   var offset:=Vector3(side*(.08+.59*t),lift,-t*(.48+side*variation*.31))
+   var spin:=Basis(Vector3.FORWARD,side*t*5.4)*Basis(Vector3.RIGHT,t*(6.+variation))
+   fragments.set_instance_transform(active,Transform3D(spin.scaled(Vector3.ONE*size),origin+offset*unit))
+   active+=1
+ fragments.visible_instance_count=active
+
 func dreadnought()->ArrayMesh:
  var steel:=Color("242039")
  var dark:=Color("100f20")
@@ -642,6 +678,7 @@ func _ready():
  deck()
  fort()
  supply_tracks()
+ init_fragments()
  var red:=drone(Color("ff3129"))
  for slot in 2:
   var batch:MultiMesh=[swarm,allies][slot]
