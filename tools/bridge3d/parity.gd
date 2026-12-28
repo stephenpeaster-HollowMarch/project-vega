@@ -31,7 +31,7 @@ func run():
    ref.tick(1.0/60)
    game._physics_process(1.0/60)
    if i%30==0 or ref.result!="":
-    scene.sync(game.b,game.x)
+    scene.sync(game.b,game.x,game.formation)
     var count=ref.threats.size()-ref.head
     assert(scene.swarm.visible_instance_count==count)
     assert(scene.allies.visible_instance_count==ref.recruits)
@@ -73,6 +73,10 @@ func run():
  var dense=Battle.new()
  dense.threats.resize(2048)
  dense.threats.fill(390.0)
- scene.sync(dense,270)
+ dense.recruits=256
+ dense.lane=2
+ scene.sync(dense,270,game.formation)
+ assert(scene.lit.position.x==0 and scene.allies.visible_instance_count==256)
+ assert(is_equal_approx(scene.buffers[1][255*12+3],scene.world(game.formation.points[255].x,0).x))
  assert(scene.swarm.visible_instance_count==2048)
  quit()

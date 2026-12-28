@@ -73,6 +73,8 @@ func select(index: int):
  x = 270
  queue_redraw()
 
+const Formation=preload("res://src/formation.gd")
+var formation=Formation.new()
 var x := 270.0
 
 func _physics_process(dt):
@@ -86,6 +88,7 @@ func _physics_process(dt):
   portrait.update(b,old_health,old_cache)
   reactions.tick(b)
   x = move_toward(x, 100 + b.lane * 170, dt * 1450)
+  formation.follow(x)
   queue_redraw()
 
 func steer(pos: Vector2, pressed: bool):
@@ -96,6 +99,7 @@ func steer(pos: Vector2, pressed: bool):
     return
    b = Battle.new(selected)
    x = 270
+   formation=Formation.new()
    portrait = Portrait.new()
    reactions = Reactions.new()
    playing = true
@@ -183,7 +187,7 @@ func flat_bridge():
  draw_rect(Rect2(0,0,540,960),INK)
  for i in 3:
   var left := 180*i
-  draw_rect(Rect2(left+5,95,170,764),Color("29455b") if i==b.lane else Color("192f44"))
+  draw_rect(Rect2(left+5,95,170,764),Color("29455b") if i==b.aim_lane() else Color("192f44"))
   for j in 16:
    draw_line(Vector2(left+6,110+j*47),Vector2(left+174,110+j*47),Color("ffffff0e"),2)
 
@@ -195,10 +199,13 @@ func target_panel(i:int):
  var full:bool=b.recruits==256
  var panel:=Rect2(cx-68,265,136,116)
  draw_rect(panel,INK)
- draw_rect(panel,tint if i==b.lane else tint.darkened(.3),false,3)
+ draw_rect(panel,tint if i==b.aim_lane() else tint.darkened(.3),false,3)
  label(cx,308,"FULL" if full else ("+1" if i==0 else b.reward()),31,tint)
- label(cx,342,"DEFEND" if full else str(hp)+" HP",18)
- if not full:
+ if full:
+  label(cx,340,"AUTO FIRE",17)
+  label(cx,364,"CENTER  ›" if i==0 else "‹  CENTER",18,BLUE)
+ else:
+  label(cx,342,str(hp)+" HP",18)
   draw_rect(Rect2(cx-53,354,106,9),Color("334961"))
   draw_rect(Rect2(cx-53,354,106.0*hp/maximum,9),tint)
 
@@ -241,11 +248,12 @@ func draw_boss_status():
 func _draw():
  var accent = [GOLD,VIOLET][selected]
  if in_3d():
-  battlefield.sync(b,x)
+  battlefield.sync(b,x,formation)
  else:
   flat_bridge()
  for i in 3:
-  label(90+180*i,654,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.lane else Color("96a9c1"))
+  if b.recruits==256 and i!=1: continue
+  label(90+180*i,654,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.aim_lane() else Color("96a9c1"))
  if not in_3d(): reds.enemies(self,b)
  if b.boss>0:
   if not in_3d(): dot(Vector2(270,b.boss_y),45,RED)
@@ -258,7 +266,7 @@ func _draw():
  draw_front()
  if playing and b.result=="": reactions.paint(self,b)
  if not in_3d():
-  blues.allies(self,b.recruits,x)
+  blues.allies(self,b.recruits,formation)
   dot(Vector2(x,714),21,accent)
   label(x,721,PILOTS[selected].left(1),20,INK)
  else:

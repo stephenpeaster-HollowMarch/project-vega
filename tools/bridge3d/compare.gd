@@ -14,6 +14,7 @@ func compare():
  for lane in 3:
   game.b.lane=lane
   game.x=100+170*lane
+  for tick in 5: game.formation.follow(game.x)
   game.b.boss=1000 if lane==2 else 0
   game.b.boss_y=275
   game.queue_redraw()

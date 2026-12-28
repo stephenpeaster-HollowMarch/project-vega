@@ -32,12 +32,13 @@ func block(at:Vector3,size:Vector3,color:Color)->MeshInstance3D:
 
 # Bake a single low-cost armored drone mesh with a contrasting visor.
 func drone(tint:Color,facing:=1)->ArrayMesh:
+ var shoulder:=Color("11639b") if facing<0 else tint
  var parts:=[
   [Vector3(0,.22,0),Vector3(.25,.22,.19),tint.darkened(.2)],
   [Vector3(0,.393,0),Vector3(.316,.195,.28),tint],
   [Vector3(0,.403,.143),Vector3(.258,.056,.014),Color("fff3a5")],
-  [Vector3(.147,.257,.053),Vector3(.087,.166,.167),tint],
-  [Vector3(-.147,.257,.053),Vector3(.087,.166,.167),tint],
+  [Vector3(.147,.257,.053),Vector3(.087,.166,.167),shoulder],
+  [Vector3(-.147,.257,.053),Vector3(.087,.166,.167),shoulder],
   [Vector3(0,.063,0),Vector3(.213,.125,.135),Color("151b2d")]]
  return armor(parts,facing)
 
@@ -101,7 +102,7 @@ func allocate(batch:MultiMesh,slot:int,n:int):
  batch.instance_count=size
  var data:=PackedFloat32Array()
  data.resize(size*12)
- var scale_factor:=1.0 if slot==0 else -.52
+ var scale_factor:=1.0 if slot==0 else -.44
  for i in size:
   data[i*12]=scale_factor
   data[i*12+5]=absf(scale_factor)
@@ -184,7 +185,10 @@ func _ready():
  ring.material=ring_mat
  marker=place(ring,Vector3.ZERO)
 
-func sync(b,x:float):
+var last_formation
+var last_revision:=-1
+
+func sync(b,x:float,formation):
  var count:int=b.threats.size()-b.head
  if count>swarm.instance_count: allocate(swarm,0,count)
  swarm.visible_instance_count=count
@@ -195,14 +199,18 @@ func sync(b,x:float):
   buffers[0][j*12+11]=pos.z
  if count: swarm.buffer=buffers[0]
  allies.visible_instance_count=b.recruits
- for i in b.recruits:
-  var pos:=world(x+((i*7)%16-7.5)*10,752+int(i/16)*6.5)
-  buffers[1][i*12+3]=pos.x
-  buffers[1][i*12+11]=pos.z
- if b.recruits: allies.buffer=buffers[1]
+ if b.recruits and (last_formation!=formation or last_revision!=formation.revision):
+  for i in formation.points.size():
+   var slot:Vector2=formation.points[i]
+   var pos:=world(slot.x,slot.y+4)
+   buffers[1][i*12+3]=pos.x
+   buffers[1][i*12+11]=pos.z
+  allies.buffer=buffers[1]
+  last_formation=formation
+  last_revision=formation.revision
  boss.visible=b.boss>0
  boss.position=world(270,b.boss_y+35)
- lit.position.x=(b.lane-1)*4
+ lit.position.x=(b.aim_lane()-1)*4
  hero.visible=b.hero==0
  alternate.visible=not hero.visible
  hero.position=world(x,731)

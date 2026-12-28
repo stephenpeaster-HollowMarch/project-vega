@@ -14,7 +14,7 @@ Initial isolated localhost Chromium tests used WebGL disabled, 540×960 native l
 
 The [sustained streaming trial](../tools/bridge3d/BENCHMARK.md) supersedes early FPS estimates for dense scenes. The harness measures delivery to browser canvas with WebGL disabled, preserves 2,048 enemies and 256 allies and includes byte-level render comparisons. In this workspace source /workspace/scratch/measure-env for the extracted Xvfb and PyAV packages.
 
-1. Improve the first minute of gameplay and readability. Both builds now show target durability, an incoming warning at two seconds, and manual and focus-loss pause. Both builds also group successive recruits and losses into brief counters, show the actual cache payout after the squad cap, and anchor tracers to enemy positions. Breaches no longer shift the surviving crowd sideways. A five-second warning leads into a twin-cannon 3D boss. HP and time to the line flank the center lane. Next improve the rigid squad grid and make full-squad auto-defense clear when steering to a side. Preserve the replay format.
+1. Improve the first minute of gameplay and readability. Both builds now show target durability, an incoming warning at two seconds, and manual and focus-loss pause. Both builds also group successive recruits and losses into brief counters, show the actual cache payout after the squad cap, and anchor tracers to enemy positions. Breaches no longer shift the surviving crowd sideways. A five-second warning leads into a twin-cannon 3D boss. HP and time to the line flank the center lane. Staggered ranks follow Vega by up to four ticks. At 256 recruits the lane highlight and side panels indicate center fire. Next make the squad’s contribution visible with muzzle flashes and tracers from real firing positions, then improve special ability feedback. Preserve the replay format.
 2. Validate WebRTC ICE and transport with diagnostics, then measure input-to-display on actual hardware. Test hardware encoding, real loss and network jitter before a remote trial. Keep development servers private. Ask for a spending decision before provisioning paid infrastructure.
 3. The fixed camera now draws 24 triangles per drone instead of 72. Three full-crowd frames matched the full mesh byte for byte in llvmpipe. Profile browser GPU time on hardware and reduce overdraw without reducing enemies. Verify replay parity and the HUD after changes.
 4. Prototype the detailed rotating bust in neutral lighting. Keep the scale studies out of production. Test actual physical phones and desktop GPUs when available.
@@ -28,9 +28,12 @@ godot --headless -s tests/battle.gd
 godot --headless -s tests/portrait.gd
 godot --headless -s tests/readability.gd
 godot --headless -s tests/reactions.gd
+godot --headless -s tests/formation.gd
 godot --headless --fixed-fps 60 -s tools/horde/benchmark.gd
 ```
 
 Optionally append `-- /absolute/path/to/Vega-Sunset.glb` exported from the separate viewer. For on-screen timings omit both headless and fixed-fps flags. Each size warms up for 30 frames and measures 180. The native benchmark uses one MultiMesh of placeholder capsules and a simple looping formation. The initial headless run loaded the Sunset GLB and updated 128, 512, 1024 and 2048 transforms. At 2048 the median was 102 microseconds and p95 was 267 microseconds on this cloud machine. This measures CPU buffer preparation and submission only.
+
+Headless formation update and 3D sync with 256 allies and no enemies measured 2 µs median stationary and 175 µs median switching lanes every 15 ticks over 600 samples. This excludes rendering.
 
 Keep this handoff current as work lands. Keep private reports, recordings and screenshots outside Git and Relay.

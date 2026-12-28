@@ -1,0 +1,51 @@
+extends SceneTree
+const Formation=preload("res://src/formation.gd")
+const Game=preload("res://src/main.gd")
+const Battle=preload("res://src/battle.gd")
+
+func _init():
+ call_deferred("run")
+
+func run():
+ var squad=Formation.new()
+ assert(squad.points.size()==256)
+ var initial=squad.points.duplicate()
+ squad.follow(246)
+ assert(is_equal_approx(squad.points[0].x,initial[0].x-24) and squad.points[255]==initial[255])
+ for x in [100,440,270]:
+  for tick in 5: squad.follow(x)
+  var settled=squad.revision
+  squad.follow(x)
+  assert(settled==squad.revision)
+  for i in 256:
+   var slot=squad.points[i]
+   assert(slot.x>=10 and slot.x<=530 and slot.y>=748 and slot.y<=852)
+   assert(is_equal_approx(slot.x,initial[i].x+x-270))
+   for j in i: assert(slot.distance_to(squad.points[j])>7)
+ for lane in [0,2]:
+  var b=Battle.new()
+  b.lane=lane
+  b.recruits=256
+  b.threats.append(420)
+  b.shoot()
+  assert(b.kills==1 and b.aim_lane()==1 and b.fired_lane==1 and b.lane==lane)
+  b.recruits-=1
+  b.shoot()
+  assert(b.aim_lane()==lane or b.recruits==256)
+  assert(b.fired_lane==lane)
+ var game=Game.new()
+ root.add_child(game)
+ game.menu.deploy.emit()
+ game.b.lane=2
+ game._physics_process(1.0/60)
+ var during=game.formation.points.duplicate()
+ assert(during!=initial)
+ game.set_break(true)
+ for i in 20: game._physics_process(1.0/60)
+ assert(game.formation.points==during)
+ game.set_break(false)
+ game.b.result="Vega fell"
+ game.steer(Vector2(270,700),true)
+ assert(game.formation.points==initial and game.history.is_empty())
+ print("Passed formation spacing, trail, idle cache and full-squad aiming.")
+ quit()

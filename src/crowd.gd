@@ -43,15 +43,18 @@ func enemies(canvas, battle):
  mesh.visible_instance_count=n
  canvas.draw_multimesh(mesh,texture)
 
-func allies(canvas, count:int, x:float):
+var last_formation
+var last_revision:=-1
+
+func allies(canvas, count:int, formation):
  if not count: return
- if mesh.visible_instance_count != count:
-  reserve(count)
-  for i in count:
-   buffer[i*8+3]=((i*7)%16-7.5)*10
-   buffer[i*8+7]=752+int(i/16)*6.5
+ if last_formation!=formation or last_revision!=formation.revision:
+  reserve(formation.points.size())
+  for i in formation.points.size():
+   buffer[i*8+3]=formation.points[i].x
+   buffer[i*8+7]=formation.points[i].y
   mesh.buffer=buffer
-  mesh.visible_instance_count=count
- canvas.draw_set_transform(Vector2(x,0))
+  last_formation=formation
+  last_revision=formation.revision
+ mesh.visible_instance_count=count
  canvas.draw_multimesh(mesh,texture)
- canvas.draw_set_transform(Vector2.ZERO)

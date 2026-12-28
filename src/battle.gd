@@ -66,22 +66,25 @@ func activate():
 func reward() -> String:
  return "+33" if cache_number % 2 == 0 else "×2"
 
+func aim_lane() -> int:
+ return 1 if recruits==256 else lane
+
 func shoot():
  var damage := 1 + mini(recruits, 4) + maxi(0,recruits-4) / 4
  if hero == Hero.NYX:
   damage *= 2
  flash = 0.075
- fired_lane = 1 if recruits == 256 else lane
+ fired_lane = aim_lane()
  impact_count = 0
  target = 327
- if lane == 0 and recruits < 256:
+ if fired_lane == 0:
   small_hp -= damage
   if small_hp <= 0:
    gained=1
    recruits += 1
    small_hp = 3 + recruits * 2
    small_max = small_hp
- elif lane == 2 and recruits < 256:
+ elif fired_lane == 2:
   cache_hp -= damage
   if cache_hp <= 0:
    opened=true
