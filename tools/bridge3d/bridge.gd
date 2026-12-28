@@ -650,6 +650,36 @@ func boss_target(y:float)->float:
  # Reserve room for the raised cannon, including during a Repulse.
  return approach(y)-66*smoothstep(340,572,y)
 
+const STOMP_TIME:=.72
+var boss_focus:=Vector2.ZERO
+
+func strike_target(pilot:int)->Vector2:
+ var torso:=nyx_spine if pilot==Battle.Hero.NYX else spine
+ return cam.unproject_position(torso.global_position)
+
+func cannon_screen(side:int)->Vector2:
+ return cam.unproject_position(boss.to_global(Vector3(side*1.04,1,1.42)))
+
+func pose_boss(b:Battle):
+ # Gate the entrance on elapsed battle time. Nyx can send him back to the
+ # trench later, but that must never replay the entrance or its impact.
+ var age:=b.time-Battle.BOSS_AT
+ var entering:=b.boss>0 and age>=0 and age<STOMP_TIME
+ var rise:=smoothstep(0,.54,age) if entering else 1.0
+ var advance:=smoothstep(.16,STOMP_TIME,age) if entering else 1.0
+ var anchor:=lerpf(TRENCH_END-3,boss_target(b.boss_visual_y())+53,advance)
+ var size:=1.17/(ZOOM+(anchor-480)*SLOPE)
+ var settle:=0.0
+ if age>=STOMP_TIME and age<STOMP_TIME+.32:
+  settle=sin(PI*(age-STOMP_TIME)/.32)
+ boss.visible=b.boss>0
+ boss.position=world(270,anchor)-Vector3.UP*size*(1.24*(1-rise)+.12*settle)
+ boss.rotation=Vector3(.14*(1-rise)+.09*settle,0,sin(b.time*3)*.024)
+ boss.scale=Vector3.ONE*size
+ # Track the visor until the chest clears the deck.
+ var target:=Vector3(0,1.99,.69).lerp(Vector3(0,1.18,1),rise)
+ boss_focus=cam.unproject_position(boss.to_global(target))
+
 func muzzle(x:float,pilot:int)->Vector2:
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle
  return cam.unproject_position(world(x,731)+tip)
@@ -675,7 +705,7 @@ func sync(b:Battle,x:float,formation):
    tails[i].rotation=Vector3(.055*wave,0,-lean*.33+.11*wave)
    coat[i].rotation=Vector3(.055+.22*absf(lean),0,-.19*lean+.045*wave)
   nyx_tip=nyx_spine.to_global(NYX_MUZZLE)-alternate.global_position
- boss.rotation.z=sin(t*3)*.024
+ pose_boss(b)
  sync_swarm(b)
  allies.visible_instance_count=b.recruits
  if b.recruits and (last_formation!=formation or last_revision!=formation.revision):
@@ -698,10 +728,6 @@ func sync(b:Battle,x:float,formation):
   allies.buffer=packed
   last_formation=formation
   last_revision=formation.revision
- boss.visible=b.boss>0
- var boss_anchor:=boss_target(b.boss_visual_y())+53
- boss.position=world(270,boss_anchor)
- boss.scale=Vector3.ONE*1.17/(ZOOM+(boss_anchor-480)*SLOPE)
  var drain:=0.0
  if b.recruits==256: drain=t-formation.belt_stop if formation.belt_stop>=0 else INF
  scroll_supplies(t,drain)

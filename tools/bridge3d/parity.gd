@@ -263,6 +263,29 @@ func run():
    previous_height=height
   arrival.repel()
   assert(arrival.enemy_y(0)==115)
+ # The boss enters only once. Repulse can return it to the same depth.
+ var duel=Battle.new()
+ duel.boss=Battle.BOSS_HP
+ duel.time=Battle.BOSS_AT
+ scene.pose_boss(duel)
+ assert(scene.boss.position.y<0 and scene.boss_focus.y<scene.TRENCH_END)
+ duel.time+=1.5
+ scene.pose_boss(duel)
+ assert(scene.boss.position.y==0)
+ var entry_pose=scene.boss.transform
+ scene.pose_boss(duel)
+ assert(scene.boss.transform.is_equal_approx(entry_pose))
+ duel.boss_y=Battle.LINE
+ for pilot in 2:
+  duel.hero=pilot
+  for edge in [56,484]:
+   scene.follow(edge,1)
+   scene.sync(duel,edge,game.formation)
+   var target=scene.strike_target(pilot)
+   assert(target.y>580 and target.y<710 and target.x>30 and target.x<510)
+   for side in [-1,1]:
+    var gun=scene.cannon_screen(side)
+    assert((gun.x-scene.boss_focus.x)*side>40 and gun.y<target.y)
  var dense=Battle.new()
  dense.threats.resize(2048)
  dense.threats.fill(390.0)

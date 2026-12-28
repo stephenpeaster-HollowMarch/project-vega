@@ -507,24 +507,45 @@ func draw_front():
  draw_boss_status()
 
 func boss_screen_y()->float:
- return battlefield.boss_target(b.boss_visual_y()) if in_3d() else b.boss_visual_y()
+ return battlefield.boss_focus.y if in_3d() else b.boss_visual_y()
 
 func draw_strike():
  var f:float=1-b.strike_left/Battle.STRIKE_TIME
- var player:=Vector2(battlefield.screen_x(x,731) if in_3d() else x,710)
- var source:=Vector2(battlefield.screen_x(270,boss_screen_y()+53) if in_3d() else 270,boss_screen_y())
+ var player:Vector2=battlefield.strike_target(b.hero) if in_3d() else Vector2(x,710)
+ var source:=Vector2(270,boss_screen_y())
  var flash:float=maxf(0,1-(b.time-b.last_strike)/.23)
  for side in [-1,1]:
-  var muzzle:=source+Vector2(side*53,25) if in_3d() else source
-  draw_line(muzzle,player,Color(RED,.24+.65*f),2+3*f)
+  var muzzle:Vector2=battlefield.cannon_screen(side) if in_3d() else source
+  if in_3d(): draw_line(muzzle,player,Color(INK,.65),6+3*f,true)
+  draw_line(muzzle,player,Color(RED,.45+.55*f),2+3*f,true)
   if flash>0:
    draw_line(muzzle,player,Color(RED,flash),18*flash)
    draw_line(muzzle,player,Color.WHITE,6*flash)
- draw_arc(player,34+34*(1-f),0,TAU,36,RED,3)
+ if in_3d(): draw_arc(player,34+34*(1-f),0,TAU,36,Color(INK,.65),7,true)
+ draw_arc(player,34+34*(1-f),0,TAU,36,RED,3,true)
  draw_rect(Rect2(163,265,214,60),INK)
  label(270,289,"LAST STAND",20,RED)
  label(270,313,"−1 HP  /  −%d SQUAD"%b.strike_loss() if b.recruits else "−1 HP",16)
  draw_rect(Rect2(163,325,214*f,5),RED)
+
+func draw_stomp():
+ var elapsed:float=b.time-Battle.BOSS_AT-battlefield.STOMP_TIME
+ if elapsed<0 or elapsed>=.42: return
+ var t:=elapsed/.42
+ var fade:=1-t
+ var center:Vector2=battlefield.cam.unproject_position(battlefield.boss.position)
+ # Two low expanding arcs throw sparks away from the boots.
+ for side in [-1,1]:
+  var foot:=center+Vector2(side*24,9)
+  var arc:=PackedVector2Array()
+  for i in 17:
+   var angle:=i*PI/16
+   arc.append(foot+Vector2(side*cos(angle),.31*sin(angle))*(12+77*sqrt(t)))
+  draw_polyline(arc,Color(GOLD,fade),1+4*fade,true)
+  for i in 7:
+   var speed:=42+i*8
+   var offset:=Vector2(side*speed*t,68*t*t-(36+(i*29)%57)*t)
+   draw_line(foot+offset*.78,foot+offset,Color(Color.WHITE if i%2 else GOLD,fade),3)
 
 func draw_boss_status():
  # Keep the center open so the boss is visible as soon as it enters.
@@ -541,7 +562,7 @@ func draw_boss_status():
  elif b.boss>0:
   var eta:float=b.boss_eta()
   var tint:=RED if eta<=5 else GOLD
-  var boss_x:float=battlefield.screen_x(270,boss_screen_y()+53) if in_3d() else 270.0
+  var boss_x:float=battlefield.boss_focus.x if in_3d() else 270.0
   var hit:=reactions.hit_strength(1,b.time)
   if hit>0:
    draw_arc(Vector2(boss_x,boss_screen_y()),(84 if in_3d() else 58)+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
@@ -670,7 +691,8 @@ func _draw():
   reds.enemies(self,b)
   blues.allies(self,b.recruits,formation)
  if b.boss>0:
-  if not in_3d(): dot(Vector2(270,boss_screen_y()),45,RED)
+  if in_3d(): draw_stomp()
+  else: dot(Vector2(270,boss_screen_y()),45,RED)
   if not in_3d(): label(270,boss_screen_y()+6,"BOSS",20,INK)
 
  if playing and b.result=="":
@@ -764,7 +786,7 @@ func draw_victory(accent:Color):
   blues.allies(self,b.recruits,formation)
   dot(Vector2(x,714),21,accent)
  var y:float=boss_screen_y()
- var cx:float=battlefield.screen_x(270,y+53) if in_3d() else 270.0
+ var cx:float=battlefield.boss_focus.x if in_3d() else 270.0
  var center:=Vector2(cx,y)
  var t:=minf(1,finish_time/.82)
  if t<1:

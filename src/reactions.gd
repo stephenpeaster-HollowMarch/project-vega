@@ -107,9 +107,11 @@ func volley(canvas,b,scene):
   var origin:=origins[i]
   if scene:
    if b.impact_count>0: end=scene.enemy_screen(end.x,end.y)
+   elif b.boss_damage>0:
+    end=scene.boss_focus+Vector2(end.x-aim,0)
    elif b.fired_lane==1:
-    end.y=scene.boss_target(end.y) if b.boss_damage else scene.approach(end.y)
-    end.x=scene.screen_x(end.x,end.y+53 if b.boss_damage else end.y)
+    end.y=scene.approach(end.y)
+    end.x=scene.screen_x(end.x,end.y)
    else:
     end=scene.supply_target(b.fired_lane)+Vector2(sin(i*17.2)*14,0)
    if i==0:
