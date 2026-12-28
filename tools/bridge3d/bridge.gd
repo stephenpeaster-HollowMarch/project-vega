@@ -33,7 +33,7 @@ func world(px:float,py:float)->Vector3:
 const NEAR_Y:=560.0
 const COMPRESSION:=.28
 const RUNWAY:=NEAR_Y-115.0
-const FAR_SIZE:=.36
+const FAR_SIZE:=.48
 const NEAR_SIZE:=1.17
 const DECK_TOP:=200
 # The first visible helmet is already targetable above the launch trench.
@@ -51,10 +51,12 @@ func depth_size(feet:float)->float:
  return lerpf(FAR_SIZE,NEAR_SIZE,clampf((feet-ENTRY_FEET)/(NEAR_Y-ENTRY_FEET),0,1))
 
 func half_width(y:float)->float:
- return 110+maxf(0,y-390)*.093-50*smoothstep(0,1,(390-y)/170)
+ # The far army fans into a narrower choke. Unit size still recedes.
+ var flare:=maxf(0,(410-y)/180)
+ return 133+82*flare*flare+maxf(0,y-500)*.094
 
 func edge(y:float)->float:
- return half_width(y)+103+maxf(0,y-400)*.09-46*(1-smoothstep(190,354,y))
+ return half_width(y)+81+maxf(0,y-530)*.20
 
 func column(y:float)->float:
  return (half_width(y)-12)/74
@@ -677,7 +679,8 @@ func sync_swarm(b:Battle):
   var feet:=y+remaining*remaining*(COMPRESSION/RUNWAY)+8
   var offset:=feet-480
   var k:=ZOOM+offset*SLOPE
-  var width:=98+maxf(0,feet-390)*.093-50*smoothstep(0,1,(390-feet)/170)
+  var flare:=maxf(0,(410-feet)/180)
+  var width:=121+82*flare*flare+maxf(0,feet-500)*.094
   packed[cursor]=enemy_columns[first+i]*(width/74)/(SCALE*k)
   packed[cursor+8]=offset/(DEPTH_SCALE*k)
   var size:=lerpf(FAR_SIZE,NEAR_SIZE,clampf((feet-ENTRY_FEET)/(NEAR_Y-ENTRY_FEET),0,1))/k
@@ -740,7 +743,7 @@ func pose_boss(b:Battle):
  var rise:=smoothstep(0,.54,age) if entering else 1.0
  var advance:=smoothstep(.16,STOMP_TIME,age) if entering else 1.0
  var anchor:=lerpf(TRENCH_END-3,boss_target(b.boss_visual_y())+53,advance)
- var size:=depth_size(anchor)/(ZOOM+(anchor-480)*SLOPE)
+ var size:=lerpf(1.38,1.0,smoothstep(275,540,anchor))*depth_size(anchor)/(ZOOM+(anchor-480)*SLOPE)
  var settle:=0.0
  if age>=STOMP_TIME and age<STOMP_TIME+.32:
   settle=sin(PI*(age-STOMP_TIME)/.32)

@@ -368,6 +368,16 @@ func draw_pickups(lane:int):
   var text_color:=Color.WHITE if aimed else tint
   var opacity:=smoothstep(220,240,item.y)*(1.0-smoothstep(600,672,item.y))
   if opacity<=0: continue
+  if not selected_item:
+   var font_size:=16 if item.effect==Battle.Conveyor.POWER else 20
+   var baseline:float=p.y+4
+   var font=display_font
+   draw_string_outline(font,Vector2(px-260,baseline),item.caption(),HORIZONTAL_ALIGNMENT_CENTER,520,font_size,6,Color(INK,opacity))
+   draw_string(font,Vector2(px-260,baseline),item.caption(),HORIZONTAL_ALIGNMENT_CENTER,520,font_size,Color(Color.WHITE if not item.blocked else tint,opacity))
+   if item.hp<item.maximum:
+    draw_rect(Rect2(px-23,item.y+4,46,5),Color(INK,opacity))
+    draw_rect(Rect2(px-22,item.y+5,44.0*item.hp/item.maximum,3),Color(tint,opacity))
+   continue
   draw_rect(panel,Color(INK,.91*opacity))
   draw_rect(Rect2(px-width*.5,top,width,2),Color(tint,opacity))
   if aimed: draw_rect(panel.grow(1),Color.WHITE,false,2)
