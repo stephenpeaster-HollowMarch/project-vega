@@ -47,7 +47,7 @@ func run():
    var ground=scene.world(x,y)
    var projected=scene.cam.unproject_position(ground)
    assert(absf(projected.y-y)<.1 and absf(projected.x-scene.screen_x(x,y))<.1)
- for count in [80,160,256]:
+ for count in [1,24,80,160,256]:
   var squad=Game.Formation.new()
   var x:=270.0
   for lane in [0,2,0,1]:
@@ -56,12 +56,16 @@ func run():
     scene.follow(x,1.0/60)
     squad.follow(x,count)
     for i in count:
-     var point=squad.points[i]
+     var point=scene.wing_slot(i,x) if i<scene.WING_SIZE else squad.points[i]
+     if i<scene.WING_SIZE:
+      assert(absf(point.x-x)>44 and point.y>=597 and point.y<=750)
+      if i>=2: assert(point.distance_to(scene.wing_slot(i-2,x))>13)
+
      var px=scene.screen_x(point.x,point.y+4)
      assert(px>=5 and px<=535)
  var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 48
- for batch in [scene.swarm,scene.allies]:
-  assert(batch.mesh.surface_get_array_index_len(0)==3*triangles)
+ assert(scene.swarm.mesh.surface_get_array_index_len(0)==3*triangles)
+ assert(scene.allies.mesh.surface_get_array_index_len(0)==3*triangles*10/6)
  var nyx=scene.alternate.find_children("*","MeshInstance3D",true,false)
  assert(nyx.size()==1 and nyx[0].get_aabb().size.y>1.9)
  for vertex in nyx[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]: assert(vertex.is_finite())

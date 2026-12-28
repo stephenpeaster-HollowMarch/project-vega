@@ -45,7 +45,11 @@ A useful first topic is how short, portrait squad shooters make the choice betwe
 
 ## Current build and handoff
 
-Pickup pass at `c900ada`. Active brackets and tracers share a projected position. The orange drum shows its current multiplier or amount and the exact gain when capped. Reviewed +33, ×2, capped +16, charging prompts and each ability icon. Six suites, six replays, 366 checkpoints and dense image comparisons passed. CPU sync medians were 0.81/1.49/1.24 ms on llvmpipe. Chromium 405×720 touch emulation covered recruiting, pause, resume, frozen screenshot and local arrow/box editing. No feedback sent. Verify physical thumb reach and refine the typography and portrait framing in the device and interface passes. Next start step 3 with Vega v04 scale and the neutral-light bust.
+Step 3 underway in /bridge/. Enlarged Vega and Nyx, raised Vega’s cannon and projected their firing points. The first 24 cobalt riflemen form a V that folds along either rail. Later recruits fill compact rear ranks through 256. Boss projection leaves room for the raised weapon during Last Stand. Keep the GLB arm hierarchy and muzzle offsets in sync when replacing the studies. Next review Vega’s neutral-light bust against v04, then refine Nyx and separate the dense red ranks with shading and silhouettes. Keep every enemy.
+
+Six suites, six synthetic replays, 366 checkpoints and three dense image comparisons passed. CPU sync medians on llvmpipe were 0.85/1.45/1.32 ms for march, Repulse and recovery. Reviewed lane edges and Last Stand. Chromium 405×720 touch emulation verified Nyx recruitment, pause, resume and Comment screenshot capture. No feedback sent. Physical phone performance and thumb reach remain unverified.
+
+Pickup pass at `c900ada`. Active brackets and tracers share a projected position. The orange drum shows its current multiplier or amount and the exact gain when capped.
 
 Coast pass at `a784112` in /bridge/. The original ImageGen harbor texture in `tools/bridge3d/coast.png` sits on a distant unlit plane. The road, targets and actors remain 3D. Only distant travel is compressed. Match `approach()` in the crowd loop, tracers and boss cues. Reviewed the opening, both edges, boss arrival and dense combat against A. The compact health bar leaves the arches visible. Dense ranks still blend together and hero scale needs a pass in step 3.
 

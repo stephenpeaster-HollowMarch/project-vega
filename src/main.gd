@@ -452,7 +452,7 @@ func draw_front():
  draw_boss_status()
 
 func boss_screen_y()->float:
- return battlefield.approach(b.boss_visual_y()) if in_3d() else b.boss_visual_y()
+ return battlefield.boss_target(b.boss_visual_y()) if in_3d() else b.boss_visual_y()
 
 func draw_strike():
  var f:float=1-b.strike_left/Battle.STRIKE_TIME

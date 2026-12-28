@@ -20,6 +20,9 @@ var boss:MeshInstance3D
 var alternate:Node3D
 var lit:MeshInstance3D
 var marker:MeshInstance3D
+var vega_muzzle:Vector3
+const NYX_MUZZLE:=Vector3(1.48,6.99,-5.78)*.22
+const WING_SIZE:=24
 
 # Inverse perspective keeps the simulation's breach time and HUD line exact.
 func world(px:float,py:float)->Vector3:
@@ -233,14 +236,19 @@ func drone(tint:Color,facing:=1)->ArrayMesh:
    [Vector3(0,.35,.17),Vector3(.17,.065,.018),Color("ffec8d")],
    [Vector3(-.157,.23,-.064),Vector3(.074,.24,.34),tint.darkened(.19)],
    [Vector3(.157,.23,-.064),Vector3(.074,.24,.34),tint.darkened(.19)]],facing)
- var shoulder:=Color("11639b")
+ # Forward-facing cobalt riflemen. The camera sees the backpack and
+ # helmet stripe on the negative Z side after the instance half-turn.
+ var ink:=Color("111f43")
  var parts:=[
-  [Vector3(0,.22,0),Vector3(.25,.22,.19),tint.darkened(.2)],
-  [Vector3(0,.393,0),Vector3(.316,.195,.28),tint],
-  [Vector3(0,.403,.143),Vector3(.258,.056,.014),Color("fff3a5")],
-  [Vector3(.147,.257,.053),Vector3(.087,.166,.167),shoulder],
-  [Vector3(-.147,.257,.053),Vector3(.087,.166,.167),shoulder],
-  [Vector3(0,.063,0),Vector3(.213,.125,.135),Color("151b2d")]]
+  [Vector3(0,.245,0),Vector3(.21,.19,.16),ink],
+  [Vector3(0,.41,.023),Vector3(.205,.15,.18),tint],
+  [Vector3(0,.421,-.075),Vector3(.13,.04,.022),Color("b0eeff")],
+  [Vector3(0,.24,-.1),Vector3(.152,.14,.095),tint],
+  [Vector3(0,.247,-.154),Vector3(.105,.05,.022),Color("ffcb49")],
+  [Vector3(-.155,.307,.23),Vector3(.064,.078,.49),ink]]
+ for side in [-1,1]:
+  parts.append([Vector3(side*.137,.276,.015),Vector3(.087,.129,.153),tint])
+  parts.append([Vector3(side*.082,.097,side*.025),Vector3(.094,.194,.119),ink])
  return armor(parts,facing)
 
 # Extrude clipped armor plates along Z. Keep the back faces for the six
@@ -390,7 +398,7 @@ func _ready():
  for slot in 2:
   var batch:MultiMesh=[swarm,allies][slot]
   batch.transform_format=MultiMesh.TRANSFORM_3D
-  batch.mesh=red if slot==0 else drone(Color("54caff"),-1)
+  batch.mesh=red if slot==0 else drone(Color("1755c7"),-1)
   allocate(batch,slot,1024 if slot==0 else 256)
   batch.visible_instance_count=0
   var unit:=MultiMeshInstance3D.new()
@@ -405,9 +413,17 @@ func _ready():
  for part in hero.find_children("*","MeshInstance3D",true,false):
   part.material_override=cel
   part.lod_bias=.35
- hero.scale*=1.46
+ hero.scale*=2.36
+ # The study GLB ships in a relaxed studio pose. Raise the firing arm
+ # and align the plasma barrel with the road, retaining the hand pivot.
+ var cannon:Node3D=hero.find_child("Plasma cannon",true,false)
+ var arm:Node3D=cannon.get_parent().get_parent().get_parent()
+ arm.rotation.x=-.86
+ cannon.get_parent().get_parent().rotation.x=-.79
+ cannon.global_basis=Basis(Vector3.UP,PI)*Basis(Vector3.RIGHT,.05).scaled(cannon.global_basis.get_scale())
+ vega_muzzle=cannon.to_global(Vector3(0,-.39,2.634))-hero.global_position
  alternate=preload("res://stage/nyx.glb").instantiate()
- alternate.scale*=1.18
+ alternate.scale*=1.78
  add_child(alternate)
  for part in alternate.find_children("*","MeshInstance3D",true,false):
   part.material_override=cel
@@ -457,12 +473,35 @@ func sync_swarm(b:Battle):
  buffers[0]=packed
  swarm.buffer=packed
 
+# The first twelve pairs frame the commander. Keep a gap for her weapon
+# and fold the outer wing along the rail when steering toward either edge.
+func wing_slot(index:int,x:float)->Vector2:
+ var side:=1 if index%2 else -1
+ var t:=floorf(index*.5)/11.0
+ var available:=x-21 if side<0 else 519-x
+ var span:=lerpf(minf(62,available*.84),minf(187,available),t)
+ return Vector2(x+side*span,750-153*t)
+
+func boss_target(y:float)->float:
+ # Reserve room for the raised cannon, including during a Repulse.
+ return approach(y)-66*smoothstep(340,572,y)
+
+func muzzle(x:float,pilot:int)->Vector2:
+ var tip:=NYX_MUZZLE*alternate.scale if pilot==Battle.Hero.NYX else vega_muzzle
+ return cam.unproject_position(world(x,731)+tip)
+
 func sync(b:Battle,x:float,formation):
  sync_swarm(b)
  allies.visible_instance_count=b.recruits
  if b.recruits and (last_formation!=formation or last_revision!=formation.revision):
   for i in formation.points.size():
    var slot:Vector2=formation.points[i]
+   if i<WING_SIZE:
+    slot=wing_slot(i,x)
+    var scale_factor:=.86/(ZOOM+(slot.y+4-480)*SLOPE)
+    buffers[1][i*12]=-scale_factor
+    buffers[1][i*12+5]=scale_factor
+    buffers[1][i*12+10]=-scale_factor
    var pos:=world(slot.x,slot.y+4)
    buffers[1][i*12+3]=pos.x
    buffers[1][i*12+11]=pos.z
@@ -470,7 +509,7 @@ func sync(b:Battle,x:float,formation):
   last_formation=formation
   last_revision=formation.revision
  boss.visible=b.boss>0
- var boss_anchor:=approach(b.boss_visual_y())+53
+ var boss_anchor:=boss_target(b.boss_visual_y())+53
  boss.position=world(270,boss_anchor)
  boss.scale=Vector3.ONE*1.17/(ZOOM+(boss_anchor-480)*SLOPE)
  supplies.visible=b.recruits<256

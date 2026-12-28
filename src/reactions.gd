@@ -66,6 +66,7 @@ func gate_hit(canvas,panel:Rect2,lane:int,time:float):
   var spark:=center+velocity*(1-strength)
   canvas.draw_line(spark,spark+velocity*.32,Color(tint,strength),3)
 
+var shooters:=PackedInt32Array()
 var origins:=PackedVector2Array()
 var streaks:=PackedVector2Array()
 var sparks:=PackedVector2Array()
@@ -81,11 +82,13 @@ func capture(b,x:float,formation):
   hit_color[b.fired_lane]=Color.WHITE if b.opened or b.gained else (AMBER if b.fired_lane!=0 else CYAN)
  shot_color=VIOLET if b.hero==Battle.Hero.NYX else (AMBER if b.boost>0 else CYAN)
  var count:=mini(b.firing_squad,Battle.MAX_TRACERS-1)
+ shooters.resize(count)
  origins.resize(count+1)
  origins[0]=Vector2(x,685)
  # Sample one shooter from each band of the squad, cycling through its ranks.
  for i in count:
   var slot:=floori((i+fmod(last_shot*.618,1.0))*b.firing_squad/count)
+  shooters[i]=slot
   origins[i+1]=formation.points[slot]+Vector2(0,-5)
  streaks.resize(origins.size()*2)
  sparks.resize(origins.size()*2)
@@ -106,12 +109,17 @@ func volley(canvas,b,scene):
   if scene:
    if b.impact_count>0: end=scene.enemy_screen(end.x,end.y)
    elif b.fired_lane==1:
-    end.y=scene.approach(end.y)
+    end.y=scene.boss_target(end.y) if b.boss_damage else scene.approach(end.y)
     end.x=scene.screen_x(end.x,end.y+53 if b.boss_damage else end.y)
    else:
     end=scene.supply_target(b.fired_lane)+Vector2(sin(i*17.2)*14,0)
-   origin.x=scene.screen_x(origin.x,731 if i==0 else origin.y+9)
-   if i==0: origin+=Vector2(12,-53) if b.hero==Battle.Hero.NYX else Vector2(25,-13)
+   if i==0:
+    origin=scene.muzzle(origins[0].x,b.hero)
+   elif shooters[i-1]<scene.WING_SIZE:
+    var wing:Vector2=scene.wing_slot(shooters[i-1],origins[0].x)
+    origin=Vector2(scene.screen_x(wing.x+6,wing.y+4),wing.y-16)
+   else:
+    origin.x=scene.screen_x(origin.x,origin.y+9)
 
   var dir:=origin.direction_to(end)
   var tip:=origin.lerp(end,lead)
@@ -122,10 +130,11 @@ func volley(canvas,b,scene):
   if i==0 and b.impact_count and lead>.7:
    canvas.draw_arc(end,7+age*130,0,TAU,12,Color(AMBER,.8),2)
  # Keep the commander readable through volleys crossing the front rank.
- canvas.draw_multiline(streaks,Color(shot_color,.42 if lead<.65 else .88),2)
+ var hue:=AMBER if scene and b.hero==Battle.Hero.VEGA else shot_color
+ canvas.draw_multiline(streaks,Color(hue,.42 if lead<.65 else .88),2)
  canvas.draw_line(streaks[0],streaks[1],Color.WHITE,3)
  if age<.04:
-  canvas.draw_multiline(sparks,shot_color,4)
+  canvas.draw_multiline(sparks,hue,4)
   canvas.draw_multiline(sparks,Color.WHITE,1)
   canvas.draw_circle(sparks[0],5,Color.WHITE)
 
