@@ -2,7 +2,7 @@
 
 Lead a squad across a bridge under siege. Every shot spent recruiting reinforcements gives the horde a little more room to advance.
 
-**Preproduction** · Working title · No engine selected or playable build yet.
+**Godot 4.7.2 prototype** · Open project.godot and press F5 or run `godot` here. Tap to start. Drag or use A/D to change lanes. Activate Overdrive with Space or the bottom button. Run `godot --headless -s tests/battle.gd` for simulation checks. The 2D shapes are temporary. The first encounter tests up to 256 recruits against a boss arriving at 72 seconds.
 
 - [Game design](docs/game-design.md) covers the hero, squad and first encounter.
 - [Vega art direction](art/characters/vega/README.md) tracks the current costume and earlier versions.

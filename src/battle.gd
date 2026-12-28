@@ -1,0 +1,92 @@
+extends RefCounted
+
+# Order of columns: recruits, horde, supply cache.
+var lane := 1
+var recruits := 0
+var health := 5
+var time := 0.0
+var charge := 0.0
+var boost := 0.0
+var threats: Array[float] = []
+var boss := 0.0
+var boss_y := 112.0
+var result := ""
+var kills := 0
+var wave := 0.0
+var volley := 0.0
+var small_hp := 3
+var cache_hp := 72
+var cache_number := 0
+var flash := 0.0
+var target := 0.0
+var fired_lane := 1
+
+
+func activate():
+ if result == "" and charge >= 1:
+  boost = 5
+  charge = 0
+
+func reward() -> String:
+ return "+33" if cache_number % 2 == 0 else "×2"
+
+func shoot():
+ var damage := 1 + mini(recruits, 4) + maxi(0,recruits-4) / 4
+ flash = 0.075
+ fired_lane = lane
+ target = 327
+ if lane == 0 and recruits < 256:
+  small_hp -= damage
+  if small_hp <= 0:
+   recruits += 1
+   small_hp = 3 + recruits * 2
+ elif lane == 2 and recruits < 256:
+  cache_hp -= damage
+  if cache_hp <= 0:
+   recruits = mini(256,recruits + 33 if reward() == "+33" else recruits * 2)
+   cache_number += 1
+   cache_hp = 85 + 12 * recruits
+ else:
+  target = threats[0] if threats.size() else boss_y if boss > 0 else 115.0
+  while damage > 0 and threats.size():
+   threats.pop_front()
+   kills += 1
+   damage -= 1
+  if boss > 0:
+   boss = maxf(0, boss - damage)
+   if boss == 0:
+    result = "Bridge secured"
+
+func tick(dt: float):
+ if result != "":
+  return
+ time += dt
+ flash -= dt
+ boost = maxf(0, boost - dt)
+ charge = minf(1, charge + dt / 25)
+ if time < 72:
+  wave += dt * (3.0 + time * 1.2 + maxf(0, sin(time * 0.6)) * time)
+  while wave >= 1:
+   threats.append(115)
+   wave -= 1
+ elif boss == 0:
+  boss = 5300
+ for i in threats.size():
+  threats[i] += dt * 84
+ if boss > 0:
+  boss_y += dt * 33
+ volley -= dt
+ if volley <= 0:
+  shoot()
+  volley += 1.0 / (18 if boost > 0 else 6)
+ while threats.size() and threats[0] >= 710:
+  threats.pop_front()
+  if recruits > 0:
+   recruits -= 1
+  else:
+   health -= 1
+   if health <= 0:
+    result = "Vega fell"
+    return
+ if boss_y >= 710 and boss > 0:
+  result = "Boss broke through"
