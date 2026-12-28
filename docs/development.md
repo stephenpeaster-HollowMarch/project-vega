@@ -45,7 +45,9 @@ A useful first topic is how short, portrait squad shooters make the choice betwe
 
 ## Current build and handoff
 
-Step 3 underway in /bridge/. Enlarged Vega and Nyx, raised Vega’s cannon and projected their firing points. The first 24 cobalt riflemen form a V that folds along either rail. Later recruits fill compact rear ranks through 256. Boss projection leaves room for the raised weapon during Last Stand. Keep the GLB arm hierarchy and muzzle offsets in sync when replacing the studies. Next review Vega’s neutral-light bust against v04, then refine Nyx and separate the dense red ranks with shading and silhouettes. Keep every enemy.
+Step 3 underway in /bridge/. Narrow scarlet crests, dark helmet rims and amber visors now distinguish packed enemies. Same 48 triangles per optimized unit, one swarm batch. The new center-lane contrast check rejected the old mesh and passed both new mesh variants. Reviewed sparse and packed waves. All three full-geometry and optimized renders matched at 2,048 enemies and 256 allies. All 366 checkpoints matched. CPU sync medians on llvmpipe were 0.88/1.51/1.54 ms for march, Repulse and recovery. Next review Vega’s neutral-light bust against v04, then refine Nyx and enemy variants.
+
+Commander pass at `bf7d60d`. Enlarged Vega and Nyx, raised Vega’s cannon and projected their firing points. The first 24 cobalt riflemen form a V that folds along either rail. Later recruits fill compact rear ranks through 256. Boss projection leaves room for the raised weapon during Last Stand. Keep the GLB arm hierarchy and muzzle offsets in sync when replacing the studies.
 
 Six suites, six synthetic replays, 366 checkpoints and three dense image comparisons passed. CPU sync medians on llvmpipe were 0.85/1.45/1.32 ms for march, Repulse and recovery. Reviewed lane edges and Last Stand. Chromium 405×720 touch emulation verified Nyx recruitment, pause, resume and Comment screenshot capture. No feedback sent. Physical phone performance and thumb reach remain unverified.
 

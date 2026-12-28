@@ -26,8 +26,23 @@ func compare():
   if image.is_empty() or image.get_pixel(10,10)==image.get_pixel(270,312):
    quit(1)
    return
+  if lane==1 and not distinct_ranks(image):
+   push_error("Lost crest separation inside the packed center lane")
+   quit(1)
+   return
   var context=HashingContext.new()
   context.start(HashingContext.HASH_SHA256)
   context.update(image.get_data())
   print("frame ",lane," ",context.finish().hex_encode())
  quit()
+
+# Sample inside the crowd, away from the road, leading edge and HUD.
+# Check two-pixel differences along the march axis at 540x960. A uniform
+# scarlet mass can still pass a pixel match between both mesh variants.
+func distinct_ranks(image:Image)->bool:
+ var edges:=0
+ for y in range(360,500):
+  for x in range(200,340):
+   if absf(image.get_pixel(x,y).r-image.get_pixel(x,y+2).r)>.22:
+    edges+=1
+ return edges>140*140*.10

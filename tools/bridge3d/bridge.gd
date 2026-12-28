@@ -228,14 +228,15 @@ func place(shape:Mesh,pos:Vector3)->MeshInstance3D:
 # Bake a single low-cost armored drone mesh with a contrasting visor.
 func drone(tint:Color,facing:=1)->ArrayMesh:
  if facing>0:
-  # Side thrusters frame a dark faceplate. Keep six solids per drone.
+  # In a packed wave only the crown is visible. Surround the raised
+  # crest with a darker helmet so adjacent units stay distinct from above.
   return armor([
-   [Vector3(0,.12,.025),Vector3(.21,.20,.22),Color("56132c")],
-   [Vector3(0,.31,.015),Vector3(.245,.25,.24),tint],
-   [Vector3(0,.33,.147),Vector3(.238,.14,.036),Color("241932")],
-   [Vector3(0,.35,.17),Vector3(.17,.065,.018),Color("ffec8d")],
-   [Vector3(-.157,.23,-.064),Vector3(.074,.24,.34),tint.darkened(.19)],
-   [Vector3(.157,.23,-.064),Vector3(.074,.24,.34),tint.darkened(.19)]],facing)
+   [Vector3(0,.154,0),Vector3(.215,.307,.19),Color("44132c")],
+   [Vector3(0,.323,.009),Vector3(.241,.173,.24),Color("8e0927"),Color("241326")],
+   [Vector3(0,.419,.002),Vector3(.15,.05,.074),tint],
+   [Vector3(0,.332,.137),Vector3(.157,.055,.021),Color("ffe476")],
+   [Vector3(-.151,.226,-.026),Vector3(.087,.179,.176),Color("fa3523")],
+   [Vector3(.151,.226,-.026),Vector3(.087,.179,.176),Color("fa3523")]],facing)
  # Forward-facing cobalt riflemen. The camera sees the backpack and
  # helmet stripe on the negative Z side after the instance half-turn.
  var ink:=Color("111f43")
@@ -352,7 +353,10 @@ func armor(parts:Array,facing:int)->ArrayMesh:
    var normal:Vector3=a[Mesh.ARRAY_NORMAL][index]
    # Imported box normals can have tiny nonzero components on flat axes.
    if omit_hidden and absf(normal.x)<.5 and normal.y<.5 and normal.z*facing<.5: continue
-   surface.set_color(part[2])
+   var paint:Color=part[2]
+   if part.size()>3 and normal.z>.5:
+    paint=part[3]
+   surface.set_color(paint)
    surface.set_normal(a[Mesh.ARRAY_NORMAL][index])
    surface.add_vertex(part[0]+a[Mesh.ARRAY_VERTEX][index]*part[1])
  var mat:=StandardMaterial3D.new()
@@ -394,7 +398,7 @@ func _ready():
  coast()
  deck()
  supply_tracks()
- var red:=drone(Color("ff294a"))
+ var red:=drone(Color("ff3129"))
  for slot in 2:
   var batch:MultiMesh=[swarm,allies][slot]
   batch.transform_format=MultiMesh.TRANSFORM_3D
