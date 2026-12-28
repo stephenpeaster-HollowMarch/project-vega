@@ -13,6 +13,8 @@ var portrait = Portrait.new()
 const Reactions = preload("res://src/reactions.gd")
 var reactions = Reactions.new()
 var playing := false
+var first_deploy:=true
+var guiding:=false
 var feedback = preload("res://src/feedback.gd").new()
 var history := PackedByteArray()
 var pending_skill := false
@@ -85,6 +87,7 @@ func _physics_process(dt):
   var old_health = b.health
   var old_cache = b.cache_number
   b.tick(dt)
+  if guiding and b.lane==1 and b.impact_count>0 and b.flash>0 and b.recruits>0: guiding=false
   portrait.update(b,old_health,old_cache)
   reactions.tick(b)
   x = move_toward(x, 100 + b.lane * 170, dt * 1450)
@@ -119,6 +122,8 @@ func steer(pos: Vector2, pressed: bool):
    formation=Formation.new()
    portrait = Portrait.new()
    reactions = Reactions.new()
+   guiding=first_deploy
+   first_deploy=false
    playing = true
    history.clear()
    feedback.reset_samples()
@@ -227,7 +232,29 @@ func target_panel(i:int):
   draw_rect(Rect2(cx-53,354,106,9),Color("334961"))
   draw_rect(Rect2(cx-53,354,106.0*hp/maximum,9),tint)
 
+# Contextual help once per session. Leave the center and breach warning clear.
+func guide_lane()->int:
+ if not guiding or not playing or b.result!="" or b.time>=12: return -1
+ if b.seconds_to_line()<=3.0 or b.recruits>=4:
+  return 1 if b.lane!=1 else -1
+ if b.time<4 and b.lane==1 and not b.recruits: return 0
+ return -1
+
+func draw_guide():
+ var lane:=guide_lane()
+ if lane<0: return
+ var cx:=90 if lane==0 or b.lane==0 else 450
+ var tint:=BLUE if lane==0 else GOLD
+ draw_rect(Rect2(cx-76,484,152,64),INK)
+ draw_rect(Rect2(cx-76,484,152,64),tint,false,2)
+ label(cx,510,"MOVE LEFT" if lane==0 else "GO CENTER",17,tint)
+ label(cx,534,"Build squad" if lane==0 else "Stop the rush",17)
+ var sign_x:=1 if lane==1 and cx==90 else -1
+ var center:=Vector2(cx+sign_x*5*sin(b.time*6),570)
+ draw_polyline(PackedVector2Array([center+Vector2(-sign_x*10,-10),center+Vector2(sign_x*4,0),center+Vector2(-sign_x*10,10)]),tint,4)
+
 func draw_front():
+ draw_guide()
  var eta:float=b.seconds_to_line()
  var urgent:=eta<=1.0
  var tint:=RED if urgent else GOLD
@@ -322,10 +349,8 @@ func _draw():
   label(158,34,"BREAKWATER   /   %02ds" % int(b.time),16,GOLD)
  label(270,79,"%s  %d/5       SQUAD  %d       KILLS  %d" % [PILOTS[selected],b.health,b.recruits,b.kills],19)
  if playing and b.result=="":
-  var bar := Rect2(15,876,510,67)
-  if selected == Battle.Hero.VEGA:
-   portrait.paint(self,Rect2(12,866,86,86),portrait.expression(b))
-   bar = Rect2(107,870,420,78)
+  var bar:=Rect2(107,870,420,78)
+  portrait.paint(self,Rect2(12,866,86,86),portrait.expression(b),selected==Battle.Hero.NYX)
   reactions.skill_bar(self,b,bar,SKILLS[selected])
  if not playing or b.result!="":
   draw_rect(Rect2(0,0,540,960),Color("0a1424f9"))
@@ -342,12 +367,8 @@ func _draw():
    var panel := Rect2(cx-115,305,230,310)
    draw_rect(panel,Color("1f3149") if selected==i else INK)
    draw_rect(panel,c if selected==i else Color("30445f"),false,3)
-   if i==Battle.Hero.VEGA:
-    var face = portrait.expression(b) if playing and selected==i else Portrait.Face.SIGNATURE
-    portrait.paint(self,Rect2(cx-63,321,126,126),face)
-   else:
-    draw_arc(Vector2(cx,387),48,0,TAU,64,c,2,true)
-    label(cx,405,PILOTS[i].left(1),52,c)
+   var face=portrait.expression(b) if playing and selected==i else Portrait.Face.SIGNATURE
+   portrait.paint(self,Rect2(cx-63,321,126,126),face,i==Battle.Hero.NYX)
    label(cx,482,PILOTS[i],28)
    label(cx,514,["Plasma cannon","Heavy railgun"][i],18)
    label(cx,562,SKILLS[i],19,c)

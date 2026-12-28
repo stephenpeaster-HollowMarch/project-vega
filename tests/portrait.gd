@@ -38,5 +38,18 @@ func check():
  assert(p.expression(b)==Face.WARNING)
  game.steer(Vector2(270,700),true)
  assert(game.portrait.expression(game.b)==Face.SIGNATURE)
+ game.select(1)
+ game.steer(Vector2(270,700),true)
+ game.b.charge=1
+ game._input(tap)
+ game._physics_process(1.0/60)
+ assert(game.b.boost>0 and game.portrait.expression(game.b)==Face.OVERDRIVE)
+ var regions=[]
+ for face in 6:
+  var rect=game.portrait.nyx_region(face)
+  assert(Rect2(Vector2.ZERO,game.portrait.NYX.get_size()).encloses(rect))
+  assert(rect.size.x>=126)
+  for prev in regions: assert(not rect.intersects(prev))
+  regions.append(rect)
  print("Passed six portrait states, touch activation and retry.")
  quit()

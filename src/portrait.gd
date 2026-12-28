@@ -1,6 +1,7 @@
 extends RefCounted
 
 const SHEET = preload("res://assets/vega-faces.png")
+const NYX=preload("res://assets/nyx-faces.png")
 enum Face { SIGNATURE, CURIOUS, WARNING, FOCUSED, OVERDRIVE, VICTORY }
 # Square face crops exclude the captions, leaving the headset visible.
 const ORIGINS = [Vector2(118,55),Vector2(609,55),Vector2(1101,55),
@@ -20,10 +21,17 @@ func expression(b) -> Face:
  if b.time < 1.5 or b.charge >= 1: return Face.SIGNATURE
  return Face.FOCUSED
 
-func paint(canvas:Node2D, rect:Rect2, face:Face):
- var tint := Color("ffbe62")
+static func nyx_region(face:Face)->Rect2:
+ var tile:=NYX.get_width()/3
+ return Rect2((face%3)*tile,(face/3)*tile,tile,tile).grow(-3)
+
+func paint(canvas:Node2D, rect:Rect2, face:Face, nyx:bool):
+ var tint := Color("d6acff") if nyx else Color("ffbe62")
  if face==Face.WARNING: tint=Color("ff5366")
- elif face==Face.OVERDRIVE: tint=Color("ff7827")
+ elif face==Face.OVERDRIVE: tint=Color("6efaff") if nyx else Color("ff7827")
  elif face==Face.FOCUSED: tint=Color("66dfff")
  canvas.draw_rect(rect,tint)
- canvas.draw_texture_rect_region(SHEET,rect.grow(-3),Rect2(ORIGINS[face],Vector2(320,320)))
+ if nyx:
+  canvas.draw_texture_rect_region(NYX,rect.grow(-3),nyx_region(face))
+ else:
+  canvas.draw_texture_rect_region(SHEET,rect.grow(-3),Rect2(ORIGINS[face],Vector2(320,320)))
