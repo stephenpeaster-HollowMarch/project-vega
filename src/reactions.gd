@@ -66,6 +66,7 @@ func gate_hit(canvas,panel:Rect2,lane:int,time:float):
   var spark:=center+velocity*(1-strength)
   canvas.draw_line(spark,spark+velocity*.32,Color(tint,strength),3)
 
+var shot_centers:=PackedFloat32Array()
 var shooters:=PackedInt32Array()
 var origins:=PackedVector2Array()
 var streaks:=PackedVector2Array()
@@ -83,12 +84,14 @@ func capture(b,x:float,formation):
  shot_color=VIOLET if b.hero==Battle.Hero.NYX else (AMBER if b.boost>0 else CYAN)
  var count:=mini(b.firing_squad,Battle.MAX_TRACERS-1)
  shooters.resize(count)
+ shot_centers.resize(count)
  origins.resize(count+1)
  origins[0]=Vector2(x,685)
  # Sample one shooter from each band of the squad, cycling through its ranks.
  for i in count:
   var slot:=floori((i+fmod(last_shot*.618,1.0))*b.firing_squad/count)
   shooters[i]=slot
+  shot_centers[i]=formation.follower(slot,x)
   origins[i+1]=formation.points[slot]+Vector2(0,-5)
  streaks.resize(origins.size()*2)
  sparks.resize(origins.size()*2)
@@ -116,10 +119,10 @@ func volley(canvas,b,scene):
    if i==0:
     origin=scene.muzzle(origins[0].x,b.hero)
    elif shooters[i-1]<scene.WING_SIZE:
-    var wing:Vector2=scene.squad_slot(shooters[i-1],origins[0].x)
+    var wing:Vector2=scene.squad_slot(shooters[i-1],shot_centers[i-1])
     origin=Vector2(scene.screen_x(wing.x+6,wing.y+4),wing.y-16)
    else:
-    var rear:Vector2=scene.squad_slot(shooters[i-1],origins[0].x)
+    var rear:Vector2=scene.squad_slot(shooters[i-1],shot_centers[i-1])
     origin=Vector2(scene.screen_x(rear.x+3,rear.y+4),rear.y-9)
 
   var dir:=origin.direction_to(end)

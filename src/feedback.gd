@@ -161,7 +161,7 @@ func open(game):
   "front":b.threats[b.head] if b.threats.size()>b.head else null,
   "strike_left":b.strike_left,"boss_hp":b.boss,"boss_y":b.boss_y,"charge":b.charge,"boost":b.boost,
   "cache_hp":b.cache_hp,"cache_number":b.cache_number,"small_hp":b.small_hp,"result":b.result}
- if game.battlefield: state.bound=true
+ if game.battlefield: state.steering=Marshalls.raw_to_base64(game.run_goals)
  var hero:String=game.PILOTS[game.selected]
  report={"nonce":Crypto.new().generate_random_bytes(16).hex_encode(),"build":"breakwater-03",
   "hero":hero,"state":state,"tick":game.history.size(),"inputs":game.history.get_string_from_ascii(),

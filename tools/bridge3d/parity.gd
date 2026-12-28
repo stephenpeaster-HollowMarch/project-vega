@@ -47,28 +47,36 @@ func run():
    var ground=scene.world(x,y)
    var projected=scene.cam.unproject_position(ground)
    assert(absf(projected.y-y)<.1 and absf(projected.x-scene.screen_x(x,y))<.1)
+ # The track carries the selected pickup past the firing zone, then
+ # selects its successor. Pausing and wrapping must not reset damage.
+ for tick in 600:
+  scene.scroll_supplies(tick/60.0)
+  assert(absf(scene.active_row-scene.ACTIVE_PAD)<=scene.PITCH*.5+.001)
+  for i in scene.ROWS:
+   assert(scene.belt_rows[i]>=220 and scene.belt_rows[i]<588)
+   var gap=fposmod(scene.belt_rows[(i+1)%scene.ROWS]-scene.belt_rows[i],368)
+   assert(absf(gap-scene.PITCH)<.01)
+ scene.scroll_supplies(0)
+ assert(scene.active_row==scene.ACTIVE_PAD)
  for count in [1,24,80,160,256]:
   var squad=Game.Formation.new()
   var x:=270.0
-  for lane in [0,2,0,1]:
-   for tick in 32:
-    x=squad.bound(x,lane,1.0/60)
+  for target in [76,464,191,328,270]:
+   squad.goal=target
+   for tick in 68:
+    x=squad.run(x,1.0/60)
     scene.follow(x,1.0/60)
     squad.follow(x,count)
+    if tick==5:
+     assert(squad.follower(255,x)!=x)
+     assert(squad.follower(0,x)!=squad.follower(255,x))
     for i in count:
-     var point=scene.squad_slot(i,x)
-     if i<scene.WING_SIZE:
-      assert(absf(point.x-x)>24 and point.y>=597 and point.y<=750)
-      if i>=2: assert(point.distance_to(scene.squad_slot(i-2,x))>13)
-
-     if squad.flight==1:
-      var radius:=8 if i<scene.WING_SIZE else 4
-      var lateral=absf(point.x-270)
-      var border=scene.half_width(point.y+4)
-      if lane==1: assert(lateral+radius<border)
-      else: assert(lateral-radius>border and lateral+radius<scene.edge(point.y+4))
+     var point=scene.squad_slot(i,squad.follower(i,x))
+     assert(absf(point.x-270)<scene.edge(point.y+4)-8)
      var px=scene.screen_x(point.x,point.y+4)
      assert(px>=5 and px<=535)
+   assert(x==target and squad.follower(255,x)==target)
+   if count==256 and target==76: assert(scene.squad_slot(255,x).x>140)
  # Check actual imported foot joints, including a midair reversal.
  for commander in 2:
   var runner=Game.Formation.new()
@@ -77,13 +85,12 @@ func run():
   scene.sync(test_battle,pos,runner)
   var legs=(scene.feet if commander==0 else scene.nyx_feet).legs
   var ground_y=legs[0].foot.global_position.y
-  for segment in [[0,32],[1,32],[2,32],[1,32],[0,7],[2,36]]:
-   var target:int=segment[0]
-   var start=legs[0].foot.global_position
+  for segment in [[76,42],[270,42],[464,42],[270,42],[76,7],[460,61]]:
+   runner.goal=segment[0]
    var high:=[0.0,0.0]
    for frame in segment[1]:
     test_battle.time+=1.0/60
-    pos=runner.bound(pos,target,1.0/60)
+    pos=runner.run(pos,1.0/60)
     scene.follow(pos,1.0/60)
     runner.follow(pos,24)
     scene.sync(test_battle,pos,runner)
@@ -100,10 +107,9 @@ func run():
       scene.sync(test_battle,pos,runner)
       assert(scene.tails[0].global_transform.is_equal_approx(hair))
       assert(legs[1].foot.global_transform.is_equal_approx(boot))
-    if frame==0 and target==0:
-     assert(legs[0].foot.global_position.distance_to(start)<.025)
-   if runner.recovery==1:
-    assert(minf(high[0],high[1])>.35)
+    assert(minf(legs[0].foot.global_position.y,legs[1].foot.global_position.y)<ground_y+.015)
+   if runner.effort==0:
+    assert(minf(high[0],high[1])>.3)
     assert(absf(legs[0].foot.global_position.y-legs[1].foot.global_position.y)<.001)
  var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 48
  assert(scene.swarm.mesh.surface_get_array_index_len(0)==3*triangles*7/6+6)
@@ -158,6 +164,22 @@ func run():
  for x in [80,155,385,460]:
   game.steer(Vector2(x,680),true)
   assert(game.b.lane==(0 if x==80 else 2 if x==460 else 1))
+ # Steering between lane centers, including keyboard release.
+ game.steer(Vector2(210,691),true)
+ var chosen=game.formation.goal
+ for i in 15: game._physics_process(1.0/60)
+ assert(game.x==chosen and game.x>150 and game.x<250)
+ var held=InputEventKey.new()
+ held.keycode=KEY_D
+ held.pressed=true
+ game._input(held)
+ for i in 4: game._physics_process(1.0/60)
+ held.pressed=false
+ game._input(held)
+ var stopped=game.x
+ for i in 4: game._physics_process(1.0/60)
+ assert(game.x==stopped and stopped>chosen)
+ game.menu.deploy.emit()
  var touch=InputEventScreenTouch.new()
  touch.pressed=true
  touch.position=Vector2(62,401)
@@ -198,7 +220,7 @@ func run():
  dense.threats.fill(390.0)
  dense.recruits=256
  dense.lane=2
- scene.sync(dense,270,game.formation)
+ scene.sync(dense,270,Game.Formation.new())
  assert(not scene.supplies.visible)
  assert(scene.lit.position.x==0 and scene.allies.visible_instance_count==256)
  assert(is_equal_approx(scene.buffers[1][255*12+3],scene.world(scene.squad_slot(255,270).x,scene.squad_slot(255,270).y+4).x))

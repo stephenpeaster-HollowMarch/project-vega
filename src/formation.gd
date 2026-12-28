@@ -65,13 +65,11 @@ func rebuild():
    index+=1
  revision+=1
 
-# The bridge renderer uses a short bound. Lane selection and targeting
-# still change on the input tick. Keep advance() for earlier recordings.
+# Preserve the old lane-change calculation for bound-era recordings.
 var launch:=270.0
 var destination:=270.0
 var flight:=1.0
 var duration:=.25
-var recovery:=1.0
 
 func bound(x:float,lane:int,dt:float)->float:
  var target:=270.0+(lane-1)*REACH
@@ -80,10 +78,46 @@ func bound(x:float,lane:int,dt:float)->float:
   destination=target
   duration=clampf(.10+.15*absf(target-x)/REACH,.12,.4)
   flight=0
-  recovery=0
  if flight<1:
   flight=minf(1,flight+dt/duration)
   if flight>.99999: flight=1
- else:
-  recovery=minf(1,recovery+dt/.15)
  return lerpf(launch,destination,smoothstep(0,1,flight))
+
+# A continuous horizontal goal is independent of the three firing zones.
+# The simulation clock also drives the gait and the followers' memory.
+const RUN_SPEED:=560.0
+const MIN_X:=270.0-REACH
+const MAX_X:=270.0+REACH
+var goal:=270.0
+var run_phase:=0.0
+var effort:=0.0
+var heading:=0.0
+var tracks:=PackedFloat32Array()
+var track_ticks:=0
+
+func run(x:float,dt:float)->float:
+ var next:=move_toward(x,goal,dt*RUN_SPEED)
+ var distance:=next-x
+ if distance!=0:
+  heading=lerpf(heading,signf(distance),minf(1,dt*24))
+  run_phase=fmod(run_phase+absf(distance)*TAU/158,TAU)
+  effort=move_toward(effort,1,dt*16)
+  track_ticks=16
+ else:
+  effort=move_toward(effort,0,dt*9)
+ if tracks.is_empty():
+  tracks.resize(16)
+  tracks.fill(x)
+ if track_ticks>0:
+  for i in range(15,0,-1): tracks[i]=tracks[i-1]
+  tracks[0]=next
+  track_ticks-=1
+  revision+=1
+ return next
+
+func follower(index:int,x:float)->float:
+ if tracks.is_empty(): return x
+ # Small variations inside a rank, increasing lag behind the leader.
+ var delay:=1.0+float(index%7)*.32+float(index)*.043
+ var i:=floori(delay)
+ return lerpf(tracks[i],tracks[i+1],delay-i)

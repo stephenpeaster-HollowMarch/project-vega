@@ -13,8 +13,6 @@ class Leg:
  var ankle:Vector3
  var knee:Vector3
  var side:float
- var previous:=Vector4.ZERO
- var current:=Vector4.ZERO
 
  func _init(root:Node3D,suffix:String):
   hip=root
@@ -44,49 +42,21 @@ class Leg:
 var hips:Node3D
 var legs:Array[Leg]=[]
 var rest:Vector3
-var last_move:RefCounted
-var destination:=270.0
-var old_height:=0.0
-
 func _init(hero:Node3D):
  hips=hero.find_child("Hips",true,false)
  rest=hips.position
  for suffix in ["R","L"]: legs.append(Leg.new(hips,suffix))
 
-func pose(move,x:float,units:float):
- var t:float=move.flight
- var settle:float=move.recovery
- # On a reversal blend from the last visible pose, even if several
- # physics ticks ran since the previous frame. Redrawing stays idempotent.
- if last_move!=move:
-  last_move=move
-  destination=270
-  hips.position=rest
-  for leg in legs: leg.current=Vector4.ZERO
- if destination!=move.destination:
-  destination=move.destination
-  old_height=hips.position.y-rest.y
-  for leg in legs: leg.previous=leg.current
- var blend:=smoothstep(0,.095,t*move.duration)
- var direction:=signf(move.destination-move.launch)
- var lift:=sin(PI*smoothstep(.09,.92,t))
- var dip:=sin(PI*smoothstep(0,.31,t))
- var land:=sin(PI*smoothstep(.84,1.35,t+settle*.35))
- var height:=.39*lift-.36*dip-.46*land
- if old_height!=0: height=lerpf(old_height,height,blend)
+func pose(move):
+ # Opposed swing and stance phases. Lower the pelvis as the planted
+ # leg extends and roll the free boot heel-first into the next step.
+ var power:float=move.effort
+ var phase:float=move.run_phase
+ var height:float=-power*(.18+.24*pow(cos(phase),2))
  hips.position=rest+Vector3.UP*height
  for leg in legs:
-  var lead:=leg.side*direction<0
-  # Counter the moving root while a sole is planted. The leading boot
-  # reaches forward first. The trailing boot settles after impact.
-  var start:float=(x-move.launch)/units
-  var finish:float=(x-move.destination)/units
-  var lateral:=start*(1-smoothstep(.025,.16,t)) if lead else start*(1-smoothstep(.13,.24,t))
-  lateral+=finish*smoothstep(.76,.87,t) if lead else finish*smoothstep(.87,.98,t)
-  var swing:=sin(PI*smoothstep(0,.87,t)) if lead else sin(PI*smoothstep(.13,1.24,t+settle*.24))
-  lateral+=direction*swing*(.25 if lead else -.39)
-  var rise:=swing*(1.35 if lead else 2.04)
-  var stride:=Vector4(lateral,rise,swing*(.74 if lead else -.74),swing*(-.18 if lead else .64))
-  leg.current=leg.previous.lerp(stride,blend) if not leg.previous.is_zero_approx() else stride
-  var step:=leg.current
-  leg.solve(Vector3(step.x,step.y-height,step.z),step.w)
+  var angle:float=phase+(PI if leg.side>0 else 0.0)
+  var swing:=maxf(0,sin(angle))
+  var reach:float=cos(angle)*move.heading*power
+  var lift:=power*swing
+  leg.solve(Vector3(.83*reach,1.17*lift-height,.32*reach-.44*lift),.46*lift)

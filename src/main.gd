@@ -33,6 +33,8 @@ const HOME = Rect2(9,4,130,49)
 var battlefield
 const GRAPHICS=Rect2(224,2,132,55)
 var steering_touch := -1
+var steer_keys:Dictionary={}
+var run_goals:=PackedByteArray()
 var paused := false
 const PAUSE = Rect2(8,3,102,51)
 const RESUME = Rect2(68,448,404,72)
@@ -40,6 +42,7 @@ const EXIT_RUN = Rect2(68,538,404,64)
 
 func set_break(value:bool):
  paused=value
+ steer_keys.clear()
  steering_touch=-1
  feedback.last=0
  queue_redraw()
@@ -104,6 +107,14 @@ var x := 270.0
 
 func _physics_process(dt):
  if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
+  if battlefield:
+   if not steer_keys.is_empty():
+    var direction:=int(steer_keys.has(KEY_RIGHT) or steer_keys.has(KEY_D))-int(steer_keys.has(KEY_LEFT) or steer_keys.has(KEY_A))
+    formation.goal=roundf(clampf(x+direction*Formation.RUN_SPEED*dt,Formation.MIN_X,Formation.MAX_X))
+    b.lane=0 if formation.goal<138 else 2 if formation.goal>402 else 1
+   var goal:=roundi(formation.goal)
+   run_goals.append(goal&255)
+   run_goals.append(goal>>8)
   history.append(48+b.lane+(3 if pending_skill else 0))
   if pending_skill: b.activate()
   pending_skill=false
@@ -125,7 +136,7 @@ func _physics_process(dt):
     if b.cache_number>0: guiding=false
   portrait.update(b,old_health,old_cache)
   reactions.tick(b)
-  x = formation.bound(x,b.lane,dt) if battlefield else Formation.advance(x,b.lane,dt)
+  x = formation.run(x,dt) if battlefield else Formation.advance(x,b.lane,dt)
   if battlefield: battlefield.follow(x,dt)
   formation.follow(x,b.recruits)
   reactions.capture(b,x,formation)
@@ -184,10 +195,17 @@ func steer(pos: Vector2, pressed: bool):
    first_deploy=false
    playing = true
    history.clear()
+   run_goals.clear()
+   steer_keys.clear()
    feedback.reset_samples()
    pending_skill=false
    queue_redraw()
   return
+ if battlefield and pos.y<866:
+  steer_keys.clear()
+  var aim_x:float=pos.x
+  if in_3d(): aim_x+=270-battlefield.screen_x(270,731)
+  formation.goal=roundf(clampf(aim_x,Formation.MIN_X,Formation.MAX_X))
  if pos.y >= 866:
   if pressed: pending_skill=true
  else:
@@ -199,6 +217,8 @@ func steer(pos: Vector2, pressed: bool):
   else: b.lane = 0 if pos.x<140 else 2 if pos.x>400 else 1
 
 func _input(e):
+ if e is InputEventKey and not e.pressed:
+  steer_keys.erase(e.keycode)
  if feedback.capturing: return
  if feedback.modal.visible:
   if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
@@ -266,6 +286,9 @@ func _input(e):
    elif e.keycode in [KEY_RIGHT,KEY_D,KEY_2]: select(1)
    elif e.keycode in [KEY_ENTER,KEY_SPACE]: steer(Vector2(270,680),true)
    return
+  if battlefield and e.keycode in [KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D]:
+   steer_keys[e.keycode]=true
+   return
   match e.keycode:
    KEY_SPACE: pending_skill=true
    KEY_LEFT, KEY_A: b.lane=maxi(0,b.lane-1)
@@ -307,28 +330,30 @@ func draw_pickup(lane:int,tint:Color,hp:int,maximum:int):
  reactions.gate_hit(self,box,lane,b.time)
  var px:=point.x-42 if lane==0 else point.x
  if lane==0:
-  for y in battlefield.TRACK_ROWS:
+  for y in battlefield.belt_rows:
+   if y<244 or y>561: continue
    var center:=Vector2(battlefield.screen_x(battlefield.supply_x(0,y),y),y-5)
    var phase:=fmod(b.time*1.3+y*.015,1.0)
    var radius:float=45*(battlefield.ZOOM+(y-480)*battlefield.SLOPE)
    draw_set_transform(center,0,Vector2(1,.45))
    draw_arc(Vector2.ZERO,radius*(.65+.73*phase),0,TAU,32,Color(BLUE,1-phase),3,true)
    draw_set_transform(Vector2.ZERO)
-   if y==battlefield.ACTIVE_PAD: continue
+   if y==battlefield.active_row: continue
    var x_tag:float=battlefield.screen_x(battlefield.supply_x(0,y),y)+34
    draw_rect(Rect2(x_tag-16,y-42,32,21),INK)
    label(x_tag,y-26,"+1",16,BLUE)
  var badge:=Rect2(px-32,point.y-16,64,32)
  bevel(badge,tint)
  label(px,point.y+8,"+1" if lane==0 else b.reward(),22,color)
- var panel:=Rect2(point.x-55+(lane-1)*8,359,110,27)
+ var top:float=battlefield.active_row+5
+ var panel:=Rect2(point.x-55+(lane-1)*8,top,110,27)
  draw_rect(panel,INK)
- label(panel.get_center().x,377,"%d HP"%hp,16,color)
- draw_rect(Rect2(panel.position.x,381,110,5),Color("384961"))
- draw_rect(Rect2(panel.position.x,381,110.0*hp/maximum,5),tint)
+ label(panel.get_center().x,top+18,"%d HP"%hp,16,color)
+ draw_rect(Rect2(panel.position.x,top+22,110,5),Color("384961"))
+ draw_rect(Rect2(panel.position.x,top+22,110.0*hp/maximum,5),tint)
  if lane==2:
-  draw_rect(Rect2(panel.position.x,386,110,27),Color("06152ad9"))
-  label(panel.get_center().x,406,cache_caption(),16,GOLD if b.cache_total() else RED)
+  draw_rect(Rect2(panel.position.x,top+27,110,27),Color("06152ad9"))
+  label(panel.get_center().x,top+47,cache_caption(),16,GOLD if b.cache_total() else RED)
 
 func target_panel(i:int):
  var cx:=74+i*196
@@ -372,6 +397,15 @@ func draw_full_squad(cx:int,left:bool):
  var side:=0 if left else 2
  var active:bool=b.rail_lane==side and b.rails<Battle.MAX_RAILS
  var tint:=GOLD if active else BLUE
+ # At capacity the conveyors carry damage boosts instead of recruits.
+ if in_3d():
+  for y in battlefield.belt_rows:
+   var px:float=battlefield.screen_x(battlefield.supply_x(side,y),y)
+   var power:float=smoothstep(220,265,y)*(1-smoothstep(538,588,y))
+   for dy in [0,10]:
+    var p:=Vector2(px,y+dy)
+    var arrow:=PackedVector2Array([p+Vector2(-17,-7),p,p+Vector2(17,-7)])
+    draw_polyline(arrow,Color(tint,power*(.95 if active else .38)),4,true)
  var pulse:=reactions.full_strength(b.time)
  var panel:=Rect2(cx-65,269,130,111)
  draw_rect(panel,INK)
