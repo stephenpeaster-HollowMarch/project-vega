@@ -4,9 +4,9 @@ Run `bash tools/bridge3d/build.sh` from the repository root with Godot 4.7.2 and
 
 Tap or drag to steer. On PC use A/D or arrows or click the lane. Tap the portrait or bottom bar or press Space for the ability. C or Comment freezes the game for a private screenshot report. G during play or the graphics button under Pause switches rendering modes with the same simulation. The extra mode is useful for diagnosis. The performance target applies to the 3D mode.
 
-Vega uses the temporary Sunset GLB. Nyx uses a separate 3,352-triangle rigid mesh with twin tails, a split coat and a twin-rail cannon. Both are provisional silhouette studies with a shared cel shader. The 3D hero studies use rigid transforms. Vega has a jointed torso and braid, with a two-segment leg solve and independent ankle rotation during lane changes. Nyx moves as a single mesh. The march shader animates individual enemies and allies on the battle clock.
+Vega uses the temporary Sunset GLB. Nyx uses a separate 3,736-triangle model split into 12 rigid meshes with twin tails, a split coat and a twin-rail cannon. Both are provisional silhouette studies with a shared cel shader. The 3D hero studies use rigid transforms. Vega has a jointed torso and braid, with a two-segment leg solve and independent ankle rotation during lane changes. Nyx shares the leg solver. Her spine carries the cannon while her coat panels and twin tails swing independently. The march shader animates individual enemies and allies on the battle clock.
 
-Regenerate Nyx with Node 24 using `node tools/vega-lab/nyx.js` after installing the locked vega-lab dependencies. This writes `tools/bridge3d/nyx.glb`. The mesh faces negative Z. Check the muzzle offset in src/reactions.gd if changing the rail length or camera. The parity test checks finite vertices, height and commander visibility.
+Regenerate Nyx with Node 24 using `node tools/vega-lab/nyx.js` after installing the locked vega-lab dependencies. This writes `tools/bridge3d/nyx.glb`. The mesh faces negative Z. Check the muzzle offset in tools/bridge3d/bridge.gd if changing the rail length or camera. The parity test checks finite vertices, foot lift and planting, midair reversals, muzzle projection and commander visibility.
 
 ## Loopback video experiment
 

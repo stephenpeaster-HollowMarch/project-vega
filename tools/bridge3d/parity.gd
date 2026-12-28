@@ -70,36 +70,51 @@ func run():
      var px=scene.screen_x(point.x,point.y+4)
      assert(px>=5 and px<=535)
  # Check actual imported foot joints, including a midair reversal.
- var runner=Game.Formation.new()
- var test_battle=Battle.new()
- var pos:=270.0
- scene.sync(test_battle,pos,runner)
- var legs=scene.feet.legs
- var ground_y=legs[0].foot.global_position.y
- for segment in [[0,32],[1,32],[2,32],[1,32],[0,7],[2,36]]:
-  var target:int=segment[0]
-  var start=legs[0].foot.global_position
-  var high:=[0.0,0.0]
-  for frame in segment[1]:
-   test_battle.time+=1.0/60
-   pos=runner.bound(pos,target,1.0/60)
-   runner.follow(pos,24)
-   scene.sync(test_battle,pos,runner)
-   for i in 2:
-    var ankle=legs[i].foot.global_position
-    assert(ankle.is_finite() and ankle.y>=ground_y-.01)
-    high[i]=maxf(high[i],ankle.y-ground_y)
-   if frame==0 and target==0:
-    assert(legs[0].foot.global_position.distance_to(start)<.025)
-  if runner.recovery==1:
-   assert(minf(high[0],high[1])>.35)
-   assert(absf(legs[0].foot.global_position.y-legs[1].foot.global_position.y)<.001)
+ for commander in 2:
+  var runner=Game.Formation.new()
+  var test_battle=Battle.new(commander)
+  var pos:=270.0
+  scene.sync(test_battle,pos,runner)
+  var legs=(scene.feet if commander==0 else scene.nyx_feet).legs
+  var ground_y=legs[0].foot.global_position.y
+  for segment in [[0,32],[1,32],[2,32],[1,32],[0,7],[2,36]]:
+   var target:int=segment[0]
+   var start=legs[0].foot.global_position
+   var high:=[0.0,0.0]
+   for frame in segment[1]:
+    test_battle.time+=1.0/60
+    pos=runner.bound(pos,target,1.0/60)
+    scene.follow(pos,1.0/60)
+    runner.follow(pos,24)
+    scene.sync(test_battle,pos,runner)
+    for i in 2:
+     var ankle=legs[i].foot.global_position
+     assert(ankle.is_finite() and ankle.y>=ground_y-.01)
+     high[i]=maxf(high[i],ankle.y-ground_y)
+    if commander==Battle.Hero.NYX:
+     var projected=scene.cam.unproject_position(scene.nyx_spine.to_global(scene.NYX_MUZZLE))
+     assert(projected.distance_to(scene.muzzle(pos,commander))<.01)
+     if frame==6:
+      var hair=scene.tails[0].global_transform
+      var boot=legs[1].foot.global_transform
+      scene.sync(test_battle,pos,runner)
+      assert(scene.tails[0].global_transform.is_equal_approx(hair))
+      assert(legs[1].foot.global_transform.is_equal_approx(boot))
+    if frame==0 and target==0:
+     assert(legs[0].foot.global_position.distance_to(start)<.025)
+   if runner.recovery==1:
+    assert(minf(high[0],high[1])>.35)
+    assert(absf(legs[0].foot.global_position.y-legs[1].foot.global_position.y)<.001)
  var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 48
  assert(scene.swarm.mesh.surface_get_array_index_len(0)==3*triangles*7/6+6)
  assert(scene.allies.mesh.surface_get_array_index_len(0)==3*triangles*10/6+6)
  var nyx=scene.alternate.find_children("*","MeshInstance3D",true,false)
- assert(nyx.size()==1 and nyx[0].get_aabb().size.y>1.9)
- for vertex in nyx[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]: assert(vertex.is_finite())
+ assert(nyx.size()==12)
+ var faces:=0
+ for node in nyx:
+  faces+=node.mesh.get_faces().size()/3
+  for vertex in node.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]: assert(vertex.is_finite())
+ assert(faces>3300 and faces<4000)
  for strategy in 3:
   var pilot:=1 if strategy==2 else 0
   game.select(pilot)

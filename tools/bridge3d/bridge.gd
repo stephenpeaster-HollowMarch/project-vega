@@ -22,7 +22,7 @@ var alternate:Node3D
 var lit:MeshInstance3D
 var marker:MeshInstance3D
 var vega_muzzle:Vector3
-const NYX_MUZZLE:=Vector3(1.48,6.99,-5.78)*.22
+const NYX_MUZZLE:=Vector3(-1.48,6.99-5.48,5.78)
 const WING_SIZE:=24
 
 # Inverse perspective keeps the simulation's breach time and HUD line exact.
@@ -438,7 +438,10 @@ var braid:Node3D
 var cannon:Node3D
 var spine_rest:Basis
 var braid_rest:Basis
-var nyx_rest:Basis
+var nyx_feet:RefCounted
+var nyx_spine:Node3D
+var tails:Array[Node3D]=[]
+var coat:Array[Node3D]=[]
 var nyx_tip:Vector3
 
 func _ready():
@@ -497,8 +500,12 @@ func _ready():
  alternate=preload("res://stage/nyx.glb").instantiate()
  alternate.scale*=1.78
  add_child(alternate)
- nyx_rest=alternate.basis
- nyx_tip=NYX_MUZZLE*alternate.scale
+ nyx_feet=preload("res://stage/footwork.gd").new(alternate)
+ nyx_spine=alternate.find_child("Spine",true,false)
+ for side in ["R","L"]:
+  tails.append(nyx_spine.find_child("Tail"+side,true,false))
+  coat.append(nyx_feet.hips.find_child("Coat"+side,true,false))
+ nyx_tip=nyx_spine.to_global(NYX_MUZZLE)-alternate.global_position
  for part in alternate.find_children("*","MeshInstance3D",true,false):
   part.material_override=cel
  var ring:=TorusMesh.new()
@@ -576,7 +583,8 @@ func muzzle(x:float,pilot:int)->Vector2:
 func sync(b:Battle,x:float,formation):
  # Sample simulation time so pausing and opening Comment freeze every pose.
  var t:=float(b.time)
- if b.hero==0: feet.pose(formation,x,feet.hips.global_basis.get_scale().x*SCALE*(ZOOM+251*SLOPE))
+ var rig:=feet if b.hero==Battle.Hero.VEGA else nyx_feet
+ rig.pose(formation,x,rig.hips.global_basis.get_scale().x*SCALE*(ZOOM+251*SLOPE))
  var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
  var breath:=sin(t*3.7)
  march.set_shader_parameter("newest",b.kills+b.passed+b.threats.size()-b.head-1)
@@ -586,9 +594,13 @@ func sync(b:Battle,x:float,formation):
  spine.basis=Basis(Vector3.FORWARD,-lean*.21+breath*.023)*Basis(Vector3.RIGHT,breath*.034-kick*.105)*spine_rest
  braid.basis=Basis(Vector3.FORWARD,.21*lean+.13*sin(t*4.3))*braid_rest
  vega_muzzle=cannon.to_global(Vector3(0,-.39,2.634))-hero.global_position
- var pose:=Basis(Vector3.FORWARD,lean*.116+breath*.017)*Basis(Vector3.RIGHT,.017*breath+kick*.045)
- alternate.basis=pose*nyx_rest
- nyx_tip=pose*(NYX_MUZZLE*nyx_rest.get_scale())
+ if b.hero==Battle.Hero.NYX:
+  nyx_spine.rotation=Vector3(.03*breath-.09*kick,0,lean*.19+.023*breath)
+  for i in 2:
+   var wave:=sin(t*4.4+i*.7)
+   tails[i].rotation=Vector3(.055*wave,0,-lean*.33+.11*wave)
+   coat[i].rotation=Vector3(.055+.22*absf(lean),0,-.19*lean+.045*wave)
+  nyx_tip=nyx_spine.to_global(NYX_MUZZLE)-alternate.global_position
  boss.rotation.z=sin(t*3)*.024
  sync_swarm(b)
  allies.visible_instance_count=b.recruits
