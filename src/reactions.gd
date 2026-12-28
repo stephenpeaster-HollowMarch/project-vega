@@ -144,9 +144,14 @@ func ability(canvas,b,x:float,scene):
 func ready_hint(b)->String:
  if b.hero==Battle.Hero.VEGA: return "TAP OR SPACE   /   3× FIRE FOR 5 s"
  if b.boss<=0: return "TAP OR SPACE   /   PUSH BACK"
- var gain:float=b.push_distance()/Battle.BOSS_SPEED
- if gain<.5 and b.head==b.threats.size(): return "LET THE BOSS ADVANCE"
- return "TAP OR SPACE   /   DELAY %.1f s"%gain if gain>=.5 else "TAP OR SPACE   /   PUSH BACK"
+ var distance:float=b.push_distance()
+ var gain:=distance/Battle.BOSS_SPEED
+ if distance>=Battle.PUSH_LIMIT:
+  return "TAP OR SPACE   /   MAX DELAY %.1f s"%gain
+ # A drone can cross while waiting for the boss to advance.
+ if b.head<b.threats.size(): return "TAP OR SPACE   /   PUSH BACK"
+ var wait:=ceilf(10*(Battle.PUSH_LIMIT-distance)/Battle.BOSS_SPEED)/10
+ return "DELAY %.1f s   /   MAX PUSH IN %.1f s"%[gain,wait]
 
 func skill_bar(canvas,b,bar:Rect2,skill:String):
  var active:bool=b.boost>0
@@ -161,6 +166,12 @@ func skill_bar(canvas,b,bar:Rect2,skill:String):
  var hint:="READY IN %d s"%maxi(1,ceili((1-b.charge)*Battle.CHARGE_TIME))
  if ready:
   hint=ready_hint(b)
+  if not vega and b.boss>0:
+   var fraction:float=b.push_distance()/Battle.PUSH_LIMIT
+   var track:=Rect2(bar.position+Vector2(4,4),Vector2(bar.size.x-8,5))
+   canvas.draw_rect(track,INK)
+   canvas.draw_rect(Rect2(track.position,Vector2(track.size.x*fraction,5)),CYAN if fraction>=1 else VIOLET)
+   if fraction>=1: skill="REPULSE   /   MAX"
   var glow:=.5+.35*sin(float(b.time)*5)
   canvas.draw_rect(bar.grow(4),Color(tint,glow),false,2)
  if active: hint="3× FIRE RATE   /   %.1f s"%(ceilf(b.boost*10)/10.0) if vega else "PUSHING ENEMIES BACK"

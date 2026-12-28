@@ -63,6 +63,14 @@ func check():
  game.b.result="Vega fell"
  game.b.charge=1
  assert("Repulse" in game.run_tip())
+ game.b.result="Boss broke through"
+ assert("Repulse at MAX" in game.run_tip())
+ game.b.charge=0
+ game.b.push_time=Game.Battle.BOSS_AT+2
+ game.b.boss_push=66
+ assert("Repulse at MAX" in game.run_tip())
+ game.b.boss_push=Game.Battle.PUSH_LIMIT
+ assert("MAX" not in game.run_tip())
  game.steer(game.DEPLOY.get_center(),true)
  assert(game.playing and game.b.hero==1 and game.b.result=="")
  game.menu.hide()

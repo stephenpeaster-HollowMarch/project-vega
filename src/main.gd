@@ -143,6 +143,9 @@ func run_tip()->String:
   return "Try the other commander for a new challenge."
  if b.result=="Boss broke through" and b.aim_lane()!=1:
   return "Hold center to fire at the boss."
+ if b.result=="Boss broke through" and b.hero==Battle.Hero.NYX:
+  if b.charge>=1 or (b.push_time>=Battle.BOSS_AT and b.boss_push<Battle.PUSH_LIMIT):
+   return "Tap Repulse at MAX for the longest delay."
  if b.result=="Boss broke through" and b.cache_number>=2 and b.recruits<BOSS_GOAL:
   return "Aim for %d recruits before the boss."%BOSS_GOAL
  if b.charge>=1:

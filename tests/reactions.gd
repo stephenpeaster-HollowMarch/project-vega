@@ -116,6 +116,20 @@ func check_repulse():
  assert(b.boss_damage==2 and fx.hit_strength(1,b.time)==1)
 
 func check_boss_push():
+ # The first full push should buy enough time for a 150-recruit clear.
+ for wait in [false,true]:
+  var run=Battle.new(Battle.Hero.NYX)
+  run.time=Battle.BOSS_AT
+  run.recruits=150
+  run.charge=1
+  var hud=Reactions.new()
+  for frame in 1500:
+   run.tick(1.0/60)
+   if run.result!="": break
+   if run.charge>=1 and (not wait or "MAX DELAY" in hud.ready_hint(run)):
+    run.activate()
+  assert(run.result==("Bridge secured" if wait else "Boss broke through"))
+  assert((run.boss_push==Battle.PUSH_LIMIT)==wait)
  var fx=Reactions.new()
  for distance in [0,66,160,380]:
   var b=Battle.new(Battle.Hero.NYX)
@@ -126,8 +140,13 @@ func check_boss_push():
   var before=b.boss_y
   var eta=b.boss_eta()
   var gain=minf(distance,160)/Battle.BOSS_SPEED
-  if distance==0: assert("ADVANCE" in fx.ready_hint(b))
-  else: assert("DELAY %.1f s"%gain in fx.ready_hint(b))
+  assert("DELAY %.1f s"%gain in fx.ready_hint(b))
+  if distance<Battle.PUSH_LIMIT:
+   assert("MAX PUSH IN" in fx.ready_hint(b))
+   b.threats.append(700)
+   assert("PUSH BACK" in fx.ready_hint(b))
+   b.threats.clear()
+  else: assert("MAX DELAY" in fx.ready_hint(b))
   b.activate()
   assert(is_equal_approx(b.boss_eta(),eta+gain))
   assert(is_equal_approx(b.boss_visual_y(),before))
