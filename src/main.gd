@@ -110,8 +110,8 @@ func _draw():
  label(270,917,skill+"  •  ACTIVE" if b.boost>0 else ("TAP FOR "+skill if b.charge>=1 else skill+"  %d%%" % int(b.charge*100)),22)
  if not playing or b.result!="":
   draw_rect(Rect2(0,0,540,960),Color("0a1424f9"))
-  label(270,95,"P R O J E C T    /    V E G A",17,BLUE)
-  label(270,164,"BREAKWATER",51)
+  label(270,95,"01   /   OPERATION BREAKWATER",17,BLUE)
+  label(270,164,"BULLET BELLES",51)
   label(270,213,b.result if playing else "Choose your commander",25,accent)
   label(270,253,("%d kills   /   %ds" % [b.kills,b.time]) if playing else "Hold the bridge. Defeat the boss.",18)
   for i in 2:

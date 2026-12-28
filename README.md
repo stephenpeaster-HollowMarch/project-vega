@@ -1,4 +1,6 @@
-# Project Vega
+# Bullet Belles
+
+**Mission 01 · Operation Breakwater**
 
 Lead a squad across a bridge under siege. Every shot spent recruiting reinforcements gives the horde a little more room to advance.
 

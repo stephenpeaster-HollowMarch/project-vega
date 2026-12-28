@@ -1,4 +1,4 @@
-# Project Vega
+# Bullet Belles
 
 Codex leads development. Ask Metatron (Muse) via Vega Relay for research, review and routine coordination first. Stephen owns creative decisions. Confirm specific spending authority before any purchase. Do not share credentials through Relay.
 
