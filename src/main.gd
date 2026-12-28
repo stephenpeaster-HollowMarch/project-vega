@@ -14,6 +14,8 @@ const Reactions = preload("res://src/reactions.gd")
 var reactions = Reactions.new()
 var playing := false
 var first_deploy:=true
+var learned_double:=false
+var returning_from_double:=false
 var guiding:=false
 var defended_at:=-1.0
 var feedback = preload("res://src/feedback.gd").new()
@@ -88,6 +90,10 @@ func _physics_process(dt):
   var old_health = b.health
   var old_cache = b.cache_number
   b.tick(dt)
+  if b.opened and old_cache==1 and b.gained>0 and not learned_double:
+   learned_double=true
+   returning_from_double=true
+  if b.lane==1: returning_from_double=false
   if guiding:
    if b.time>=16: guiding=false
    elif b.fired_lane==1 and b.impact_count>0 and b.flash>0 and b.firing_squad>0:
@@ -128,6 +134,7 @@ func steer(pos: Vector2, pressed: bool):
    portrait = Portrait.new()
    reactions = Reactions.new()
    defended_at=-1.0
+   returning_from_double=false
    guiding=first_deploy
    first_deploy=false
    playing = true
@@ -242,8 +249,26 @@ func target_panel(i:int):
    draw_rect(Rect2(cx-68,381,136,32),INK)
    label(cx,403,"%d TOTAL"%total if total else "Recruit first",16,GOLD if total else RED)
 
+   if total and not learned_double and b.cache_number==1 and not guiding and b.time<Battle.BOSS_AT-5 and b.time>=reactions.injury_until:
+    draw_cache_tip(cx)
+
+func draw_cache_tip(cx:int):
+ var window:int=b.cache_window()
+ var defend:=window==Battle.CacheWindow.DEFEND
+ var tint:=RED if defend and b.lane!=1 else BLUE if defend else GOLD
+ var title:="GO CENTER" if b.lane!=1 else "HOLD CENTER"
+ var hint:="Damage stays" if b.cache_hp<b.cache_max else "Clear the rush"
+ if not defend:
+  title="SHORT BURST" if window==Battle.CacheWindow.CHIP else "FINISH ×2"
+  hint="Damage stays" if window==Battle.CacheWindow.CHIP else "Fire right"
+ draw_rect(Rect2(cx-76,415,152,61),INK)
+ draw_rect(Rect2(cx-76,415,152,61),tint,false,2)
+ label(cx,439,title,17,tint)
+ label(cx,463,hint,16)
+
 # Contextual help once per session. Leave the center and breach warning clear.
 func guide_lane()->int:
+ if returning_from_double and playing and b.result=="" and b.lane!=1: return 1
  if not guiding or not playing or b.result!="" or b.time>=16: return -1
  # A threatened line always takes priority over a reward.
  var eta:float=b.seconds_to_line()

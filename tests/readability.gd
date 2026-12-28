@@ -7,7 +7,9 @@ func _init():
 
 func check():
  for pilot in 2:
-  for interval in [15,30,60,90]: follow_prompts(pilot,interval)
+  for interval in [15,30,60,90]:
+   follow_prompts(pilot,interval)
+   double_cache(pilot,interval)
  var b=Battle.new(Battle.Hero.NYX)
  assert(is_inf(b.seconds_to_line()))
  b.threats.assign([709.0,542.0])
@@ -107,4 +109,34 @@ func follow_prompts(pilot:int,interval:int):
  game._input(tap)
  game._physics_process(1.0/60)
  assert(game.b.boost>0 and game.b.lane==1 and game.history[-1]==52)
+ game.queue_free()
+
+func double_cache(pilot:int,interval:int):
+ var game=Game.new()
+ root.add_child(game)
+ game.menu.hide()
+ game.select(pilot)
+ game.steer(game.DEPLOY.get_center(),true)
+ var b=game.b
+ var chipped:=false
+ var returned:=false
+ var finishing:=false
+ for frame in 1800:
+  if frame>0 and frame%interval==0:
+   var lane=game.guide_lane()
+   if not game.guiding and b.cache_number==1:
+    var advice=b.cache_window()
+    lane=1 if advice==Battle.CacheWindow.DEFEND else 2
+    if advice==Battle.CacheWindow.CHIP: chipped=true
+    if lane==1 and b.cache_hp<b.cache_max: returned=true
+    if advice==Battle.CacheWindow.FINISH: finishing=true
+   if lane>=0: game.steer(Vector2(90+lane*180,410),true)
+  game._physics_process(1.0/60)
+  if game.learned_double: break
+ assert(chipped and returned and finishing)
+ assert(game.learned_double and b.cache_number==2 and b.recruits>=74 and b.passed==0)
+ assert(game.guide_lane()==1)
+ game.steer(Vector2(270,410),true)
+ game._physics_process(1.0/60)
+ assert(game.guide_lane()==-1 and not game.returning_from_double)
  game.queue_free()

@@ -112,10 +112,33 @@ func cache_total()->int:
 func aim_lane() -> int:
  return 1 if recruits==256 else lane
 
-func shoot():
+func shot_damage()->int:
  var damage := 1 + mini(recruits, 4) + maxi(0,recruits-4) / 4
  if hero == Hero.NYX:
   damage *= 2
+ return damage
+
+func shot_interval()->float:
+ return 1.0 / (3 if hero == Hero.NYX else (18 if boost > 0 else 6))
+
+# Compare the final shot with the lead enemy. Allow time for the player
+# to return and fire in center. Never assume an unused ability.
+enum CacheWindow { DEFEND, CHIP, FINISH }
+func cache_window()->CacheWindow:
+ var eta:=minf(seconds_to_line(),(LINE-115.0)/MARCH_SPEED)
+ # Clear space before leaving center, then commit until the retreat threshold.
+ var reserve:=3.0 if lane==2 else 5.5
+ if eta<=reserve or boss_countdown()>0 or boss>0 or recruits==256 or not cache_total():
+  return CacheWindow.DEFEND
+ var gaps:=ceili(float(cache_hp)/shot_damage())-1
+ var fast:=0
+ if hero==Hero.VEGA and boost>volley:
+  fast=mini(gaps,floori((boost-volley)/shot_interval()))
+ var duration:=volley+fast*shot_interval()+(gaps-fast)/(3.0 if hero==Hero.NYX else 6.0)
+ return CacheWindow.FINISH if duration+3.0<eta else CacheWindow.CHIP
+
+func shoot():
+ var damage:=shot_damage()
  shot_number += 1
  firing_squad = recruits
  flash = FLASH_TIME
@@ -181,7 +204,7 @@ func tick(dt: float):
  volley -= dt
  if volley <= 0:
   shoot()
-  volley += 1.0 / (3 if hero == Hero.NYX else (18 if boost > 0 else 6))
+  volley += shot_interval()
  while head < threats.size() and threats[head] >= LINE:
   head += 1
   passed+=1

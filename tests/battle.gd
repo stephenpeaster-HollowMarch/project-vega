@@ -25,6 +25,24 @@ func _init():
    assert(game.cache_total()==expected)
    game.shoot()
    assert(game.recruits==expected and game.gained==expected-size)
+ var gate=Battle.new()
+ gate.recruits=37
+ gate.cache_number=1
+ gate.cache_hp=529
+ assert(gate.cache_window()==Battle.CacheWindow.CHIP)
+ gate.boost=5
+ assert(gate.cache_window()==Battle.CacheWindow.FINISH)
+ gate.boost=.1
+ assert(gate.cache_window()==Battle.CacheWindow.CHIP)
+ gate.threats.assign([Battle.LINE-4*Battle.MARCH_SPEED])
+ assert(gate.cache_window()==Battle.CacheWindow.DEFEND)
+ gate.lane=2
+ assert(gate.cache_window()==Battle.CacheWindow.CHIP)
+ gate.threats[0]=Battle.LINE-3*Battle.MARCH_SPEED
+ assert(gate.cache_window()==Battle.CacheWindow.DEFEND)
+ gate.threats.clear()
+ gate.time=Battle.BOSS_AT-4
+ assert(gate.cache_window()==Battle.CacheWindow.DEFEND)
  var nyx=Battle.new(Battle.Hero.NYX)
  nyx.threats.assign([650.0,300.0])
  nyx.charge=1
