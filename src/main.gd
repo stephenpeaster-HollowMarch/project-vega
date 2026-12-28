@@ -208,19 +208,18 @@ func steer(pos: Vector2, pressed: bool):
  if battlefield and pos.y<866:
   steer_keys.clear()
   var aim_x:float=pos.x
-  if in_3d(): aim_x+=270-battlefield.screen_x(270,731)
+  # The lower screen is a fixed steering surface even as the camera travels.
   formation.goal=roundf(clampf(aim_x,Formation.MIN_X,Formation.MAX_X))
  if pos.y >= 866:
   if pressed: pending_skill=true
  else:
   if in_3d():
-   var side:=pickup_lane_at(pos)
+   var side:=pickup_lane_at(pos) if pressed and pos.y<625 else -1
    if side>=0:
+    formation.goal=Formation.MIN_X if side==0 else Formation.MAX_X
     b.lane=side
     return
-   var limit:float=battlefield.half_width(pos.y)
-   var center:float=battlefield.screen_x(270,pos.y)
-   b.lane=0 if pos.x<center-limit else 2 if pos.x>center+limit else 1
+   b.lane=0 if pos.x<138 else 2 if pos.x>402 else 1
   else: b.lane = 0 if pos.x<140 else 2 if pos.x>400 else 1
 
 func _input(e):
@@ -341,9 +340,10 @@ func rail_panel(cx:int)->Rect2:
 # the funnel that vertical difference can put its label over the center.
 func pickup_lane_at(pos:Vector2)->int:
  if pos.y<150 or pos.y>680: return -1
- var lane:=0 if pos.x<270 else 2
+ var lane:=0 if pos.x<battlefield.screen_x(270,pos.y) else 2
  if b.recruits==Formation.CAPACITY:
-  if rail_panel(74+196*lane).has_point(pos): return lane
+  for side in [0,2]:
+   if rail_panel(74+196*side).has_point(pos): return side
   for row in battlefield.belt_rows:
    if row<230 or absf(pos.y-row-5)>19: continue
    var arrow_x:float=battlefield.screen_x(battlefield.supply_x(lane,row),row)
@@ -353,6 +353,7 @@ func pickup_lane_at(pos:Vector2)->int:
  for item in b.belt.tracks[lane]:
   if item.hp<=0 or item.y<220 or item.y>=672 or pos.y<item.y-87 or pos.y>item.y+30: continue
   var point:Vector2=battlefield.supply_target(lane,item.y)
+  if point.x<0 or point.x>540: continue
   var panel:=reward_panel(item,point)
   if b.belt.focus[lane]==item:
    if panel.grow(5).has_point(pos): return lane
@@ -367,7 +368,7 @@ func draw_pickups(lane:int):
  for item in b.belt.tracks[lane]:
   if item.y>1000 or item.y<220: continue
   var p:Vector2=battlefield.supply_target(lane,item.y)
-  if p.x< -40 or p.x>580: continue
+  if p.x<0 or p.x>540: continue
   var tint:=BLUE if lane==0 else GOLD
   if item.effect==Battle.Conveyor.DOUBLE: tint=VIOLET
   if item.effect==Battle.Conveyor.HEAL: tint=Color("6affba")
@@ -403,7 +404,7 @@ func draw_pickups(lane:int):
   var top:=panel.position.y
   var width:=panel.size.x
   var text_color:=Color.WHITE if aimed else tint
-  var opacity:=smoothstep(220,240,item.y)*(1.0-smoothstep(600,672,item.y))
+  var opacity:=smoothstep(220,240,item.y)*(1.0-smoothstep(600,672,item.y))*smoothstep(0,30,minf(p.x,540-p.x))
   if opacity<=0: continue
   if not selected_item:
    var font_size:=16 if item.effect==Battle.Conveyor.POWER else 20
@@ -576,11 +577,7 @@ func draw_front():
  var urgent:=eta<=1.0
  var tint:=RED if urgent else GOLD
  var y:=Battle.LINE
- if in_3d() and eta>2.0:
-  for side in [-1,1]:
-   var p:=Vector2(270+side*138,y)
-   draw_line(p,p+Vector2(side*126,0),Color(RED,.65),2)
- else:
+ if not in_3d() or eta<=2.0:
   draw_line(Vector2(5,y),Vector2(535,y),tint if eta<=2.0 else RED,4 if urgent else 2)
  if b.strike_left>0:
   draw_strike()
@@ -928,7 +925,7 @@ func draw_breach():
  # The last drone has already left the active queue. Its ID survives compaction.
  var impact:=Vector2(270,Battle.LINE)
  if boss:
-  impact.x=battlefield.screen_x(x,731) if in_3d() else x
+  impact.x=battlefield.actor_x(x,731) if in_3d() else x
  else:
   impact.x=Battle.enemy_x(b.kills+b.passed-1,in_3d())
   if in_3d(): impact=battlefield.enemy_screen(impact.x,Battle.LINE)

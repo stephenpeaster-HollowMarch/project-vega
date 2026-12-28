@@ -136,7 +136,8 @@ func volley(canvas,b,scene):
     origin=scene.muzzle(origins[0].x,b.hero)
    else:
     var ground:=origin.y+9
-    origin=Vector2(scene.screen_x(origin.x+7*shot_size,ground),ground-21*shot_size)
+    origin=scene.cam.unproject_position(scene.ally_world(origin.x+7*shot_size,ground))
+    origin.y-=47*shot_size
 
   var dir:=origin.direction_to(end)
   var tip:=origin.lerp(end,lead)
@@ -169,7 +170,7 @@ func volley(canvas,b,scene):
 func ability(canvas,b,x:float,scene):
  if b.boost<=0: return
  if b.hero==Battle.Hero.VEGA:
-  if scene: x=scene.screen_x(x,731)
+  if scene: x=scene.actor_x(x,731)
   var angle:float=b.time*4
   for side in [0,PI]:
    canvas.draw_arc(Vector2(x,710),36,angle+side,angle+side+2.2,18,AMBER,3)

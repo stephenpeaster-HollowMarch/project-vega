@@ -45,18 +45,22 @@ func run():
  scene.breakup(.91)
  for piece in scene.debris: assert(not piece.visible)
  assert(scene.approach(115)>scene.DECK_TOP and scene.approach(Battle.LINE)==Battle.LINE)
- assert(scene.half_width(scene.ENTRY_FEET)>1.45*scene.half_width(410))
- assert(scene.half_width(410)/scene.edge(410)>.60 and scene.half_width(710)>130)
+ assert(scene.half_width(scene.ENTRY_FEET)<.45*scene.half_width(410))
+ assert(scene.half_width(410)/scene.edge(410)>.54 and scene.half_width(710)>270)
  assert(scene.depth_size(scene.ENTRY_FEET)*2.4<scene.depth_size(560))
  assert(scene.approach(135)-scene.approach(115)<10)
  assert(scene.approach(580)-scene.approach(560)==20)
  game.steer(game.DEPLOY.get_center(),true)
  for x in [76,464,270]:
   scene.follow(x,1)
+  assert(absf(scene.actor_x(x,731)-270)<.1)
   for lane in [0,2]:
+   var nearby=scene.supply_target(lane,600)
+   assert((nearby.x>0 and nearby.x<540)==(x==76+194*lane))
    var pad=scene.world(scene.supply_x(lane,scene.ACTIVE_PAD),scene.ACTIVE_PAD)
    var target=scene.supply_target(lane)
    assert(absf(scene.cam.unproject_position(pad).x-target.x)<.1)
+   if target.x<0 or target.x>540: continue
    game.steer(target,true)
    assert(game.b.lane==lane)
   for depth in [115,240,559,560,710]:
@@ -64,8 +68,8 @@ func run():
     var point=scene.enemy_screen(px,depth)
     var row=scene.approach(depth)+8
     var feet=scene.cam.unproject_position(scene.world(270+(px-270)*scene.column(row),row))
-    assert(absf(feet.x-point.x)<.1 and feet.y-point.y>2 and feet.y-point.y<8.1)
-  for y in [115,325,710,852]:
+    assert(absf(feet.x-point.x)<.1 and feet.y-point.y>1.4 and feet.y-point.y<8.1)
+  for y in [scene.DECK_TOP,325,710,852]:
    var ground=scene.world(x,y)
    var projected=scene.cam.unproject_position(ground)
    assert(absf(projected.y-y)<.1 and absf(projected.x-scene.screen_x(x,y))<.1)
@@ -83,7 +87,7 @@ func run():
     item.y=row
     var point=scene.supply_target(lane,row)
     var panel=game.reward_panel(item,point)
-    assert(point.x>=25 and point.x<=515)
+    if point.x<0 or point.x>540: continue
     for tap in [point,panel.get_center(),Vector2(panel.get_center().x,row+14)]:
      game.steer(tap,true)
      assert(game.b.lane==lane)
@@ -92,7 +96,7 @@ func run():
    for tap in [rail.position+Vector2.ONE,rail.end-Vector2.ONE]:
     game.steer(tap,true)
     assert(game.b.lane==lane)
-  game.steer(Vector2(scene.screen_x(270,400)+120,400),true)
+  game.steer(Vector2(270,700),true)
   assert(game.b.lane==1)
  game.b=original
  scene.follow(270,1)
@@ -131,9 +135,10 @@ func run():
     for i in count:
      var point=squad.points[i]
      assert(point.y>758 and point.y<=852)
-     assert(absf(point.x-270)<scene.edge(point.y+4)-8)
-     var px=scene.screen_x(point.x,point.y+4)
-     assert(px>=5 and px<=535)
+     var ground=scene.ally_world(point.x,point.y+4)
+     assert(scene.ally_row(point.y+4)>770 and scene.ally_row(point.y+4)<866)
+     assert(absf(ground.x)<scene.ROAD_HALF+scene.BELT_WIDTH-.5)
+     assert(absf(scene.actor_x(x,731)-270)<90)
    assert(x==target)
  # Check actual imported foot joints, including a midair reversal.
  for commander in 2:
@@ -188,7 +193,7 @@ func run():
   for i in 6000:
    var lane=1 if strategy==0 or ref.time>=72 or (ref.head < ref.threats.size() and ref.threats[ref.head]>560) else (0 if ref.recruits<4 else 2)
    ref.lane=lane
-   game.steer(Vector2(90+180*lane,400),true)
+   game.steer(Vector2(90+180*lane,700),true)
    if ref.charge>=1:
     game.steer(Vector2(100,900),true)
     ref.activate()
@@ -211,7 +216,7 @@ func run():
      var projected=scene.buffers[0][j*12]*(scene.ZOOM+(y-480)*scene.SLOPE)
      assert(is_equal_approx(projected,scene.depth_size(y)))
      if y<=280: assert(projected<.56)
-     if y>=560: assert(is_equal_approx(projected,1.17))
+     if y>=560: assert(is_equal_approx(projected,scene.NEAR_SIZE))
      var expected=scene.world(270+(Battle.enemy_x(ref.kills+ref.passed+rank,true)-270)*scene.column(y),y)
      assert(is_equal_approx(scene.buffers[0][j*12+3],expected.x) and scene.buffers[0][j*12+11]==expected.z)
     checkpoints+=1
@@ -373,6 +378,6 @@ func run():
  scene.sync(dense,270,full)
  assert(not scene.supplies.visible)
  assert(scene.lit.position.x==0 and scene.allies.visible_instance_count==256)
- assert(is_equal_approx(scene.buffers[1][255*20+3],scene.world(full.points[255].x,full.points[255].y+4).x))
+ assert(is_equal_approx(scene.buffers[1][255*20+3],scene.ally_world(full.points[255].x,full.points[255].y+4).x))
  assert(scene.swarm.visible_instance_count==2048)
  quit()

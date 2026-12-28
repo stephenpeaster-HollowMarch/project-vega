@@ -8,7 +8,7 @@ varying float haze;
 
 void vertex() {
  // Subtle coastal haze on distant enemies, shared across each silhouette.
- haze = friendly ? 0.0 : .29 * smoothstep(4.,26.,-MODEL_MATRIX[3].z);
+ haze = friendly ? 0.0 : .29 * smoothstep(8.,130.,-MODEL_MATRIX[3].z);
  // Spawn order is reversed for enemies. Keep phase attached to the
  // individual as recruits arrive and the front ranks disappear.
  float unit = friendly ? float(INSTANCE_ID) : newest - float(INSTANCE_ID);

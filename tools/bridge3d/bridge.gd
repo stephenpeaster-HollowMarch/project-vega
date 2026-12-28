@@ -3,10 +3,10 @@ extends Node3D
 const Battle=preload("res://src/battle.gd")
 var enemy_columns:=PackedFloat32Array()
 const HERO=preload("res://stage/vega.glb")
-const ANGLE=28.0*PI/180
+const ANGLE=14.0*PI/180
 const FOV=42.0
 const FOCAL=480.0/tan(FOV*PI/360)
-const ZOOM=.66
+const ZOOM=.56
 const SLOPE=ZOOM/(FOCAL*tan(ANGLE))
 var cam:=Camera3D.new()
 var lanes:Array[MeshInstance3D]=[]
@@ -33,9 +33,9 @@ func world(px:float,py:float)->Vector3:
 const NEAR_Y:=560.0
 const COMPRESSION:=.28
 const RUNWAY:=NEAR_Y-115.0
-const FAR_SIZE:=.48
-const NEAR_SIZE:=1.17
-const DECK_TOP:=200
+const FAR_SIZE:=.31
+const NEAR_SIZE:=1.64
+const DECK_TOP:=220
 # The first visible helmet is already targetable above the launch trench.
 const TRENCH_END:=260.0
 const ENTRY_FEET:=115.0+(NEAR_Y-115.0)*COMPRESSION+8
@@ -50,13 +50,37 @@ func approach(y:float)->float:
 func depth_size(feet:float)->float:
  return lerpf(FAR_SIZE,NEAR_SIZE,clampf((feet-ENTRY_FEET)/(NEAR_Y-ENTRY_FEET),0,1))
 
+# Fixed world widths. The lens, not the phone edge, determines visibility.
+const ROAD_HALF:=7.35
+const BELT_WIDTH:=5.9
+const STRAFE:=.0365
+func pixels(row:float)->float:
+ return SCALE*(ZOOM+(row-480)*SLOPE)
+
 func half_width(y:float)->float:
- # The far army fans into a narrower choke. Unit size still recedes.
- var flare:=maxf(0,(410-y)/180)
- return 133+82*flare*flare+maxf(0,y-500)*.094
+ return ROAD_HALF*pixels(y)
 
 func edge(y:float)->float:
- return half_width(y)+81+maxf(0,y-530)*.20
+ return (ROAD_HALF+BELT_WIDTH)*pixels(y)
+
+func actor_world(x:float,y:float)->Vector3:
+ var pos:=world(270,y)
+ pos.x=(x-270)*STRAFE
+ return pos
+
+func actor_x(x:float,y:float)->float:
+ return 270+((x-270)*STRAFE-cam.position.x)*pixels(y)
+
+# Spread the first ranks over the foreground, then compress the rear
+# ranks before the ability bar. Tracers use the same ground projection.
+func ally_row(y:float)->float:
+ var d:=y-760
+ return 769+d*1.97/(1+.0105*d)
+
+func ally_world(x:float,y:float)->Vector3:
+ var pos:=world(270,ally_row(y))
+ pos.x=(x-270)*.045
+ return pos
 
 func column(y:float)->float:
  return (half_width(y)-12)/74
@@ -74,7 +98,9 @@ func follow(x:float,dt:float):
  var speed:=clampf((x-last_x)/maxf(.001,dt*950),-1,1)
  lean=lerpf(lean,speed,1-exp(-dt*11))
  last_x=x
- cam.position.x=lerpf(cam.position.x,(x-270)*.085/SCALE,1-exp(-dt*10))
+ # Bound the lead during reversals so the player never outruns the view.
+ var goal:=(x-270)*STRAFE
+ cam.position.x=clampf(lerpf(cam.position.x,goal,1-exp(-dt*13)),goal-1.85,goal+1.85)
 
 func strip(st:SurfaceTool,y:float,end:float,left:float,right:float,l2:float,r2:float,color:Color,h:=0.0):
  var corners:=[world(left,y),world(right,y),world(l2,end),world(r2,end)]
@@ -135,11 +161,11 @@ const ENTRY:=Battle.Conveyor.ENTRY
 
 func supply_x(lane:int,y:float)->float:
  # Stay between the narrowing rails all the way to the horizon.
- var belt:=(half_width(y)+edge(y))*.5-11*(1-smoothstep(240,320,y))
- return 270+(lane-1)*lerpf(belt,245,smoothstep(540,718,y))
+ var belt:=(half_width(y)+edge(y))*.5
+ return 270+(lane-1)*belt
 
 func supply_scale(row:float)->float:
- return .52+.48*smoothstep(200,350,row)
+ return 1.24
 
 func supply_target(lane:int,row:float=active_row)->Vector2:
  var k:=ZOOM+(row-480)*SLOPE
@@ -203,7 +229,7 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
   if y<ENTRY+drain_time*Battle.Conveyor.SPEED: continue
   # Before becoming targetable, rise through the far deck. Keep the
   # actual belt clock and all targetable rows at their original positions.
-  var row:float=y if y>=240 else 207+33*pow(inverse_lerp(ENTRY,240,y),2)
+  var row:float=y if y>=240 else 222+18*pow(inverse_lerp(ENTRY,240,y),2)
   var lift:=smoothstep(ENTRY,240,y)
   var basis:=Basis.IDENTITY.scaled(Vector3.ONE*supply_scale(row))
   for side in 2:
@@ -217,7 +243,7 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
     state.r=clampf(1-(seconds-item.hit_at)/.105,0,1)
     state.g=1-float(item.hp)/item.maximum
     state.b=1 if items.focus[lane]==item else 0
-   var pos:=world(supply_x(lane,row),row)+Vector3.UP*(.1-2.15*(1-lift))
+   var pos:=world(supply_x(lane,row),row)+Vector3.UP*(.1-3.9*(1-lift))
    var slot:int=counts[side]
    belts[side].set_instance_transform(slot,Transform3D(basis,pos))
    belts[side].set_instance_color(slot,Color.WHITE)
@@ -228,15 +254,15 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
 
 # The foreground rails move faster than the distant island plane.
 func coast():
- var distance:=105.0
+ var distance:=600.0
  var quad:=QuadMesh.new()
  var units:=distance/FOCAL
- quad.size=Vector2(570,940)*units
+ quad.size=Vector2(640,1138)*units
  var mat:=StandardMaterial3D.new()
  mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
- mat.albedo_texture=preload("res://stage/coast.png")
+ mat.albedo_texture=preload("res://stage/island.png")
  quad.material=mat
- var island:=place(quad,cam.position+cam.basis*Vector3(0,-37*units,-distance))
+ var island:=place(quad,cam.position+cam.basis*Vector3(0,-86*units,-distance))
  island.basis=cam.basis
 
 func deck():
@@ -280,9 +306,10 @@ func deck():
      var x:=270+n*(a-6)/4
      strip(road,y+4,y+6,x-4,x+4,x-4,x+4,Color("ff5c32"),.04)
     continue
-   var col:=Color("aea198") if lane==1 else Color("4d5367")
+   var col:=Color("c1ada0") if lane==1 else Color("857e83")
+   col=col.darkened(.4*(1-smoothstep(240,315,y)))
    strip(road,y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],col)
-   strip(paths[lane],y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],Color("c5b5a8") if lane==1 else Color("517f94"),.008)
+   strip(paths[lane],y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],col.lightened(.09) if lane==1 else col.lightened(.17),.008)
 
   for side in [-1,1]:
    var rail:float=270+side*outer
@@ -290,50 +317,31 @@ func deck():
    var line:float=270+side*a
    var line2:float=270+side*b
    var tint:=Color("59defd") if side<0 else Color("ffad38")
-   # Recessed wheel tracks, sunlit steel, and inset paving joints.
-   var inner:float=line-side*30
-   var inner2:float=line2-side*30
-   strip(road,y,end,inner-1,inner+1,inner2-1,inner2+1,Color("867f80"),.022)
-   strip(road,y,end,line-9,line+9,line2-9,line2+9,Color("bbc8db"),.019)
-   for inset in [18,82]:
-    var seam:float=lerpf(line,rail,inset/103.0)
-    var seam2:float=lerpf(line2,rail2,inset/103.0)
-    strip(road,y,end,seam-2,seam+2,seam2-2,seam2+2,Color("192438"),.024)
-    strip(road,y,end,seam+2,seam+3.5,seam2+2,seam2+3.5,Color("939baa"),.026)
-   if i%3==0:
-    strip(road,y,y+7,inner-2,inner+2,inner-2,inner+2,Color("49465b"),.032)
-   var marking:float=line-side*17
-   var next:float=line2-side*17
-   strip(road,y,y+12,marking-5,marking+5,next-5-side*6,next+5-side*6,Color("ffbb36"),.034)
-   # Recess the deck beside the tracks. Bake all trim into the road draw.
-   for offset in [-1,1]:
-    var lip:float=line+offset*7
-    var lip2:float=line2+offset*7
-    strip(road,y,end,lip-4,lip+4,lip2-4,lip2+4,Color("1b2c40"),.03)
-   if i%3!=2:
-    var guard:float=rail+side*10
-    var guard2:float=rail2+side*10
-    strip(road,y,end,guard-7,guard+7,guard2-7,guard2+7,Color("172437"),.08)
-    strip(road,y,end,guard-5,guard+5,guard2-5,guard2+5,Color("acbbce"),.14)
-   strip(road,y,end,rail-5,rail+5,rail2-5,rail2+5,Color("101e30"),.04)
-   strip(road,y,end,rail-2,rail+2,rail2-2,rail2+2,tint,.07)
-   strip(road,y,end,line-3,line+3,line2-3,line2+3,Color("142135"),.04)
-   if i%2==0: strip(road,y,end,line-1.2,line+1.2,line2-1.2,line2+1.2,tint,.07)
-   # Inlaid directional chevrons run along the narrower supply channels.
-   if i%4==1 and y>580:
-    var mid:float=(rail+line)*.5
-    var mid2:float=(rail2+line2)*.5
-    for sign_x in [-1,1]:
-     var tip:float=mid2+sign_x*21
-     strip(road,y, end-6,mid-4,mid+4,tip-4,tip+4,tint.darkened(.33),.05)
- # Evenly spaced joints in world space make the lower angle visible on the deck.
- for i in range(-24,6):
-  var z:=i*2.6
+   # Cast curb shadows and concrete parapets, baked once into the deck.
+   var u:=pixels(y)
+   var v:=pixels(end)
+   strip(road,y,end,rail-.48*u,rail+.14*u,rail2-.48*v,rail2+.14*v,Color("555064"),.023)
+   beam(road,rail,y,rail2,end,.115,.66,Color("dcd7ce"))
+   if i%2==0:
+    beam(road,rail,y,lerpf(rail,rail2,.21),y+4.2,.21,.88,Color("494e61"))
+    beam(road,rail,y,lerpf(rail,rail2,.21),y+4.2,.19,.95,tint)
+   strip(road,y,end,line-.092*u,line+.092*u,line2-.092*v,line2+.092*v,Color("fff3d4"),.027)
+   for inset in [.15,.85]:
+    var seam:float=lerpf(line,rail,inset)
+    var seam2:float=lerpf(line2,rail2,inset)
+    strip(road,y,end,seam-.05*u,seam+.05*u,seam2-.05*v,seam2+.05*v,Color("464250"),.025)
+ # Equidistant expansion joints and inset amber running lights.
+ for i in range(-14,9):
+  var z:=i*4.8
   var y:=480+z*DEPTH_SCALE*ZOOM/(1-z*DEPTH_SCALE*SLOPE)
-  if y<DECK_TOP or y>860 or (y>TRENCH_END-23 and y<TRENCH_END): continue
+  if y<295 or y>945: continue
   var outer:=edge(y)
-  strip(road,y+2,y+3,270-outer,270+outer,270-outer,270+outer,Color("f5e8d2"),.023)
-  strip(road,y,y+clampf((ZOOM+(y-480)*SLOPE)*1.7,.6,2),270-outer,270+outer,270-outer,270+outer,Color("656577"),.025)
+  var u:=pixels(y)
+  strip(road,y,y+.035*u,270-outer,270+outer,270-outer,270+outer,Color("807376"),.021)
+  for col in [-6.95,0.0,6.95]:
+   var cx:float=270+u*col
+   strip(road,y,y+.14*u,cx-.15*u,cx+.15*u,cx-.15*u,cx+.15*u,Color("564657"),.03)
+   strip(road,y+.02*u,y+.12*u,cx-.1*u,cx+.1*u,cx-.1*u,cx+.1*u,Color("ffbe48"),.04)
  road.index()
  place(road.commit(),Vector3.ZERO)
  for path in paths:
@@ -571,7 +579,7 @@ var nyx_tip:Vector3
 func _ready():
  add_child(cam)
  cam.fov=FOV
- cam.near=.4
+ cam.near=2.0
  cam.position=Vector3(0,sin(ANGLE),cos(ANGLE))*FOCAL/(ZOOM*SCALE)
  cam.rotation.x=-ANGLE
  var light:=DirectionalLight3D.new()
@@ -587,6 +595,7 @@ func _ready():
  cam.environment=env
  coast()
  deck()
+ fort()
  supply_tracks()
  var red:=drone(Color("ff3129"))
  for slot in 2:
@@ -617,7 +626,7 @@ func _ready():
  for part in hero.find_children("*","MeshInstance3D",true,false):
   part.material_override=cel
   part.lod_bias=.35
- hero.scale*=2.36
+ hero.scale*=2.62
  # The study GLB ships in a relaxed studio pose. Raise the firing arm
  # and align the plasma barrel with the road, retaining the hand pivot.
  feet=preload("res://stage/footwork.gd").new(hero)
@@ -632,7 +641,7 @@ func _ready():
  cannon.global_basis=Basis(Vector3.UP,PI)*Basis(Vector3.RIGHT,.05).scaled(cannon.global_basis.get_scale())
  vega_muzzle=cannon.to_global(Vector3(0,-.39,2.634))-hero.global_position
  alternate=preload("res://stage/nyx.glb").instantiate()
- alternate.scale*=1.78
+ alternate.scale*=1.97
  add_child(alternate)
  nyx_feet=preload("res://stage/footwork.gd").new(alternate)
  nyx_spine=alternate.find_child("Spine",true,false)
@@ -650,8 +659,28 @@ func _ready():
  ring_mat.albedo_color=Color("ffba45")
  ring.material=ring_mat
  marker=place(ring,Vector3.ZERO)
- ground_actor(marker,Vector3(.69,0,.38),Vector3(-.15,-.009,.02))
+ var plane:=PlaneMesh.new()
+ plane.size=Vector2(10,10)
+ plane.material=shadow_mat
+ shadow_mat.shader=preload("res://stage/ground.gdshader")
+ shade_plane=place(plane,Vector3.ZERO)
  ground_actor(boss,Vector3(1.47,0,.87),Vector3(-.15,.035,.12))
+
+var shadow_mat:=ShaderMaterial.new()
+var shade_plane:MeshInstance3D
+
+func cast_point(local:Vector3)->Vector2:
+ return Vector2(local.x+.42*local.y,local.z+.53*local.y)
+
+func ground_commander(pilot:int,rig):
+ shade_plane.position=hero.position+Vector3.UP*.027
+ var torso:=nyx_spine if pilot==Battle.Hero.NYX else spine
+ var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle
+ shadow_mat.set_shader_parameter("torso",cast_point(torso.global_position-hero.global_position))
+ shadow_mat.set_shader_parameter("muzzle",cast_point(tip))
+ for i in 2:
+  var boot:Vector3=rig.legs[i].foot.global_position-hero.global_position
+  shadow_mat.set_shader_parameter("left_boot" if i==0 else "right_boot",cast_point(boot))
 
 var last_formation
 var last_revision:=-1
@@ -679,8 +708,7 @@ func sync_swarm(b:Battle):
   var feet:=y+remaining*remaining*(COMPRESSION/RUNWAY)+8
   var offset:=feet-480
   var k:=ZOOM+offset*SLOPE
-  var flare:=maxf(0,(410-feet)/180)
-  var width:=121+82*flare*flare+maxf(0,feet-500)*.094
+  var width:=ROAD_HALF*SCALE*k-12
   packed[cursor]=enemy_columns[first+i]*(width/74)/(SCALE*k)
   packed[cursor+8]=offset/(DEPTH_SCALE*k)
   var size:=lerpf(FAR_SIZE,NEAR_SIZE,clampf((feet-ENTRY_FEET)/(NEAR_Y-ENTRY_FEET),0,1))/k
@@ -765,7 +793,7 @@ func pose_boss(b:Battle):
 
 func muzzle(x:float,pilot:int)->Vector2:
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle
- return cam.unproject_position(world(x,731)+tip)
+ return cam.unproject_position(actor_world(x,731)+tip)
 
 func sync(b:Battle,x:float,formation):
  # Sample simulation time so pausing and opening Comment freeze every pose.
@@ -795,8 +823,8 @@ func sync(b:Battle,x:float,formation):
   var packed:PackedFloat32Array=buffers[1]
   for i in b.recruits:
    var slot:Vector2=formation.points[i]
-   var scale_factor:float=formation.size/(ZOOM+(slot.y+4-480)*SLOPE)
-   var pos:=world(slot.x,slot.y+4)
+   var scale_factor:float=2.25*formation.size/(ZOOM+(ally_row(slot.y+4)-480)*SLOPE)
+   var pos:=ally_world(slot.x,slot.y+4)
    var base:=i*20
    packed[base]=-scale_factor
    packed[base+5]=scale_factor
@@ -818,6 +846,75 @@ func sync(b:Battle,x:float,formation):
  for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0
  alternate.visible=not hero.visible
- hero.position=world(x,731)
+ hero.position=actor_world(x,731)
  alternate.position=hero.position
+ ground_commander(b.hero,rig)
  marker.position=hero.position+Vector3.UP*.042
+
+# Distances for the facade are specified in projected pixels at its base.
+func fort():
+ var st:=surface()
+ var base:=world(270,225)
+ var u:=1.0/(SCALE*(ZOOM-255*SLOPE))
+ var mouth:=half_width(225)
+ var outer:=edge(225)
+ var slate:=Color("253248")
+ var steel:=Color("495d72")
+ var ice:=Color("a7c5d4")
+ var black:=Color("100f20")
+ var amber:=Color("ff9429")
+ var light:=Color("ffe09a")
+ var red:=Color("ef3725")
+ var blocks:=[
+  [0,28,-17,outer*2+24,65,18,steel],
+  [0,21,-4,mouth*2,45,6,black],
+  [0,44,1,mouth*2+10,11,7,slate],
+  [0,50,2,mouth*2+20,3,9,ice],
+  [0,39,6,mouth*2-12,2,2,red],
+  [0,56,-8,mouth*1.55,11,16,slate],
+  [0,63,-7,mouth*1.45,3,17,ice]]
+ for side in [-1,1]:
+  var x:float=side*(mouth+4)
+  blocks.append_array([
+   [x,35,4,22,76,16,slate],[x,38,14,14,66,6,ice],[x,35,18,9,51,3,steel],
+   [x,7,19,20,17,5,slate],[x,38,21,3,22,2,amber],[x,74,3,18,6,20,steel],
+   [x,79,5,6,6,6,red],[x,80,9,4,3,2,light],
+   [side*(outer-8),22,1,14,55,12,ice],
+   [side*(outer-8),53,1,10,8,10,slate],
+   [side*(outer-8),70,0,2,34,3,steel],
+   [side*(outer-8),88,0,3,3,3,red],
+   [side*(mouth-15),16,3,6,33,6,steel],
+   [side*(mouth-15),15,7,2,22,3,red]])
+  for i in 4:
+   blocks.append([side*(mouth+19+i*9),39,1,6,11,3,slate])
+  for i in 3:
+   blocks.append([side*(mouth-31-i*16),45,7,10,3,3,light])
+ for i in range(-4,5):
+  blocks.append([i*mouth*.146,56,2,mouth*.107,5,3,Color("78d4ff")])
+ for i in 3:
+  var w:float=mouth*(.72-i*.14)
+  var h:float=34-i*7
+  var lit:=Color("633444") if i>0 else Color("aa473d")
+  blocks.append([0,h,1,2*w,2,2,lit])
+  for side in [-1,1]:
+   blocks.append([side*w,h*.5,1,2,h,2,lit])
+   blocks.append([side*(w-4),h-4,2,5,2,2,red])
+ for side in [-1,1]:
+  for i in 4:
+   blocks.append([side*(mouth+4),19+9*i,20,12,1,3,slate])
+ for block in blocks:
+  plate(st,base+Vector3(block[0],block[1],block[2])*u,Vector3(block[3],block[4],block[5])*u,block[6],.24,0)
+ st.index()
+ place(st.commit(),Vector3.ZERO)
+
+func beam(st:SurfaceTool,x:float,y:float,x2:float,y2:float,w:float,h:float,c:Color):
+ var a:=world(x,y)
+ var b:=world(x2,y2)
+ var up:=Vector3.UP*h
+ var r:=Vector3.RIGHT*w
+ for face in [[a-r,b-r,b-r+up,a-r+up,c.darkened(.45)],[a+r,a+r+up,b+r+up,b+r,c.darkened(.22)],[a-r+up,b-r+up,b+r+up,a+r+up,c],[b-r,b+r,b+r+up,b-r+up,c.darkened(.32)]]:
+  st.set_normal(Vector3.UP)
+  st.set_color(face[4])
+  for i in [0,1,2,0,2,3,2,1,0,3,2,0]:
+   st.set_uv(Vector2.ZERO)
+   st.add_vertex(face[i])
