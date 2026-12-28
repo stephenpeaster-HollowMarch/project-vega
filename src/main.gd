@@ -288,7 +288,13 @@ func draw_full_squad(cx:int,left:bool):
  if pulse>0: draw_rect(panel.grow(5*(1-pulse)),Color(tint,pulse),false,2)
  if active:
   var holding:bool=b.lane==side
-  label(cx,294,"CHARGING" if holding else "HOLD HERE",17,GOLD)
+  if not holding:
+   var shift:=5*sin(b.time*6)
+   var direction:=-1 if left else 1
+   for i in 2:
+    var tip:=Vector2(cx+direction*(i*17+shift),409)
+    draw_polyline(PackedVector2Array([tip+Vector2(-direction*10,-10),tip,tip+Vector2(-direction*10,10)]),GOLD,4)
+  label(cx,294,"CHARGING" if holding else ("MOVE LEFT" if left else "MOVE RIGHT"),17,GOLD)
   label(cx,328,"+%d%%"%Battle.RAIL_PERCENT,30)
   label(cx,351,"Boss damage",16,GOLD)
   draw_rect(Rect2(cx-54,360,108,10),Color("34445a"))
@@ -382,24 +388,27 @@ func draw_boss_status():
   var tint:=RED if eta<=5 else GOLD
   for cx in [90,450]:
    draw_rect(Rect2(cx-78,106,156,84),INK)
-  var boss_x:float=battlefield.screen_x(270,b.boss_y+53) if in_3d() else 270.0
+  var boss_x:float=battlefield.screen_x(270,b.boss_visual_y()+53) if in_3d() else 270.0
   var hit:=reactions.hit_strength(1,b.time)
   if hit>0:
    draw_rect(Rect2(12,106,156,84),Color(GOLD,hit),false,3)
-   draw_arc(Vector2(boss_x,b.boss_y),(84 if in_3d() else 58)+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
+   draw_arc(Vector2(boss_x,b.boss_visual_y()),(84 if in_3d() else 58)+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
   var entrance:=clampf((b.time-Battle.BOSS_AT)/1.6,0,1)
   if entrance<1:
    var color:=Color(GOLD,1-entrance*entrance)
-   var target:=Vector2(boss_x,b.boss_y+22)
+   var target:=Vector2(boss_x,b.boss_visual_y()+22)
    for side in [-1,1]:
     var elbow:=target+Vector2(side*(71+35*pow(1-entrance,3)),49)
     draw_polyline(PackedVector2Array([elbow-Vector2(side*22,0),elbow,elbow-Vector2(0,32)]),color,4)
   label(90,130,"DREADNOUGHT",16,RED)
   label(90,157,"%d HP"%int(b.boss),22)
   draw_rect(Rect2(24,168,132,11),Color("462537"))
+  draw_rect(Rect2(24,168,132*reactions.trailing_hp/Battle.BOSS_HP,11),GOLD)
   draw_rect(Rect2(24,168,maxf(1,132*b.boss/Battle.BOSS_HP),11),RED)
   label(450,133,"BOSS TO LINE",18,tint)
   label(450,170,"%.1f s"%(ceilf(eta*10)/10),27,tint)
+  if b.hero==Battle.Hero.NYX and b.time-b.push_time<1.4 and b.boss_push>3.3 and b.time>=reactions.right_until:
+   reactions.badge(self,450,199,"+%.1f s"%(b.boss_push/Battle.BOSS_SPEED),VIOLET)
 
 func _draw():
  var accent = [GOLD,VIOLET][selected]
@@ -414,8 +423,8 @@ func _draw():
   reds.enemies(self,b)
   blues.allies(self,b.recruits,formation)
  if b.boss>0:
-  if not in_3d(): dot(Vector2(270,b.boss_y),45,RED)
-  if not in_3d(): label(270,b.boss_y+6,"BOSS",20,INK)
+  if not in_3d(): dot(Vector2(270,b.boss_visual_y()),45,RED)
+  if not in_3d(): label(270,b.boss_visual_y()+6,"BOSS",20,INK)
 
  if playing and b.result=="":
   reactions.ability(self,b,x,battlefield if in_3d() else null)

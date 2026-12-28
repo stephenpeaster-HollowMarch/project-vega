@@ -5,6 +5,7 @@ const Reactions=preload("res://src/reactions.gd")
 func _init():
  check_fire()
  check_repulse()
+ check_boss_push()
  var b=Battle.new()
  var fx=Reactions.new()
  b.lane=0
@@ -113,3 +114,48 @@ func check_repulse():
  b.shoot()
  fx.capture(b,270,squad)
  assert(b.boss_damage==2 and fx.hit_strength(1,b.time)==1)
+
+func check_boss_push():
+ var fx=Reactions.new()
+ for distance in [0,66,160,380]:
+  var b=Battle.new(Battle.Hero.NYX)
+  b.boss=Battle.BOSS_HP
+  b.time=80
+  b.boss_y+=distance
+  b.charge=1
+  var before=b.boss_y
+  var eta=b.boss_eta()
+  var gain=minf(distance,160)/Battle.BOSS_SPEED
+  if distance==0: assert("ADVANCE" in fx.ready_hint(b))
+  else: assert("DELAY %.1f s"%gain in fx.ready_hint(b))
+  b.activate()
+  assert(is_equal_approx(b.boss_eta(),eta+gain))
+  assert(is_equal_approx(b.boss_visual_y(),before))
+  var previous=b.boss_push
+  for tick in 22:
+   b.tick(1.0/60)
+   var offset=b.boss_visual_y()-b.boss_y
+   assert(offset>=0 and offset<=previous)
+   previous=offset
+  assert(b.boss_visual_y()==b.boss_y)
+ var vega=Battle.new()
+ vega.boss=Battle.BOSS_HP
+ vega.boss_y=400
+ vega.charge=1
+ vega.recruits=256
+ vega.rails=6
+ vega.activate()
+ assert(vega.boss_visual_y()==400 and vega.shot_interval()==1.0/18)
+ fx.tick(vega)
+ assert(fx.full_strength(vega.time)==1)
+ vega.boss=4000
+ vega.time+=.1
+ fx.tick(vega)
+ var trail=fx.trailing_hp
+ assert(trail>4000 and trail<Battle.BOSS_HP)
+ fx.tick(vega)
+ assert(fx.trailing_hp==trail)
+ vega.time+=1
+ fx.tick(vega)
+ assert(fx.trailing_hp<trail and fx.trailing_hp>=vega.boss)
+ assert(fx.full_strength(vega.time)==0)

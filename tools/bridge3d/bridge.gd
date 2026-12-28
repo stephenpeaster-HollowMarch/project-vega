@@ -296,8 +296,9 @@ func sync(b:Battle,x:float,formation):
   last_formation=formation
   last_revision=formation.revision
  boss.visible=b.boss>0
- boss.position=world(270,b.boss_y+53)
- boss.scale=Vector3.ONE*1.17/(ZOOM+(b.boss_y+53-480)*SLOPE)
+ var boss_anchor:=b.boss_visual_y()+53
+ boss.position=world(270,boss_anchor)
+ boss.scale=Vector3.ONE*1.17/(ZOOM+(boss_anchor-480)*SLOPE)
  lit=lanes[b.aim_lane()]
  for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0

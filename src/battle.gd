@@ -18,7 +18,11 @@ var boost := 0.0
 var head := 0
 var threats: Array[float] = []
 var boss := 0.0
-var boss_y := 112.0
+const BOSS_START:=112.0
+const PUSH_LIMIT:=160.0
+var boss_y := BOSS_START
+var boss_push:=0.0
+var push_time:=-10.0
 var result := ""
 var kills := 0
 var wave := 0.0
@@ -99,6 +103,15 @@ func repel():
   repulse_offsets[i]=Vector2(before-after,spread)
   threats[head+i]=after
 
+func push_distance()->float:
+ return clampf(boss_y-BOSS_START,0,PUSH_LIMIT) if boss>0 else 0.0
+
+# Only presentation eases. Deadline checks and recordings use boss_y.
+func boss_visual_y()->float:
+ if hero!=Hero.NYX or boost<=0: return boss_y
+ var remaining:=boost/REPULSE_TIME
+ return boss_y+boss_push*remaining*remaining
+
 func activate():
  if result == "" and charge >= 1:
   if hero == Hero.VEGA:
@@ -106,8 +119,10 @@ func activate():
   else:
    # Repulse moves enemies back without changing their order.
    repel()
+   boss_push=push_distance()
+   push_time=time
    if boss > 0:
-    boss_y = maxf(112, boss_y - 160)
+    boss_y = maxf(BOSS_START, boss_y - PUSH_LIMIT)
    boost = REPULSE_TIME
   charge = 0
 

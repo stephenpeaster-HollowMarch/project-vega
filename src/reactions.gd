@@ -15,13 +15,23 @@ var lost:=0
 var injured:=0
 
 var full_until:=0.0
+var last_rails:=0
+var trailing_hp:=0.0
+var last_time:=0.0
 
 func full_strength(time:float)->float:
  return clampf((full_until-time)/.85,0,1)
 
 func tick(b):
+ # Show recent boss damage as a trailing segment, independent of render FPS.
+ if b.boss>0:
+  if trailing_hp==0: trailing_hp=Battle.BOSS_HP
+  trailing_hp=lerpf(trailing_hp,b.boss,1-exp(-4*(b.time-last_time)))
+ else: trailing_hp=0
+ last_time=b.time
  if b.recruits<256: full_until=0
- elif b.gained>0: full_until=b.time+.85
+ elif b.gained>0 or b.rails>last_rails: full_until=b.time+.85
+ last_rails=b.rails
  if b.opened:
   right_gain=b.gained
   right_until=b.time+1.2
@@ -91,10 +101,11 @@ func volley(canvas,b,scene):
    var id:int=b.impact_id+i%b.impact_count
    end.x=b.enemy_x(id,scene!=null)
    end.y=b.impact_y[i%b.impact_count]
+  elif b.boss_damage>0: end.y=b.boss_visual_y()
   var origin:=origins[i]
   if scene:
    if b.impact_count>0: end=scene.enemy_screen(end.x,end.y)
-   elif b.fired_lane==1: end.x=scene.screen_x(end.x,end.y)
+   elif b.fired_lane==1: end.x=scene.screen_x(end.x,end.y+53 if b.boss_damage else end.y)
    origin.x=scene.screen_x(origin.x,731 if i==0 else origin.y+9)
    if i==0: origin+=Vector2(12,-74) if b.hero==Battle.Hero.NYX else Vector2(25,-13)
 
@@ -130,6 +141,13 @@ func ability(canvas,b,x:float,scene):
    var ridge:=PackedVector2Array([Vector2(center-width,y+17),Vector2(center,y-8),Vector2(center+width,y+17)])
    canvas.draw_polyline(ridge,Color(VIOLET,(1-.25*i)*(1-progress)),5)
 
+func ready_hint(b)->String:
+ if b.hero==Battle.Hero.VEGA: return "TAP OR SPACE   /   3× FIRE FOR 5 s"
+ if b.boss<=0: return "TAP OR SPACE   /   PUSH BACK"
+ var gain:float=b.push_distance()/Battle.BOSS_SPEED
+ if gain<.5 and b.head==b.threats.size(): return "LET THE BOSS ADVANCE"
+ return "TAP OR SPACE   /   DELAY %.1f s"%gain if gain>=.5 else "TAP OR SPACE   /   PUSH BACK"
+
 func skill_bar(canvas,b,bar:Rect2,skill:String):
  var active:bool=b.boost>0
  var ready:bool=b.charge>=1
@@ -142,7 +160,7 @@ func skill_bar(canvas,b,bar:Rect2,skill:String):
  canvas.draw_rect(bar,tint if active or ready else Color("43809c"),false,3)
  var hint:="READY IN %d s"%maxi(1,ceili((1-b.charge)*Battle.CHARGE_TIME))
  if ready:
-  hint="TAP OR SPACE   /   "+("3× FIRE FOR 5 s" if vega else "PUSH BACK")
+  hint=ready_hint(b)
   var glow:=.5+.35*sin(float(b.time)*5)
   canvas.draw_rect(bar.grow(4),Color(tint,glow),false,2)
  if active: hint="3× FIRE RATE   /   %.1f s"%(ceilf(b.boost*10)/10.0) if vega else "PUSHING ENEMIES BACK"
