@@ -154,7 +154,7 @@ func sync(b,x:float):
  swarm.visible_instance_count=count
  for j in count:
   var i:=count-1-j
-  var pos:=world(196+absi(hash(i+b.kills))%149,b.threats[b.head+i]+8)
+  var pos:=world(b.enemy_x(i+b.kills+b.passed,true),b.threats[b.head+i]+8)
   buffers[0][j*12+3]=pos.x
   buffers[0][j*12+11]=pos.z
  if count: swarm.buffer=buffers[0]

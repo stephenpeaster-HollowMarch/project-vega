@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-Stephen has delegated game, art and animation decisions. Keep the approved Vega v04 and crisp cel shading. Preserve reversible review copies. Metatron has the reference sheets and is researching production methods. Consult her findings before committing to a production pipeline.
+Stephen has delegated game, art and animation decisions. Keep the approved Vega v04 and crisp cel shading. Preserve reversible review copies. Metatron recommended a VRoid base with Blender refinement and Godot import. Test the face and hair against v04 before adopting that workflow.
 
 The main game remains at /. The [isolated Godot build](../tools/bridge3d/README.md) at /bridge/ shares the battle, feedback and controls. Two wins and one loss matched 10,859 replay ticks in aggregate, with 366 state checkpoints. Tested Chromium with touch at 390×844 and keyboard and mouse at 1280×720. Browser 3D ran around 7 FPS on software rendering in a short test. The studio models, drone and Nyx are provisional. The native simulation and streaming tests do not certify device performance.
 
@@ -14,7 +14,7 @@ Initial isolated localhost Chromium tests used WebGL disabled, 540×960 native l
 
 The [sustained streaming trial](../tools/bridge3d/BENCHMARK.md) supersedes early FPS estimates for dense scenes. The harness measures delivery to browser canvas with WebGL disabled, preserves 2,048 enemies and 256 allies and includes byte-level render comparisons. In this workspace source /workspace/scratch/measure-env for the extracted Xvfb and PyAV packages.
 
-1. Improve the first minute of gameplay and readability. Both builds now show target durability, an incoming warning at two seconds, and manual and focus-loss pause. Next prioritize feedback for recruits, a cache opening and squad losses. Preserve the replay format.
+1. Improve the first minute of gameplay and readability. Both builds now show target durability, an incoming warning at two seconds, and manual and focus-loss pause. Both builds also group successive recruits and losses into brief counters, show the actual cache payout after the squad cap, and anchor tracers to enemy positions. Breaches no longer shift the surviving crowd sideways. Next make the boss arrival and remaining health legible above the crowd. Preserve the replay format.
 2. Validate WebRTC ICE and transport with diagnostics, then measure input-to-display on actual hardware. Test hardware encoding, real loss and network jitter before a remote trial. Keep development servers private. Ask for a spending decision before provisioning paid infrastructure.
 3. Reduce GPU overdraw without reducing enemies, improve crowd readability, profile native and browser separately. Verify replay parity and the HUD after changes.
 4. Prototype the detailed rotating bust in neutral lighting. Keep the scale studies out of production. Test actual physical phones and desktop GPUs when available.
@@ -27,6 +27,7 @@ Run from the repository root with Godot installed. The existing scratch environm
 godot --headless -s tests/battle.gd
 godot --headless -s tests/portrait.gd
 godot --headless -s tests/readability.gd
+godot --headless -s tests/reactions.gd
 godot --headless --fixed-fps 60 -s tools/horde/benchmark.gd
 ```
 

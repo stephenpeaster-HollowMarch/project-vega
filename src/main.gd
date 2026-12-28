@@ -10,6 +10,8 @@ var blues = Crowd.new(3.3,BLUE,256)
 var b = Battle.new()
 const Portrait = preload("res://src/portrait.gd")
 var portrait = Portrait.new()
+const Reactions = preload("res://src/reactions.gd")
+var reactions = Reactions.new()
 var playing := false
 var feedback = preload("res://src/feedback.gd").new()
 var history := PackedByteArray()
@@ -82,6 +84,7 @@ func _physics_process(dt):
   var old_cache = b.cache_number
   b.tick(dt)
   portrait.update(b,old_health,old_cache)
+  reactions.tick(b)
   x = move_toward(x, 100 + b.lane * 170, dt * 1450)
   queue_redraw()
 
@@ -94,6 +97,7 @@ func steer(pos: Vector2, pressed: bool):
    b = Battle.new(selected)
    x = 270
    portrait = Portrait.new()
+   reactions = Reactions.new()
    playing = true
    history.clear()
    feedback.reset_samples()
@@ -233,14 +237,12 @@ func _draw():
   if not in_3d(): dot(Vector2(270,b.boss_y),45,RED)
   label(270,b.boss_y+6,int(b.boss),20,Color.WHITE if in_3d() else INK)
 
- if b.flash>0:
-  var aim = 90+180*b.fired_lane
-  for i in mini(b.recruits+1,14):
-   var offset = sin(i*17.2)
-   draw_line(Vector2(x+offset*49,718),Vector2(aim+offset*24,b.target),GOLD if b.boost>0 else BLUE,2)
+ if playing and b.result=="":
+  reactions.volley(self,b,x,in_3d())
  target_panel(0)
  target_panel(2)
  draw_front()
+ if playing and b.result=="": reactions.paint(self,b)
  if not in_3d():
   blues.allies(self,b.recruits,x)
   dot(Vector2(x,714),21,accent)

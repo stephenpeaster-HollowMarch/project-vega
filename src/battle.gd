@@ -30,10 +30,24 @@ var cache_max := cache_hp
 var flash := 0.0
 var target := 0.0
 var fired_lane := 1
+# Visual identity must advance on a breach as well as a kill.
+var passed := 0
+var impact_id := -1
+var impact_count := 0
+var impact_y := PackedFloat32Array()
+const MAX_TRACERS := 12
+var gained := 0
+var opened := false
+var casualties := 0
+var wounds := 0
 
 
 func _init(selected: Hero = Hero.VEGA):
  hero = selected
+ impact_y.resize(MAX_TRACERS)
+
+static func enemy_x(id:int,spatial:bool) -> int:
+ return 196+(absi(hash(id))%149 if spatial else (id*67)%149)
 
 func activate():
  if result == "" and charge >= 1:
@@ -57,23 +71,32 @@ func shoot():
   damage *= 2
  flash = 0.075
  fired_lane = 1 if recruits == 256 else lane
+ impact_count = 0
  target = 327
  if lane == 0 and recruits < 256:
   small_hp -= damage
   if small_hp <= 0:
+   gained=1
    recruits += 1
    small_hp = 3 + recruits * 2
    small_max = small_hp
  elif lane == 2 and recruits < 256:
   cache_hp -= damage
   if cache_hp <= 0:
+   opened=true
+   var before:=recruits
    recruits = mini(256,recruits + 33 if reward() == "+33" else recruits * 2)
+   gained=recruits-before
    cache_number += 1
    cache_hp = 85 + 12 * recruits
    cache_max = cache_hp
  else:
   target = threats[head] if head < threats.size() else boss_y if boss > 0 else 115.0
   var hit := mini(damage, threats.size()-head)
+  impact_id=kills+passed
+  impact_count=hit
+  for i in mini(hit,MAX_TRACERS):
+   impact_y[i]=threats[head+i]
   head += hit
   kills += hit
   damage -= hit
@@ -85,6 +108,10 @@ func shoot():
 func tick(dt: float):
  if result != "":
   return
+ gained=0
+ opened=false
+ casualties=0
+ wounds=0
  time += dt
  flash -= dt
  boost = maxf(0, boost - dt)
@@ -106,9 +133,12 @@ func tick(dt: float):
   volley += 1.0 / (3 if hero == Hero.NYX else (18 if boost > 0 else 6))
  while head < threats.size() and threats[head] >= LINE:
   head += 1
+  passed+=1
   if recruits > 0:
+   casualties+=1
    recruits -= 1
   else:
+   wounds+=1
    health -= 1
    if health <= 0:
     result = "Vega fell"
