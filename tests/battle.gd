@@ -1,6 +1,7 @@
 extends SceneTree
 const Battle=preload("res://src/battle.gd")
 func _init():
+ for pilot in 2: check_rails(pilot)
  for strategy in [0,1,2,3,4]:
   var b=Battle.new(1 if strategy==4 else 0)
   for frame in 6000:
@@ -51,3 +52,30 @@ func _init():
  nyx.activate()
  assert(nyx.threats[0]==320)
  quit()
+
+func check_rails(pilot:int):
+ var b=Battle.new(pilot)
+ b.recruits=256
+ b.lane=2
+ for frame in 100: b.tick(1.0/60)
+ assert(b.rail_lane==0 and b.rails==0)
+ b.lane=0
+ for frame in 89: b.tick(1.0/60)
+ assert(b.rails==0 and b.rail_time>1.4)
+ b.lane=1
+ b.tick(1.0/60)
+ assert(b.rail_time==0)
+ for level in Battle.MAX_RAILS:
+  b.lane=b.rail_lane
+  for frame in 90: b.tick(1.0/60)
+  assert(b.rails==level+1 and b.rail_lane!=b.lane and b.fired_lane==1)
+ b.lane=b.rail_lane
+ for frame in 100: b.tick(1.0/60)
+ assert(b.rails==6)
+ b.threats.assign([220.0,200.0])
+ b.head=0
+ b.boss=5300
+ b.shoot()
+ assert(b.impact_count==2 and b.boss_damage==roundi((b.shot_damage()-2)*1.3))
+ b.recruits=255
+ assert(b.aim_lane()==b.lane and b.rails==6)

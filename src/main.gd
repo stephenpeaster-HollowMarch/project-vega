@@ -115,6 +115,8 @@ const BOSS_GOAL:=200
 
 func run_tip()->String:
  if b.result=="Bridge secured":
+  if b.recruits==256 and b.rails<Battle.MAX_RAILS:
+   return "Charge both sides for +30% boss damage."
   return "Try the other commander for a new challenge."
  if b.result=="Boss broke through" and b.cache_number>=2 and b.recruits<BOSS_GOAL:
   return "Aim for %d recruits before the boss."%BOSS_GOAL
@@ -275,24 +277,32 @@ func draw_boss_goal():
  draw_rect(Rect2(413,462,106*minf(1,float(b.recruits)/BOSS_GOAL),6),tint)
 
 func draw_full_squad(cx:int,left:bool):
- var tint:=BLUE if left else GOLD
+ var side:=0 if left else 2
+ var active:bool=b.rail_lane==side and b.rails<Battle.MAX_RAILS
+ var tint:=GOLD if active else BLUE
  var pulse:=reactions.full_strength(b.time)
- var panel:=Rect2(cx-65,278,130,91)
+ var panel:=Rect2(cx-65,269,130,111)
  draw_rect(panel,INK)
  draw_rect(panel,Color(tint,.28*pulse))
  draw_rect(panel,tint,false,2)
  if pulse>0: draw_rect(panel.grow(5*(1-pulse)),Color(tint,pulse),false,2)
- if left:
-  label(cx,303,"FULL SQUAD",16,tint)
-  label(cx,338,str(b.recruits),32)
-  for i in 8: draw_rect(Rect2(cx-55+i*14,349,12,6),tint)
+ if active:
+  var holding:bool=b.lane==side
+  label(cx,294,"CHARGING" if holding else "HOLD HERE",17,GOLD)
+  label(cx,328,"+%d%%"%Battle.RAIL_PERCENT,30)
+  label(cx,351,"Boss damage",16,GOLD)
+  draw_rect(Rect2(cx-54,360,108,10),Color("34445a"))
+  draw_rect(Rect2(cx-54,360,108*b.rail_time/Battle.RAIL_TIME,10),GOLD)
+ elif left and b.rails==Battle.MAX_RAILS:
+  label(cx,299,"FULL SQUAD",16,BLUE)
+  label(cx,332,"AUTO FIRE",19)
+  label(cx,360,"CENTER",17,BLUE)
  else:
-  label(cx,303,"AUTO FIRE",16,tint)
-  var point:=Vector2(cx,327)
-  draw_arc(point,11+4*pulse,0,TAU,24,tint,2)
-  for dir in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
-   draw_line(point+dir*6,point+dir*16,tint,2)
-  label(cx,361,"CENTER",17)
+  label(cx,294,"BOSS DMG",16,BLUE)
+  label(cx,326,"+%d%%"%(b.rails*Battle.RAIL_PERCENT),27)
+  for i in Battle.MAX_RAILS:
+   draw_rect(Rect2(cx-53+i*18,336,16,8),BLUE if i<b.rails else Color("34445a"))
+  label(cx,368,"MAX POWER" if b.rails==Battle.MAX_RAILS else "Auto center",16,BLUE)
 
 func draw_cache_tip(cx:int):
  var window:int=b.cache_window()
@@ -363,7 +373,7 @@ func draw_boss_status():
   label(90,163,"%d s"%b.boss_countdown(),26)
   draw_rect(Rect2(372,108,156,67),INK)
   label(450,134,"FINAL WAVE",17,GOLD)
-  label(450,161,"Hold center",19)
+  label(450,161,"Auto center" if b.recruits==256 else "Hold center",19)
   # A shrinking five-step bar counts down even with sound muted.
   for i in 5:
    draw_rect(Rect2(12+i*32,178,28,7),GOLD if i<b.boss_countdown() else Color("34445a"))
@@ -462,6 +472,7 @@ func _draw():
   if playing:
    var won:bool=b.result=="Bridge secured"
    var report:="Squad remaining   %d"%b.recruits if won else "Enemies through   %d"%b.passed
+   if won and b.rails: report+="   /   Boss damage +%d%%"%(b.rails*Battle.RAIL_PERCENT)
    if b.boss>0: report="Dreadnought   %d HP left"%int(b.boss)
    draw_rect(Rect2(31,765,478,152),INK)
    label(270,802,report,21,accent)

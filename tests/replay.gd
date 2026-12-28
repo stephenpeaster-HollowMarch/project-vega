@@ -13,16 +13,19 @@ func _init():
   quit(2)
   return
  var b = Battle.new(Battle.Hero.NYX if record.hero=="NYX" else Battle.Hero.VEGA)
+ b.rails_enabled=record.state.has("rails")
  var x := 270.0
  for code in record.inputs.to_ascii_buffer():
   b.lane=(code-48)%3
   if code>=51: b.activate()
   b.tick(1.0/60)
   x=move_toward(x,100+b.lane*170,1450.0/60)
- var state={"x":x,"seconds":b.time,"squad":b.recruits,"hp":b.health,"kills":b.kills,
+ var state={"rails":b.rails,"rail_lane":b.rail_lane,"rail_time":b.rail_time,"x":x,"seconds":b.time,"squad":b.recruits,"hp":b.health,"kills":b.kills,
   "enemies":b.threats.size()-b.head,"front":b.threats[b.head] if b.head<b.threats.size() else null,
   "boss_hp":b.boss,"boss_y":b.boss_y,"charge":b.charge,"boost":b.boost,
   "cache_hp":b.cache_hp,"cache_number":b.cache_number,"small_hp":b.small_hp,"result":b.result}
+ if not b.rails_enabled:
+  for key in ["rails","rail_lane","rail_time"]: state.erase(key)
  for k in state:
   var a=state[k]
   var expected=record.state[k]

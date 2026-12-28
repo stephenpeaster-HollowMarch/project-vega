@@ -42,6 +42,14 @@ var passed := 0
 var repulse_first := 0
 var repulse_offsets := PackedVector2Array()
 var boss_damage := 0
+# Full squads keep defending while the commander powers alternating rails.
+const RAIL_TIME:=1.5
+const MAX_RAILS:=6
+const RAIL_PERCENT:=5
+var rails_enabled:=true
+var rail_lane:=-1
+var rail_time:=0.0
+var rails:=0
 var impact_id := -1
 var impact_count := 0
 var impact_y := PackedFloat32Array()
@@ -112,6 +120,21 @@ func cache_total()->int:
 func aim_lane() -> int:
  return 1 if recruits==256 else lane
 
+func charge_rail(dt:float):
+ if not rails_enabled or rails==MAX_RAILS: return
+ if recruits<256:
+  rail_time=0
+  return
+ if rail_lane<0: rail_lane=0 if lane==2 else 2
+ if lane!=rail_lane:
+  rail_time=0
+  return
+ rail_time+=dt
+ if rail_time+0.000001>=RAIL_TIME:
+  rails+=1
+  rail_lane=2-rail_lane
+  rail_time=0
+
 func shot_damage()->int:
  var damage := 1 + mini(recruits, 4) + maxi(0,recruits-4) / 4
  if hero == Hero.NYX:
@@ -174,6 +197,7 @@ func shoot():
   kills += hit
   damage -= hit
   if boss > 0:
+   damage+=roundi(damage*rails*RAIL_PERCENT/100.0)
    boss_damage=mini(int(boss),damage)
    boss = maxf(0, boss - damage)
    if boss == 0:
@@ -187,6 +211,7 @@ func tick(dt: float):
  casualties=0
  wounds=0
  time += dt
+ charge_rail(dt)
  flash -= dt
  boost = maxf(0, boost - dt)
  charge = minf(1, charge + dt / CHARGE_TIME)
@@ -205,10 +230,13 @@ func tick(dt: float):
  if volley <= 0:
   shoot()
   volley += shot_interval()
+ if recruits==256 and rail_lane<0 and rails_enabled:
+  rail_lane=0 if lane==2 else 2
  while head < threats.size() and threats[head] >= LINE:
   head += 1
   passed+=1
   if recruits > 0:
+   rail_time=0
    casualties+=1
    recruits -= 1
   else:
