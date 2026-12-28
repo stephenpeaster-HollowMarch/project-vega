@@ -102,6 +102,7 @@ func _physics_process(dt):
   portrait.update(b,old_health,old_cache)
   reactions.tick(b)
   x = move_toward(x, 100 + b.lane * 170, dt * 1450)
+  if battlefield: battlefield.follow(x,dt)
   formation.follow(x)
   reactions.capture(b,x,formation)
   queue_redraw()
@@ -129,6 +130,7 @@ func steer(pos: Vector2, pressed: bool):
      if Rect2(31+248*i,305,230,310).has_point(pos): select(i)
     return
    b = Battle.new(selected)
+   if battlefield: battlefield.follow(270,10)
    x = 270
    formation=Formation.new()
    portrait = Portrait.new()
@@ -146,7 +148,12 @@ func steer(pos: Vector2, pressed: bool):
  if pos.y >= 866:
   if pressed: pending_skill=true
  else:
-  b.lane = clampi(int(pos.x / 180), 0, 2)
+  if in_3d():
+   var limit:float=battlefield.half_width(pos.y)
+   if pos.y>=265 and pos.y<=476: limit=110
+   var center:float=battlefield.screen_x(270,pos.y)
+   b.lane=0 if pos.x<center-limit else 2 if pos.x>center+limit else 1
+  else: b.lane = 0 if pos.x<140 else 2 if pos.x>400 else 1
 
 func _input(e):
  if feedback.capturing: return
@@ -221,13 +228,14 @@ func dot(p, r, color):
 func flat_bridge():
  draw_rect(Rect2(0,0,540,960),INK)
  for i in 3:
-  var left := 180*i
-  draw_rect(Rect2(left+5,95,170,764),Color("29455b") if i==b.aim_lane() else Color("192f44"))
+  var left:int=[0,140,400][i]
+  var width:=260 if i==1 else 140
+  draw_rect(Rect2(left+5,95,width-10,764),Color("29455b") if i==b.aim_lane() else Color("192f44"))
   for j in 16:
-   draw_line(Vector2(left+6,110+j*47),Vector2(left+174,110+j*47),Color("ffffff0e"),2)
+   draw_line(Vector2(left+6,110+j*47),Vector2(left+width-6,110+j*47),Color("ffffff0e"),2)
 
 func target_panel(i:int):
- var cx:=90+i*180
+ var cx:=74+i*196
  var tint:=BLUE if i==0 else GOLD
  var hp:int=b.small_hp if i==0 else b.cache_hp
  var maximum:int=b.small_max if i==0 else b.cache_max
@@ -250,7 +258,7 @@ func target_panel(i:int):
    label(cx,403,"%d TOTAL"%total if total else "Recruit first",16,GOLD if total else RED)
 
    if total and not learned_double and b.cache_number==1 and not guiding and b.time<Battle.BOSS_AT-5 and b.time>=reactions.injury_until:
-    draw_cache_tip(cx)
+    draw_cache_tip(458)
 
 func draw_cache_tip(cx:int):
  var window:int=b.cache_window()
@@ -304,7 +312,7 @@ func draw_front():
  if eta<=2.0:
   # Flank indicators leave the leading row visible, including during dense waves.
   for side in [-1,1]:
-   var pos:=Vector2(270+side*108,y-35)
+   var pos:=Vector2(270+side*146,y-35)
    draw_colored_polygon(PackedVector2Array([pos+Vector2(side*15,-12),pos+Vector2(side*15,12),pos]),tint)
   var cx:=450 if b.lane==0 else 90
   draw_rect(Rect2(cx-69,528,138,76),INK)
@@ -330,14 +338,15 @@ func draw_boss_status():
   var tint:=RED if eta<=5 else GOLD
   for cx in [90,450]:
    draw_rect(Rect2(cx-78,106,156,84),INK)
+  var boss_x:float=battlefield.screen_x(270,b.boss_y+53) if in_3d() else 270.0
   var hit:=reactions.hit_strength(1,b.time)
   if hit>0:
    draw_rect(Rect2(12,106,156,84),Color(GOLD,hit),false,3)
-   draw_arc(Vector2(270,b.boss_y),58+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
+   draw_arc(Vector2(boss_x,b.boss_y),(84 if in_3d() else 58)+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
   var entrance:=clampf((b.time-Battle.BOSS_AT)/1.6,0,1)
   if entrance<1:
    var color:=Color(GOLD,1-entrance*entrance)
-   var target:=Vector2(270,b.boss_y+22)
+   var target:=Vector2(boss_x,b.boss_y+22)
    for side in [-1,1]:
     var elbow:=target+Vector2(side*(71+35*pow(1-entrance,3)),49)
     draw_polyline(PackedVector2Array([elbow-Vector2(side*22,0),elbow,elbow-Vector2(0,32)]),color,4)
@@ -355,8 +364,8 @@ func _draw():
  else:
   flat_bridge()
  for i in 3:
-  if b.recruits==256 and i!=1: continue
-  label(90+180*i,634,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.aim_lane() else Color("96a9c1"))
+  if in_3d() or (b.recruits==256 and i!=1): continue
+  label(70+200*i,634,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.aim_lane() else Color("96a9c1"))
  if not in_3d():
   reds.enemies(self,b)
   blues.allies(self,b.recruits,formation)
@@ -365,8 +374,8 @@ func _draw():
   if not in_3d(): label(270,b.boss_y+6,"BOSS",20,INK)
 
  if playing and b.result=="":
-  reactions.ability(self,b,x)
-  reactions.volley(self,b,in_3d())
+  reactions.ability(self,b,x,battlefield if in_3d() else null)
+  reactions.volley(self,b,battlefield if in_3d() else null)
  target_panel(0)
  target_panel(2)
  draw_front()

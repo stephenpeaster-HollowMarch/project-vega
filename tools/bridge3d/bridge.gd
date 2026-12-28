@@ -3,7 +3,13 @@ extends Node3D
 const Battle=preload("res://src/battle.gd")
 var enemy_columns:=PackedFloat32Array()
 const HERO=preload("res://stage/vega.glb")
-const ANGLE=PI*0.30
+const ANGLE=PI*0.226
+const FOV=42.0
+const FOCAL=480.0/tan(FOV*PI/360)
+const ZOOM=.81
+const SLOPE=ZOOM/(FOCAL*tan(ANGLE))
+var cam:=Camera3D.new()
+var lanes:Array[MeshInstance3D]=[]
 const SCALE=45.0
 const DEPTH_SCALE=SCALE*sin(ANGLE)
 var swarm:=MultiMesh.new()
@@ -15,8 +21,85 @@ var alternate:Node3D
 var lit:MeshInstance3D
 var marker:MeshInstance3D
 
+# Inverse perspective keeps the simulation's breach time and HUD line exact.
 func world(px:float,py:float)->Vector3:
- return Vector3((px-270)/SCALE,0,(py-480)/DEPTH_SCALE)
+ var k:=ZOOM+(py-480)*SLOPE
+ return Vector3((px-270)/(SCALE*k),0,(py-480)/(DEPTH_SCALE*k))
+
+func half_width(y:float)->float:
+ var flare:=maxf(0,(325-y)/220)
+ return 110+maxf(0,y-390)*.093+108*flare*flare
+
+func edge(y:float)->float:
+ return half_width(y)+103+maxf(0,y-400)*.09
+
+func column(y:float)->float:
+ return (half_width(y)-12)/74
+
+func screen_x(px:float,y:float)->float:
+ return px-cam.position.x*SCALE*(ZOOM+(y-480)*SLOPE)
+
+func enemy_screen(px:float,y:float)->Vector2:
+ return Vector2(screen_x(270+(px-270)*column(y+8),y+8),y)
+
+func follow(x:float,dt:float):
+ cam.position.x=lerpf(cam.position.x,(x-270)*.085/SCALE,1-exp(-dt*10))
+
+func strip(st:SurfaceTool,y:float,end:float,left:float,right:float,l2:float,r2:float,color:Color,h:=0.0):
+ var corners:=[world(left,y),world(right,y),world(l2,end),world(r2,end)]
+ for idx in [0,1,2,2,1,3]:
+  st.set_normal(Vector3.UP)
+  st.set_color(color)
+  st.add_vertex(corners[idx]+Vector3.UP*h)
+
+func surface()->SurfaceTool:
+ var st:=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var mat:=StandardMaterial3D.new()
+ mat.vertex_color_use_as_albedo=true
+ mat.vertex_color_is_srgb=true
+ st.set_material(mat)
+ return st
+
+func deck():
+ var road:=surface()
+ var paths:=[surface(),surface(),surface()]
+ for i in range(0,48):
+  var y:=float(i*20)
+  var end:=y+20
+  var a:=half_width(y)
+  var b:=half_width(end)
+  var outer:=edge(y)
+  var far_edge:=edge(end)
+  var x1:=[-outer,-a,a,outer]
+  var x2:=[-far_edge,-b,b,far_edge]
+  for lane in 3:
+   var col:=Color("303f54") if lane==1 else Color("21354a")
+   strip(road,y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],col)
+   strip(paths[lane],y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],Color("405a73"),.008)
+  if i%2==0: strip(road,y,y+1,270-outer,270+outer,270-outer,270+outer,Color("1f3043"),.025)
+  for side in [-1,1]:
+   var rail:float=270+side*outer
+   var rail2:float=270+side*far_edge
+   var line:float=270+side*a
+   var line2:float=270+side*b
+   var tint:=Color("59defd") if side<0 else Color("ffad38")
+   strip(road,y,end,rail-5,rail+5,rail2-5,rail2+5,Color("101e30"),.04)
+   strip(road,y,end,rail-2,rail+2,rail2-2,rail2+2,tint,.07)
+   strip(road,y,end,line-3,line+3,line2-3,line2+3,Color("142135"),.04)
+   if i%2==0: strip(road,y,end,line-1.2,line+1.2,line2-1.2,line2+1.2,tint,.07)
+   # Inlaid directional chevrons run along the narrower supply channels.
+   if i%4==1:
+    var mid:float=(rail+line)*.5
+    var mid2:float=(rail2+line2)*.5
+    for sign_x in [-1,1]:
+     var tip:float=mid2+sign_x*21
+     strip(road,y, end-6,mid-4,mid+4,tip-4,tip+4,tint.darkened(.33),.05)
+ road.index()
+ place(road.commit(),Vector3.ZERO)
+ for path in paths:
+  path.index()
+  lanes.append(place(path.commit(),Vector3.ZERO))
 
 func place(shape:Mesh,pos:Vector3)->MeshInstance3D:
  var node:=MeshInstance3D.new()
@@ -24,14 +107,6 @@ func place(shape:Mesh,pos:Vector3)->MeshInstance3D:
  node.position=pos
  add_child(node)
  return node
-
-func block(at:Vector3,size:Vector3,color:Color)->MeshInstance3D:
- var shape:=BoxMesh.new()
- shape.size=size
- var mat:=StandardMaterial3D.new()
- mat.albedo_color=color
- shape.material=mat
- return place(shape,at)
 
 # Bake a single low-cost armored drone mesh with a contrasting visor.
 func drone(tint:Color,facing:=1)->ArrayMesh:
@@ -95,10 +170,10 @@ func armor(parts:Array,facing:int)->ArrayMesh:
  var a:=cube.get_mesh_arrays()
  for part in parts:
   for index in a[Mesh.ARRAY_INDEX]:
-   # Camera is orthographic. The drones never rotate or cast shadows here.
+   # Perspective exposes both side faces. The drones never rotate or cast shadows here.
    var normal:Vector3=a[Mesh.ARRAY_NORMAL][index]
    # Imported box normals can have tiny nonzero components on flat axes.
-   if omit_hidden and normal.y<.5 and normal.z*facing<.5: continue
+   if omit_hidden and absf(normal.x)<.5 and normal.y<.5 and normal.z*facing<.5: continue
    surface.set_color(part[2])
    surface.set_normal(a[Mesh.ARRAY_NORMAL][index])
    surface.add_vertex(part[0]+a[Mesh.ARRAY_VERTEX][index]*part[1])
@@ -122,11 +197,10 @@ func allocate(batch:MultiMesh,slot:int,n:int):
  buffers[slot]=data
 
 func _ready():
- var cam:=Camera3D.new()
  add_child(cam)
- cam.projection=Camera3D.PROJECTION_ORTHOGONAL
- cam.size=960/SCALE
- cam.position=Vector3(0,32*sin(ANGLE),32*cos(ANGLE))
+ cam.fov=FOV
+ cam.near=.4
+ cam.position=Vector3(0,sin(ANGLE),cos(ANGLE))*FOCAL/(ZOOM*SCALE)
  cam.rotation.x=-ANGLE
  var light:=DirectionalLight3D.new()
  light.rotation_degrees=Vector3(-48,-38,0)
@@ -139,33 +213,7 @@ func _ready():
  env.ambient_light_color=Color("bac9e1")
  env.ambient_light_energy=.72
  cam.environment=env
- block(Vector3(0,-.24,0),Vector3(12,.42,26),Color("172238"))
- for lane in [-4,0,4]:
-  block(Vector3(lane,-.09,0),Vector3(3.86,.16,25),Color("354561"))
- lit=block(Vector3.ZERO,Vector3(3.84,.01,25),Color("415d79"))
- for side in [-1,1]:
-  block(Vector3(side*5.91,.012,0),Vector3(.1,.12,25),Color("ffb240"))
- for i in range(-10,11):
-  block(Vector3(0,.009,i*1.13),Vector3(11.76,.01,.022),Color("202f46"))
-  for s in [-1,1]:
-   block(Vector3(2*s,.018,i*1.13),Vector3(.045,.012,.51),Color("c0dbef"))
- # Batch the fixed bridge surfaces and stripe markings into one draw.
- var static_deck:=SurfaceTool.new()
- static_deck.begin(Mesh.PRIMITIVE_TRIANGLES)
- for piece in get_children():
-  if piece is MeshInstance3D and piece!=lit:
-   var arrays=piece.mesh.get_mesh_arrays()
-   for idx in arrays[Mesh.ARRAY_INDEX]:
-    static_deck.set_color(piece.mesh.material.albedo_color)
-    static_deck.set_normal(arrays[Mesh.ARRAY_NORMAL][idx])
-    static_deck.add_vertex(piece.position+arrays[Mesh.ARRAY_VERTEX][idx])
-   piece.free()
- var deck_mat:=StandardMaterial3D.new()
- deck_mat.vertex_color_use_as_albedo=true
- deck_mat.vertex_color_is_srgb=true
- static_deck.set_material(deck_mat)
- static_deck.index()
- place(static_deck.commit(),Vector3.ZERO)
+ deck()
  var red:=drone(Color("ff294a"))
  for slot in 2:
   var batch:MultiMesh=[swarm,allies][slot]
@@ -185,8 +233,9 @@ func _ready():
  for part in hero.find_children("*","MeshInstance3D",true,false):
   part.material_override=cel
   part.lod_bias=.35
- hero.scale*=1.23
+ hero.scale*=1.46
  alternate=preload("res://stage/nyx.glb").instantiate()
+ alternate.scale*=1.18
  add_child(alternate)
  for part in alternate.find_children("*","MeshInstance3D",true,false):
   part.material_override=cel
@@ -212,15 +261,24 @@ func sync_swarm(b:Battle):
  var first:=b.kills+b.passed
  var end:=first+count
  for id in range(enemy_columns.size(),end):
-  enemy_columns.append((Battle.enemy_x(id,true)-270)/SCALE)
+  enemy_columns.append(Battle.enemy_x(id,true)-270)
  var packed:PackedFloat32Array=buffers[0]
  var cursor:=3
  var repelled:=first<b.repulse_first+b.repulse_offsets.size()
  for j in count:
   var i:=count-1-j
   var y:=b.enemy_y(i) if repelled else b.threats[b.head+i]
-  packed[cursor]=enemy_columns[first+i]
-  packed[cursor+8]=(y+8-480)/DEPTH_SCALE
+  var offset:float=y+8-480
+  var k:=ZOOM+offset*SLOPE
+  # Inline the width curve in the packed loop to avoid two calls per drone.
+  var flare:=maxf(0,(-155-offset)/220)
+  var width:=98+maxf(0,offset+90)*.093+108*flare*flare
+  packed[cursor]=enemy_columns[first+i]*width/(74*SCALE*k)
+  packed[cursor+8]=offset/(DEPTH_SCALE*k)
+  var size:=1.17/maxf(.79,k)
+  packed[cursor-3]=size
+  packed[cursor+2]=size
+  packed[cursor+7]=size
   cursor+=12
  buffers[0]=packed
  swarm.buffer=packed
@@ -238,8 +296,10 @@ func sync(b:Battle,x:float,formation):
   last_formation=formation
   last_revision=formation.revision
  boss.visible=b.boss>0
- boss.position=world(270,b.boss_y+35)
- lit.position.x=(b.aim_lane()-1)*4
+ boss.position=world(270,b.boss_y+53)
+ boss.scale=Vector3.ONE*1.17/(ZOOM+(b.boss_y+53-480)*SLOPE)
+ lit=lanes[b.aim_lane()]
+ for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0
  alternate.visible=not hero.visible
  hero.position=world(x,731)

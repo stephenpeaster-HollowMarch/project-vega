@@ -17,7 +17,7 @@ Keep the shorter queue and test the veryfast preset on hardware. The constrained
 
 ## Geometry follow-up
 
-A triangle-count assertion exposed near-zero components in box normals. The original optimized trial retained 60 triangles on each reverse-facing ally on this renderer. The current axis threshold produces 24 triangles on both teams. The timing table predates that fix and the new boss. After both changes, all three full-crowd frames still matched their full-geometry counterparts byte for byte on llvmpipe. Restore full geometry for rotating units, camera changes or shadows.
+A triangle-count assertion exposed near-zero components in box normals. The original optimized trial retained 60 triangles on each reverse-facing ally on this renderer. The orthographic camera used 24 triangles on both teams. The perspective build retains both side faces (48 triangles) and passed all three frame comparisons against the full mesh. The timing table predates that fix and the new boss. After both changes, all three full-crowd frames still matched their full-geometry counterparts byte for byte on llvmpipe. Restore full geometry for rotating units, camera changes or shadows.
 
 ## Reproduce
 

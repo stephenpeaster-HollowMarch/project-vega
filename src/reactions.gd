@@ -73,19 +73,24 @@ func capture(b,x:float,formation):
  streaks.resize(origins.size()*2)
  sparks.resize(origins.size()*2)
 
-func volley(canvas,b,spatial:bool):
+func volley(canvas,b,scene):
  if b.flash<=0 or origins.is_empty(): return
- var aim:=90+180*int(b.fired_lane)
+ var aim:=74+196*int(b.fired_lane)
  var age:float=Battle.FLASH_TIME-b.flash
  var lead:=clampf((age+.009)/.052,0,1)
  for i in origins.size():
   var end:=Vector2(aim+sin(i*17.2)*22,b.target)
   if b.impact_count>0:
    var id:int=b.impact_id+i%b.impact_count
-   end.x=b.enemy_x(id,spatial)
+   end.x=b.enemy_x(id,scene!=null)
    end.y=b.impact_y[i%b.impact_count]
   var origin:=origins[i]
-  if i==0 and spatial and b.hero==Battle.Hero.NYX: origin+=Vector2(15,-40)
+  if scene:
+   if b.impact_count>0: end=scene.enemy_screen(end.x,end.y)
+   elif b.fired_lane==1: end.x=scene.screen_x(end.x,end.y)
+   origin.x=scene.screen_x(origin.x,731 if i==0 else origin.y+9)
+   if i==0: origin+=Vector2(12,-74) if b.hero==Battle.Hero.NYX else Vector2(25,-13)
+
   var dir:=origin.direction_to(end)
   var tip:=origin.lerp(end,lead)
   streaks[2*i]=tip-dir*minf(origin.distance_to(tip),52 if i else 74)
@@ -100,11 +105,12 @@ func volley(canvas,b,spatial:bool):
  if age<.04:
   canvas.draw_multiline(sparks,shot_color,4)
   canvas.draw_multiline(sparks,Color.WHITE,1)
-  canvas.draw_circle(origins[0],5,Color.WHITE)
+  canvas.draw_circle(sparks[0],5,Color.WHITE)
 
-func ability(canvas,b,x:float):
+func ability(canvas,b,x:float,scene):
  if b.boost<=0: return
  if b.hero==Battle.Hero.VEGA:
+  if scene: x=scene.screen_x(x,731)
   var angle:float=b.time*4
   for side in [0,PI]:
    canvas.draw_arc(Vector2(x,710),36,angle+side,angle+side+2.2,18,AMBER,3)
@@ -112,7 +118,9 @@ func ability(canvas,b,x:float):
   var progress:float=1-b.boost/Battle.REPULSE_TIME
   for i in 3:
    var y:=lerpf(684,117,progress)+i*21
-   var ridge:=PackedVector2Array([Vector2(190,y+17),Vector2(270,y-8),Vector2(350,y+17)])
+   var width:float=scene.half_width(y) if scene else 130
+   var center:float=scene.screen_x(270,y) if scene else 270
+   var ridge:=PackedVector2Array([Vector2(center-width,y+17),Vector2(center,y-8),Vector2(center+width,y+17)])
    canvas.draw_polyline(ridge,Color(VIOLET,(1-.25*i)*(1-progress)),5)
 
 func skill_bar(canvas,b,bar:Rect2,skill:String):

@@ -58,9 +58,9 @@ func _init(selected: Hero = Hero.VEGA):
 
 static func enemy_x(id:int,spatial:bool) -> int:
  # Interleave columns so consecutive enemies occupy different parts of a row.
- var jitter:=absi(hash(id))%5-2 if spatial else 0
- var row_seed:=absi(hash(floori(id/11.0)))%11
- return 200+((id*7+row_seed)%11)*14+jitter
+ var row_seed:=absi(hash(floori(id/17.0)))%17
+ var file:=(id*7+row_seed)%17-8
+ return 270+file*9+absi(hash(id))%5-2 if spatial else 270+file*14
 
 func enemy_y(i:int) -> float:
  var y:=threats[head+i]

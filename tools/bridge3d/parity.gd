@@ -12,7 +12,14 @@ func run():
  if not scene:
   quit(2)
   return
- var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 24
+ assert(scene.half_width(115)>190 and scene.half_width(710)>130)
+ for x in [100,440,270]:
+  scene.follow(x,1)
+  for y in [115,325,710,852]:
+   var ground=scene.world(x,y)
+   var projected=scene.cam.unproject_position(ground)
+   assert(absf(projected.y-y)<.1 and absf(projected.x-scene.screen_x(x,y))<.1)
+ var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 48
  for batch in [scene.swarm,scene.allies]:
   assert(batch.mesh.surface_get_array_index_len(0)==3*triangles)
  var nyx=scene.alternate.find_children("*","MeshInstance3D",true,false)
@@ -44,8 +51,9 @@ func run():
     assert(game.b.cache_number==ref.cache_number and game.b.charge==ref.charge)
     for j in count:
      var rank=count-1-j
-     var expected=scene.world(Battle.enemy_x(ref.kills+ref.passed+rank,true),ref.enemy_y(rank)+8)
-     assert(scene.buffers[0][j*12+3]==expected.x and scene.buffers[0][j*12+11]==expected.z)
+     var y=ref.enemy_y(rank)+8
+     var expected=scene.world(270+(Battle.enemy_x(ref.kills+ref.passed+rank,true)-270)*scene.column(y),y)
+     assert(is_equal_approx(scene.buffers[0][j*12+3],expected.x) and scene.buffers[0][j*12+11]==expected.z)
     checkpoints+=1
    if ref.result!="":break
   assert(game.history.size()>0 and ref.result==("Vega fell" if strategy==0 else "Bridge secured"))
@@ -57,6 +65,9 @@ func run():
   assert(replay.result==ref.result and replay.kills==ref.kills and replay.time==ref.time and replay.health==ref.health)
   print("Matched ",game.history.size()," ticks, ",checkpoints," checkpoints, ",ref.result)
  game.menu.deploy.emit()
+ for x in [80,155,385,460]:
+  game.steer(Vector2(x,680),true)
+  assert(game.b.lane==(0 if x==80 else 2 if x==460 else 1))
  var touch=InputEventScreenTouch.new()
  touch.pressed=true
  touch.position=Vector2(62,401)
@@ -83,6 +94,6 @@ func run():
  dense.lane=2
  scene.sync(dense,270,game.formation)
  assert(scene.lit.position.x==0 and scene.allies.visible_instance_count==256)
- assert(is_equal_approx(scene.buffers[1][255*12+3],scene.world(game.formation.points[255].x,0).x))
+ assert(is_equal_approx(scene.buffers[1][255*12+3],scene.world(game.formation.points[255].x,game.formation.points[255].y+4).x))
  assert(scene.swarm.visible_instance_count==2048)
  quit()
