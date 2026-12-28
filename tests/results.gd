@@ -6,6 +6,16 @@ func _init():
 
 func check():
  check_records()
+ var arrival=Game.Battle.new()
+ assert(arrival.boss_entry==Game.Records.UNKNOWN)
+ arrival.time=Game.Battle.BOSS_AT
+ arrival.recruits=256
+ arrival.rails=2
+ arrival.tick(1.0/60)
+ arrival.recruits=255
+ arrival.rails=3
+ arrival.tick(1.0/60)
+ assert(arrival.boss_entry==Vector2i(256,2))
  # The displayed target should beat an unobstructed boss without skills.
  for pilot in 2:
   for size in [74,Game.BOSS_GOAL]:
@@ -119,19 +129,30 @@ func check_records():
  var path:="user://records-test-%d.json"%Time.get_ticks_usec()
  var scores=Game.Records.new(path)
  assert(scores.caption(0)=="NO CLEAR YET")
- scores.record(0,5101)
+ scores.record(0,5101,Vector2i(214,0))
+ assert(scores.previous_entry==Game.Records.UNKNOWN)
  assert(scores.comparison=="FIRST CLEAR" and scores.caption(0)=="BEST   85.02 s")
- scores.record(1,4921)
- scores.record(0,5100)
+ scores.record(1,4921,Vector2i(256,6))
+ assert(scores.previous_entry==Game.Records.UNKNOWN)
+ scores.record(0,5100,Vector2i(256,2))
+ assert(scores.previous_entry==Vector2i(214,0))
  assert(scores.comparison=="NEW BEST   /   0.02 s FASTER")
- scores.record(1,4921)
+ scores.record(1,4921,Vector2i(255,4))
  assert(scores.comparison=="MATCHED BEST")
- scores.record(0,5160)
+ scores.record(0,5160,Vector2i(199,0))
  assert(scores.comparison=="1.00 s BEHIND BEST")
  var reloaded=Game.Records.new(path)
  assert(reloaded.best==[5100,4921])
+ assert(reloaded.entries==[Vector2i(256,2),Vector2i(256,6)])
+ for invalid in ['[257,0]','[256,7]','[5.5,0]','["bad",0]','[1]']:
+  var broken=FileAccess.open(path,FileAccess.WRITE)
+  broken.store_string('{"VEGA":5100,"VEGA_entry":%s}'%invalid)
+  broken.close()
+  var loaded=Game.Records.new(path)
+  assert(loaded.best[0]==5100 and loaded.entries[0]==Game.Records.UNKNOWN)
  var file=FileAccess.open(path,FileAccess.WRITE)
  file.store_string('{"VEGA":"bad","NYX":4921}')
  file.close()
- assert(Game.Records.new(path).best==[0,4921])
+ var legacy=Game.Records.new(path)
+ assert(legacy.best==[0,4921] and legacy.entries[1]==Game.Records.UNKNOWN)
  assert(DirAccess.remove_absolute(ProjectSettings.globalize_path(path))==OK)

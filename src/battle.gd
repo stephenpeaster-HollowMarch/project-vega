@@ -18,6 +18,7 @@ var boost := 0.0
 var head := 0
 var threats: Array[float] = []
 var boss := 0.0
+var boss_entry:=Vector2i(-1,-1)
 const BOSS_START:=112.0
 const PUSH_LIMIT:=160.0
 var boss_y := BOSS_START
@@ -237,6 +238,7 @@ func tick(dt: float):
    wave -= 1
  elif boss == 0:
   boss = BOSS_HP
+  boss_entry=Vector2i(recruits,rails)
  for i in range(head,threats.size()):
   threats[i] += dt * MARCH_SPEED
  if boss > 0:

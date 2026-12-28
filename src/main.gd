@@ -106,7 +106,7 @@ func _physics_process(dt):
   var old_cache = b.cache_number
   b.tick(dt)
   if b.result!="":
-   if b.result=="Bridge secured": records.record(selected,history.size())
+   if b.result=="Bridge secured": records.record(selected,history.size(),b.boss_entry)
    finish_time=0
    steering_touch=-1
   if b.opened and old_cache==1 and b.gained>0 and not learned_double:
@@ -524,13 +524,7 @@ func _draw():
   label(270,711,("RETRY" if playing else "DEPLOY")+"   /   "+PILOTS[selected],25,INK)
   if playing:
    var won:bool=b.result=="Bridge secured"
-   var report:="Squad remaining   %d"%b.recruits if won else "Enemies through   %d"%b.passed
-   if won and b.rails: report+="   /   Boss damage +%d%%"%(b.rails*Battle.RAIL_PERCENT)
-   if not won: report=loss_detail()
-   draw_rect(Rect2(31,765,478,152),INK)
-   label(270,802,report,21,accent)
-   label(270,846,"NEXT CHALLENGE" if won else "NEXT ATTEMPT",16,BLUE)
-   label(270,882,run_tip(),18)
+   draw_summary(won,accent)
   else:
    label(270,800,"Drag or use A / D to switch lanes",20)
    label(270,836,"Sides recruit. Center defends.",20)
@@ -614,3 +608,26 @@ func draw_breach():
  portrait.paint(self,Rect2(12,866,86,86),Portrait.Face.WARNING,selected==Battle.Hero.NYX)
  label(318,902,"BOSS BREAKTHROUGH" if boss else "DRONE BREAKTHROUGH",23,RED)
  label(318,933,loss_detail(),18)
+
+func draw_summary(won:bool,accent:Color):
+ var reference:Vector2i=records.previous_entry if won else records.entries[selected]
+ var compare:bool=b.boss_entry!=Records.UNKNOWN and reference!=Records.UNKNOWN
+ draw_rect(Rect2(31,753,478,185),INK)
+ var report:="Squad remaining   %d"%b.recruits if won else loss_detail()
+ if won and b.rails: report+="   /   Boss damage +%d%%"%(b.rails*Battle.RAIL_PERCENT)
+ label(270,782,report,19,accent)
+ if compare:
+  draw_rect(Rect2(44,795,452,78),Color("192f44"))
+  label(147,816,"AT BOSS ENTRY",15,BLUE)
+  label(315,816,"SQUAD",15,BLUE)
+  label(435,816,"BONUS",15,BLUE)
+  for row in 2:
+   var entry:Vector2i=b.boss_entry if row==0 else reference
+   var tint:=Color.WHITE if row==0 else Color("afc3db")
+   var y:=841+row*24
+   label(147,y,"This run" if row==0 else ("Previous best" if won else "Best clear"),17,tint)
+   label(315,y,str(entry.x),18,tint)
+   label(435,y,"+%d%%"%(entry.y*Battle.RAIL_PERCENT),18,tint)
+ else:
+  label(270,844,"NEXT CHALLENGE" if won else "NEXT ATTEMPT",16,BLUE)
+ label(270,911 if compare else 883,run_tip(),18)
