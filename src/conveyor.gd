@@ -18,15 +18,22 @@ class Pickup:
  var hp:=0
  var maximum:=0
  var effect:=0
+ var blocked:=false
+ var skill_percent:=25
  var lap:=-1
  var hit_at:=-10.0
  var broken_at:=-10.0
 
  func caption()->String:
+  if blocked:
+   match effect:
+    DOUBLE: return "×2 EMPTY"
+    HEAL: return "HP FULL"
+    POWER: return "SKILL FULL"
   match effect:
    DOUBLE: return "×2"
    HEAL: return "+1 HP"
-   POWER: return "+25% SKILL"
+   POWER: return "+%d%% SKILL"%skill_percent
   return "+%d"%effect
 
  func total(count:int)->int:
@@ -35,6 +42,18 @@ class Pickup:
 var tracks:=[[],[],[]]
 var focus:Array[Pickup]=[null,null,null]
 var last_hit:Pickup
+var smart_targets:=true
+
+func refresh_rewards(squad:int,health:int,charge:float):
+ if not smart_targets: return
+ for item:Pickup in tracks[2]:
+  match item.effect:
+   DOUBLE: item.blocked=squad==0
+   HEAL: item.blocked=health>=5
+   POWER:
+    item.blocked=charge>=1
+    item.skill_percent=clampi(roundi((1-charge)*100),1,25)
+ select_target(2)
 
 func _init():
  for lane in [0,2]:
@@ -65,11 +84,11 @@ func advance(seconds:float,squad:int):
 func select_target(lane:int):
  # Stay on a damaged item through lane switches until it passes the gun.
  var current:=focus[lane]
- if current and current.hp>0 and current.y<=600: return
+ if current and not current.blocked and current.hp>0 and current.y<=600: return
  focus[lane]=null
  var best:=INF
  for item:Pickup in tracks[lane]:
-  if item.hp<=0 or item.y<240 or item.y>600: continue
+  if item.blocked or item.hp<=0 or item.y<240 or item.y>600: continue
   var distance:=absf(item.y-450)
   if distance<best:
    best=distance

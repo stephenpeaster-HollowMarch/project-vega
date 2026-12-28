@@ -73,9 +73,10 @@ const Conveyor=preload("res://src/conveyor.gd")
 var belt:Conveyor
 var bonus:=""
 
-func _init(selected: Hero = Hero.VEGA,individual:=false):
+func _init(selected: Hero = Hero.VEGA,individual:=false,smart_targets:=true):
  if individual:
   belt=Conveyor.new()
+  belt.smart_targets=smart_targets
   sync_targets()
  hero = selected
  impact_y.resize(MAX_TRACERS)
@@ -150,8 +151,10 @@ func activate():
     boss_y = maxf(BOSS_START, boss_y - PUSH_LIMIT)
    boost = REPULSE_TIME
   charge = 0
+  if belt: sync_targets()
 
 func sync_targets():
+ belt.refresh_rewards(recruits,health,charge)
  var pad:=belt.focus[0]
  var drum:=belt.focus[2]
  small_hp=pad.hp if pad else 0
@@ -171,7 +174,7 @@ func hit_pickup(damage:int):
    bonus="+1 HP" if health<5 else "FULL HP"
    health=mini(5,health+1)
   elif item.effect==Conveyor.POWER:
-   bonus="+%d%% SKILL"%roundi(minf(.25,1-charge)*100)
+   bonus=item.caption()
    charge=minf(1,charge+.25)
  sync_targets()
 
@@ -280,13 +283,13 @@ func tick(dt: float):
  casualties=0
  wounds=0
  time += dt
+ charge = minf(1, charge + dt / CHARGE_TIME)
  if belt:
   belt.advance(time,recruits)
   sync_targets()
  charge_rail(dt)
  flash -= dt
  boost = maxf(0, boost - dt)
- charge = minf(1, charge + dt / CHARGE_TIME)
  if time < BOSS_AT:
   wave += dt * (3.0 + time * 1.2 + maxf(0, sin(time * 0.6)) * time)
   while wave >= 1:
@@ -343,6 +346,8 @@ func tick(dt: float):
     last_strike=time
     strike_left=STRIKE_TIME
     if health==0: result="Boss broke through"
+
+ if belt and (casualties or wounds): sync_targets()
 
 func strike_loss()->int:
  return ceili(recruits*.25)

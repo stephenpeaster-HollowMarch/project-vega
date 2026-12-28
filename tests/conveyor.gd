@@ -51,5 +51,40 @@ func _init():
  assert(exhausted.aim_lane()==1)
  exhausted.belt.advance(2,exhausted.recruits)
  assert(exhausted.aim_lane()==0)
+ for pilot in 2:
+  for effect in [Belt.DOUBLE,Belt.HEAL,Belt.POWER]:
+   var run=Battle.new(pilot,true)
+   run.lane=2
+   run.charge=1
+   var slot=Belt.DRUMS.find(effect)
+   var special=run.belt.tracks[2][slot]
+   run.time=(450-Belt.START+Belt.PITCH*(Belt.ROWS-slot))/Belt.SPEED
+   run.belt.advance(run.time,0)
+   run.belt.focus[2]=special
+   run.sync_targets()
+   assert(run.aim_lane()==2 and run.belt.focus[2]!=special)
+   for item in run.belt.tracks[2]:
+    if item!=special: item.hp=0
+   special.hp=7
+   run.belt.focus[2]=special
+   run.tick(1.0/60)
+   assert(run.aim_lane()==1 and special.blocked and special.hp==7)
+   match effect:
+    Belt.DOUBLE: run.recruits=1
+    Belt.HEAL: run.health=4
+    Belt.POWER: run.activate()
+   run.tick(1.0/60)
+   assert(run.aim_lane()==2 and not special.blocked and special.hp==7)
+   if effect==Belt.POWER:
+    run.charge=.88
+    run.sync_targets()
+    assert(special.caption()=="+12% SKILL")
+    special.hp=1
+    run.shoot()
+    assert(run.charge==1 and run.bonus=="+12% SKILL")
+ var old=Battle.new(0,true,false)
+ old.belt.advance(5.1,0)
+ old.sync_targets()
+ assert(old.belt.focus[2].effect==Belt.DOUBLE)
  print("Verified 20 unique pickups, independent damage, missed items, payouts, wrap and empty lane.")
  quit()

@@ -190,10 +190,12 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
   if y<ENTRY+drain_time*Battle.Conveyor.SPEED: continue
   for side in 2:
    var lane:=side*2
-   var state:=Color(0,0,0,float(i)/ROWS)
+   var state:=Color(0,0,0,float(i)/ROWS if side==0 else 0.0)
    if items:
     var item:Battle.Conveyor.Pickup=items.tracks[lane][i]
     if item.hp<=0: continue
+    # Projectors use alpha for phase. Drums encode their reward palette.
+    if side==1: state.a=1.0 if item.blocked else maxf(0,-item.effect*.25)
     state.r=clampf(1-(seconds-item.hit_at)/.105,0,1)
     state.g=1-float(item.hp)/item.maximum
     state.b=1 if items.focus[lane]==item else 0

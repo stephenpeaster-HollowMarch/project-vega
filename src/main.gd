@@ -335,6 +335,7 @@ func draw_pickups(lane:int):
   if item.effect==Battle.Conveyor.DOUBLE: tint=VIOLET
   if item.effect==Battle.Conveyor.HEAL: tint=Color("6affba")
   if item.effect==Battle.Conveyor.POWER: tint=Color("f5a1ff")
+  if item.blocked and item.hp>0: tint=Color("aab7c8")
   var age:float=b.time-item.broken_at
   if item.hp<=0:
    if age<.44: pickup_burst(p,tint,age,lane)
@@ -360,7 +361,7 @@ func draw_pickups(lane:int):
     var spark:=center+Vector2(sin(i*8+f*2)*32,-f*78)
     draw_line(spark,spark+Vector2(0,6),Color(tint,sin(f*PI)),2,true)
   # Separate the reward and durability so the actual model stays visible.
-  var width:=100 if item.effect==Battle.Conveyor.POWER else 70
+  var width:=110 if item.effect==Battle.Conveyor.POWER else 94 if item.blocked else 70
   var px:=clampf(p.x,width*.5+3,537-width*.5)
   var top:float=item.y-81
   var panel:=Rect2(px-width*.5,top,width,25)

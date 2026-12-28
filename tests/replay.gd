@@ -13,7 +13,7 @@ func _init():
   printerr("Expected a breakwater-03 recording")
   quit(2)
   return
- var b = Battle.new(Battle.Hero.NYX if record.hero=="NYX" else Battle.Hero.VEGA,record.state.has("conveyor"))
+ var b = Battle.new(Battle.Hero.NYX if record.hero=="NYX" else Battle.Hero.VEGA,record.state.has("conveyor"),record.state.get("smart_targets",false))
  b.last_stand_enabled=record.state.has("strike_left")
  b.rails_enabled=record.state.has("rails")
  var reach:=float(record.state.get("reach",Formation.OLD_REACH))
