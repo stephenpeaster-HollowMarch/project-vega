@@ -4,6 +4,7 @@ const Battle=preload("res://src/battle.gd")
 func run(pilot:int,engage:float)->Dictionary:
  var b=Battle.new(pilot,true)
  b.engage_y=engage
+ b.set_assault(false)
  var alive:=[]
  var last:=-9.0
  var tick:=0
@@ -41,7 +42,7 @@ func _init():
  b.boss=100
  assert(b.has_target())
  b.shoot()
- assert(b.boss==99 and b.kills==0 and b.target==b.boss_y)
+ assert(b.assault and b.boss==99 and b.kills==0 and b.target==b.boss_y)
  # Pickups never depend on the horde.
  b=Battle.new(0,true)
  b.lane=0

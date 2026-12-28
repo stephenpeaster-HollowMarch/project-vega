@@ -612,7 +612,7 @@ func boss_screen_y()->float:
  return battlefield.boss_focus.y if in_3d() else b.boss_visual_y()
 
 func draw_strike():
- var f:float=1-b.strike_left/Battle.STRIKE_TIME
+ var f:float=1-b.strike_left/b.strike_time
  var player:Vector2=battlefield.strike_target(b.hero) if in_3d() else Vector2(x,710)
  var source:=Vector2(270,boss_screen_y())
  var flash:float=maxf(0,1-(b.time-b.last_strike)/.23)
@@ -726,8 +726,8 @@ func draw_boss_status():
    label(450,133,"STRIKE IN" if b.strike_left>0 else "BOSS TO LINE",18,tint)
    label(450,170,clock,27,tint)
   draw_rect(bar,Color("462537"))
-  draw_rect(Rect2(bar.position,Vector2(bar.size.x*reactions.trailing_hp/Battle.BOSS_HP,bar.size.y)),GOLD)
-  draw_rect(Rect2(bar.position,Vector2(maxf(1,bar.size.x*b.boss/Battle.BOSS_HP),bar.size.y)),RED)
+  draw_rect(Rect2(bar.position,Vector2(bar.size.x*reactions.trailing_hp/b.boss_max,bar.size.y)),GOLD)
+  draw_rect(Rect2(bar.position,Vector2(maxf(1,bar.size.x*b.boss/b.boss_max),bar.size.y)),RED)
   if b.hero==Battle.Hero.NYX and b.time-b.push_time<1.4 and b.boss_push>3.3 and b.time>=reactions.right_until:
    if b.interrupted_strike>0:
     bevel(Rect2(143,154,254,36),VIOLET)

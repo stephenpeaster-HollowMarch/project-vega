@@ -1,9 +1,11 @@
 extends SceneTree
+# Base prices and pacing. tests/assault.gd covers the squad-scaled rules.
 const Battle=preload("res://src/battle.gd")
 const Belt=Battle.Conveyor
 
 func _init():
  var b=Battle.new(0,true)
+ b.set_assault(false)
  var belt=b.belt
  var effects:={}
  var durability:={}
@@ -32,6 +34,7 @@ func _init():
   for lane in [0,2]:
    for i in Belt.ROWS:
     var run=Battle.new(pilot,true)
+    run.set_assault(false)
     var item=run.belt.tracks[lane][i]
     run.belt.focus[lane]=item
     run.recruits=22
@@ -45,6 +48,7 @@ func _init():
     assert(run.charge==(.25 if item.effect==Belt.POWER else 0.0))
     assert(run.belt.focus[lane].hp==run.belt.focus[lane].maximum)
  var exhausted=Battle.new(0,true)
+ exhausted.set_assault(false)
  exhausted.lane=0
  exhausted.recruits=150
  for i in 4: exhausted.shoot()
@@ -54,6 +58,7 @@ func _init():
  for pilot in 2:
   for effect in [Belt.DOUBLE,Belt.HEAL,Belt.POWER]:
    var run=Battle.new(pilot,true)
+   run.set_assault(false)
    run.lane=2
    run.charge=1
    var slot=Belt.DRUMS.find(effect)
@@ -85,6 +90,7 @@ func _init():
     run.shoot()
     assert(run.charge==1 and run.bonus=="+12% SKILL")
  var old=Battle.new(0,true,false)
+ old.set_assault(false)
  old.belt.advance(5.1,0)
  old.sync_targets()
  assert(old.belt.focus[2].effect==Belt.DOUBLE)

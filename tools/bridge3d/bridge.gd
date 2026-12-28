@@ -900,7 +900,7 @@ func march_boss(b:Battle,age:float):
  var walk:=smoothstep(STOMP_TIME,STOMP_TIME+.42,age)*smoothstep(0,24,Battle.LINE-b.boss_motion_y())
  var phase:=(age-STOMP_TIME)*TAU/1.16
  var sway:=sin(phase)*walk
- var load:=smoothstep(0,.8,1-b.strike_left/Battle.STRIKE_TIME) if b.strike_left>0 else 0.0
+ var load:=smoothstep(0,.8,1-b.strike_left/b.strike_time) if b.strike_left>0 else 0.0
  var elapsed:=b.time-b.last_strike
  var release:=1.0-smoothstep(0,.28,elapsed)
  var recoil:=smoothstep(0,.065,elapsed)*(1.0-smoothstep(.065,.34,elapsed))
@@ -908,7 +908,7 @@ func march_boss(b:Battle,age:float):
  var stagger:=0.0
  if b.interrupted_strike>0 and b.boost>0:
   var progress:=1.0-b.boost/Battle.REPULSE_TIME
-  load=smoothstep(0,.8,1-b.interrupted_strike/Battle.STRIKE_TIME)*(1-smoothstep(0,.78,progress))
+  load=smoothstep(0,.8,1-b.interrupted_strike/b.strike_time)*(1-smoothstep(0,.78,progress))
   stagger=sin(PI*progress)*(1-progress)
   walk*=smoothstep(.4,1,progress)
  var brace:=maxf(load,release)

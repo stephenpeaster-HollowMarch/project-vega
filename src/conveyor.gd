@@ -43,6 +43,13 @@ var tracks:=[[],[],[]]
 var focus:Array[Pickup]=[null,null,null]
 var last_hit:Pickup
 var smart_targets:=true
+# Assault rules price each untouched item from the squad's current damage per
+# shot, so a snowballing squad never finds rewards at beginner prices. The
+# first hit locks the durability shown to the player.
+var scaled:=false
+static func armor_scale(squad:int,pad:bool)->float:
+ var damage:=1+mini(squad,4)+maxi(0,squad-4)/4
+ return .3+damage*(.21 if pad else .14)
 
 func refresh_rewards(squad:int,health:int,charge:float):
  if not smart_targets: return
@@ -73,13 +80,20 @@ func advance(seconds:float,squad:int):
   for lane in [0,2]:
    var item:Pickup=tracks[lane][i]
    item.y=y
-   if item.lap==lap: continue
+   if item.lap==lap:
+    if scaled and item.hp>0 and item.hp==item.maximum: price(item,lane,i,squad)
+    continue
    item.lap=lap
    item.maximum=(1+item.effect*2 if lane==0 else ARMOR[i])
    item.hp=item.maximum if squad<256 else 0
    item.hit_at=-10
    item.broken_at=-10
+   if scaled and item.hp>0: price(item,lane,i,squad)
  for lane in [0,2]: select_target(lane)
+
+func price(item:Pickup,lane:int,i:int,squad:int):
+ item.maximum=maxi(1,roundi((1+item.effect*2 if lane==0 else ARMOR[i])*armor_scale(squad,lane==0)))
+ item.hp=item.maximum
 
 func select_target(lane:int):
  # Stay on a damaged item through lane switches until it passes the gun.

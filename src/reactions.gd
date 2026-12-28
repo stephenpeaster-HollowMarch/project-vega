@@ -41,7 +41,7 @@ func full_strength(time:float)->float:
 func tick(b):
  # Show recent boss damage as a trailing segment, independent of render FPS.
  if b.boss>0:
-  if trailing_hp==0: trailing_hp=Battle.BOSS_HP
+  if trailing_hp==0: trailing_hp=b.boss_max
   trailing_hp=lerpf(trailing_hp,b.boss,1-exp(-4*(b.time-last_time)))
  else: trailing_hp=0
  last_time=b.time

@@ -50,6 +50,10 @@ A useful first topic is how short, portrait squad shooters make the choice betwe
 
 ## Current build and handoff
 
+Assault rules (`Battle.set_assault`) are on for the 3D build. Raiders need `1 + time/50` damage each, untouched rewards are priced from the squad's current damage, and the Dreadnought has 13,500 HP and strikes every 2 s for 30% of the squad and one HP. In scripted runs beginners fall between 40 and 100 s, casual scripts always lose at the boss, and stronger scripts win with 1 to 3 strikes taken. `tests/assault.gd` guards that order. These are scripts, so real playtests decide the final numbers. Reports record `state.assault`; older recordings replay with the first rules.
+
+Next requests from Stephen: several waves, each with a unique boss, with survivors carried forward; boss attacks that destroy much of the squad; stronger effects. Nyx still uses her old model.
+
 Stephen chose the packed road with a towering Dreadnought after comparing staged frames. Center shots now reach raiders only at y ≥ 420 (`Battle.ENGAGE_Y`), so the horde fills the far road before the squad opens fire. Spawns, camera and march speed are unchanged. The boss is always in range and draws at 1.75 times its former size at a distance, easing to 1.25 at contact. A held shot fires as soon as a target is available. Reports record `state.engage_y`; recordings without it replay with unlimited range. In scripted runs the median horde rose from 10 to 240 for Vega and 13 to 246 for Nyx, and both still win. Scripts are not players, so check difficulty, first-damage timing and browser frame time by hand. Stephen's next priority is polished, high-end character models, enemies and effects.
 
 Stephen’s sketch and lateral visibility decision supersede the earlier funnel studies. The private /bridge/ export now tracks both commanders at 14° with a capped follow lag. Lower-screen drag stays absolute. Tapping a visible pickup moves to its side. The background plane uses a single texture lookup with animated sea UVs and a fixed shore. The gate, bridge, actors, shadows and supplies render in 3D. Keep build/web/sketch intact. Review scratch/Bullet-Belles-Belts.mp4 (staged Godot combat) and scratch/Bullet-Belles-Belts.jpg. Both commanders can now stand 1.86 world units beyond the divider. Cargo runs 2.45 units farther out. The new tread shader freezes with battle time. The tutorial hint sits above the hero and both rigs move before sampling muzzle positions. Claude was asked in Relay 53 to review controls and performance. Await acknowledgment before duplicating the assignment.
@@ -120,6 +124,7 @@ Run from the repository root with Godot installed. The existing scratch environm
 godot --headless -s tests/battle.gd
 godot --headless -s tests/conveyor.gd
 godot --headless -s tests/engagement.gd
+godot --headless -s tests/assault.gd
 godot --headless -s tests/portrait.gd
 godot --headless -s tests/readability.gd
 godot --headless -s tests/reactions.gd

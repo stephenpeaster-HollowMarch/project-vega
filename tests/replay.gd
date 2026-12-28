@@ -16,6 +16,7 @@ func _init():
  var b = Battle.new(Battle.Hero.NYX if record.hero=="NYX" else Battle.Hero.VEGA,record.state.has("conveyor"),record.state.get("smart_targets",false))
  b.last_stand_enabled=record.state.has("strike_left")
  b.engage_y=float(record.state.get("engage_y",0))
+ if b.belt: b.set_assault(record.state.get("assault",false))
  b.rails_enabled=record.state.has("rails")
  var reach:=float(record.state.get("reach",Formation.OLD_REACH))
  var x := 270.0

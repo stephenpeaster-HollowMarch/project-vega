@@ -44,6 +44,26 @@ const OVERDRIVE_TIME := 5.0
 const REPULSE_TIME := .35
 # Hold fire until raiders reach this row, so the horde fills the road first.
 # Zero keeps the unlimited range of shared-track games and older recordings.
+# Assault rules: raiders shrug off more fire as the run goes on, and the
+# Dreadnought lives to reach the squad. Older recordings keep the first rules.
+const TOUGH_SPAN:=50.0
+const ASSAULT_BOSS_HP:=13500.0
+const ASSAULT_STRIKE_TIME:=2.0
+const ASSAULT_STRIKE_SHARE:=.3
+var assault:=false
+var boss_max:=BOSS_HP
+var strike_time:=STRIKE_TIME
+
+func set_assault(on:bool):
+ assault=on
+ boss_max=ASSAULT_BOSS_HP if on else BOSS_HP
+ strike_time=ASSAULT_STRIKE_TIME if on else STRIKE_TIME
+ if belt: belt.scaled=on
+
+# Fire needed to drop one raider, rising to about 2.4 in the final wave.
+func toughness()->float:
+ return 1+time/TOUGH_SPAN if assault else 1.0
+
 const ENGAGE_Y:=420.0
 var engage_y:=0.0
 var shot_number := 0
@@ -83,6 +103,7 @@ func _init(selected: Hero = Hero.VEGA,individual:=false,smart_targets:=true):
   belt=Conveyor.new()
   belt.smart_targets=smart_targets
   engage_y=ENGAGE_Y
+  set_assault(true)
   sync_targets()
  hero = selected
  impact_y.resize(MAX_TRACERS)
@@ -277,14 +298,15 @@ func shoot():
   target = threats[head] if head < threats.size() and threats[head]>=engage_y else boss_y if boss > 0 else 115.0
   # Raiders are ordered front to back. Stop at the first one out of range.
   var hit := 0
-  while hit<damage and head+hit<threats.size() and threats[head+hit]>=engage_y: hit+=1
+  var reach:=maxi(1,floori(damage/toughness()))
+  while hit<reach and head+hit<threats.size() and threats[head+hit]>=engage_y: hit+=1
   impact_id=kills+passed
   impact_count=hit
   for i in mini(hit,MAX_TRACERS):
    impact_y[i]=enemy_y(i)
   head += hit
   kills += hit
-  damage -= hit
+  damage = maxi(0,damage-ceili(hit*toughness())) if assault else damage-hit
   if boss > 0:
    damage+=roundi(damage*rails*RAIL_PERCENT/100.0)
    boss_damage=mini(int(boss),damage)
@@ -314,7 +336,7 @@ func tick(dt: float):
    threats.append(115)
    wave -= 1
  elif boss == 0:
-  boss = BOSS_HP
+  boss = boss_max
   boss_entry=Vector2i(recruits,rails)
  for i in range(head,threats.size()):
   threats[i] += dt * MARCH_SPEED
@@ -353,7 +375,7 @@ func tick(dt: float):
    return
   boss_y=LINE
   if strike_left<=0:
-   strike_left=STRIKE_TIME
+   strike_left=strike_time
   else:
    strike_left-=dt
    if strike_left<=.000001:
@@ -364,13 +386,13 @@ func tick(dt: float):
     health-=1
     wounds+=1
     last_strike=time
-    strike_left=STRIKE_TIME
+    strike_left=strike_time
     if health==0: result="Boss broke through"
 
  if belt and (casualties or wounds): sync_targets()
 
 func strike_loss()->int:
- return ceili(recruits*.25)
+ return ceili(recruits*(ASSAULT_STRIKE_SHARE if assault else .25))
 
 func boss_eta() -> float:
  return maxf(0.0,(LINE-boss_y)/BOSS_SPEED) if boss>0 else INF
