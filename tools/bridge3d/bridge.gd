@@ -33,6 +33,11 @@ func world(px:float,py:float)->Vector3:
 const NEAR_Y:=560.0
 const COMPRESSION:=.28
 const DECK_TOP:=220
+# The first visible helmet is already targetable above the launch trench.
+const TRENCH_END:=260.0
+const ENTRY_FEET:=115.0+(NEAR_Y-115.0)*COMPRESSION+8
+const ENTRY_DROP:=.245
+
 func approach(y:float)->float:
  return y+maxf(0,NEAR_Y-y)*COMPRESSION
 
@@ -229,6 +234,16 @@ func deck():
   var x1:=[-outer,-a,a,outer]
   var x2:=[-far_edge,-b,b,far_edge]
   for lane in 3:
+   if lane==1 and end==TRENCH_END:
+    # Leave a dark opening in both states of the road. The recessed
+    # silhouettes stay legible when center auto-fire lights up the lane.
+    strip(road,y,end,270-a,270+a,270-b,270+b,Color("191b30"))
+    strip(road,y,y+4,270-a,270+a,270-a+4,270+a-4,Color("53536b"),.03)
+    strip(road,end-3,end,270-b-3,270+b+3,270-b,270+b,Color("303346"),.03)
+    for n in range(-4,5):
+     var x:=270+n*32
+     strip(road,y+4,y+6,x-10,x+10,x-10,x+10,Color("ff5c32"),.04)
+    continue
    var col:=Color("aea198") if lane==1 else Color("4d5367")
    strip(road,y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],col)
    strip(paths[lane],y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],Color("c5b5a8") if lane==1 else Color("517f94"),.008)
@@ -279,7 +294,7 @@ func deck():
  for i in range(-24,6):
   var z:=i*2.6
   var y:=480+z*DEPTH_SCALE*ZOOM/(1-z*DEPTH_SCALE*SLOPE)
-  if y<DECK_TOP or y>860: continue
+  if y<DECK_TOP or y>860 or (y>TRENCH_END-23 and y<TRENCH_END): continue
   var outer:=edge(y)
   strip(road,y+2,y+3,270-outer,270+outer,270-outer,270+outer,Color("f5e8d2"),.023)
   strip(road,y,y+clampf((ZOOM+(y-480)*SLOPE)*1.7,.6,2),270-outer,270+outer,270-outer,270+outer,Color("656577"),.025)
@@ -621,6 +636,9 @@ func sync_swarm(b:Battle):
   # Keep the distant ranks legible as the causeway fans out.
   # Ease back to the original scale before the breach line.
   var size:=(1.17+.39*clampf(-offset/200,0,1))/maxf(.40,k)
+  # Lower the whole model on entry, preserving full scale and aim.
+  # Always reset reused slots, including after a Repulse.
+  packed[cursor+4]=-size*ENTRY_DROP*(1.0-smoothstep(ENTRY_FEET,TRENCH_END,offset+480)) if offset<TRENCH_END-480 else 0.0
   packed[cursor-3]=size
   packed[cursor+2]=size
   packed[cursor+7]=size

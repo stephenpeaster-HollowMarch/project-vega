@@ -246,6 +246,23 @@ func run():
  game._physics_process(1.0/60)
  scene.sync(saved,game.x,game.formation)
  assert(scene.spine.transform!=frozen and scene.muzzle(game.x,0)!=frozen_tip)
+ # The same instance slot can enter, clear the lip and get repelled.
+ # Keep the visor above the deck throughout, including on a frozen frame.
+ var arrival=Battle.new(1)
+ arrival.threats.append(115.0)
+ for cycle in 2:
+  var previous_height:=-INF
+  for tick in 16:
+   arrival.threats[0]=115+tick*Battle.MARCH_SPEED/60
+   scene.sync_swarm(arrival)
+   var data:PackedFloat32Array=scene.buffers[0]
+   var height:=data[7]/data[5]
+   assert(height>=previous_height and height<=0 and height+.297>0)
+   if tick==0: assert(height<-.2)
+   if tick==15: assert(height==0)
+   previous_height=height
+  arrival.repel()
+  assert(arrival.enemy_y(0)==115)
  var dense=Battle.new()
  dense.threats.resize(2048)
  dense.threats.fill(390.0)
