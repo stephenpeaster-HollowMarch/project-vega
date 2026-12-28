@@ -35,9 +35,9 @@ void vertex() {
     VERTEX.y += max(0.0,cos(INSTANCE_CUSTOM.x * 6.2831853)*UV2.x) * pace * ankle * 0.092;
    }
   } else if (UV2.x != 0.0) {
-   float step_phase = stride * UV2.x;
+   float step_phase = stride * UV2.x * (1.0-smoothstep(.03,.295,VERTEX.y));
    VERTEX.z += step_phase * 0.078;
-   VERTEX.y += max(0.0,cos(phase)*UV2.x) * 0.068;
+   VERTEX.y += max(0.0,cos(phase)*UV2.x) * (1.0-weight) * 0.068;
   } else if (UV2.y != 0.0) {
    // Swing each gauntlet against the forward leg.
    float swing = -stride * UV2.y;

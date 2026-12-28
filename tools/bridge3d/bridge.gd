@@ -269,15 +269,15 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
  supplies.visible=counts[0]+counts[1]>0
 
 # The foreground rails move faster than the distant island plane.
+var surf:=ShaderMaterial.new()
 func coast():
  var distance:=600.0
  var quad:=QuadMesh.new()
  var units:=distance/FOCAL
  quad.size=Vector2(640,1138)*units
- var mat:=StandardMaterial3D.new()
- mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
- mat.albedo_texture=preload("res://stage/island.png")
- quad.material=mat
+ surf.shader=preload("res://stage/surf.gdshader")
+ surf.set_shader_parameter("coast_map",preload("res://stage/island.png"))
+ quad.material=surf
  var island:=place(quad,cam.position+cam.basis*Vector3(0,-86*units,-distance))
  island.basis=cam.basis
 
@@ -385,12 +385,13 @@ func drone(tint:Color,facing:=1)->ArrayMesh:
   # In a packed wave only the crown is visible. Surround the raised
   # crest with a darker helmet so adjacent units stay distinct from above.
   return armor([
-   [Vector3(-.076,.119,0),Vector3(.096,.238,.155),Color("44132c")],
-   [Vector3(.076,.119,0),Vector3(.096,.238,.155),Color("44132c")],
-   [Vector3(0,.323,.009),Vector3(.265,.185,.24),Color("c8132a"),Color("46112a")],
-   [Vector3(0,.429,.016),Vector3(.222,.085,.198),tint],
-   [Vector3(-.151,.226,-.026),Vector3(.134,.20,.176),Color("ff3523")],
-   [Vector3(.151,.226,-.026),Vector3(.134,.20,.176),Color("ff3523")]],facing)
+   [Vector3(-.061,.151,0),Vector3(.084,.302,.128),Color("44132c")],
+   [Vector3(.061,.151,0),Vector3(.084,.302,.128),Color("44132c")],
+   [Vector3(0,.457,.014),Vector3(.207,.155,.201),Color("c8132a"),Color("390e24")],
+   [Vector3(0,.562,.019),Vector3(.195,.085,.181),tint],
+   [Vector3(-.145,.306,-.006),Vector3(.111,.218,.16),Color("ff3523")],
+   [Vector3(.145,.306,-.006),Vector3(.111,.218,.16),Color("ff3523")],
+   [Vector3(0,.319,0),Vector3(.21,.188,.157),Color("88132b")]],facing)
  # Forward-facing cobalt riflemen. The camera sees the backpack and
  # helmet stripe on the negative Z side after the instance half-turn.
  var ink:=Color("111f43")
@@ -505,7 +506,7 @@ func breakup(time:float):
   var spin:=Basis.from_euler(Vector3(time*(2+i),time*pivot.x*4,-time*pivot.x*6))
   piece.basis=(spin*piece.basis).scaled(Vector3.ONE*(1-.98*smoothstep(.42,.9,time)))
 
-# Shape the six rigid volumes once at mesh creation. Keep the back and
+# Shape the rigid volumes once at mesh creation. Keep the back and
 # underside hidden from the fixed camera, including at the outer rails.
 func raider_vertex(id:int,v:Vector3,upper:bool)->Vector3:
  if id<2:
@@ -517,6 +518,8 @@ func raider_vertex(id:int,v:Vector3,upper:bool)->Vector3:
   if upper:
    v.x*=.56
    v.z*=.53
+ elif id==6:
+  v.x*=1.08 if upper else .64
  else:
   if not upper:
    v.x*=.76
@@ -529,10 +532,10 @@ func raider_trim(surface:SurfaceTool):
  surface.set_normal(Vector3.BACK)
  for side in [-1,1]:
   var order:=[0,1,2,2,1,3] if side==1 else [0,2,1,2,3,1]
-  var visor:=[Vector3(side*.008,.35,.14),Vector3(side*.104,.38,.14),
-              Vector3(side*.008,.297,.14),Vector3(side*.088,.332,.14)]
-  var chest:=[Vector3(0,.241,.122),Vector3(side*.114,.263,.122),
-              Vector3(0,.142,.122),Vector3(side*.076,.177,.122)]
+  var visor:=[Vector3(side*.006,.48,.12),Vector3(side*.088,.505,.12),
+              Vector3(side*.006,.423,.12),Vector3(side*.078,.466,.12)]
+  var chest:=[Vector3(0,.345,.084),Vector3(side*.097,.393,.084),
+              Vector3(0,.256,.084),Vector3(side*.071,.301,.084)]
   surface.set_color(Color("ffec83"))
   for i in order: surface.add_vertex(visor[i])
   surface.set_color(Color("e72a33") if side==1 else Color("a00e32"))
@@ -550,7 +553,7 @@ func armor(parts:Array,facing:int)->ArrayMesh:
   if facing>0 and id<2: foot=1 if id==0 else -1
   elif facing<0 and id in [7,9,13,14,15,16]: foot=1 if id in [7,13,14] else -1
   var arm:=0
-  if facing>0 and id>=4: arm=1 if id==4 else -1
+  if facing>0 and id in [4,5]: arm=1 if id==4 else -1
   surface.set_uv2(Vector2(foot,arm))
   for index in a[Mesh.ARRAY_INDEX]:
    # Perspective exposes both side faces. The drones never rotate or cast shadows here.
@@ -847,6 +850,7 @@ func sync(b:Battle,x:float,formation):
  var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
  var breath:=sin(t*3.7)
  march.set_shader_parameter("newest",b.kills+b.passed+b.threats.size()-b.head-1)
+ surf.set_shader_parameter("clock",t)
  march.set_shader_parameter("clock",t)
  support.set_shader_parameter("clock",t)
  support.set_shader_parameter("recoil",kick)

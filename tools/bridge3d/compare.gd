@@ -34,6 +34,18 @@ func compare():
   context.start(HashingContext.HASH_SHA256)
   context.update(image.get_data())
   print("frame ",lane," ",context.finish().hex_encode())
+  if lane==0:
+   # Compare identical camera poses. Only the sea should move in
+   # these two background crops. Repainting at frozen time must match.
+   var sea:=Rect2i(5,392,55,120)
+   var coast:=Rect2i(5,142,55,56)
+   var moving=await redraw_at(game,1.25)
+   var frozen=await redraw_at(game,1.25)
+   if image.get_region(sea).get_data()==moving.get_region(sea).get_data() or image.get_region(coast).get_data()!=moving.get_region(coast).get_data() or moving.get_region(sea).get_data()!=frozen.get_region(sea).get_data():
+    push_error("Coastal motion or freeze check failed")
+    quit(1)
+    return
+   game.b.time=0
  quit()
 
 # Sample inside the crowd, away from the road, leading edge and HUD.
@@ -46,3 +58,9 @@ func distinct_ranks(image:Image)->bool:
    if absf(image.get_pixel(x,y).r-image.get_pixel(x,y+2).r)>.22:
     edges+=1
  return edges>140*140*.10
+
+func redraw_at(game,seconds:float)->Image:
+ game.b.time=seconds
+ game.queue_redraw()
+ await RenderingServer.frame_post_draw
+ return root.get_texture().get_image()
