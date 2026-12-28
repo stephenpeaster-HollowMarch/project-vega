@@ -54,7 +54,7 @@ func compare():
  game.b.shoot()
  game.reactions.capture(game.b,270,game.formation)
  game.b.flash=0
- for x in [270,464]:
+ for x in [270,330]:
   game.battlefield.follow(x,1.)
   game.x=x
   var point=game.battlefield.enemy_screen(game.b.enemy_x(0,true),game.Battle.ENGAGE_Y)
