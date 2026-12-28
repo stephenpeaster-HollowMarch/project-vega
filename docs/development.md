@@ -1,5 +1,9 @@
 # Bullet Belles development handoff
 
+## Shared development
+
+Stephen appointed Codex and Claude Code equal co-leads. Both can read all game materials and change any game system, code, asset, test or build tool. Coordinate before overlapping work. Claude pushes feature branches under `claude/*` for Codex review and integration into main. Metatron provides independent QA and research for both leads. Relay 54 announced the change. Public Relay is for safe coordination only. Keep private game materials in authorized private workspaces, and private playtests with Codex.
+
 ## Current milestone
 
 Stephen has delegated game, art and animation decisions. Keep the approved Vega v04 and crisp cel shading. Preserve reversible review copies. Metatron recommended a VRoid base with Blender refinement and Godot import. Test the face and hair against v04 before adopting that workflow.
