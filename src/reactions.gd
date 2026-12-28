@@ -116,10 +116,11 @@ func volley(canvas,b,scene):
    if i==0:
     origin=scene.muzzle(origins[0].x,b.hero)
    elif shooters[i-1]<scene.WING_SIZE:
-    var wing:Vector2=scene.wing_slot(shooters[i-1],origins[0].x)
+    var wing:Vector2=scene.squad_slot(shooters[i-1],origins[0].x)
     origin=Vector2(scene.screen_x(wing.x+6,wing.y+4),wing.y-16)
    else:
-    origin.x=scene.screen_x(origin.x,origin.y+9)
+    var rear:Vector2=scene.squad_slot(shooters[i-1],origins[0].x)
+    origin=Vector2(scene.screen_x(rear.x+3,rear.y+4),rear.y-9)
 
   var dir:=origin.direction_to(end)
   var tip:=origin.lerp(end,lead)

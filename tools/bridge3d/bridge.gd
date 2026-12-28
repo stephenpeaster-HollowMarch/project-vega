@@ -1,6 +1,7 @@
 extends Node3D
 
 const Battle=preload("res://src/battle.gd")
+const Formation=preload("res://src/formation.gd")
 var enemy_columns:=PackedFloat32Array()
 const HERO=preload("res://stage/vega.glb")
 const ANGLE=28.0*PI/180
@@ -431,6 +432,7 @@ func allocate(batch:MultiMesh,slot:int,n:int):
 
 var march:ShaderMaterial
 var support:ShaderMaterial
+var feet:RefCounted
 var spine:Node3D
 var braid:Node3D
 var cannon:Node3D
@@ -481,6 +483,7 @@ func _ready():
  hero.scale*=2.36
  # The study GLB ships in a relaxed studio pose. Raise the firing arm
  # and align the plasma barrel with the road, retaining the hand pivot.
+ feet=preload("res://stage/footwork.gd").new(hero)
  spine=hero.find_child("Spine",true,false)
  braid=hero.find_child("Braid",true,false)
  spine_rest=spine.basis
@@ -544,14 +547,23 @@ func sync_swarm(b:Battle):
  buffers[0]=packed
  swarm.buffer=packed
 
-# The first twelve pairs frame the commander. Keep a gap for her weapon
-# and fold the outer wing along the rail when steering toward either edge.
-func wing_slot(index:int,x:float)->Vector2:
- var side:=1 if index%2 else -1
- var t:=floorf(index*.5)/11.0
- var available:=x-21 if side<0 else 519-x
- var span:=lerpf(minf(62,available*.84),minf(187,available),t)
- return Vector2(x+side*span,750-153*t)
+# Morph between a centered V and two narrow files. Follow the actual
+# curved lane at each depth. Reserve space for the commander and gun.
+func squad_slot(index:int,x:float)->Vector2:
+ var lane:=(x-270)/Formation.REACH
+ var fold:=absf(lane)
+ if index<WING_SIZE:
+  var side:=1 if index%2 else -1
+  var t:=floorf(index*.5)/11.0
+  var y:=750-153*t
+  var center:=270+lane*lerpf(194,(half_width(y)+edge(y))*.5,.36)
+  var span:=lerpf(58+36*t,43+2*t,fold)
+  return Vector2(center+side*span,y)
+ var rank:=index-WING_SIZE
+ var y:=765+floorf(rank/18.0)*7
+ var center:=270+lane*minf(214,(half_width(y)+edge(y))*.5)
+ var file:=(floorf((rank%18)*.5)+.5)*(-1 if rank%2==0 else 1)
+ return Vector2(center+file*lerpf(14.5,5.5,fold),y)
 
 func boss_target(y:float)->float:
  # Reserve room for the raised cannon, including during a Repulse.
@@ -564,6 +576,7 @@ func muzzle(x:float,pilot:int)->Vector2:
 func sync(b:Battle,x:float,formation):
  # Sample simulation time so pausing and opening Comment freeze every pose.
  var t:=float(b.time)
+ if b.hero==0: feet.pose(formation,x,feet.hips.global_basis.get_scale().x*SCALE*(ZOOM+251*SLOPE))
  var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
  var breath:=sin(t*3.7)
  march.set_shader_parameter("newest",b.kills+b.passed+b.threats.size()-b.head-1)
@@ -581,9 +594,8 @@ func sync(b:Battle,x:float,formation):
  allies.visible_instance_count=b.recruits
  if b.recruits and (last_formation!=formation or last_revision!=formation.revision):
   for i in formation.points.size():
-   var slot:Vector2=formation.points[i]
+   var slot:=squad_slot(i,x)
    if i<WING_SIZE:
-    slot=wing_slot(i,x)
     var scale_factor:=.86/(ZOOM+(slot.y+4-480)*SLOPE)
     buffers[1][i*12]=-scale_factor
     buffers[1][i*12+5]=scale_factor

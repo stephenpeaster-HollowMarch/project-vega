@@ -64,3 +64,26 @@ func rebuild():
    points[index].x=slots[index].x*width+center
    index+=1
  revision+=1
+
+# The bridge renderer uses a short bound. Lane selection and targeting
+# still change on the input tick. Keep advance() for earlier recordings.
+var launch:=270.0
+var destination:=270.0
+var flight:=1.0
+var duration:=.25
+var recovery:=1.0
+
+func bound(x:float,lane:int,dt:float)->float:
+ var target:=270.0+(lane-1)*REACH
+ if target!=destination:
+  launch=x
+  destination=target
+  duration=clampf(.10+.15*absf(target-x)/REACH,.12,.4)
+  flight=0
+  recovery=0
+ if flight<1:
+  flight=minf(1,flight+dt/duration)
+  if flight>.99999: flight=1
+ else:
+  recovery=minf(1,recovery+dt/.15)
+ return lerpf(launch,destination,smoothstep(0,1,flight))

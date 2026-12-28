@@ -18,11 +18,12 @@ func _init():
  b.rails_enabled=record.state.has("rails")
  var reach:=float(record.state.get("reach",Formation.OLD_REACH))
  var x := 270.0
+ var formation:=Formation.new()
  for code in record.inputs.to_ascii_buffer():
   b.lane=(code-48)%3
   if code>=51: b.activate()
   b.tick(1.0/60)
-  x=Formation.advance(x,b.lane,1.0/60,reach)
+  x=formation.bound(x,b.lane,1.0/60) if record.state.get("bound",false) else Formation.advance(x,b.lane,1.0/60,reach)
  var state={"rails":b.rails,"rail_lane":b.rail_lane,"rail_time":b.rail_time,"x":x,"seconds":b.time,"squad":b.recruits,"hp":b.health,"kills":b.kills,
   "enemies":b.threats.size()-b.head,"front":b.threats[b.head] if b.head<b.threats.size() else null,
   "boss_hp":b.boss,"boss_y":b.boss_y,"charge":b.charge,"boost":b.boost,

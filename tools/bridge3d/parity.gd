@@ -51,18 +51,49 @@ func run():
   var squad=Game.Formation.new()
   var x:=270.0
   for lane in [0,2,0,1]:
-   for tick in 20:
-    x=Game.Formation.advance(x,lane,1.0/60)
+   for tick in 32:
+    x=squad.bound(x,lane,1.0/60)
     scene.follow(x,1.0/60)
     squad.follow(x,count)
     for i in count:
-     var point=scene.wing_slot(i,x) if i<scene.WING_SIZE else squad.points[i]
+     var point=scene.squad_slot(i,x)
      if i<scene.WING_SIZE:
-      assert(absf(point.x-x)>44 and point.y>=597 and point.y<=750)
-      if i>=2: assert(point.distance_to(scene.wing_slot(i-2,x))>13)
+      assert(absf(point.x-x)>24 and point.y>=597 and point.y<=750)
+      if i>=2: assert(point.distance_to(scene.squad_slot(i-2,x))>13)
 
+     if squad.flight==1:
+      var radius:=8 if i<scene.WING_SIZE else 4
+      var lateral=absf(point.x-270)
+      var border=scene.half_width(point.y+4)
+      if lane==1: assert(lateral+radius<border)
+      else: assert(lateral-radius>border and lateral+radius<scene.edge(point.y+4))
      var px=scene.screen_x(point.x,point.y+4)
      assert(px>=5 and px<=535)
+ # Check actual imported foot joints, including a midair reversal.
+ var runner=Game.Formation.new()
+ var test_battle=Battle.new()
+ var pos:=270.0
+ scene.sync(test_battle,pos,runner)
+ var legs=scene.feet.legs
+ var ground_y=legs[0].foot.global_position.y
+ for segment in [[0,32],[1,32],[2,32],[1,32],[0,7],[2,36]]:
+  var target:int=segment[0]
+  var start=legs[0].foot.global_position
+  var high:=[0.0,0.0]
+  for frame in segment[1]:
+   test_battle.time+=1.0/60
+   pos=runner.bound(pos,target,1.0/60)
+   runner.follow(pos,24)
+   scene.sync(test_battle,pos,runner)
+   for i in 2:
+    var ankle=legs[i].foot.global_position
+    assert(ankle.is_finite() and ankle.y>=ground_y-.01)
+    high[i]=maxf(high[i],ankle.y-ground_y)
+   if frame==0 and target==0:
+    assert(legs[0].foot.global_position.distance_to(start)<.025)
+  if runner.recovery==1:
+   assert(minf(high[0],high[1])>.35)
+   assert(absf(legs[0].foot.global_position.y-legs[1].foot.global_position.y)<.001)
  var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 48
  assert(scene.swarm.mesh.surface_get_array_index_len(0)==3*triangles*7/6+6)
  assert(scene.allies.mesh.surface_get_array_index_len(0)==3*triangles*10/6+6)
@@ -155,6 +186,6 @@ func run():
  scene.sync(dense,270,game.formation)
  assert(not scene.supplies.visible)
  assert(scene.lit.position.x==0 and scene.allies.visible_instance_count==256)
- assert(is_equal_approx(scene.buffers[1][255*12+3],scene.world(game.formation.points[255].x,game.formation.points[255].y+4).x))
+ assert(is_equal_approx(scene.buffers[1][255*12+3],scene.world(scene.squad_slot(255,270).x,scene.squad_slot(255,270).y+4).x))
  assert(scene.swarm.visible_instance_count==2048)
  quit()
