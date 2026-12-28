@@ -1,0 +1,25 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>Vega • Bullet Belles</title>
+<style>
+@font-face{font-family:display;src:url(font.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#10131e;color:#fff5e3;font:14px system-ui;overflow:hidden}
+canvas{position:absolute;inset:0;touch-action:none;cursor:grab;z-index:0}
+header,footer,aside,main{position:absolute;z-index:1}
+header,aside{text-shadow:0 2px 5px #000}#stats{background:#10131ee6;padding:6px}header{top:4%;left:4%;pointer-events:none}h1{font:clamp(44px,6vw,92px)/1 display;margin:4px 0}
+small{color:#ffb24e;font: bold 11px monospace;letter-spacing:2px}
+aside{right:4%;top:4%;text-align:right}a,button,select{background:#1f2331;border:1px solid #ffffff30;padding:11px 16px;color:inherit;font:bold 14px system-ui;border-radius:6px;cursor:pointer;text-decoration:none}
+button.on,button:hover{background:#ffb743;color:#14141e}
+main{top:32%;left:4%;display:grid;gap:9px;width:clamp(140px,18vw,250px)}
+main button{text-align:left;display:flex;align-items:center;gap:12px;font:25px display;padding:13px}
+i{font:600 12px monospace;opacity:.75}
+footer{bottom:3%;left:0;width:100%;text-align:center;pointer-events:none}footer>*{pointer-events:auto}
+p{font-size:12px;color:#c2c9d5;margin:12px 0}
+#stress{margin-top:15px}#stats{display:block;margin-top:12px;color:#ffbc53;letter-spacing:0}
+@media(max-width:740px){header{top:13px}h1{font-size:36px}aside{top:13px}small{font-size:9px}main{top:auto;bottom:75px;display:flex;width:94%;left:3%;gap:4px}main button{flex:1;justify-content:center;font-size:18px;padding:8px 2px;gap:4px}button,select,a{padding:9px 8px;font-size:12px}footer{bottom:12px}p{display:none}#stress{margin-top:4px}#stats{margin-top:4px}}
+</style>
+<header><small>BULLET BELLES</small><h1>VEGA</h1><small>3D STUDIES / 01</small></header>
+<aside><button id="studio" class="on">Studio</button> <button id="horde">Test horde</button>
+<div id="stress" hidden><select id="count" aria-label="Enemy count"><option>128</option><option selected>512</option><option>1024</option><option>2048</option></select> <button id="pause">Pause</button><small id="stats"></small></div>
+<p>Drag to orbit · Scroll to zoom</p></aside>
+<main><button class="on"><i>A</i> SUNSET</button><button><i>B</i> ARCADE</button><button><i>C</i> FACET</button></main>
+<footer><button id="front">Front</button> <button id="back">Rear</button> <button id="closeup">Face</button> <button id="spin">Spin</button> <button id="save">Save GLB ↓</button></footer>
+<script defer src="viewer.js"></script></html>
