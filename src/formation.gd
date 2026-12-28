@@ -9,6 +9,7 @@ var slots:=PackedVector2Array()
 var trail:=PackedFloat32Array()
 var revision:=0
 var remaining:=0
+var spread:=0.0
 
 func _init():
  trail.resize(5)
@@ -24,7 +25,13 @@ func _init():
  points=slots.duplicate()
  rebuild()
 
-func follow(x:float):
+# Open the rear ranks as the squad grows. Keep the outer files on the
+# bridge when a commander takes a side lane. Advance only on physics ticks.
+func follow(x:float,count:int=0):
+ var target:=smoothstep(80.0,240.0,float(count))
+ if spread!=target:
+  spread=move_toward(spread,target,1.0/20)
+  remaining=maxi(remaining,1)
  if x!=trail[0]:
   remaining=trail.size()
  if remaining==0: return
@@ -40,7 +47,10 @@ func rebuild():
   var t:=rank*4.0/(RANKS-1)
   var start:=mini(3,int(t))
   var center:=lerpf(trail[start],trail[start+1],t-start)
+  var depth:=t*.25
+  center=lerpf(center,270,spread*(.23+.31*depth)*minf(1,rank/3.0))
+  var width:=1+spread*(.38+.25*depth)
   for j in mini(18,4+rank*4):
-   points[index].x=slots[index].x+center
+   points[index].x=slots[index].x*width+center
    index+=1
  revision+=1

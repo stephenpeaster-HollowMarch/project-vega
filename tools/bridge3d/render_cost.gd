@@ -10,6 +10,7 @@ func run():
  game.steer(Vector2(270,700),true)
  var b=game.b
  b.recruits=256
+ for tick in 20: game.formation.follow(270,b.recruits)
  for i in 2048: b.threats.append(695-i*.28)
  for phase in 3:
   if phase==1:

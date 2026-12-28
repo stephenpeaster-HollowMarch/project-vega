@@ -14,7 +14,14 @@ var right_gain:=0
 var lost:=0
 var injured:=0
 
+var full_until:=0.0
+
+func full_strength(time:float)->float:
+ return clampf((full_until-time)/.85,0,1)
+
 func tick(b):
+ if b.recruits<256: full_until=0
+ elif b.gained>0: full_until=b.time+.85
  if b.opened:
   right_gain=b.gained
   right_until=b.time+1.2

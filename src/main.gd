@@ -103,15 +103,21 @@ func _physics_process(dt):
   reactions.tick(b)
   x = move_toward(x, 100 + b.lane * 170, dt * 1450)
   if battlefield: battlefield.follow(x,dt)
-  formation.follow(x)
+  formation.follow(x,b.recruits)
   reactions.capture(b,x,formation)
   queue_redraw()
 
 const DEPLOY=Rect2(31,662,478,76)
 
+# A preparation target, not a requirement. A clear lane gives ~18 seconds
+# of boss fire, enough for 200 allies with either commander and no skill.
+const BOSS_GOAL:=200
+
 func run_tip()->String:
  if b.result=="Bridge secured":
   return "Try the other commander for a new challenge."
+ if b.result=="Boss broke through" and b.cache_number>=2 and b.recruits<BOSS_GOAL:
+  return "Aim for %d recruits before the boss."%BOSS_GOAL
  if b.charge>=1:
   return "Use %s when the line is under pressure."%SKILLS[selected].capitalize()
  if b.result=="Boss broke through":
@@ -239,26 +245,54 @@ func target_panel(i:int):
  var tint:=BLUE if i==0 else GOLD
  var hp:int=b.small_hp if i==0 else b.cache_hp
  var maximum:int=b.small_max if i==0 else b.cache_max
- var full:bool=b.recruits==256
+ if b.recruits==Formation.CAPACITY:
+  draw_full_squad(cx,i==0)
+  return
  var panel:=Rect2(cx-68,265,136,116)
  draw_rect(panel,INK)
  reactions.gate_hit(self,panel,i,b.time)
  draw_rect(panel,tint if i==b.aim_lane() else tint.darkened(.3),false,3)
- label(cx,308,"FULL" if full else ("+1" if i==0 else b.reward()),31,tint)
- if full:
-  label(cx,340,"AUTO FIRE",17)
-  label(cx,364,"CENTER  ›" if i==0 else "‹  CENTER",18,BLUE)
- else:
-  label(cx,342,str(hp)+" HP",18)
-  draw_rect(Rect2(cx-53,354,106,9),Color("334961"))
-  draw_rect(Rect2(cx-53,354,106.0*hp/maximum,9),tint)
-  if i==2:
-   var total:int=b.cache_total()
-   draw_rect(Rect2(cx-68,381,136,32),INK)
-   label(cx,403,"%d TOTAL"%total if total else "Recruit first",16,GOLD if total else RED)
+ label(cx,308,"+1" if i==0 else b.reward(),31,tint)
+ label(cx,342,str(hp)+" HP",18)
+ draw_rect(Rect2(cx-53,354,106,9),Color("334961"))
+ draw_rect(Rect2(cx-53,354,106.0*hp/maximum,9),tint)
+ if i==2:
+  var total:int=b.cache_total()
+  draw_rect(Rect2(cx-68,381,136,32),INK)
+  label(cx,403,"%d TOTAL"%total if total else "Recruit first",16,GOLD if total else RED)
+  if total and not learned_double and b.cache_number==1 and not guiding and b.time<Battle.BOSS_AT-5 and b.time>=reactions.injury_until:
+   draw_cache_tip(458)
+  elif b.cache_number>=2 and b.time<Battle.BOSS_AT-5 and b.time>=reactions.injury_until:
+   draw_boss_goal()
 
-   if total and not learned_double and b.cache_number==1 and not guiding and b.time<Battle.BOSS_AT-5 and b.time>=reactions.injury_until:
-    draw_cache_tip(458)
+func draw_boss_goal():
+ var ready:bool=b.recruits>=BOSS_GOAL
+ var tint:=BLUE if ready else GOLD
+ draw_rect(Rect2(398,413,136,62),INK)
+ label(466,431,"BOSS PREP",15,tint)
+ label(466,454,"GOAL MET" if ready else "%d / %d"%[b.recruits,BOSS_GOAL],18)
+ draw_rect(Rect2(413,462,106,6),Color("334961"))
+ draw_rect(Rect2(413,462,106*minf(1,float(b.recruits)/BOSS_GOAL),6),tint)
+
+func draw_full_squad(cx:int,left:bool):
+ var tint:=BLUE if left else GOLD
+ var pulse:=reactions.full_strength(b.time)
+ var panel:=Rect2(cx-65,278,130,91)
+ draw_rect(panel,INK)
+ draw_rect(panel,Color(tint,.28*pulse))
+ draw_rect(panel,tint,false,2)
+ if pulse>0: draw_rect(panel.grow(5*(1-pulse)),Color(tint,pulse),false,2)
+ if left:
+  label(cx,303,"FULL SQUAD",16,tint)
+  label(cx,338,str(b.recruits),32)
+  for i in 8: draw_rect(Rect2(cx-55+i*14,349,12,6),tint)
+ else:
+  label(cx,303,"AUTO FIRE",16,tint)
+  var point:=Vector2(cx,327)
+  draw_arc(point,11+4*pulse,0,TAU,24,tint,2)
+  for dir in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
+   draw_line(point+dir*6,point+dir*16,tint,2)
+  label(cx,361,"CENTER",17)
 
 func draw_cache_tip(cx:int):
  var window:int=b.cache_window()

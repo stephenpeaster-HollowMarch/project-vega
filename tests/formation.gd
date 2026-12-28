@@ -22,6 +22,19 @@ func run():
    assert(slot.x>=10 and slot.x<=530 and slot.y>=748 and slot.y<=852)
    assert(is_equal_approx(slot.x,initial[i].x+x-270))
    for j in i: assert(slot.distance_to(squad.points[j])>7)
+ # At capacity the commander still steers while the rear fans toward center.
+ for x in [440,100,270]:
+  for tick in 20:
+   squad.follow(x,256)
+   for slot in squad.points: assert(slot.x>=10 and slot.x<=530)
+  assert(squad.spread==1)
+  assert(absf(squad.points[0].x-x)<11)
+  assert(absf(squad.points[255].x-squad.points[254].x)>260)
+  var settled=squad.revision
+  squad.follow(x,256)
+  assert(squad.revision==settled)
+ for tick in 20: squad.follow(270,40)
+ assert(squad.points==initial)
  for lane in [0,2]:
   var b=Battle.new()
   b.lane=lane

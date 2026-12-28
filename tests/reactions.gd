@@ -28,12 +28,13 @@ func _init():
  b.tick(1.0/60)
  fx.tick(b)
  assert(b.opened and b.recruits==256 and fx.right_gain==7)
+ assert(is_equal_approx(fx.full_strength(b.time),1) and fx.full_strength(b.time+1)==0)
  b.recruits=0
  b.cache_hp=1
  b.volley=0
  b.tick(1.0/60)
  fx.tick(b)
- assert(b.opened and fx.right_gain==0)
+ assert(b.opened and fx.right_gain==0 and fx.full_strength(b.time)==0)
  b.lane=1
  for i in 90:
   b.tick(1.0/60)

@@ -5,6 +5,16 @@ func _init():
  call_deferred("check")
 
 func check():
+ # The displayed target should beat an unobstructed boss without skills.
+ for pilot in 2:
+  for size in [74,Game.BOSS_GOAL]:
+   var b=Game.Battle.new(pilot)
+   b.time=Game.Battle.BOSS_AT
+   b.recruits=size
+   for frame in 1200:
+    b.tick(1.0/60)
+    if b.result!="": break
+   assert(b.result==("Bridge secured" if size==Game.BOSS_GOAL else "Boss broke through"))
  var game=Game.new()
  root.add_child(game)
  game.menu.deploy.emit()
@@ -18,6 +28,11 @@ func check():
  run.result="Boss broke through"
  assert("boss" in game.run_tip())
  run.charge=1
+ assert("Overdrive" in game.run_tip())
+ run.cache_number=2
+ run.recruits=74
+ assert("200 recruits" in game.run_tip())
+ run.recruits=200
  assert("Overdrive" in game.run_tip())
  run.result="Bridge secured"
  assert("challenge" in game.run_tip())
