@@ -39,6 +39,9 @@ var target := 0.0
 var fired_lane := 1
 # Visual identity must advance on a breach as well as a kill.
 var passed := 0
+var repulse_first := 0
+var repulse_offsets := PackedVector2Array()
+var boss_damage := 0
 var impact_id := -1
 var impact_count := 0
 var impact_y := PackedFloat32Array()
@@ -54,7 +57,39 @@ func _init(selected: Hero = Hero.VEGA):
  impact_y.resize(MAX_TRACERS)
 
 static func enemy_x(id:int,spatial:bool) -> int:
- return 196+(absi(hash(id))%149 if spatial else (id*67)%149)
+ # Interleave columns so consecutive enemies occupy different parts of a row.
+ var jitter:=absi(hash(id))%5-2 if spatial else 0
+ var row_seed:=absi(hash(floori(id/11.0)))%11
+ return 200+((id*7+row_seed)%11)*14+jitter
+
+func enemy_y(i:int) -> float:
+ var y:=threats[head+i]
+ if repulse_offsets.is_empty(): return y
+ var index:=kills+passed+i-repulse_first
+ if index<0 or index>=repulse_offsets.size(): return y
+ # Only presentation is spread. Rejoin the simulation before the two-second alert.
+ var offset:=repulse_offsets[index]
+ var spread:=offset.y*clampf((LINE-2*MARCH_SPEED-y)/400.0,0,1)
+ if boost<=0: return y+spread
+ var t:=boost/REPULSE_TIME
+ return y+lerpf(spread,offset.x,t*t)
+
+func repel():
+ repulse_first=kills+passed
+ repulse_offsets.resize(threats.size()-head)
+ var stacked:=0
+ for i in range(head,threats.size()):
+  if threats[i]>445: continue
+  stacked+=1
+ # Give arrivals compressed at the spawn boundary enough depth for distinct rows.
+ var depth:=minf(154,ceilf(stacked/11.0)*14)
+ for i in repulse_offsets.size():
+  var before:=threats[head+i]
+  var after:=maxf(115,before-330)
+  var back:=repulse_offsets.size()-1-i
+  var spread:=minf(depth,depth*back/maxi(1,stacked))
+  repulse_offsets[i]=Vector2(before-after,spread)
+  threats[head+i]=after
 
 func activate():
  if result == "" and charge >= 1:
@@ -62,8 +97,7 @@ func activate():
    boost = OVERDRIVE_TIME
   else:
    # Repulse moves enemies back without changing their order.
-   for i in range(head,threats.size()):
-    threats[i] = maxf(115, threats[i] - 330)
+   repel()
    if boss > 0:
     boss_y = maxf(112, boss_y - 160)
    boost = REPULSE_TIME
@@ -84,6 +118,7 @@ func shoot():
  flash = FLASH_TIME
  fired_lane = aim_lane()
  impact_count = 0
+ boss_damage = 0
  target = 327
  if fired_lane == 0:
   small_hp -= damage
@@ -108,11 +143,12 @@ func shoot():
   impact_id=kills+passed
   impact_count=hit
   for i in mini(hit,MAX_TRACERS):
-   impact_y[i]=threats[head+i]
+   impact_y[i]=enemy_y(i)
   head += hit
   kills += hit
   damage -= hit
   if boss > 0:
+   boss_damage=mini(int(boss),damage)
    boss = maxf(0, boss - damage)
    if boss == 0:
     result = "Bridge secured"

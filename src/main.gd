@@ -200,6 +200,7 @@ func target_panel(i:int):
  var full:bool=b.recruits==256
  var panel:=Rect2(cx-68,265,136,116)
  draw_rect(panel,INK)
+ reactions.gate_hit(self,panel,i,b.time)
  draw_rect(panel,tint if i==b.aim_lane() else tint.darkened(.3),false,3)
  label(cx,308,"FULL" if full else ("+1" if i==0 else b.reward()),31,tint)
  if full:
@@ -239,6 +240,10 @@ func draw_boss_status():
   var tint:=RED if eta<=5 else GOLD
   for cx in [90,450]:
    draw_rect(Rect2(cx-78,106,156,84),INK)
+  var hit:=reactions.hit_strength(1,b.time)
+  if hit>0:
+   draw_rect(Rect2(12,106,156,84),Color(GOLD,hit),false,3)
+   draw_arc(Vector2(270,b.boss_y),58+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
   label(90,130,"BOSS",18,RED)
   label(90,157,"%d HP"%int(b.boss),22)
   draw_rect(Rect2(24,168,132,11),Color("462537"))

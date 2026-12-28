@@ -39,7 +39,7 @@ func run():
     assert(game.b.health==ref.health and game.b.kills==ref.kills and game.b.result==ref.result)
     assert(game.b.cache_number==ref.cache_number and game.b.charge==ref.charge)
     if count:
-     assert(is_equal_approx(scene.buffers[0][(count-1)*12+11],scene.world(270,ref.threats[ref.head]+8).z))
+     assert(is_equal_approx(scene.buffers[0][(count-1)*12+11],scene.world(270,ref.enemy_y(0)+8).z))
     checkpoints+=1
    if ref.result!="":break
   assert(game.history.size()>0 and ref.result==("Vega fell" if strategy==0 else "Bridge secured"))

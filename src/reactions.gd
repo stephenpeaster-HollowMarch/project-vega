@@ -31,6 +31,24 @@ func tick(b):
 const Battle=preload("res://src/battle.gd")
 const VIOLET=Color("d6acff")
 var last_shot:=0
+var hit_until:=[0.0,0.0,0.0]
+var hit_color:=[CYAN,AMBER,AMBER]
+
+func hit_strength(lane:int,time:float)->float:
+ return clampf((hit_until[lane]-time)/.16,0,1)
+
+func gate_hit(canvas,panel:Rect2,lane:int,time:float):
+ var strength:=hit_strength(lane,time)
+ if strength<=0: return
+ var tint:Color=hit_color[lane]
+ canvas.draw_rect(panel,Color(tint,.18*strength))
+ canvas.draw_rect(panel.grow(5*(1-strength)),Color(tint,strength),false,3)
+ var center:=Vector2(panel.get_center().x,panel.end.y)
+ for i in [-2,-1,1,2]:
+  var velocity:=Vector2(i*12,34-abs(i)*8)
+  var spark:=center+velocity*(1-strength)
+  canvas.draw_line(spark,spark+velocity*.32,Color(tint,strength),3)
+
 var origins:=PackedVector2Array()
 var streaks:=PackedVector2Array()
 var sparks:=PackedVector2Array()
@@ -41,6 +59,9 @@ var shot_color:=CYAN
 func capture(b,x:float,formation):
  if last_shot==b.shot_number: return
  last_shot=b.shot_number
+ if b.fired_lane!=1 or b.boss_damage>0:
+  hit_until[b.fired_lane]=b.time+.16
+  hit_color[b.fired_lane]=Color.WHITE if b.opened or b.gained else (AMBER if b.fired_lane!=0 else CYAN)
  shot_color=VIOLET if b.hero==Battle.Hero.NYX else (AMBER if b.boost>0 else CYAN)
  var count:=mini(b.firing_squad,Battle.MAX_TRACERS-1)
  origins.resize(count+1)

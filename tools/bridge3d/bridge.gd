@@ -32,7 +32,7 @@ func block(at:Vector3,size:Vector3,color:Color)->MeshInstance3D:
 
 # Bake a single low-cost armored drone mesh with a contrasting visor.
 func drone(tint:Color,facing:=1)->ArrayMesh:
- var shoulder:=Color("11639b") if facing<0 else tint
+ var shoulder:=Color("11639b") if facing<0 else tint.darkened(.34)
  var parts:=[
   [Vector3(0,.22,0),Vector3(.25,.22,.19),tint.darkened(.2)],
   [Vector3(0,.393,0),Vector3(.316,.195,.28),tint],
@@ -194,7 +194,7 @@ func sync(b,x:float,formation):
  swarm.visible_instance_count=count
  for j in count:
   var i:=count-1-j
-  var pos:=world(b.enemy_x(i+b.kills+b.passed,true),b.threats[b.head+i]+8)
+  var pos:=world(b.enemy_x(i+b.kills+b.passed,true),b.enemy_y(i)+8)
   buffers[0][j*12+3]=pos.x
   buffers[0][j*12+11]=pos.z
  if count: swarm.buffer=buffers[0]

@@ -4,6 +4,7 @@ const Reactions=preload("res://src/reactions.gd")
 
 func _init():
  check_fire()
+ check_repulse()
  var b=Battle.new()
  var fx=Reactions.new()
  b.lane=0
@@ -72,3 +73,42 @@ func check_fire():
  nyx.shoot()
  fx.capture(nyx,270,squad)
  assert(fx.shot_color==Reactions.VIOLET)
+
+func check_repulse():
+ var b=Battle.new(Battle.Hero.NYX)
+ b.threats.append(700)
+ b.head=1
+ b.kills=1
+ for j in 130: b.threats.append(430-j*2)
+ b.charge=1
+ b.activate()
+ assert(b.enemy_y(0)==430 and b.threats[1]==115)
+ b.boost=0
+ assert(b.enemy_y(0)>b.enemy_y(11) and b.enemy_y(11)>b.enemy_y(22))
+ var previous=INF
+ for i in 130:
+  assert(b.threats[b.head+i]==115)
+  assert(b.enemy_y(i)<=previous)
+  previous=b.enemy_y(i)
+ var first=b.enemy_y(0)
+ var survivor=b.enemy_y(2)
+ b.shoot()
+ assert(is_equal_approx(b.impact_y[0],first) and b.enemy_y(0)==survivor)
+ b.threats.append(115)
+ assert(b.enemy_y(128)==115)
+ b.threats[b.head]=542
+ assert(b.enemy_y(0)==542 and b.seconds_to_line()==2)
+ var fx=Reactions.new()
+ var squad=preload("res://src/formation.gd").new()
+ b.lane=0
+ b.shoot()
+ fx.capture(b,100,squad)
+ assert(fx.hit_strength(0,b.time)==1 and fx.hit_strength(0,b.time+.17)==0)
+ assert(fx.hit_strength(1,b.time)==0)
+ b.threats.clear()
+ b.head=0
+ b.lane=1
+ b.boss=500
+ b.shoot()
+ fx.capture(b,270,squad)
+ assert(b.boss_damage==2 and fx.hit_strength(1,b.time)==1)
