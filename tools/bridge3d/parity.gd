@@ -176,7 +176,7 @@ func run():
     assert(absf(legs[0].foot.global_position.y-legs[1].foot.global_position.y)<.001)
  var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 48
  assert(scene.swarm.mesh.surface_get_array_index_len(0)==3*triangles+24+6)
- assert(scene.allies.mesh.surface_get_array_index_len(0)==3*triangles*10/6+6)
+ assert(scene.allies.mesh.surface_get_array_index_len(0)==3*triangles*13/6+6)
  var nyx=scene.alternate.find_children("*","MeshInstance3D",true,false)
  assert(nyx.size()==12)
  var faces:=0
@@ -233,6 +233,27 @@ func run():
  for x in [80,155,385,460]:
   game.steer(Vector2(x,680),true)
   assert(game.b.lane==(0 if x==80 else 2 if x==460 else 1))
+ # Walk onto each conveyor with touch and keys. Allow room for a
+ # capsule to pass beside the commander and stay inside the curb.
+ for direction in [-1,1]:
+  for keyboard in [false,true]:
+   game.steer(Vector2(270,700),true)
+   for tick in 25: game._physics_process(1.0/60)
+   var keypress=InputEventKey.new()
+   keypress.keycode=KEY_LEFT if direction<0 else KEY_RIGHT
+   if keyboard:
+    keypress.pressed=true
+    game._input(keypress)
+   else: game.steer(Vector2(270+direction*250,700),true)
+   for tick in 26: game._physics_process(1.0/60)
+   scene.sync(game.b,game.x,game.formation)
+   var outside=scene.hero.position.x*direction
+   assert(outside>scene.ROAD_HALF+1 and game.b.lane==1+direction)
+   assert(outside+1+scene.supply_scale(731)<scene.CARGO_X)
+   assert(scene.CARGO_X+scene.supply_scale(731)<scene.ROAD_HALF+scene.BELT_WIDTH)
+   keypress.pressed=false
+   game._input(keypress)
+ game.menu.deploy.emit()
  # Steering between lane centers, including keyboard release.
  game.steer(Vector2(210,691),true)
  var chosen=game.formation.goal
@@ -280,6 +301,7 @@ func run():
  scene.sync(saved,game.x,game.formation)
  assert(scene.spine.transform==frozen and scene.muzzle(game.x,0)==frozen_tip)
  assert(scene.march.get_shader_parameter("clock")==saved.time)
+ assert(scene.tread.get_shader_parameter("clock")==saved.time)
  game.set_break(false)
  game._physics_process(1.0/60)
  scene.sync(saved,game.x,game.formation)

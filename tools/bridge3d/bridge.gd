@@ -53,7 +53,10 @@ func depth_size(feet:float)->float:
 # Fixed world widths. The lens, not the phone edge, determines visibility.
 const ROAD_HALF:=7.35
 const BELT_WIDTH:=5.9
-const STRAFE:=.0365
+# The commander can stand fully on the moving lane. Keep the outer
+# cargo track clear of her boots, even with the largest drum passing.
+const CARGO_X:=ROAD_HALF+BELT_WIDTH-1.59
+const STRAFE:=(ROAD_HALF+1.86)/194.0
 func pixels(row:float)->float:
  return SCALE*(ZOOM+(row-480)*SLOPE)
 
@@ -75,7 +78,7 @@ func actor_x(x:float,y:float)->float:
 # ranks before the ability bar. Tracers use the same ground projection.
 func ally_row(y:float)->float:
  var d:=y-760
- return 769+d*1.97/(1+.0105*d)
+ return 767+d*3.2/(1+.0225*d)
 
 func ally_world(x:float,y:float)->Vector3:
  var pos:=world(270,ally_row(y))
@@ -124,6 +127,7 @@ var belts:Array[MultiMesh]=[]
 var belt_rows:=PackedFloat32Array()
 var active_row:=354.0
 
+var tread:=ShaderMaterial.new()
 var supply_materials:Array[ShaderMaterial]=[]
 func drum(st:SurfaceTool,pos:Vector3,r:float,h:float,tint:Color):
  var up:=Vector3.UP*h
@@ -161,7 +165,7 @@ const ENTRY:=Battle.Conveyor.ENTRY
 
 func supply_x(lane:int,y:float)->float:
  # Stay between the narrowing rails all the way to the horizon.
- var belt:=(half_width(y)+edge(y))*.5
+ var belt:=CARGO_X*pixels(y)
  return 270+(lane-1)*belt
 
 func supply_scale(row:float)->float:
@@ -182,7 +186,7 @@ func supply_tracks():
   if lane==2:
    drum(st,Vector3.ZERO,.99,.25,metal)
    drum(st,Vector3.UP*.25,.87,1.75,Color("ee650b"))
-   for height in [.43,1.42]:
+   for height in [.34,1.55]:
     drum(st,Vector3.UP*height,.91,.11,metal)
     drum(st,Vector3.UP*(height+.11),.91,.05,Color("ffda76"))
    drum(st,Vector3.UP*1.72,.94,.17,metal)
@@ -198,6 +202,17 @@ func supply_tracks():
    for side in [-1,1]:
     plate(st,Vector3(side*.21,.87,0),Vector3(.29,1.12,.3),cyan,.45,side*.09)
     plate(st,Vector3(side*.45,1.76,0),Vector3(.18,.9,.2),cyan,.55,side*.17)
+  # Recessed energy cell, armored pillars and a lit crown.
+  var top:=2.1 if lane==2 else 2.93
+  var light:=Color("ffbf42") if lane==2 else cyan
+  var radius:=.91 if lane==2 else .78
+  drum(st,Vector3.UP*top,radius,.18,metal)
+  drum(st,Vector3.UP*(top+.18),radius*.81,.04,light)
+  drum(st,Vector3.UP*(top+.22),radius*.56,.05,metal)
+  for side in [-1,1]:
+   var post:=Vector3(side*radius*.84,top*.5,.48)
+   plate(st,post,Vector3(.18,top,.22),metal,.65,0)
+   plate(st,post+Vector3.BACK*.12,Vector3(.048,top*.69,.03),light,.4,0)
   st.index()
   var batch:=MultiMesh.new()
   batch.transform_format=MultiMesh.TRANSFORM_3D
@@ -219,6 +234,7 @@ func supply_tracks():
 func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
  var counts:=[0,0]
  var nearest:=INF
+ tread.set_shader_parameter("clock",seconds)
  for material in supply_materials: material.set_shader_parameter("clock",seconds)
  for i in ROWS:
   var y:=Battle.Conveyor.position_at(i,seconds)
@@ -277,6 +293,9 @@ func deck():
  grain.set_data(256,256,false,grain.get_format(),values)
  grain.generate_mipmaps()
  var texture:=ImageTexture.create_from_image(grain)
+ var track:=surface()
+ tread.shader=preload("res://stage/conveyor.gdshader")
+ track.set_material(tread)
  var road:=surface()
  var paths:=[surface(),surface(),surface()]
  for layer in [road]+paths:
@@ -306,7 +325,7 @@ func deck():
      var x:=270+n*(a-6)/4
      strip(road,y+4,y+6,x-4,x+4,x-4,x+4,Color("ff5c32"),.04)
     continue
-   var col:=Color("c1ada0") if lane==1 else Color("857e83")
+   var col:=Color("bea99b") if lane==1 else Color("968b89")
    col=col.darkened(.4*(1-smoothstep(240,315,y)))
    strip(road,y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],col)
    strip(paths[lane],y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],col.lightened(.09) if lane==1 else col.lightened(.17),.008)
@@ -326,7 +345,10 @@ func deck():
     beam(road,rail,y,lerpf(rail,rail2,.21),y+4.2,.21,.88,Color("494e61"))
     beam(road,rail,y,lerpf(rail,rail2,.21),y+4.2,.19,.95,tint)
    strip(road,y,end,line-.092*u,line+.092*u,line2-.092*v,line2+.092*v,Color("fff3d4"),.027)
-   for inset in [.15,.85]:
+   var center:float=lerpf(line,rail,.5)
+   var next:float=lerpf(line2,rail2,.5)
+   strip(track,y,end,center-2.74*u,center+2.74*u,next-2.74*v,next+2.74*v,Color.WHITE,.016)
+   for inset in [.055,.48,.982]:
     var seam:float=lerpf(line,rail,inset)
     var seam2:float=lerpf(line2,rail2,inset)
     strip(road,y,end,seam-.05*u,seam+.05*u,seam2-.05*v,seam2+.05*v,Color("464250"),.025)
@@ -342,6 +364,8 @@ func deck():
    var cx:float=270+u*col
    strip(road,y,y+.14*u,cx-.15*u,cx+.15*u,cx-.15*u,cx+.15*u,Color("564657"),.03)
    strip(road,y+.02*u,y+.12*u,cx-.1*u,cx+.1*u,cx-.1*u,cx+.1*u,Color("ffbe48"),.04)
+ track.index()
+ place(track.commit(),Vector3.ZERO)
  road.index()
  place(road.commit(),Vector3.ZERO)
  for path in paths:
@@ -380,6 +404,9 @@ func drone(tint:Color,facing:=1)->ArrayMesh:
  for side in [-1,1]:
   parts.append([Vector3(side*.137,.276,.015),Vector3(.087,.129,.153),tint])
   parts.append([Vector3(side*.082,.097,side*.025),Vector3(.094,.194,.119),ink])
+ parts.append([Vector3(0,.49,.018),Vector3(.054,.015,.117),Color("94ddff")])
+ for side in [-1,1]:
+  parts.append([Vector3(side*.137,.333,.017),Vector3(.09,.026,.144),Color("799bc9")])
  return armor(parts,facing)
 
 # Extrude clipped armor plates along Z. Keep the back faces for the six
@@ -537,6 +564,15 @@ func armor(parts:Array,facing:int)->ArrayMesh:
    var corner:Vector3=a[Mesh.ARRAY_VERTEX][index]
    var v:Vector3=part[0]+corner*part[1]
    if facing>0: v=raider_vertex(id,v,corner.y>0)
+   elif id==1:
+    # Narrow crown and angled nape for the squad helmets.
+    v.x*=.71 if corner.y>0 else 1.
+    v.z+=.026 if corner.y>0 else 0.
+   elif id in [6,8]:
+    v.x*=.89 if corner.y>0 else 1.08
+    v.z-=.035 if corner.y<0 else 0.
+   elif foot!=0:
+    v.x*=.84 if corner.y>0 else 1.09
    surface.add_vertex(v)
  if facing>0: raider_trim(surface)
  # Sun falls from camera right. Batch the footprint with each unit.
@@ -603,7 +639,7 @@ func _ready():
   batch.transform_format=MultiMesh.TRANSFORM_3D
   batch.use_custom_data=slot==1
   batch.use_colors=slot==1
-  batch.mesh=red if slot==0 else drone(Color("1755c7"),-1)
+  batch.mesh=red if slot==0 else drone(Color("2955a5"),-1)
   allocate(batch,slot,1024 if slot==0 else 256)
   batch.visible_instance_count=0
   var unit:=MultiMeshInstance3D.new()
@@ -673,7 +709,7 @@ func cast_point(local:Vector3)->Vector2:
  return Vector2(local.x+.42*local.y,local.z+.53*local.y)
 
 func ground_commander(pilot:int,rig):
- shade_plane.position=hero.position+Vector3.UP*.027
+ shade_plane.position=hero.position+Vector3.UP*.043
  var torso:=nyx_spine if pilot==Battle.Hero.NYX else spine
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle
  shadow_mat.set_shader_parameter("torso",cast_point(torso.global_position-hero.global_position))
@@ -799,6 +835,8 @@ func sync(b:Battle,x:float,formation):
  # Sample simulation time so pausing and opening Comment freeze every pose.
  var t:=float(b.time)
  var rig:=feet if b.hero==Battle.Hero.VEGA else nyx_feet
+ hero.position=actor_world(x,731)
+ alternate.position=hero.position
  rig.pose(formation)
  var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
  var breath:=sin(t*3.7)
@@ -846,8 +884,6 @@ func sync(b:Battle,x:float,formation):
  for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0
  alternate.visible=not hero.visible
- hero.position=actor_world(x,731)
- alternate.position=hero.position
  ground_commander(b.hero,rig)
  marker.position=hero.position+Vector3.UP*.042
 

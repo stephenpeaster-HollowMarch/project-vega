@@ -6,14 +6,16 @@ varying vec3 paint;
 varying float height;
 varying vec3 status;
 varying float reward;
+varying float frame;
 
 void vertex() {
  height = VERTEX.y;
+ frame = float(max(COLOR.r,max(COLOR.g,COLOR.b))<.25);
  status = INSTANCE_CUSTOM.xyz;
  reward = INSTANCE_CUSTOM.w;
  paint = COLOR.rgb;
  // Float only the projection. The metal pedestal stays on the deck.
- if (hologram && height > .38) {
+ if (hologram && frame < .5 && height > .38 && height < 2.90 && abs(VERTEX.x)<.6) {
   VERTEX.y += .075 * sin(clock * 4.0 + INSTANCE_CUSTOM.w * 6.283);
  }
 }
@@ -32,7 +34,11 @@ void fragment() {
   }
   float shine = pow(max(0.,dot(n,normalize(VIEW+vec3(-.55,.75,.5)))),18.);
   color += light * edge * edge * .46 + vec3(.55,.53,.46) * shine;
-  if (hologram && height > .38) {
+  if (!hologram && height>.5 && height<1.54 && paint.r>paint.b*1.3) {
+   float wave=.5+.5*sin(height*8.-clock*4.);
+   color+=light*(.32+wave*.25)+pow(max(dot(n,VIEW),0.),6.)*vec3(.72,.56,.27);
+  }
+  if (hologram && frame < .5 && height > .38) {
    float scan = smoothstep(.82,1.,sin(height*10.-clock*5.));
    color += light * .22 + vec3(.38,.65,.74) * scan;
   }

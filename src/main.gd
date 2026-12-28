@@ -561,8 +561,8 @@ func draw_guide():
  var tint:=BLUE if lane==0 else GOLD
  if in_3d():
   # Keep the instruction off the moving items.
-  bevel(Rect2(180,552,180,38),tint)
-  label(270,577,["← MOVE LEFT","GO CENTER","MOVE RIGHT →"][lane],18,tint)
+  bevel(Rect2(180,464,180,38),tint)
+  label(270,489,["← MOVE LEFT","GO CENTER","MOVE RIGHT →"][lane],18,tint)
   return
  bevel(Rect2(cx-76,484,152,64),tint)
  label(cx,510,["MOVE LEFT","GO CENTER","MOVE RIGHT"][lane],17,tint)
