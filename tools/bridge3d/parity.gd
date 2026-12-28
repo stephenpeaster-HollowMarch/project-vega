@@ -64,8 +64,8 @@ func run():
      var px=scene.screen_x(point.x,point.y+4)
      assert(px>=5 and px<=535)
  var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 48
- assert(scene.swarm.mesh.surface_get_array_index_len(0)==3*triangles)
- assert(scene.allies.mesh.surface_get_array_index_len(0)==3*triangles*10/6)
+ assert(scene.swarm.mesh.surface_get_array_index_len(0)==3*triangles*7/6+6)
+ assert(scene.allies.mesh.surface_get_array_index_len(0)==3*triangles*10/6+6)
  var nyx=scene.alternate.find_children("*","MeshInstance3D",true,false)
  assert(nyx.size()==1 and nyx[0].get_aabb().size.y>1.9)
  for vertex in nyx[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]: assert(vertex.is_finite())
@@ -123,14 +123,30 @@ func run():
  assert(game.b.lane==2)
  game._physics_process(1.0/60)
  var saved=game.b
- touch.position=Vector2(290,31)
+ game.set_break(true)
+ touch.position=Game.VIEW_BUTTON.get_center()
  game._input(touch)
  assert(not game.in_3d() and game.b==saved and game.history.size()==1)
+ assert(game.paused)
+ game.set_break(false)
  var key=InputEventKey.new()
  key.pressed=true
  key.keycode=KEY_G
  game._input(key)
  assert(game.in_3d() and game.b==saved and game.history.size()==1)
+ # Motion follows battle time. Repainting a frozen frame must be idempotent.
+ scene.sync(saved,game.x,game.formation)
+ var frozen=scene.spine.transform
+ var frozen_tip=scene.muzzle(game.x,0)
+ game.set_break(true)
+ game._physics_process(.1)
+ scene.sync(saved,game.x,game.formation)
+ assert(scene.spine.transform==frozen and scene.muzzle(game.x,0)==frozen_tip)
+ assert(scene.march.get_shader_parameter("clock")==saved.time)
+ game.set_break(false)
+ game._physics_process(1.0/60)
+ scene.sync(saved,game.x,game.formation)
+ assert(scene.spine.transform!=frozen and scene.muzzle(game.x,0)!=frozen_tip)
  var dense=Battle.new()
  dense.threats.resize(2048)
  dense.threats.fill(390.0)

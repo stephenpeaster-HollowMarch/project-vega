@@ -56,7 +56,12 @@ func toggle_graphics():
  battlefield.visible=not battlefield.visible
  queue_redraw()
 
+const VIEW_BUTTON=Rect2(68,620,404,64)
+var display_font:=FontVariation.new()
 func _ready():
+ display_font.base_font=ThemeDB.fallback_font
+ display_font.variation_embolden=.65
+ display_font.variation_transform=Transform2D(Vector2.RIGHT,Vector2(.14,1),Vector2.ZERO)
  records=Records.new("user://breakwater-times.json" if save_records else "")
  if ProjectSettings.get_setting("bullet_belles/bridge_3d",false):
   battlefield = load("res://stage/bridge.gd").new()
@@ -209,6 +214,8 @@ func _input(e):
  if paused:
   if pause_key or (click and e.pressed and RESUME.has_point(e.position)):
    set_break(false)
+  elif battlefield and click and e.pressed and VIEW_BUTTON.has_point(e.position):
+   toggle_graphics()
   elif click and e.pressed and EXIT_RUN.has_point(e.position):
    set_break(false)
    select(0)
@@ -229,11 +236,12 @@ func _input(e):
   select(0)
   menu.show()
   return
- if playing and b.result=="" and battlefield and ((click and e.pressed and GRAPHICS.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_G)):
+ if playing and b.result=="" and battlefield and ((click and e.pressed and not in_3d() and GRAPHICS.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_G)):
   toggle_graphics()
   get_viewport().set_input_as_handled()
   return
- if playing and ((click and e.pressed and COMMENT.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_C)):
+ var note_area:=Rect2(417,0,123,55) if in_3d() and b.result=="" else COMMENT
+ if playing and ((click and e.pressed and note_area.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_C)):
   get_viewport().set_input_as_handled()
   feedback.open(self)
   return
@@ -264,7 +272,7 @@ func _input(e):
    KEY_RIGHT, KEY_D: b.lane=mini(2,b.lane+1)
 
 func label(cx, y, text, size=20, color=Color.WHITE):
- draw_string(ThemeDB.fallback_font,Vector2(cx-260,y),str(text),HORIZONTAL_ALIGNMENT_CENTER,520,size,color)
+ draw_string(display_font if in_3d() and size>=17 else ThemeDB.fallback_font,Vector2(cx-260,y),str(text),HORIZONTAL_ALIGNMENT_CENTER,520,size,color)
 
 func dot(p, r, color):
  draw_circle(p+Vector2(0,3),r+1,INK)
@@ -300,6 +308,12 @@ func draw_pickup(lane:int,tint:Color,hp:int,maximum:int):
  var px:=point.x-42 if lane==0 else point.x
  if lane==0:
   for y in battlefield.TRACK_ROWS:
+   var center:=Vector2(battlefield.screen_x(battlefield.supply_x(0,y),y),y-5)
+   var phase:=fmod(b.time*1.3+y*.015,1.0)
+   var radius:float=45*(battlefield.ZOOM+(y-480)*battlefield.SLOPE)
+   draw_set_transform(center,0,Vector2(1,.45))
+   draw_arc(Vector2.ZERO,radius*(.65+.73*phase),0,TAU,32,Color(BLUE,1-phase),3,true)
+   draw_set_transform(Vector2.ZERO)
    if y==battlefield.ACTIVE_PAD: continue
    var x_tag:float=battlefield.screen_x(battlefield.supply_x(0,y),y)+34
    draw_rect(Rect2(x_tag-16,y-42,32,21),INK)
@@ -313,7 +327,7 @@ func draw_pickup(lane:int,tint:Color,hp:int,maximum:int):
  draw_rect(Rect2(panel.position.x,381,110,5),Color("384961"))
  draw_rect(Rect2(panel.position.x,381,110.0*hp/maximum,5),tint)
  if lane==2:
-  draw_rect(Rect2(panel.position.x,386,110,27),INK)
+  draw_rect(Rect2(panel.position.x,386,110,27),Color("06152ad9"))
   label(panel.get_center().x,406,cache_caption(),16,GOLD if b.cache_total() else RED)
 
 func target_panel(i:int):
@@ -422,8 +436,7 @@ func draw_guide():
  if lane<0: return
  var cx:=90 if lane==0 or (lane==1 and b.lane==0) else 450
  var tint:=BLUE if lane==0 else GOLD
- draw_rect(Rect2(cx-76,484,152,64),INK)
- draw_rect(Rect2(cx-76,484,152,64),tint,false,2)
+ bevel(Rect2(cx-76,484,152,64),tint)
  label(cx,510,["MOVE LEFT","GO CENTER","MOVE RIGHT"][lane],17,tint)
  label(cx,534,["Build squad","Stop the rush","Get +33"][lane],17)
  var sign_x:=1 if lane==2 or (lane==1 and cx==90) else -1
@@ -436,7 +449,12 @@ func draw_front():
  var urgent:=eta<=1.0
  var tint:=RED if urgent else GOLD
  var y:=Battle.LINE
- draw_line(Vector2(5,y),Vector2(535,y),tint if eta<=2.0 else RED,4 if urgent else 2)
+ if in_3d() and eta>2.0:
+  for side in [-1,1]:
+   var p:=Vector2(270+side*138,y)
+   draw_line(p,p+Vector2(side*126,0),Color(RED,.65),2)
+ else:
+  draw_line(Vector2(5,y),Vector2(535,y),tint if eta<=2.0 else RED,4 if urgent else 2)
  if b.strike_left>0:
   draw_strike()
  elif eta<=2.0:
@@ -445,8 +463,7 @@ func draw_front():
    var pos:=Vector2(270+side*146,y-35)
    draw_colored_polygon(PackedVector2Array([pos+Vector2(side*15,-12),pos+Vector2(side*15,12),pos]),tint)
   var cx:=450 if b.lane==0 else 90
-  draw_rect(Rect2(cx-69,528,138,76),INK)
-  draw_rect(Rect2(cx-69,528,138,76),tint,false,3)
+  bevel(Rect2(cx-69,528,138,76),tint)
   label(cx,556,"BOSS" if eta==b.boss_eta() else "INCOMING",17,tint)
   label(cx,588,"%.1f s" % (ceilf(eta*10)/10.0),24)
  draw_boss_status()
@@ -529,14 +546,22 @@ func bevel(rect:Rect2,tint:Color):
  draw_polyline(outline,tint,2)
 
 func sunbreak_header():
- bevel(PAUSE,BLUE)
- for dx in [-8,8]: draw_rect(Rect2(54+dx,17,9,23),Color.WHITE)
- bevel(GRAPHICS,BLUE)
- label(290,36,"Use 2D",18,BLUE)
- label(167,37,"%02d:%02d"%[int(b.time)/60,int(b.time)%60],26)
- label(92,81,"KILLS  %d"%b.kills,17)
- label(270,81,PILOTS[selected]+"  %d/5"%b.health,17,BLUE)
- label(442,81,"SQUAD  %d"%b.recruits,18,BLUE)
+ # Keep the time centered and free up the horizon for the approaching boss.
+ var rim:=PackedVector2Array([Vector2(0,53),Vector2(186,53),Vector2(202,69),Vector2(338,69),Vector2(354,53),Vector2(540,53)])
+ draw_colored_polygon(PackedVector2Array([Vector2(0,0),Vector2(540,0),Vector2(540,53),Vector2(354,53),Vector2(338,69),Vector2(202,69),Vector2(186,53),Vector2(0,53)]),Color("09142bed"))
+ draw_polyline(rim,Color("1162aa80"),7)
+ draw_polyline(rim,BLUE,2)
+ bevel(Rect2(6,5,94,42),BLUE)
+ for dx in [-8,8]:
+  var p:=Vector2(42+dx,37)
+  draw_colored_polygon(PackedVector2Array([p,p+Vector2(5,-22),p+Vector2(14,-22),p+Vector2(9,0)]),Color.WHITE)
+ label(148,19,"KILLS",14,BLUE)
+ label(148,43,b.kills,23)
+ label(270,45,"%02d:%02d"%[int(b.time)/60,int(b.time)%60],34)
+ label(374,19,"SQUAD",14,BLUE)
+ label(374,43,b.recruits,23)
+ bevel(Rect2(422,5,112,42),BLUE)
+ label(478,32,"Comment",17,BLUE)
 
 func ability_icon(tint:Color,lit:bool):
  var ink:=Color.WHITE if lit else tint
@@ -620,7 +645,7 @@ func _draw():
  if not in_3d():
   dot(Vector2(x,714),21,accent)
   label(x,721,PILOTS[selected].left(1),20,INK)
- draw_rect(Rect2(0,0,540,95),INK)
+ if not (playing and b.result=="" and in_3d()): draw_rect(Rect2(0,0,540,95),INK)
  if playing and b.result=="" and in_3d():
   sunbreak_header()
   sunbreak_controls()
@@ -677,7 +702,7 @@ func _draw():
    label(270,836,"Sides recruit. Center defends.",20)
    label(270,872,"Tap the ability bar or press Space",18,BLUE)
 
- if playing:
+ if playing and (not in_3d() or b.result!=""):
   if in_3d(): bevel(COMMENT,BLUE)
   else: draw_rect(COMMENT,Color("23445d"))
   label(454,35,"Comment",20,BLUE)
@@ -690,6 +715,9 @@ func _draw():
   label(270,493,"Resume",25,INK)
   draw_rect(EXIT_RUN,INK)
   label(270,578,"End run and return to menu",20)
+  if battlefield:
+   bevel(VIEW_BUTTON,BLUE)
+   label(270,661,"Switch to 2D" if in_3d() else "Switch to 3D",20,BLUE)
 
 # The fight is over. Advance only the presentation clock until results open.
 func draw_victory(accent:Color):
@@ -717,7 +745,7 @@ func draw_victory(accent:Color):
   for side in [-1,1]:
    draw_rect(Rect2(270-178*fade,banner_y-13+side*40,356*fade,2),Color(accent,fade))
   label(270,banner_y,"%s   /   VICTORY"%PILOTS[selected],32,Color(accent,fade))
- draw_rect(Rect2(0,0,540,95),INK)
+ if not (playing and b.result=="" and in_3d()): draw_rect(Rect2(0,0,540,95),INK)
  label(172,56,"DREADNOUGHT DOWN",22,GOLD)
  draw_rect(COMMENT,Color("23445d"))
  label(454,35,"Comment",20,BLUE)
@@ -748,7 +776,7 @@ func draw_breach():
  draw_arc(impact,24,0,TAU,32,Color.WHITE,3)
  for side in [-1,1]:
   draw_line(impact+Vector2(10,side*10),impact-Vector2(10,side*10),RED,5)
- draw_rect(Rect2(0,0,540,95),INK)
+ if not (playing and b.result=="" and in_3d()): draw_rect(Rect2(0,0,540,95),INK)
  label(172,56,"LAST STAND" if boss else "LINE BREACHED",24,RED)
  draw_rect(COMMENT,Color("23445d"))
  label(454,35,"Comment",20,BLUE)

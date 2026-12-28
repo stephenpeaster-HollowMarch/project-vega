@@ -123,7 +123,7 @@ func volley(canvas,b,scene):
 
   var dir:=origin.direction_to(end)
   var tip:=origin.lerp(end,lead)
-  streaks[2*i]=tip-dir*minf(origin.distance_to(tip),52 if i else 74)
+  streaks[2*i]=tip-dir*minf(origin.distance_to(tip),(126 if scene else 52) if i else (160 if scene else 74))
   streaks[2*i+1]=tip
   sparks[2*i]=origin
   sparks[2*i+1]=origin+dir*(15 if i==0 else 8)
@@ -131,6 +131,16 @@ func volley(canvas,b,scene):
    canvas.draw_arc(end,7+age*130,0,TAU,12,Color(AMBER,.8),2)
  # Keep the commander readable through volleys crossing the front rank.
  var hue:=AMBER if scene and b.hero==Battle.Hero.VEGA else shot_color
+ if scene:
+  canvas.draw_multiline(streaks,Color(hue,.16),6)
+  canvas.draw_multiline(streaks,Color(hue,.36),3)
+  if age<.055:
+   var center:=sparks[0]
+   var radius:=18*(1-age/.055)
+   canvas.draw_circle(center,radius*1.6,Color(hue,.18))
+   for j in 8:
+    var ray:=Vector2.RIGHT.rotated(j*PI/4+age*8)
+    canvas.draw_line(center,center+ray*radius*(1.45 if j%2 else .79),hue,3,true)
  canvas.draw_multiline(streaks,Color(hue,.42 if lead<.65 else .88),2)
  canvas.draw_line(streaks[0],streaks[1],Color.WHITE,3)
  if age<.04:

@@ -54,7 +54,12 @@ func enemy_screen(px:float,y:float)->Vector2:
  y=approach(y)
  return Vector2(screen_x(270+(px-270)*column(y+8),y+8),y)
 
+var lean:=0.0
+var last_x:=270.0
 func follow(x:float,dt:float):
+ var speed:=clampf((x-last_x)/maxf(.001,dt*950),-1,1)
+ lean=lerpf(lean,speed,1-exp(-dt*11))
+ last_x=x
  cam.position.x=lerpf(cam.position.x,(x-270)*.085/SCALE,1-exp(-dt*10))
 
 func strip(st:SurfaceTool,y:float,end:float,left:float,right:float,l2:float,r2:float,color:Color,h:=0.0):
@@ -62,6 +67,7 @@ func strip(st:SurfaceTool,y:float,end:float,left:float,right:float,l2:float,r2:f
  for idx in [0,1,2,2,1,3]:
   st.set_normal(Vector3.UP)
   st.set_color(color)
+  st.set_uv(Vector2(corners[idx].x,corners[idx].z)*.24)
   st.add_vertex(corners[idx]+Vector3.UP*h)
 
 func surface()->SurfaceTool:
@@ -126,6 +132,9 @@ func supply_tracks():
    contact(st,base+Vector3(-.2,-.06,.11),Vector3(1.13,0,1.09))
   drum(st,right,.99,.25,metal)
   drum(st,right+Vector3.UP*.25,.87,1.75,Color("ee650b"))
+  for height in [.43,1.42]:
+   drum(st,right+Vector3.UP*height,.91,.11,metal)
+   drum(st,right+Vector3.UP*(height+.11),.91,.05,Color("ffda76"))
   drum(st,right+Vector3.UP*1.72,.94,.17,metal)
   drum(st,right+Vector3.UP*2,.74,.06,Color("ffb739"))
   drum(st,right+Vector3.UP*2.06,.48,.05,metal)
@@ -150,17 +159,35 @@ func coast():
  var distance:=105.0
  var quad:=QuadMesh.new()
  var units:=distance/FOCAL
- quad.size=Vector2(570,690)*units
+ quad.size=Vector2(570,940)*units
  var mat:=StandardMaterial3D.new()
  mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
  mat.albedo_texture=preload("res://stage/coast.png")
  quad.material=mat
- var island:=place(quad,cam.position+cam.basis*Vector3(0,42*units,-distance))
+ var island:=place(quad,cam.position+cam.basis*Vector3(0,-37*units,-distance))
  island.basis=cam.basis
 
 func deck():
+ # Bake one repeatable aggregate map for all lanes. World UVs keep the
+ # grain continuous at seams and stationary during steering.
+ var noise:=FastNoiseLite.new()
+ noise.frequency=.16
+ noise.fractal_octaves=4
+ var grain:=noise.get_seamless_image(256,256)
+ var values:=grain.get_data()
+ for i in values.size(): values[i]=int(174+values[i]*.31)
+ grain.set_data(256,256,false,grain.get_format(),values)
+ grain.generate_mipmaps()
+ var texture:=ImageTexture.create_from_image(grain)
  var road:=surface()
  var paths:=[surface(),surface(),surface()]
+ for layer in [road]+paths:
+  var mat:=StandardMaterial3D.new()
+  mat.albedo_texture=texture
+  mat.vertex_color_use_as_albedo=true
+  mat.vertex_color_is_srgb=true
+  mat.roughness=1
+  layer.set_material(mat)
  for i in range(DECK_TOP/20,48):
   var y:=float(i*20)
   var end:=y+20
@@ -171,9 +198,9 @@ func deck():
   var x1:=[-outer,-a,a,outer]
   var x2:=[-far_edge,-b,b,far_edge]
   for lane in 3:
-   var col:=Color("929098") if lane==1 else Color("39485e")
+   var col:=Color("aea198") if lane==1 else Color("4d5367")
    strip(road,y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],col)
-   strip(paths[lane],y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],Color("aaa6a5") if lane==1 else Color("4a7694"),.008)
+   strip(paths[lane],y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],Color("c5b5a8") if lane==1 else Color("517f94"),.008)
 
   for side in [-1,1]:
    var rail:float=270+side*outer
@@ -181,6 +208,18 @@ func deck():
    var line:float=270+side*a
    var line2:float=270+side*b
    var tint:=Color("59defd") if side<0 else Color("ffad38")
+   # Recessed wheel tracks, sunlit steel, and inset paving joints.
+   var inner:float=line-side*30
+   var inner2:float=line2-side*30
+   strip(road,y,end,inner-1,inner+1,inner2-1,inner2+1,Color("867f80"),.022)
+   strip(road,y,end,line-9,line+9,line2-9,line2+9,Color("bbc8db"),.019)
+   for inset in [18,82]:
+    var seam:float=line+side*inset
+    var seam2:float=line2+side*inset
+    strip(road,y,end,seam-2,seam+2,seam2-2,seam2+2,Color("192438"),.024)
+    strip(road,y,end,seam+2,seam+3.5,seam2+2,seam2+3.5,Color("939baa"),.026)
+   if i%3==0:
+    strip(road,y,y+7,inner-2,inner+2,inner-2,inner+2,Color("49465b"),.032)
    var marking:float=line-side*17
    var next:float=line2-side*17
    strip(road,y,y+12,marking-5,marking+5,next-5-side*6,next+5-side*6,Color("ffbb36"),.034)
@@ -211,6 +250,7 @@ func deck():
   var y:=480+z*DEPTH_SCALE*ZOOM/(1-z*DEPTH_SCALE*SLOPE)
   if y<DECK_TOP or y>860: continue
   var outer:=edge(y)
+  strip(road,y+2,y+3,270-outer,270+outer,270-outer,270+outer,Color("f5e8d2"),.023)
   strip(road,y,y+clampf((ZOOM+(y-480)*SLOPE)*1.7,.6,2),270-outer,270+outer,270-outer,270+outer,Color("656577"),.025)
  road.index()
  place(road.commit(),Vector3.ZERO)
@@ -231,7 +271,8 @@ func drone(tint:Color,facing:=1)->ArrayMesh:
   # In a packed wave only the crown is visible. Surround the raised
   # crest with a darker helmet so adjacent units stay distinct from above.
   return armor([
-   [Vector3(0,.154,0),Vector3(.215,.307,.19),Color("44132c")],
+   [Vector3(-.076,.119,0),Vector3(.105,.238,.155),Color("44132c")],
+   [Vector3(.076,.119,0),Vector3(.105,.238,.155),Color("44132c")],
    [Vector3(0,.323,.009),Vector3(.241,.173,.24),Color("8e0927"),Color("241326")],
    [Vector3(0,.419,.002),Vector3(.15,.05,.074),tint],
    [Vector3(0,.332,.137),Vector3(.157,.055,.021),Color("ffe476")],
@@ -347,7 +388,9 @@ func armor(parts:Array,facing:int)->ArrayMesh:
  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
  var cube:=BoxMesh.new()
  var a:=cube.get_mesh_arrays()
- for part in parts:
+ for id in parts.size():
+  var part=parts[id]
+  surface.set_uv2(Vector2(1 if id==0 else -1,0) if facing>0 and id<2 else Vector2.ZERO)
   for index in a[Mesh.ARRAY_INDEX]:
    # Perspective exposes both side faces. The drones never rotate or cast shadows here.
    var normal:Vector3=a[Mesh.ARRAY_NORMAL][index]
@@ -359,9 +402,17 @@ func armor(parts:Array,facing:int)->ArrayMesh:
    surface.set_color(paint)
    surface.set_normal(a[Mesh.ARRAY_NORMAL][index])
    surface.add_vertex(part[0]+a[Mesh.ARRAY_VERTEX][index]*part[1])
- var mat:=StandardMaterial3D.new()
- mat.vertex_color_use_as_albedo=true
- mat.vertex_color_is_srgb=true
+ # Sun falls from camera right. Batch the footprint with each unit.
+ surface.set_uv2(Vector2.ZERO)
+ surface.set_color(Color("31344b"))
+ surface.set_normal(Vector3.UP)
+ var shadow:=[Vector3(-.42,.026,-.04),Vector3(-.11,.026,-.16),Vector3(.15,.026,.13),Vector3(-.19,.026,.2)]
+ for index in [0,1,3,3,1,2]: surface.add_vertex(shadow[index]*Vector3(facing,1,facing))
+ var mat:=ShaderMaterial.new()
+ mat.shader=preload("res://stage/march.gdshader")
+ mat.set_shader_parameter("friendly",facing<0)
+ if facing>0: march=mat
+ else: support=mat
  surface.set_material(mat)
  surface.index()
  return surface.commit()
@@ -377,6 +428,16 @@ func allocate(batch:MultiMesh,slot:int,n:int):
   data[i*12+5]=absf(scale_factor)
   data[i*12+10]=scale_factor
  buffers[slot]=data
+
+var march:ShaderMaterial
+var support:ShaderMaterial
+var spine:Node3D
+var braid:Node3D
+var cannon:Node3D
+var spine_rest:Basis
+var braid_rest:Basis
+var nyx_rest:Basis
+var nyx_tip:Vector3
 
 func _ready():
  add_child(cam)
@@ -420,7 +481,11 @@ func _ready():
  hero.scale*=2.36
  # The study GLB ships in a relaxed studio pose. Raise the firing arm
  # and align the plasma barrel with the road, retaining the hand pivot.
- var cannon:Node3D=hero.find_child("Plasma cannon",true,false)
+ spine=hero.find_child("Spine",true,false)
+ braid=hero.find_child("Braid",true,false)
+ spine_rest=spine.basis
+ braid_rest=braid.basis
+ cannon=hero.find_child("Plasma cannon",true,false)
  var arm:Node3D=cannon.get_parent().get_parent().get_parent()
  arm.rotation.x=-.86
  cannon.get_parent().get_parent().rotation.x=-.79
@@ -429,6 +494,8 @@ func _ready():
  alternate=preload("res://stage/nyx.glb").instantiate()
  alternate.scale*=1.78
  add_child(alternate)
+ nyx_rest=alternate.basis
+ nyx_tip=NYX_MUZZLE*alternate.scale
  for part in alternate.find_children("*","MeshInstance3D",true,false):
   part.material_override=cel
  var ring:=TorusMesh.new()
@@ -491,10 +558,25 @@ func boss_target(y:float)->float:
  return approach(y)-66*smoothstep(340,572,y)
 
 func muzzle(x:float,pilot:int)->Vector2:
- var tip:=NYX_MUZZLE*alternate.scale if pilot==Battle.Hero.NYX else vega_muzzle
+ var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle
  return cam.unproject_position(world(x,731)+tip)
 
 func sync(b:Battle,x:float,formation):
+ # Sample simulation time so pausing and opening Comment freeze every pose.
+ var t:=float(b.time)
+ var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
+ var breath:=sin(t*3.7)
+ march.set_shader_parameter("newest",b.kills+b.passed+b.threats.size()-b.head-1)
+ march.set_shader_parameter("clock",t)
+ support.set_shader_parameter("clock",t)
+ support.set_shader_parameter("recoil",kick)
+ spine.basis=Basis(Vector3.FORWARD,-lean*.21+breath*.023)*Basis(Vector3.RIGHT,breath*.034-kick*.105)*spine_rest
+ braid.basis=Basis(Vector3.FORWARD,.21*lean+.13*sin(t*4.3))*braid_rest
+ vega_muzzle=cannon.to_global(Vector3(0,-.39,2.634))-hero.global_position
+ var pose:=Basis(Vector3.FORWARD,lean*.116+breath*.017)*Basis(Vector3.RIGHT,.017*breath+kick*.045)
+ alternate.basis=pose*nyx_rest
+ nyx_tip=pose*(NYX_MUZZLE*nyx_rest.get_scale())
+ boss.rotation.z=sin(t*3)*.024
  sync_swarm(b)
  allies.visible_instance_count=b.recruits
  if b.recruits and (last_formation!=formation or last_revision!=formation.revision):
