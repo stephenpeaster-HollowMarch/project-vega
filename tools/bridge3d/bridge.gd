@@ -2,7 +2,6 @@ extends Node3D
 
 const Battle=preload("res://src/battle.gd")
 var enemy_columns:=PackedFloat32Array()
-const HERO=preload("res://stage/vega.glb")
 const ANGLE=14.0*PI/180
 const FOV=42.0
 const FOCAL=480.0/tan(FOV*PI/360)
@@ -33,8 +32,13 @@ func world(px:float,py:float)->Vector3:
 const NEAR_Y:=560.0
 const COMPRESSION:=.28
 const RUNWAY:=NEAR_Y-115.0
-const FAR_SIZE:=.31
-const NEAR_SIZE:=1.64
+# Raiders keep one height in the world. The lens alone makes them tiny at
+# the gate and nearly as tall as the commander at the line.
+const RAIDER_CELL:=4.9
+const ALLY_CELL:=4.4
+const CELL_WIDTH:=.75
+# Raiders fan across this half-width, clear of both conveyors.
+const WAVE_HALF:=6.1
 const DECK_TOP:=220
 # The first visible helmet is already targetable above the launch trench.
 const TRENCH_END:=260.0
@@ -45,10 +49,9 @@ func approach(y:float)->float:
  var remaining:=maxf(0,NEAR_Y-y)
  return y+remaining*remaining*(COMPRESSION/RUNWAY)
 
-# Projected size relative to a unit at the camera plane. The last stretch
-# retains the existing breach silhouette and unmodified attack timing.
+# Projected cell height, relative to a unit at the camera plane.
 func depth_size(feet:float)->float:
- return lerpf(FAR_SIZE,NEAR_SIZE,clampf((feet-ENTRY_FEET)/(NEAR_Y-ENTRY_FEET),0,1))
+ return RAIDER_CELL*(ZOOM+(feet-480)*SLOPE)
 
 # Fixed world widths. The lens, not the phone edge, determines visibility.
 const ROAD_HALF:=7.35
@@ -86,14 +89,14 @@ func ally_world(x:float,y:float)->Vector3:
  return pos
 
 func column(y:float)->float:
- return (half_width(y)-12)/74
+ return WAVE_HALF*pixels(y)/74
 
 func screen_x(px:float,y:float)->float:
  return px-cam.position.x*SCALE*(ZOOM+(y-480)*SLOPE)
 
 func enemy_screen(px:float,y:float)->Vector2:
  var feet:=approach(y)+8
- return Vector2(screen_x(270+(px-270)*column(feet),feet),feet-8*depth_size(feet)/NEAR_SIZE)
+ return Vector2(screen_x(270+(px-270)*column(feet),feet),feet-.46*SCALE*depth_size(feet))
 
 var lean:=0.0
 var last_x:=270.0
@@ -104,6 +107,12 @@ func follow(x:float,dt:float):
  # Bound the lead during reversals so the player never outruns the view.
  var goal:=(x-270)*STRAFE
  cam.position.x=clampf(lerpf(cam.position.x,goal,1-exp(-dt*13)),goal-1.85,goal+1.85)
+
+# Offset the lens for impacts. Overlays move with it through the canvas, and
+# the curve depends only on battle time, so frozen frames stay frozen.
+func shake(offset:Vector2):
+ cam.h_offset=-offset.x/(SCALE*ZOOM)
+ cam.v_offset=offset.y/(SCALE*ZOOM)
 
 func strip(st:SurfaceTool,y:float,end:float,left:float,right:float,l2:float,r2:float,color:Color,h:=0.0):
  var corners:=[world(left,y),world(right,y),world(l2,end),world(r2,end)]
@@ -461,7 +470,7 @@ func scatter(hits:PackedVector4Array,now:float):
   if t<0 or t>=1: continue
   var row:=approach(hit.y)+8
   var origin:=world(270+(hit.x-270)*column(row),row)
-  var unit:=depth_size(row)*SCALE/pixels(row)
+  var unit:=RAIDER_CELL*.52
   var size:=unit*(1.-smoothstep(.56,1.,t))
   var variation:=sin(hit.w*2.4)
   for side in [-1.,1.]:
@@ -472,55 +481,67 @@ func scatter(hits:PackedVector4Array,now:float):
    active+=1
  fragments.visible_instance_count=active
 
+# Cut the sculpted Dreadnought into six rigid parts once at startup: hull,
+# head, then each side's leg and arm. The gait, recoil and breakup drive them.
+const BOSS_HEIGHT:=2.9
+const CANNON_TIP:=Vector3(.32,-.42,.95)
 func dreadnought()->ArrayMesh:
- var steel:=Color("242039")
- var dark:=Color("100f20")
- var red:=Color("cb1239")
- var hot:=Color("ff432c")
- var gold:=Color("ffad23")
- var glow:=Color("fffacd")
- var hull:=[
-  [Vector3(0,.91,0),Vector3(2.1,1.12,1.03),steel,.65,0],
-  [Vector3(0,1.17,.34),Vector3(1.43,.93,.86),red,.8,0],
-  [Vector3(0,1.18,.79),Vector3(.83,.83,.15),dark,.6,0],
-  [Vector3(0,1.18,.89),Vector3(.59,.59,.11),gold,.6,0],
-  [Vector3(0,1.18,.96),Vector3(.35,.35,.08),glow,.6,0]]
- var helm:=[
-  [Vector3(0,1.93,0),Vector3(1.04,.94,.96),steel,.56,0],
-  [Vector3(0,2.18,.05),Vector3(1.18,.54,1.01),red,.69,0],
-  [Vector3(0,1.98,.56),Vector3(1,.37,.15),dark,.87,0],
-  [Vector3(0,2.31,.6),Vector3(.16,.51,.16),gold,.7,0]]
- var groups:=[hull,helm]
- for side in [-1,1]:
-  var x:float=side
-  helm.append_array([
-   [Vector3(.57*x,2.45,0),Vector3(.16,.83,.24),gold,.77,-.45*x],
-   [Vector3(.21*x,1.99,.66),Vector3(.39,.12,.06),glow,.52,.24*x]])
-  groups.append([
-   [Vector3(.43*x,.29,.21),Vector3(.68,.58,1.23),dark,.33,0],
-   [Vector3(.43*x,.44,.65),Vector3(.55,.41,.48),red,.48,0]])
-  groups.append([
-   [Vector3(1.04*x,1.59,-.18),Vector3(.92,1,1.13),red,.62,-.24*x],
-   [Vector3(1.15*x,1.89,-.18),Vector3(.97,.48,1.24),hot,.5,-.24*x],
-   [Vector3(1.28*x,1.88,-.18),Vector3(.13,.52,1.27),gold,.3,-.24*x],
-   [Vector3(1.04*x,1,.66),Vector3(.76,.76,1.17),steel,.59,0],
-   [Vector3(1.04*x,1,1.13),Vector3(.82,.82,.23),red,.59,0],
-   [Vector3(1.04*x,1,1.28),Vector3(.69,.69,.12),dark,.59,0],
-   [Vector3(1.04*x,1,1.36),Vector3(.45,.45,.06),gold,.59,0],
-   [Vector3(1.04*x,1,1.4),Vector3(.26,.26,.04),glow,.59,0]])
- var intact:=surface()
- for group in groups:
-  var pivot:Vector3=group[0][0]
-  var local:=surface()
-  for p in group:
-   plate(intact,p[0],p[1],p[2],p[3],p[4])
-   plate(local,p[0]-pivot,p[1],p[2],p[3],p[4])
+ var source:Node3D=preload("res://stage/dreadnought.glb").instantiate()
+ var shape:MeshInstance3D=source.find_children("*","MeshInstance3D",true,false)[0]
+ var arrays:=shape.mesh.surface_get_arrays(0)
+ var points:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+ var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
+ var uvs:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV]
+ var order:PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+ var low:=INF
+ var high:=-INF
+ for v in points:
+  low=minf(low,v.y)
+  high=maxf(high,v.y)
+ var size:=BOSS_HEIGHT/(high-low)
+ for i in points.size():
+  var v:=points[i]
+  points[i]=Vector3(-v.z,v.y-low,v.x)*size
+  normals[i]=Vector3(-normals[i].z,normals[i].y,normals[i].x)
+ var skin:BaseMaterial3D=shape.mesh.surface_get_material(0).duplicate()
+ skin.normal_enabled=false
+ skin.metallic=.25
+ skin.metallic_texture=null
+ skin.roughness=.5
+ skin.roughness_texture=null
+ skin.cull_mode=BaseMaterial3D.CULL_DISABLED
+ skin.rim_enabled=true
+ skin.rim=.4
+ var groups:=[[],[],[],[],[],[]]
+ for i in range(0,order.size(),3):
+  var middle:=(points[order[i]]+points[order[i+1]]+points[order[i+2]])/3
+  var side:=0 if middle.x<0 else 2
+  var part:=0
+  if middle.y<1.27 and absf(middle.x)>.2: part=2+side
+  elif middle.y>2.16 and absf(middle.x)<.64: part=1
+  elif absf(middle.x)>.62: part=3+side
+  groups[part].append(i)
+ pivots=PackedVector3Array([Vector3(0,1.2,0),Vector3(0,2.1,0),Vector3(-.55,1.25,0),Vector3(-.95,1.95,0),Vector3(.55,1.25,0),Vector3(.95,1.95,0)])
+ var intact:=SurfaceTool.new()
+ intact.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for part in 6:
+  var local:=SurfaceTool.new()
+  local.begin(Mesh.PRIMITIVE_TRIANGLES)
+  for first in groups[part]:
+   for k in 3:
+    var id:=order[first+k]
+    for st in [intact,local]:
+     st.set_normal(normals[id])
+     st.set_uv(uvs[id])
+     st.add_vertex(points[id]-(pivots[part] if st==local else Vector3.ZERO))
   local.index()
+  local.set_material(skin)
   var fragment:=place(local.commit(),Vector3.ZERO)
   fragment.hide()
   debris.append(fragment)
-  pivots.append(pivot)
  intact.index()
+ intact.set_material(skin)
+ source.free()
  return intact.commit()
 
 var joints:Array[MeshInstance3D]=[]
@@ -640,17 +661,13 @@ func allocate(batch:MultiMesh,slot:int,n:int):
  batch.instance_count=size
  var data:=PackedFloat32Array()
  # Recruits carry four additional floats for individual gait animation.
- data.resize(size*(20 if slot==1 else 12))
+ data.resize(size*(16 if slot==1 else 12))
  buffers[slot]=data
 
 var march:ShaderMaterial
 var support:ShaderMaterial
 var feet:RefCounted
 var spine:Node3D
-var braid:Node3D
-var cannon:Node3D
-var spine_rest:Basis
-var braid_rest:Basis
 var nyx_feet:RefCounted
 var nyx_spine:Node3D
 var tails:Array[Node3D]=[]
@@ -679,14 +696,12 @@ func _ready():
  fort()
  supply_tracks()
  init_fragments()
- var red:=drone(Color("ff3129"))
  for slot in 2:
   var batch:MultiMesh=[swarm,allies][slot]
   batch.transform_format=MultiMesh.TRANSFORM_3D
   batch.use_custom_data=slot==1
-  batch.use_colors=slot==1
-  batch.mesh=red if slot==0 else drone(Color("2955a5"),-1)
-  allocate(batch,slot,1024 if slot==0 else 256)
+  batch.mesh=soldier(slot==1)
+  allocate(batch,slot,1024 if slot==0 else ALLIES_SHOWN)
   batch.visible_instance_count=0
   var unit:=MultiMeshInstance3D.new()
   unit.multimesh=batch
@@ -700,28 +715,13 @@ func _ready():
   joint.position=pivots[i]
   boss.add_child(joint)
   joints.append(joint)
- hero=HERO.instantiate()
+ hero=Node3D.new()
  add_child(hero)
- hero.rotation.y=PI
+ feet=preload("res://stage/heroine.gd").new(hero)
+ spine=feet.spine
+ vega_muzzle=feet.tip()-hero.global_position
  var cel:=ShaderMaterial.new()
  cel.shader=preload("res://stage/cel.gdshader")
- for part in hero.find_children("*","MeshInstance3D",true,false):
-  part.material_override=cel
-  part.lod_bias=.35
- hero.scale*=2.62
- # The study GLB ships in a relaxed studio pose. Raise the firing arm
- # and align the plasma barrel with the road, retaining the hand pivot.
- feet=preload("res://stage/footwork.gd").new(hero)
- spine=hero.find_child("Spine",true,false)
- braid=hero.find_child("Braid",true,false)
- spine_rest=spine.basis
- braid_rest=braid.basis
- cannon=hero.find_child("Plasma cannon",true,false)
- var arm:Node3D=cannon.get_parent().get_parent().get_parent()
- arm.rotation.x=-.86
- cannon.get_parent().get_parent().rotation.x=-.79
- cannon.global_basis=Basis(Vector3.UP,PI)*Basis(Vector3.RIGHT,.05).scaled(cannon.global_basis.get_scale())
- vega_muzzle=cannon.to_global(Vector3(0,-.39,2.634))-hero.global_position
  alternate=preload("res://stage/nyx.glb").instantiate()
  alternate.scale*=1.97
  add_child(alternate)
@@ -759,13 +759,87 @@ func ground_commander(pilot:int,rig):
  var torso:=nyx_spine if pilot==Battle.Hero.NYX else spine
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle
  shadow_mat.set_shader_parameter("torso",cast_point(torso.global_position-hero.global_position))
- shadow_mat.set_shader_parameter("muzzle",cast_point(tip))
+ shadow_mat.set_shader_parameter("muzzle",cast_point(tip.lerp(torso.global_position-hero.global_position,.6)))
  for i in 2:
   var boot:Vector3=rig.legs[i].foot.global_position-hero.global_position
   shadow_mat.set_shader_parameter("left_boot" if i==0 else "right_boot",cast_point(boot))
 
 var last_formation
-var last_revision:=-1
+
+# Large allies flank the commander in two wedges and leave her silhouette and
+# firing lane clear. A bigger squad is denser, but only the nearest are drawn.
+const ALLIES_SHOWN:=24
+static func ally_slot(i:int)->Vector2:
+ var pair:=i>>1
+ var column:=pair%3
+ var line:=pair/3
+ var side:=-1.0 if i%2==0 else 1.0
+ var jitter:=sin(i*7.31)
+ return Vector2(side*(2.05+column*1.95+line*.12+.2*jitter),760+line*42-column*17+5*sin(i*3.7))
+
+func ally_center(i:int)->float:
+ var middle:float=last_x if last_formation==null else last_formation.centers[mini(i/6,3)]
+ return (middle-270)*STRAFE
+
+func ally_place(i:int)->Vector3:
+ var slot:=ally_slot(i)
+ var center:=ally_center(i)
+ # Close ranks beside the rail instead of walking over it.
+ var room:=ROAD_HALF+BELT_WIDTH-1.1-center*signf(slot.x)
+ var pos:=world(270,slot.y)
+ pos.x=center+slot.x*minf(1,room/8.2)
+ return pos
+
+func ally_muzzle(i:int)->Vector2:
+ return cam.unproject_position(ally_place(i%ALLIES_SHOWN)+Vector3(.35,ALLY_CELL*.67,-.6))
+
+var ally_order:=range(ALLIES_SHOWN)
+func sync_allies(b:Battle,formation,t:float):
+ last_formation=formation
+ var count:=mini(b.recruits,ALLIES_SHOWN)
+ allies.visible_instance_count=count
+ if count==0: return
+ var packed:PackedFloat32Array=buffers[1]
+ var base:=0
+ for i in ally_order:
+  if i>=count: continue
+  var speed:float=formation.speeds[mini(i/6,3)]
+  var pos:=ally_place(i)
+  packed[base]=ALLY_CELL*CELL_WIDTH
+  packed[base+5]=ALLY_CELL
+  packed[base+10]=ALLY_CELL
+  packed[base+3]=pos.x
+  packed[base+7]=0
+  packed[base+11]=pos.z
+  var running:=absf(speed)>70
+  packed[base+12]=1.0 if running else 0.0
+  packed[base+13]=fposmod(t*(1.5 if running else .55)+i*.37,1.0)
+  packed[base+14]=i
+  # Allies may crowd the commander. Anyone in front of her turns see-through.
+  packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero.position.x)))
+  base+=16
+ buffers[1]=packed
+ allies.buffer=packed
+
+# One camera-facing quad per soldier, textured from the baked sheets.
+func soldier(friendly:bool)->ArrayMesh:
+ var st:=surface()
+ for corner in [[-.5,0],[.5,0],[-.5,1],[-.5,1],[.5,0],[.5,1]]:
+  st.set_uv(Vector2(corner[0]+.5,1.0-corner[1]))
+  st.add_vertex(Vector3(corner[0],corner[1],0))
+ st.index()
+ var mesh:=st.commit()
+ var image:Image=(preload("res://stage/allies.png") if friendly else preload("res://stage/raiders.png")).get_image()
+ image.generate_mipmaps()
+ var material:=ShaderMaterial.new()
+ material.shader=preload("res://stage/crowd.gdshader")
+ material.set_shader_parameter("sheet",ImageTexture.create_from_image(image))
+ material.set_shader_parameter("friendly",friendly)
+ material.render_priority=2 if friendly else 1
+ if friendly: support=material
+ else: march=material
+ mesh.surface_set_material(0,material)
+ return mesh
 
 # Enemy IDs survive queue compaction. Their horizontal coordinates never
 # change, so a new wave only adds columns for enemies we haven't seen yet.
@@ -790,14 +864,13 @@ func sync_swarm(b:Battle):
   var feet:=y+remaining*remaining*(COMPRESSION/RUNWAY)+8
   var offset:=feet-480
   var k:=ZOOM+offset*SLOPE
-  var width:=ROAD_HALF*SCALE*k-12
-  packed[cursor]=enemy_columns[first+i]*(width/74)/(SCALE*k)
+  packed[cursor]=enemy_columns[first+i]*WAVE_HALF/74
   packed[cursor+8]=offset/(DEPTH_SCALE*k)
-  var size:=lerpf(FAR_SIZE,NEAR_SIZE,clampf((feet-ENTRY_FEET)/(NEAR_Y-ENTRY_FEET),0,1))/k
+  var size:=RAIDER_CELL
   # Clear the trench before the boots reach the front lip.
   # Always reset reused slots, including after a Repulse.
   packed[cursor+4]=-size*ENTRY_DROP*(1.0-smoothstep(ENTRY_FEET,TRENCH_END-3,feet)) if offset<TRENCH_END-480 else 0.0
-  packed[cursor-3]=size
+  packed[cursor-3]=size*CELL_WIDTH
   packed[cursor+2]=size
   packed[cursor+7]=size
   cursor+=12
@@ -809,8 +882,9 @@ func boss_target(y:float)->float:
  return approach(y)-66*smoothstep(340,572,y)
 
 const STOMP_TIME:=.72
-const BOSS_FAR:=1.75
-const BOSS_NEAR:=1.25
+const BOSS_TOP:=146.0
+const BOSS_FAR:=112.0
+const BOSS_NEAR:=420.0
 var boss_focus:=Vector2.ZERO
 
 func strike_target(pilot:int)->Vector2:
@@ -819,7 +893,7 @@ func strike_target(pilot:int)->Vector2:
 
 func cannon_screen(side:int)->Vector2:
  var arm:=joints[3 if side<0 else 5]
- return cam.unproject_position(arm.to_global(Vector3(0,-.59,1.6)))
+ return cam.unproject_position(arm.to_global(CANNON_TIP*Vector3(side,1,1)))
 
 func march_boss(b:Battle,age:float):
  # Fade out the stride before contact so both feet brace before firing.
@@ -862,9 +936,9 @@ func pose_boss(b:Battle):
  var rise:=smoothstep(0,.54,age) if entering else 1.0
  var advance:=smoothstep(.16,STOMP_TIME,age) if entering else 1.0
  var anchor:=lerpf(TRENCH_END-3,boss_target(b.boss_visual_y())+53,advance)
- var size:=lerpf(1.38,1.0,smoothstep(275,540,anchor))*depth_size(anchor)/(ZOOM+(anchor-480)*SLOPE)
- # Tower over the horde at range, then ease back to leave the hero readable.
- size*=lerpf(BOSS_FAR,BOSS_NEAR,smoothstep(300,560,anchor))
+ # Set the height on screen directly. His horns stay below the health bar
+ # while each step toward the squad makes him larger.
+ var size:=clampf(anchor-BOSS_TOP,BOSS_FAR,BOSS_NEAR)/(BOSS_HEIGHT*pixels(anchor))
  var settle:=0.0
  if age>=STOMP_TIME and age<STOMP_TIME+.32:
   settle=sin(PI*(age-STOMP_TIME)/.32)
@@ -873,7 +947,7 @@ func pose_boss(b:Battle):
  boss.rotation=Vector3(.14*(1-rise)+.09*settle,0,sin(b.time*3)*.024)
  boss.scale=Vector3.ONE*size
  # Track the visor until the chest clears the deck.
- var target:=Vector3(0,1.99,.69).lerp(Vector3(0,1.18,1),rise)
+ var target:=Vector3(0,2.35,.5).lerp(Vector3(0,1.72,.62),rise)
  var joint:=1 if rise<.5 else 0
  boss_focus=cam.unproject_position(joints[joint].to_global(target-pivots[joint]))
 
@@ -887,17 +961,16 @@ func sync(b:Battle,x:float,formation):
  var rig:=feet if b.hero==Battle.Hero.VEGA else nyx_feet
  hero.position=actor_world(x,731)
  alternate.position=hero.position
- rig.pose(formation)
  var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
+ if rig==feet: feet.pose(formation,t,kick,lean)
+ else: rig.pose(formation)
  var breath:=sin(t*3.7)
  march.set_shader_parameter("newest",b.kills+b.passed+b.threats.size()-b.head-1)
  surf.set_shader_parameter("clock",t)
  march.set_shader_parameter("clock",t)
  support.set_shader_parameter("clock",t)
  support.set_shader_parameter("recoil",kick)
- spine.basis=Basis(Vector3.FORWARD,-lean*.21+breath*.023)*Basis(Vector3.RIGHT,breath*.034-kick*.105)*spine_rest
- braid.basis=Basis(Vector3.FORWARD,.21*lean+.13*sin(t*4.3))*braid_rest
- vega_muzzle=cannon.to_global(Vector3(0,-.39,2.634))-hero.global_position
+ vega_muzzle=feet.tip()-hero.global_position
  if b.hero==Battle.Hero.NYX:
   nyx_spine.rotation=Vector3(.03*breath-.09*kick,0,lean*.19+.023*breath)
   for i in 2:
@@ -907,27 +980,7 @@ func sync(b:Battle,x:float,formation):
   nyx_tip=nyx_spine.to_global(NYX_MUZZLE)-alternate.global_position
  pose_boss(b)
  sync_swarm(b)
- allies.visible_instance_count=b.recruits
- if b.recruits and (last_formation!=formation or last_revision!=formation.revision):
-  var packed:PackedFloat32Array=buffers[1]
-  for i in b.recruits:
-   var slot:Vector2=formation.points[i]
-   var scale_factor:float=2.25*formation.size/(ZOOM+(ally_row(slot.y+4)-480)*SLOPE)
-   var pos:=ally_world(slot.x,slot.y+4)
-   var base:=i*20
-   packed[base]=-.91*scale_factor
-   packed[base+5]=1.23*scale_factor
-   packed[base+10]=-scale_factor
-   packed[base+3]=pos.x
-   packed[base+11]=pos.z
-   for channel in 4: packed[base+12+channel]=1.0
-   packed[base+16]=formation.phase[i]/TAU
-   packed[base+17]=formation.pace[i]
-   packed[base+18]=.5+.5*formation.drift[i]
-  buffers[1]=packed
-  allies.buffer=packed
-  last_formation=formation
-  last_revision=formation.revision
+ sync_allies(b,formation,t)
  var drain:=0.0
  if b.recruits==256: drain=t-formation.belt_stop if formation.belt_stop>=0 else INF
  scroll_supplies(t,drain,b.belt)

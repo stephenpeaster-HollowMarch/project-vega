@@ -184,9 +184,8 @@ func volley(canvas,b,scene):
    if i==0:
     origin=scene.muzzle(origins[0].x,b.hero)
    else:
-    var ground:=origin.y+9
-    origin=scene.cam.unproject_position(scene.ally_world(origin.x+7*shot_size,ground))
-    origin.y-=51*shot_size
+    # Only the nearest allies are drawn. Every tracer leaves a visible rifle.
+    origin=scene.ally_muzzle(((i-1)*7+last_shot)%mini(b.firing_squad,scene.ALLIES_SHOWN))
 
   var dir:=origin.direction_to(end)
   var tip:=origin.lerp(end,lead)

@@ -46,18 +46,18 @@ func compare():
     quit(1)
     return
    game.b.time=0
- # A distant hit must remain visible after the tracer expires, move
+ # A hit at the edge of range must remain visible after the tracer expires, move
  # with the gate, and freeze identically on repeated draws.
  game.menu.deploy.emit()
  game.guiding=false
- game.b.threats.append(115.)
+ game.b.threats.append(game.Battle.ENGAGE_Y)
  game.b.shoot()
  game.reactions.capture(game.b,270,game.formation)
  game.b.flash=0
  for x in [270,464]:
   game.battlefield.follow(x,1.)
   game.x=x
-  var point=game.battlefield.enemy_screen(game.b.enemy_x(0,true),115.)
+  var point=game.battlefield.enemy_screen(game.b.enemy_x(0,true),game.Battle.ENGAGE_Y)
   var area=Rect2i(Vector2i(point)-Vector2i(24,24),Vector2i(48,48))
   var lit=await redraw_at(game,.09)
   var batch=game.battlefield.fragments

@@ -121,6 +121,7 @@ func _physics_process(dt):
   var old_health = b.health
   var old_cache = b.cache_number
   b.tick(dt)
+  if b.casualties or b.wounds: jolted_at=b.time
   if b.result!="":
    if b.result=="Bridge secured": records.record(selected,history.size(),b.boss_entry)
    finish_time=0
@@ -145,6 +146,20 @@ func _physics_process(dt):
   formation.follow(x,b.recruits)
   reactions.capture(b,x,formation)
   queue_redraw()
+
+# Trauma-style shake: squared falloff from the hits that matter. Strikes and
+# the boss are heavy, a breach is a jolt, Overdrive only hums.
+func shake_at(seconds:float)->Vector2:
+ var trauma:=0.0
+ for hit in [[b.last_strike,.55,1.0],[Battle.BOSS_AT+.72 if b.boss>0 else -10.0,.6,.85],[jolted_at,.28,.42]]:
+  var age:float=seconds-hit[0]
+  if age>=0 and age<hit[1]: trauma=maxf(trauma,hit[2]*(1-age/hit[1]))
+ if finish_time>=0 and b.result=="Bridge secured": trauma=maxf(trauma,1-finish_time/.8)
+ if b.hero==Battle.Hero.VEGA and b.boost>0: trauma=maxf(trauma,.24)
+ var clock:=seconds+maxf(0,finish_time)
+ return Vector2(sin(clock*71)+.5*sin(clock*113+1),cos(clock*83)+.5*sin(clock*127))*8*trauma*trauma
+
+var jolted_at:=-10.0
 
 const DEPLOY=Rect2(31,662,478,76)
 
@@ -194,6 +209,7 @@ func steer(pos: Vector2, pressed: bool):
    portrait = Portrait.new()
    reactions = Reactions.new()
    defended_at=-1.0
+   jolted_at=-10.0
    returning_from_double=false
    guiding=first_deploy
    first_deploy=false
@@ -643,6 +659,28 @@ func draw_stomp():
    var offset:=Vector2(side*speed*t,68*t*t-(36+(i*29)%57)*t)
    draw_line(foot+offset*.78,foot+offset,Color(Color.WHITE if i%2 else GOLD,fade),3)
 
+# Each cannon volley lands among the allies: shockwave, fire, thrown armor.
+func draw_blasts():
+ var age:float=b.time-b.last_strike
+ if age<0 or age>=.7: return
+ for i in 8:
+  var t:=clampf((age-i*.028)/.5,0,1)
+  if t<=0 or t>=1: continue
+  var point:Vector2=battlefield.cam.unproject_position(battlefield.ally_place((i*5)%battlefield.ALLIES_SHOWN)+Vector3.UP*1.9)
+  if point.x<-60 or point.x>600: continue
+  var fade:=1-t
+  var reach:=30+92*sqrt(t)
+  reactions.glow(self,point,Vector2.ONE*reach*3.1,Color("ff6a1e",fade))
+  reactions.glow(self,point,Vector2.ONE*reach*1.5,Color("fff0b8",fade*fade))
+  draw_set_transform(point+Vector2(0,54),0,Vector2(1,.34))
+  draw_arc(Vector2.ZERO,reach*1.25,0,TAU,40,Color("ffd27a",fade),7*fade+1,true)
+  draw_set_transform(Vector2.ZERO)
+  for k in 11:
+   var dir:=Vector2.from_angle(k*2.4+i)
+   var spot:=point+dir*reach*(.55+.12*(k%5))+Vector2(0,150*t*t-46*t)
+   var tail:=dir*(5+13*fade)
+   draw_line(spot-tail,spot,Color("3f7bff" if k%2 else "ffd27a",fade),4*fade+1,true)
+
 func draw_boss_status():
  # Keep the center open so the boss is visible as soon as it enters.
  if b.boss_countdown()>0:
@@ -660,8 +698,8 @@ func draw_boss_status():
   var tint:=RED if eta<=5 else GOLD
   var boss_x:float=battlefield.boss_focus.x if in_3d() else 270.0
   var hit:=reactions.hit_strength(1,b.time)
-  if hit>0:
-   draw_arc(Vector2(boss_x,boss_screen_y()),(84 if in_3d() else 58)+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
+  if hit>0 and in_3d(): reactions.glow(self,Vector2(boss_x,boss_screen_y()),Vector2.ONE*(120+60*(1-hit)),Color("ffb04a",.55*hit))
+  elif hit>0: draw_arc(Vector2(boss_x,boss_screen_y()),58+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
   var entrance:=clampf((b.time-Battle.BOSS_AT)/1.6,0,1)
   if entrance<1:
    var color:=Color(GOLD,1-entrance*entrance)
@@ -776,6 +814,7 @@ func sunbreak_controls():
 func _draw():
  var accent = [GOLD,VIOLET][selected]
  if in_3d():
+  battlefield.shake(shake_at(b.time) if not paused else Vector2.ZERO)
   battlefield.sync(b,x,formation)
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
   battlefield.breakup(finish_time if b.result=="Bridge secured" else -1)
@@ -792,7 +831,9 @@ func _draw():
   reds.enemies(self,b)
   blues.allies(self,b.recruits,formation)
  if b.boss>0:
-  if in_3d(): draw_stomp()
+  if in_3d():
+   draw_stomp()
+   draw_blasts()
   else: dot(Vector2(270,boss_screen_y()),45,RED)
   if not in_3d(): label(270,boss_screen_y()+6,"BOSS",20,INK)
 

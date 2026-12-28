@@ -47,7 +47,7 @@ func run():
  # Fragments must reassemble exactly at the instant of defeat.
  assert(scene.boss.mesh.get_surface_count()==1 and scene.debris.size()==6)
  var intact=scene.boss.mesh.get_faces()
- assert(intact.size()>0 and intact.size()<=3*1200)
+ assert(intact.size()>0 and intact.size()<=3*20000)
  scene.breakup(0)
  var cursor:=0
  for piece in scene.debris:
@@ -83,7 +83,7 @@ func run():
     var point=scene.enemy_screen(px,depth)
     var row=scene.approach(depth)+8
     var feet=scene.cam.unproject_position(scene.world(270+(px-270)*scene.column(row),row))
-    assert(absf(feet.x-point.x)<.1 and feet.y-point.y>1.4 and feet.y-point.y<8.1)
+    assert(absf(feet.x-point.x)<.1 and absf(feet.y-point.y-.46*scene.SCALE*scene.depth_size(row))<.1)
   for y in [scene.DECK_TOP,325,710,852]:
    var ground=scene.world(x,y)
    var projected=scene.cam.unproject_position(ground)
@@ -172,6 +172,9 @@ func run():
   var test_battle=Battle.new(commander)
   var pos:=270.0
   scene.sync(test_battle,pos,runner)
+  if commander==0:
+   check_heroine(scene,test_battle,runner)
+   continue
   var legs=(scene.feet if commander==0 else scene.nyx_feet).legs
   var ground_y=legs[0].foot.global_position.y
   for segment in [[76,42],[270,42],[464,42],[270,42],[76,7],[460,61]]:
@@ -200,9 +203,17 @@ func run():
    if runner.effort==0:
     assert(minf(high[0],high[1])>.3)
     assert(absf(legs[0].foot.global_position.y-legs[1].foot.global_position.y)<.001)
- var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 48
- assert(scene.swarm.mesh.surface_get_array_index_len(0)==3*triangles*7/6+24+6)
- assert(scene.allies.mesh.surface_get_array_index_len(0)==3*triangles*17/6+6)
+ # One textured quad per soldier, whatever the size of the horde.
+ for batch in [scene.swarm,scene.allies]: assert(batch.mesh.surface_get_array_index_len(0)==6)
+ # Allies flank the commander on both sides and stay on the bridge.
+ for stance in [76,270,464]:
+  scene.last_formation=null
+  scene.follow(stance,1)
+  for i in scene.ALLIES_SHOWN:
+   var spot:Vector3=scene.ally_place(i)
+   assert(absf(spot.x)<scene.ROAD_HALF+scene.BELT_WIDTH-.5)
+ scene.follow(270,1)
+ for i in scene.ALLIES_SHOWN: assert(absf(scene.ally_place(i).x)>1.7)
  var nyx=scene.alternate.find_children("*","MeshInstance3D",true,false)
  assert(nyx.size()==12)
  var faces:=0
@@ -230,7 +241,7 @@ func run():
     assert(scene.alternate.visible==(pilot==1) and scene.hero.visible==(pilot==0))
     var count=ref.threats.size()-ref.head
     assert(scene.swarm.visible_instance_count==count)
-    assert(scene.allies.visible_instance_count==ref.recruits)
+    assert(scene.allies.visible_instance_count==mini(ref.recruits,scene.ALLIES_SHOWN))
     assert(scene.boss.visible==(ref.boss>0))
     assert(game.b.health==ref.health and game.b.kills==ref.kills and game.b.result==ref.result)
     assert(game.b.belt.snapshot()==ref.belt.snapshot())
@@ -239,10 +250,8 @@ func run():
      var rank=count-1-j
      var y=scene.approach(ref.enemy_y(rank))+8
      # Test the actual projected scale across the entire approach.
-     var projected=scene.buffers[0][j*12]*(scene.ZOOM+(y-480)*scene.SLOPE)
+     var projected=scene.buffers[0][j*12+5]*(scene.ZOOM+(y-480)*scene.SLOPE)
      assert(is_equal_approx(projected,scene.depth_size(y)))
-     if y<=280: assert(projected<.56)
-     if y>=560: assert(is_equal_approx(projected,scene.NEAR_SIZE))
      var expected=scene.world(270+(Battle.enemy_x(ref.kills+ref.passed+rank,true)-270)*scene.column(y),y)
      assert(is_equal_approx(scene.buffers[0][j*12+3],expected.x) and scene.buffers[0][j*12+11]==expected.z)
     checkpoints+=1
@@ -426,7 +435,29 @@ func run():
  full.follow(270,256)
  scene.sync(dense,270,full)
  assert(not scene.supplies.visible)
- assert(scene.lit.position.x==0 and scene.allies.visible_instance_count==256)
- assert(is_equal_approx(scene.buffers[1][255*20+3],scene.ally_world(full.points[255].x,full.points[255].y+4).x))
+ assert(scene.lit.position.x==0 and scene.allies.visible_instance_count==scene.ALLIES_SHOWN)
+ # Raiders grow at least fivefold from the gate to the line.
+ assert(scene.depth_size(scene.ENTRY_FEET)*5<scene.depth_size(Battle.LINE+8))
  assert(scene.swarm.visible_instance_count==2048)
  quit()
+
+# The skinned commander keeps a boot on the deck through a full sweep, turns
+# her hips into the run, holds her aim and freezes with battle time.
+func check_heroine(scene,battle,runner):
+ var rig=scene.feet
+ var pos:=270.0
+ for segment in [[76,42],[464,60],[270,42],[76,7],[460,61]]:
+  runner.goal=segment[0]
+  for frame in segment[1]:
+   battle.time+=1.0/60
+   pos=runner.run(pos,1.0/60)
+   scene.follow(pos,1.0/60)
+   scene.sync(battle,pos,runner)
+   assert(absf(rig.lowest()-rig.sole)<.02)
+   var muzzle:Vector2=scene.muzzle(pos,0)
+   assert(muzzle.is_finite() and muzzle.y<scene.cam.unproject_position(scene.spine.global_position).y+40)
+   var chest:Vector3=scene.spine.global_position-scene.hero.global_position
+   assert(chest.y>2.7 and chest.y<4.2 and absf(chest.x)<.8 and absf(chest.z)<.9)
+ var before:Transform3D=rig.skeleton.get_bone_global_pose(rig.bones.LeftFoot)
+ scene.sync(battle,pos,runner)
+ assert(rig.skeleton.get_bone_global_pose(rig.bones.LeftFoot).is_equal_approx(before))
