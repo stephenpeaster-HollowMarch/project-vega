@@ -8,15 +8,16 @@ The main game remains at /. The [isolated Godot build](../tools/bridge3d/README.
 
 ## Priority · Full-quality 3D on inexpensive phones and PCs
 
-Target smooth 60 FPS in browsers with full enemy counts. A lower-detail fallback does not satisfy this milestone. The low-end device should only need video decode and input if using remote rendering. Test both efficient client rendering and streaming. No paid infrastructure without budget approval.
+Stephen prioritizes gameplay and visual polish over hitting exactly 60 FPS for now. Keep browser performance under regression test with full enemy counts. A lower-detail fallback does not satisfy this milestone. The low-end device should only need video decode and input if using remote rendering. Test both efficient client rendering and streaming. No paid infrastructure without budget approval.
 
 Initial isolated localhost Chromium tests used WebGL disabled, 540×960 native llvmpipe software rendering and WebCodecs. A short early battle measured 29 FPS at 19.3 Mbps JPEG and 39.9 FPS at 1.31 Mbps H.264. H.264 averaged 28.1 FPS at 1.79 Mbps starting at 2048 enemies and 256 allies, decreasing as they fought. This is lossy video, a short sample and no WAN latency. The test WebRTC connection did not establish. No stream is published.
 
 The [sustained streaming trial](../tools/bridge3d/BENCHMARK.md) supersedes early FPS estimates for dense scenes. The harness measures delivery to browser canvas with WebGL disabled, preserves 2,048 enemies and 256 allies and includes byte-level render comparisons. In this workspace source /workspace/scratch/measure-env for the extracted Xvfb and PyAV packages.
 
-1. Validate WebRTC ICE and transport with diagnostics, then measure input-to-display on actual hardware. Test hardware encoding, real loss and network jitter before a remote trial. Keep development servers private. Ask for a spending decision before provisioning paid infrastructure.
-2. Reduce GPU overdraw without reducing enemies, improve crowd readability, profile native and browser separately. Verify replay parity and the HUD after changes.
-3. Prototype the detailed rotating bust in neutral lighting. Keep the scale studies out of production. Test actual physical phones and desktop GPUs when available.
+1. Improve the first minute of gameplay and readability. Both builds now show target durability, an incoming warning at two seconds, and manual and focus-loss pause. Next prioritize feedback for recruits, a cache opening and squad losses. Preserve the replay format.
+2. Validate WebRTC ICE and transport with diagnostics, then measure input-to-display on actual hardware. Test hardware encoding, real loss and network jitter before a remote trial. Keep development servers private. Ask for a spending decision before provisioning paid infrastructure.
+3. Reduce GPU overdraw without reducing enemies, improve crowd readability, profile native and browser separately. Verify replay parity and the HUD after changes.
+4. Prototype the detailed rotating bust in neutral lighting. Keep the scale studies out of production. Test actual physical phones and desktop GPUs when available.
 
 ## Verified baseline
 
@@ -25,6 +26,7 @@ Run from the repository root with Godot installed. The existing scratch environm
 ```sh
 godot --headless -s tests/battle.gd
 godot --headless -s tests/portrait.gd
+godot --headless -s tests/readability.gd
 godot --headless --fixed-fps 60 -s tools/horde/benchmark.gd
 ```
 

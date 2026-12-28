@@ -17,6 +17,10 @@ Lead a squad across a bridge under siege. Every shot spent recruiting reinforcem
 
 Run `git lfs install` before cloning or editing binary assets. Use `git lfs pull` if a checkout contains pointers. See [.gitattributes](.gitattributes) for tracked formats. Keep concept sources in art/, runtime exports in assets/ and game code in src/. Record sources and usage rights alongside third-party material.
 
+## Bridge controls
+
+Tap Pause or press P or Escape to pause or resume. Losing application focus pauses combat until you resume. The incoming timer estimates when the nearest surviving threat will reach your line at its current speed. It appears two seconds out and turns red inside one second. Damage and knockback can change that estimate. The side bars show how much damage is still needed to open each target.
+
 ## Commander comparison
 
 Choose Vega (sustained fire, Overdrive) or the experimental Nyx (half the firing rate, double damage per volley, Repulse). Select by tapping a card or using 1 / 2. Deploy with Space or click. Both fight the same wave. Compare time spent on rewards, survival after a breach and when you choose to activate the skill. These are placeholder loadouts pending character approval.

@@ -22,6 +22,21 @@ const HOME = Rect2(9,4,130,49)
 var battlefield
 const GRAPHICS=Rect2(224,2,132,55)
 var steering_touch := -1
+var paused := false
+const PAUSE = Rect2(8,3,102,51)
+const RESUME = Rect2(68,448,404,72)
+const EXIT_RUN = Rect2(68,538,404,64)
+
+func set_break(value:bool):
+ paused=value
+ steering_touch=-1
+ feedback.last=0
+ queue_redraw()
+
+func _notification(what):
+ if what==NOTIFICATION_APPLICATION_FOCUS_OUT and playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
+  set_break(true)
+
 
 func in_3d() -> bool:
  return battlefield != null and battlefield.visible
@@ -41,7 +56,7 @@ func _ready():
  add_child(feedback)
 
 func _process(_dt):
- if playing and b.result=="" and not feedback.modal.visible and not feedback.capturing:
+ if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
   feedback.frame()
 
 var selected := 0
@@ -59,7 +74,7 @@ func select(index: int):
 var x := 270.0
 
 func _physics_process(dt):
- if playing and b.result=="" and not feedback.modal.visible and not feedback.capturing:
+ if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
   history.append(48+b.lane+(3 if pending_skill else 0))
   if pending_skill: b.activate()
   pending_skill=false
@@ -102,6 +117,18 @@ func _input(e):
  if menu.visible:
   menu.handle(e)
   return
+ var pause_key=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_P]
+ if paused:
+  if pause_key or (click and e.pressed and RESUME.has_point(e.position)):
+   set_break(false)
+  elif click and e.pressed and EXIT_RUN.has_point(e.position):
+   set_break(false)
+   select(0)
+   menu.show()
+  return
+ if playing and b.result=="" and (pause_key or (click and e.pressed and PAUSE.has_point(e.position))):
+  set_break(true)
+  return
  if (not playing or b.result!="") and ((click and e.pressed and HOME.has_point(e.position)) or (e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE)):
   select(0)
   menu.show()
@@ -125,6 +152,7 @@ func _input(e):
  elif e is InputEventScreenDrag:
   if e.index==steering_touch: steer(e.position,false)
  elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+  if playing and b.result=="" and e.position.y<95: return
   steer(e.position,true)
  elif e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
   steer(e.position,false)
@@ -155,6 +183,43 @@ func flat_bridge():
   for j in 16:
    draw_line(Vector2(left+6,110+j*47),Vector2(left+174,110+j*47),Color("ffffff0e"),2)
 
+func target_panel(i:int):
+ var cx:=90+i*180
+ var tint:=BLUE if i==0 else GOLD
+ var hp:int=b.small_hp if i==0 else b.cache_hp
+ var maximum:int=b.small_max if i==0 else b.cache_max
+ var full:bool=b.recruits==256
+ var panel:=Rect2(cx-68,265,136,116)
+ draw_rect(panel,INK)
+ draw_rect(panel,tint if i==b.lane else tint.darkened(.3),false,3)
+ label(cx,308,"FULL" if full else ("+1" if i==0 else b.reward()),31,tint)
+ label(cx,342,"DEFEND" if full else str(hp)+" HP",18)
+ if not full:
+  draw_rect(Rect2(cx-53,354,106,9),Color("334961"))
+  draw_rect(Rect2(cx-53,354,106.0*hp/maximum,9),tint)
+
+func draw_front():
+ var eta:float=b.seconds_to_line()
+ var urgent:=eta<=1.0
+ var tint:=RED if urgent else GOLD
+ var y:=Battle.LINE
+ draw_line(Vector2(5,y),Vector2(535,y),tint if eta<=2.0 else RED,4 if urgent else 2)
+ if eta<=2.0:
+  # Flank indicators leave the leading row visible, including during dense waves.
+  for side in [-1,1]:
+   var pos:=Vector2(270+side*108,y-35)
+   draw_colored_polygon(PackedVector2Array([pos+Vector2(side*15,-12),pos+Vector2(side*15,12),pos]),tint)
+  var cx:=450 if b.lane==0 else 90
+  draw_rect(Rect2(cx-69,528,138,76),INK)
+  draw_rect(Rect2(cx-69,528,138,76),tint,false,3)
+  label(cx,556,"INCOMING",17,tint)
+  label(cx,588,"%.1f s" % (ceilf(eta*10)/10.0),24)
+ if b.boss>0:
+  draw_rect(Rect2(0,95,540,34),INK)
+  label(68,118,"BOSS",18,RED)
+  draw_rect(Rect2(122,104,392,15),Color("462537"))
+  draw_rect(Rect2(122,104,392*b.boss/Battle.BOSS_HP,15),RED)
+
 func _draw():
  var accent = [GOLD,VIOLET][selected]
  if in_3d():
@@ -163,23 +228,19 @@ func _draw():
   flat_bridge()
  for i in 3:
   label(90+180*i,654,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.lane else Color("96a9c1"))
- for i in [0,2]:
-  var cx = 90+i*180
-  var tint := BLUE if i==0 else GOLD
-  draw_rect(Rect2(cx-65,275,130,100),INK)
-  draw_rect(Rect2(cx-65,275,130,100),tint,false,3)
-  label(cx,321,"FULL" if b.recruits==256 else ("+1" if i==0 else b.reward()),30,tint)
-  label(cx,354,"DEFEND" if b.recruits==256 else str(b.small_hp if i==0 else b.cache_hp)+" HP",17)
  if not in_3d(): reds.enemies(self,b)
  if b.boss>0:
   if not in_3d(): dot(Vector2(270,b.boss_y),45,RED)
   label(270,b.boss_y+6,int(b.boss),20,Color.WHITE if in_3d() else INK)
- draw_line(Vector2(5,710),Vector2(535,710),RED,2)
+
  if b.flash>0:
   var aim = 90+180*b.fired_lane
   for i in mini(b.recruits+1,14):
    var offset = sin(i*17.2)
    draw_line(Vector2(x+offset*49,718),Vector2(aim+offset*24,b.target),GOLD if b.boost>0 else BLUE,2)
+ target_panel(0)
+ target_panel(2)
+ draw_front()
  if not in_3d():
   blues.allies(self,b.recruits,x)
   dot(Vector2(x,714),21,accent)
@@ -187,10 +248,15 @@ func _draw():
  else:
   draw_rect(Rect2(0,859,540,101),INK)
  draw_rect(Rect2(0,0,540,95),INK)
- if battlefield and playing and b.result=="":
-  label(109,34,"BREAKWATER / %02ds" % int(b.time),16,GOLD)
-  draw_rect(GRAPHICS,Color("23445d"))
-  label(290,36,"Use 2D" if in_3d() else "Use 3D",18,BLUE)
+ if playing and b.result=="":
+  draw_rect(PAUSE,Color("23445d"))
+  label(59,36,"Pause",19,BLUE)
+  if battlefield:
+   label(166,36,"%02ds" % int(b.time),19,GOLD)
+   draw_rect(GRAPHICS,Color("23445d"))
+   label(290,36,"Use 2D" if in_3d() else "Use 3D",18,BLUE)
+  else:
+   label(242,36,"BREAKWATER / %02ds" % int(b.time),17,GOLD)
  else:
   label(158,34,"BREAKWATER   /   %02ds" % int(b.time),16,GOLD)
  label(270,79,"%s  %d/5       SQUAD  %d       KILLS  %d" % [PILOTS[selected],b.health,b.recruits,b.kills],19)
@@ -238,3 +304,12 @@ func _draw():
  if playing:
   draw_rect(COMMENT,Color("23445d"))
   label(454,35,"Comment",20,BLUE)
+
+ if paused:
+  draw_rect(Rect2(0,0,540,960),Color("060f20e8"))
+  label(270,338,"BREAKWATER   /   %02ds" % int(b.time),19,BLUE)
+  label(270,401,"Paused",44)
+  draw_rect(RESUME,BLUE)
+  label(270,493,"Resume",25,INK)
+  draw_rect(EXIT_RUN,INK)
+  label(270,578,"End run and return to menu",20)

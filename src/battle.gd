@@ -2,6 +2,10 @@ extends RefCounted
 
 # Order of columns: recruits, horde, supply cache.
 # Temporary loadouts for comparing sustained fire and burst damage.
+const LINE := 710.0
+const MARCH_SPEED := 84.0
+const BOSS_SPEED := 33.0
+const BOSS_HP := 5300.0
 enum Hero { VEGA, NYX }
 var hero: Hero
 var lane := 1
@@ -21,6 +25,8 @@ var volley := 0.0
 var small_hp := 3
 var cache_hp := 72
 var cache_number := 0
+var small_max := small_hp
+var cache_max := cache_hp
 var flash := 0.0
 var target := 0.0
 var fired_lane := 1
@@ -57,12 +63,14 @@ func shoot():
   if small_hp <= 0:
    recruits += 1
    small_hp = 3 + recruits * 2
+   small_max = small_hp
  elif lane == 2 and recruits < 256:
   cache_hp -= damage
   if cache_hp <= 0:
    recruits = mini(256,recruits + 33 if reward() == "+33" else recruits * 2)
    cache_number += 1
    cache_hp = 85 + 12 * recruits
+   cache_max = cache_hp
  else:
   target = threats[head] if head < threats.size() else boss_y if boss > 0 else 115.0
   var hit := mini(damage, threats.size()-head)
@@ -87,16 +95,16 @@ func tick(dt: float):
    threats.append(115)
    wave -= 1
  elif boss == 0:
-  boss = 5300
+  boss = BOSS_HP
  for i in range(head,threats.size()):
-  threats[i] += dt * 84
+  threats[i] += dt * MARCH_SPEED
  if boss > 0:
-  boss_y += dt * 33
+  boss_y += dt * BOSS_SPEED
  volley -= dt
  if volley <= 0:
   shoot()
   volley += 1.0 / (3 if hero == Hero.NYX else (18 if boost > 0 else 6))
- while head < threats.size() and threats[head] >= 710:
+ while head < threats.size() and threats[head] >= LINE:
   head += 1
   if recruits > 0:
    recruits -= 1
@@ -111,5 +119,11 @@ func tick(dt: float):
  elif head >= 256 and head*2 >= threats.size():
   threats = threats.slice(head)
   head = 0
- if boss_y >= 710 and boss > 0:
+ if boss_y >= LINE and boss > 0:
   result = "Boss broke through"
+
+# The line is ordered by distance. Ignore defeated units before the head.
+func seconds_to_line() -> float:
+ var crowd_time := (LINE-threats[head])/MARCH_SPEED if head<threats.size() else INF
+ var boss_time := (LINE-boss_y)/BOSS_SPEED if boss>0 else INF
+ return maxf(0.0,minf(crowd_time,boss_time))
