@@ -18,7 +18,7 @@ func _ready():
  add_child(feedback)
 
 func _process(_dt):
- if playing and b.result=="" and not feedback.modal.visible:
+ if playing and b.result=="" and not feedback.modal.visible and not feedback.capturing:
   feedback.frame()
 
 var selected := 0
@@ -36,7 +36,7 @@ func select(index: int):
 var x := 270.0
 
 func _physics_process(dt):
- if playing and b.result=="" and not feedback.modal.visible:
+ if playing and b.result=="" and not feedback.modal.visible and not feedback.capturing:
   history.append(48+b.lane+(3 if pending_skill else 0))
   if pending_skill: b.activate()
   pending_skill=false
@@ -64,9 +64,10 @@ func steer(pos: Vector2, pressed: bool):
   b.lane = clampi(int(pos.x / 180), 0, 2)
 
 func _input(e):
+ if feedback.capturing: return
  if feedback.modal.visible:
   if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
-   feedback.close()
+   feedback.escape()
    get_viewport().set_input_as_handled()
   return
  var click = e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT)

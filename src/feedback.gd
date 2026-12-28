@@ -15,6 +15,39 @@ var samples := PackedInt32Array()
 var index := 0
 var last := 0
 var sent := false
+var editor := ColorRect.new()
+var markup = preload("res://src/markup.gd").new()
+var annotate := Button.new()
+var arrow := Button.new()
+var box := Button.new()
+var capturing := false
+
+func tool(parent,button,caption,rect,action):
+ place(button,parent,rect,18)
+ button.text=caption
+ button.pressed.connect(action)
+
+func choose(use_box: bool):
+ markup.boxes=use_box
+ arrow.text="✓ Arrow" if not use_box else "Arrow"
+ box.text="✓ Box" if use_box else "Box"
+ arrow.modulate=Color.WHITE if use_box else CYAN
+ box.modulate=CYAN if use_box else Color.WHITE
+
+func edit():
+ note.release_focus()
+ editor.show()
+ choose(markup.boxes)
+
+func done():
+ editor.hide()
+ markup.preview.texture=ImageTexture.create_from_image(markup.bake())
+ annotate.text="Draw on screenshot" if markup.marks.is_empty() else "Edit marks (%d)" % markup.marks.size()
+
+func escape():
+ if editor.visible: done()
+ else: close()
+
 
 func place(control: Control, parent: Node, rect: Rect2, size:int):
  parent.add_child(control)
@@ -39,34 +72,51 @@ func _ready():
  modal.color = Color("020914aa")
  modal.hide()
  var panel := Panel.new()
- place(panel,modal,Rect2(22,150,496,612),18)
+ place(panel,modal,Rect2(22,76,496,806),18)
  var style := StyleBoxFlat.new()
  style.bg_color = DARK
  style.set_corner_radius_all(18)
  panel.add_theme_stylebox_override("panel",style)
  title(panel,Rect2(26,23,446,34),"PAUSED   /   PLAYTEST NOTE",20,CYAN)
  place(summary,panel,Rect2(26,70,446,64),20)
- place(note,panel,Rect2(26,150,444,194),21)
+ place(note,panel,Rect2(26,336,444,166),21)
  note.placeholder_text="What happened here?"
  note.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
  var edit_style:=style.duplicate()
  edit_style.bg_color=Color("21344b")
  edit_style.set_content_margin_all(12)
  note.add_theme_stylebox_override("normal",edit_style)
- title(panel,Rect2(26,361,448,65),"Sends your note, game state, lane and ability\nreplay, and frame times to Codex.",17,Color("bfd1e4"))
- place(status,panel,Rect2(26,434,448,57),17)
+ title(panel,Rect2(26,522,448,75),"Sends the marked frame, note, game state,\ninput replay and frame times to Codex.",17,Color("bfd1e4"))
+ place(status,panel,Rect2(26,599,448,70),17)
  status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  status.add_theme_color_override("font_color",Color("ffbe62"))
- place(resume,panel,Rect2(26,516,184,66),20)
+ place(resume,panel,Rect2(26,706,184,66),20)
  resume.text="Cancel"
  resume.pressed.connect(close)
- place(send,panel,Rect2(220,516,250,66),20)
+ place(send,panel,Rect2(220,706,250,66),20)
  send.text="Send comment"
  var fill := style.duplicate()
  fill.bg_color=CYAN
  send.add_theme_stylebox_override("normal",fill)
  send.add_theme_color_override("font_color",DARK)
  send.pressed.connect(submit)
+ place(markup.preview,panel,Rect2(26,143,99,176),16)
+ markup.preview.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+ markup.preview.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+ title(panel,Rect2(146,161,320,32),"Screenshot attached",20,CYAN)
+ tool(panel,annotate,"Draw on screenshot",Rect2(146,214,310,68),edit)
+ place(editor,modal,Rect2(0,0,540,960),16)
+ editor.color=DARK
+ editor.hide()
+ title(editor,Rect2(50,17,470,35),"Drag on the frame to mark a spot",21,CYAN)
+ place(markup,editor,Rect2(45,62,450,800),18)
+ markup.clip_contents=true
+ tool(editor,arrow,"Arrow",Rect2(8,880,112,64),choose.bind(false))
+ tool(editor,box,"Box",Rect2(126,880,94,64),choose.bind(true))
+ tool(editor,Button.new(),"Undo",Rect2(226,880,92,64),markup.undo)
+ tool(editor,Button.new(),"Clear",Rect2(324,880,92,64),markup.clear)
+ tool(editor,Button.new(),"Done",Rect2(422,880,110,64),done)
+
 
 func reset_samples():
  samples.clear()
@@ -84,6 +134,20 @@ func frame():
  last=now
 
 func open(game):
+ capturing=true
+ # Wait for this exact simulation tick to render without any panel on top.
+ game.queue_redraw()
+ await RenderingServer.frame_post_draw
+ var frame:=get_viewport().get_texture().get_image()
+ capturing=false
+ if frame==null or frame.is_empty():
+  push_error("Game frame capture failed")
+  return
+ frame.convert(Image.FORMAT_RGB8)
+ markup.load_frame(frame)
+ choose(false)
+ annotate.text="Draw on screenshot"
+ annotate.disabled=false
  var b=game.b
  var ordered:=samples.slice(index)+samples.slice(0,index)
  var sorted:=ordered.duplicate()
@@ -116,6 +180,9 @@ func open(game):
 func close():
  if resume.disabled: return
  modal.hide()
+ markup.clear()
+ markup.source=null
+ markup.preview.texture=null
  last=0
  note.release_focus()
  report.clear()
@@ -125,6 +192,17 @@ func submit():
  if note.text.strip_edges().is_empty() or note.text.length()>1000:
   status.text="Enter a comment of 1 to 1,000 characters."
   return
+ var image:Image=markup.bake()
+ var png:=image.save_png_to_buffer()
+ while png.size()>300000 and image.get_width()>196:
+  image.resize(image.get_width()*3/4,image.get_height()*3/4,Image.INTERPOLATE_LANCZOS)
+  png=image.save_png_to_buffer()
+ if png.is_empty() or png.size()>300000:
+  status.text="Screenshot failed. Cancel and try again."
+  return
+ report.screenshot=Marshalls.raw_to_base64(png)
+ report.mark_count=markup.marks.size()
+ annotate.disabled=true
  report.note=note.text
  resume.disabled=true
  send.disabled=true
@@ -144,4 +222,5 @@ func completed(result,code,_headers,body):
  else:
   status.text="Delivery unconfirmed. Retry or cancel to resume."
   send.disabled=false
+  annotate.disabled=false
   note.editable=true

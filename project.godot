@@ -7,6 +7,6 @@ window/size/viewport_width=540
 window/size/viewport_height=960
 window/size/window_width_override=405
 window/size/window_height_override=720
-window/stretch/mode="canvas_items"
+window/stretch/mode="viewport"
 [rendering]
 renderer/rendering_method="gl_compatibility"

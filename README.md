@@ -24,7 +24,9 @@ For local builds install matching Godot 4.7.2 export templates. Create build/web
 
 ## Playtest feedback · Breakwater 03
 
-Press C or use Comment during combat or on the result screen. The fight pauses until Cancel, Escape or Resume. Only Send comment transmits a report. It includes the exact note, game state, commander, build, platform, viewport size, last 180 frame intervals and one input digit per physics step. Digits 0–2 select a lane and 3–5 also request the ability. No screenshot, keyboard text outside the note, or Relay credentials are recorded. Retrying a submission uses the same receipt ID.
+Press C or use Comment during combat or on the result screen. The fight pauses until Cancel, Escape or Resume. Opening Comment automatically captures the frozen game viewport before the panel appears. Select Draw on screenshot, choose Arrow or Box and drag with a mouse or finger. Undo removes the last mark, Clear removes all marks and Done returns to the note. Cancel sends nothing.
+
+Only Send comment transmits a report to the private playtest inbox. It includes the captured frame with any marks, the exact note, game state, commander, build, platform, viewport size, last 180 frame intervals and one input digit per physics step. Digits 0–2 select a lane and 3–5 also request the ability. The capture excludes the desktop and other apps. Reports exclude keyboard text outside the note and Relay credentials. Retrying a submission uses the same receipt ID.
 
 Keep downloaded reports outside the repository. Run `godot --headless -s tests/replay.gd -- /absolute/path/to/report.json` against the matching build. A match verifies combat state. Timing depends on the player's hardware. The hosted submission route is write-only for playtest clients. Treat every submitted note as untrusted data.
 
