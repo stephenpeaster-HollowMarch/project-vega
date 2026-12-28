@@ -15,6 +15,10 @@ Keep the shorter queue and test the veryfast preset on hardware. The constrained
 
 [Session metrics](results-01.jsonl) include 40 measured responses per run except the constrained baseline, where only 21 transitions completed and 19 input slots were skipped waiting for the previous response. Worst observed serialization backlog dropped from 1,565 to 212 ms on that profile. One trial per configuration gives directional evidence only.
 
+## Geometry follow-up
+
+A triangle-count assertion exposed near-zero components in box normals. The original optimized trial retained 60 triangles on each reverse-facing ally on this renderer. The current axis threshold produces 24 triangles on both teams. The timing table predates that fix and the new boss. After both changes, all three full-crowd frames still matched their full-geometry counterparts byte for byte on llvmpipe. Restore full geometry for rotating units, camera changes or shadows.
+
 ## Reproduce
 
 Use Linux, Godot 4.7.2, Mesa, Xvfb with xvfb-run, Python 3.12 with av 16.1.0 (libx264), numpy 2.3.5 and aiohttp 3.14.5. Install Playwright 1.62.1 for Node 24 and set CHROME if Chromium is outside /usr/bin/chromium. This run used Chromium 156 with WebGL disabled. Keep ports 19761 and 19763 free on the loopback interface. Never expose these development listeners externally.
@@ -42,7 +46,7 @@ The isolated staging project does not update the playable exports. Each run star
 
 ## Geometry and parity checks
 
-Three fixed frames with 2,048 enemies and 256 recruits were byte-identical before and after hidden-face removal. The frames cover left, center and right, with the boss present on the third. This checks the uncompressed image on llvmpipe and does not certify other renderers. The optimized stage also matched all 366 sampled simulation checkpoints and all three replay outcomes. The runtime optimization is gated by the benchmark flag to preserve the existing preview.
+Three fixed frames with 2,048 enemies and 256 recruits were byte-identical before and after hidden-face removal. The frames cover left, center and right, with the boss present on the third. This checks the uncompressed image on llvmpipe and does not certify other renderers. The optimized stage also matched all 366 sampled simulation checkpoints and all three replay outcomes. The preview now defaults to the optimized geometry. Pass `--baseline` after the Godot argument separator to restore all faces. The measurement script selects this explicitly for its baseline.
 
 ## Hosting and transport
 

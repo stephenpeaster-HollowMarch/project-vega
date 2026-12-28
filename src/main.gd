@@ -216,13 +216,27 @@ func draw_front():
   var cx:=450 if b.lane==0 else 90
   draw_rect(Rect2(cx-69,528,138,76),INK)
   draw_rect(Rect2(cx-69,528,138,76),tint,false,3)
-  label(cx,556,"INCOMING",17,tint)
+  label(cx,556,"BOSS" if eta==b.boss_eta() else "INCOMING",17,tint)
   label(cx,588,"%.1f s" % (ceilf(eta*10)/10.0),24)
- if b.boss>0:
-  draw_rect(Rect2(0,95,540,34),INK)
-  label(68,118,"BOSS",18,RED)
-  draw_rect(Rect2(122,104,392,15),Color("462537"))
-  draw_rect(Rect2(122,104,392*b.boss/Battle.BOSS_HP,15),RED)
+ draw_boss_status()
+
+func draw_boss_status():
+ # Keep the center open so the boss is visible as soon as it enters.
+ if b.boss_countdown()>0:
+  draw_rect(Rect2(12,108,156,67),INK)
+  label(90,134,"BOSS IN",18,GOLD)
+  label(90,163,"%d s"%b.boss_countdown(),26)
+ elif b.boss>0:
+  var eta:float=b.boss_eta()
+  var tint:=RED if eta<=5 else GOLD
+  for cx in [90,450]:
+   draw_rect(Rect2(cx-78,106,156,84),INK)
+  label(90,130,"BOSS",18,RED)
+  label(90,157,"%d HP"%int(b.boss),22)
+  draw_rect(Rect2(24,168,132,11),Color("462537"))
+  draw_rect(Rect2(24,168,maxf(1,132*b.boss/Battle.BOSS_HP),11),RED)
+  label(450,133,"BOSS TO LINE",18,tint)
+  label(450,170,"%.1f s"%(ceilf(eta*10)/10),27,tint)
 
 func _draw():
  var accent = [GOLD,VIOLET][selected]
@@ -235,7 +249,7 @@ func _draw():
  if not in_3d(): reds.enemies(self,b)
  if b.boss>0:
   if not in_3d(): dot(Vector2(270,b.boss_y),45,RED)
-  label(270,b.boss_y+6,int(b.boss),20,Color.WHITE if in_3d() else INK)
+  if not in_3d(): label(270,b.boss_y+6,"BOSS",20,INK)
 
  if playing and b.result=="":
   reactions.volley(self,b,x,in_3d())

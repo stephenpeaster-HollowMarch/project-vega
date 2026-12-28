@@ -12,6 +12,9 @@ func run():
  if not scene:
   quit(2)
   return
+ var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 24
+ for batch in [scene.swarm,scene.allies]:
+  assert(batch.mesh.surface_get_array_index_len(0)==3*triangles)
  for strategy in 3:
   var pilot:=1 if strategy==2 else 0
   game.select(pilot)

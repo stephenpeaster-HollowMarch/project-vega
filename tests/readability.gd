@@ -14,9 +14,20 @@ func check():
  b.boss=10
  b.boss_y=677
  assert(b.seconds_to_line()==1)
+ assert(b.boss_eta()==1)
  b.charge=1
  b.activate()
  assert(b.seconds_to_line()>2)
+ assert(b.boss_eta()>5)
+ var wave=Battle.new()
+ wave.time=Battle.BOSS_AT-5.01
+ assert(wave.boss_countdown()==0 and is_inf(wave.boss_eta()))
+ wave.tick(1.0/60)
+ assert(wave.boss_countdown()==5)
+ for i in 299: wave.tick(1.0/60)
+ assert(wave.boss_countdown()==1 and wave.boss==0)
+ wave.tick(1.0/60)
+ assert(wave.boss_countdown()==0 and wave.boss>0 and wave.boss_eta()>18)
  b.lane=0
  b.small_hp=1
  b.shoot()

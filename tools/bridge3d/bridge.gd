@@ -32,11 +32,6 @@ func block(at:Vector3,size:Vector3,color:Color)->MeshInstance3D:
 
 # Bake a single low-cost armored drone mesh with a contrasting visor.
 func drone(tint:Color,facing:=1)->ArrayMesh:
- var surface:=SurfaceTool.new()
- var omit_hidden:bool="--optimized" in OS.get_cmdline_user_args()
- surface.begin(Mesh.PRIMITIVE_TRIANGLES)
- var cube:=BoxMesh.new()
- var a:=cube.get_mesh_arrays()
  var parts:=[
   [Vector3(0,.22,0),Vector3(.25,.22,.19),tint.darkened(.2)],
   [Vector3(0,.393,0),Vector3(.316,.195,.28),tint],
@@ -44,11 +39,53 @@ func drone(tint:Color,facing:=1)->ArrayMesh:
   [Vector3(.147,.257,.053),Vector3(.087,.166,.167),tint],
   [Vector3(-.147,.257,.053),Vector3(.087,.166,.167),tint],
   [Vector3(0,.063,0),Vector3(.213,.125,.135),Color("151b2d")]]
+ return armor(parts,facing)
+
+# Broad shoulders, paired barrels and a crown distinguish the boss in a swarm.
+# Bake all armor plates into one mesh at startup, just like the drones.
+func dreadnought()->ArrayMesh:
+ var steel:=Color("232139")
+ var red:=Color("cf163c")
+ var hot:=Color("ff4831")
+ var gold:=Color("ffad23")
+ var glow:=Color("fff8ab")
+ var parts:=[
+  [Vector3(0,.76,0),Vector3(2.3,1.12,1.03),steel],
+  [Vector3(0,1.18,.28),Vector3(1.1,.67,.91),red],
+  [Vector3(0,1.32,.76),Vector3(.58,.44,.15),steel],
+  [Vector3(0,1.32,.85),Vector3(.32,.25,.1),gold],
+  [Vector3(0,1.32,.92),Vector3(.19,.16,.06),glow],
+  [Vector3(0,1.83,0),Vector3(.94,.67,.8),steel],
+  [Vector3(0,2.14,-.09),Vector3(1.01,.27,.82),red],
+  [Vector3(0,1.92,.416),Vector3(.76,.115,.08),glow],
+  [Vector3(0,2.31,.27),Vector3(.14,.42,.16),gold]]
+ for side in [-1,1]:
+  var x:float=side
+  parts.append_array([
+   [Vector3(.4*x,.28,.23),Vector3(.61,.55,1.13),steel],
+   [Vector3(.4*x,.42,.65),Vector3(.52,.36,.42),red],
+   [Vector3(.44*x,2.34,.06),Vector3(.135,.72,.2),gold],
+   [Vector3(x,1.61,-.18),Vector3(.82,.82,1.11),red],
+   [Vector3(x,2.04,-.18),Vector3(.67,.08,.98),hot],
+   [Vector3(1.18*x,2.1,-.18),Vector3(.115,.06,.98),gold],
+   [Vector3(x,1,.67),Vector3(.55,.6,1.15),steel],
+   [Vector3(x,1,1.04),Vector3(.63,.68,.19),hot],
+   [Vector3(x,1,1.26),Vector3(.33,.33,.05),gold],
+   [Vector3(x,1,1.3),Vector3(.2,.2,.05),glow]])
+ return armor(parts,1)
+
+func armor(parts:Array,facing:int)->ArrayMesh:
+ var surface:=SurfaceTool.new()
+ var omit_hidden:bool="--baseline" not in OS.get_cmdline_user_args()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var cube:=BoxMesh.new()
+ var a:=cube.get_mesh_arrays()
  for part in parts:
   for index in a[Mesh.ARRAY_INDEX]:
    # Camera is orthographic. The drones never rotate or cast shadows here.
    var normal:Vector3=a[Mesh.ARRAY_NORMAL][index]
-   if omit_hidden and normal.y<=0 and normal.z*facing<=0: continue
+   # Imported box normals can have tiny nonzero components on flat axes.
+   if omit_hidden and normal.y<.5 and normal.z*facing<.5: continue
    surface.set_color(part[2])
    surface.set_normal(a[Mesh.ARRAY_NORMAL][index])
    surface.add_vertex(part[0]+a[Mesh.ARRAY_VERTEX][index]*part[1])
@@ -126,8 +163,7 @@ func _ready():
   var unit:=MultiMeshInstance3D.new()
   unit.multimesh=batch
   add_child(unit)
- boss=place(red,Vector3.ZERO)
- boss.scale=Vector3.ONE*4.8
+ boss=place(dreadnought(),Vector3.ZERO)
  hero=HERO.instantiate()
  add_child(hero)
  hero.rotation.y=PI

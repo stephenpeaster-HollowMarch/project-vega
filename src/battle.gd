@@ -4,6 +4,7 @@ extends RefCounted
 # Temporary loadouts for comparing sustained fire and burst damage.
 const LINE := 710.0
 const MARCH_SPEED := 84.0
+const BOSS_AT := 72.0
 const BOSS_SPEED := 33.0
 const BOSS_HP := 5300.0
 enum Hero { VEGA, NYX }
@@ -116,7 +117,7 @@ func tick(dt: float):
  flash -= dt
  boost = maxf(0, boost - dt)
  charge = minf(1, charge + dt / 25)
- if time < 72:
+ if time < BOSS_AT:
   wave += dt * (3.0 + time * 1.2 + maxf(0, sin(time * 0.6)) * time)
   while wave >= 1:
    threats.append(115)
@@ -152,8 +153,12 @@ func tick(dt: float):
  if boss_y >= LINE and boss > 0:
   result = "Boss broke through"
 
-# The line is ordered by distance. Ignore defeated units before the head.
+func boss_eta() -> float:
+ return maxf(0.0,(LINE-boss_y)/BOSS_SPEED) if boss>0 else INF
+
+func boss_countdown() -> int:
+ return ceili(BOSS_AT-time) if time>=BOSS_AT-5 and time<BOSS_AT else 0
+
 func seconds_to_line() -> float:
  var crowd_time := (LINE-threats[head])/MARCH_SPEED if head<threats.size() else INF
- var boss_time := (LINE-boss_y)/BOSS_SPEED if boss>0 else INF
- return maxf(0.0,minf(crowd_time,boss_time))
+ return maxf(0.0,minf(crowd_time,boss_eta()))

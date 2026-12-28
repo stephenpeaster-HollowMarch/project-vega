@@ -124,6 +124,8 @@ async def run(folder, stage, seconds, mbps, rtt, optimized, preset):
             "-s", "stage/stream.gd", "--", "--raw"]
     if optimized:
         args.append("--optimized")
+    else:
+        args.append("--baseline")
     game = subprocess.Popen(args, start_new_session=True, stdout=sys.stderr)
     try:
         await asyncio.sleep(2)
