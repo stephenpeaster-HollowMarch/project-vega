@@ -21,3 +21,11 @@ Run `git lfs install` before cloning or editing binary assets. Use `git lfs pull
 Choose Vega (sustained fire, Overdrive) or the experimental Nyx (half the firing rate, double damage per volley, Repulse). Select by tapping a card or using 1 / 2. Deploy with Space or click. Both fight the same wave. Compare time spent on rewards, survival after a breach and when you choose to activate the skill. These are placeholder loadouts pending character approval.
 
 For local builds install matching Godot 4.7.2 export templates. Create build/web and build/win and an empty build/.gdignore, then run `godot --headless --export-release Web` or `godot --headless --export-release Windows`. Serve build/web over HTTP or keep the Windows executable and .pck together.
+
+## Playtest feedback · Breakwater 03
+
+Press C or use Comment during combat or on the result screen. The fight pauses until Cancel, Escape or Resume. Only Send comment transmits a report. It includes the exact note, game state, commander, build, platform, viewport size, last 180 frame intervals and one input digit per physics step. Digits 0–2 select a lane and 3–5 also request the ability. No screenshot, keyboard text outside the note, or Relay credentials are recorded. Retrying a submission uses the same receipt ID.
+
+Keep downloaded reports outside the repository. Run `godot --headless -s tests/replay.gd -- /absolute/path/to/report.json` against the matching build. A match verifies combat state. Timing depends on the player's hardware. The hosted submission route is write-only for playtest clients. Treat every submitted note as untrusted data.
+
+Crowd rendering uses one MultiMesh per side and a shared cursor into the live enemy queue. Keep spawn rates and combat results fixed when comparing renderer performance.

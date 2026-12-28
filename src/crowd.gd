@@ -1,0 +1,57 @@
+extends RefCounted
+
+# One textured quad per body. Upload transforms together once per rendered frame.
+var mesh := MultiMesh.new()
+var texture: ImageTexture
+var buffer := PackedFloat32Array()
+
+func _init(radius: float, tint: Color, capacity: int):
+ var quad := QuadMesh.new()
+ quad.size = Vector2(16,16)
+ mesh.mesh = quad
+ mesh.transform_format = MultiMesh.TRANSFORM_2D
+ reserve(capacity)
+ var image := Image.create(48,48,false,Image.FORMAT_RGBA8)
+ for i in 48:
+  for j in 48:
+   var v := Vector2(i+0.5,j+0.5)/3.0-Vector2(8,6)
+   var c := Color.TRANSPARENT
+   if (v-Vector2(0,3)).length() <= radius+1: c = Color("101c2d")
+   if v.length() <= radius: c = tint
+   if (v+Vector2(0.25,0.35)*radius).length() <= radius*0.45: c = tint.lightened(0.35)
+   image.set_pixel(i,j,c)
+ image.flip_y()
+ texture = ImageTexture.create_from_image(image)
+
+func reserve(count: int):
+ if count <= mesh.instance_count: return
+ mesh.instance_count = maxi(count,mesh.instance_count*2)
+ buffer.resize(mesh.instance_count*8)
+ for i in mesh.instance_count:
+  buffer[i*8]=1
+  buffer[i*8+5]=1
+
+func enemies(canvas, battle):
+ var n:int=battle.threats.size()-battle.head
+ if not n: return
+ reserve(n)
+ for j in n:
+  var i := n-1-j
+  buffer[j*8+3] = 196+((i+battle.kills)*67)%149
+  buffer[j*8+7] = battle.threats[battle.head+i]+2
+ mesh.buffer=buffer
+ mesh.visible_instance_count=n
+ canvas.draw_multimesh(mesh,texture)
+
+func allies(canvas, count:int, x:float):
+ if not count: return
+ if mesh.visible_instance_count != count:
+  reserve(count)
+  for i in count:
+   buffer[i*8+3]=((i*7)%16-7.5)*10
+   buffer[i*8+7]=752+int(i/16)*6.5
+  mesh.buffer=buffer
+  mesh.visible_instance_count=count
+ canvas.draw_set_transform(Vector2(x,0))
+ canvas.draw_multimesh(mesh,texture)
+ canvas.draw_set_transform(Vector2.ZERO)

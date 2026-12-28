@@ -10,6 +10,7 @@ var health := 5
 var time := 0.0
 var charge := 0.0
 var boost := 0.0
+var head := 0
 var threats: Array[float] = []
 var boss := 0.0
 var boss_y := 112.0
@@ -34,7 +35,7 @@ func activate():
    boost = 5
   else:
    # Repulse moves enemies back without changing their order.
-   for i in threats.size():
+   for i in range(head,threats.size()):
     threats[i] = maxf(115, threats[i] - 330)
    if boss > 0:
     boss_y = maxf(112, boss_y - 160)
@@ -63,11 +64,11 @@ func shoot():
    cache_number += 1
    cache_hp = 85 + 12 * recruits
  else:
-  target = threats[0] if threats.size() else boss_y if boss > 0 else 115.0
-  while damage > 0 and threats.size():
-   threats.pop_front()
-   kills += 1
-   damage -= 1
+  target = threats[head] if head < threats.size() else boss_y if boss > 0 else 115.0
+  var hit := mini(damage, threats.size()-head)
+  head += hit
+  kills += hit
+  damage -= hit
   if boss > 0:
    boss = maxf(0, boss - damage)
    if boss == 0:
@@ -87,7 +88,7 @@ func tick(dt: float):
    wave -= 1
  elif boss == 0:
   boss = 5300
- for i in threats.size():
+ for i in range(head,threats.size()):
   threats[i] += dt * 84
  if boss > 0:
   boss_y += dt * 33
@@ -95,8 +96,8 @@ func tick(dt: float):
  if volley <= 0:
   shoot()
   volley += 1.0 / (3 if hero == Hero.NYX else (18 if boost > 0 else 6))
- while threats.size() and threats[0] >= 710:
-  threats.pop_front()
+ while head < threats.size() and threats[head] >= 710:
+  head += 1
   if recruits > 0:
    recruits -= 1
   else:
@@ -104,5 +105,11 @@ func tick(dt: float):
    if health <= 0:
     result = "Vega fell"
     return
+ if head == threats.size():
+  threats.clear()
+  head = 0
+ elif head >= 256 and head*2 >= threats.size():
+  threats = threats.slice(head)
+  head = 0
  if boss_y >= 710 and boss > 0:
   result = "Boss broke through"

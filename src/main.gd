@@ -4,8 +4,23 @@ const GOLD = Color("ffbe62")
 const BLUE = Color("66dfff")
 const RED = Color("ff5366")
 const INK = Color("101c2d")
+const Crowd = preload("res://src/crowd.gd")
+var reds = Crowd.new(5,RED,1024)
+var blues = Crowd.new(3.3,BLUE,256)
 var b = Battle.new()
 var playing := false
+var feedback = preload("res://src/feedback.gd").new()
+var history := PackedByteArray()
+var pending_skill := false
+const COMMENT = Rect2(377,4,154,49)
+
+func _ready():
+ add_child(feedback)
+
+func _process(_dt):
+ if playing and b.result=="" and not feedback.modal.visible:
+  feedback.frame()
+
 var selected := 0
 const PILOTS = ["VEGA", "NYX"]
 const SKILLS = ["OVERDRIVE", "REPULSE"]
@@ -21,7 +36,10 @@ func select(index: int):
 var x := 270.0
 
 func _physics_process(dt):
- if playing:
+ if playing and b.result=="" and not feedback.modal.visible:
+  history.append(48+b.lane+(3 if pending_skill else 0))
+  if pending_skill: b.activate()
+  pending_skill=false
   b.tick(dt)
   x = move_toward(x, 100 + b.lane * 170, dt * 1450)
   queue_redraw()
@@ -35,13 +53,28 @@ func steer(pos: Vector2, pressed: bool):
    b = Battle.new(selected)
    x = 270
    playing = true
+   history.clear()
+   feedback.reset_samples()
+   pending_skill=false
+   queue_redraw()
   return
  if pos.y >= 866:
-  if pressed: b.activate()
+  if pressed: pending_skill=true
  else:
   b.lane = clampi(int(pos.x / 180), 0, 2)
 
 func _input(e):
+ if feedback.modal.visible:
+  if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
+   feedback.close()
+   get_viewport().set_input_as_handled()
+  return
+ var click = e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT)
+ if playing and ((click and e.pressed and COMMENT.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_C)):
+  get_viewport().set_input_as_handled()
+  feedback.open(self)
+  return
+ if (e is InputEventMouseMotion or e is InputEventScreenDrag) and e.position.y<95: return
  if e is InputEventScreenTouch and e.pressed:
   steer(e.position,true)
  elif e is InputEventScreenDrag:
@@ -57,7 +90,7 @@ func _input(e):
    elif e.keycode in [KEY_ENTER,KEY_SPACE]: steer(Vector2(270,680),true)
    return
   match e.keycode:
-   KEY_SPACE: b.activate()
+   KEY_SPACE: pending_skill=true
    KEY_LEFT, KEY_A: b.lane=maxi(0,b.lane-1)
    KEY_RIGHT, KEY_D: b.lane=mini(2,b.lane+1)
 
@@ -85,9 +118,7 @@ func _draw():
   draw_rect(Rect2(cx-65,275,130,100),tint,false,3)
   label(cx,321,"FULL" if b.recruits==256 else ("+1" if i==0 else b.reward()),30,tint)
   label(cx,354,"DEFEND" if b.recruits==256 else str(b.small_hp if i==0 else b.cache_hp)+" HP",17)
- for i in range(b.threats.size()-1,-1,-1):
-  var offset = ((i+b.kills)*67)%149-74
-  dot(Vector2(270+offset,b.threats[i]),5,RED)
+ reds.enemies(self,b)
  if b.boss>0:
   dot(Vector2(270,b.boss_y),45,RED)
   label(270,b.boss_y+6,int(b.boss),20,INK)
@@ -97,13 +128,12 @@ func _draw():
   for i in mini(b.recruits+1,14):
    var offset = sin(i*17.2)
    draw_line(Vector2(x+offset*49,718),Vector2(aim+offset*24,b.target),GOLD if b.boost>0 else BLUE,2)
- for i in b.recruits:
-  dot(Vector2(x+((i*7)%16-7.5)*10,750+int(i/16)*6.5),3.3,BLUE)
+ blues.allies(self,b.recruits,x)
  dot(Vector2(x,714),21,accent)
  label(x,721,PILOTS[selected].left(1),20,INK)
  draw_rect(Rect2(0,0,540,95),INK)
- label(270,31,"BREAKWATER   /   %02ds" % int(b.time),16,GOLD)
- label(270,70,"%s  %d/5       SQUAD  %d       KILLS  %d" % [PILOTS[selected],b.health,b.recruits,b.kills],19)
+ label(158,34,"BREAKWATER   /   %02ds" % int(b.time),16,GOLD)
+ label(270,79,"%s  %d/5       SQUAD  %d       KILLS  %d" % [PILOTS[selected],b.health,b.recruits,b.kills],19)
  draw_rect(Rect2(15,876,510,67),Color("2b405a"))
  draw_rect(Rect2(15,876,510*b.charge,67),Color("28647e") if b.charge<1 else Color("aa541a"))
  var skill = SKILLS[selected]
@@ -131,3 +161,7 @@ func _draw():
   label(270,800,"Drag or use A / D to switch lanes",20)
   label(270,836,"Sides recruit. Center defends.",20)
   label(270,872,"Tap the ability bar or press Space",18,BLUE)
+
+ if playing:
+  draw_rect(COMMENT,Color("23445d"))
+  label(454,35,"Comment",20,BLUE)
