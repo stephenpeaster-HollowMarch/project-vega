@@ -13,7 +13,7 @@ func compare():
  for i in 2048: game.b.threats.append(695.0-i*.28)
  for lane in 3:
   game.b.lane=lane
-  game.x=100+170*lane
+  game.x=Game.Formation.advance(270,lane,1)
   for tick in 20:
    game.formation.follow(game.x,game.b.recruits)
    game.battlefield.follow(game.x,1.0/60)

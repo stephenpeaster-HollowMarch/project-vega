@@ -35,6 +35,21 @@ func run():
   assert(squad.revision==settled)
  for tick in 20: squad.follow(270,40)
  assert(squad.points==initial)
+ # Check both extremes and reversals while the rear files are still moving.
+ for count in [40,80,160,256]:
+  var moving=Formation.new()
+  var x:=270.0
+  for lane in [0,2,0,1]:
+   var before=x
+   var ticks:=0
+   while x!=270+(lane-1)*Formation.REACH and ticks<20:
+    x=Formation.advance(x,lane,1.0/60)
+    moving.follow(x,count)
+    for i in count:
+     var slot=moving.points[i]
+     assert(slot.x>=12 and slot.x<=528)
+    ticks+=1
+   assert(ticks==(15 if absf(x-before)>200 else 8))
  for lane in [0,2]:
   var b=Battle.new()
   b.lane=lane

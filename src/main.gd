@@ -101,7 +101,7 @@ func _physics_process(dt):
     if b.cache_number>0: guiding=false
   portrait.update(b,old_health,old_cache)
   reactions.tick(b)
-  x = move_toward(x, 100 + b.lane * 170, dt * 1450)
+  x = Formation.advance(x,b.lane,dt)
   if battlefield: battlefield.follow(x,dt)
   formation.follow(x,b.recruits)
   reactions.capture(b,x,formation)

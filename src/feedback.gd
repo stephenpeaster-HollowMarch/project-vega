@@ -156,7 +156,7 @@ func open(game):
  for us in ordered: total+=us
  var fps:=roundi(1000000.0*ordered.size()/maxi(total,1))
  var peak:=roundi(sorted[-1]/1000.0) if total else 0
- var state={"rails":b.rails,"rail_lane":b.rail_lane,"rail_time":b.rail_time,"lane":b.lane,"x":game.x,"seconds":b.time,"squad":b.recruits,
+ var state={"reach":game.Formation.REACH,"rails":b.rails,"rail_lane":b.rail_lane,"rail_time":b.rail_time,"lane":b.lane,"x":game.x,"seconds":b.time,"squad":b.recruits,
   "hp":b.health,"kills":b.kills,"enemies":b.threats.size()-b.head,
   "front":b.threats[b.head] if b.threats.size()>b.head else null,
   "boss_hp":b.boss,"boss_y":b.boss_y,"charge":b.charge,"boost":b.boost,

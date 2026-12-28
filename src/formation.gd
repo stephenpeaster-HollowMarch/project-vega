@@ -4,6 +4,13 @@ extends RefCounted
 # The rear follows the commander's path by up to four simulation ticks.
 const RANKS := 16
 const CAPACITY := 256
+const REACH:=194.0
+const OLD_REACH:=170.0
+
+static func advance(x:float,lane:int,dt:float,reach:=REACH)->float:
+ # Keep the original lane crossing time as the playable area widens.
+ return move_toward(x,270+(lane-1)*reach,dt*1450*(reach/OLD_REACH))
+
 var points:=PackedVector2Array()
 var slots:=PackedVector2Array()
 var trail:=PackedFloat32Array()
@@ -50,6 +57,9 @@ func rebuild():
   var depth:=t*.25
   center=lerpf(center,270,spread*(.23+.31*depth)*minf(1,rank/3.0))
   var width:=1+spread*(.38+.25*depth)
+  # Pull broad ranks inward as a group, preserving the spacing of each file.
+  var margin:=(minf(8.5,1.5+rank*2)*9.7+2.3)*width+13
+  center=clampf(center,margin,540-margin)
   for j in mini(18,4+rank*4):
    points[index].x=slots[index].x*width+center
    index+=1

@@ -13,12 +13,24 @@ func run():
   quit(2)
   return
  assert(scene.half_width(115)>190 and scene.half_width(710)>130)
- for x in [100,440,270]:
+ for x in [76,464,270]:
   scene.follow(x,1)
   for y in [115,325,710,852]:
    var ground=scene.world(x,y)
    var projected=scene.cam.unproject_position(ground)
    assert(absf(projected.y-y)<.1 and absf(projected.x-scene.screen_x(x,y))<.1)
+ for count in [80,160,256]:
+  var squad=Game.Formation.new()
+  var x:=270.0
+  for lane in [0,2,0,1]:
+   for tick in 20:
+    x=Game.Formation.advance(x,lane,1.0/60)
+    scene.follow(x,1.0/60)
+    squad.follow(x,count)
+    for i in count:
+     var point=squad.points[i]
+     var px=scene.screen_x(point.x,point.y+4)
+     assert(px>=5 and px<=535)
  var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 48
  for batch in [scene.swarm,scene.allies]:
   assert(batch.mesh.surface_get_array_index_len(0)==3*triangles)

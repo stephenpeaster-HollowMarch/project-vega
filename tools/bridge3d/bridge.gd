@@ -3,10 +3,10 @@ extends Node3D
 const Battle=preload("res://src/battle.gd")
 var enemy_columns:=PackedFloat32Array()
 const HERO=preload("res://stage/vega.glb")
-const ANGLE=PI*0.226
+const ANGLE=28.0*PI/180
 const FOV=42.0
 const FOCAL=480.0/tan(FOV*PI/360)
-const ZOOM=.81
+const ZOOM=.66
 const SLOPE=ZOOM/(FOCAL*tan(ANGLE))
 var cam:=Camera3D.new()
 var lanes:Array[MeshInstance3D]=[]
@@ -77,7 +77,7 @@ func deck():
    var col:=Color("303f54") if lane==1 else Color("21354a")
    strip(road,y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],col)
    strip(paths[lane],y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],Color("405a73"),.008)
-  if i%2==0: strip(road,y,y+1,270-outer,270+outer,270-outer,270+outer,Color("1f3043"),.025)
+
   for side in [-1,1]:
    var rail:float=270+side*outer
    var rail2:float=270+side*far_edge
@@ -95,6 +95,13 @@ func deck():
     for sign_x in [-1,1]:
      var tip:float=mid2+sign_x*21
      strip(road,y, end-6,mid-4,mid+4,tip-4,tip+4,tint.darkened(.33),.05)
+ # Evenly spaced joints in world space make the lower angle visible on the deck.
+ for i in range(-24,6):
+  var z:=i*2.6
+  var y:=480+z*DEPTH_SCALE*ZOOM/(1-z*DEPTH_SCALE*SLOPE)
+  if y<90 or y>860: continue
+  var outer:=edge(y)
+  strip(road,y,y+clampf((ZOOM+(y-480)*SLOPE)*1.7,.6,2),270-outer,270+outer,270-outer,270+outer,Color("1f3043"),.025)
  road.index()
  place(road.commit(),Vector3.ZERO)
  for path in paths:
@@ -275,7 +282,7 @@ func sync_swarm(b:Battle):
   var width:=98+maxf(0,offset+90)*.093+108*flare*flare
   packed[cursor]=enemy_columns[first+i]*width/(74*SCALE*k)
   packed[cursor+8]=offset/(DEPTH_SCALE*k)
-  var size:=1.17/maxf(.79,k)
+  var size:=1.17/maxf(.59,k)
   packed[cursor-3]=size
   packed[cursor+2]=size
   packed[cursor+7]=size

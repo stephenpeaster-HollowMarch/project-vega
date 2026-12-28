@@ -107,7 +107,7 @@ func volley(canvas,b,scene):
    if b.impact_count>0: end=scene.enemy_screen(end.x,end.y)
    elif b.fired_lane==1: end.x=scene.screen_x(end.x,end.y+53 if b.boss_damage else end.y)
    origin.x=scene.screen_x(origin.x,731 if i==0 else origin.y+9)
-   if i==0: origin+=Vector2(12,-74) if b.hero==Battle.Hero.NYX else Vector2(25,-13)
+   if i==0: origin+=Vector2(12,-53) if b.hero==Battle.Hero.NYX else Vector2(25,-13)
 
   var dir:=origin.direction_to(end)
   var tip:=origin.lerp(end,lead)
