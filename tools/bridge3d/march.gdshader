@@ -32,7 +32,12 @@ void vertex() {
   } else if (UV2.x != 0.0) {
    float step_phase = stride * UV2.x;
    VERTEX.z += step_phase * 0.078;
-   VERTEX.y += max(0.0,step_phase) * 0.06;
+   VERTEX.y += max(0.0,cos(phase)*UV2.x) * 0.068;
+  } else if (UV2.y != 0.0) {
+   // Swing each gauntlet against the forward leg.
+   float swing = -stride * UV2.y;
+   VERTEX.z += swing * 0.112;
+   VERTEX.y += max(0.0,swing) * 0.052;
   }
  }
 }

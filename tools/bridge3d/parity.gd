@@ -157,6 +157,11 @@ func run():
     for j in count:
      var rank=count-1-j
      var y=scene.approach(ref.enemy_y(rank))+8
+     # Effective body scale after perspective. Keep the wave prominent
+     # on arrival and preserve the original silhouette near the hero.
+     var projected=scene.buffers[0][j*12]*(scene.ZOOM+(y-480)*scene.SLOPE)
+     if y<=280: assert(projected>=1.5)
+     if y>=480: assert(is_equal_approx(projected,1.17))
      var expected=scene.world(270+(Battle.enemy_x(ref.kills+ref.passed+rank,true)-270)*scene.column(y),y)
      assert(is_equal_approx(scene.buffers[0][j*12+3],expected.x) and scene.buffers[0][j*12+11]==expected.z)
     checkpoints+=1

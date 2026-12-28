@@ -46,6 +46,8 @@ A useful first topic is how short, portrait squad shooters make the choice betwe
 
 ## Current build and handoff
 
+Use the bridge ad composition for staging within Sunbreak. The lower squad, side rewards and red mass around a giant boss should read together at phone size. First horde pass broadens the scarlet helmets and gauntlets, swings arms against the stride and enlarges distant ranks, tapering to original scale at y=480. Same positions and counts. Compared identical 60-unit waves and checked three packed 2,048-unit views. Headless march sync median 0.80 ms versus 0.75 ms previously in one local sample. Check GPU fill cost on phones. Next break up the obvious diagonal files without separating targets from shots, and slim the side cards.
+
 Steps 3–4 in /bridge/. Rear-only squads supersede the original V. Both commanders run freely. Follow the commander with acceleration limits and softer springs toward the back. The recruit mesh uses 20 floats per instance including explicit white color before custom gait data. Removing that color slot caused corrupted colors in the compatibility renderer. Save the actual shooter position on each volley. Preserve replay support for steering, bound and original movement.
 
 Each belt loops ten items at 62 screen units/s from y=145 through y=1245. Keep the transforms full size. At squad cap stop new items, let existing ones exit, and show the moving damage boost arrows. Damage still carries between items. Native clip in scratch/Trailing-squad.mp4. Check readability at the outer rails and tune the response to thumb sweeps on physical devices. Continue detailed character work.

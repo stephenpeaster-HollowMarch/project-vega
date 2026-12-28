@@ -304,11 +304,11 @@ func drone(tint:Color,facing:=1)->ArrayMesh:
   return armor([
    [Vector3(-.076,.119,0),Vector3(.105,.238,.155),Color("44132c")],
    [Vector3(.076,.119,0),Vector3(.105,.238,.155),Color("44132c")],
-   [Vector3(0,.323,.009),Vector3(.241,.173,.24),Color("8e0927"),Color("241326")],
-   [Vector3(0,.419,.002),Vector3(.15,.05,.074),tint],
+   [Vector3(0,.323,.009),Vector3(.265,.185,.24),Color("c8132a"),Color("46112a")],
+   [Vector3(0,.419,.002),Vector3(.19,.05,.115),tint],
    [Vector3(0,.332,.137),Vector3(.157,.055,.021),Color("ffe476")],
-   [Vector3(-.151,.226,-.026),Vector3(.087,.179,.176),Color("fa3523")],
-   [Vector3(.151,.226,-.026),Vector3(.087,.179,.176),Color("fa3523")]],facing)
+   [Vector3(-.151,.226,-.026),Vector3(.118,.179,.176),Color("ff3523")],
+   [Vector3(.151,.226,-.026),Vector3(.118,.179,.176),Color("ff3523")]],facing)
  # Forward-facing cobalt riflemen. The camera sees the backpack and
  # helmet stripe on the negative Z side after the instance half-turn.
  var ink:=Color("111f43")
@@ -424,7 +424,9 @@ func armor(parts:Array,facing:int)->ArrayMesh:
   var foot:=0
   if facing>0 and id<2: foot=1 if id==0 else -1
   elif facing<0 and id in [7,9]: foot=1 if id==7 else -1
-  surface.set_uv2(Vector2(foot,0))
+  var arm:=0
+  if facing>0 and id>=5: arm=1 if id==5 else -1
+  surface.set_uv2(Vector2(foot,arm))
   for index in a[Mesh.ARRAY_INDEX]:
    # Perspective exposes both side faces. The drones never rotate or cast shadows here.
    var normal:Vector3=a[Mesh.ARRAY_NORMAL][index]
@@ -577,7 +579,9 @@ func sync_swarm(b:Battle):
   var width:=98+maxf(0,offset+90)*.093+108*flare*flare
   packed[cursor]=enemy_columns[first+i]*width/(74*SCALE*k)
   packed[cursor+8]=offset/(DEPTH_SCALE*k)
-  var size:=1.17/maxf(.59,k)
+  # Keep the distant ranks legible as the causeway fans out.
+  # Ease back to the original scale before the breach line.
+  var size:=(1.17+.39*clampf(-offset/200,0,1))/maxf(.40,k)
   packed[cursor-3]=size
   packed[cursor+2]=size
   packed[cursor+7]=size
