@@ -140,6 +140,17 @@ func run():
      assert(absf(ground.x)<scene.ROAD_HALF+scene.BELT_WIDTH-.5)
      assert(absf(scene.actor_x(x,731)-270)<90)
    assert(x==target)
+ # A small squad should show individual helmets across the foreground.
+ var patrol=Game.Formation.new()
+ for tick in 90: patrol.follow(270,15)
+ scene.follow(270,1)
+ var span=Rect2(Vector2(270,820),Vector2.ZERO)
+ for i in 15:
+  var point=patrol.points[i]
+  var foot=scene.cam.unproject_position(scene.ally_world(point.x,point.y+4))
+  span=span.expand(foot)
+  assert(foot.y>784 and foot.y<866)
+ assert(span.size.x>340 and span.size.y>45)
  # Check actual imported foot joints, including a midair reversal.
  for commander in 2:
   var runner=Game.Formation.new()
@@ -176,7 +187,7 @@ func run():
     assert(absf(legs[0].foot.global_position.y-legs[1].foot.global_position.y)<.001)
  var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 48
  assert(scene.swarm.mesh.surface_get_array_index_len(0)==3*triangles+24+6)
- assert(scene.allies.mesh.surface_get_array_index_len(0)==3*triangles*13/6+6)
+ assert(scene.allies.mesh.surface_get_array_index_len(0)==3*triangles*17/6+6)
  var nyx=scene.alternate.find_children("*","MeshInstance3D",true,false)
  assert(nyx.size()==12)
  var faces:=0

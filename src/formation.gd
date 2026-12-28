@@ -21,6 +21,7 @@ var size:=.82
 var centers:=PackedFloat32Array()
 var speeds:=PackedFloat32Array()
 var occupied:=0
+var spans:=PackedFloat32Array()
 var belt_stop:=-1.0
 var density:=0.0
 
@@ -35,8 +36,11 @@ func _init():
  # Fill a loose oval, starting close to the hero. Stable ordering keeps
  # existing recruits in place when a bonus arrives or a casualty occurs.
  candidates.sort_custom(func(a,b): return priority(a)<priority(b))
+ var radius:=0.0
  for i in CAPACITY:
   var cell:=candidates[i]
+  radius=maxf(radius,absf(cell.x))
+  spans.append(radius)
   slots.append(cell)
   points.append(Vector2(270+cell.x*12.5,762+cell.y*8.4))
   phase.append(fmod(i*2.4,TAU))
@@ -44,7 +48,7 @@ func _init():
   drift.append(0)
 
 static func priority(cell:Vector2)->float:
- return cell.x*cell.x+pow((cell.y-2.0)*1.58,2)+sin(cell.x*17+cell.y*3)*.92
+ return cell.x*cell.x+pow((cell.y-1.25)*1.32,2)+sin(cell.x*17+cell.y*3)*.92
 
 # One spring per depth band handles large sweeps without expensive
 # neighbor searches. Each walker has its own stride, sway and reaction.
@@ -58,7 +62,10 @@ func follow(x:float,count:int=0):
  var packedness:=smoothstep(12,126,count)
  density=move_toward(density,packedness,.026) if previous>0 else packedness
  size=lerpf(.82,.49,density)
- var spacing:=lerpf(20,12.5,density)
+ # Open the first few files across the foreground. Recruits added
+ # later close ranks progressively, without stacking at the rails.
+ var spacing:=minf(34.0,157.0/maxf(1,spans[count-1]))
+ spacing=lerpf(spacing,12.5,density)
  for row in RANKS:
   var frequency:=7.7-row*.31
   var pull:=(x-centers[row])*frequency*frequency
@@ -66,7 +73,7 @@ func follow(x:float,count:int=0):
   speeds[row]=clampf(speeds[row]+acceleration/60,-365,365)
   centers[row]+=speeds[row]/60
  var moving:=previous!=count
- var width:=minf(157,spacing*(sqrt(float(count))*.83+.75))
+ var width:=minf(157,spacing*spans[count-1]+5)
  for i in count:
   var cell:=slots[i]
   var row:=int(cell.y)
@@ -75,7 +82,7 @@ func follow(x:float,count:int=0):
   var variation:=sin(i*2.4+1.1)
   var lag:=clampf(speeds[row]*.006,-2.1,2.1)*variation
   var goal_x:=clampf(base+offset+lag+variation*2.7,34,506)
-  var goal_y:=minf(846,762+row*lerpf(13.0,8.4,density))+sin(i*15.17)*2.5
+  var goal_y:=minf(846,762+row*lerpf(18.0,8.4,density))+sin(i*15.17)*2.5
   var old:=points[i]
   # New arrivals join from behind, never by flying through the hero.
   if i>=previous: old=Vector2(goal_x,minf(851,goal_y+12+variation*5))

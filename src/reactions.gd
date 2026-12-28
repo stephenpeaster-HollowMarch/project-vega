@@ -137,7 +137,7 @@ func volley(canvas,b,scene):
    else:
     var ground:=origin.y+9
     origin=scene.cam.unproject_position(scene.ally_world(origin.x+7*shot_size,ground))
-    origin.y-=47*shot_size
+    origin.y-=51*shot_size
 
   var dir:=origin.direction_to(end)
   var tip:=origin.lerp(end,lead)

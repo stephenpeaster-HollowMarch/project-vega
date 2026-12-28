@@ -78,7 +78,7 @@ func actor_x(x:float,y:float)->float:
 # ranks before the ability bar. Tracers use the same ground projection.
 func ally_row(y:float)->float:
  var d:=y-760
- return 767+d*3.2/(1+.0225*d)
+ return 780+d*2.75/(1+.0225*d)
 
 func ally_world(x:float,y:float)->Vector3:
  var pos:=world(270,ally_row(y))
@@ -395,18 +395,22 @@ func drone(tint:Color,facing:=1)->ArrayMesh:
  # helmet stripe on the negative Z side after the instance half-turn.
  var ink:=Color("111f43")
  var parts:=[
-  [Vector3(0,.245,0),Vector3(.21,.19,.16),ink],
-  [Vector3(0,.41,.023),Vector3(.205,.15,.18),tint],
-  [Vector3(0,.421,-.075),Vector3(.13,.04,.022),Color("b0eeff")],
-  [Vector3(0,.24,-.1),Vector3(.152,.14,.095),tint],
-  [Vector3(0,.247,-.154),Vector3(.105,.05,.022),Color("ffcb49")],
-  [Vector3(-.155,.307,.23),Vector3(.064,.078,.49),ink]]
+  [Vector3(0,.245,0),Vector3(.175,.218,.15),ink],
+  [Vector3(0,.425,.023),Vector3(.164,.155,.17),tint],
+  [Vector3(0,.407,-.067),Vector3(.116,.023,.022),Color("82ccde")],
+  [Vector3(0,.258,-.095),Vector3(.131,.154,.082),Color("203963")],
+  [Vector3(0,.27,-.14),Vector3(.082,.022,.022),Color("ffcb49")],
+  [Vector3(-.148,.327,.21),Vector3(.052,.068,.59),ink]]
  for side in [-1,1]:
-  parts.append([Vector3(side*.137,.276,.015),Vector3(.087,.129,.153),tint])
-  parts.append([Vector3(side*.082,.097,side*.025),Vector3(.094,.194,.119),ink])
- parts.append([Vector3(0,.49,.018),Vector3(.054,.015,.117),Color("94ddff")])
+  parts.append([Vector3(side*.114,.276,.015),Vector3(.087,.129,.153),tint])
+  parts.append([Vector3(side*.055,.1,side*.019),Vector3(.071,.197,.082),ink])
+ parts.append([Vector3(0,.502,.018),Vector3(.034,.012,.105),Color("94ddff")])
  for side in [-1,1]:
-  parts.append([Vector3(side*.137,.333,.017),Vector3(.09,.026,.144),Color("799bc9")])
+  parts.append([Vector3(side*.114,.333,.017),Vector3(.079,.027,.122),Color("799bc9")])
+ # Separate greaves and boots follow the same stride as their leg.
+ for side in [-1,1]:
+  parts.append([Vector3(side*.055,.103,side*.019),Vector3(.078,.071,.094),tint])
+  parts.append([Vector3(side*.055,.027,side*.019+.022),Vector3(.085,.054,.145),Color("13182b")])
  return armor(parts,facing)
 
 # Extrude clipped armor plates along Z. Keep the back faces for the six
@@ -544,7 +548,7 @@ func armor(parts:Array,facing:int)->ArrayMesh:
   var part=parts[id]
   var foot:=0
   if facing>0 and id<2: foot=1 if id==0 else -1
-  elif facing<0 and id in [7,9]: foot=1 if id==7 else -1
+  elif facing<0 and id in [7,9,13,14,15,16]: foot=1 if id in [7,13,14] else -1
   var arm:=0
   if facing>0 and id>=4: arm=1 if id==4 else -1
   surface.set_uv2(Vector2(foot,arm))
@@ -564,6 +568,8 @@ func armor(parts:Array,facing:int)->ArrayMesh:
    var corner:Vector3=a[Mesh.ARRAY_VERTEX][index]
    var v:Vector3=part[0]+corner*part[1]
    if facing>0: v=raider_vertex(id,v,corner.y>0)
+   elif id==0:
+    v.x*=1.06 if corner.y>0 else .67
    elif id==1:
     # Narrow crown and angled nape for the squad helmets.
     v.x*=.71 if corner.y>0 else 1.
@@ -864,8 +870,8 @@ func sync(b:Battle,x:float,formation):
    var scale_factor:float=2.25*formation.size/(ZOOM+(ally_row(slot.y+4)-480)*SLOPE)
    var pos:=ally_world(slot.x,slot.y+4)
    var base:=i*20
-   packed[base]=-scale_factor
-   packed[base+5]=scale_factor
+   packed[base]=-.91*scale_factor
+   packed[base+5]=1.23*scale_factor
    packed[base+10]=-scale_factor
    packed[base+3]=pos.x
    packed[base+11]=pos.z

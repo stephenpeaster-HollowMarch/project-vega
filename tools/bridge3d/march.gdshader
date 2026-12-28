@@ -16,6 +16,7 @@ void vertex() {
  float stride = sin(phase);
  float lift = stride * stride;
  if (VERTEX.y > 0.027 || UV2.x != 0.0) {
+  float ankle = 1.0 - smoothstep(.054,.196,VERTEX.y);
   float weight = smoothstep(0.035, 0.39, VERTEX.y);
   VERTEX.x += weight * stride * (friendly ? 0.01 : 0.031);
   VERTEX.y += weight * lift * (friendly ? 0.014 : 0.042);
@@ -27,10 +28,11 @@ void vertex() {
    VERTEX.y += weight * abs(walk) * pace * 0.053;
    VERTEX.z -= weight * recoil * 0.069;
    if (UV2.x != 0.0) {
-    float foot = walk * UV2.x;
+    // Keep the upper leg at the hip while the boot swings.
+    float foot = walk * UV2.x * ankle;
     VERTEX.x -= foot * lateral * 0.105;
     VERTEX.z += foot * pace * 0.074;
-    VERTEX.y += max(0.0,cos(INSTANCE_CUSTOM.x * 6.2831853)*UV2.x) * pace * 0.092;
+    VERTEX.y += max(0.0,cos(INSTANCE_CUSTOM.x * 6.2831853)*UV2.x) * pace * ankle * 0.092;
    }
   } else if (UV2.x != 0.0) {
    float step_phase = stride * UV2.x;
