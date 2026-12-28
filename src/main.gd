@@ -289,7 +289,7 @@ func target_panel(i:int):
   draw_full_squad(cx,i==0)
   return
  if in_3d():
-  for y in [236,287,354,453,565]:
+  for y in [277,354,453,565]:
    var dx:float=(battlefield.half_width(y)+battlefield.edge(y))*.5
    var px:float=battlefield.screen_x(270+(-dx if i==0 else dx),y)
    var k:float=battlefield.ZOOM+(y-480)*battlefield.SLOPE
@@ -429,10 +429,13 @@ func draw_front():
   label(cx,588,"%.1f s" % (ceilf(eta*10)/10.0),24)
  draw_boss_status()
 
+func boss_screen_y()->float:
+ return battlefield.approach(b.boss_visual_y()) if in_3d() else b.boss_visual_y()
+
 func draw_strike():
  var f:float=1-b.strike_left/Battle.STRIKE_TIME
  var player:=Vector2(battlefield.screen_x(x,731) if in_3d() else x,710)
- var source:=Vector2(battlefield.screen_x(270,b.boss_visual_y()+53) if in_3d() else 270,b.boss_visual_y())
+ var source:=Vector2(battlefield.screen_x(270,boss_screen_y()+53) if in_3d() else 270,boss_screen_y())
  var flash:float=maxf(0,1-(b.time-b.last_strike)/.23)
  for side in [-1,1]:
   var muzzle:=source+Vector2(side*53,25) if in_3d() else source
@@ -461,30 +464,57 @@ func draw_boss_status():
  elif b.boss>0:
   var eta:float=b.boss_eta()
   var tint:=RED if eta<=5 else GOLD
-  for cx in [90,450]:
-   draw_rect(Rect2(cx-78,106,156,84),INK)
-  var boss_x:float=battlefield.screen_x(270,b.boss_visual_y()+53) if in_3d() else 270.0
+  var boss_x:float=battlefield.screen_x(270,boss_screen_y()+53) if in_3d() else 270.0
   var hit:=reactions.hit_strength(1,b.time)
   if hit>0:
-   draw_rect(Rect2(12,106,156,84),Color(GOLD,hit),false,3)
-   draw_arc(Vector2(boss_x,b.boss_visual_y()),(84 if in_3d() else 58)+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
+   draw_arc(Vector2(boss_x,boss_screen_y()),(84 if in_3d() else 58)+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
   var entrance:=clampf((b.time-Battle.BOSS_AT)/1.6,0,1)
   if entrance<1:
    var color:=Color(GOLD,1-entrance*entrance)
-   var target:=Vector2(boss_x,b.boss_visual_y()+22)
+   var target:=Vector2(boss_x,boss_screen_y()+22)
    for side in [-1,1]:
     var elbow:=target+Vector2(side*(71+35*pow(1-entrance,3)),49)
     draw_polyline(PackedVector2Array([elbow-Vector2(side*22,0),elbow,elbow-Vector2(0,32)]),color,4)
-  label(90,130,"DREADNOUGHT",16,RED)
-  label(90,157,"%d HP"%int(b.boss),22)
-  draw_rect(Rect2(24,168,132,11),Color("462537"))
-  draw_rect(Rect2(24,168,132*reactions.trailing_hp/Battle.BOSS_HP,11),GOLD)
-  draw_rect(Rect2(24,168,maxf(1,132*b.boss/Battle.BOSS_HP),11),RED)
   if b.strike_left>0: eta=b.strike_left
-  label(450,133,"STRIKE IN" if b.strike_left>0 else "BOSS TO LINE",18,tint)
-  label(450,170,"%.1f s"%(ceilf(eta*10)/10),27,tint)
+  var clock:="%.1f s"%(ceilf(eta*10)/10)
+  var phase:="STRIKE IN" if b.strike_left>0 else "TO LINE"
+  var bar:=Rect2(24,168,132,11)
+  if in_3d():
+   # Keep the two coastal arches and the boss silhouette visible.
+   bevel(Rect2(69,96,402,43),BLUE.lerp(GOLD,hit))
+   label(192,116,"DREADNOUGHT   %d HP"%int(b.boss),16)
+   label(382,116,phase+"  "+clock,16,tint)
+   bar=Rect2(85,122,370,9)
+  else:
+   for cx in [90,450]:
+    draw_rect(Rect2(cx-78,106,156,84),INK)
+   if hit>0: draw_rect(Rect2(12,106,156,84),Color(GOLD,hit),false,3)
+   label(90,130,"DREADNOUGHT",16,RED)
+   label(90,157,"%d HP"%int(b.boss),22)
+   label(450,133,"STRIKE IN" if b.strike_left>0 else "BOSS TO LINE",18,tint)
+   label(450,170,clock,27,tint)
+  draw_rect(bar,Color("462537"))
+  draw_rect(Rect2(bar.position,Vector2(bar.size.x*reactions.trailing_hp/Battle.BOSS_HP,bar.size.y)),GOLD)
+  draw_rect(Rect2(bar.position,Vector2(maxf(1,bar.size.x*b.boss/Battle.BOSS_HP),bar.size.y)),RED)
   if b.hero==Battle.Hero.NYX and b.time-b.push_time<1.4 and b.boss_push>3.3 and b.time>=reactions.right_until:
    reactions.badge(self,450,199,"+%.1f s"%(b.boss_push/Battle.BOSS_SPEED),VIOLET)
+
+func bevel(rect:Rect2,tint:Color):
+ var p:=rect.position
+ var q:=rect.end
+ var outline:=PackedVector2Array([p+Vector2(13,0),Vector2(q.x,p.y),q-Vector2(13,0),Vector2(p.x,q.y),p+Vector2(13,0)])
+ draw_colored_polygon(outline,INK)
+ draw_polyline(outline,tint,2)
+
+func sunbreak_header():
+ bevel(PAUSE,BLUE)
+ for dx in [-8,8]: draw_rect(Rect2(54+dx,17,9,23),Color.WHITE)
+ bevel(GRAPHICS,BLUE)
+ label(290,36,"Use 2D",18,BLUE)
+ label(167,37,"%02d:%02d"%[int(b.time)/60,int(b.time)%60],26)
+ label(92,81,"KILLS  %d"%b.kills,17)
+ label(270,81,PILOTS[selected]+"  %d/5"%b.health,17,BLUE)
+ label(442,81,"SQUAD  %d"%b.recruits,18,BLUE)
 
 func sunbreak_controls():
  var ready:bool=b.charge>=1
@@ -535,8 +565,8 @@ func _draw():
   reds.enemies(self,b)
   blues.allies(self,b.recruits,formation)
  if b.boss>0:
-  if not in_3d(): dot(Vector2(270,b.boss_visual_y()),45,RED)
-  if not in_3d(): label(270,b.boss_visual_y()+6,"BOSS",20,INK)
+  if not in_3d(): dot(Vector2(270,boss_screen_y()),45,RED)
+  if not in_3d(): label(270,boss_screen_y()+6,"BOSS",20,INK)
 
  if playing and b.result=="":
   reactions.ability(self,b,x,battlefield if in_3d() else null)
@@ -549,24 +579,26 @@ func _draw():
   dot(Vector2(x,714),21,accent)
   label(x,721,PILOTS[selected].left(1),20,INK)
  draw_rect(Rect2(0,0,540,95),INK)
- if playing and b.result=="":
-  draw_rect(PAUSE,Color("23445d"))
-  label(59,36,"Pause",19,BLUE)
-  if battlefield:
-   label(166,36,"%02ds" % int(b.time),19,GOLD)
-   draw_rect(GRAPHICS,Color("23445d"))
-   label(290,36,"Use 2D" if in_3d() else "Use 3D",18,BLUE)
-  else:
-   label(242,36,"BREAKWATER / %02ds" % int(b.time),17,GOLD)
- else:
-  label(158,34,"BREAKWATER   /   %02ds" % int(b.time),16,GOLD)
- label(270,79,"%s  %d/5       SQUAD  %d       KILLS  %d" % [PILOTS[selected],b.health,b.recruits,b.kills],19)
  if playing and b.result=="" and in_3d():
+  sunbreak_header()
   sunbreak_controls()
- elif playing and b.result=="":
-  var bar:=Rect2(107,870,420,78)
-  portrait.paint(self,Rect2(12,866,86,86),portrait.expression(b),selected==Battle.Hero.NYX)
-  reactions.skill_bar(self,b,bar,SKILLS[selected])
+ else:
+  if playing and b.result=="":
+   draw_rect(PAUSE,Color("23445d"))
+   label(59,36,"Pause",19,BLUE)
+   if battlefield:
+    label(166,36,"%02ds" % int(b.time),19,GOLD)
+    draw_rect(GRAPHICS,Color("23445d"))
+    label(290,36,"Use 3D",18,BLUE)
+   else:
+    label(242,36,"BREAKWATER / %02ds" % int(b.time),17,GOLD)
+  else:
+   label(158,34,"BREAKWATER   /   %02ds" % int(b.time),16,GOLD)
+  label(270,79,"%s  %d/5       SQUAD  %d       KILLS  %d" % [PILOTS[selected],b.health,b.recruits,b.kills],19)
+  if playing and b.result=="":
+   var bar:=Rect2(107,870,420,78)
+   portrait.paint(self,Rect2(12,866,86,86),portrait.expression(b),selected==Battle.Hero.NYX)
+   reactions.skill_bar(self,b,bar,SKILLS[selected])
  if not playing or b.result!="":
   draw_rect(Rect2(0,0,540,960),Color("0a1424f9"))
   draw_rect(HOME,Color("23445d"))
@@ -604,7 +636,8 @@ func _draw():
    label(270,872,"Tap the ability bar or press Space",18,BLUE)
 
  if playing:
-  draw_rect(COMMENT,Color("23445d"))
+  if in_3d(): bevel(COMMENT,BLUE)
+  else: draw_rect(COMMENT,Color("23445d"))
   label(454,35,"Comment",20,BLUE)
 
  if paused:
@@ -622,7 +655,7 @@ func draw_victory(accent:Color):
   reds.enemies(self,b)
   blues.allies(self,b.recruits,formation)
   dot(Vector2(x,714),21,accent)
- var y:float=b.boss_visual_y()
+ var y:float=boss_screen_y()
  var cx:float=battlefield.screen_x(270,y+53) if in_3d() else 270.0
  var center:=Vector2(cx,y)
  var t:=minf(1,finish_time/.82)
@@ -657,7 +690,7 @@ func draw_breach():
  if not in_3d():
   reds.enemies(self,b)
   blues.allies(self,b.recruits,formation)
-  if b.boss>0: dot(Vector2(270,b.boss_visual_y()),45,RED)
+  if b.boss>0: dot(Vector2(270,boss_screen_y()),45,RED)
   dot(Vector2(x,714),21,[GOLD,VIOLET][selected])
  # The last drone has already left the active queue. Its ID survives compaction.
  var impact:=Vector2(270,Battle.LINE)

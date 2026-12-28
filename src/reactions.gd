@@ -105,7 +105,9 @@ func volley(canvas,b,scene):
   var origin:=origins[i]
   if scene:
    if b.impact_count>0: end=scene.enemy_screen(end.x,end.y)
-   elif b.fired_lane==1: end.x=scene.screen_x(end.x,end.y+53 if b.boss_damage else end.y)
+   elif b.fired_lane==1:
+    end.y=scene.approach(end.y)
+    end.x=scene.screen_x(end.x,end.y+53 if b.boss_damage else end.y)
    origin.x=scene.screen_x(origin.x,731 if i==0 else origin.y+9)
    if i==0: origin+=Vector2(12,-53) if b.hero==Battle.Hero.NYX else Vector2(25,-13)
 
@@ -136,6 +138,7 @@ func ability(canvas,b,x:float,scene):
   var progress:float=1-b.boost/Battle.REPULSE_TIME
   for i in 3:
    var y:=lerpf(684,117,progress)+i*21
+   if scene: y=scene.approach(y)
    var width:float=scene.half_width(y) if scene else 130
    var center:float=scene.screen_x(270,y) if scene else 270
    var ridge:=PackedVector2Array([Vector2(center-width,y+17),Vector2(center,y-8),Vector2(center+width,y+17)])

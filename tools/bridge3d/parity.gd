@@ -27,9 +27,15 @@ func run():
  assert(cursor==intact.size())
  scene.breakup(.91)
  for piece in scene.debris: assert(not piece.visible)
- assert(scene.half_width(115)>190 and scene.half_width(710)>130)
+ assert(scene.approach(115)>scene.DECK_TOP and scene.approach(Battle.LINE)==Battle.LINE)
+ assert(scene.half_width(scene.approach(115))>170 and scene.half_width(710)>130)
  for x in [76,464,270]:
   scene.follow(x,1)
+  for depth in [115,240,559,560,710]:
+   for px in [196,270,344]:
+    var point=scene.enemy_screen(px,depth)
+    var feet=scene.cam.unproject_position(scene.world(270+(px-270)*scene.column(point.y+8),point.y+8))
+    assert(feet.distance_to(point+Vector2(0,8))<.1)
   for y in [115,325,710,852]:
    var ground=scene.world(x,y)
    var projected=scene.cam.unproject_position(ground)
@@ -78,7 +84,7 @@ func run():
     assert(game.b.cache_number==ref.cache_number and game.b.charge==ref.charge)
     for j in count:
      var rank=count-1-j
-     var y=ref.enemy_y(rank)+8
+     var y=scene.approach(ref.enemy_y(rank))+8
      var expected=scene.world(270+(Battle.enemy_x(ref.kills+ref.passed+rank,true)-270)*scene.column(y),y)
      assert(is_equal_approx(scene.buffers[0][j*12+3],expected.x) and scene.buffers[0][j*12+11]==expected.z)
     checkpoints+=1

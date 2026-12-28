@@ -26,8 +26,16 @@ func world(px:float,py:float)->Vector3:
  var k:=ZOOM+(py-480)*SLOPE
  return Vector3((px-270)/(SCALE*k),0,(py-480)/(DEPTH_SCALE*k))
 
+# Compress only the distant approach to expose the coast. The last 150
+# simulation units, strike telegraph and player movement stay one-to-one.
+const NEAR_Y:=560.0
+const COMPRESSION:=.28
+const DECK_TOP:=220
+func approach(y:float)->float:
+ return y+maxf(0,NEAR_Y-y)*COMPRESSION
+
 func half_width(y:float)->float:
- var flare:=maxf(0,(325-y)/220)
+ var flare:=maxf(0,(360-y)/152)
  return 110+maxf(0,y-390)*.093+108*flare*flare
 
 func edge(y:float)->float:
@@ -40,6 +48,7 @@ func screen_x(px:float,y:float)->float:
  return px-cam.position.x*SCALE*(ZOOM+(y-480)*SLOPE)
 
 func enemy_screen(px:float,y:float)->Vector2:
+ y=approach(y)
  return Vector2(screen_x(270+(px-270)*column(y+8),y+8),y)
 
 func follow(x:float,dt:float):
@@ -75,14 +84,34 @@ func drum(st:SurfaceTool,pos:Vector3,r:float,h:float,tint:Color):
   st.set_normal((a+b).normalized())
   for v in [a*r,b*r,a*r+up,b*r,b*r+up,a*r+up]: st.add_vertex(pos+v)
 
+# Ground the large actors without a dynamic shadow pass over the horde.
+func contact(st:SurfaceTool,center:Vector3,radius:Vector3):
+ st.set_normal(Vector3.UP)
+ st.set_color(Color("26324b"))
+ for i in 16:
+  st.add_vertex(center)
+  for j in [i,i+1]:
+   var angle:float=j*TAU/16
+   st.add_vertex(center+Vector3(cos(angle),0,sin(angle))*radius)
+
+func ground_actor(parent:Node3D,radius:Vector3,offset:Vector3):
+ var st:=surface()
+ contact(st,offset,radius)
+ st.index()
+ var shade:=MeshInstance3D.new()
+ shade.mesh=st.commit()
+ parent.add_child(shade)
+
 func supply_tracks():
  var st:=surface()
  var metal:=Color("1a2338")
  var cyan:=Color("26eaff")
- for y in [195,236,287,354,453,565]:
+ for y in [277,354,453,565]:
   var dx:float=(half_width(y)+edge(y))*.5
   var left:=world(270-dx,y)+Vector3.UP*.1
   var right:=world(270+dx,y)+Vector3.UP*.1
+  for base in [left,right]:
+   contact(st,base+Vector3(-.2,-.06,.11),Vector3(1.13,0,1.09))
   drum(st,right,.99,.25,metal)
   drum(st,right+Vector3.UP*.25,.87,1.75,Color("ee650b"))
   drum(st,right+Vector3.UP*1.72,.94,.17,metal)
@@ -99,10 +128,24 @@ func supply_tracks():
  st.index()
  supplies=place(st.commit(),Vector3.ZERO)
 
+# One unlit distant plane. Camera translation gives the foreground rails
+# more parallax than the islands. All playable geometry stays in front.
+func coast():
+ var distance:=105.0
+ var quad:=QuadMesh.new()
+ var units:=distance/FOCAL
+ quad.size=Vector2(570,690)*units
+ var mat:=StandardMaterial3D.new()
+ mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ mat.albedo_texture=preload("res://stage/coast.png")
+ quad.material=mat
+ var island:=place(quad,cam.position+cam.basis*Vector3(0,42*units,-distance))
+ island.basis=cam.basis
+
 func deck():
  var road:=surface()
  var paths:=[surface(),surface(),surface()]
- for i in range(0,48):
+ for i in range(DECK_TOP/20,48):
   var y:=float(i*20)
   var end:=y+20
   var a:=half_width(y)
@@ -122,11 +165,6 @@ func deck():
    var line:float=270+side*a
    var line2:float=270+side*b
    var tint:=Color("59defd") if side<0 else Color("ffad38")
-   # Sun glints on the water beyond the guard rail.
-   for j in 3:
-    var sea:float=rail+side*(26+fmod(i*37+j*53,84))
-    var wave:float=y+j*6
-    strip(road,wave,wave+2,sea-11,sea+11,sea-7,sea+14,Color("66dffa") if j==0 else Color("1e90bc"),-.1)
    var marking:float=line-side*17
    var next:float=line2-side*17
    strip(road,y,y+12,marking-5,marking+5,next-5-side*6,next+5-side*6,Color("ffbb36"),.034)
@@ -155,7 +193,7 @@ func deck():
  for i in range(-24,6):
   var z:=i*2.6
   var y:=480+z*DEPTH_SCALE*ZOOM/(1-z*DEPTH_SCALE*SLOPE)
-  if y<90 or y>860: continue
+  if y<DECK_TOP or y>860: continue
   var outer:=edge(y)
   strip(road,y,y+clampf((ZOOM+(y-480)*SLOPE)*1.7,.6,2),270-outer,270+outer,270-outer,270+outer,Color("656577"),.025)
  road.index()
@@ -332,6 +370,7 @@ func _ready():
  env.ambient_light_color=Color("bac9e1")
  env.ambient_light_energy=.72
  cam.environment=env
+ coast()
  deck()
  supply_tracks()
  var red:=drone(Color("ff294a"))
@@ -367,6 +406,8 @@ func _ready():
  ring_mat.albedo_color=Color("ffba45")
  ring.material=ring_mat
  marker=place(ring,Vector3.ZERO)
+ ground_actor(marker,Vector3(.69,0,.38),Vector3(-.15,-.009,.02))
+ ground_actor(boss,Vector3(1.47,0,.87),Vector3(-.15,.035,.12))
 
 var last_formation
 var last_revision:=-1
@@ -388,10 +429,10 @@ func sync_swarm(b:Battle):
  for j in count:
   var i:=count-1-j
   var y:=b.enemy_y(i) if repelled else b.threats[b.head+i]
-  var offset:float=y+8-480
+  var offset:float=y+maxf(0,NEAR_Y-y)*COMPRESSION+8-480
   var k:=ZOOM+offset*SLOPE
   # Inline the width curve in the packed loop to avoid two calls per drone.
-  var flare:=maxf(0,(-155-offset)/220)
+  var flare:=maxf(0,(-120-offset)/152)
   var width:=98+maxf(0,offset+90)*.093+108*flare*flare
   packed[cursor]=enemy_columns[first+i]*width/(74*SCALE*k)
   packed[cursor+8]=offset/(DEPTH_SCALE*k)
@@ -416,7 +457,7 @@ func sync(b:Battle,x:float,formation):
   last_formation=formation
   last_revision=formation.revision
  boss.visible=b.boss>0
- var boss_anchor:=b.boss_visual_y()+53
+ var boss_anchor:=approach(b.boss_visual_y())+53
  boss.position=world(270,boss_anchor)
  boss.scale=Vector3.ONE*1.17/(ZOOM+(boss_anchor-480)*SLOPE)
  supplies.visible=b.recruits<256
