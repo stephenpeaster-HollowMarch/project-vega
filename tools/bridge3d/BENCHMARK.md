@@ -62,3 +62,22 @@ WebSocket delivery can delay every later frame behind one lost packet. The earli
 2. Run the same deterministic route and stress scene on each device for 15 minutes after warmup, on Wi-Fi and cellular. Measure actual RTT, jitter, dropped frames, throughput, reconnects, battery and thermal throttling. Repeat with 30/80/150 ms RTT and 0/1/3% loss on an isolated network emulator. Test orientation changes, multitouch steering, ability taps and feedback overlays.
 3. Record high-speed video of finger or key press and the first visible lane change, then compare with instrumented timings. Use at least 100 input samples per profile. Proposed engineering targets are 60 unique FPS with p95 frame interval below 20 ms and p95 input-to-display under 120 ms on the nearby server profile.
 4. Compare compressed and native captures at the same frame, including braid, orange mesh, cannon vents, dense red enemies and HUD text. Compare at normal viewing size on both screens. Require human review alongside objective metrics. Preserve enemy counts, character detail and effects. Record failed profiles and adjust delivery or hardware before making a support claim.
+
+## Crowd transform cost
+
+From the project root, run the real bridge scene with the headless renderer.
+
+```sh
+stage=$(bash tools/bridge3d/prepare-measure.sh)
+godot --headless --path "$stage" -s stage/render_cost.gd
+```
+
+The fixture repeats three frozen states with 2,048 enemies and 256 stationary recruits. Each phase warms up for 30 updates and samples 180 calls to the bridge sync routine. Recovery keeps the Repulse offsets and sets the ability timer to zero. The simulation clock stays frozen, so these timings exclude simulation, new spawns, cold cache, rendering and network costs.
+
+| Phase | Previous median / p95 µs | Cached median / p95 µs |
+|---|---:|---:|
+| March | 1919 / 2836 | 336 / 686 |
+| Repulse | 2395 / 5343 | 980 / 1815 |
+| Recovery | 2369 / 3986 | 891 / 1773 |
+
+Single runs on the same cloud workspace with Godot 4.7.2. The previous run used b7ed5e0. The cached version stores one float per enemy ID encountered, reuses columns across retries and computes depth directly into the instance buffer. The fixed-length mission bounds cache growth. Revisit the cache before adding endless waves.

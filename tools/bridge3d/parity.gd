@@ -38,8 +38,10 @@ func run():
     assert(scene.boss.visible==(ref.boss>0))
     assert(game.b.health==ref.health and game.b.kills==ref.kills and game.b.result==ref.result)
     assert(game.b.cache_number==ref.cache_number and game.b.charge==ref.charge)
-    if count:
-     assert(is_equal_approx(scene.buffers[0][(count-1)*12+11],scene.world(270,ref.enemy_y(0)+8).z))
+    for j in count:
+     var rank=count-1-j
+     var expected=scene.world(Battle.enemy_x(ref.kills+ref.passed+rank,true),ref.enemy_y(rank)+8)
+     assert(scene.buffers[0][j*12+3]==expected.x and scene.buffers[0][j*12+11]==expected.z)
     checkpoints+=1
    if ref.result!="":break
   assert(game.history.size()>0 and ref.result==("Vega fell" if strategy==0 else "Bridge secured"))

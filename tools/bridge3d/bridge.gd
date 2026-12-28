@@ -1,8 +1,11 @@
 extends Node3D
 
+const Battle=preload("res://src/battle.gd")
+var enemy_columns:=PackedFloat32Array()
 const HERO=preload("res://stage/vega.glb")
 const ANGLE=PI*0.30
 const SCALE=45.0
+const DEPTH_SCALE=SCALE*sin(ANGLE)
 var swarm:=MultiMesh.new()
 var allies:=MultiMesh.new()
 var buffers:=[PackedFloat32Array(),PackedFloat32Array()]
@@ -13,7 +16,7 @@ var lit:MeshInstance3D
 var marker:MeshInstance3D
 
 func world(px:float,py:float)->Vector3:
- return Vector3((px-270)/SCALE,0,(py-480)/(SCALE*sin(ANGLE)))
+ return Vector3((px-270)/SCALE,0,(py-480)/DEPTH_SCALE)
 
 func place(shape:Mesh,pos:Vector3)->MeshInstance3D:
  var node:=MeshInstance3D.new()
@@ -32,7 +35,16 @@ func block(at:Vector3,size:Vector3,color:Color)->MeshInstance3D:
 
 # Bake a single low-cost armored drone mesh with a contrasting visor.
 func drone(tint:Color,facing:=1)->ArrayMesh:
- var shoulder:=Color("11639b") if facing<0 else tint.darkened(.34)
+ if facing>0:
+  # Side thrusters frame a dark faceplate. Keep six solids per drone.
+  return armor([
+   [Vector3(0,.12,.025),Vector3(.21,.20,.22),Color("56132c")],
+   [Vector3(0,.31,.015),Vector3(.245,.25,.24),tint],
+   [Vector3(0,.33,.147),Vector3(.238,.14,.036),Color("241932")],
+   [Vector3(0,.35,.17),Vector3(.17,.065,.018),Color("ffec8d")],
+   [Vector3(-.157,.23,-.064),Vector3(.074,.24,.34),tint.darkened(.19)],
+   [Vector3(.157,.23,-.064),Vector3(.074,.24,.34),tint.darkened(.19)]],facing)
+ var shoulder:=Color("11639b")
  var parts:=[
   [Vector3(0,.22,0),Vector3(.25,.22,.19),tint.darkened(.2)],
   [Vector3(0,.393,0),Vector3(.316,.195,.28),tint],
@@ -188,16 +200,31 @@ func _ready():
 var last_formation
 var last_revision:=-1
 
-func sync(b,x:float,formation):
- var count:int=b.threats.size()-b.head
+# Enemy IDs survive queue compaction. Their horizontal coordinates never
+# change, so a new wave only adds columns for enemies we haven't seen yet.
+func sync_swarm(b:Battle):
+ var count:=b.threats.size()-b.head
  if count>swarm.instance_count: allocate(swarm,0,count)
  swarm.visible_instance_count=count
+ if count==0: return
+ var first:=b.kills+b.passed
+ var end:=first+count
+ for id in range(enemy_columns.size(),end):
+  enemy_columns.append((Battle.enemy_x(id,true)-270)/SCALE)
+ var packed:PackedFloat32Array=buffers[0]
+ var cursor:=3
+ var repelled:=first<b.repulse_first+b.repulse_offsets.size()
  for j in count:
   var i:=count-1-j
-  var pos:=world(b.enemy_x(i+b.kills+b.passed,true),b.enemy_y(i)+8)
-  buffers[0][j*12+3]=pos.x
-  buffers[0][j*12+11]=pos.z
- if count: swarm.buffer=buffers[0]
+  var y:=b.enemy_y(i) if repelled else b.threats[b.head+i]
+  packed[cursor]=enemy_columns[first+i]
+  packed[cursor+8]=(y+8-480)/DEPTH_SCALE
+  cursor+=12
+ buffers[0]=packed
+ swarm.buffer=packed
+
+func sync(b:Battle,x:float,formation):
+ sync_swarm(b)
  allies.visible_instance_count=b.recruits
  if b.recruits and (last_formation!=formation or last_revision!=formation.revision):
   for i in formation.points.size():

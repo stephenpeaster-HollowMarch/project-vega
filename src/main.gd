@@ -235,6 +235,12 @@ func draw_boss_status():
   draw_rect(Rect2(12,108,156,67),INK)
   label(90,134,"BOSS IN",18,GOLD)
   label(90,163,"%d s"%b.boss_countdown(),26)
+  draw_rect(Rect2(372,108,156,67),INK)
+  label(450,134,"FINAL WAVE",17,GOLD)
+  label(450,161,"Hold center",19)
+  # A shrinking five-step bar counts down even with sound muted.
+  for i in 5:
+   draw_rect(Rect2(12+i*32,178,28,7),GOLD if i<b.boss_countdown() else Color("34445a"))
  elif b.boss>0:
   var eta:float=b.boss_eta()
   var tint:=RED if eta<=5 else GOLD
@@ -244,7 +250,14 @@ func draw_boss_status():
   if hit>0:
    draw_rect(Rect2(12,106,156,84),Color(GOLD,hit),false,3)
    draw_arc(Vector2(270,b.boss_y),58+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
-  label(90,130,"BOSS",18,RED)
+  var entrance:=clampf((b.time-Battle.BOSS_AT)/1.6,0,1)
+  if entrance<1:
+   var color:=Color(GOLD,1-entrance*entrance)
+   var target:=Vector2(270,b.boss_y+22)
+   for side in [-1,1]:
+    var elbow:=target+Vector2(side*(71+35*pow(1-entrance,3)),49)
+    draw_polyline(PackedVector2Array([elbow-Vector2(side*22,0),elbow,elbow-Vector2(0,32)]),color,4)
+  label(90,130,"DREADNOUGHT",16,RED)
   label(90,157,"%d HP"%int(b.boss),22)
   draw_rect(Rect2(24,168,132,11),Color("462537"))
   draw_rect(Rect2(24,168,maxf(1,132*b.boss/Battle.BOSS_HP),11),RED)
