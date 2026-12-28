@@ -3,9 +3,12 @@ uniform float clock;
 uniform float newest;
 uniform bool friendly;
 uniform float recoil;
+varying float haze;
 
 
 void vertex() {
+ // Subtle coastal haze on distant enemies, shared across each silhouette.
+ haze = friendly ? 0.0 : .29 * smoothstep(4.,26.,-MODEL_MATRIX[3].z);
  // Spawn order is reversed for enemies. Keep phase attached to the
  // individual as recruits arrive and the front ranks disappear.
  float unit = friendly ? float(INSTANCE_ID) : newest - float(INSTANCE_ID);
@@ -42,5 +45,5 @@ void vertex() {
  }
 }
 void fragment() {
- ALBEDO = COLOR.rgb;
+ ALBEDO = mix(COLOR.rgb,vec3(.60,.77,.94),haze);
 }

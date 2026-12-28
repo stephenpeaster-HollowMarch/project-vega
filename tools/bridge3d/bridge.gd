@@ -32,21 +32,29 @@ func world(px:float,py:float)->Vector3:
 # simulation units, strike telegraph and player movement stay one-to-one.
 const NEAR_Y:=560.0
 const COMPRESSION:=.28
-const DECK_TOP:=220
+const RUNWAY:=NEAR_Y-115.0
+const FAR_SIZE:=.36
+const NEAR_SIZE:=1.17
+const DECK_TOP:=200
 # The first visible helmet is already targetable above the launch trench.
 const TRENCH_END:=260.0
 const ENTRY_FEET:=115.0+(NEAR_Y-115.0)*COMPRESSION+8
 const ENTRY_DROP:=.245
 
 func approach(y:float)->float:
- return y+maxf(0,NEAR_Y-y)*COMPRESSION
+ var remaining:=maxf(0,NEAR_Y-y)
+ return y+remaining*remaining*(COMPRESSION/RUNWAY)
+
+# Projected size relative to a unit at the camera plane. The last stretch
+# retains the existing breach silhouette and unmodified attack timing.
+func depth_size(feet:float)->float:
+ return lerpf(FAR_SIZE,NEAR_SIZE,clampf((feet-ENTRY_FEET)/(NEAR_Y-ENTRY_FEET),0,1))
 
 func half_width(y:float)->float:
- var flare:=maxf(0,(360-y)/152)
- return 110+maxf(0,y-390)*.093+108*flare*flare
+ return 110+maxf(0,y-390)*.093-50*smoothstep(0,1,(390-y)/170)
 
 func edge(y:float)->float:
- return half_width(y)+103+maxf(0,y-400)*.09
+ return half_width(y)+103+maxf(0,y-400)*.09-46*(1-smoothstep(190,354,y))
 
 func column(y:float)->float:
  return (half_width(y)-12)/74
@@ -55,8 +63,8 @@ func screen_x(px:float,y:float)->float:
  return px-cam.position.x*SCALE*(ZOOM+(y-480)*SLOPE)
 
 func enemy_screen(px:float,y:float)->Vector2:
- y=approach(y)
- return Vector2(screen_x(270+(px-270)*column(y+8),y+8),y)
+ var feet:=approach(y)+8
+ return Vector2(screen_x(270+(px-270)*column(feet),feet),feet-8*depth_size(feet)/NEAR_SIZE)
 
 var lean:=0.0
 var last_x:=270.0
@@ -124,13 +132,16 @@ const ROWS:=Battle.Conveyor.ROWS
 const ENTRY:=Battle.Conveyor.ENTRY
 
 func supply_x(lane:int,y:float)->float:
- # Curve toward the outer rails before passing the firing line.
- var belt:=(half_width(y)+edge(y))*.5+91*(1-smoothstep(200,258,y))
+ # Stay between the narrowing rails all the way to the horizon.
+ var belt:=(half_width(y)+edge(y))*.5
  return 270+(lane-1)*lerpf(belt,245,smoothstep(540,718,y))
+
+func supply_scale(row:float)->float:
+ return .52+.48*smoothstep(200,350,row)
 
 func supply_target(lane:int,row:float=active_row)->Vector2:
  var k:=ZOOM+(row-480)*SLOPE
- return Vector2(screen_x(supply_x(lane,row),row),row-50*k)
+ return Vector2(screen_x(supply_x(lane,row),row),row-50*k*supply_scale(row))
 
 func supply_tracks():
  add_child(supplies)
@@ -188,6 +199,11 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
    nearest=absf(y-ACTIVE_PAD)
    active_row=belt_rows[i]
   if y<ENTRY+drain_time*Battle.Conveyor.SPEED: continue
+  # Before becoming targetable, rise through the far deck. Keep the
+  # actual belt clock and all targetable rows at their original positions.
+  var row:float=y if y>=240 else 207+33*pow(inverse_lerp(ENTRY,240,y),2)
+  var lift:=smoothstep(ENTRY,240,y)
+  var basis:=Basis.IDENTITY.scaled(Vector3.ONE*supply_scale(row))
   for side in 2:
    var lane:=side*2
    var state:=Color(0,0,0,float(i)/ROWS if side==0 else 0.0)
@@ -199,9 +215,9 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
     state.r=clampf(1-(seconds-item.hit_at)/.105,0,1)
     state.g=1-float(item.hp)/item.maximum
     state.b=1 if items.focus[lane]==item else 0
-   var pos:=world(supply_x(lane,y),y)+Vector3.UP*.1
+   var pos:=world(supply_x(lane,row),row)+Vector3.UP*(.1-2.15*(1-lift))
    var slot:int=counts[side]
-   belts[side].set_instance_transform(slot,Transform3D(Basis.IDENTITY,pos))
+   belts[side].set_instance_transform(slot,Transform3D(basis,pos))
    belts[side].set_instance_color(slot,Color.WHITE)
    belts[side].set_instance_custom_data(slot,state)
    counts[side]+=1
@@ -259,8 +275,8 @@ func deck():
     strip(road,y,y+4,270-a,270+a,270-a+4,270+a-4,Color("53536b"),.03)
     strip(road,end-3,end,270-b-3,270+b+3,270-b,270+b,Color("303346"),.03)
     for n in range(-4,5):
-     var x:=270+n*32
-     strip(road,y+4,y+6,x-10,x+10,x-10,x+10,Color("ff5c32"),.04)
+     var x:=270+n*(a-6)/4
+     strip(road,y+4,y+6,x-4,x+4,x-4,x+4,Color("ff5c32"),.04)
     continue
    var col:=Color("aea198") if lane==1 else Color("4d5367")
    strip(road,y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],col)
@@ -278,8 +294,8 @@ func deck():
    strip(road,y,end,inner-1,inner+1,inner2-1,inner2+1,Color("867f80"),.022)
    strip(road,y,end,line-9,line+9,line2-9,line2+9,Color("bbc8db"),.019)
    for inset in [18,82]:
-    var seam:float=line+side*inset
-    var seam2:float=line2+side*inset
+    var seam:float=lerpf(line,rail,inset/103.0)
+    var seam2:float=lerpf(line2,rail2,inset/103.0)
     strip(road,y,end,seam-2,seam+2,seam2-2,seam2+2,Color("192438"),.024)
     strip(road,y,end,seam+2,seam+3.5,seam2+2,seam2+3.5,Color("939baa"),.026)
    if i%3==0:
@@ -655,19 +671,19 @@ func sync_swarm(b:Battle):
  for j in count:
   var i:=count-1-j
   var y:=b.enemy_y(i) if repelled else b.threats[b.head+i]
-  var offset:float=y+maxf(0,NEAR_Y-y)*COMPRESSION+8-480
+  # Inline approach, column and depth_size in the per-raider loop.
+  # Parity checks all three against the projection used by the tracers.
+  var remaining:=maxf(0,NEAR_Y-y)
+  var feet:=y+remaining*remaining*(COMPRESSION/RUNWAY)+8
+  var offset:=feet-480
   var k:=ZOOM+offset*SLOPE
-  # Inline the width curve in the packed loop to avoid two calls per drone.
-  var flare:=maxf(0,(-120-offset)/152)
-  var width:=98+maxf(0,offset+90)*.093+108*flare*flare
-  packed[cursor]=enemy_columns[first+i]*width/(74*SCALE*k)
+  var width:=98+maxf(0,feet-390)*.093-50*smoothstep(0,1,(390-feet)/170)
+  packed[cursor]=enemy_columns[first+i]*(width/74)/(SCALE*k)
   packed[cursor+8]=offset/(DEPTH_SCALE*k)
-  # Keep the distant ranks legible as the causeway fans out.
-  # Ease back to the original scale before the breach line.
-  var size:=(1.17+.39*clampf(-offset/200,0,1))/maxf(.40,k)
-  # Lower the whole model on entry, preserving full scale and aim.
+  var size:=lerpf(FAR_SIZE,NEAR_SIZE,clampf((feet-ENTRY_FEET)/(NEAR_Y-ENTRY_FEET),0,1))/k
+  # Clear the trench before the boots reach the front lip.
   # Always reset reused slots, including after a Repulse.
-  packed[cursor+4]=-size*ENTRY_DROP*(1.0-smoothstep(ENTRY_FEET,TRENCH_END,offset+480)) if offset<TRENCH_END-480 else 0.0
+  packed[cursor+4]=-size*ENTRY_DROP*(1.0-smoothstep(ENTRY_FEET,TRENCH_END-3,feet)) if offset<TRENCH_END-480 else 0.0
   packed[cursor-3]=size
   packed[cursor+2]=size
   packed[cursor+7]=size
@@ -724,7 +740,7 @@ func pose_boss(b:Battle):
  var rise:=smoothstep(0,.54,age) if entering else 1.0
  var advance:=smoothstep(.16,STOMP_TIME,age) if entering else 1.0
  var anchor:=lerpf(TRENCH_END-3,boss_target(b.boss_visual_y())+53,advance)
- var size:=1.17/(ZOOM+(anchor-480)*SLOPE)
+ var size:=depth_size(anchor)/(ZOOM+(anchor-480)*SLOPE)
  var settle:=0.0
  if age>=STOMP_TIME and age<STOMP_TIME+.32:
   settle=sin(PI*(age-STOMP_TIME)/.32)

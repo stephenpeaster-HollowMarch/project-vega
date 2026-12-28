@@ -328,7 +328,7 @@ func cache_caption()->String:
 func draw_pickups(lane:int):
  if not b.belt: return
  for item in b.belt.tracks[lane]:
-  if item.y>1000: continue
+  if item.y>1000 or item.y<220: continue
   var p:Vector2=battlefield.supply_target(lane,item.y)
   if p.x< -40 or p.x>580: continue
   var tint:=BLUE if lane==0 else GOLD
@@ -346,7 +346,7 @@ func draw_pickups(lane:int):
   var center:=Vector2(p.x,item.y-5)
   reactions.glow(self,center,Vector2(114,54),Color(tint,.3+.14*light))
   draw_set_transform(center,0,Vector2(1,.43))
-  var radius:float=45*(battlefield.ZOOM+(item.y-480)*battlefield.SLOPE)
+  var radius:float=45*battlefield.supply_scale(item.y)*(battlefield.ZOOM+(item.y-480)*battlefield.SLOPE)
   draw_arc(Vector2.ZERO,radius+3,0,TAU,24,Color(tint,.2+.12*light),8,true)
   draw_arc(Vector2.ZERO,radius+3,0,TAU,24,Color(tint,.6),2,true)
   draw_set_transform(Vector2.ZERO)
@@ -363,10 +363,10 @@ func draw_pickups(lane:int):
   # Separate the reward and durability so the actual model stays visible.
   var width:=110 if item.effect==Battle.Conveyor.POWER else 94 if item.blocked else 70
   var px:=clampf(p.x,width*.5+3,537-width*.5)
-  var top:float=item.y-81
+  var top:float=item.y-81+24*(1-battlefield.supply_scale(item.y))
   var panel:=Rect2(px-width*.5,top,width,25)
   var text_color:=Color.WHITE if aimed else tint
-  var opacity:=1.0-smoothstep(600,672,item.y)
+  var opacity:=smoothstep(220,240,item.y)*(1.0-smoothstep(600,672,item.y))
   if opacity<=0: continue
   draw_rect(panel,Color(INK,.91*opacity))
   draw_rect(Rect2(px-width*.5,top,width,2),Color(tint,opacity))
@@ -440,6 +440,7 @@ func draw_full_squad(cx:int,left:bool):
  # At capacity the conveyors carry damage boosts instead of recruits.
  if in_3d():
   for y in battlefield.belt_rows:
+   if y<220: continue
    var px:float=battlefield.screen_x(battlefield.supply_x(side,y),y)
    var power:float=1.0 if y<600 else .45
    for dy in [0,10]:

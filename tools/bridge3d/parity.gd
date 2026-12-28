@@ -45,7 +45,10 @@ func run():
  scene.breakup(.91)
  for piece in scene.debris: assert(not piece.visible)
  assert(scene.approach(115)>scene.DECK_TOP and scene.approach(Battle.LINE)==Battle.LINE)
- assert(scene.half_width(scene.approach(115))>170 and scene.half_width(710)>130)
+ assert(scene.half_width(scene.approach(115))<scene.half_width(390) and scene.half_width(710)>130)
+ assert(scene.depth_size(scene.ENTRY_FEET)*3<scene.depth_size(560))
+ assert(scene.approach(135)-scene.approach(115)<10)
+ assert(scene.approach(580)-scene.approach(560)==20)
  game.steer(game.DEPLOY.get_center(),true)
  for x in [76,464,270]:
   scene.follow(x,1)
@@ -58,8 +61,9 @@ func run():
   for depth in [115,240,559,560,710]:
    for px in [196,270,344]:
     var point=scene.enemy_screen(px,depth)
-    var feet=scene.cam.unproject_position(scene.world(270+(px-270)*scene.column(point.y+8),point.y+8))
-    assert(feet.distance_to(point+Vector2(0,8))<.1)
+    var row=scene.approach(depth)+8
+    var feet=scene.cam.unproject_position(scene.world(270+(px-270)*scene.column(row),row))
+    assert(absf(feet.x-point.x)<.1 and feet.y-point.y>2 and feet.y-point.y<8.1)
   for y in [115,325,710,852]:
    var ground=scene.world(x,y)
    var projected=scene.cam.unproject_position(ground)
@@ -175,11 +179,11 @@ func run():
     for j in count:
      var rank=count-1-j
      var y=scene.approach(ref.enemy_y(rank))+8
-     # Effective body scale after perspective. Keep the wave prominent
-     # on arrival and preserve the original silhouette near the hero.
+     # Test the actual projected scale across the entire approach.
      var projected=scene.buffers[0][j*12]*(scene.ZOOM+(y-480)*scene.SLOPE)
-     if y<=280: assert(projected>=1.5)
-     if y>=480: assert(is_equal_approx(projected,1.17))
+     assert(is_equal_approx(projected,scene.depth_size(y)))
+     if y<=280: assert(projected<.46)
+     if y>=560: assert(is_equal_approx(projected,1.17))
      var expected=scene.world(270+(Battle.enemy_x(ref.kills+ref.passed+rank,true)-270)*scene.column(y),y)
      assert(is_equal_approx(scene.buffers[0][j*12+3],expected.x) and scene.buffers[0][j*12+11]==expected.z)
     checkpoints+=1
