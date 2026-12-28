@@ -276,7 +276,28 @@ func run():
  var entry_pose=scene.boss.transform
  scene.pose_boss(duel)
  assert(scene.boss.transform.is_equal_approx(entry_pose))
+ # Swing one boot at a time, with the planted foot moving back under the hull.
+ duel.time=Battle.BOSS_AT+scene.STOMP_TIME+1.16*1.22
+ scene.pose_boss(duel)
+ var planted=scene.joints[2].position
+ assert(scene.joints[4].position.y>planted.y+.2)
+ duel.time+=.08
+ scene.pose_boss(duel)
+ assert(scene.joints[2].position.z<planted.z)
  duel.boss_y=Battle.LINE
+ duel.strike_left=Battle.STRIKE_TIME
+ scene.pose_boss(duel)
+ var relaxed=scene.cannon_screen(1)
+ duel.strike_left=.04
+ scene.pose_boss(duel)
+ var ready=scene.cannon_screen(1)
+ assert(ready.y<relaxed.y-5)
+ scene.pose_boss(duel)
+ assert(ready.is_equal_approx(scene.cannon_screen(1)))
+ scene.breakup(0)
+ for i in scene.joints.size():
+  assert(scene.debris[i].global_transform.is_equal_approx(scene.joints[i].global_transform))
+ scene.breakup(-1)
  for pilot in 2:
   duel.hero=pilot
   for edge in [56,484]:

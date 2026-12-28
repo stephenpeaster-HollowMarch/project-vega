@@ -429,6 +429,7 @@ func dreadnought()->ArrayMesh:
  intact.index()
  return intact.commit()
 
+var joints:Array[MeshInstance3D]=[]
 var debris:Array[MeshInstance3D]=[]
 var pivots:=PackedVector3Array()
 
@@ -441,9 +442,11 @@ func breakup(time:float):
   var pivot:=pivots[i]
   var velocity:=Vector3(pivot.x*4.4,3.5+pivot.y*1.4,-1.8 if i==1 else 1.4)
   var offset:=velocity*time-Vector3.UP*10*time*time
-  piece.position=boss.position+(pivot+offset)*boss.scale.x
-  piece.rotation=Vector3(time*(2+i),time*pivot.x*4,-time*pivot.x*6)
-  piece.scale=boss.scale*(1-.98*smoothstep(.42,.9,time))
+  # Scatter from the final articulated frame, including shoulder recoil.
+  piece.transform=boss.transform*joints[i].transform
+  piece.position+=offset*boss.scale.x
+  var spin:=Basis.from_euler(Vector3(time*(2+i),time*pivot.x*4,-time*pivot.x*6))
+  piece.basis=(spin*piece.basis).scaled(Vector3.ONE*(1-.98*smoothstep(.42,.9,time)))
 
 # Shape the six rigid volumes once at mesh creation. Keep the back and
 # underside hidden from the fixed camera, including at the outer rails.
@@ -580,6 +583,14 @@ func _ready():
   unit.multimesh=batch
   add_child(unit)
  boss=place(dreadnought(),Vector3.ZERO)
+ # Keep the assembled mesh as a reference for parity, render the six joints.
+ boss.layers=0
+ for i in debris.size():
+  var joint:=MeshInstance3D.new()
+  joint.mesh=debris[i].mesh
+  joint.position=pivots[i]
+  boss.add_child(joint)
+  joints.append(joint)
  hero=HERO.instantiate()
  add_child(hero)
  hero.rotation.y=PI
@@ -676,13 +687,40 @@ func strike_target(pilot:int)->Vector2:
  return cam.unproject_position(torso.global_position)
 
 func cannon_screen(side:int)->Vector2:
- return cam.unproject_position(boss.to_global(Vector3(side*1.04,1,1.42)))
+ var arm:=joints[3 if side<0 else 5]
+ return cam.unproject_position(arm.to_global(Vector3(0,-.59,1.6)))
+
+func march_boss(b:Battle,age:float):
+ # Fade out the stride before contact so both feet brace before firing.
+ var walk:=smoothstep(STOMP_TIME,STOMP_TIME+.42,age)*smoothstep(0,24,Battle.LINE-b.boss_visual_y())
+ var phase:=(age-STOMP_TIME)*TAU/1.16
+ var sway:=sin(phase)*walk
+ var load:=smoothstep(0,.8,1-b.strike_left/Battle.STRIKE_TIME) if b.strike_left>0 else 0.0
+ var elapsed:=b.time-b.last_strike
+ var release:=1.0-smoothstep(0,.28,elapsed)
+ var recoil:=smoothstep(0,.065,elapsed)*(1.0-smoothstep(.065,.34,elapsed))
+ var brace:=maxf(load,release)
+ var weight:=Vector3(-.09*sway,.095*absf(sway)-.13*brace,-.15*recoil)
+ joints[0].position=pivots[0]+weight
+ joints[1].position=pivots[1]+weight+Vector3.UP*(.033*sin(age*5)-.06*brace)
+ joints[1].rotation.x=.12*brace-.15*recoil
+ for i in [2,4]:
+  var side:=signf(pivots[i].x)
+  var lift:=maxf(0,side*sway)
+  var step_z:=-side*cos(phase)*walk
+  joints[i].position=pivots[i]+Vector3(0,.27*lift,.12+.28*step_z)
+  joints[i].rotation.x=-.19*lift
+  var arm:=joints[i+1]
+  arm.position=pivots[i+1]+weight+Vector3(side*.09*brace,.04*step_z,-.24*recoil)
+  arm.rotation=Vector3(-.15*step_z-.29*brace-.16*recoil,-side*.09*brace,0)
 
 func pose_boss(b:Battle):
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
  # trench later, but that must never replay the entrance or its impact.
+ boss.visible=b.boss>0
+ if not boss.visible: return
  var age:=b.time-Battle.BOSS_AT
- var entering:=b.boss>0 and age>=0 and age<STOMP_TIME
+ var entering:=age>=0 and age<STOMP_TIME
  var rise:=smoothstep(0,.54,age) if entering else 1.0
  var advance:=smoothstep(.16,STOMP_TIME,age) if entering else 1.0
  var anchor:=lerpf(TRENCH_END-3,boss_target(b.boss_visual_y())+53,advance)
@@ -690,13 +728,14 @@ func pose_boss(b:Battle):
  var settle:=0.0
  if age>=STOMP_TIME and age<STOMP_TIME+.32:
   settle=sin(PI*(age-STOMP_TIME)/.32)
- boss.visible=b.boss>0
+ march_boss(b,age)
  boss.position=world(270,anchor)-Vector3.UP*size*(1.24*(1-rise)+.12*settle)
  boss.rotation=Vector3(.14*(1-rise)+.09*settle,0,sin(b.time*3)*.024)
  boss.scale=Vector3.ONE*size
  # Track the visor until the chest clears the deck.
  var target:=Vector3(0,1.99,.69).lerp(Vector3(0,1.18,1),rise)
- boss_focus=cam.unproject_position(boss.to_global(target))
+ var joint:=1 if rise<.5 else 0
+ boss_focus=cam.unproject_position(joints[joint].to_global(target-pivots[joint]))
 
 func muzzle(x:float,pilot:int)->Vector2:
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle

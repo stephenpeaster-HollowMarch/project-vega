@@ -557,7 +557,17 @@ func draw_strike():
  var flash:float=maxf(0,1-(b.time-b.last_strike)/.23)
  for side in [-1,1]:
   var muzzle:Vector2=battlefield.cannon_screen(side) if in_3d() else source
-  if in_3d(): draw_line(muzzle,player,Color(INK,.65),6+3*f,true)
+  if in_3d():
+   var energy:=smoothstep(.08,.96,f)
+   var diameter:=46+energy*54+flash*90
+   reactions.glow(self,muzzle,Vector2.ONE*diameter,Color("ff5316",.35+.55*energy))
+   for i in 6:
+    var t:=fmod(f*2.0+i*.37,1.0)
+    var ray:=Vector2.from_angle(i*TAU/6+side*f*1.7)
+    var point:=muzzle+ray*(11+26*(1-t))
+    draw_line(point,point+ray*(2+6*energy),Color(GOLD,energy*sin(PI*t)),2,true)
+   draw_circle(muzzle,5+5*energy+8*flash,Color(Color.WHITE,.4+.6*energy),true,-1,true)
+   draw_line(muzzle,player,Color(INK,.65),6+3*f,true)
   draw_line(muzzle,player,Color(RED,.45+.55*f),2+3*f,true)
   if flash>0:
    draw_line(muzzle,player,Color(RED,flash),18*flash)
