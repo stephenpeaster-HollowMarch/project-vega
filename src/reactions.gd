@@ -83,6 +83,53 @@ func gate_hit(canvas,panel:Rect2,lane:int,time:float):
   var spark:=center+velocity*(1-strength)
   canvas.draw_line(spark,spark+velocity*.32,Color(tint,strength),3)
 
+# Retain hit positions beyond the brief tracer flash. Store logical
+# coordinates so the moving camera can reproject a kill after queue removal.
+const HIT_LIFE:=.26
+const HIT_DELAY:=.04
+const HIT_LIMIT:=18
+var hits:=PackedVector4Array()
+var hit_cursor:=0
+var rays:=PackedVector2Array()
+
+func remember_hits(b):
+ if rays.is_empty(): rays.resize(10)
+ # Sample a few distinct casualties even during a full-army Overdrive.
+ # At 18 volleys/s the ring covers six volleys, including flight time.
+ var count:=mini(b.impact_count,3)
+ for i in count:
+  var id:int=b.impact_id+i
+  var hit:=Vector4(Battle.enemy_x(id,true),b.impact_y[i],b.time+HIT_DELAY,id%17)
+  if hits.size()<HIT_LIMIT: hits.append(hit)
+  else: hits[hit_cursor]=hit
+  hit_cursor=(hit_cursor+1)%HIT_LIMIT
+
+func draw_hits(canvas,scene,now:float,hero:int):
+ var tint:=VIOLET if hero==Battle.Hero.NYX else AMBER
+ for hit in hits:
+  var t:float=(now-hit.z)/HIT_LIFE
+  if t<0 or t>=1: continue
+  var p:Vector2=scene.enemy_screen(hit.x,hit.y)
+  if p.x< -48 or p.x>588: continue
+  var scale_factor:=lerpf(.78,1.32,smoothstep(250,610,p.y))
+  var fade:=1.-t
+  var radius:=scale_factor*(6+25*(1.-fade*fade))
+  var flash:=maxf(0,1.-t*2.6)
+  if flash>0:
+   glow(canvas,p,Vector2.ONE*scale_factor*72,Color(tint,flash*.85))
+   canvas.draw_line(p-Vector2.RIGHT*radius,p+Vector2.RIGHT*radius,Color(Color.WHITE,flash),3)
+   canvas.draw_circle(p,scale_factor*7*flash,Color("fff7cc",flash))
+  # Stagger the directions by enemy identity. The same paused frame
+  # produces the same sparks without random state or particle nodes.
+  for i in 5:
+   var ray:=Vector2.from_angle(hit.w*2.4+i*TAU/5)
+   var tip:=p+ray*radius*(1.-.14*(i%3))+Vector2.DOWN*(t*t*29-t*14)*scale_factor
+   var tail:=tip-ray*(3.+9.*fade)*scale_factor
+   rays[i*2]=tail
+   rays[i*2+1]=tip
+  canvas.draw_multiline(rays,Color(INK,sqrt(fade)*.92),5*scale_factor)
+  canvas.draw_multiline(rays,Color(tint,fade),2.6*scale_factor)
+
 var shot_size:=.5
 var origins:=PackedVector2Array()
 var streaks:=PackedVector2Array()
@@ -94,6 +141,7 @@ var shot_color:=CYAN
 func capture(b,x:float,formation):
  if last_shot==b.shot_number: return
  last_shot=b.shot_number
+ if b.impact_count>0: remember_hits(b)
  if b.fired_lane!=1 or b.boss_damage>0:
   hit_until[b.fired_lane]=b.time+.16
   hit_color[b.fired_lane]=Color.WHITE if b.opened or b.gained else (AMBER if b.fired_lane!=0 else CYAN)
@@ -110,6 +158,7 @@ func capture(b,x:float,formation):
  sparks.resize(origins.size()*2)
 
 func volley(canvas,b,scene):
+ if scene: draw_hits(canvas,scene,b.time,b.hero)
  if b.flash<=0 or origins.is_empty(): return
  var aim:=74+196*int(b.fired_lane)
  var age:float=Battle.FLASH_TIME-b.flash
@@ -145,7 +194,7 @@ func volley(canvas,b,scene):
   streaks[2*i+1]=tip
   sparks[2*i]=origin
   sparks[2*i+1]=origin+dir*(15 if i==0 else 8)
-  if i==0 and b.impact_count and lead>.7:
+  if not scene and i==0 and b.impact_count and lead>.7:
    canvas.draw_arc(end,7+age*130,0,TAU,12,Color(AMBER,.8),2)
  # Keep the commander readable through volleys crossing the front rank.
  var hue:=AMBER if scene and b.hero==Battle.Hero.VEGA else shot_color

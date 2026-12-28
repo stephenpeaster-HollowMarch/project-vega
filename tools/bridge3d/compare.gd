@@ -46,6 +46,29 @@ func compare():
     quit(1)
     return
    game.b.time=0
+ # A distant hit must remain visible after the tracer expires, move
+ # with the gate, and freeze identically on repeated draws.
+ game.menu.deploy.emit()
+ game.guiding=false
+ game.b.threats.append(115.)
+ game.b.shoot()
+ game.reactions.capture(game.b,270,game.formation)
+ game.b.flash=0
+ for x in [270,464]:
+  game.battlefield.follow(x,1.)
+  game.x=x
+  var point=game.battlefield.enemy_screen(game.b.enemy_x(0,true),115.)
+  var area=Rect2i(Vector2i(point)-Vector2i(24,24),Vector2i(48,48))
+  var lit=await redraw_at(game,.09)
+  var held=await redraw_at(game,.09)
+  var saved=game.reactions.hits
+  game.reactions.hits=PackedVector4Array()
+  var clear=await redraw_at(game,.09)
+  game.reactions.hits=saved
+  if lit.get_region(area).get_data()!=held.get_region(area).get_data() or lit.get_region(area).get_data()==clear.get_region(area).get_data():
+   push_error("Missing or unstable projected hit")
+   quit(1)
+   return
  quit()
 
 # Sample inside the crowd, away from the road, leading edge and HUD.

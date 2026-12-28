@@ -4,6 +4,7 @@ const Reactions=preload("res://src/reactions.gd")
 
 func _init():
  check_fire()
+ check_hits()
  check_repulse()
  check_boss_push()
  var b=Battle.new()
@@ -178,3 +179,30 @@ func check_boss_push():
  fx.tick(vega)
  assert(fx.trailing_hp<trail and fx.trailing_hp>=vega.boss)
  assert(fx.full_strength(vega.time)==0)
+
+func check_hits():
+ var squad=preload("res://src/formation.gd").new()
+ var b=Battle.new()
+ var fx=Reactions.new()
+ b.shoot()
+ fx.capture(b,270,squad)
+ assert(fx.hits.is_empty())
+ b.threats.assign([332.0])
+ b.shoot()
+ fx.capture(b,270,squad)
+ var first=fx.hits[0]
+ assert(first.x==Battle.enemy_x(0,true) and first.y==332)
+ assert(is_equal_approx(first.z,fx.HIT_DELAY))
+ b.threats.clear()
+ b.head=0
+ fx.capture(b,76,squad)
+ assert(fx.hits.size()==1 and fx.hits[0]==first)
+ b.recruits=256
+ for shot in 12:
+  b.time+=1./18
+  for i in 80: b.threats.append(245.)
+  b.shoot()
+  fx.capture(b,270,squad)
+  assert(fx.hits.size()==mini(1+3*(shot+1),fx.HIT_LIMIT))
+ for hit in fx.hits:
+  assert(hit.y==245 and hit.z>b.time-fx.HIT_LIFE)
