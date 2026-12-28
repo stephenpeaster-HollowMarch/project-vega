@@ -411,7 +411,7 @@ func draw_full_squad(cx:int,left:bool):
     var arrow:=PackedVector2Array([p+Vector2(-17,-7),p,p+Vector2(17,-7)])
     draw_polyline(arrow,Color(tint,power*(.95 if active else .38)),4,true)
  var pulse:=reactions.full_strength(b.time)
- var panel:=Rect2(cx-65,269,130,111)
+ var panel:=Rect2(cx-56,273,112,88)
  draw_rect(panel,INK)
  draw_rect(panel,Color(tint,.28*pulse))
  draw_rect(panel,tint,false,2)
@@ -422,23 +422,23 @@ func draw_full_squad(cx:int,left:bool):
    var shift:=5*sin(b.time*6)
    var direction:=-1 if left else 1
    for i in 2:
-    var tip:=Vector2(cx+direction*(i*17+shift),409)
+    var tip:=Vector2(cx+direction*(i*17+shift),384)
     draw_polyline(PackedVector2Array([tip+Vector2(-direction*10,-10),tip,tip+Vector2(-direction*10,10)]),GOLD,4)
-  label(cx,294,"CHARGING" if holding else ("MOVE LEFT" if left else "MOVE RIGHT"),17,GOLD)
-  label(cx,328,"+%d%%"%Battle.RAIL_PERCENT,30)
-  label(cx,351,"Boss damage",16,GOLD)
-  draw_rect(Rect2(cx-54,360,108,10),Color("34445a"))
-  draw_rect(Rect2(cx-54,360,108*b.rail_time/Battle.RAIL_TIME,10),GOLD)
+  label(cx,291,"CHARGING" if holding else ("GO LEFT" if left else "GO RIGHT"),17,GOLD)
+  label(cx,319,"+%d%%"%Battle.RAIL_PERCENT,27)
+  label(cx,340,"Boss damage",16,GOLD)
+  draw_rect(Rect2(cx-48,347,96,7),Color("34445a"))
+  draw_rect(Rect2(cx-48,347,96*b.rail_time/Battle.RAIL_TIME,7),GOLD)
  elif left and b.rails==Battle.MAX_RAILS:
-  label(cx,299,"FULL SQUAD",16,BLUE)
-  label(cx,332,"AUTO FIRE",19)
-  label(cx,360,"CENTER",17,BLUE)
+  label(cx,295,"FULL SQUAD",16,BLUE)
+  label(cx,322,"AUTO FIRE",19)
+  label(cx,348,"CENTER",17,BLUE)
  else:
-  label(cx,294,"BOSS DMG",16,BLUE)
-  label(cx,326,"+%d%%"%(b.rails*Battle.RAIL_PERCENT),27)
+  label(cx,293,"BOSS DMG",16,BLUE)
+  label(cx,319,"+%d%%"%(b.rails*Battle.RAIL_PERCENT),27)
   for i in Battle.MAX_RAILS:
-   draw_rect(Rect2(cx-53+i*18,336,16,8),BLUE if i<b.rails else Color("34445a"))
-  label(cx,368,"MAX POWER" if b.rails==Battle.MAX_RAILS else "Auto center",16,BLUE)
+   draw_rect(Rect2(cx-47+i*16,325,14,7),BLUE if i<b.rails else Color("34445a"))
+  label(cx,352,"MAX POWER" if b.rails==Battle.MAX_RAILS else "Auto center",16,BLUE)
 
 func draw_cache_tip(cx:int):
  var window:int=b.cache_window()

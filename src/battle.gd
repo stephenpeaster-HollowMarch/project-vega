@@ -73,11 +73,21 @@ func _init(selected: Hero = Hero.VEGA):
  hero = selected
  impact_y.resize(MAX_TRACERS)
 
+# Each rank visits all 17 columns once. Uneven strides break up diagonal
+# files. The two-column shift keeps adjacent spawns apart across seams.
+const RANKS := [
+ [0,8,2,15,5,1,11,6,14,9,3,13,7,16,12,4,10],
+ [0,4,13,7,3,9,5,15,10,1,14,8,16,11,2,6,12],
+ [0,12,7,14,5,1,8,3,11,16,4,10,15,2,9,13,6],
+]
+
 static func enemy_x(id:int,spatial:bool) -> int:
- # Interleave columns so consecutive enemies occupy different parts of a row.
- var row_seed:=absi(hash(floori(id/17.0)))%17
- var file:=(id*7+row_seed)%17-8
- return 270+file*9+absi(hash(id))%5-2 if spatial else 270+file*14
+ var row:=floori(id/17.0)
+ if not spatial:
+  return 270+((id*7+absi(hash(row))%17)%17-8)*14
+ # Identical lookup for the mesh, tracers and impact effects.
+ var slot:int=RANKS[absi(hash(row))%RANKS.size()][id%17]
+ return 270+((slot+row*2)%17-8)*9+absi(hash(id))%5-2
 
 func enemy_y(i:int) -> float:
  var y:=threats[head+i]

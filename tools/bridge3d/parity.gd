@@ -6,6 +6,23 @@ func _init():
  call_deferred("run")
 
 func run():
+ # Stable ID mapping even when the live queue drops its front ranks.
+ var previous:=0
+ for row in 128:
+  var columns:={}
+  var strides:={}
+  for i in 17:
+   var id:=row*17+i
+   var x:=Battle.enemy_x(id,true)
+   assert(x>=196 and x<=344)
+   var col:=roundi((x-270)/9.0)
+   columns[col]=true
+   if id>0:
+    var stride:=posmod(col-previous,17)
+    assert(stride>=4 and stride<=13)
+    strides[stride]=true
+   previous=col
+  assert(columns.size()==17 and strides.size()>=5)
  var game=Game.new()
  root.add_child(game)
  var scene=game.battlefield
