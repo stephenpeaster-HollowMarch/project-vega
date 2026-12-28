@@ -167,11 +167,38 @@ func dreadnought()->ArrayMesh:
    [Vector3(x,1,1.04),Vector3(.63,.68,.19),hot],
    [Vector3(x,1,1.26),Vector3(.33,.33,.05),gold],
    [Vector3(x,1,1.3),Vector3(.2,.2,.05),glow]])
+ # Keep the intact boss in one draw. Only expose the separate assemblies
+ # during the knockout, with all faces present for rotating parts.
+ for span in [[0,5],[5,9],[9,11],[11,19],[19,21],[21,29]]:
+  var group:=parts.slice(span[0],span[1])
+  var pivot:Vector3=group[1][0] if group.size()==8 else group[0][0]
+  var local:=[]
+  for piece in group: local.append([piece[0]-pivot,piece[1],piece[2]])
+  var fragment:=place(armor(local,1,true),Vector3.ZERO)
+  fragment.hide()
+  debris.append(fragment)
+  pivots.append(pivot)
  return armor(parts,1)
 
-func armor(parts:Array,facing:int)->ArrayMesh:
+var debris:Array[MeshInstance3D]=[]
+var pivots:=PackedVector3Array()
+
+func breakup(time:float):
+ if time<0 and not debris[0].visible: return
+ for i in debris.size():
+  var piece:=debris[i]
+  piece.visible=time>=0 and time<.9
+  if not piece.visible: continue
+  var pivot:=pivots[i]
+  var velocity:=Vector3(pivot.x*4.4,3.5+pivot.y*1.4,-1.8 if i==1 else 1.4)
+  var offset:=velocity*time-Vector3.UP*10*time*time
+  piece.position=boss.position+(pivot+offset)*boss.scale.x
+  piece.rotation=Vector3(time*(2+i),time*pivot.x*4,-time*pivot.x*6)
+  piece.scale=boss.scale*(1-.98*smoothstep(.42,.9,time))
+
+func armor(parts:Array,facing:int,rotating:=false)->ArrayMesh:
  var surface:=SurfaceTool.new()
- var omit_hidden:bool="--baseline" not in OS.get_cmdline_user_args()
+ var omit_hidden:bool=not rotating and "--baseline" not in OS.get_cmdline_user_args()
  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
  var cube:=BoxMesh.new()
  var a:=cube.get_mesh_arrays()

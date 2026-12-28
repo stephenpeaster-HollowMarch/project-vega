@@ -48,5 +48,35 @@ func check():
  assert("Repulse" in game.run_tip())
  game.steer(game.DEPLOY.get_center(),true)
  assert(game.playing and game.b.hero==1 and game.b.result=="")
+ game.menu.hide()
+ game.b.time=80
+ game.b.boss=1
+ game.b.boss_y=375
+ game._physics_process(1.0/60)
+ assert(game.victory==0 and game.b.result=="Bridge secured")
+ var tap=InputEventScreenTouch.new()
+ tap.pressed=true
+ tap.position=game.DEPLOY.get_center()
+ game._input(tap)
+ assert(game.victory==0)
+ game.feedback.capturing=true
+ game._process(.6)
+ game.feedback.capturing=false
+ game.feedback.modal.show()
+ game._process(.6)
+ game.feedback.modal.hide()
+ assert(game.victory==0)
+ game._process(.45)
+ game._physics_process(1.0/60)
+ assert(game.history.size()==1 and game.victory>0)
+ game._input(tap)
+ assert(game.victory<0 and game.b.result=="Bridge secured")
+ game._input(tap)
+ assert(game.history.is_empty() and game.b.result=="")
+ game.b.time=80
+ game.b.boss=1
+ game._physics_process(1.0/60)
+ game._process(game.VICTORY_TIME)
+ assert(game.victory<0 and game.b.result=="Bridge secured")
  print("Passed result tips, tap boundaries, commander switch and retry.")
  quit()

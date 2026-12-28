@@ -62,7 +62,14 @@ func _ready():
  menu.commanders.connect(func(): menu.hide(); select(0))
  add_child(feedback)
 
+const VICTORY_TIME:=1.25
+var victory:=-1.0
+
 func _process(_dt):
+ if victory>=0 and not feedback.modal.visible and not feedback.capturing:
+  victory+=_dt
+  if victory>=VICTORY_TIME: victory=-1
+  queue_redraw()
  if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
   feedback.frame()
 
@@ -72,6 +79,7 @@ const SKILLS = ["OVERDRIVE", "REPULSE"]
 const VIOLET = Color("d6acff")
 
 func select(index: int):
+ victory=-1
  selected = index
  b = Battle.new(selected)
  playing = false
@@ -90,6 +98,9 @@ func _physics_process(dt):
   var old_health = b.health
   var old_cache = b.cache_number
   b.tick(dt)
+  if b.result=="Bridge secured":
+   victory=0
+   steering_touch=-1
   if b.opened and old_cache==1 and b.gained>0 and not learned_double:
    learned_double=true
    returning_from_double=true
@@ -137,6 +148,7 @@ func steer(pos: Vector2, pressed: bool):
     for i in 2:
      if Rect2(31+248*i,305,230,310).has_point(pos): select(i)
     return
+   victory=-1
    b = Battle.new(selected)
    if battlefield: battlefield.follow(270,10)
    x = 270
@@ -186,6 +198,14 @@ func _input(e):
   return
  if playing and b.result=="" and (pause_key or (click and e.pressed and PAUSE.has_point(e.position))):
   set_break(true)
+  return
+ if victory>=0:
+  if (click and e.pressed and COMMENT.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_C):
+   feedback.open(self)
+  elif victory>.3 and ((click and e.pressed) or (e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_SPACE,KEY_ESCAPE])):
+   victory=-1
+   queue_redraw()
+  get_viewport().set_input_as_handled()
   return
  if (not playing or b.result!="") and ((click and e.pressed and HOME.has_point(e.position)) or (e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE)):
   select(0)
@@ -414,8 +434,12 @@ func _draw():
  var accent = [GOLD,VIOLET][selected]
  if in_3d():
   battlefield.sync(b,x,formation)
+  battlefield.breakup(victory)
  else:
   flat_bridge()
+ if victory>=0:
+  draw_victory(accent)
+  return
  for i in 3:
   if in_3d() or (b.recruits==256 and i!=1): continue
   label(70+200*i,634,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.aim_lane() else Color("96a9c1"))
@@ -504,3 +528,38 @@ func _draw():
   label(270,493,"Resume",25,INK)
   draw_rect(EXIT_RUN,INK)
   label(270,578,"End run and return to menu",20)
+
+# The fight is over. Advance only the presentation clock until results open.
+func draw_victory(accent:Color):
+ if not in_3d():
+  reds.enemies(self,b)
+  blues.allies(self,b.recruits,formation)
+  dot(Vector2(x,714),21,accent)
+ var y:float=b.boss_visual_y()
+ var cx:float=battlefield.screen_x(270,y+53) if in_3d() else 270.0
+ var center:=Vector2(cx,y)
+ var t:=minf(1,victory/.82)
+ if t<1:
+  var fade:=1-t
+  draw_circle(center,92*sqrt(t),Color(GOLD,.35*fade))
+  draw_arc(center,15+175*sqrt(t),0,TAU,56,Color(GOLD,fade),2+6*fade)
+  draw_circle(center,55*maxf(0,1-t*3),Color.WHITE)
+  for i in 24:
+   var dir:=Vector2.RIGHT.rotated(TAU*i/24.0)
+   var tip:=center+dir*(24+(130+i%5*23)*t)+Vector2.DOWN*95*t*t
+   draw_line(tip-dir*(24*fade),tip,Color(Color.WHITE if i%3==0 else GOLD,fade),4)
+ if victory>.55:
+  var fade:=clampf((victory-.55)*5,0,1)
+  var banner_y:=int(446+16*(1-fade))
+  draw_rect(Rect2(0,banner_y-54,540,82),Color(INK,.93*fade))
+  for side in [-1,1]:
+   draw_rect(Rect2(270-178*fade,banner_y-13+side*40,356*fade,2),Color(accent,fade))
+  label(270,banner_y,"%s   /   VICTORY"%PILOTS[selected],32,Color(accent,fade))
+ draw_rect(Rect2(0,0,540,95),INK)
+ label(172,56,"DREADNOUGHT DOWN",22,GOLD)
+ draw_rect(COMMENT,Color("23445d"))
+ label(454,35,"Comment",20,BLUE)
+ draw_rect(Rect2(0,859,540,101),INK)
+ portrait.paint(self,Rect2(12,866,86,86),Portrait.Face.VICTORY,selected==Battle.Hero.NYX)
+ label(318,906,"BRIDGE SECURED",29,accent)
+ label(318,934,"%d KILLS     /     %.1f s"%[b.kills,b.time],18)
