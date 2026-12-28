@@ -214,8 +214,11 @@ func steer(pos: Vector2, pressed: bool):
   if pressed: pending_skill=true
  else:
   if in_3d():
+   var side:=pickup_lane_at(pos)
+   if side>=0:
+    b.lane=side
+    return
    var limit:float=battlefield.half_width(pos.y)
-   if pos.y>=265 and pos.y<=476: limit=110
    var center:float=battlefield.screen_x(270,pos.y)
    b.lane=0 if pos.x<center-limit else 2 if pos.x>center+limit else 1
   else: b.lane = 0 if pos.x<140 else 2 if pos.x>400 else 1
@@ -325,6 +328,40 @@ func cache_caption()->String:
  if total==Formation.CAPACITY: return "+%d TO MAX"%(total-b.recruits)
  return "%d TOTAL"%total
 
+func reward_panel(item,point:Vector2)->Rect2:
+ var width:=110 if item.effect==Battle.Conveyor.POWER else 94 if item.blocked else 70
+ var px:=clampf(point.x,width*.5+3,537-width*.5)
+ var top:float=item.y-81+24*(1-battlefield.supply_scale(item.y))
+ return Rect2(px-width*.5,top,width,25)
+
+func rail_panel(cx:int)->Rect2:
+ return Rect2(cx-56,273,112,88)
+
+# A reward floats above the row where the lane is drawn. At the mouth of
+# the funnel that vertical difference can put its label over the center.
+func pickup_lane_at(pos:Vector2)->int:
+ if pos.y<150 or pos.y>680: return -1
+ var lane:=0 if pos.x<270 else 2
+ if b.recruits==Formation.CAPACITY:
+  if rail_panel(74+196*lane).has_point(pos): return lane
+  for row in battlefield.belt_rows:
+   if row<230 or absf(pos.y-row-5)>19: continue
+   var arrow_x:float=battlefield.screen_x(battlefield.supply_x(lane,row),row)
+   if absf(pos.x-arrow_x)<24: return lane
+  return -1
+ if not b.belt: return -1
+ for item in b.belt.tracks[lane]:
+  if item.hp<=0 or item.y<220 or item.y>=672 or pos.y<item.y-87 or pos.y>item.y+30: continue
+  var point:Vector2=battlefield.supply_target(lane,item.y)
+  var panel:=reward_panel(item,point)
+  if b.belt.focus[lane]==item:
+   if panel.grow(5).has_point(pos): return lane
+   if absf(pos.x-panel.get_center().x)<=36 and pos.y>=item.y-2: return lane
+  elif absf(pos.x-panel.get_center().x)<=panel.size.x*.5 and absf(pos.y-point.y)<17:
+   return lane
+  if absf(pos.x-point.x)<=30 and absf(pos.y-point.y)<=30: return lane
+ return -1
+
 func draw_pickups(lane:int):
  if not b.belt: return
  for item in b.belt.tracks[lane]:
@@ -354,17 +391,17 @@ func draw_pickups(lane:int):
   if selected_item:
    for sx in [-1,1]:
     for sy in [-1,1]:
-     var corner:=p+Vector2(sx,sy)*(34+light*3)
+     var corner:Vector2=p+Vector2(sx,sy)*(34+light*3)*battlefield.supply_scale(item.y)
      draw_polyline(PackedVector2Array([corner-Vector2(sx*11,0),corner,corner-Vector2(0,11)]),Color.WHITE if aimed else tint,3)
    for i in 5:
     var f:=fmod(b.time*1.25+i*.2,1.0)
     var spark:=center+Vector2(sin(i*8+f*2)*32,-f*78)
     draw_line(spark,spark+Vector2(0,6),Color(tint,sin(f*PI)),2,true)
   # Separate the reward and durability so the actual model stays visible.
-  var width:=110 if item.effect==Battle.Conveyor.POWER else 94 if item.blocked else 70
-  var px:=clampf(p.x,width*.5+3,537-width*.5)
-  var top:float=item.y-81+24*(1-battlefield.supply_scale(item.y))
-  var panel:=Rect2(px-width*.5,top,width,25)
+  var panel:=reward_panel(item,p)
+  var px:=panel.get_center().x
+  var top:=panel.position.y
+  var width:=panel.size.x
   var text_color:=Color.WHITE if aimed else tint
   var opacity:=smoothstep(220,240,item.y)*(1.0-smoothstep(600,672,item.y))
   if opacity<=0: continue
@@ -450,15 +487,15 @@ func draw_full_squad(cx:int,left:bool):
  # At capacity the conveyors carry damage boosts instead of recruits.
  if in_3d():
   for y in battlefield.belt_rows:
-   if y<220: continue
+   if y<230: continue
    var px:float=battlefield.screen_x(battlefield.supply_x(side,y),y)
-   var power:float=1.0 if y<600 else .45
+   var power:float=smoothstep(230,245,y)*(1.0 if y<600 else .45)
    for dy in [0,10]:
     var p:=Vector2(px,y+dy)
     var arrow:=PackedVector2Array([p+Vector2(-17,-7),p,p+Vector2(17,-7)])
     draw_polyline(arrow,Color(tint,power*(.95 if active else .38)),4,true)
  var pulse:=reactions.full_strength(b.time)
- var panel:=Rect2(cx-56,273,112,88)
+ var panel:=rail_panel(cx)
  draw_rect(panel,INK)
  draw_rect(panel,Color(tint,.28*pulse))
  draw_rect(panel,tint,false,2)

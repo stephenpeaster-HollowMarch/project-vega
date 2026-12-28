@@ -135,7 +135,7 @@ const ENTRY:=Battle.Conveyor.ENTRY
 
 func supply_x(lane:int,y:float)->float:
  # Stay between the narrowing rails all the way to the horizon.
- var belt:=(half_width(y)+edge(y))*.5
+ var belt:=(half_width(y)+edge(y))*.5-11*(1-smoothstep(240,320,y))
  return 270+(lane-1)*lerpf(belt,245,smoothstep(540,718,y))
 
 func supply_scale(row:float)->float:

@@ -69,6 +69,33 @@ func run():
    var ground=scene.world(x,y)
    var projected=scene.cam.unproject_position(ground)
    assert(absf(projected.y-y)<.1 and absf(projected.x-scene.screen_x(x,y))<.1)
+ # Exercise the actual touch path, including the curved entrance where
+ # a floating reward can overlap the center lane in screen space.
+ var original=game.b
+ game.b=Battle.new(0,true)
+ for x in [76,270,464]:
+  scene.follow(x,1)
+  for lane in [0,2]:
+   game.b.recruits=0
+   var item=game.b.belt.tracks[lane][2]
+   game.b.belt.focus[lane]=item
+   for row in range(240,601,5):
+    item.y=row
+    var point=scene.supply_target(lane,row)
+    var panel=game.reward_panel(item,point)
+    assert(point.x>=25 and point.x<=515)
+    for tap in [point,panel.get_center(),Vector2(panel.get_center().x,row+14)]:
+     game.steer(tap,true)
+     assert(game.b.lane==lane)
+   game.b.recruits=256
+   var rail=game.rail_panel(74+196*lane)
+   for tap in [rail.position+Vector2.ONE,rail.end-Vector2.ONE]:
+    game.steer(tap,true)
+    assert(game.b.lane==lane)
+  game.steer(Vector2(scene.screen_x(270,400)+120,400),true)
+  assert(game.b.lane==1)
+ game.b=original
+ scene.follow(270,1)
  # The track carries the selected pickup past the firing zone, then
  # selects its successor. Pausing and wrapping must not reset damage.
  var reached_bottom:=false
