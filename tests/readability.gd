@@ -6,7 +6,8 @@ func _init():
  call_deferred("check")
 
 func check():
- for pilot in 2: follow_prompts(pilot)
+ for pilot in 2:
+  for interval in [15,30,60,90]: follow_prompts(pilot,interval)
  var b=Battle.new(Battle.Hero.NYX)
  assert(is_inf(b.seconds_to_line()))
  b.threats.assign([709.0,542.0])
@@ -47,8 +48,16 @@ func check():
  assert(game.guide_lane()==1)
  game.b.lane=1
  assert(game.guide_lane()==-1)
- game.b.recruits=0
- game.b.time=12
+ game.defended_at=4.0
+ game.b.time=5.0
+ assert(game.guide_lane()==2)
+ game.b.threats.assign([542.0])
+ assert(game.guide_lane()==-1)
+ game.b.lane=2
+ assert(game.guide_lane()==1)
+ game.b.threats.clear()
+ game.b.lane=1
+ game.b.time=16
  assert(game.guide_lane()==-1)
  game.menu.deploy.emit()
  assert(game.guide_lane()==-1)
@@ -73,21 +82,29 @@ func check():
  print("Passed line timing, target health and pause tests.")
  quit()
 
-func follow_prompts(pilot:int):
+func follow_prompts(pilot:int,interval:int):
  var game=Game.new()
  root.add_child(game)
  game.menu.hide()
  game.select(pilot)
  game.steer(game.DEPLOY.get_center(),true)
  var changes:=[]
- for frame in 720:
-  if frame%30==0:
+ var tap:=InputEventScreenTouch.new()
+ tap.pressed=true
+ for frame in 1560:
+  if frame>0 and frame%interval==0:
    var lane=game.guide_lane()
    if lane>=0:
     changes.append(lane)
-    game.steer(Vector2(90+lane*180,410),true)
+    tap.position=Vector2(90+lane*180,410)
+    game._input(tap)
   game._physics_process(1.0/60)
- assert(changes==[0,1] and not game.guiding)
- assert(game.b.kills>0 and game.b.health==5 and game.b.recruits>=4)
- assert(game.history.size()==720)
+ assert(changes==[0,1,2,1] and not game.guiding)
+ assert(game.b.kills>0 and game.b.health==5 and game.b.recruits>=37)
+ assert(game.history.size()==1560 and game.b.cache_number==1)
+ assert(game.b.charge==1)
+ tap.position=Vector2(270,910)
+ game._input(tap)
+ game._physics_process(1.0/60)
+ assert(game.b.boost>0 and game.b.lane==1 and game.history[-1]==52)
  game.queue_free()

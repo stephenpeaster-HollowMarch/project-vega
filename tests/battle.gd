@@ -14,6 +14,17 @@ func _init():
   assert(b.recruits<=256)
   assert(b.result == ("Vega fell" if strategy<2 else "Bridge secured"))
   print(strategy," ",b.result," ",b.time," ",b.recruits," ",b.kills)
+ for index in 2:
+  for size in [0,4,128,250,255]:
+   var game=Battle.new()
+   game.cache_number=index
+   game.recruits=size
+   game.lane=2
+   game.cache_hp=1
+   var expected=mini(256,size+33 if index==0 else size*2)
+   assert(game.cache_total()==expected)
+   game.shoot()
+   assert(game.recruits==expected and game.gained==expected-size)
  var nyx=Battle.new(Battle.Hero.NYX)
  nyx.threats.assign([650.0,300.0])
  nyx.charge=1

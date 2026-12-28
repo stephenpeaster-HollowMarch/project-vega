@@ -106,6 +106,9 @@ func activate():
 func reward() -> String:
  return "+33" if cache_number % 2 == 0 else "×2"
 
+func cache_total()->int:
+ return mini(256,recruits+33 if reward()=="+33" else recruits*2)
+
 func aim_lane() -> int:
  return 1 if recruits==256 else lane
 
@@ -132,7 +135,7 @@ func shoot():
   if cache_hp <= 0:
    opened=true
    var before:=recruits
-   recruits = mini(256,recruits + 33 if reward() == "+33" else recruits * 2)
+   recruits = cache_total()
    gained=recruits-before
    cache_number += 1
    cache_hp = 85 + 12 * recruits

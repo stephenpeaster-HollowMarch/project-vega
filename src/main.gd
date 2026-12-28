@@ -15,6 +15,7 @@ var reactions = Reactions.new()
 var playing := false
 var first_deploy:=true
 var guiding:=false
+var defended_at:=-1.0
 var feedback = preload("res://src/feedback.gd").new()
 var history := PackedByteArray()
 var pending_skill := false
@@ -87,7 +88,11 @@ func _physics_process(dt):
   var old_health = b.health
   var old_cache = b.cache_number
   b.tick(dt)
-  if guiding and b.lane==1 and b.impact_count>0 and b.flash>0 and b.recruits>0: guiding=false
+  if guiding:
+   if b.time>=16: guiding=false
+   elif b.fired_lane==1 and b.impact_count>0 and b.flash>0 and b.firing_squad>0:
+    if defended_at<0: defended_at=b.time
+    if b.cache_number>0: guiding=false
   portrait.update(b,old_health,old_cache)
   reactions.tick(b)
   x = move_toward(x, 100 + b.lane * 170, dt * 1450)
@@ -122,6 +127,7 @@ func steer(pos: Vector2, pressed: bool):
    formation=Formation.new()
    portrait = Portrait.new()
    reactions = Reactions.new()
+   defended_at=-1.0
    guiding=first_deploy
    first_deploy=false
    playing = true
@@ -231,25 +237,35 @@ func target_panel(i:int):
   label(cx,342,str(hp)+" HP",18)
   draw_rect(Rect2(cx-53,354,106,9),Color("334961"))
   draw_rect(Rect2(cx-53,354,106.0*hp/maximum,9),tint)
+  if i==2:
+   var total:int=b.cache_total()
+   draw_rect(Rect2(cx-68,381,136,32),INK)
+   label(cx,403,"%d TOTAL"%total if total else "Recruit first",16,GOLD if total else RED)
 
 # Contextual help once per session. Leave the center and breach warning clear.
 func guide_lane()->int:
- if not guiding or not playing or b.result!="" or b.time>=12: return -1
- if b.seconds_to_line()<=3.0 or b.recruits>=4:
+ if not guiding or not playing or b.result!="" or b.time>=16: return -1
+ # A threatened line always takes priority over a reward.
+ var eta:float=b.seconds_to_line()
+ if eta<=3 or b.cache_number>0:
   return 1 if b.lane!=1 else -1
+ if defended_at>=0 and b.recruits>=4:
+  if b.time-defended_at>=.85 and eta>4 and b.lane!=2: return 2
+  return -1
+ if b.recruits>=4: return 1 if b.lane!=1 else -1
  if b.time<4 and b.lane==1 and not b.recruits: return 0
  return -1
 
 func draw_guide():
  var lane:=guide_lane()
  if lane<0: return
- var cx:=90 if lane==0 or b.lane==0 else 450
+ var cx:=90 if lane==0 or (lane==1 and b.lane==0) else 450
  var tint:=BLUE if lane==0 else GOLD
  draw_rect(Rect2(cx-76,484,152,64),INK)
  draw_rect(Rect2(cx-76,484,152,64),tint,false,2)
- label(cx,510,"MOVE LEFT" if lane==0 else "GO CENTER",17,tint)
- label(cx,534,"Build squad" if lane==0 else "Stop the rush",17)
- var sign_x:=1 if lane==1 and cx==90 else -1
+ label(cx,510,["MOVE LEFT","GO CENTER","MOVE RIGHT"][lane],17,tint)
+ label(cx,534,["Build squad","Stop the rush","Get +33"][lane],17)
+ var sign_x:=1 if lane==2 or (lane==1 and cx==90) else -1
  var center:=Vector2(cx+sign_x*5*sin(b.time*6),570)
  draw_polyline(PackedVector2Array([center+Vector2(-sign_x*10,-10),center+Vector2(sign_x*4,0),center+Vector2(-sign_x*10,10)]),tint,4)
 

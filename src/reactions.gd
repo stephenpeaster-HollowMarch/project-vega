@@ -126,7 +126,10 @@ func skill_bar(canvas,b,bar:Rect2,skill:String):
  canvas.draw_rect(Rect2(bar.position,Vector2(bar.size.x*fill,bar.size.y)),tint.darkened(.62) if active or ready else Color("255771"))
  canvas.draw_rect(bar,tint if active or ready else Color("43809c"),false,3)
  var hint:="READY IN %d s"%maxi(1,ceili((1-b.charge)*Battle.CHARGE_TIME))
- if ready: hint="TAP OR PRESS SPACE"
+ if ready:
+  hint="TAP OR SPACE   /   "+("3× FIRE FOR 5 s" if vega else "PUSH BACK")
+  var glow:=.5+.35*sin(float(b.time)*5)
+  canvas.draw_rect(bar.grow(4),Color(tint,glow),false,2)
  if active: hint="3× FIRE RATE   /   %.1f s"%(ceilf(b.boost*10)/10.0) if vega else "PUSHING ENEMIES BACK"
  canvas.label(cx,905,skill,23,tint if active or ready else Color.WHITE)
  canvas.label(cx,931,hint,17,Color.WHITE)
