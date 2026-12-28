@@ -14,7 +14,7 @@ Initial isolated localhost Chromium tests used WebGL disabled, 540×960 native l
 
 The [sustained streaming trial](../tools/bridge3d/BENCHMARK.md) supersedes early FPS estimates for dense scenes. The harness measures delivery to browser canvas with WebGL disabled, preserves 2,048 enemies and 256 allies and includes byte-level render comparisons. In this workspace source /workspace/scratch/measure-env for the extracted Xvfb and PyAV packages.
 
-1. Both builds show durability, breach warnings, squad changes, boss timing and center fire at the squad cap. Squad shots now sample up to 11 real firing positions plus the commander, with fixed origins through lane changes. Overdrive has amber tracers and a timed ring. Repulse has a violet wave. The skill bar shows recharge time, input and active effects. Repulse now eases enemies back into staggered ranks, returning to exact simulation positions by the two-second warning. Gate sparks and boss hit rings confirm damage. Enemy drones now have twin fins and dark visors. The final wave shows a five-step warning and briefly frames the Dreadnought. Next give the provisional Nyx a distinct 3D silhouette and improve battle results with an actionable retry hint. Keep enemy counts, threat order and replay timing unchanged.
+1. Both builds show durability, breach warnings, squad changes, boss timing and center fire at the squad cap. Squad shots now sample up to 11 real firing positions plus the commander, with fixed origins through lane changes. Overdrive has amber tracers and a timed ring. Repulse has a violet wave. The skill bar shows recharge time, input and active effects. Repulse now eases enemies back into staggered ranks, returning to exact simulation positions by the two-second warning. Gate sparks and boss hit rings confirm damage. Enemy drones now have twin fins and dark visors. The final wave shows a five-step warning and briefly frames the Dreadnought. Nyx now uses an original violet twin-tail 3D study with a twin-rail cannon. Results show a run-specific hint and limit taps to the intended cards and buttons. Next replace the Nyx monogram with an original matching portrait and test first-run guidance for recruitment and defense. Keep enemy counts, threat order and replay timing unchanged.
 2. Validate WebRTC ICE and transport with diagnostics, then measure input-to-display on actual hardware. Test hardware encoding, real loss and network jitter before a remote trial. Keep development servers private. Ask for a spending decision before provisioning paid infrastructure.
 3. The fixed camera now draws 24 triangles per drone instead of 72. Three full-crowd frames matched the full mesh byte for byte in llvmpipe. Profile browser GPU time on hardware and reduce overdraw without reducing enemies. Verify replay parity and the HUD after changes.
 4. Prototype the detailed rotating bust in neutral lighting. Keep the scale studies out of production. Test actual physical phones and desktop GPUs when available.
@@ -29,6 +29,7 @@ godot --headless -s tests/portrait.gd
 godot --headless -s tests/readability.gd
 godot --headless -s tests/reactions.gd
 godot --headless -s tests/formation.gd
+godot --headless -s tests/results.gd
 godot --headless --fixed-fps 60 -s tools/horde/benchmark.gd
 ```
 

@@ -11,7 +11,7 @@ var allies:=MultiMesh.new()
 var buffers:=[PackedFloat32Array(),PackedFloat32Array()]
 var hero:Node3D
 var boss:MeshInstance3D
-var alternate:MeshInstance3D
+var alternate:Node3D
 var lit:MeshInstance3D
 var marker:MeshInstance3D
 
@@ -186,8 +186,10 @@ func _ready():
   part.material_override=cel
   part.lod_bias=.35
  hero.scale*=1.23
- alternate=place(drone(Color("bf7cff"),-1),Vector3.ZERO)
- alternate.scale=Vector3(-3,3,-3)
+ alternate=preload("res://stage/nyx.glb").instantiate()
+ add_child(alternate)
+ for part in alternate.find_children("*","MeshInstance3D",true,false):
+  part.material_override=cel
  var ring:=TorusMesh.new()
  ring.inner_radius=.51
  ring.outer_radius=.574

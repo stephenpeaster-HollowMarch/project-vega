@@ -4,7 +4,7 @@ out=$(mktemp -d "$PWD/build/bridge.XXXXXX")
 mkdir -p "$out/stage" "$out/build/web"
 touch "$out/build/.gdignore"
 cp -r assets src tests project.godot export_presets.cfg "$out/"
-cp tools/bridge3d/{vega.glb,bridge.gd,cel.gdshader} "$out/stage/"
+cp tools/bridge3d/{vega.glb,nyx.glb,bridge.gd,cel.gdshader} "$out/stage/"
 cp tools/bridge3d/parity.gd "$out/tests/"
 printf '\n[bullet_belles]\nbridge_3d=true\n' >> "$out/project.godot"
 echo "$out"

@@ -15,6 +15,9 @@ func run():
  var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 24
  for batch in [scene.swarm,scene.allies]:
   assert(batch.mesh.surface_get_array_index_len(0)==3*triangles)
+ var nyx=scene.alternate.find_children("*","MeshInstance3D",true,false)
+ assert(nyx.size()==1 and nyx[0].get_aabb().size.y>1.9)
+ for vertex in nyx[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]: assert(vertex.is_finite())
  for strategy in 3:
   var pilot:=1 if strategy==2 else 0
   game.select(pilot)
@@ -32,6 +35,7 @@ func run():
    game._physics_process(1.0/60)
    if i%30==0 or ref.result!="":
     scene.sync(game.b,game.x,game.formation)
+    assert(scene.alternate.visible==(pilot==1) and scene.hero.visible==(pilot==0))
     var count=ref.threats.size()-ref.head
     assert(scene.swarm.visible_instance_count==count)
     assert(scene.allies.visible_instance_count==ref.recruits)

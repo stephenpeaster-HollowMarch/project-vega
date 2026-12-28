@@ -85,6 +85,7 @@ func volley(canvas,b,spatial:bool):
    end.x=b.enemy_x(id,spatial)
    end.y=b.impact_y[i%b.impact_count]
   var origin:=origins[i]
+  if i==0 and spatial and b.hero==Battle.Hero.NYX: origin+=Vector2(15,-40)
   var dir:=origin.direction_to(end)
   var tip:=origin.lerp(end,lead)
   streaks[2*i]=tip-dir*minf(origin.distance_to(tip),52 if i else 74)

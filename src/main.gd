@@ -92,11 +92,27 @@ func _physics_process(dt):
   reactions.capture(b,x,formation)
   queue_redraw()
 
+const DEPLOY=Rect2(31,662,478,76)
+
+func run_tip()->String:
+ if b.result=="Bridge secured":
+  return "Try the other commander for a new challenge."
+ if b.charge>=1:
+  return "Use %s when the line is under pressure."%SKILLS[selected].capitalize()
+ if b.result=="Boss broke through":
+  return "Face the boss in the center lane."
+ if not b.kills:
+  return "Move to the center when enemies approach."
+ if not b.cache_number:
+  return "Build a squad on the left, then shoot the cache."
+ return "Switch to center at the two-second warning."
+
 func steer(pos: Vector2, pressed: bool):
  if not playing or b.result != "":
   if pressed:
-   if pos.y < 642:
-    select(0 if pos.x < 270 else 1)
+   if not DEPLOY.has_point(pos):
+    for i in 2:
+     if Rect2(31+248*i,305,230,310).has_point(pos): select(i)
     return
    b = Battle.new(selected)
    x = 270
@@ -272,7 +288,7 @@ func _draw():
   flat_bridge()
  for i in 3:
   if b.recruits==256 and i!=1: continue
-  label(90+180*i,654,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.aim_lane() else Color("96a9c1"))
+  label(90+180*i,634,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.aim_lane() else Color("96a9c1"))
  if not in_3d():
   reds.enemies(self,b)
   blues.allies(self,b.recruits,formation)
@@ -336,11 +352,20 @@ func _draw():
    label(cx,514,["Plasma cannon","Heavy railgun"][i],18)
    label(cx,562,SKILLS[i],19,c)
    label(cx,588,["3× fire for 5s","Push enemies back"][i],17)
-  draw_rect(Rect2(31,662,478,76),accent)
+  draw_rect(DEPLOY,accent)
   label(270,711,("RETRY" if playing else "DEPLOY")+"   /   "+PILOTS[selected],25,INK)
-  label(270,800,"Drag or use A / D to switch lanes",20)
-  label(270,836,"Sides recruit. Center defends.",20)
-  label(270,872,"Tap the ability bar or press Space",18,BLUE)
+  if playing:
+   var won:bool=b.result=="Bridge secured"
+   var report:="Squad remaining   %d"%b.recruits if won else "Enemies through   %d"%b.passed
+   if b.boss>0: report="Dreadnought   %d HP left"%int(b.boss)
+   draw_rect(Rect2(31,765,478,152),INK)
+   label(270,802,report,21,accent)
+   label(270,846,"NEXT CHALLENGE" if won else "NEXT ATTEMPT",16,BLUE)
+   label(270,882,run_tip(),18)
+  else:
+   label(270,800,"Drag or use A / D to switch lanes",20)
+   label(270,836,"Sides recruit. Center defends.",20)
+   label(270,872,"Tap the ability bar or press Space",18,BLUE)
 
  if playing:
   draw_rect(COMMENT,Color("23445d"))
