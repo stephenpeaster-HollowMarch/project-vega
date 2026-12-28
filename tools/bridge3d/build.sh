@@ -3,6 +3,7 @@ cd "$(dirname "$0")/../.."
 d=$(bash tools/bridge3d/prepare.sh)
 godot --path "$d" --headless --import > "$d/import.log" 2>&1
 timeout 30 godot --path "$d" --headless -s tests/parity.gd
+timeout 60 godot --path "$d" --headless -s tests/input.gd
 godot --path "$d" --headless --export-release Web > "$d/export.log" 2>&1
 mkdir -p build/web/bridge
 cp "$d"/build/web/* build/web/bridge/

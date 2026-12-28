@@ -33,6 +33,13 @@ const HOME = Rect2(9,4,130,49)
 var battlefield
 const GRAPHICS=Rect2(224,2,132,55)
 var steering_touch := -1
+# Every finger that began on the playfield, newest last, at its latest position.
+var fingers:Dictionary={}
+var mouse_steering:=false
+# After a pickup tap, or when an older finger regains control, ignore
+# movement around this point. A resting thumb must not cancel the choice.
+const WOBBLE:=16.0
+var hold_point:=Vector2.INF
 var steer_keys:Dictionary={}
 var run_goals:=PackedByteArray()
 var paused := false
@@ -42,12 +49,29 @@ const EXIT_RUN = Rect2(68,538,404,64)
 
 func set_break(value:bool):
  paused=value
- steer_keys.clear()
- steering_touch=-1
+ release_steering()
  feedback.last=0
  queue_redraw()
 
+func release_steering():
+ steer_keys.clear()
+ fingers.clear()
+ steering_touch=-1
+ mouse_steering=false
+ hold_point=Vector2.INF
+
+func lift_finger(index:int):
+ fingers.erase(index)
+ if index!=steering_touch: return
+ steering_touch=-1
+ hold_point=Vector2.INF
+ if not fingers.is_empty():
+  steering_touch=fingers.keys()[-1]
+  hold_point=fingers[steering_touch]
+
 func _notification(what):
+ # Releases are never delivered to an unfocused window, even behind Comment.
+ if what==NOTIFICATION_APPLICATION_FOCUS_OUT: release_steering()
  if what==NOTIFICATION_APPLICATION_FOCUS_OUT and playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
   set_break(true)
 
@@ -124,7 +148,7 @@ func _physics_process(dt):
   if b.result!="":
    if b.result=="Bridge secured": records.record(selected,history.size(),b.boss_entry)
    finish_time=0
-   steering_touch=-1
+   release_steering()
   if b.opened and (b.belt.last_hit.effect==Battle.Conveyor.DOUBLE if b.belt else old_cache==1) and b.gained>0 and not learned_double:
    learned_double=true
    returning_from_double=true
@@ -205,26 +229,36 @@ func steer(pos: Vector2, pressed: bool):
    pending_skill=false
    queue_redraw()
   return
- if battlefield and pos.y<866:
+ # The ability strip only reacts to a press. A drag that began on the
+ # playfield keeps steering when the thumb slides over it.
+ if pressed and pos.y>=866:
+  pending_skill=true
+  return
+ if pressed: hold_point=Vector2.INF
+ elif hold_point.is_finite():
+  if pos.distance_to(hold_point)<WOBBLE: return
+  hold_point=Vector2.INF
+ if battlefield:
   steer_keys.clear()
   var aim_x:float=pos.x
   # The lower screen is a fixed steering surface even as the camera travels.
   formation.goal=roundf(clampf(aim_x,Formation.MIN_X,Formation.MAX_X))
- if pos.y >= 866:
-  if pressed: pending_skill=true
- else:
-  if in_3d():
-   var side:=pickup_lane_at(pos) if pressed and pos.y<625 else -1
-   if side>=0:
-    formation.goal=Formation.MIN_X if side==0 else Formation.MAX_X
-    b.lane=side
-    return
-   b.lane=0 if pos.x<138 else 2 if pos.x>402 else 1
-  else: b.lane = 0 if pos.x<140 else 2 if pos.x>400 else 1
+ if in_3d():
+  var side:=pickup_lane_at(pos) if pressed and pos.y<625 else -1
+  if side>=0:
+   formation.goal=Formation.MIN_X if side==0 else Formation.MAX_X
+   b.lane=side
+   hold_point=pos
+   return
+  b.lane=0 if pos.x<138 else 2 if pos.x>402 else 1
+ else: b.lane = 0 if pos.x<140 else 2 if pos.x>400 else 1
 
 func _input(e):
  if e is InputEventKey and not e.pressed:
   steer_keys.erase(e.keycode)
+ if e is InputEventScreenTouch and not e.pressed: lift_finger(e.index)
+ if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and not e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION:
+  mouse_steering=false
  if feedback.capturing: return
  if feedback.modal.visible:
   if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
@@ -232,7 +266,9 @@ func _input(e):
    get_viewport().set_input_as_handled()
   return
  var click = e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT)
- if click and e.device==InputEvent.DEVICE_ID_EMULATION: return
+ # Godot mirrors the first finger as a mouse. Drop its motion as well as its
+ # clicks, or a finger resting on the ability button also steers.
+ if (click or e is InputEventMouseMotion) and e.device==InputEvent.DEVICE_ID_EMULATION: return
  if menu.visible:
   menu.handle(e)
   return
@@ -275,16 +311,19 @@ func _input(e):
  if e is InputEventScreenTouch:
   if e.pressed:
    if playing and b.result=="" and e.position.y<95: return
-   if e.position.y<866: steering_touch=e.index
+   if e.position.y<866:
+    fingers.erase(e.index)
+    fingers[e.index]=e.position
+    steering_touch=e.index
    steer(e.position,true)
-  elif e.index==steering_touch:
-   steering_touch=-1
  elif e is InputEventScreenDrag:
+  if fingers.has(e.index): fingers[e.index]=e.position
   if e.index==steering_touch: steer(e.position,false)
  elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
   if playing and b.result=="" and e.position.y<95: return
+  mouse_steering=e.position.y<866
   steer(e.position,true)
- elif e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
+ elif e is InputEventMouseMotion and mouse_steering:
   steer(e.position,false)
  elif e is InputEventKey and e.pressed and not e.echo:
   if not playing or b.result != "":

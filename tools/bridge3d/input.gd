@@ -1,0 +1,157 @@
+extends SceneTree
+# Sends events through Godot's real input queue, including the mouse events it
+# mirrors from the first finger. Calling _input directly would hide those.
+const Game=preload("res://src/main.gd")
+var game
+
+func _init(): call_deferred("run")
+
+func send(e:InputEvent):
+ Input.parse_input_event(e)
+ Input.flush_buffered_events()
+
+func screen(pos:Vector2)->Vector2: return root.get_final_transform()*pos
+
+func touch(index:int,pos:Vector2,down:bool):
+ var e:=InputEventScreenTouch.new()
+ e.index=index
+ e.position=screen(pos)
+ e.pressed=down
+ send(e)
+
+func drag(index:int,pos:Vector2):
+ var e:=InputEventScreenDrag.new()
+ e.index=index
+ e.position=screen(pos)
+ e.relative=Vector2.ONE
+ send(e)
+
+func click(pos:Vector2,down:bool):
+ var e:=InputEventMouseButton.new()
+ e.button_index=MOUSE_BUTTON_LEFT
+ e.button_mask=MOUSE_BUTTON_MASK_LEFT if down else 0
+ e.position=screen(pos)
+ e.pressed=down
+ send(e)
+
+func move(pos:Vector2):
+ var e:=InputEventMouseMotion.new()
+ e.button_mask=MOUSE_BUTTON_MASK_LEFT
+ e.position=screen(pos)
+ send(e)
+
+func key(code:int,down:bool):
+ var e:=InputEventKey.new()
+ e.keycode=code
+ e.pressed=down
+ send(e)
+
+func step(count:int):
+ for i in count: game._physics_process(1.0/60)
+
+func fresh():
+ game.release_steering()
+ game.menu.hide()
+ game.select(0)
+ game.steer(Vector2(270,700),true)
+ step(5)
+ assert(game.x==270 and game.b.lane==1)
+
+func run():
+ assert(Input.is_emulating_mouse_from_touch())
+ game=Game.new()
+ root.add_child(game)
+ game.set_process(false)
+ game.set_physics_process(false)
+ var scene=game.battlefield
+ if not scene:
+  quit(2)
+  return
+ # A thumb always wobbles. Every visible pickup must keep the tap that chose it.
+ var tapped:=0
+ for stance in [76,270,464]:
+  for second in range(1,16,2):
+   for lane in [0,2]:
+    for slot in 10:
+     fresh()
+     game.x=stance
+     scene.follow(stance,1)
+     game.b.belt.advance(second,0)
+     var item=game.b.belt.tracks[lane][slot]
+     var point:Vector2=scene.supply_target(lane,item.y)
+     if item.y<240 or item.y>600 or point.x<12 or point.x>528 or point.y>=620: continue
+     var end:=76.0 if lane==0 else 464.0
+     touch(0,point,true)
+     assert(game.b.lane==lane and game.formation.goal==end)
+     for offset in [Vector2(1,0),Vector2(-9,6),Vector2(8,-10)]: drag(0,point+offset)
+     assert(game.b.lane==lane and game.formation.goal==end)
+     tapped+=1
+     # A deliberate drag still takes over from the same finger.
+     drag(0,Vector2(270,700))
+     assert(game.b.lane==1 and game.formation.goal==270)
+     touch(0,Vector2(270,700),false)
+ assert(tapped>40)
+ # Sliding below the playfield keeps steering and never fires the ability.
+ fresh()
+ touch(0,Vector2(270,840),true)
+ for pos in [Vector2(200,860),Vector2(120,872),Vector2(80,900)]: drag(0,pos)
+ assert(not game.pending_skill and game.b.lane==0 and game.formation.goal==80)
+ step(40)
+ assert(game.x==80)
+ touch(0,Vector2(80,900),false)
+ # A finger that began on the ability never steers, alone or as the second one.
+ fresh()
+ touch(0,Vector2(450,900),true)
+ assert(game.pending_skill)
+ drag(0,Vector2(452,800))
+ step(40)
+ assert(game.x==270 and game.b.lane==1)
+ touch(0,Vector2(452,800),false)
+ fresh()
+ touch(0,Vector2(120,700),true)
+ touch(1,Vector2(450,900),true)
+ assert(game.pending_skill)
+ drag(1,Vector2(450,700))
+ assert(game.formation.goal==120)
+ drag(0,Vector2(300,700))
+ assert(game.formation.goal==300)
+ touch(1,Vector2(450,700),false)
+ touch(0,Vector2(300,700),false)
+ # The first finger regains control after a second one lifts, but only once
+ # it really moves.
+ fresh()
+ touch(0,Vector2(120,700),true)
+ touch(1,Vector2(450,700),true)
+ drag(0,Vector2(121,700))
+ touch(1,Vector2(450,700),false)
+ drag(0,Vector2(124,702))
+ assert(game.formation.goal==450 and game.b.lane==2)
+ drag(0,Vector2(160,700))
+ assert(game.formation.goal==160 and game.b.lane==1)
+ touch(0,Vector2(160,700),false)
+ assert(game.fingers.is_empty() and game.steering_touch==-1)
+ # Mouse follows the same ownership rule.
+ fresh()
+ click(Vector2(450,900),true)
+ move(Vector2(450,700))
+ assert(game.formation.goal==270)
+ click(Vector2(450,700),false)
+ click(Vector2(270,700),true)
+ move(Vector2(120,700))
+ assert(game.formation.goal==120 and game.b.lane==0)
+ click(Vector2(120,700),false)
+ move(Vector2(400,700))
+ assert(game.formation.goal==120)
+ # A key held while Comment is open is released if the window loses focus.
+ fresh()
+ key(KEY_D,true)
+ step(5)
+ game.feedback.modal.show()
+ game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+ game.feedback.modal.hide()
+ var stopped:float=game.x
+ step(30)
+ assert(stopped>270 and game.x==stopped and not game.paused)
+ key(KEY_D,false)
+ print("Passed ",tapped," pickup taps, thumb slides, ability touches, finger handoff, mouse and focus checks.")
+ quit()
