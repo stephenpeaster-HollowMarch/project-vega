@@ -1,4 +1,8 @@
 extends Node2D
+const Records=preload("res://src/records.gd")
+# Only the playable scene writes records. Test and benchmark instances are in memory.
+@export var save_records:=false
+var records:Records
 const Battle = preload("res://src/battle.gd")
 const GOLD = Color("ffbe62")
 const BLUE = Color("66dfff")
@@ -53,6 +57,7 @@ func toggle_graphics():
  queue_redraw()
 
 func _ready():
+ records=Records.new("user://breakwater-times.json" if save_records else "")
  if ProjectSettings.get_setting("bullet_belles/bridge_3d",false):
   battlefield = load("res://stage/bridge.gd").new()
   add_child(battlefield)
@@ -76,7 +81,7 @@ func _process(_dt):
   feedback.frame()
 
 var selected := 0
-const PILOTS = ["VEGA", "NYX"]
+const PILOTS = Records.PILOTS
 const SKILLS = ["OVERDRIVE", "REPULSE"]
 const VIOLET = Color("d6acff")
 
@@ -101,6 +106,7 @@ func _physics_process(dt):
   var old_cache = b.cache_number
   b.tick(dt)
   if b.result!="":
+   if b.result=="Bridge secured": records.record(selected,history.size())
    finish_time=0
    steering_touch=-1
   if b.opened and old_cache==1 and b.gained>0 and not learned_double:
@@ -155,7 +161,7 @@ func steer(pos: Vector2, pressed: bool):
   if pressed:
    if not DEPLOY.has_point(pos):
     for i in 2:
-     if Rect2(31+248*i,305,230,310).has_point(pos): select(i)
+     if Rect2(31+248*i,305,230,345).has_point(pos): select(i)
     return
    finish_time=-1
    b = Battle.new(selected)
@@ -497,7 +503,9 @@ func _draw():
   label(270,164,"BULLET BELLES",51)
   var outcome = "Nyx fell" if selected==1 and b.result=="Vega fell" else b.result
   label(270,213,outcome if playing else "Choose your commander",25,accent)
-  label(270,253,("%d kills   /   %ds" % [b.kills,b.time]) if playing else "Hold the bridge. Defeat the boss.",18)
+  label(270,250,("%d kills   /   %.2f s" % [b.kills,b.time]) if playing else "Hold the bridge. Defeat the boss.",18)
+  if playing and b.result=="Bridge secured":
+   label(270,283,records.comparison,17,BLUE)
   for i in 2:
    var cx := 146+i*248
    var c := GOLD if i==0 else VIOLET
@@ -510,6 +518,8 @@ func _draw():
    label(cx,514,["Plasma cannon","Heavy railgun"][i],18)
    label(cx,562,SKILLS[i],19,c)
    label(cx,588,["3× fire for 5s","Push enemies back"][i],17)
+   draw_rect(Rect2(cx-115,616,230,34),INK)
+   label(cx,639,records.caption(i),17,c if records.best[i] else Color("a4b6cc"))
   draw_rect(DEPLOY,accent)
   label(270,711,("RETRY" if playing else "DEPLOY")+"   /   "+PILOTS[selected],25,INK)
   if playing:
@@ -572,7 +582,7 @@ func draw_victory(accent:Color):
  draw_rect(Rect2(0,859,540,101),INK)
  portrait.paint(self,Rect2(12,866,86,86),Portrait.Face.VICTORY,selected==Battle.Hero.NYX)
  label(318,906,"BRIDGE SECURED",29,accent)
- label(318,934,"%d KILLS     /     %.1f s"%[b.kills,b.time],18)
+ label(318,934,"%d KILLS     /     %.2f s"%[b.kills,b.time],18)
 
 
 func draw_breach():

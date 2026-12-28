@@ -5,6 +5,7 @@ func _init():
  call_deferred("check")
 
 func check():
+ check_records()
  # The displayed target should beat an unobstructed boss without skills.
  for pilot in 2:
   for size in [74,Game.BOSS_GOAL]:
@@ -15,8 +16,14 @@ func check():
     b.tick(1.0/60)
     if b.result!="": break
    assert(b.result==("Bridge secured" if size==Game.BOSS_GOAL else "Boss broke through"))
+ var playable=preload("res://src/main.tscn").instantiate()
+ assert(playable.save_records)
+ root.add_child(playable)
+ assert(not playable.records.path.is_empty())
+ playable.free()
  var game=Game.new()
  root.add_child(game)
+ assert(game.records.path.is_empty())
  game.menu.deploy.emit()
  var run=game.b
  run.result="Vega fell"
@@ -78,6 +85,7 @@ func check():
  game._physics_process(1.0/60)
  game._process(game.VICTORY_TIME)
  assert(game.finish_time<0 and game.b.result=="Bridge secured")
+ game.records.record(1,4921)
  for boss in [false,true]:
   game.steer(game.DEPLOY.get_center(),true)
   game.b.time=85
@@ -103,5 +111,27 @@ func check():
    game._input(tap)
   else: game._process(game.BREACH_TIME)
   assert(game.finish_time<0 and game.history.size()==1)
+  assert(game.records.best==[0,4921])
  print("Passed result tips, tap boundaries, commander switch and retry.")
  quit()
+
+func check_records():
+ var path:="user://records-test-%d.json"%Time.get_ticks_usec()
+ var scores=Game.Records.new(path)
+ assert(scores.caption(0)=="NO CLEAR YET")
+ scores.record(0,5101)
+ assert(scores.comparison=="FIRST CLEAR" and scores.caption(0)=="BEST   85.02 s")
+ scores.record(1,4921)
+ scores.record(0,5100)
+ assert(scores.comparison=="NEW BEST   /   0.02 s FASTER")
+ scores.record(1,4921)
+ assert(scores.comparison=="MATCHED BEST")
+ scores.record(0,5160)
+ assert(scores.comparison=="1.00 s BEHIND BEST")
+ var reloaded=Game.Records.new(path)
+ assert(reloaded.best==[5100,4921])
+ var file=FileAccess.open(path,FileAccess.WRITE)
+ file.store_string('{"VEGA":"bad","NYX":4921}')
+ file.close()
+ assert(Game.Records.new(path).best==[0,4921])
+ assert(DirAccess.remove_absolute(ProjectSettings.globalize_path(path))==OK)
