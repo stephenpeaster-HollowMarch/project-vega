@@ -14,7 +14,13 @@ var history := PackedByteArray()
 var pending_skill := false
 const COMMENT = Rect2(377,4,154,49)
 
+var menu = preload("res://src/title.gd").new()
+const HOME = Rect2(9,4,130,49)
+
 func _ready():
+ add_child(menu)
+ menu.deploy.connect(func(): menu.hide(); select(0); steer(Vector2(270,700),true))
+ menu.commanders.connect(func(): menu.hide(); select(0))
  add_child(feedback)
 
 func _process(_dt):
@@ -71,6 +77,14 @@ func _input(e):
    get_viewport().set_input_as_handled()
   return
  var click = e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT)
+ if click and e.device==InputEvent.DEVICE_ID_EMULATION: return
+ if menu.visible:
+  menu.handle(e)
+  return
+ if (not playing or b.result!="") and ((click and e.pressed and HOME.has_point(e.position)) or (e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE)):
+  select(0)
+  menu.show()
+  return
  if playing and ((click and e.pressed and COMMENT.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_C)):
   get_viewport().set_input_as_handled()
   feedback.open(self)
@@ -141,6 +155,8 @@ func _draw():
  label(270,917,skill+"  •  ACTIVE" if b.boost>0 else ("TAP FOR "+skill if b.charge>=1 else skill+"  %d%%" % int(b.charge*100)),22)
  if not playing or b.result!="":
   draw_rect(Rect2(0,0,540,960),Color("0a1424f9"))
+  draw_rect(HOME,Color("23445d"))
+  label(74,35,"‹ Menu",20,BLUE)
   label(270,95,"01   /   OPERATION BREAKWATER",17,BLUE)
   label(270,164,"BULLET BELLES",51)
   label(270,213,b.result if playing else "Choose your commander",25,accent)

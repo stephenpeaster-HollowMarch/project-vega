@@ -1,0 +1,35 @@
+# Bullet Belles character bible
+
+Stephen approves character direction and each primary animation. Codex maintains the master references. Metatron can compare drafts and flag discrepancies. A menu mockup, generated frame or appealing accident never changes the master.
+
+## One folder per commander
+
+Copy the record below into a character folder. Keep the approved files together in a versioned folder such as v01. Never overwrite the approved set. Record which revision each shot uses so a costume change does not silently invalidate a whole batch.
+
+| Record | Contents |
+| --- | --- |
+| Identity | Name, age, proportions in head units, silhouette, asymmetric details by character left/right |
+| Master references | Approved image paths, face close-up, same-scale front, side, back and three-quarter views on neutral backgrounds |
+| Material and color | Sampled swatches in neutral light, opacity, trim, skin and hair shadows |
+| Equipment | Weapon side views, grip and hand placement, scale against body, carry side, muzzle and effect origins |
+| Gameplay | Actual rear camera angle and screen size, idle and firing poses, normal and ability states |
+| Approval | Revision, date, Stephen's decision, locked traits, unresolved items, superseded files |
+
+## Before scaling up
+
+1. Present several rough options for a single neutral hero pose. Approve one face and silhouette. Derive the other angles from it and align eyes, shoulders, hips, knees and soles. Check asymmetric features across views.
+2. Attach the approved identity and relevant view to every generation. Separate permanent traits from shot-specific pose, camera and lighting. Keep a clean character layer, environment and UI separate where possible. Reuse approved layers or a rig across shots.
+3. Stress test a face close-up, an over-shoulder firing pose with both hands and a rear gameplay pose among allies. Compare side by side with the master at full size and phone size. Fix the reference if the same mistake repeats. Correct local defects in isolation.
+4. For motion, approve the key pose first. Generate a short low-resolution video for timing, extract contact, recoil and recovery frames, and check silhouette, grip and proportions against the master. Show Stephen a loop at game speed before cleanup or batch export.
+5. Save the following receipt beside each source. Keep keys, account details and private URLs out of receipts.
+
+```
+Asset / revision / status
+Master revision and reference files
+Generator / model version / settings / seed if available
+Prompt / pose or motion reference / camera
+Manual edits and source layers
+Face / silhouette / costume / weapon / scale / continuity checks
+Stephen's approval or requested fixes
+Runtime files derived from this source
+```
