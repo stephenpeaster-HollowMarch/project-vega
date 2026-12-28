@@ -4,7 +4,46 @@
 
 Stephen has delegated game, art and animation decisions. Keep the approved Vega v04 and crisp cel shading. Preserve reversible review copies. Metatron recommended a VRoid base with Blender refinement and Godot import. Test the face and hair against v04 before adopting that workflow.
 
-Stephen approved revised Sunbreak as the mobile-first visual target. Use A’s bright coastal base, arches and blue water, B’s dark angular cyan HUD and amber ability control, C’s cyan recruit projections. The first 3D pass includes concrete and safety markings, supply meshes, split visor Dreadnought, five pips and skill control. Next refine the distant coastline and top HUD, then update the character models and squad spacing. Keep PC controls and the Comment action.
+## Approved visual target · Sunbreak
+
+Stephen approved the revised composite. Build one polished, playable bridge encounter from deploy to retry in Godot 3D. The next player should recognize the advertised battle from their first input. Treat this section as the durable art direction. Keep the changing implementation notes below it.
+
+| Original concept | What to carry into the approved scene |
+| --- | --- |
+| [A · Sunbreak](../art/sunbreak/A-sunbreak.png) | Use the entire daytime composition, camera, color and character placement. Replace A’s HUD and its flat recruitment signs with the elements below. |
+| [B · Midnight Circuit](../art/sunbreak/B-midnight-circuit.png) | Use the angular HUD only. Keep A’s daylight, even behind the dark cyan-edged panels. |
+| [C · Iron Sunset](../art/sunbreak/C-iron-sunset.png) | Use the left lane’s luminous cyan human projections, projector rings and separate +1 tags only. Keep A’s bright harbor and orange drums. |
+
+These are the three original studies. The exact combined frame was approved in chat and is absent from the workspace. Preserve it unchanged alongside these sources if recovered. The choices above supersede conflicting details in the individual images. Keep reference art under `art/`, outside game exports.
+
+### What a player should see
+
+- **Portrait first.** Use 9:16 as the composition guide. Look forward down the causeway from behind and above the commander. Keep her whole body near the lower center, about one sixth of the screen height. Give her a clear firing corridor. Use the extra width on PC for scenery. Keep touch, mouse and keyboard aiming aligned.
+- **The battlefield.** Bright blue sky, sculpted clouds, green coastal cliffs, white arches and turbines, turquoise water and spray. Pale concrete slabs, yellow hazard stripes, steel curbs, contact shadows and crisp cel shading. Use the broad center for enemies, roughly two thirds of the playable width near the choke. The narrow side paths curve apart as the horde fans out toward the horizon.
+- **The decision.** Left builds the squad one recruit at a time. Right breaks orange supply drums for +33 or ×2. Center holds back a dense scarlet army. Show real reward values, durability and preserved partial progress. A player should recognize all three options without reading a tutorial.
+- **The cast.** Follow [Vega v04](../art/characters/vega/v04/README.md) for identity, including her silver braid, orange mesh bomber, black shorts, bare legs, combat boots, plasma cannon and mischievous grin. Keep the commander larger than cobalt allies. Frame her in a spreading V with gold tracers converging on the front rank. A red, horned Dreadnought with twin cannons towers over the swarm. Nyx needs a distinct silhouette and Repulse cues.
+- **Interface.** Compact dark navy panels, thin luminous cyan bevels and bold italic numerals. Pause at upper left, timer centered, squad upper right, slim named boss bar below. Reactive portrait and five health pips at lower left. Large angled amber ability control at lower right with triple projectile symbol for Overdrive. Preserve cooldown, Nyx’s timing cue, safe areas, Comment and a clear steering region.
+
+### Production sequence and review checklist
+
+The first pass at `6d23a38` added safety markings, supply meshes, the split visor boss, five health pips and a skill control. These are provisional. Work through the following in order, keeping a playable build throughout. Mark a step complete only after comparing an in-engine capture with its references. Record the commit, checks and remaining gaps in the handoff.
+
+- [ ] **1 · Coast and camera.** Start in `tools/bridge3d/bridge.gd`. Establish distant sea, shore, arches, clouds and scale. Tune perspective, sun direction and shadows. Compare opening, both movement extremes and boss arrival at phone size. The coast should frame a readable horde without obscuring either track.
+- [ ] **2 · Controls and pickups.** Update `src/main.gd`, `src/portrait.gd` and the supply meshes. Match B’s top and bottom HUD, C’s projections and A’s drums. Verify labels against actual rewards, including ×2 and full-squad charging. Test thumb reach, pause and annotated screenshot feedback.
+- [ ] **3 · Heroes and formations.** Compare a detailed Vega bust in neutral light with v04 before rigging the full body. Check hair, face, weapon and clothing from the game camera. Polish Nyx, allies, enemy variants and boss scale. Test the formation at 1, 24 and 256 allies while reversing direction. Keep the hero visible and every recruit accounted for.
+- [ ] **4 · Motion and combat.** Prefer video reference, extract key poses and inspect the loop from the elevated camera. Add idle, strafe, recoil, braid and jacket motion, then muzzle flashes, impacts, debris, skill effects and restrained camera response. Check the Last Stand warning, Repulse interruption, hero defeat and boss breakup with sound muted. Boss contact starts attacks. Only zero hero HP loses the fight.
+- [ ] **5 · Complete the run.** Carry the interface into the title, commander selection, deploy, results and retry. Give Vega idle and escalating tap reactions, ending with a playful shot and brief red screen flash. Add original sound effects and music. Verify a full run with both commanders and no gameplay hidden behind menus.
+- [ ] **6 · Device review.** Run the suites below, 3D parity, old and new replays and the full 2,048-enemy / 256-ally render comparison. Check real inexpensive phones and PCs in browsers. Record device, resolution, frame times and input latency separately from emulation. Keep full 3D quality and counts. Explore remote rendering in parallel under the limits below. Perfect 60 FPS can wait while gameplay and visuals improve.
+
+For each major asset, keep the approved source, variant history, generation settings, editable model and rig, materials, animation references and review captures versioned. Reuse approved assets across views. Preserve reversible private review copies outside exports. Avoid regenerating locked character features. Keep private playtest material out of Git and Relay.
+
+### When to involve Stephen in research
+
+Stephen can run a deep dive into game design theory for this genre. Check existing research and Metatron’s work first. When a design question warrants deeper evidence, give Stephen one focused, ready-to-use research prompt with suggested options and room for a custom answer. Continue independent work while awaiting findings.
+
+A useful first topic is how short, portrait squad shooters make the choice between recruiting and defending feel fair. Ask for evidence on time to first reward, readable threat cues, growth versus difficulty and comeback pacing. Request sources, limitations and testable predictions. Compare them with playtests of lane switching, first cache success and Last Stand outcomes before changing balance.
+
+## Current build and handoff
 
 The main game remains at /. The [isolated Godot build](../tools/bridge3d/README.md) at /bridge/ shares the battle, feedback and controls. Two wins and one loss matched 10,859 replay ticks in aggregate, with 366 state checkpoints. Tested Chromium with touch at 390×844 and keyboard and mouse at 1280×720. Browser 3D ran around 7 FPS on software rendering in a short test. The studio models, drone and Nyx are provisional. The native simulation and streaming tests do not certify device performance.
 
@@ -15,6 +54,8 @@ Stephen prioritizes gameplay and visual polish over hitting exactly 60 FPS for n
 Initial isolated localhost Chromium tests used WebGL disabled, 540×960 native llvmpipe software rendering and WebCodecs. A short early battle measured 29 FPS at 19.3 Mbps JPEG and 39.9 FPS at 1.31 Mbps H.264. H.264 averaged 28.1 FPS at 1.79 Mbps starting at 2048 enemies and 256 allies, decreasing as they fought. This is lossy video, a short sample and no WAN latency. The test WebRTC connection did not establish. No stream is published.
 
 The [sustained streaming trial](../tools/bridge3d/BENCHMARK.md) supersedes early FPS estimates for dense scenes. The harness measures delivery to browser canvas with WebGL disabled, preserves 2,048 enemies and 256 allies and includes byte-level render comparisons. In this workspace source /workspace/scratch/measure-env for the extracted Xvfb and PyAV packages.
+
+## Gameplay and engineering notes
 
 1. Recruit, defend and split ×2 across safe windows. Target 200 recruits, cap 256. At cap the squad auto-aims center and alternating gold rail charges add up to +30% boss damage. Charged runs cleared at 82 seconds versus 85 without charges, with 4,121 kills. Cards save local times and compare squad and bonus at 72 seconds with the same commander’s best clear.
    Last Stand starts at boss contact. Every 1.25 s a tracked strike costs one HP and a quarter of remaining allies rounded up. Killing the boss wins ties. Repulse interrupts the windup. At 150 recruits Nyx won with 2 HP and 63 allies without Repulse, or 5 HP and 150 allies at MAX. At 140, only the timed push won. Reports without strike_left replay with the old instant loss. Keep the internal outcome string for compatibility.
