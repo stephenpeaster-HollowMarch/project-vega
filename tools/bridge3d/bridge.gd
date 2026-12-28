@@ -302,13 +302,12 @@ func drone(tint:Color,facing:=1)->ArrayMesh:
   # In a packed wave only the crown is visible. Surround the raised
   # crest with a darker helmet so adjacent units stay distinct from above.
   return armor([
-   [Vector3(-.076,.119,0),Vector3(.105,.238,.155),Color("44132c")],
-   [Vector3(.076,.119,0),Vector3(.105,.238,.155),Color("44132c")],
+   [Vector3(-.076,.119,0),Vector3(.096,.238,.155),Color("44132c")],
+   [Vector3(.076,.119,0),Vector3(.096,.238,.155),Color("44132c")],
    [Vector3(0,.323,.009),Vector3(.265,.185,.24),Color("c8132a"),Color("46112a")],
-   [Vector3(0,.419,.002),Vector3(.19,.05,.115),tint],
-   [Vector3(0,.332,.137),Vector3(.157,.055,.021),Color("ffe476")],
-   [Vector3(-.151,.226,-.026),Vector3(.118,.179,.176),Color("ff3523")],
-   [Vector3(.151,.226,-.026),Vector3(.118,.179,.176),Color("ff3523")]],facing)
+   [Vector3(0,.429,.016),Vector3(.222,.085,.198),tint],
+   [Vector3(-.151,.226,-.026),Vector3(.134,.20,.176),Color("ff3523")],
+   [Vector3(.151,.226,-.026),Vector3(.134,.20,.176),Color("ff3523")]],facing)
  # Forward-facing cobalt riflemen. The camera sees the backpack and
  # helmet stripe on the negative Z side after the instance half-turn.
  var ink:=Color("111f43")
@@ -413,6 +412,39 @@ func breakup(time:float):
   piece.rotation=Vector3(time*(2+i),time*pivot.x*4,-time*pivot.x*6)
   piece.scale=boss.scale*(1-.98*smoothstep(.42,.9,time))
 
+# Shape the six rigid volumes once at mesh creation. Keep the back and
+# underside hidden from the fixed camera, including at the outer rails.
+func raider_vertex(id:int,v:Vector3,upper:bool)->Vector3:
+ if id<2:
+  v.x*=.78 if upper else 1.0
+  if not upper: v.z+=.032
+ elif id==2:
+  if not upper: v.x*=.68 # narrow jaw
+ elif id==3:
+  if upper:
+   v.x*=.56
+   v.z*=.53
+ else:
+  if not upper:
+   v.x*=.76
+   v.z+=.056
+ return v
+
+# Front-facing plates replace the old solid visor box at equal cost.
+func raider_trim(surface:SurfaceTool):
+ surface.set_uv2(Vector2.ZERO)
+ surface.set_normal(Vector3.BACK)
+ for side in [-1,1]:
+  var order:=[0,1,2,2,1,3] if side==1 else [0,2,1,2,3,1]
+  var visor:=[Vector3(side*.008,.35,.14),Vector3(side*.104,.38,.14),
+              Vector3(side*.008,.297,.14),Vector3(side*.088,.332,.14)]
+  var chest:=[Vector3(0,.241,.122),Vector3(side*.114,.263,.122),
+              Vector3(0,.142,.122),Vector3(side*.076,.177,.122)]
+  surface.set_color(Color("ffec83"))
+  for i in order: surface.add_vertex(visor[i])
+  surface.set_color(Color("e72a33") if side==1 else Color("a00e32"))
+  for i in order: surface.add_vertex(chest[i])
+
 func armor(parts:Array,facing:int)->ArrayMesh:
  var surface:=SurfaceTool.new()
  var omit_hidden:bool="--baseline" not in OS.get_cmdline_user_args()
@@ -425,7 +457,7 @@ func armor(parts:Array,facing:int)->ArrayMesh:
   if facing>0 and id<2: foot=1 if id==0 else -1
   elif facing<0 and id in [7,9]: foot=1 if id==7 else -1
   var arm:=0
-  if facing>0 and id>=5: arm=1 if id==5 else -1
+  if facing>0 and id>=4: arm=1 if id==4 else -1
   surface.set_uv2(Vector2(foot,arm))
   for index in a[Mesh.ARRAY_INDEX]:
    # Perspective exposes both side faces. The drones never rotate or cast shadows here.
@@ -435,9 +467,16 @@ func armor(parts:Array,facing:int)->ArrayMesh:
    var paint:Color=part[2]
    if part.size()>3 and normal.z>.5:
     paint=part[3]
+   # The raised rim separates helmets even when the visor is obscured.
+   if facing>0 and id==3 and normal.y<.5:
+    paint=Color("950c2a") if normal.z>.5 else Color("c91529")
    surface.set_color(paint)
-   surface.set_normal(a[Mesh.ARRAY_NORMAL][index])
-   surface.add_vertex(part[0]+a[Mesh.ARRAY_VERTEX][index]*part[1])
+   surface.set_normal(normal)
+   var corner:Vector3=a[Mesh.ARRAY_VERTEX][index]
+   var v:Vector3=part[0]+corner*part[1]
+   if facing>0: v=raider_vertex(id,v,corner.y>0)
+   surface.add_vertex(v)
+ if facing>0: raider_trim(surface)
  # Sun falls from camera right. Batch the footprint with each unit.
  surface.set_uv2(Vector2.ZERO)
  surface.set_color(Color("31344b"))

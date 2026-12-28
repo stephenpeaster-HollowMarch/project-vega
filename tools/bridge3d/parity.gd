@@ -138,7 +138,7 @@ func run():
     assert(minf(high[0],high[1])>.3)
     assert(absf(legs[0].foot.global_position.y-legs[1].foot.global_position.y)<.001)
  var triangles=72 if "--baseline" in OS.get_cmdline_user_args() else 48
- assert(scene.swarm.mesh.surface_get_array_index_len(0)==3*triangles*7/6+6)
+ assert(scene.swarm.mesh.surface_get_array_index_len(0)==3*triangles+24+6)
  assert(scene.allies.mesh.surface_get_array_index_len(0)==3*triangles*10/6+6)
  var nyx=scene.alternate.find_children("*","MeshInstance3D",true,false)
  assert(nyx.size()==12)
