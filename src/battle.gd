@@ -28,6 +28,12 @@ var cache_hp := 72
 var cache_number := 0
 var small_max := small_hp
 var cache_max := cache_hp
+const FLASH_TIME := .075
+const CHARGE_TIME := 25.0
+const OVERDRIVE_TIME := 5.0
+const REPULSE_TIME := .35
+var shot_number := 0
+var firing_squad := 0
 var flash := 0.0
 var target := 0.0
 var fired_lane := 1
@@ -53,14 +59,14 @@ static func enemy_x(id:int,spatial:bool) -> int:
 func activate():
  if result == "" and charge >= 1:
   if hero == Hero.VEGA:
-   boost = 5
+   boost = OVERDRIVE_TIME
   else:
    # Repulse moves enemies back without changing their order.
    for i in range(head,threats.size()):
     threats[i] = maxf(115, threats[i] - 330)
    if boss > 0:
     boss_y = maxf(112, boss_y - 160)
-   boost = 0.35
+   boost = REPULSE_TIME
   charge = 0
 
 func reward() -> String:
@@ -73,7 +79,9 @@ func shoot():
  var damage := 1 + mini(recruits, 4) + maxi(0,recruits-4) / 4
  if hero == Hero.NYX:
   damage *= 2
- flash = 0.075
+ shot_number += 1
+ firing_squad = recruits
+ flash = FLASH_TIME
  fired_lane = aim_lane()
  impact_count = 0
  target = 327
@@ -119,7 +127,7 @@ func tick(dt: float):
  time += dt
  flash -= dt
  boost = maxf(0, boost - dt)
- charge = minf(1, charge + dt / 25)
+ charge = minf(1, charge + dt / CHARGE_TIME)
  if time < BOSS_AT:
   wave += dt * (3.0 + time * 1.2 + maxf(0, sin(time * 0.6)) * time)
   while wave >= 1:

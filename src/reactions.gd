@@ -28,30 +28,86 @@ func tick(b):
   injured=(injured if b.time<injury_until else 0)+b.wounds
   injury_until=b.time+.85
 
-func volley(canvas,b,x:float,spatial:bool):
- if b.flash<=0: return
- var tint:=AMBER if b.boost>0 else CYAN
+const Battle=preload("res://src/battle.gd")
+const VIOLET=Color("d6acff")
+var last_shot:=0
+var origins:=PackedVector2Array()
+var streaks:=PackedVector2Array()
+var sparks:=PackedVector2Array()
+var shot_color:=CYAN
+
+# Record the muzzle positions once per shot. Steering, payouts and casualties
+# during the flash must not bend the tracers or create extra shooters.
+func capture(b,x:float,formation):
+ if last_shot==b.shot_number: return
+ last_shot=b.shot_number
+ shot_color=VIOLET if b.hero==Battle.Hero.NYX else (AMBER if b.boost>0 else CYAN)
+ var count:=mini(b.firing_squad,Battle.MAX_TRACERS-1)
+ origins.resize(count+1)
+ origins[0]=Vector2(x,685)
+ # Sample one shooter from each band of the squad, cycling through its ranks.
+ for i in count:
+  var slot:=floori((i+fmod(last_shot*.618,1.0))*b.firing_squad/count)
+  origins[i+1]=formation.points[slot]+Vector2(0,-5)
+ streaks.resize(origins.size()*2)
+ sparks.resize(origins.size()*2)
+
+func volley(canvas,b,spatial:bool):
+ if b.flash<=0 or origins.is_empty(): return
  var aim:=90+180*int(b.fired_lane)
- var rays:=mini(b.recruits+1,b.MAX_TRACERS)
- for i in rays:
-  var offset:=sin(i*17.2)
-  var end:=Vector2(aim+offset*22,b.target)
+ var age:float=Battle.FLASH_TIME-b.flash
+ var lead:=clampf((age+.009)/.052,0,1)
+ for i in origins.size():
+  var end:=Vector2(aim+sin(i*17.2)*22,b.target)
   if b.impact_count>0:
    var id:int=b.impact_id+i%b.impact_count
    end.x=b.enemy_x(id,spatial)
    end.y=b.impact_y[i%b.impact_count]
-  var origin:=Vector2(x+offset*49,701)
+  var origin:=origins[i]
   var dir:=origin.direction_to(end)
-  # Short tracers keep the lane labels and the leading enemies readable.
-  var length:=origin.distance_to(end)
-  var lead:=lerpf(.46,1.0,clampf((.075-b.flash)/.045,0,1))
   var tip:=origin.lerp(end,lead)
-  canvas.draw_line(tip-dir*minf(length*lead,62),tip,tint,2)
-  if i==0:
-   canvas.draw_circle(origin,4,tint)
-   canvas.draw_circle(tip,3,Color.WHITE)
-   if b.impact_count:
-    canvas.draw_arc(end,7+7*lead,0,TAU,12,Color(AMBER,.8),2)
+  streaks[2*i]=tip-dir*minf(origin.distance_to(tip),52 if i else 74)
+  streaks[2*i+1]=tip
+  sparks[2*i]=origin
+  sparks[2*i+1]=origin+dir*(15 if i==0 else 8)
+  if i==0 and b.impact_count and lead>.7:
+   canvas.draw_arc(end,7+age*130,0,TAU,12,Color(AMBER,.8),2)
+ # Keep the commander readable through volleys crossing the front rank.
+ canvas.draw_multiline(streaks,Color(shot_color,.42 if lead<.65 else .88),2)
+ canvas.draw_line(streaks[0],streaks[1],Color.WHITE,3)
+ if age<.04:
+  canvas.draw_multiline(sparks,shot_color,4)
+  canvas.draw_multiline(sparks,Color.WHITE,1)
+  canvas.draw_circle(origins[0],5,Color.WHITE)
+
+func ability(canvas,b,x:float):
+ if b.boost<=0: return
+ if b.hero==Battle.Hero.VEGA:
+  var angle:float=b.time*4
+  for side in [0,PI]:
+   canvas.draw_arc(Vector2(x,710),36,angle+side,angle+side+2.2,18,AMBER,3)
+ else:
+  var progress:float=1-b.boost/Battle.REPULSE_TIME
+  for i in 3:
+   var y:=lerpf(684,117,progress)+i*21
+   var ridge:=PackedVector2Array([Vector2(190,y+17),Vector2(270,y-8),Vector2(350,y+17)])
+   canvas.draw_polyline(ridge,Color(VIOLET,(1-.25*i)*(1-progress)),5)
+
+func skill_bar(canvas,b,bar:Rect2,skill:String):
+ var active:bool=b.boost>0
+ var ready:bool=b.charge>=1
+ var vega:bool=b.hero==Battle.Hero.VEGA
+ var tint:=AMBER if vega else VIOLET
+ var fill:float=b.boost/(Battle.OVERDRIVE_TIME if vega else Battle.REPULSE_TIME) if active else b.charge
+ var cx:=bar.get_center().x
+ canvas.draw_rect(bar,Color("22354d"))
+ canvas.draw_rect(Rect2(bar.position,Vector2(bar.size.x*fill,bar.size.y)),tint.darkened(.62) if active or ready else Color("255771"))
+ canvas.draw_rect(bar,tint if active or ready else Color("43809c"),false,3)
+ var hint:="READY IN %d s"%maxi(1,ceili((1-b.charge)*Battle.CHARGE_TIME))
+ if ready: hint="TAP OR PRESS SPACE"
+ if active: hint="3× FIRE RATE   /   %.1f s"%(ceilf(b.boost*10)/10.0) if vega else "PUSHING ENEMIES BACK"
+ canvas.label(cx,905,skill,23,tint if active or ready else Color.WHITE)
+ canvas.label(cx,931,hint,17,Color.WHITE)
 
 func badge(canvas,cx:int,y:float,caption:String,tint:Color):
  var rect:=Rect2(cx-73,y,146,40)

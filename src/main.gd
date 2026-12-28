@@ -89,6 +89,7 @@ func _physics_process(dt):
   reactions.tick(b)
   x = move_toward(x, 100 + b.lane * 170, dt * 1450)
   formation.follow(x)
+  reactions.capture(b,x,formation)
   queue_redraw()
 
 func steer(pos: Vector2, pressed: bool):
@@ -254,19 +255,21 @@ func _draw():
  for i in 3:
   if b.recruits==256 and i!=1: continue
   label(90+180*i,654,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.aim_lane() else Color("96a9c1"))
- if not in_3d(): reds.enemies(self,b)
+ if not in_3d():
+  reds.enemies(self,b)
+  blues.allies(self,b.recruits,formation)
  if b.boss>0:
   if not in_3d(): dot(Vector2(270,b.boss_y),45,RED)
   if not in_3d(): label(270,b.boss_y+6,"BOSS",20,INK)
 
  if playing and b.result=="":
-  reactions.volley(self,b,x,in_3d())
+  reactions.ability(self,b,x)
+  reactions.volley(self,b,in_3d())
  target_panel(0)
  target_panel(2)
  draw_front()
  if playing and b.result=="": reactions.paint(self,b)
  if not in_3d():
-  blues.allies(self,b.recruits,formation)
   dot(Vector2(x,714),21,accent)
   label(x,721,PILOTS[selected].left(1),20,INK)
  else:
@@ -289,11 +292,7 @@ func _draw():
   if selected == Battle.Hero.VEGA:
    portrait.paint(self,Rect2(12,866,86,86),portrait.expression(b))
    bar = Rect2(107,870,420,78)
-  draw_rect(bar,Color("2b405a"))
-  draw_rect(Rect2(bar.position,Vector2(bar.size.x*b.charge,bar.size.y)),Color("28647e") if b.charge<1 else Color("aa541a"))
-  var skill = SKILLS[selected]
-  var message = skill+"  •  ACTIVE" if b.boost>0 else ("TAP FOR "+skill if b.charge>=1 else skill+"  %d%%" % int(b.charge*100))
-  label(bar.get_center().x,917,message,22)
+  reactions.skill_bar(self,b,bar,SKILLS[selected])
  if not playing or b.result!="":
   draw_rect(Rect2(0,0,540,960),Color("0a1424f9"))
   draw_rect(HOME,Color("23445d"))
