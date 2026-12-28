@@ -22,7 +22,6 @@ var lit:MeshInstance3D
 var marker:MeshInstance3D
 var vega_muzzle:Vector3
 const NYX_MUZZLE:=Vector3(-1.48,6.99-5.48,5.78)
-const WING_SIZE:=24
 
 # Inverse perspective keeps the simulation's breach time and HUD line exact.
 func world(px:float,py:float)->Vector3:
@@ -115,11 +114,14 @@ func ground_actor(parent:Node3D,radius:Vector3,offset:Vector3):
  parent.add_child(shade)
 
 const ACTIVE_PAD:=354
-const PITCH:=92.0
-const ROWS:=4
+const PITCH:=110.0
+const ROWS:=10
+const ENTRY:=145.0
 
 func supply_x(lane:int,y:float)->float:
- return 270+(lane-1)*(half_width(y)+edge(y))*.5
+ # Curve toward the outer rails before passing the firing line.
+ var belt:=(half_width(y)+edge(y))*.5+91*(1-smoothstep(200,258,y))
+ return 270+(lane-1)*lerpf(belt,245,smoothstep(540,718,y))
 
 func supply_target(lane:int)->Vector2:
  var k:=ZOOM+(active_row-480)*SLOPE
@@ -163,18 +165,24 @@ func supply_tracks():
   supplies.add_child(node)
  scroll_supplies(0)
 
-func scroll_supplies(seconds:float):
+func scroll_supplies(seconds:float,drain_time:=0.0):
+ # Stop admitting new items at the squad cap. The items already on
+ # the belt continue downstream at their original size and speed.
+ var visible_rows:=0
  var nearest:=INF
  for i in ROWS:
-  var y:=DECK_TOP+fposmod(ACTIVE_PAD-DECK_TOP+PITCH*i+seconds*45,ROWS*PITCH)
+  var y:=ENTRY+fposmod(ACTIVE_PAD-ENTRY+PITCH*i+seconds*62,ROWS*PITCH)
   belt_rows[i]=y
   if absf(y-ACTIVE_PAD)<nearest:
    nearest=absf(y-ACTIVE_PAD)
    active_row=belt_rows[i]
-  var fade:=maxf(.001,smoothstep(220,265,y)*(1-smoothstep(547,588,y)))
+  if y<ENTRY+drain_time*62: continue
   for side in 2:
    var pos:=world(supply_x(side*2,y),y)+Vector3.UP*.1
-   belts[side].set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*fade),pos))
+   belts[side].set_instance_transform(visible_rows,Transform3D(Basis.IDENTITY,pos))
+  visible_rows+=1
+ for belt in belts: belt.visible_instance_count=visible_rows
+ supplies.visible=visible_rows>0
 
 # One unlit distant plane. Camera translation gives the foreground rails
 # more parallax than the islands. All playable geometry stays in front.
@@ -447,12 +455,8 @@ func allocate(batch:MultiMesh,slot:int,n:int):
  var size:=maxi(n,batch.instance_count*2)
  batch.instance_count=size
  var data:=PackedFloat32Array()
- data.resize(size*12)
- var scale_factor:=1.0 if slot==0 else -.44
- for i in size:
-  data[i*12]=scale_factor
-  data[i*12+5]=absf(scale_factor)
-  data[i*12+10]=scale_factor
+ # Recruits carry four additional floats for individual gait animation.
+ data.resize(size*(20 if slot==1 else 12))
  buffers[slot]=data
 
 var march:ShaderMaterial
@@ -493,6 +497,8 @@ func _ready():
  for slot in 2:
   var batch:MultiMesh=[swarm,allies][slot]
   batch.transform_format=MultiMesh.TRANSFORM_3D
+  batch.use_custom_data=slot==1
+  batch.use_colors=slot==1
   batch.mesh=red if slot==0 else drone(Color("1755c7"),-1)
   allocate(batch,slot,1024 if slot==0 else 256)
   batch.visible_instance_count=0
@@ -579,25 +585,6 @@ func sync_swarm(b:Battle):
  buffers[0]=packed
  swarm.buffer=packed
 
-# Recruits may spill over lane markings. Limit the group at the
-# bridge rails without stacking every outside rifleman at one point.
-func squad_slot(index:int,x:float)->Vector2:
- if index<WING_SIZE:
-  var side:=1 if index%2 else -1
-  var t:=floorf(index*.5)/11.0
-  var y:=750-153*t
-  var room:=minf(edge(y)-14,248)
-  var span:=lerpf(54,145,t)
-  var outer:=270+side*room
-  return Vector2(x+side*minf(span,absf(outer-x)*(.87+.11*t)),y)
- var rank:=index-WING_SIZE
- var row:=floorf(rank/18.0)
- var y:=764+row*7
- var file:=(floorf((rank%18)*.5)+.5)*(-1 if rank%2==0 else 1)
- var spacing:=12.6+row*.41
- var center:=270+(x-270)*(.57-.016*row)
- return Vector2(center+file*spacing+sin(index*3.41)*1.45,y+sin(index*2.37)*1.25)
-
 func boss_target(y:float)->float:
  # Reserve room for the raised cannon, including during a Repulse.
  return approach(y)-66*smoothstep(340,572,y)
@@ -616,7 +603,6 @@ func sync(b:Battle,x:float,formation):
  march.set_shader_parameter("newest",b.kills+b.passed+b.threats.size()-b.head-1)
  march.set_shader_parameter("clock",t)
  support.set_shader_parameter("clock",t)
- support.set_shader_parameter("stride_weight",formation.effort)
  support.set_shader_parameter("recoil",kick)
  spine.basis=Basis(Vector3.FORWARD,-lean*.21+breath*.023)*Basis(Vector3.RIGHT,breath*.034-kick*.105)*spine_rest
  braid.basis=Basis(Vector3.FORWARD,.21*lean+.13*sin(t*4.3))*braid_rest
@@ -632,25 +618,32 @@ func sync(b:Battle,x:float,formation):
  sync_swarm(b)
  allies.visible_instance_count=b.recruits
  if b.recruits and (last_formation!=formation or last_revision!=formation.revision):
-  for i in formation.points.size():
-   var slot:=squad_slot(i,formation.follower(i,x))
-   if i<WING_SIZE:
-    var scale_factor:=.86/(ZOOM+(slot.y+4-480)*SLOPE)
-    buffers[1][i*12]=-scale_factor
-    buffers[1][i*12+5]=scale_factor
-    buffers[1][i*12+10]=-scale_factor
+  var packed:PackedFloat32Array=buffers[1]
+  for i in b.recruits:
+   var slot:Vector2=formation.points[i]
+   var scale_factor:float=formation.size/(ZOOM+(slot.y+4-480)*SLOPE)
    var pos:=world(slot.x,slot.y+4)
-   buffers[1][i*12+3]=pos.x
-   buffers[1][i*12+11]=pos.z
-  allies.buffer=buffers[1]
+   var base:=i*20
+   packed[base]=-scale_factor
+   packed[base+5]=scale_factor
+   packed[base+10]=-scale_factor
+   packed[base+3]=pos.x
+   packed[base+11]=pos.z
+   for channel in 4: packed[base+12+channel]=1.0
+   packed[base+16]=formation.phase[i]/TAU
+   packed[base+17]=formation.pace[i]
+   packed[base+18]=.5+.5*formation.drift[i]
+  buffers[1]=packed
+  allies.buffer=packed
   last_formation=formation
   last_revision=formation.revision
  boss.visible=b.boss>0
  var boss_anchor:=boss_target(b.boss_visual_y())+53
  boss.position=world(270,boss_anchor)
  boss.scale=Vector3.ONE*1.17/(ZOOM+(boss_anchor-480)*SLOPE)
- scroll_supplies(t)
- supplies.visible=b.recruits<256
+ var drain:=0.0
+ if b.recruits==256: drain=t-formation.belt_stop if formation.belt_stop>=0 else INF
+ scroll_supplies(t,drain)
  lit=lanes[b.aim_lane()]
  for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0

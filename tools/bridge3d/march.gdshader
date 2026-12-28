@@ -3,7 +3,7 @@ uniform float clock;
 uniform float newest;
 uniform bool friendly;
 uniform float recoil;
-uniform float stride_weight;
+
 
 void vertex() {
  // Spawn order is reversed for enemies. Keep phase attached to the
@@ -17,11 +17,17 @@ void vertex() {
   VERTEX.x += weight * stride * (friendly ? 0.01 : 0.031);
   VERTEX.y += weight * lift * (friendly ? 0.014 : 0.042);
   if (friendly) {
+   float walk = sin(INSTANCE_CUSTOM.x * 6.2831853);
+   float pace = INSTANCE_CUSTOM.y;
+   float lateral = INSTANCE_CUSTOM.z * 2.0 - 1.0;
+   VERTEX.x -= weight * (lateral * 0.052 + walk * pace * 0.025);
+   VERTEX.y += weight * abs(walk) * pace * 0.053;
    VERTEX.z -= weight * recoil * 0.069;
    if (UV2.x != 0.0) {
-    float step_phase = sin(unit * 2.4 + clock * 23.0) * UV2.x * stride_weight;
-    VERTEX.x += step_phase * 0.055;
-    VERTEX.y += max(0.0, step_phase) * 0.085;
+    float foot = walk * UV2.x;
+    VERTEX.x -= foot * lateral * 0.105;
+    VERTEX.z += foot * pace * 0.074;
+    VERTEX.y += max(0.0,cos(INSTANCE_CUSTOM.x * 6.2831853)*UV2.x) * pace * 0.092;
    }
   } else if (UV2.x != 0.0) {
    float step_phase = stride * UV2.x;

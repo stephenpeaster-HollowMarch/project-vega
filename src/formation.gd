@@ -1,8 +1,8 @@
 extends RefCounted
 
-# Fixed slots keep the front ranks together as the squad grows or takes losses.
-# The rear follows the commander's path by up to four simulation ticks.
-const RANKS := 16
+# Recruits are ordered by distance behind the commander. Their targets
+# stay on the deck, with no side slots alongside the commander.
+const RANKS:=11
 const CAPACITY := 256
 const REACH:=194.0
 const OLD_REACH:=170.0
@@ -13,57 +13,82 @@ static func advance(x:float,lane:int,dt:float,reach:=REACH)->float:
 
 var points:=PackedVector2Array()
 var slots:=PackedVector2Array()
-var trail:=PackedFloat32Array()
+var phase:=PackedFloat32Array()
+var pace:=PackedFloat32Array()
+var drift:=PackedFloat32Array()
 var revision:=0
-var remaining:=0
-var spread:=0.0
+var size:=.82
+var centers:=PackedFloat32Array()
+var speeds:=PackedFloat32Array()
+var occupied:=0
+var belt_stop:=-1.0
+var density:=0.0
 
 func _init():
- trail.resize(5)
- trail.fill(270)
- for rank in RANKS:
-  var width:=mini(18,4+rank*4)
-  for j in width:
-   var side:=1 if j%2 else -1
-   var file:=floorf(j/2.0)+.5
-   var dx:=side*file*9.7+(-2.3 if rank%2 else 2.3)
-   slots.append(Vector2(dx,748+rank*6.55+file*.55))
- assert(slots.size()==CAPACITY)
- points=slots.duplicate()
- rebuild()
+ centers.resize(RANKS)
+ centers.fill(270)
+ speeds.resize(RANKS)
+ var candidates:Array[Vector2]=[]
+ for row in RANKS:
+  for col in 25:
+   candidates.append(Vector2(col-12+.45*(row%2),row))
+ # Fill a loose oval, starting close to the hero. Stable ordering keeps
+ # existing recruits in place when a bonus arrives or a casualty occurs.
+ candidates.sort_custom(func(a,b): return priority(a)<priority(b))
+ for i in CAPACITY:
+  var cell:=candidates[i]
+  slots.append(cell)
+  points.append(Vector2(270+cell.x*12.5,762+cell.y*8.4))
+  phase.append(fmod(i*2.4,TAU))
+  pace.append(0)
+  drift.append(0)
 
-# Open the rear ranks as the squad grows. Keep the outer files on the
-# bridge when a commander takes a side lane. Advance only on physics ticks.
+static func priority(cell:Vector2)->float:
+ return cell.x*cell.x+pow((cell.y-2.0)*1.58,2)+sin(cell.x*17+cell.y*3)*.92
+
+# One spring per depth band handles large sweeps without expensive
+# neighbor searches. Each walker has its own stride, sway and reaction.
 func follow(x:float,count:int=0):
- var target:=smoothstep(80.0,240.0,float(count))
- if spread!=target:
-  spread=move_toward(spread,target,1.0/20)
-  remaining=maxi(remaining,1)
- if x!=trail[0]:
-  remaining=trail.size()
- if remaining==0: return
- for i in range(trail.size()-1,0,-1):
-  trail[i]=trail[i-1]
- trail[0]=x
- remaining-=1
- rebuild()
-
-func rebuild():
- var index:=0
- for rank in RANKS:
-  var t:=rank*4.0/(RANKS-1)
-  var start:=mini(3,int(t))
-  var center:=lerpf(trail[start],trail[start+1],t-start)
-  var depth:=t*.25
-  center=lerpf(center,270,spread*(.23+.31*depth)*minf(1,rank/3.0))
-  var width:=1+spread*(.38+.25*depth)
-  # Pull broad ranks inward as a group, preserving the spacing of each file.
-  var margin:=(minf(8.5,1.5+rank*2)*9.7+2.3)*width+13
-  center=clampf(center,margin,540-margin)
-  for j in mini(18,4+rank*4):
-   points[index].x=slots[index].x*width+center
-   index+=1
- revision+=1
+ var previous:=occupied
+ occupied=count
+ if count==0: return
+ if previous==0:
+  centers.fill(x)
+  speeds.fill(0)
+ var packedness:=smoothstep(12,126,count)
+ density=move_toward(density,packedness,.026) if previous>0 else packedness
+ size=lerpf(.82,.49,density)
+ var spacing:=lerpf(20,12.5,density)
+ for row in RANKS:
+  var frequency:=7.7-row*.31
+  var pull:=(x-centers[row])*frequency*frequency
+  var acceleration:=clampf(pull-1.85*frequency*speeds[row],-1960,1960)
+  speeds[row]=clampf(speeds[row]+acceleration/60,-365,365)
+  centers[row]+=speeds[row]/60
+ var moving:=previous!=count
+ var width:=minf(157,spacing*(sqrt(float(count))*.83+.75))
+ for i in count:
+  var cell:=slots[i]
+  var row:=int(cell.y)
+  var offset:=cell.x*spacing
+  var base:=270+(centers[row]-270)*minf(1,(236-width)/REACH)
+  var variation:=sin(i*2.4+1.1)
+  var lag:=clampf(speeds[row]*.006,-2.1,2.1)*variation
+  var goal_x:=clampf(base+offset+lag+variation*2.7,34,506)
+  var goal_y:=minf(846,762+row*lerpf(13.0,8.4,density))+sin(i*15.17)*2.5
+  var old:=points[i]
+  # New arrivals join from behind, never by flying through the hero.
+  if i>=previous: old=Vector2(goal_x,minf(851,goal_y+12+variation*5))
+  var step:=Vector2(goal_x,goal_y)-old
+  step=step.limit_length(6.2+variation*.45)
+  if step.length_squared()<.0004: step=Vector2.ZERO
+  points[i]=old+step
+  var prior:=pace[i]
+  pace[i]=move_toward(prior,minf(1,step.length()*.58),.15)
+  drift[i]=move_toward(drift[i],clampf(step.x*.55,-1,1),.19)
+  phase[i]=fmod(phase[i]+minf(.56,step.length()*.25),TAU)
+  if step!=Vector2.ZERO or prior>0 or drift[i]!=0: moving=true
+ if moving: revision+=1
 
 # Preserve the old lane-change calculation for bound-era recordings.
 var launch:=270.0
@@ -92,8 +117,6 @@ var goal:=270.0
 var run_phase:=0.0
 var effort:=0.0
 var heading:=0.0
-var tracks:=PackedFloat32Array()
-var track_ticks:=0
 
 func run(x:float,dt:float)->float:
  var next:=move_toward(x,goal,dt*RUN_SPEED)
@@ -102,22 +125,6 @@ func run(x:float,dt:float)->float:
   heading=lerpf(heading,signf(distance),minf(1,dt*24))
   run_phase=fmod(run_phase+absf(distance)*TAU/158,TAU)
   effort=move_toward(effort,1,dt*16)
-  track_ticks=16
  else:
   effort=move_toward(effort,0,dt*9)
- if tracks.is_empty():
-  tracks.resize(16)
-  tracks.fill(x)
- if track_ticks>0:
-  for i in range(15,0,-1): tracks[i]=tracks[i-1]
-  tracks[0]=next
-  track_ticks-=1
-  revision+=1
  return next
-
-func follower(index:int,x:float)->float:
- if tracks.is_empty(): return x
- # Small variations inside a rank, increasing lag behind the leader.
- var delay:=1.0+float(index%7)*.32+float(index)*.043
- var i:=floori(delay)
- return lerpf(tracks[i],tracks[i+1],delay-i)

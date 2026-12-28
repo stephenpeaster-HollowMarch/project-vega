@@ -49,13 +49,25 @@ func run():
    assert(absf(projected.y-y)<.1 and absf(projected.x-scene.screen_x(x,y))<.1)
  # The track carries the selected pickup past the firing zone, then
  # selects its successor. Pausing and wrapping must not reset damage.
- for tick in 600:
+ var reached_bottom:=false
+ for tick in 1200:
   scene.scroll_supplies(tick/60.0)
   assert(absf(scene.active_row-scene.ACTIVE_PAD)<=scene.PITCH*.5+.001)
   for i in scene.ROWS:
-   assert(scene.belt_rows[i]>=220 and scene.belt_rows[i]<588)
-   var gap=fposmod(scene.belt_rows[(i+1)%scene.ROWS]-scene.belt_rows[i],368)
+   assert(scene.belt_rows[i]>=scene.ENTRY and scene.belt_rows[i]<scene.ENTRY+scene.ROWS*scene.PITCH)
+   if i==0 and scene.belt_rows[i]>1170: reached_bottom=true
+   var gap=fposmod(scene.belt_rows[(i+1)%scene.ROWS]-scene.belt_rows[i],scene.ROWS*scene.PITCH)
    assert(absf(gap-scene.PITCH)<.01)
+ assert(reached_bottom)
+ var prior_rows=scene.ROWS
+ for second in 20:
+  scene.scroll_supplies(5.0+second,float(second))
+  var rows=scene.belts[0].visible_instance_count
+  assert(scene.belts[1].visible_instance_count==rows and rows<=prior_rows)
+  if second==0: assert(rows==scene.ROWS)
+  if second==9: assert(rows>0 and rows<scene.ROWS)
+  prior_rows=rows
+ assert(prior_rows==0 and not scene.supplies.visible)
  scene.scroll_supplies(0)
  assert(scene.active_row==scene.ACTIVE_PAD)
  for count in [1,24,80,160,256]:
@@ -67,16 +79,13 @@ func run():
     x=squad.run(x,1.0/60)
     scene.follow(x,1.0/60)
     squad.follow(x,count)
-    if tick==5:
-     assert(squad.follower(255,x)!=x)
-     assert(squad.follower(0,x)!=squad.follower(255,x))
     for i in count:
-     var point=scene.squad_slot(i,squad.follower(i,x))
+     var point=squad.points[i]
+     assert(point.y>758 and point.y<=852)
      assert(absf(point.x-270)<scene.edge(point.y+4)-8)
      var px=scene.screen_x(point.x,point.y+4)
      assert(px>=5 and px<=535)
-   assert(x==target and squad.follower(255,x)==target)
-   if count==256 and target==76: assert(scene.squad_slot(255,x).x>140)
+   assert(x==target)
  # Check actual imported foot joints, including a midair reversal.
  for commander in 2:
   var runner=Game.Formation.new()
@@ -220,9 +229,11 @@ func run():
  dense.threats.fill(390.0)
  dense.recruits=256
  dense.lane=2
- scene.sync(dense,270,Game.Formation.new())
+ var full=Game.Formation.new()
+ full.follow(270,256)
+ scene.sync(dense,270,full)
  assert(not scene.supplies.visible)
  assert(scene.lit.position.x==0 and scene.allies.visible_instance_count==256)
- assert(is_equal_approx(scene.buffers[1][255*12+3],scene.world(scene.squad_slot(255,270).x,scene.squad_slot(255,270).y+4).x))
+ assert(is_equal_approx(scene.buffers[1][255*20+3],scene.world(full.points[255].x,full.points[255].y+4).x))
  assert(scene.swarm.visible_instance_count==2048)
  quit()

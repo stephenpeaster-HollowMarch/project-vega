@@ -138,6 +138,10 @@ func _physics_process(dt):
   reactions.tick(b)
   x = formation.run(x,dt) if battlefield else Formation.advance(x,b.lane,dt)
   if battlefield: battlefield.follow(x,dt)
+  if b.recruits<Formation.CAPACITY:
+   formation.belt_stop=-1
+  elif formation.belt_stop<0:
+   formation.belt_stop=b.time
   formation.follow(x,b.recruits)
   reactions.capture(b,x,formation)
   queue_redraw()
@@ -331,14 +335,14 @@ func draw_pickup(lane:int,tint:Color,hp:int,maximum:int):
  var px:=point.x-42 if lane==0 else point.x
  if lane==0:
   for y in battlefield.belt_rows:
-   if y<244 or y>561: continue
+   if y>1000: continue
    var center:=Vector2(battlefield.screen_x(battlefield.supply_x(0,y),y),y-5)
    var phase:=fmod(b.time*1.3+y*.015,1.0)
    var radius:float=45*(battlefield.ZOOM+(y-480)*battlefield.SLOPE)
    draw_set_transform(center,0,Vector2(1,.45))
    draw_arc(Vector2.ZERO,radius*(.65+.73*phase),0,TAU,32,Color(BLUE,1-phase),3,true)
    draw_set_transform(Vector2.ZERO)
-   if y==battlefield.active_row: continue
+   if y==battlefield.active_row or y>605: continue
    var x_tag:float=battlefield.screen_x(battlefield.supply_x(0,y),y)+34
    draw_rect(Rect2(x_tag-16,y-42,32,21),INK)
    label(x_tag,y-26,"+1",16,BLUE)
@@ -401,7 +405,7 @@ func draw_full_squad(cx:int,left:bool):
  if in_3d():
   for y in battlefield.belt_rows:
    var px:float=battlefield.screen_x(battlefield.supply_x(side,y),y)
-   var power:float=smoothstep(220,265,y)*(1-smoothstep(538,588,y))
+   var power:float=1.0 if y<600 else .45
    for dy in [0,10]:
     var p:=Vector2(px,y+dy)
     var arrow:=PackedVector2Array([p+Vector2(-17,-7),p,p+Vector2(17,-7)])
