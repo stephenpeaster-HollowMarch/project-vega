@@ -288,14 +288,32 @@ func target_panel(i:int):
  if b.recruits==Formation.CAPACITY:
   draw_full_squad(cx,i==0)
   return
- var panel:=Rect2(cx-68,265,136,116)
- draw_rect(panel,INK)
- reactions.gate_hit(self,panel,i,b.time)
- draw_rect(panel,tint if i==b.aim_lane() else tint.darkened(.3),false,3)
- label(cx,308,"+1" if i==0 else b.reward(),31,tint)
- label(cx,342,str(hp)+" HP",18)
- draw_rect(Rect2(cx-53,354,106,9),Color("334961"))
- draw_rect(Rect2(cx-53,354,106.0*hp/maximum,9),tint)
+ if in_3d():
+  for y in [236,287,354,453,565]:
+   var dx:float=(battlefield.half_width(y)+battlefield.edge(y))*.5
+   var px:float=battlefield.screen_x(270+(-dx if i==0 else dx),y)
+   var k:float=battlefield.ZOOM+(y-480)*battlefield.SLOPE
+   if i==0: px+=34
+   var py:float=y-44*k
+   if i==2 and y==453: continue
+   var size:=20 if y==354 else 15
+   var width:=36 if i==0 else 44
+   draw_rect(Rect2(px-width*.5,py-14,width,23),INK)
+   label(px,py+5,"+1" if i==0 else b.reward(),size,tint)
+  var panel:=Rect2(cx-58,355,116,26)
+  reactions.gate_hit(self,Rect2(cx-40,293,80,59),i,b.time)
+  draw_rect(panel,INK)
+  label(cx,373,str(hp)+" HP",16,tint)
+  draw_rect(Rect2(cx-58,377,116.0*hp/maximum,4),tint)
+ else:
+  var panel:=Rect2(cx-68,265,136,116)
+  draw_rect(panel,INK)
+  reactions.gate_hit(self,panel,i,b.time)
+  draw_rect(panel,tint if i==b.aim_lane() else tint.darkened(.3),false,3)
+  label(cx,308,"+1" if i==0 else b.reward(),31,tint)
+  label(cx,342,str(hp)+" HP",18)
+  draw_rect(Rect2(cx-53,354,106,9),Color("334961"))
+  draw_rect(Rect2(cx-53,354,106.0*hp/maximum,9),tint)
  if i==2:
   var total:int=b.cache_total()
   draw_rect(Rect2(cx-68,381,136,32),INK)
@@ -397,7 +415,9 @@ func draw_front():
  var tint:=RED if urgent else GOLD
  var y:=Battle.LINE
  draw_line(Vector2(5,y),Vector2(535,y),tint if eta<=2.0 else RED,4 if urgent else 2)
- if eta<=2.0:
+ if b.strike_left>0:
+  draw_strike()
+ elif eta<=2.0:
   # Flank indicators leave the leading row visible, including during dense waves.
   for side in [-1,1]:
    var pos:=Vector2(270+side*146,y-35)
@@ -408,6 +428,23 @@ func draw_front():
   label(cx,556,"BOSS" if eta==b.boss_eta() else "INCOMING",17,tint)
   label(cx,588,"%.1f s" % (ceilf(eta*10)/10.0),24)
  draw_boss_status()
+
+func draw_strike():
+ var f:float=1-b.strike_left/Battle.STRIKE_TIME
+ var player:=Vector2(battlefield.screen_x(x,731) if in_3d() else x,710)
+ var source:=Vector2(battlefield.screen_x(270,b.boss_visual_y()+53) if in_3d() else 270,b.boss_visual_y())
+ var flash:float=maxf(0,1-(b.time-b.last_strike)/.23)
+ for side in [-1,1]:
+  var muzzle:=source+Vector2(side*53,25) if in_3d() else source
+  draw_line(muzzle,player,Color(RED,.24+.65*f),2+3*f)
+  if flash>0:
+   draw_line(muzzle,player,Color(RED,flash),18*flash)
+   draw_line(muzzle,player,Color.WHITE,6*flash)
+ draw_arc(player,34+34*(1-f),0,TAU,36,RED,3)
+ draw_rect(Rect2(163,265,214,60),INK)
+ label(270,289,"LAST STAND",20,RED)
+ label(270,313,"−1 HP  /  −%d SQUAD"%b.strike_loss() if b.recruits else "−1 HP",16)
+ draw_rect(Rect2(163,325,214*f,5),RED)
 
 func draw_boss_status():
  # Keep the center open so the boss is visible as soon as it enters.
@@ -443,10 +480,42 @@ func draw_boss_status():
   draw_rect(Rect2(24,168,132,11),Color("462537"))
   draw_rect(Rect2(24,168,132*reactions.trailing_hp/Battle.BOSS_HP,11),GOLD)
   draw_rect(Rect2(24,168,maxf(1,132*b.boss/Battle.BOSS_HP),11),RED)
-  label(450,133,"BOSS TO LINE",18,tint)
+  if b.strike_left>0: eta=b.strike_left
+  label(450,133,"STRIKE IN" if b.strike_left>0 else "BOSS TO LINE",18,tint)
   label(450,170,"%.1f s"%(ceilf(eta*10)/10),27,tint)
   if b.hero==Battle.Hero.NYX and b.time-b.push_time<1.4 and b.boss_push>3.3 and b.time>=reactions.right_until:
    reactions.badge(self,450,199,"+%.1f s"%(b.boss_push/Battle.BOSS_SPEED),VIOLET)
+
+func sunbreak_controls():
+ var ready:bool=b.charge>=1
+ var active:bool=b.boost>0
+ var tint:Color=GOLD if selected==0 else VIOLET
+ var frame:=PackedVector2Array([Vector2(5,862),Vector2(94,862),Vector2(119,888),Vector2(262,888),Vector2(280,906),Vector2(248,953),Vector2(5,953),Vector2(5,862)])
+ draw_colored_polygon(frame,INK)
+ draw_polyline(frame,BLUE,2)
+ portrait.paint(self,Rect2(9,866,83,83),portrait.expression(b),selected==Battle.Hero.NYX)
+ for i in 5:
+  var p:=Vector2(100+i*29,933)
+  draw_colored_polygon(PackedVector2Array([p,p+Vector2(8,-17),p+Vector2(32,-17),p+Vector2(24,0)]),tint if i<b.health else Color("3d455c"))
+ label(180,909,PILOTS[selected],16,BLUE)
+ var button:=PackedVector2Array([Vector2(312,865),Vector2(532,865),Vector2(532,929),Vector2(510,953),Vector2(267,953),Vector2(312,865)])
+ draw_colored_polygon(button,tint.darkened(.71) if ready or active else INK)
+ draw_polyline(button,tint if ready or active else BLUE,3)
+ var fill:float=b.boost/(Battle.OVERDRIVE_TIME if selected==0 else Battle.REPULSE_TIME) if active else b.charge
+ var desc:="READY IN %d s"%maxi(1,ceili((1-b.charge)*Battle.CHARGE_TIME))
+ if ready:
+  desc="TAP  /  SPACE"
+  if selected==1 and b.boss>0:
+   var distance:float=b.push_distance()
+   if distance>=Battle.PUSH_LIMIT: desc="MAX DELAY  %.1f s"%(distance/Battle.BOSS_SPEED)
+   elif b.head==b.threats.size():
+    fill=distance/Battle.PUSH_LIMIT
+    desc="MAX PUSH IN %.1f s"%(ceilf(10*(Battle.PUSH_LIMIT-distance)/Battle.BOSS_SPEED)/10)
+ if active: desc="3× FIRE   %.1f s"%b.boost if selected==0 else "PUSHING BACK"
+ label(418,897,SKILLS[selected],22,tint if ready or active else Color.WHITE)
+ label(413,922,desc,16)
+ draw_rect(Rect2(310,934,194,6),Color("47516b"))
+ draw_rect(Rect2(310,934,194*fill,6),tint if ready or active else BLUE)
 
 func _draw():
  var accent = [GOLD,VIOLET][selected]
@@ -479,8 +548,6 @@ func _draw():
  if not in_3d():
   dot(Vector2(x,714),21,accent)
   label(x,721,PILOTS[selected].left(1),20,INK)
- else:
-  draw_rect(Rect2(0,859,540,101),INK)
  draw_rect(Rect2(0,0,540,95),INK)
  if playing and b.result=="":
   draw_rect(PAUSE,Color("23445d"))
@@ -494,7 +561,9 @@ func _draw():
  else:
   label(158,34,"BREAKWATER   /   %02ds" % int(b.time),16,GOLD)
  label(270,79,"%s  %d/5       SQUAD  %d       KILLS  %d" % [PILOTS[selected],b.health,b.recruits,b.kills],19)
- if playing and b.result=="":
+ if playing and b.result=="" and in_3d():
+  sunbreak_controls()
+ elif playing and b.result=="":
   var bar:=Rect2(107,870,420,78)
   portrait.paint(self,Rect2(12,866,86,86),portrait.expression(b),selected==Battle.Hero.NYX)
   reactions.skill_bar(self,b,bar,SKILLS[selected])
@@ -505,6 +574,7 @@ func _draw():
   label(270,95,"01   /   OPERATION BREAKWATER",17,BLUE)
   label(270,164,"BULLET BELLES",51)
   var outcome = "Nyx fell" if selected==1 and b.result=="Vega fell" else b.result
+  if b.result=="Boss broke through": outcome=PILOTS[selected]+" FELL"
   label(270,213,outcome if playing else "Choose your commander",25,accent)
   label(270,250,("%d kills   /   %.2f s" % [b.kills,b.time]) if playing else "Hold the bridge. Defeat the boss.",18)
   if playing and b.result=="Bridge secured":
@@ -592,7 +662,7 @@ func draw_breach():
  # The last drone has already left the active queue. Its ID survives compaction.
  var impact:=Vector2(270,Battle.LINE)
  if boss:
-  if in_3d(): impact.x=battlefield.screen_x(270,b.boss_visual_y()+53)
+  impact.x=battlefield.screen_x(x,731) if in_3d() else x
  else:
   impact.x=Battle.enemy_x(b.kills+b.passed-1,in_3d())
   if in_3d(): impact=battlefield.enemy_screen(impact.x,Battle.LINE)
@@ -604,12 +674,12 @@ func draw_breach():
  for side in [-1,1]:
   draw_line(impact+Vector2(10,side*10),impact-Vector2(10,side*10),RED,5)
  draw_rect(Rect2(0,0,540,95),INK)
- label(172,56,"LINE BREACHED",24,RED)
+ label(172,56,"LAST STAND" if boss else "LINE BREACHED",24,RED)
  draw_rect(COMMENT,Color("23445d"))
  label(454,35,"Comment",20,BLUE)
  draw_rect(Rect2(0,859,540,101),INK)
  portrait.paint(self,Rect2(12,866,86,86),Portrait.Face.WARNING,selected==Battle.Hero.NYX)
- label(318,902,"BOSS BREAKTHROUGH" if boss else "DRONE BREAKTHROUGH",23,RED)
+ label(318,902,PILOTS[selected]+" FELL" if boss else "DRONE BREAKTHROUGH",23,RED)
  label(318,933,loss_detail(),18)
 
 func draw_summary(won:bool,accent:Color):

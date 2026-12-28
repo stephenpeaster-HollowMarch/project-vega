@@ -12,6 +12,21 @@ func run():
  if not scene:
   quit(2)
   return
+ # Fragments must reassemble exactly at the instant of defeat.
+ assert(scene.boss.mesh.get_surface_count()==1 and scene.debris.size()==6)
+ var intact=scene.boss.mesh.get_faces()
+ assert(intact.size()>0 and intact.size()<=3*1200)
+ scene.breakup(0)
+ var cursor:=0
+ for piece in scene.debris:
+  assert(piece.visible)
+  for vertex in piece.mesh.get_faces():
+   # get_faces rounds coordinates independently in each mesh.
+   assert((piece.transform*vertex).distance_to(intact[cursor])<.0003)
+   cursor+=1
+ assert(cursor==intact.size())
+ scene.breakup(.91)
+ for piece in scene.debris: assert(not piece.visible)
  assert(scene.half_width(115)>190 and scene.half_width(710)>130)
  for x in [76,464,270]:
   scene.follow(x,1)

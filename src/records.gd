@@ -18,7 +18,7 @@ func _init(file:=""):
  if not data is Dictionary: return
  for i in PILOTS.size():
   var value=data.get(PILOTS[i])
-  if (value is float or value is int) and value>=72*HZ and value<=100*HZ and value==floor(value):
+  if (value is float or value is int) and value>=72*HZ and value<=110*HZ and value==floor(value):
    best[i]=int(value)
    var entry=data.get(PILOTS[i]+"_entry")
    if entry is Array and entry.size()==2 and valid_count(entry[0],256) and valid_count(entry[1],6):
@@ -30,7 +30,7 @@ static func valid_count(value,limit:int)->bool:
 func record(pilot:int,ticks:int,entry:=UNKNOWN):
  previous_entry=entries[pilot]
  var previous:int=best[pilot]
- if ticks<72*HZ or ticks>100*HZ: return
+ if ticks<72*HZ or ticks>110*HZ: return
  if ticks==previous:
   comparison="MATCHED BEST"
   return

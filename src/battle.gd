@@ -23,6 +23,10 @@ const BOSS_START:=112.0
 const PUSH_LIMIT:=160.0
 var boss_y := BOSS_START
 var boss_push:=0.0
+const STRIKE_TIME:=1.25
+var last_stand_enabled:=true
+var strike_left:=0.0
+var last_strike:=-10.0
 var push_time:=-10.0
 var result := ""
 var kills := 0
@@ -109,9 +113,11 @@ func push_distance()->float:
 
 # Only presentation eases. Deadline checks and recordings use boss_y.
 func boss_visual_y()->float:
- if hero!=Hero.NYX or boost<=0: return boss_y
+ # Leave space for the hero and the strike telegraph at contact.
+ var y:=boss_y
  var remaining:=boost/REPULSE_TIME
- return boss_y+boss_push*remaining*remaining
+ if hero==Hero.NYX and boost>0: y+=boss_push*remaining*remaining
+ return y-138*smoothstep(450,LINE,y) if last_stand_enabled else y
 
 func activate():
  if result == "" and charge >= 1:
@@ -123,6 +129,7 @@ func activate():
    boss_push=push_distance()
    push_time=time
    if boss > 0:
+    strike_left=0
     boss_y = maxf(BOSS_START, boss_y - PUSH_LIMIT)
    boost = REPULSE_TIME
   charge = 0
@@ -269,7 +276,27 @@ func tick(dt: float):
   threats = threats.slice(head)
   head = 0
  if boss_y >= LINE and boss > 0:
-  result = "Boss broke through"
+  if not last_stand_enabled:
+   result = "Boss broke through"
+   return
+  boss_y=LINE
+  if strike_left<=0:
+   strike_left=STRIKE_TIME
+  else:
+   strike_left-=dt
+   if strike_left<=.000001:
+    var loss:=strike_loss()
+    recruits-=loss
+    casualties+=loss
+    rail_time=0
+    health-=1
+    wounds+=1
+    last_strike=time
+    strike_left=STRIKE_TIME
+    if health==0: result="Boss broke through"
+
+func strike_loss()->int:
+ return ceili(recruits*.25)
 
 func boss_eta() -> float:
  return maxf(0.0,(LINE-boss_y)/BOSS_SPEED) if boss>0 else INF

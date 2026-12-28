@@ -61,6 +61,44 @@ func surface()->SurfaceTool:
  st.set_material(mat)
  return st
 
+var supplies:MeshInstance3D
+
+# The queued supplies share one static mesh. Only the front target has HP.
+func drum(st:SurfaceTool,pos:Vector3,r:float,h:float,tint:Color):
+ var up:=Vector3.UP*h
+ for i in 16:
+  var a:=Vector3(cos(i*TAU/16),0,sin(i*TAU/16))
+  var b:=a.rotated(Vector3.UP,-TAU/16)
+  st.set_normal(Vector3.UP)
+  st.set_color(tint)
+  for v in [Vector3.ZERO,a*r,b*r]: st.add_vertex(pos+up+v)
+  st.set_normal((a+b).normalized())
+  for v in [a*r,b*r,a*r+up,b*r,b*r+up,a*r+up]: st.add_vertex(pos+v)
+
+func supply_tracks():
+ var st:=surface()
+ var metal:=Color("1a2338")
+ var cyan:=Color("26eaff")
+ for y in [195,236,287,354,453,565]:
+  var dx:float=(half_width(y)+edge(y))*.5
+  var left:=world(270-dx,y)+Vector3.UP*.1
+  var right:=world(270+dx,y)+Vector3.UP*.1
+  drum(st,right,.99,.25,metal)
+  drum(st,right+Vector3.UP*.25,.87,1.75,Color("ee650b"))
+  drum(st,right+Vector3.UP*1.72,.94,.17,metal)
+  drum(st,right+Vector3.UP*2,.74,.06,Color("ffb739"))
+  drum(st,right+Vector3.UP*2.06,.48,.05,metal)
+  drum(st,left,1,.22,metal)
+  drum(st,left+Vector3.UP*.22,.88,.08,cyan)
+  drum(st,left+Vector3.UP*.3,.64,.04,Color("aaffff"))
+  plate(st,left+Vector3.UP*2.49,Vector3(.47,.5,.4),cyan,.76,0)
+  plate(st,left+Vector3.UP*1.8,Vector3(.68,.91,.39),cyan,.55,0)
+  for side in [-1,1]:
+   plate(st,left+Vector3(side*.21,.87,0),Vector3(.29,1.12,.3),cyan,.45,side*.09)
+   plate(st,left+Vector3(side*.45,1.76,0),Vector3(.18,.9,.2),cyan,.55,side*.17)
+ st.index()
+ supplies=place(st.commit(),Vector3.ZERO)
+
 func deck():
  var road:=surface()
  var paths:=[surface(),surface(),surface()]
@@ -74,9 +112,9 @@ func deck():
   var x1:=[-outer,-a,a,outer]
   var x2:=[-far_edge,-b,b,far_edge]
   for lane in 3:
-   var col:=Color("303f54") if lane==1 else Color("21354a")
+   var col:=Color("929098") if lane==1 else Color("39485e")
    strip(road,y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],col)
-   strip(paths[lane],y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],Color("405a73"),.008)
+   strip(paths[lane],y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],Color("aaa6a5") if lane==1 else Color("4a7694"),.008)
 
   for side in [-1,1]:
    var rail:float=270+side*outer
@@ -84,12 +122,30 @@ func deck():
    var line:float=270+side*a
    var line2:float=270+side*b
    var tint:=Color("59defd") if side<0 else Color("ffad38")
+   # Sun glints on the water beyond the guard rail.
+   for j in 3:
+    var sea:float=rail+side*(26+fmod(i*37+j*53,84))
+    var wave:float=y+j*6
+    strip(road,wave,wave+2,sea-11,sea+11,sea-7,sea+14,Color("66dffa") if j==0 else Color("1e90bc"),-.1)
+   var marking:float=line-side*17
+   var next:float=line2-side*17
+   strip(road,y,y+12,marking-5,marking+5,next-5-side*6,next+5-side*6,Color("ffbb36"),.034)
+   # Recess the deck beside the tracks. Bake all trim into the road draw.
+   for offset in [-1,1]:
+    var lip:float=line+offset*7
+    var lip2:float=line2+offset*7
+    strip(road,y,end,lip-4,lip+4,lip2-4,lip2+4,Color("1b2c40"),.03)
+   if i%3!=2:
+    var guard:float=rail+side*10
+    var guard2:float=rail2+side*10
+    strip(road,y,end,guard-7,guard+7,guard2-7,guard2+7,Color("172437"),.08)
+    strip(road,y,end,guard-5,guard+5,guard2-5,guard2+5,Color("acbbce"),.14)
    strip(road,y,end,rail-5,rail+5,rail2-5,rail2+5,Color("101e30"),.04)
    strip(road,y,end,rail-2,rail+2,rail2-2,rail2+2,tint,.07)
    strip(road,y,end,line-3,line+3,line2-3,line2+3,Color("142135"),.04)
    if i%2==0: strip(road,y,end,line-1.2,line+1.2,line2-1.2,line2+1.2,tint,.07)
    # Inlaid directional chevrons run along the narrower supply channels.
-   if i%4==1:
+   if i%4==1 and y>580:
     var mid:float=(rail+line)*.5
     var mid2:float=(rail2+line2)*.5
     for sign_x in [-1,1]:
@@ -101,7 +157,7 @@ func deck():
   var y:=480+z*DEPTH_SCALE*ZOOM/(1-z*DEPTH_SCALE*SLOPE)
   if y<90 or y>860: continue
   var outer:=edge(y)
-  strip(road,y,y+clampf((ZOOM+(y-480)*SLOPE)*1.7,.6,2),270-outer,270+outer,270-outer,270+outer,Color("1f3043"),.025)
+  strip(road,y,y+clampf((ZOOM+(y-480)*SLOPE)*1.7,.6,2),270-outer,270+outer,270-outer,270+outer,Color("656577"),.025)
  road.index()
  place(road.commit(),Vector3.ZERO)
  for path in paths:
@@ -136,49 +192,78 @@ func drone(tint:Color,facing:=1)->ArrayMesh:
   [Vector3(0,.063,0),Vector3(.213,.125,.135),Color("151b2d")]]
  return armor(parts,facing)
 
-# Broad shoulders, paired barrels and a crown distinguish the boss in a swarm.
-# Bake all armor plates into one mesh at startup, just like the drones.
+# Extrude clipped armor plates along Z. Keep the back faces for the six
+# spinning wreck pieces, and bake the assembled machine into one draw.
+func plate(st:SurfaceTool,center:Vector3,size:Vector3,color:Color,cut:float,angle:float):
+ var x:=size.x*.5
+ var y:=size.y*.5
+ var dz:=Vector3.BACK*size.z*.5
+ var c:=minf(x,y)*cut
+ var rim:=PackedVector3Array()
+ for point in [Vector3(-x+c,-y,0),Vector3(x-c,-y,0),Vector3(x,-y+c,0),Vector3(x,y-c,0),
+               Vector3(x-c,y,0),Vector3(-x+c,y,0),Vector3(-x,y-c,0),Vector3(-x,-y+c,0)]:
+  rim.append(center+point.rotated(Vector3.BACK,angle))
+ st.set_color(color)
+ for i in 8:
+  var a:=rim[i]
+  var b:=rim[(i+1)%8]
+  st.set_normal(Vector3.BACK)
+  for v in [center+dz,b+dz,a+dz]: st.add_vertex(v)
+  st.set_normal(Vector3.FORWARD)
+  for v in [center-dz,a-dz,b-dz]: st.add_vertex(v)
+  st.set_normal((b-a).cross(dz).normalized())
+  for v in [a+dz,b+dz,b-dz,a+dz,b-dz,a-dz]: st.add_vertex(v)
+
 func dreadnought()->ArrayMesh:
- var steel:=Color("232139")
- var red:=Color("cf163c")
- var hot:=Color("ff4831")
+ var steel:=Color("242039")
+ var dark:=Color("100f20")
+ var red:=Color("cb1239")
+ var hot:=Color("ff432c")
  var gold:=Color("ffad23")
- var glow:=Color("fff8ab")
- var parts:=[
-  [Vector3(0,.76,0),Vector3(2.3,1.12,1.03),steel],
-  [Vector3(0,1.18,.28),Vector3(1.1,.67,.91),red],
-  [Vector3(0,1.32,.76),Vector3(.58,.44,.15),steel],
-  [Vector3(0,1.32,.85),Vector3(.32,.25,.1),gold],
-  [Vector3(0,1.32,.92),Vector3(.19,.16,.06),glow],
-  [Vector3(0,1.83,0),Vector3(.94,.67,.8),steel],
-  [Vector3(0,2.14,-.09),Vector3(1.01,.27,.82),red],
-  [Vector3(0,1.92,.416),Vector3(.76,.115,.08),glow],
-  [Vector3(0,2.31,.27),Vector3(.14,.42,.16),gold]]
+ var glow:=Color("fffacd")
+ var hull:=[
+  [Vector3(0,.91,0),Vector3(2.1,1.12,1.03),steel,.65,0],
+  [Vector3(0,1.17,.34),Vector3(1.43,.93,.86),red,.8,0],
+  [Vector3(0,1.18,.79),Vector3(.83,.83,.15),dark,.6,0],
+  [Vector3(0,1.18,.89),Vector3(.59,.59,.11),gold,.6,0],
+  [Vector3(0,1.18,.96),Vector3(.35,.35,.08),glow,.6,0]]
+ var helm:=[
+  [Vector3(0,1.93,0),Vector3(1.04,.94,.96),steel,.56,0],
+  [Vector3(0,2.18,.05),Vector3(1.18,.54,1.01),red,.69,0],
+  [Vector3(0,1.98,.56),Vector3(1,.37,.15),dark,.87,0],
+  [Vector3(0,2.31,.6),Vector3(.16,.51,.16),gold,.7,0]]
+ var groups:=[hull,helm]
  for side in [-1,1]:
   var x:float=side
-  parts.append_array([
-   [Vector3(.4*x,.28,.23),Vector3(.61,.55,1.13),steel],
-   [Vector3(.4*x,.42,.65),Vector3(.52,.36,.42),red],
-   [Vector3(.44*x,2.34,.06),Vector3(.135,.72,.2),gold],
-   [Vector3(x,1.61,-.18),Vector3(.82,.82,1.11),red],
-   [Vector3(x,2.04,-.18),Vector3(.67,.08,.98),hot],
-   [Vector3(1.18*x,2.1,-.18),Vector3(.115,.06,.98),gold],
-   [Vector3(x,1,.67),Vector3(.55,.6,1.15),steel],
-   [Vector3(x,1,1.04),Vector3(.63,.68,.19),hot],
-   [Vector3(x,1,1.26),Vector3(.33,.33,.05),gold],
-   [Vector3(x,1,1.3),Vector3(.2,.2,.05),glow]])
- # Keep the intact boss in one draw. Only expose the separate assemblies
- # during the knockout, with all faces present for rotating parts.
- for span in [[0,5],[5,9],[9,11],[11,19],[19,21],[21,29]]:
-  var group:=parts.slice(span[0],span[1])
-  var pivot:Vector3=group[1][0] if group.size()==8 else group[0][0]
-  var local:=[]
-  for piece in group: local.append([piece[0]-pivot,piece[1],piece[2]])
-  var fragment:=place(armor(local,1,true),Vector3.ZERO)
+  helm.append_array([
+   [Vector3(.57*x,2.45,0),Vector3(.16,.83,.24),gold,.77,-.45*x],
+   [Vector3(.21*x,1.99,.66),Vector3(.39,.12,.06),glow,.52,.24*x]])
+  groups.append([
+   [Vector3(.43*x,.29,.21),Vector3(.68,.58,1.23),dark,.33,0],
+   [Vector3(.43*x,.44,.65),Vector3(.55,.41,.48),red,.48,0]])
+  groups.append([
+   [Vector3(1.04*x,1.59,-.18),Vector3(.92,1,1.13),red,.62,-.24*x],
+   [Vector3(1.15*x,1.89,-.18),Vector3(.97,.48,1.24),hot,.5,-.24*x],
+   [Vector3(1.28*x,1.88,-.18),Vector3(.13,.52,1.27),gold,.3,-.24*x],
+   [Vector3(1.04*x,1,.66),Vector3(.76,.76,1.17),steel,.59,0],
+   [Vector3(1.04*x,1,1.13),Vector3(.82,.82,.23),red,.59,0],
+   [Vector3(1.04*x,1,1.28),Vector3(.69,.69,.12),dark,.59,0],
+   [Vector3(1.04*x,1,1.36),Vector3(.45,.45,.06),gold,.59,0],
+   [Vector3(1.04*x,1,1.4),Vector3(.26,.26,.04),glow,.59,0]])
+ var intact:=surface()
+ for group in groups:
+  var pivot:Vector3=group[0][0]
+  var local:=surface()
+  for p in group:
+   plate(intact,p[0],p[1],p[2],p[3],p[4])
+   plate(local,p[0]-pivot,p[1],p[2],p[3],p[4])
+  local.index()
+  var fragment:=place(local.commit(),Vector3.ZERO)
   fragment.hide()
   debris.append(fragment)
   pivots.append(pivot)
- return armor(parts,1)
+ intact.index()
+ return intact.commit()
 
 var debris:Array[MeshInstance3D]=[]
 var pivots:=PackedVector3Array()
@@ -196,9 +281,9 @@ func breakup(time:float):
   piece.rotation=Vector3(time*(2+i),time*pivot.x*4,-time*pivot.x*6)
   piece.scale=boss.scale*(1-.98*smoothstep(.42,.9,time))
 
-func armor(parts:Array,facing:int,rotating:=false)->ArrayMesh:
+func armor(parts:Array,facing:int)->ArrayMesh:
  var surface:=SurfaceTool.new()
- var omit_hidden:bool=not rotating and "--baseline" not in OS.get_cmdline_user_args()
+ var omit_hidden:bool="--baseline" not in OS.get_cmdline_user_args()
  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
  var cube:=BoxMesh.new()
  var a:=cube.get_mesh_arrays()
@@ -242,12 +327,13 @@ func _ready():
  add_child(light)
  var env:=Environment.new()
  env.background_mode=Environment.BG_COLOR
- env.background_color=Color("0b2032")
+ env.background_color=Color("009ed0")
  env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
  env.ambient_light_color=Color("bac9e1")
  env.ambient_light_energy=.72
  cam.environment=env
  deck()
+ supply_tracks()
  var red:=drone(Color("ff294a"))
  for slot in 2:
   var batch:MultiMesh=[swarm,allies][slot]
@@ -333,6 +419,7 @@ func sync(b:Battle,x:float,formation):
  var boss_anchor:=b.boss_visual_y()+53
  boss.position=world(270,boss_anchor)
  boss.scale=Vector3.ONE*1.17/(ZOOM+(boss_anchor-480)*SLOPE)
+ supplies.visible=b.recruits<256
  lit=lanes[b.aim_lane()]
  for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0

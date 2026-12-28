@@ -22,7 +22,7 @@ func check():
    var b=Game.Battle.new(pilot)
    b.time=Game.Battle.BOSS_AT
    b.recruits=size
-   for frame in 1200:
+   for frame in 1600:
     b.tick(1.0/60)
     if b.result!="": break
    assert(b.result==("Bridge secured" if size==Game.BOSS_GOAL else "Boss broke through"))
@@ -110,6 +110,7 @@ func check():
   game.b.lane=2
   game.b.boss=211
   game.b.boss_y=709.9 if boss else 460
+  if boss: game.b.strike_left=.01
   game.b.health=1
   game.b.volley=1
   if not boss:

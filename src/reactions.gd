@@ -195,4 +195,5 @@ func paint(canvas,b):
  if injury_until>b.time:
   badge(canvas,450,426,"−%d HP"%injured,RED)
   var alpha:=clampf((injury_until-b.time)*.75,0,.55)
-  canvas.draw_rect(Rect2(2,95,536,762),Color(RED,alpha),6)
+  canvas.draw_rect(Rect2(2,95,536,762),Color(RED,alpha),false,6)
+  canvas.draw_rect(Rect2(0,95,540,764),Color(RED,alpha*.25))

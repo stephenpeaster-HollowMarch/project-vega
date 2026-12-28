@@ -116,11 +116,11 @@ func check_repulse():
  assert(b.boss_damage==2 and fx.hit_strength(1,b.time)==1)
 
 func check_boss_push():
- # The first full push should buy enough time for a 150-recruit clear.
+ # The first full push should buy enough time for a 140-recruit clear.
  for wait in [false,true]:
   var run=Battle.new(Battle.Hero.NYX)
   run.time=Battle.BOSS_AT
-  run.recruits=150
+  run.recruits=140
   run.charge=1
   var hud=Reactions.new()
   for frame in 1500:
@@ -137,7 +137,7 @@ func check_boss_push():
   b.time=80
   b.boss_y+=distance
   b.charge=1
-  var before=b.boss_y
+  var before=b.boss_visual_y()
   var eta=b.boss_eta()
   var gain=minf(distance,160)/Battle.BOSS_SPEED
   assert("DELAY %.1f s"%gain in fx.ready_hint(b))

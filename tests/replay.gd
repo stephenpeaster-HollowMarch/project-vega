@@ -14,6 +14,7 @@ func _init():
   quit(2)
   return
  var b = Battle.new(Battle.Hero.NYX if record.hero=="NYX" else Battle.Hero.VEGA)
+ b.last_stand_enabled=record.state.has("strike_left")
  b.rails_enabled=record.state.has("rails")
  var reach:=float(record.state.get("reach",Formation.OLD_REACH))
  var x := 270.0
@@ -26,6 +27,7 @@ func _init():
   "enemies":b.threats.size()-b.head,"front":b.threats[b.head] if b.head<b.threats.size() else null,
   "boss_hp":b.boss,"boss_y":b.boss_y,"charge":b.charge,"boost":b.boost,
   "cache_hp":b.cache_hp,"cache_number":b.cache_number,"small_hp":b.small_hp,"result":b.result}
+ if b.last_stand_enabled: state.strike_left=b.strike_left
  if not b.rails_enabled:
   for key in ["rails","rail_lane","rail_time"]: state.erase(key)
  for k in state:

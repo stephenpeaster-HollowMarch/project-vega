@@ -1,6 +1,7 @@
 extends SceneTree
 const Battle=preload("res://src/battle.gd")
 func _init():
+ check_stand()
  for pilot in 2: check_rails(pilot)
  for strategy in [0,1,2,3,4]:
   var b=Battle.new(1 if strategy==4 else 0)
@@ -79,3 +80,44 @@ func check_rails(pilot:int):
  assert(b.impact_count==2 and b.boss_damage==roundi((b.shot_damage()-2)*1.3))
  b.recruits=255
  assert(b.aim_lane()==b.lane and b.rails==6)
+
+func check_stand():
+ for pilot in 2:
+  var b=Battle.new(pilot)
+  b.time=90
+  b.boss_y=Battle.LINE
+  b.boss=5000
+  b.recruits=100
+  b.tick(1.0/60)
+  assert(b.health==5 and b.strike_left==Battle.STRIKE_TIME)
+  for size in [75,56,42,31,23]:
+   for tick in 74: b.tick(1.0/60)
+   assert(b.result=="" and b.wounds==0)
+   b.tick(1.0/60)
+   assert(b.recruits==size and b.wounds==1)
+  assert(b.result=="Boss broke through" and b.health==0)
+ var comeback=Battle.new(1)
+ comeback.time=Battle.BOSS_AT
+ comeback.recruits=150
+ for tick in 1500:
+  comeback.tick(1.0/60)
+  if comeback.result!="": break
+ assert(comeback.result=="Bridge secured" and comeback.health==2 and comeback.recruits==63)
+ var nyx=Battle.new(1)
+ nyx.time=90
+ nyx.boss_y=Battle.LINE
+ nyx.boss=1000
+ nyx.strike_left=.01
+ nyx.health=1
+ nyx.charge=1
+ nyx.activate()
+ nyx.tick(1.0/60)
+ assert(nyx.health==1 and nyx.strike_left==0 and nyx.boss_eta()>4)
+ var duel=Battle.new()
+ duel.time=90
+ duel.boss_y=Battle.LINE
+ duel.boss=1
+ duel.health=1
+ duel.strike_left=.01
+ duel.tick(1.0/60)
+ assert(duel.result=="Bridge secured" and duel.health==1)
