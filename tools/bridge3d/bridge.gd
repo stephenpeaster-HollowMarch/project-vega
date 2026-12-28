@@ -809,6 +809,8 @@ func boss_target(y:float)->float:
  return approach(y)-66*smoothstep(340,572,y)
 
 const STOMP_TIME:=.72
+const BOSS_FAR:=1.75
+const BOSS_NEAR:=1.25
 var boss_focus:=Vector2.ZERO
 
 func strike_target(pilot:int)->Vector2:
@@ -861,6 +863,8 @@ func pose_boss(b:Battle):
  var advance:=smoothstep(.16,STOMP_TIME,age) if entering else 1.0
  var anchor:=lerpf(TRENCH_END-3,boss_target(b.boss_visual_y())+53,advance)
  var size:=lerpf(1.38,1.0,smoothstep(275,540,anchor))*depth_size(anchor)/(ZOOM+(anchor-480)*SLOPE)
+ # Tower over the horde at range, then ease back to leave the hero readable.
+ size*=lerpf(BOSS_FAR,BOSS_NEAR,smoothstep(300,560,anchor))
  var settle:=0.0
  if age>=STOMP_TIME and age<STOMP_TIME+.32:
   settle=sin(PI*(age-STOMP_TIME)/.32)

@@ -67,6 +67,8 @@ func _init():
     if item!=special: item.hp=0
    special.hp=7
    run.belt.focus[2]=special
+   # Check targeting alone. A held shot would hit as soon as it unblocks.
+   run.volley=1
    run.tick(1.0/60)
    assert(run.aim_lane()==1 and special.blocked and special.hp==7)
    match effect:

@@ -548,7 +548,7 @@ func guide_lane()->int:
  if eta<=3 or b.cache_number>0:
   return 1 if b.lane!=1 else -1
  if defended_at>=0 and b.recruits>=4:
-  if b.time-defended_at>=.85 and eta>4 and b.lane!=2: return 2
+  if b.time-defended_at>=.85 and eta>(3.2 if b.engage_y>0 else 4.0) and b.lane!=2: return 2
   return -1
  if b.recruits>=4: return 1 if b.lane!=1 else -1
  if b.time<4 and b.lane==1 and not b.recruits: return 0

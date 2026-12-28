@@ -42,6 +42,10 @@ const FLASH_TIME := .075
 const CHARGE_TIME := 25.0
 const OVERDRIVE_TIME := 5.0
 const REPULSE_TIME := .35
+# Hold fire until raiders reach this row, so the horde fills the road first.
+# Zero keeps the unlimited range of shared-track games and older recordings.
+const ENGAGE_Y:=420.0
+var engage_y:=0.0
 var shot_number := 0
 var firing_squad := 0
 var flash := 0.0
@@ -78,6 +82,7 @@ func _init(selected: Hero = Hero.VEGA,individual:=false,smart_targets:=true):
  if individual:
   belt=Conveyor.new()
   belt.smart_targets=smart_targets
+  engage_y=ENGAGE_Y
   sync_targets()
  hero = selected
  impact_y.resize(MAX_TRACERS)
@@ -235,6 +240,11 @@ func cache_window()->CacheWindow:
  var duration:=volley+fast*shot_interval()+(gaps-fast)/(3.0 if hero==Hero.NYX else 6.0)
  return CacheWindow.FINISH if duration+3.0<eta else CacheWindow.CHIP
 
+# The Dreadnought towers over the raiders, so it can be hit at any distance.
+func has_target()->bool:
+ if aim_lane()!=1 or boss>0 or engage_y<=0: return true
+ return head<threats.size() and threats[head]>=engage_y
+
 func shoot():
  var damage:=shot_damage()
  shot_number += 1
@@ -264,8 +274,10 @@ func shoot():
    cache_hp = 85 + 12 * recruits
    cache_max = cache_hp
  else:
-  target = threats[head] if head < threats.size() else boss_y if boss > 0 else 115.0
-  var hit := mini(damage, threats.size()-head)
+  target = threats[head] if head < threats.size() and threats[head]>=engage_y else boss_y if boss > 0 else 115.0
+  # Raiders are ordered front to back. Stop at the first one out of range.
+  var hit := 0
+  while hit<damage and head+hit<threats.size() and threats[head+hit]>=engage_y: hit+=1
   impact_id=kills+passed
   impact_count=hit
   for i in mini(hit,MAX_TRACERS):
@@ -310,8 +322,10 @@ func tick(dt: float):
   boss_y += dt * BOSS_SPEED
  volley -= dt
  if volley <= 0:
-  shoot()
-  volley += shot_interval()
+  if has_target():
+   shoot()
+   volley += shot_interval()
+  else: volley=0 # Ready to fire on the tick a raider comes into range.
  if recruits==256 and rail_lane<0 and rails_enabled:
   rail_lane=0 if lane==2 else 2
  while head < threats.size() and threats[head] >= LINE:
