@@ -28,6 +28,7 @@ var last_stand_enabled:=true
 var strike_left:=0.0
 var last_strike:=-10.0
 var push_time:=-10.0
+var interrupted_strike:=0.0
 var result := ""
 var kills := 0
 var wave := 0.0
@@ -130,11 +131,15 @@ func push_distance()->float:
  return clampf(boss_y-BOSS_START,0,PUSH_LIMIT) if boss>0 else 0.0
 
 # Only presentation eases. Deadline checks and recordings use boss_y.
-func boss_visual_y()->float:
- # Leave space for the hero and the strike telegraph at contact.
+func boss_motion_y()->float:
  var y:=boss_y
  var remaining:=boost/REPULSE_TIME
  if hero==Hero.NYX and boost>0: y+=boss_push*remaining*remaining
+ return y
+
+func boss_visual_y()->float:
+ # Reserve screen space for the hero without affecting the stride.
+ var y:=boss_motion_y()
  return y-138*smoothstep(450,LINE,y) if last_stand_enabled else y
 
 func activate():
@@ -146,6 +151,7 @@ func activate():
    repel()
    boss_push=push_distance()
    push_time=time
+   interrupted_strike=strike_left
    if boss > 0:
     strike_left=0
     boss_y = maxf(BOSS_START, boss_y - PUSH_LIMIT)

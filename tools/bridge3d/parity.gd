@@ -340,6 +340,29 @@ func run():
    for side in [-1,1]:
     var gun=scene.cannon_screen(side)
     assert((gun.x-scene.boss_focus.x)*side>40 and gun.y<target.y)
+ # The gameplay deadline cancels immediately, but both cannons keep
+ # their last pose on the activation frame. A paused redraw is identical.
+ duel.hero=Battle.Hero.NYX
+ duel.charge=1
+ scene.pose_boss(duel)
+ var planted_boot=scene.joints[2].transform
+ duel.time+=.05
+ scene.pose_boss(duel)
+ assert(planted_boot.is_equal_approx(scene.joints[2].transform))
+ var old_tip=scene.cannon_screen(-1)
+ duel.activate()
+ scene.pose_boss(duel)
+ assert(duel.strike_left==0 and duel.interrupted_strike==.04)
+ assert(old_tip.is_equal_approx(scene.cannon_screen(-1)))
+ for tick in 6: duel.tick(1.0/60)
+ scene.pose_boss(duel)
+ var stagger=scene.joints[3].transform
+ assert(stagger.basis.get_euler().y<0)
+ scene.pose_boss(duel)
+ assert(stagger.is_equal_approx(scene.joints[3].transform))
+ duel.charge=1
+ duel.activate()
+ assert(duel.interrupted_strike==0)
  var dense=Battle.new()
  dense.threats.resize(2048)
  dense.threats.fill(390.0)

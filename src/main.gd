@@ -694,7 +694,11 @@ func draw_boss_status():
   draw_rect(Rect2(bar.position,Vector2(bar.size.x*reactions.trailing_hp/Battle.BOSS_HP,bar.size.y)),GOLD)
   draw_rect(Rect2(bar.position,Vector2(maxf(1,bar.size.x*b.boss/Battle.BOSS_HP),bar.size.y)),RED)
   if b.hero==Battle.Hero.NYX and b.time-b.push_time<1.4 and b.boss_push>3.3 and b.time>=reactions.right_until:
-   reactions.badge(self,450,199,"+%.1f s"%(b.boss_push/Battle.BOSS_SPEED),VIOLET)
+   if b.interrupted_strike>0:
+    bevel(Rect2(143,154,254,36),VIOLET)
+    label(270,179,"INTERRUPT  +%.1f s"%(b.boss_push/Battle.BOSS_SPEED),19,VIOLET)
+   else:
+    reactions.badge(self,450,199,"+%.1f s"%(b.boss_push/Battle.BOSS_SPEED),VIOLET)
 
 func bevel(rect:Rect2,tint:Color):
  var p:=rect.position

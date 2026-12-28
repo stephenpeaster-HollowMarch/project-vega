@@ -711,18 +711,25 @@ func cannon_screen(side:int)->Vector2:
 
 func march_boss(b:Battle,age:float):
  # Fade out the stride before contact so both feet brace before firing.
- var walk:=smoothstep(STOMP_TIME,STOMP_TIME+.42,age)*smoothstep(0,24,Battle.LINE-b.boss_visual_y())
+ var walk:=smoothstep(STOMP_TIME,STOMP_TIME+.42,age)*smoothstep(0,24,Battle.LINE-b.boss_motion_y())
  var phase:=(age-STOMP_TIME)*TAU/1.16
  var sway:=sin(phase)*walk
  var load:=smoothstep(0,.8,1-b.strike_left/Battle.STRIKE_TIME) if b.strike_left>0 else 0.0
  var elapsed:=b.time-b.last_strike
  var release:=1.0-smoothstep(0,.28,elapsed)
  var recoil:=smoothstep(0,.065,elapsed)*(1.0-smoothstep(.065,.34,elapsed))
+ # Carry the interrupted windup into the first frame of Repulse.
+ var stagger:=0.0
+ if b.interrupted_strike>0 and b.boost>0:
+  var progress:=1.0-b.boost/Battle.REPULSE_TIME
+  load=smoothstep(0,.8,1-b.interrupted_strike/Battle.STRIKE_TIME)*(1-smoothstep(0,.78,progress))
+  stagger=sin(PI*progress)*(1-progress)
+  walk*=smoothstep(.4,1,progress)
  var brace:=maxf(load,release)
- var weight:=Vector3(-.09*sway,.095*absf(sway)-.13*brace,-.15*recoil)
+ var weight:=Vector3(-.09*sway,.095*absf(sway)-.13*brace,-.15*recoil-.35*stagger)
  joints[0].position=pivots[0]+weight
  joints[1].position=pivots[1]+weight+Vector3.UP*(.033*sin(age*5)-.06*brace)
- joints[1].rotation.x=.12*brace-.15*recoil
+ joints[1].rotation.x=.12*brace-.15*recoil-.32*stagger
  for i in [2,4]:
   var side:=signf(pivots[i].x)
   var lift:=maxf(0,side*sway)
@@ -731,7 +738,7 @@ func march_boss(b:Battle,age:float):
   joints[i].rotation.x=-.19*lift
   var arm:=joints[i+1]
   arm.position=pivots[i+1]+weight+Vector3(side*.09*brace,.04*step_z,-.24*recoil)
-  arm.rotation=Vector3(-.15*step_z-.29*brace-.16*recoil,-side*.09*brace,0)
+  arm.rotation=Vector3(-.15*step_z-.29*brace-.16*recoil,-side*.09*brace+side*.34*stagger,0)
 
 func pose_boss(b:Battle):
  # Gate the entrance on elapsed battle time. Nyx can send him back to the

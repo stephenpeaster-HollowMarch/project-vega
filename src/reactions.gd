@@ -175,6 +175,16 @@ func ability(canvas,b,x:float,scene):
    canvas.draw_arc(Vector2(x,710),36,angle+side,angle+side+2.2,18,AMBER,3)
  else:
   var progress:float=1-b.boost/Battle.REPULSE_TIME
+  if scene and b.interrupted_strike>0 and b.boss>0:
+   var fade:=1.0-progress
+   for side in [-1,1]:
+    var tip:Vector2=scene.cannon_screen(side)
+    glow(canvas,tip,Vector2.ONE*(96+progress*54),Color(VIOLET,fade))
+    canvas.draw_arc(tip,10+progress*39,0,TAU,24,Color(VIOLET,fade),3,true)
+    for j in 8:
+     var ray:=Vector2.from_angle(j*TAU/8+side*.18)
+     var end:=tip+ray*(15+(54+j%3*9)*(1-fade*fade))
+     canvas.draw_line(end-ray*14*fade,end,Color(Color.WHITE,fade),3,true)
   for i in 3:
    var y:=lerpf(684,117,progress)+i*21
    if scene: y=scene.approach(y)
