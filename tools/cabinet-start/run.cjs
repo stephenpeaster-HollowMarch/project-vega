@@ -28,8 +28,11 @@ server.listen(0,'127.0.0.1',async()=>{
     })
     const done=page.waitForEvent('console',{predicate:m=>/CPU (DONE|FAIL)|SCRIPT ERROR/.test(m.text()),timeout:420000})
     await page.addInitScript(()=>{window.belleScreen={full(){}};window.belleBuzz={play(){}}})
+    await page.addInitScript(split=>{window.splitWorld=split},process.argv[4]==='split')
+    if(process.env.PROFILE_GL) await page.addInitScript({path:path.join(__dirname,"gl.js")})
     await page.goto('http://127.0.0.1:'+server.address().port+'/')
     await done
+    if(process.env.PROFILE_GL) console.log("GL",JSON.stringify(await page.evaluate(()=>window.bootGL)))
     assert.deepEqual(errors,[])
   } catch(e) {
     console.error(e)

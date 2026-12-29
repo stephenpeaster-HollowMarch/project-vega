@@ -28,6 +28,7 @@ Rules
 15. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- Performance experiment only. Deferring the full 3D draw by one frame delayed coin input in both browser pairs. Keep the current launch path.
 - Performance review branch. Prepared crowd mipmaps and measured the raider margin before launch. Startup work continues on the hidden world.
 - All menus on the monitor: pixel letters on the frozen game, an arrow for touch, mouse and keys. Pause, DEV and the notes box (chosen style A).
 - Overdrive ready: cut-in banner, she calls it out, and the UNLEASH button hovers just above the panel without covering it. Nyx has her own: BLACK HOLE READY.

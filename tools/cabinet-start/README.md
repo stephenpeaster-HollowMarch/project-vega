@@ -43,3 +43,34 @@ The next experiment should separate first render work from the time
 spent decoding bridge resources and measure input gaps during warmup.
 All four launches loaded both Vega sheets before the first cabinet
 frame. Nyx loaded neither. The cabinet needs no celebration poses.
+
+## Isolate the first 3D draw
+
+Run `bash tools/cabinet-start/split.sh` from the repository root. The
+disposable scene disables viewport 3D only for the first cabinet frame
+in split mode. Resource loading, CPU scene construction and clocks
+continue normally. The test injects Godot touch events as soon as
+cabinet age reaches 0.3 s and again as soon as selection opens. Coin
+time is navigation to the scripted tap, not physical input latency.
+Deploy is the first post-draw signal with playing set. All times in ms.
+
+| Mode in launch order | First draw | Next gap | Coin | Gap after coin | Deploy |
+|---|---:|---:|---:|---:|---:|
+| Normal | 13424 | 30 | 13908 | 166 | 16062 |
+| Split | 9241 | 4157 | 15425 | 801 | 18912 |
+| Split | 7265 | 3786 | 12643 | 330 | 14684 |
+| Normal | 11022 | 22 | 11491 | 127 | 13410 |
+
+On e64afd3 with Chromium software rendering at 270 × 480, both pairs
+reached input and deployment later with the split. Keep it out of the
+player. This measures timing only and does not establish pixel parity.
+
+Two separate diagnostic launches wrapped selected WebGL2 calls, keeping
+only calls lasting at least 1 ms. The normal run spent 3699 ms inside
+getShaderParameter and 402 ms inside getProgramParameter through first
+draw. The split run spent 4399 and 833 ms respectively during the second
+frame alone. These are synchronous browser waits which may include
+earlier queued work. They do not measure GPU execution or prove that
+compilation accounts for every millisecond. The wrappers can perturb
+timing. Prioritize testing shader preparation in smaller groups before
+deferring the entire first render. No physical device was tested.
