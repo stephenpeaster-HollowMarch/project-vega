@@ -17,6 +17,10 @@ func run():
   var battle=Battle.new(pilot)
   var rig=scene.feet if pilot==0 else scene.nyx_feet
   var film=scene.film if pilot==0 else scene.nyx_film
+  if "--film-rigs" in OS.get_cmdline_user_args():
+   assert(rig.model.has_meta("film_rig_only"))
+   assert(rig.model.find_children("*","MeshInstance3D",true,false).is_empty())
+   assert(rig.paint.shader==null)
   var x:=270.0
   scene.sync(battle,x,runner)
   for goal in [76,464,270,76,460]:
@@ -27,6 +31,7 @@ func run():
     scene.follow(x,1.0/60)
     scene.sync(battle,x,runner)
     assert(not rig.gun.visible)
+    assert(not rig.model.visible)
     file.store_var([rig.gun.global_transform,scene.muzzle(x,pilot),film.quad.global_transform,
      film.tip,film.state,rig.spine.global_transform,rig.legs[0].foot.global_transform,
      rig.legs[1].foot.global_transform])

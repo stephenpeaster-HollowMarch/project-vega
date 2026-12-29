@@ -34,7 +34,7 @@ func _init(parent:Node3D,who:int=0):
  model.scale=Vector3.ONE*HEIGHT
  model.rotation.y=PI/2
  attach(model,[AIM,RUN])
- dress(model.find_children("*","MeshInstance3D",true,false)[0])
+ if not model.has_meta("film_rig_only"): dress(model.find_children("*","MeshInstance3D",true,false)[0])
  gun=Node3D.new()
  root.add_child(gun)
  # Only the transform drives the rig. The visible weapon is in the film.
@@ -246,9 +246,10 @@ var rest_hips:Vector3
 func trail(seconds:float,kick:float):
  sway.move(seconds,place_of("Spine1"),kick)
  var into:=skeleton.global_basis.inverse()
- paint.set_shader_parameter("clock",seconds)
- paint.set_shader_parameter("hair",into*sway.hair.at*look.flow)
- paint.set_shader_parameter("soft",into*sway.soft.at)
+ if paint.shader!=null:
+  paint.set_shader_parameter("clock",seconds)
+  paint.set_shader_parameter("hair",into*sway.hair.at*look.flow)
+  paint.set_shader_parameter("soft",into*sway.soft.at)
  if skirt: drape(seconds)
 
 func tip()->Vector3:

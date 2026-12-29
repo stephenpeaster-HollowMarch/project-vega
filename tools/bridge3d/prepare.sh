@@ -8,4 +8,13 @@ cp tools/bridge3d/{vega.glb,nyx.glb,bridge.gd,footwork.gd,cel.gdshader,march.gds
 if command -v python3 >/dev/null; then python3 tools/bridge3d/pack_parts.py "$out/stage"; fi
 cp tools/bridge3d/{parity,input,trim_check,queen_check,record}.gd "$out/tests/"
 printf '\n[bullet_belles]\nbridge_3d=true\n' >> "$out/project.godot"
+# Only for the film bridge, where both models are permanently hidden.
+if [ "${BELLES_FILM_RIGS:-0}" = 1 ]; then
+  grep -Fxq ' feet.model.hide()' "$out/stage/bridge.gd"
+  grep -Fxq ' nyx_feet.model.hide()' "$out/stage/bridge.gd"
+  cp tools/bridge3d/rig_import.gd "$out/stage/"
+  for model in vega nyx; do
+    printf '[params]\n\ngltf/embedded_image_handling=0\nimport_script/path="res://stage/rig_import.gd"\n' > "$out/stage/$model.glb.import"
+  done
+fi
 echo "$out"

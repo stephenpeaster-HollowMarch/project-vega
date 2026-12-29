@@ -87,3 +87,28 @@ The trace checks the hidden node, weapon and body transforms, film state,
 feet and muzzle. It does not compare rendered screenshots. Keep the films
 in the pack for now. The sword preloader and continue screen both expect
 synchronous local loads. A network delay at either call could stall play.
+
+## Optional film-backed commander import
+
+Use `BELLES_FILM_RIGS=1 bash tools/bridge3d/prepare.sh` in place of the
+normal prepare step in a fresh stage. Leave it disabled for model review
+or any build that shows the commander meshes. The post-import script
+removes hidden leaf meshes after Godot builds the skeleton and animation
+library. Source models and visible film assets stay intact.
+
+After importing both stages, compare the motion traces from the repo root
+(set base and trial to the two stage directories):
+
+```sh
+for path in "$base" "$trial"; do cp tools/pack-audit/rig.gd "$path/tests/"; done
+godot --headless --path "$base" -s tests/rig.gd -- "$base/motion.bin"
+godot --headless --path "$trial" -s tests/rig.gd -- "$trial/motion.bin" --film-rigs
+cmp "$base/motion.bin" "$trial/motion.bin"
+```
+
+Godot 4.7.2 Web export, compressed bridge stage with the hidden cannon
+already removed. The two imported scenes went from 1,238,227 to 56,922
+bytes combined. All 46 remaining texture entries matched the pre-cannon
+reference. The two pilots matched across 600 samples of gun, muzzle,
+film, spine and foot state. This measures payload and transform parity.
+Phone timing and browser rendering still need verification.
