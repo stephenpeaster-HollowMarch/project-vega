@@ -74,3 +74,45 @@ earlier queued work. They do not measure GPU execution or prove that
 compilation accounts for every millisecond. The wrappers can perturb
 timing. Prioritize testing shader preparation in smaller groups before
 deferring the entire first render. No physical device was tested.
+
+## Exact-source shader scheduling experiment
+
+Run `bash tools/cabinet-start/batch.sh "$d"` with the disposable project
+printed by split.sh. Use only the local build you just exported. The
+first browser run saves a private temporary list of shader types, exact
+source strings and submission times. Keep the list out of version control
+and out of all game exports. Reports contain counts and timings only.
+
+The next eight fresh Chromium launches use the same list and WebGL
+instrumentation. Zero means Godot submits each shader as usual. A batch
+starts when the queue empties. Compilation is requested in advance on
+the same WebGL context. The driver still handles compilation, all status
+checks and linking. A different shader type or source falls back to normal
+submission. check_batch.cjs exercises type and source mismatches, shader
+reuse, prediction exhaustion and independent contexts. These hooks are
+for controlled diagnostics only. A different pilot or build can vary
+the request order. Timings exclude generating and transferring the list
+to Playwright. The captured sources alone take 15,978,639 bytes or
+3,518,139 gzip bytes at level 6.
+
+In the e64afd3 split fixture with 3D always enabled, all 230 requests
+before the first cabinet draw had distinct type and source pairs.
+By deployment there were 266 requests and 251 distinct pairs. By the
+end there were 288 requests and 273 distinct pairs. Simple reuse of
+identical shaders within a launch cannot shorten the first draw here.
+
+| Batch size | First draw ms | Earliest coin ms | Deploy ms |
+|---|---:|---:|---:|
+| 0 | 13963 | 14427 | 16299 |
+| 12 | 12677 | 13213 | 15320 |
+| 12 | 14009 | 14512 | 16656 |
+| 0 | 11545 | 12026 | 14023 |
+| 64 | 13937 | 14394 | 16426 |
+| 0 | 13653 | 14174 | 16066 |
+| 0 | 11742 | 12316 | 14334 |
+| 64 | 12146 | 12779 | 15376 |
+
+All 288 requests matched in each predictive run. The 12-shader queue
+won only the first pair. The 64-shader queue delayed deployment by 360
+and 1042 ms. Keep this out of production. These are loopback CPU_RATE=1
+SwiftShader trials. No device or visual parity claims follow from them.

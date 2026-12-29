@@ -28,6 +28,7 @@ Rules
 15. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- Startup experiment. Shader queues of 12 and 64 failed to improve both paired launches. Retain normal WebGL compilation.
 - Performance experiment only. Deferring the full 3D draw by one frame delayed coin input in both browser pairs. Keep the current launch path.
 - Performance review branch. Prepared crowd mipmaps and measured the raider margin before launch. Startup work continues on the hidden world.
 - All menus on the monitor: pixel letters on the frozen game, an arrow for touch, mouse and keys. Pause, DEV and the notes box (chosen style A).

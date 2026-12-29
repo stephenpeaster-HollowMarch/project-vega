@@ -30,8 +30,18 @@ server.listen(0,'127.0.0.1',async()=>{
     await page.addInitScript(()=>{window.belleScreen={full(){}};window.belleBuzz={play(){}}})
     await page.addInitScript(split=>{window.splitWorld=split},process.argv[4]==='split')
     if(process.env.PROFILE_GL) await page.addInitScript({path:path.join(__dirname,"gl.js")})
+    if(process.env.DISCOVER) await page.addInitScript({path:path.join(__dirname,"discover.js")})
+    if(process.env.BATCH_LIST) {
+      const size=Number(process.env.BATCH_SIZE)
+      assert(Number.isInteger(size) && size>=0 && size<=64)
+      const list=JSON.parse(fs.readFileSync(process.env.BATCH_LIST,'utf8'))
+      const init=fs.readFileSync(path.join(__dirname,'batch.js'),'utf8')
+      await page.addInitScript({content:'('+init+')('+JSON.stringify({list,size})+')'})
+    }
     await page.goto('http://127.0.0.1:'+server.address().port+'/')
     await done
+    if(process.env.BATCH_LIST) console.log('BATCH',JSON.stringify(await page.evaluate(()=>window.batchStats)))
+    if(process.env.DISCOVER) fs.writeFileSync(process.env.DISCOVER,JSON.stringify(await page.evaluate(()=>window.shaderList)),{mode:0o600})
     if(process.env.PROFILE_GL) console.log("GL",JSON.stringify(await page.evaluate(()=>window.bootGL)))
     assert.deepEqual(errors,[])
   } catch(e) {
