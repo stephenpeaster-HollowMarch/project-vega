@@ -39,6 +39,7 @@ Rules
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- Airborne squad performance (Codex): each beam endpoint is read once per light query, the picture stays exactly the same.
 - Name selection: the letters stand in the middle of the console screen, arrows above and below, OK underneath, and the joystick works there too.
 - Dreadnought phase 2, filmed and playable: he goes down, the road is empty and the music sinks, then he rises, the plasma sword grows out of his broken arm, "This isn't over." Overhead chop, wide sweep there and back, bull charge. Health and pickups come after he has stood up. DEV menu, Bosses, "Sword phase" jumps there.
 - Death screen: the shake calms down, Vega says "Yes! Let's do it!" when you continue, Nyx "Ha! Round two, baby!", both breathing films shot again without cut-out faults.
