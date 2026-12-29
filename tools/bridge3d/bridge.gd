@@ -41,7 +41,7 @@ const CELL_WIDTH:=.75
 # Raiders fan across this half-width, clear of both conveyors.
 const WAVE_HALF:=6.1
 const DECK_TOP:=220
-# Keep the boss hatch independent from the infantry entrance.
+# Where a boss first sets foot on the deck.
 const TRENCH_END:=260.0
 const ENTRY_FEET:=224.0
 const ENTRY_WIDTH:=2.85
@@ -260,6 +260,7 @@ func supply_tracks():
  init_gems()
  init_goods()
  danger=preload("res://stage/danger.gd").new(self)
+ barrier=preload("res://stage/barrier.gd").new(self,STRAFE)
  scroll_supplies(0)
 
 # The belts are chains of steel plates that really travel, at the exact pace
@@ -273,14 +274,15 @@ var slats:=MeshInstance3D.new()
 var goods:=MultiMesh.new()
 var goods_paint:=ShaderMaterial.new()
 var show_goods:=false
-# Heal, skill and gems, then cages for one, a few or many soldiers.
-const GOODS_TALL:=[5.4,4.5,5.0,4.6,4.0,4.3,4.6,4.9,5.7,5.0,5.5,7.2]
+# Barrel, reactor, heal, skill and gems, then cages for one, a few or many soldiers.
+const GOODS_TALL:=[4.7,5.1,5.0,4.6,4.0,4.3,4.6,4.9,5.7,5.0,5.5,7.2]
 const CAGE:=9
 const OPEN:=12
 const OPEN_TIME:=.75
 var beams:=MultiMesh.new()
 var beam_paint:=ShaderMaterial.new()
 var joiners:RefCounted
+var barrier:RefCounted
 var freed_at:=-1.0
 const GEM_TINTS:=[Color("ff9a2b"),Color("2fe07a"),Color("3d8bff"),Color("ff2f4f"),Color("f4f8ff")]
 func init_goods():
@@ -323,6 +325,7 @@ func init_goods():
 const LAST_ROW:=706.0
 const OUT_OF_REACH:=600.0
 static func good_kind(item:Battle.Conveyor.Pickup,lane:int)->int:
+ if item.trap: return 1 if item.deadly else 0
  if item.gem: return 4+item.tier()
  if item.effect==Battle.Conveyor.HEAL: return 2
  if item.effect==Battle.Conveyor.POWER: return 3
@@ -330,7 +333,7 @@ static func good_kind(item:Battle.Conveyor.Pickup,lane:int)->int:
 
 # Screen height of a pickup standing on this row.
 func good_height(item:Battle.Conveyor.Pickup,lane:int,row:float)->float:
- return (2.7 if item.trap else GOODS_TALL[good_kind(item,lane)]*.95)*SCALE*(ZOOM+(row-480)*SLOPE)*.97
+ return GOODS_TALL[good_kind(item,lane)]*.95*SCALE*(ZOOM+(row-480)*SLOPE)*.97
 
 func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,seconds:float):
  var kind:=good_kind(item,lane)
@@ -519,7 +522,7 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
     state.g=1-float(item.hp)/item.maximum
     state.b=1 if items.focus[lane]==item else 0
    var pos:=world(supply_x(lane,row),row)+Vector3.UP*(.1-3.9*(1-lift))
-   if show_goods and items and not items.tracks[lane][i].trap:
+   if show_goods and items:
     # Far to near, so nearer machines cover the ones behind.
     shelf.append([row,items.tracks[lane][i],lane,i,pos])
     continue
@@ -601,16 +604,6 @@ func deck():
   var x1:=[-outer,-a,a,outer]
   var x2:=[-far_edge,-b,b,far_edge]
   for lane in 3:
-   if lane==1 and end==TRENCH_END:
-    # Leave a dark opening in both states of the road. The recessed
-    # silhouettes stay legible when center auto-fire lights up the lane.
-    strip(road,y,end,270-a,270+a,270-b,270+b,Color("191b30"))
-    strip(road,y,y+4,270-a,270+a,270-a+4,270+a-4,Color("53536b"),.03)
-    strip(road,end-3,end,270-b-3,270+b+3,270-b,270+b,Color("303346"),.03)
-    for n in range(-4,5):
-     var x:=270+n*(a-6)/4
-     strip(road,y+4,y+6,x-4,x+4,x-4,x+4,Color("ff5c32"),.04)
-    continue
    var col:=Color("bea99b") if lane==1 else Color("968b89")
    col=col.darkened(.4*(1-smoothstep(240,315,y)))
    strip(road,y,end,270+x1[lane],270+x1[lane+1],270+x2[lane],270+x2[lane+1],col)
@@ -983,7 +976,29 @@ func mark_dangers(b:Battle):
      for band in [[-13.2,gap-open,false],[gap+open,13.2,false],[gap-open,gap+open,true]]:
       if band[1]-band[0]<.3: continue
       danger.add(Vector3((band[0]+band[1])*.5,0,far+half),Vector2((band[1]-band[0])*.5,half),f,true,b.time,band[2])
+ if b.result=="" and b.fierce and b.obstacle.active(b.time): mark_way(b)
  danger.finish()
+ barrier.sync(b.obstacle,b.time,Battle.depth(row))
+
+# The way through lights up green, and the train's track red.
+func mark_way(b:Battle):
+ var h=b.obstacle
+ var age:float=b.time-h.born
+ var near:=world(270,900).z
+ var here:=Battle.depth(row)
+ var lead:float=h.front(b.time)
+ if lead>here+2 and h.kind!=2: return
+ var show:=clampf(age/.5,0,1)
+ var from:=maxf(lead,-58.0)
+ if h.kind==2:
+  var free:=(150.0-270)*STRAFE if h.side>0 else (390.0-270)*STRAFE
+  var busy:=-free*1.02+(.6 if h.side>0 else -.6)
+  if near-from>3: danger.add(Vector3(busy,0,(from+near)*.5),Vector2(5.0,(near-from)*.5),clampf(age/(h.WARN[2]+2.4),.05,1),true,b.time)
+  if near-from>3: danger.add(Vector3(free-1.4,0,(from+near)*.5),Vector2(4.6,(near-from)*.5),show,true,b.time,true)
+  return
+ var wide:=2.7 if h.kind==0 else 3.9
+ var at:float=(h.way(b.time,here)-270)*STRAFE
+ if near-from>3: danger.add(Vector3(at,0,(from+near)*.5),Vector2(wide,(near-from)*.5),show,true,b.time,true)
 # Seconds since a direct hit, for her stagger. Negative is off.
 var hurt_for:=-1.0
 var nyx_spine:Node3D
@@ -1054,6 +1069,7 @@ func _ready():
  nyx_spine=nyx_feet.spine
  nyx_feet.model.hide()
  nyx_feet.gun.hide()
+ nyx_feet.skirt.hide()
  nyx_film=preload("res://stage/film.gd").new(alternate,"nyx")
  nyx_tip=nyx_film.tip
  init_threats()
@@ -1305,15 +1321,30 @@ func pose_queen(b:Battle):
 
 # Each boss leaves in its own way: armor flies apart, the Queen spirals down.
 func fell(b:Battle,time:float):
- if b.stage==0: breakup(time)
+ var last:=Knockout.body_time(time)
+ # A fallen boss shudders on the spot until the burst.
+ var jolt:=Knockout.shudder(time if time>=0 else b.time-b.cleared_at)
+ if b.stage==0:
+  breakup(last)
+  if last>=0: rattle(jolt)
+  return
+ var since:=Knockout.body_time(b.time-b.cleared_at)
+ breakup(since if since<.9 and b.stage==1 else -1.0)
+ if b.stage==1 and since>=0 and since<.9: rattle(jolt)
+ if b.stage==1:
+  if last>=0:
+   queen.fall(last)
+   queen.body.position+=Vector3(jolt.x,jolt.y,0)*.25
  else:
-  var since:=b.time-b.cleared_at
-  breakup(since if since<.9 and b.stage==1 else -1.0)
-  if b.stage==1:
-   if time>=0: queen.fall(time)
-  else:
-   queen.fall(since if since<.95 else -1.0)
-   if time>=0: thresher.fall(time)
+  queen.fall(since if since<.95 else -1.0)
+  if since>=0 and since<.95: queen.body.position+=Vector3(jolt.x,jolt.y,0)*.25
+  if last>=0:
+   thresher.fall(last)
+   thresher.root.position+=Vector3(jolt.x,jolt.y,0)*.25
+
+const Knockout=preload("res://src/knockout.gd")
+func rattle(jolt:Vector2):
+ for piece in debris: piece.position+=Vector3(jolt.x,jolt.y,0)*.25
 
 var thresher:RefCounted
 const DRUM_HOLD:=88.0
@@ -1566,6 +1597,8 @@ func sync(b:Battle,x:float,formation):
  sync_threats(b)
  pose_boss(b)
  wrecks.scan(b,buffers[0],world(270,LAST_ROW).z)
+ # The battle clock stops when she falls. The wreckage still settles.
+ if fallen_for>0: wrecks.paint.set_shader_parameter("clock",t+fallen_for)
  sync_swarm(b)
  sync_allies(b,formation,t)
  var drain:=0.0

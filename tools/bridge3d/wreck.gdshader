@@ -57,7 +57,7 @@ void fragment() {
   float lum = dot(c.rgb, vec3(0.3, 0.59, 0.11));
   vec3 body = mix(armor * (0.30 + lum * 1.3), vec3(0.10, 0.08, 0.12), smoothstep(0.1, 0.5, age) * 0.6);
   body = mix(body, ember * 1.25, edge * step(0.04, age));
-  ALBEDO = mix(body, vec3(1.0, 0.93, 0.80), 0.82 * smoothstep(0.075, 0.02, age));
+  ALBEDO = mix(body, mix(armor, vec3(1.0, 0.92, 0.75), 0.65), 0.75 * smoothstep(0.06, 0.01, age));
   ALPHA = c.a * left;
  } else {
   float hot = step(0.76, rnd(part * 3.7 + seed * 11.0));

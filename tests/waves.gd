@@ -33,6 +33,7 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
  var clipped:=0
  var crushed:=0
  var scores:=[]
+ var aside:=false
  while b.result=="" and b.time<480:
   var bossy:bool=b.boss>0 or b.time>=b.boss_at-1
   if b.time-last>=delay:
@@ -69,6 +70,15 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
   if dodges and b.marked<0 and b.seconds_to_line()>2.2:
    for k in b.foes.active.size():
     if b.hangs_back(b.foes.active[k]) and b.foes.active[k].y>=200: b.mark(k)
+  if dodges and b.obstacle_ahead() and b.time-b.obstacle.born>delay:
+   # Runs for the marked way at the commander's real speed.
+   if not aside: at=b.stand()
+   aside=true
+   at=move_toward(at,clampf(b.obstacle.way(b.time,b.depth(b.stand_y)),76,464),560.0/60)
+   b.stand_x=at
+  elif aside:
+   aside=false
+   b.stand_x=INF
   var act:=b.stage
   b.tick(1.0/60)
   if b.boss>0: killed[act]+=b.casualties

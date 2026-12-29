@@ -58,6 +58,8 @@ static func priority(cell:Vector2)->float:
 # One spring per depth band handles large sweeps without expensive
 # neighbor searches. Each walker has its own stride, sway and reaction.
 func follow(x:float,count:int=0):
+ # Only this many have a place of their own. The rest march with them.
+ count=mini(count,CAPACITY)
  var previous:=occupied
  occupied=count
  if count==0: return

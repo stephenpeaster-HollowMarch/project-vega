@@ -24,6 +24,8 @@ class Pickup:
  var blocked:=false
  # A trap costs squad members when shot, and nothing when left alone.
  var trap:=false
+ # The worse kind also costs her a life.
+ var deadly:=false
  # With a full squad, soldiers have nowhere to go, so the item pays score.
  var gem:=false
  var cost:=0
@@ -41,7 +43,7 @@ class Pickup:
 
  func caption()->String:
   if gem: return "+%d PTS"%points()
-  if trap: return "−%d"%cost
+  if trap: return "−%d  −1 HP"%cost if deadly else "−%d"%cost
   if blocked:
    match effect:
     DOUBLE: return "×2 EMPTY"
@@ -92,6 +94,8 @@ func set_closed(on:bool):
 
 var maxed:=false
 var most:=256
+# Current rules: two kinds of trap, and they keep coming at full strength.
+var mixed:=false
 func set_maxed(on:bool):
  if maxed==on: return
  maxed=on
@@ -148,6 +152,13 @@ func advance(seconds:float,squad:int):
     continue
    item.lap=lap
    item.trap=is_trap(lap,i,lane,seconds)
+   item.deadly=false
+   if mixed:
+    # A full squad still has to watch what it shoots. Repairs stay honest.
+    var turn:=lap*ROWS+i+(3 if lane==2 else 0)
+    item.trap=item.trap or maxed and turn%maxi(3,trap_every-1)==1
+    if item.effect==HEAL or closed: item.trap=false
+    item.deadly=item.trap and turn%3==0
    item.maximum=(1+item.effect*2 if lane==0 else ARMOR[i])
    item.hp=item.maximum if squad<most or maxed else 0
    item.gem=maxed and pays(item)
@@ -161,7 +172,7 @@ func advance(seconds:float,squad:int):
 func price(item:Pickup,lane:int,i:int,squad:int):
  if item.trap:
   # A brief stray burst is forgiven. Standing there is not.
-  item.cost=trap_cost(squad,trap_scale)
+  item.cost=roundi(trap_cost(squad,trap_scale)*(1.25 if item.deadly else 1.0))
   item.maximum=TRAP_SHOTS*(1+mini(squad,4)+maxi(0,squad-4)/4)
   item.hp=item.maximum
   return

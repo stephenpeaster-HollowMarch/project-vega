@@ -71,6 +71,8 @@ void fragment() {
   c.rgb = c.rgb * mix(vec3(1.0), tint, 0.85) * (1.0 + 0.30 * beat * lit);
   float sheen = smoothstep(0.05, 0.0, abs(fract(local.x * 0.6 + local.y * 0.35 - clock * 0.28 + state.w) - 0.5) - 0.012);
   c.rgb += sheen * 0.28 * c.a;
+  // Traps throb red, faster than anything worth shooting.
+  if (kind < 1.5) c.rgb = c.rgb * (0.92 + 0.35 * (0.5 + 0.5 * sin(clock * 11.0))) + vec3(0.35, 0.02, 0.0) * (0.5 + 0.5 * sin(clock * 11.0)) * c.a;
  }
  // Damage shows as heat, a hit as a white flash.
  if (kind < 11.5) c.rgb += vec3(0.9, 0.22, 0.05) * state.z * (0.10 + 0.22 * beat);

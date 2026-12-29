@@ -44,7 +44,11 @@ var rest:=0
 var calm:=0
 var climbs:=2
 
-func frame(dt:float)->bool:
+# busy: seconds of this frame spent in scripts and draw calls. When that alone
+# fills the frame, fewer pixels cannot help, so the picture stays sharp.
+const SCRIPT_BOUND:=.55
+var work:=0.0
+func frame(dt:float,busy:=0.0)->bool:
  if dt>.25: return false # a paused tab or a loading stall
  rest=maxi(0,rest-1)
  if settle>0:
@@ -52,14 +56,18 @@ func frame(dt:float)->bool:
   return false
  count+=1
  total+=dt
+ work+=minf(busy,dt)
  if dt>SLOW: slow+=1
  if dt>HOPELESS: awful+=1
  if count<WINDOW: return false
  var mean:=total/count
+ var load_share:=work/total
+ work=0
  var change:=0
  if awful>WINDOW*.5: change=2
  elif slow>WINDOW*.5: change=1
- calm=calm+1 if slow<WINDOW*.08 else 0
+ if load_share>SCRIPT_BOUND: change=0
+ calm=calm+1 if slow<WINDOW*.08 or load_share>SCRIPT_BOUND else 0
  count=0
  total=0
  slow=0

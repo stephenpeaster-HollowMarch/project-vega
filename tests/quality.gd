@@ -31,6 +31,11 @@ func _init():
   busy.frame(1.0/38)
   if busy.step>0: blurred+=1
  assert(busy.step==0 and blurred<60*8)
+ # A phone held up by scripts keeps its sharp picture from the start.
+ var scripted:=Quality.new()
+ for i in 60*30:
+  scripted.frame(1.0/38,1.0/50)
+  assert(scripted.step==0)
  # Returning from another tab is not slowness.
  var away:=Quality.new()
  play(away,1.5,500)

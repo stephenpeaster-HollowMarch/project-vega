@@ -16,6 +16,7 @@ var last_play:={}
 var clock:=0.0
 var seen:={}
 var duck:=0.0
+var ending:=-1.0
 var rng:=RandomNumberGenerator.new()
 
 func _ready():
@@ -62,6 +63,14 @@ func set_muted(value:bool):
 
 func _process(dt:float):
  clock+=dt
+ if ending>=0:
+  # After the final boss the battle no longer ticks, so this keeps the time.
+  var was:=ending
+  ending+=dt
+  for beat in [[.35,-8,1.1],[.62,-7,.95],[.85,-6,1.05],[1.03,-5,.9],[1.25,1,.62],[1.42,-3,.8]]:
+   if was<beat[0] and ending>=beat[0]: play("boom",beat[1],beat[2])
+  if was<2.6 and ending>=2.6: play("stage_clear",0)
+  if ending>3: ending=-1.0
  duck=move_toward(duck,0,dt*9)
  for name in players:
   var player:AudioStreamPlayer=players[name]
@@ -90,6 +99,12 @@ func listen(b):
  elif b.gained>0 and not (b.powers.count(5)>0 and b.gained==1 and b.fired_lane==1): play("pickup",-9 if b.opened else -14,1.0 if b.opened else 1.18,.02)
  elif b.scored>0: play("pickup",-8,1.32)
  elif b.bonus!="": play("pickup",-8,.86)
+ if b.obstacle.born!=seen.get("obstacle",INF):
+  seen.obstacle=b.obstacle.born
+  play(["h_wall","h_laser","h_train"][b.obstacle.kind],-3)
+  play("warning",-6,.8)
+ if b.blocked_at==b.time: play("click",-15,1.9,.2)
+ if b.obstacle_passed>=0 and b.time-b.obstacle_passed<.001: play("pickup",-3,1.5)
  if b.last_strike!=seen.strike:
   seen.strike=b.last_strike
   play(["cannons","queen","drum"][b.stage],-3 if b.wounds else -10)
@@ -104,9 +119,18 @@ func listen(b):
  seen.boss=b.boss>0
  if b.stage!=seen.stage:
   seen.stage=b.stage
-  play("boom",-1,.75)
-  play("stage_clear",-2)
-  duck=14
+  knocked_at=b.time
+  play("od_start",-2,.8)
+  duck=22
+ if knocked_at>=0:
+  # Chained blasts, the burst, then the fanfare as she turns around.
+  var gone:float=b.time-knocked_at
+  for beat in [[.35,-8,1.1],[.62,-7,.95],[.85,-6,1.05],[1.03,-5,.9],[1.25,1,.62],[1.42,-3,.8]]:
+   if gone>=beat[0] and knocked_at+beat[0]>heard: play("boom",beat[1],beat[2])
+  if gone>=2.6 and knocked_at+2.6>heard: play("stage_clear",-1)
+  heard=b.time
+  if gone<2.4: duck=maxf(duck,16)
+  if gone>3: knocked_at=-1.0
  if b.boost>seen.boost+.01:
   if b.hero==Battle.Hero.NYX: play("repulse",-4)
   else:
@@ -133,8 +157,8 @@ func listen(b):
  if b.result!="" and seen.result=="":
   seen.result=b.result
   if b.result=="Bridge secured":
-   play("boom",-1,.7)
-   play("stage_clear",0)
+   play("od_start",-2,.8)
+   ending=0.0
   else:
    play("boom",-3,.8)
    play("vega_fall",-1,1.0 if b.hero==Battle.Hero.VEGA else 1.12)
@@ -143,6 +167,8 @@ func listen(b):
 
 # The world winds down with the music, and winds up again.
 var icy:=false
+var knocked_at:=-1.0
+var heard:=0.0
 func freeze():
  icy=true
  play("freeze",0)

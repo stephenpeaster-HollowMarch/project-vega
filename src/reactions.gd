@@ -154,7 +154,7 @@ func capture(b,x:float,formation):
  origins[0]=Vector2(x,685)
  # Sample one shooter from each band of the squad, cycling through its ranks.
  for i in count:
-  var slot:=floori((i+fmod(last_shot*.618,1.0))*b.firing_squad/count)
+  var slot:=mini(floori((i+fmod(last_shot*.618,1.0))*b.firing_squad/count),formation.points.size()-1)
   origins[i+1]=formation.points[slot]+Vector2(0,-5)
  streaks.resize(origins.size()*2)
  sparks.resize(origins.size()*2)

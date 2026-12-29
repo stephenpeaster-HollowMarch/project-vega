@@ -6,13 +6,13 @@ extends RefCounted
 const TALL:=5.15 # metres from sole to hair
 const PIXELS:=452.0 # the same distance in the clip
 # Where the muzzle is while standing and while running, for each commander.
-const TIPS:={"vega":[Vector3(.60,4.62,-.45),Vector2(2.05,4.35)],"nyx":[Vector3(.80,4.85,-.45),Vector2(1.50,4.68)]}
+const TIPS:={"vega":[Vector3(.60,4.62,-.45),Vector2(2.05,4.35)],"nyx":[Vector3(1.86,3.62,-.45),Vector2(1.98,3.78)]}
 # How far into the fall a direct hit bends her.
 const BUCKLE:={"vega":6.4,"nyx":9.0}
 const RATE:=24.0
 const STRIDE:=30.0
 # How long the pose after a boss takes, and the fall at the end of a run.
-const WIN_TIME:=2.2
+const WIN_TIME:=4.0
 const FALL_TIME:=3.7
 # A quick hop with the gun held high, for every hundred soldiers.
 const HOP_TIME:=.80
@@ -60,7 +60,10 @@ func show_frame(name:String,index:int,kick:=0.0):
  # Only the commander on the field takes up texture memory.
  if sheets.is_empty(): sheets=[load("res://stage/%s_play.png"%who),load("res://stage/%s_scene.png"%who)]
  paint.set_shader_parameter("sheet",sheets[page])
- paint.set_shader_parameter("rect",Vector4(frame[0]/size.x,frame[1]/size.y,frame[2]/size.x,frame[3]/size.y))
+ var cut:=Vector4(frame[0]/size.x,frame[1]/size.y,frame[2]/size.x,frame[3]/size.y)
+ # An eighth value means the same pixels seen in a mirror.
+ if frame.size()>7: cut=Vector4(cut.x+cut.z,cut.y,-cut.z,cut.w)
+ paint.set_shader_parameter("rect",cut)
  # Recoil presses her down and back a touch. The boots stay put.
  paint.set_shader_parameter("box",Vector4(frame[4]*unit,-(frame[5]+frame[3])*unit,frame[2]*unit,frame[3]*unit*(1-.012*kick)))
  paint.set_shader_parameter("glow",kick)
@@ -77,9 +80,12 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   dt=0
  last=now
  if fall>=0:
+  # Two short white blinks as the last blow lands, then her own colours.
+  paint.set_shader_parameter("burn",.9 if fall<.07 or (fall>.16 and fall<.23) else 0.0)
   show_frame("fall",int(clampf(fall/FALL_TIME,0,1)*(clips.fall.frames.size()-1)))
   return
  if cheer>=0 and cheer<WIN_TIME:
+  paint.set_shader_parameter("burn",0.0)
   show_frame("win",int(cheer/WIN_TIME*clips.win.frames.size()))
   return
  paint.set_shader_parameter("burn",0.0)
@@ -93,7 +99,9 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   var h:=hop/HOP_TIME
   var air:=clampf((h-.14)/.66,0,1)
   # Crouch, spring up as the gun swings overhead, land and settle.
-  show_frame("win",38+int(5*smoothstep(.10,.52,h)) if h<.86 else 0)
+  # Nyx has no hop frames of her own yet and lifts off in her ready stance.
+  if clips.has("hop"): show_frame("hop",int(clips.hop.frames.size()*clampf(h/.86,0,.999)) if h<.86 else 0)
+  else: show_frame("idle",0)
   var squash:=1-.10*sin(PI*clampf(h/.16,0,1))-.08*sin(PI*clampf((h-.80)/.20,0,1))
   var low:Vector4=paint.get_shader_parameter("box")
   paint.set_shader_parameter("box",Vector4(low.x,low.y*squash+HOP_HIGH*sin(PI*air),low.z,low.w*squash))

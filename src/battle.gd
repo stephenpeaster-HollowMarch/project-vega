@@ -57,13 +57,77 @@ var foes:=Foes.new()
 var aimed_foe:Foes.Foe
 var trap_hit:=-10.0
 const Powers=preload("res://src/powers.gd")
+# One indestructible obstacle rolls down the road in every wave.
+const Hazards=preload("res://src/hazards.gd")
+const OBSTACLE_AT:=25.0 # seconds before the boss
+const PASS_POINTS:=500
+var obstacle:=Hazards.new()
+var obstacle_stage:=-1
+var obstacle_hit:=-10.0
+var obstacle_passed:=-10.0
+var blocked_at:=-10.0
+var blocked_z:=0.0
+
+func tick_obstacle():
+ if not fierce or not hazards: return
+ if obstacle_stage<stage and boss<=0 and time>=boss_at-OBSTACLE_AT and time<boss_at-8:
+  obstacle_stage=stage
+  obstacle.begin(mini(stage,2),time,hash([stage,kills,roundi(time*60)]))
+ if not obstacle.active(time): return
+ var z:=depth(stand_y)
+ run_over(obstacle.front(time))
+ if not obstacle.struck and obstacle.touches(time,stand(),z):
+  obstacle.struck=true
+  obstacle_hit=time
+  hurt(foe_value(.20,6),stand())
+  if recruits+casualties>0: wound()
+ elif not obstacle.struck and not obstacle.cleared and obstacle.front(time)-obstacle.length()>z+1:
+  obstacle.cleared=true
+  obstacle_passed=time
+  bonus_points+=PASS_POINTS
+
+# It cares for nobody: raiders in its way go down, those in the gap live.
+func run_over(lead:float):
+ if time<obstacle.born+obstacle.WARN[obstacle.kind]: return
+ var taken:=0
+ for i in range(head,threats.size()):
+  if gone.has(first_id+i-head): continue
+  var at:=depth(threats[i])
+  if at<lead-obstacle.length()-1: break
+  if at<=lead and obstacle.touches(time,enemy_x(first_id+i-head,true),at):
+   gone[first_id+i-head]=true
+   taken+=1
+ kills+=taken
+ close_gaps()
+
+func obstacle_ahead()->bool: return fierce and hazards and obstacle.active(time) and not obstacle.struck and not obstacle.cleared
+
+# The road empties a little so the obstacle can be read.
+func obstacle_calm()->float:
+ var ahead:=boss_at-OBSTACLE_AT-time
+ return .22 if fierce and hazards and ahead<4.0 and ahead>-5.0 else 1.0
+
+# True when a shot up the middle hits the obstacle instead.
+func shot_blocked()->bool:
+ if fired_lane!=1 or not obstacle.active(time): return false
+ var stop:=obstacle.stops(time,stand(),depth(stand_y))
+ if stop==-INF: return false
+ var foe:=pick_foe()
+ var far:float=boss_y if boss>0 else 115.0
+ if foe: far=foe.y
+ elif head<threats.size() and threats[head]>=engage_y: far=threats[head]
+ if depth(far)>stop: return false
+ blocked_at=time
+ blocked_z=stop
+ return true
 var powers:=Powers.new()
 # The gates roll down the deck after a boss falls. Her lane chooses.
 const GATE_REST:=6.6
 const GATE_FROM:=1.1
 const GATE_AT:=6.0
 # The deck waits while she celebrates, then the rewards roll in.
-const CHEER_REST:=2.3
+# First the knockout, then a slow celebration.
+const CHEER_REST:=6.6
 func rest()->float: return CHEER_REST if fierce else 0.0
 func since_clear()->float: return time-cleared_at-rest()
 var picked:=-1
@@ -238,7 +302,7 @@ const BOSS_POINTS:=3000
 const FAST_BOSS:=60.0 # seconds under which a boss kill pays extra
 const TROOP_POINTS:=10
 const LIFE_POINTS:=400
-const PAR:=[56000,52000,57000]
+const PAR:=[51000,46500,51000]
 const GRADES:=["S","A","B","C"]
 var scored:=0
 var bonus_points:=0
@@ -289,10 +353,11 @@ func advance_stage():
  if fierce: strike_time=FIERCE_TIME[stage]
  foes=Foes.new()
  # Barrels belong to the second wave alone. Its killers come at full pace.
+ if hazards and fierce and stage==2: belt.trap_every=tune.traps+1
  if hazards and stage==1:
   foes.begin(stage_from,tune.pace)
   belt.traps_from=stage_from
-  belt.traps_until=boss_at-4
+  belt.traps_until=boss_at-4 if not fierce else INF
   belt.trap_every=tune.traps
   belt.trap_scale=tune.strike
 
@@ -516,6 +581,8 @@ func tick_foes(dt:float):
  for foe:Foes.Foe in foes.active.duplicate():
   if foe.kind==Foes.Kind.WALKER:
    foe.y=minf(Foes.HOLD_Y,foe.y+dt*MARCH_SPEED)
+   # One danger at a time: no shells just before or during an obstacle.
+   if obstacle_ahead() or fierce and hazards and obstacle_stage<stage and time>boss_at-OBSTACLE_AT-Foes.SHELL_TIME: foe.fire_at=maxf(foe.fire_at,time+.8)
    if time>=foe.fire_at and time<boss_at-3:
     foe.fire_at=time+Foes.RELOAD*tune.pace
     var shell:=Foes.Shell.new()
@@ -633,8 +700,9 @@ func hit_pickup(damage:int):
  if item.trap:
   if item.hp==0:
    trap_hit=time
-   foes.burst(4,74.0+196*fired_lane,item.y,time,true)
+   foes.burst(5 if item.deadly else 4,74.0+196*fired_lane,item.y,time,true)
    hurt(item.cost,74.0+196*fired_lane)
+   if item.deadly and recruits+casualties>0: wound()
   sync_targets()
   return
  if item.hp==0 and item.gem:
@@ -667,6 +735,8 @@ func full()->bool: return recruits==256 and not fierce
 
 func aim_lane() -> int:
  if fierce and marked>=0 and marked_foe(): return 1
+ # Stepping aside for an obstacle never stops her holding the road.
+ if obstacle_ahead(): return 1
  return 1 if full() or (belt and lane!=1 and not belt.focus[lane]) else lane
 
 func charge_rail(dt:float):
@@ -747,6 +817,7 @@ func shoot():
  boss_damage = 0
  target = 327
  if manual: damage=roundi(damage*Foes.STEADY)
+ if shot_blocked(): return
  if belt and fired_lane!=1:
   hit_pickup(damage)
  elif fired_lane == 0:
@@ -848,6 +919,7 @@ func tick(dt: float):
    belt.aid=tune.aid
    belt.set_closed(time>=boss_at-BELT_CLEAR)
    belt.most=cap()
+   belt.mixed=true
    belt.set_maxed(recruits>=cap())
   belt.advance(time,recruits)
   sync_targets()
@@ -855,10 +927,10 @@ func tick(dt: float):
  flash -= dt
  boost = maxf(0, boost - dt)
  if time < boss_at:
-  if stage==0: wave += dt * (3.0 + time * 1.2 + maxf(0, sin(time * 0.6)) * time) * (tune.spawn if assault else 1.0)
+  if stage==0: wave += dt * (3.0 + time * 1.2 + maxf(0, sin(time * 0.6)) * time) * (tune.spawn if assault else 1.0)*obstacle_calm()
   elif time>=stage_from:
    var age:=time-stage_from
-   wave += dt * (24.0 + 12.0 * (stage - 1) + age * 1.5 + maxf(0, sin(age * 0.7)) * age) * tune.spawn
+   wave += dt * (24.0 + 12.0 * (stage - 1) + age * 1.5 + maxf(0, sin(age * 0.7)) * age) * tune.spawn*obstacle_calm()
   while wave >= 1:
    threats.append(115)
    wave -= 1
@@ -871,6 +943,7 @@ func tick(dt: float):
   boss_y += dt * boss_speed
  tick_powers(dt)
  tick_foes(dt)
+ tick_obstacle()
  if result!="": return
  volley -= dt
  if volley <= 0:

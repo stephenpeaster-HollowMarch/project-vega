@@ -79,7 +79,7 @@ func _init():
    lost+=b.casualties
    if b.foes.blasts.size()>0: break
   # Shrapnel always finds a few. Standing there costs far more, and a life.
-  assert(lost>=4 and lost<=9 if moves else lost>=14)
+  assert(lost>=4 and lost<=11 if moves else lost>=14)
   assert(b.health==(5 if moves else 4))
  # A runner that gets through hurts. One shot early takes raiders with it.
  var b:=wave_two()

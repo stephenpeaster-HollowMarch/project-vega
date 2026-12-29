@@ -103,8 +103,16 @@ var lesson=preload("res://src/lesson.gd").new()
 var freeze_view=preload("res://src/freeze_view.gd").new()
 var pending_mark:=-1
 var pending_release:=false
+# The last change of target, for the call-out, and where the finger was.
+var switched_at:=-10.0
+var switched_back:=false
+var tapped_at:=Vector2(270,400)
 var dark_world=preload("res://src/dark_world.gd").new()
 var triumph=preload("res://src/triumph.gd").new()
+var knockout=preload("res://src/knockout.gd").new()
+# Where the boss stood when it fell, and how wide, on the screen.
+var ko_at:=Vector2(270,330)
+var ko_wide:=110.0
 var taps:=PackedByteArray()
 const ORBITAL_BUTTON:=Rect2(6,806,132,48)
 const COMMENT = Rect2(377,4,154,49)
@@ -201,6 +209,8 @@ func _ready():
  freeze_view.write=draw_lesson
  add_child(freeze_view)
  add_child(dark_world)
+ get_tree().physics_frame.connect(wake)
+ RenderingServer.frame_post_draw.connect(note_work)
  if save_records and FileAccess.file_exists("user://muted.txt"): sound.set_muted(true)
  sound.music("menu")
 
@@ -211,9 +221,19 @@ func toggle_sound():
   else: DirAccess.remove_absolute(ProjectSettings.globalize_path("user://muted.txt"))
  queue_redraw()
 
-const VICTORY_TIME:=2.0
+const VICTORY_TIME:=6.8
 const BREACH_TIME:=1.1
 var finish_time:=-1.0
+
+# How long scripts and draw calls took in the last frame.
+var woke_us:=0
+var woke_frame:=-1
+var busy_us:=0
+func wake():
+ if woke_frame==Engine.get_process_frames(): return
+ woke_frame=Engine.get_process_frames()
+ woke_us=Time.get_ticks_usec()
+func note_work(): busy_us=Time.get_ticks_usec()-woke_us if woke_us>0 else 0
 
 func _process(_dt):
  # The menu redraws its own canvas. Advance the hidden 3D warmup too.
@@ -225,7 +245,7 @@ func _process(_dt):
   queue_redraw()
  if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
   feedback.frame()
-  if in_3d() and quality.frame(_dt):
+  if in_3d() and quality.frame(_dt,busy_us/1e6):
    quality.apply(get_viewport())
    reactions.gunfire.density=quality.sparks()
 
@@ -306,7 +326,12 @@ func _physics_process(dt):
    taps.append(place)
    if place>0:
     b.mark(place-1)
-    sound.play("lock" if b.marked>=0 else "click",-4)
+    switched_at=b.time
+    switched_back=b.marked<0
+    if switched_back:
+     sound.play("lock",-1,.72)
+     sound.play("gate",-13,1.5)
+    else: sound.play("lock",-3)
   var old_health = b.health
   var old_cache = b.cache_number
   b.tick(dt)
@@ -318,7 +343,8 @@ func _physics_process(dt):
    slams.tick(b)
    if b.casualties>0 or b.wounds>0: throw_soldiers()
   if b.wounds: jolted_at=b.time
-  if b.time-b.cleared_at>=1.49 and b.time-b.cleared_at<1.51 and b.stage>0: jolted_at=b.time
+  if in_3d() and b.fierce and knock.stops and b.stage>0 and b.time-b.cleared_at<.001: knock.hold=knockout.HOLD
+  if b.time-b.cleared_at>=4.14 and b.time-b.cleared_at<4.16 and b.stage>0: jolted_at=b.time
   if b.result!="":
    if b.result=="Bridge secured": records.record(selected,history.size(),b.boss_entry)
    finish_time=0
@@ -387,10 +413,11 @@ func shake_at(seconds:float)->Vector2:
   if age>=0 and age<hit[1]: trauma=maxf(trauma,hit[2]*(1-age/hit[1]))
  var crossed:float=b.time-b.picked_at
  if crossed>=0 and crossed<.5: trauma=maxf(trauma,.8*(1-crossed/.5))
- if finish_time>=0 and b.result=="Bridge secured": trauma=maxf(trauma,1-finish_time/.8)
+ if finish_time>=0 and b.result=="Bridge secured": trauma=maxf(trauma,knockout.shake(finish_time) if b.fierce else 1-finish_time/.8)
  if b.hero==Battle.Hero.VEGA and b.boost>0: trauma=maxf(trauma,.24)
  var cleared:float=seconds-b.cleared_at
- if cleared>=0 and cleared<.9: trauma=maxf(trauma,1-cleared/.9)
+ if b.fierce and b.stage>0 and cleared<3: trauma=maxf(trauma,knockout.shake(cleared))
+ elif cleared>=0 and cleared<.9: trauma=maxf(trauma,1-cleared/.9)
  var clock:=seconds+maxf(0,finish_time)
  return Vector2(sin(clock*71)+.5*sin(clock*113+1),cos(clock*83)+.5*sin(clock*127))*8*trauma*trauma
 
@@ -486,15 +513,19 @@ func steer(pos: Vector2, pressed: bool):
   var foe=walker_at(pos)
   if foe:
    pending_mark=foe.id
+   tapped_at=battlefield.foe_screen(foe)
    hold_point=pos
    if lesson.phase!=lesson.OFF:
     lesson.finish(save_records)
     sound.thaw()
    return
  if in_3d() and pressed and b.marked>=0 and lesson.phase==lesson.OFF and front_tap(pos):
+  # The tap calls everyone back. On a pickup it also sends fire there.
   pending_release=true
-  hold_point=pos
-  return
+  tapped_at=pos
+  if pickup_lane_at(pos)<0:
+   hold_point=pos
+   return
  # While time is frozen, only the answer to the lesson counts.
  if lesson.phase==lesson.FROZEN:
   if pressed and lesson.typed<lesson.letters: lesson.clock=1e3
@@ -764,7 +795,7 @@ func draw_pickups(lane:int):
   var text_color:=Color.WHITE if aimed else tint
   var opacity:=smoothstep(220,240,item.y)*(1.0-smoothstep(600,672,item.y))*smoothstep(0,30,minf(p.x,540-p.x))
   if opacity<=0: continue
-  if item.trap: skull(Vector2(px,item.y-56*battlefield.supply_scale(item.y)*(battlefield.ZOOM+(item.y-480)*battlefield.SLOPE)),opacity)
+  if item.trap and not b.fierce: skull(Vector2(px,item.y-56*battlefield.supply_scale(item.y)*(battlefield.ZOOM+(item.y-480)*battlefield.SLOPE)),opacity)
   if not selected_item:
    var font_size:=16 if item.effect==Battle.Conveyor.POWER or item.gem else 20
    var baseline:float=p.y+4-(40*battlefield.supply_scale(item.y)*(battlefield.ZOOM+(item.y-480)*battlefield.SLOPE)+6 if item.trap else 0)
@@ -892,7 +923,12 @@ func draw_threats():
    0: boom(deck_point(event.x,event.y,1.5),age,.65,88,Color("ff6a1e"),Color("3f7bff") if event.hurt else Color("8c93a8"),30,event.at*10)
    1: boom(battlefield.cam.unproject_position(battlefield.foe_world(event.x,event.y)+Vector3.UP*2),age,.65,96,Color("ff5a1e"),Color("3f7bff"),34,event.at*10)
    2,3: boom(battlefield.cam.unproject_position(battlefield.foe_world(event.x,event.y)+Vector3.UP*2.5),age,.6,74 if event.kind==2 else 60,Color("ff7a1e"),Color("d23344"),26,event.at*10)
-   4: boom(battlefield.supply_target(0 if event.x<200 else 2,event.y),age,.65,92,Color("ff3a1e"),Color("e0202c"),36,event.at*10)
+   4: boom(battlefield.supply_target(0 if event.x<200 else 2,event.y),age,.75,150,Color("ff5a1e"),Color("3f7bff"),36,event.at*10)
+   5:
+    var core:Vector2=battlefield.supply_target(0 if event.x<200 else 2,event.y)
+    if age<.16: draw_rect(Rect2(0,0,540,960),Color(1,.35,.2,.5*(1-age/.16)))
+    boom(core,age,.95,235,Color("ff3a12"),Color("3f7bff"),40,event.at*10)
+    boom(core+Vector2(0,-60),age-.10,.8,150,Color("ffb02e"),Color("e0202c"),70,event.at*7)
  var since:float=b.time-b.orbital_at
  if since>=0 and since<1.15:
   var hit:float=since-Battle.ORBITAL_TIME
@@ -922,9 +958,74 @@ func walker_at(pos:Vector2):
    found=foe
  return found
 
-# A tap on the horde, or on a boss, above her head and off the belts.
+# A tap anywhere ahead of her, as far down as the front line reaches. The
+# strip she steers with stays free.
 func front_tap(pos:Vector2)->bool:
- return pos.y>200 and pos.y<470 and absf(pos.x-battlefield.screen_x(270,pos.y))<battlefield.half_width(pos.y)
+ var front:=470.0
+ if b.head<b.threats.size(): front=maxf(front,battlefield.enemy_screen(270,b.threats[b.head]).y+45)
+ return pos.y>100 and pos.y<minf(front,640)
+
+# Names the obstacle, says where to go, and grades how it went.
+func draw_obstacle():
+ var h=b.obstacle
+ for note in [[b.obstacle_passed,"CLEAN PASS  +%d"%Battle.PASS_POINTS,Color("7ee6a1")],[b.obstacle_hit,"CRUSHED",RED]]:
+  var since:float=b.time-note[0]
+  if since<0 or since>1.2: continue
+  var gone:=1-smoothstep(.9,1.2,since)
+  var wide:=display_font.get_string_size(note[1],HORIZONTAL_ALIGNMENT_LEFT,-1,34).x
+  draw_set_transform(Vector2(270,300),0,Vector2.ONE*lerpf(1.8,1,smoothstep(0,.13,since)))
+  draw_string_outline(display_font,Vector2(-wide*.5,12),note[1],HORIZONTAL_ALIGNMENT_LEFT,-1,34,13,Color(INK,gone))
+  draw_string(display_font,Vector2(-wide*.5,12),note[1],HORIZONTAL_ALIGNMENT_LEFT,-1,34,Color(note[2],gone))
+  draw_set_transform(Vector2.ZERO)
+ if not h.active(b.time) or h.struck or h.cleared: return
+ var z:float=Battle.depth(formation.row)
+ var goal:float=h.way(b.time,z)
+ var room:=44.0 if h.kind==0 else 70.0
+ var safe:bool=absf(x-goal)<room or h.kind==2 and (x<262 if h.side>0 else x>278)
+ var tint:=Color("7ee6a1") if safe else RED
+ var eta:=maxf(0,(z-h.front(b.time))/h.PACE[h.kind]+maxf(0,h.born+h.WARN[h.kind]-b.time))
+ var pulse:=.5+.5*sin(b.time*14)
+ bevel(Rect2(118,96,304,64),tint.lerp(Color.WHITE,.25*pulse if not safe else 0.0))
+ label(270,119,h.NAMES[h.kind],20,Color.WHITE)
+ label(270,147,"HOLD THIS LINE" if safe else "MOVE LEFT" if goal<x else "MOVE RIGHT",22,tint)
+ draw_rect(Rect2(126,152,288*clampf(eta/6.0,0,1),4),tint)
+
+# Tells the player that a tap was heard and where everyone fires now.
+const SWITCH_TIME:=1.05
+func draw_switch():
+ var age:float=b.time-switched_at
+ if age<0 or age>=SWITCH_TIME: return
+ var tint:=Color("4fe3ff") if switched_back else Color("ff4f3e")
+ var fade:=1-smoothstep(SWITCH_TIME-.25,SWITCH_TIME,age)
+ # A ripple under the finger.
+ for k in 2:
+  var t:=(age-k*.09)/.45
+  if t<0 or t>=1: continue
+  draw_arc(tapped_at,14+86*sqrt(t),0,TAU,48,Color(tint,1-t),9*(1-t)+1,true)
+  draw_arc(tapped_at,14+86*sqrt(t),0,TAU,48,Color(Color.WHITE,1-t),3*(1-t)+1,true)
+ if switched_back:
+  # Brackets snap onto the front row and a line of light runs along it.
+  var row:float=clampf(battlefield.enemy_screen(270,b.threats[b.head]).y if b.head<b.threats.size() else 400.0,260,620)
+  var half:float=battlefield.half_width(row)*.86
+  var middle:float=battlefield.screen_x(270,row)
+  var snap:=1+.55*pow(1-clampf(age/.16,0,1),2)
+  var tall:=62.0
+  for side in [-1,1]:
+   for up in [-1,1]:
+    var corner:=Vector2(middle+side*half*snap,row+up*tall*.5*snap)
+    for pass_id in 2: draw_polyline(PackedVector2Array([corner-Vector2(side*30,0),corner,corner-Vector2(0,up*20)]),Color(INK,.8*fade) if pass_id==0 else Color(tint,fade),9.0 if pass_id==0 else 4.5,true)
+  var sweep:=clampf(age/.38,0,1)
+  if sweep<1:
+   var at_x:=lerpf(middle-half,middle+half,sweep)
+   reactions.glow(self,Vector2(at_x,row),Vector2(190,120),Color(tint,.9*(1-sweep*.5)))
+   draw_line(Vector2(maxf(middle-half,at_x-150),row),Vector2(at_x,row),Color(Color.WHITE,1-sweep*.6),4,true)
+ var pop:=lerpf(1.9,1.0,smoothstep(0,.13,age))
+ var text:="FRONT LINE" if switched_back else "TARGET LOCKED"
+ var width:=display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,38).x
+ draw_set_transform(Vector2(270,176),0,Vector2.ONE*pop)
+ draw_string_outline(display_font,Vector2(-width*.5,13),text,HORIZONTAL_ALIGNMENT_LEFT,-1,38,14,Color(INK,fade))
+ draw_string(display_font,Vector2(-width*.5,13),text,HORIZONTAL_ALIGNMENT_LEFT,-1,38,Color(tint.lerp(Color.WHITE,.25),fade))
+ draw_set_transform(Vector2.ZERO)
 
 # Back-line enemies wear a target ring. Marked ones wear a lock.
 func draw_marks():
@@ -1312,22 +1413,24 @@ func draw_dive():
 # A breather between stages: what was saved, what is coming.
 # The grade for the wave stamps down while she celebrates.
 func draw_rank():
- var age:float=b.time-b.cleared_at-1.35
+ var age:float=b.time-b.cleared_at-(4.0 if b.fierce else 1.35)
  if not b.fierce or b.stage==0 or age<0 or age>2.4 or b.ranks.is_empty(): return
  var fall:=clampf(age/.14,0,1)
  var hit:=1-clampf((age-.14)/.4,0,1) if fall>=1 else 0.0
  var fade:=1-smoothstep(2.1,2.4,age)
  var rank:int=b.ranks[-1]
  var tint:Color=[Color("ffcf2e"),Color("7ee6a1"),BLUE,Color("c3cad6")][rank]
- var at:=Vector2(270,438)
- draw_rect(Rect2(0,346,540,176),Color(INK,.80*fade*fall))
- for edge in [346,519]: draw_rect(Rect2(270-270*fall,edge,540*fall,3),Color(tint,fade))
+ # Above her, so nothing covers her while she celebrates.
+ var up:=-206 if in_3d() else 0
+ var at:=Vector2(270,438+up)
+ draw_rect(Rect2(0,346+up,540,176),Color(INK,.80*fade*fall))
+ for edge in [346+up,519+up]: draw_rect(Rect2(270-270*fall,edge,540*fall,3),Color(tint,fade))
  reactions.glow(self,at,Vector2.ONE*(260+260*hit),Color(tint,(.35+.5*hit)*fade))
  if hit>0: draw_arc(at,70+190*(1-hit),0,TAU,48,Color(tint,hit),11*hit+1,true)
- label(150,424,"WAVE %d"%b.stage,26,Color(Color.WHITE,fade*fall))
- label(150,458,"RANK",26,Color(tint,fade*fall))
- label(398,424,"SCORE",20,Color(Color.WHITE,fade*fall))
- label(398,458,b.wave_score,30,Color(tint,fade*fall))
+ label(150,424+up,"WAVE %d"%b.stage,26,Color(Color.WHITE,fade*fall))
+ label(150,458+up,"RANK",26,Color(tint,fade*fall))
+ label(398,424+up,"SCORE",20,Color(Color.WHITE,fade*fall))
+ label(398,458+up,b.wave_score,30,Color(tint,fade*fall))
  var size:=150
  var letter:String=Battle.GRADES[rank]
  var width:=display_font.get_string_size(letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
@@ -1640,7 +1743,10 @@ func _draw():
  var accent = [GOLD,VIOLET][selected]
  if in_3d():
   battlefield.shake(shake_at(b.time) if not paused else Vector2.ZERO)
-  battlefield.cheer=finish_time if b.result=="Bridge secured" and finish_time>=0 else b.time-b.cleared_at if b.stage>0 and b.result=="" else -1.0
+  # The knockout has the first moments. She celebrates once the smoke clears.
+  var won_for:float=finish_time if b.result=="Bridge secured" and finish_time>=0 else b.time-b.cleared_at if b.stage>0 and b.result=="" else -1.0
+  if b.fierce: battlefield.cheer=won_for-knockout.DONE if won_for>=knockout.DONE else -1.0
+  else: battlefield.cheer=won_for
   var falling:=finish_time if playing and finish_time>=0 and b.result!="" and b.result!="Bridge secured" else -1.0
   battlefield.fallen_for=falling
   var hopping:float=b.time-marked_at-MARK_FALL
@@ -1648,15 +1754,20 @@ func _draw():
   var lifted:float=triumph.surge(b.time-b.picked_at)
   battlefield.surge=Color(Battle.Powers.LIST[b.picked].tint,lifted*.9)
   battlefield.sync(b,x,formation)
+  if b.boss>0:
+   ko_at=battlefield.boss_focus
+   ko_wide=maxf(70,battlefield.boss_reach)
   var blazing:bool=playing and b.result=="" and b.hero==Battle.Hero.VEGA and b.boost>0
   dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4))
-  last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,formation.row),formation.row))
+  last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,formation.row),formation.row-(64 if selected==1 else 0)))
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
   battlefield.fell(b,finish_time if b.result=="Bridge secured" else -1.0)
  else:
   flat_bridge()
  if finish_time>=0:
-  if b.result=="Bridge secured": draw_victory(accent)
+  if b.result=="Bridge secured":
+   if in_3d() and b.fierce: draw_knockout(finish_time)
+   draw_victory(accent)
   elif not in_3d(): draw_breach()
   return
  for i in 3:
@@ -1675,9 +1786,12 @@ func _draw():
  if playing and b.result=="":
   reactions.ability(self,b,x,battlefield if in_3d() else null)
   reactions.volley(self,b,battlefield if in_3d() else null)
+ if playing and b.result=="" and in_3d() and b.fierce and b.stage>0: draw_knockout(b.time-b.cleared_at)
  if playing and b.result=="" and in_3d():
   draw_threat_marks()
   if not choosing_gate(): draw_marks()
+  draw_switch()
+  if b.fierce: draw_obstacle()
  if not in_3d() or not choosing_gate():
   target_panel(0)
   target_panel(2)
@@ -1786,6 +1900,12 @@ func _draw():
   label(270,741,"Sound: Off" if sound.muted else "Sound: On",20,BLUE)
 
 # The fight is over. Advance only the presentation clock until results open.
+func draw_knockout(since:float):
+ var fallen:int=b.stage if b.result!="" else b.stage-1
+ var tint:Color=[Color("ff3a34"),Color("a04dff"),Color("ffb21e")][clampi(fallen,0,2)]
+ knockout.draw_world(self,reactions,since,ko_at,ko_wide,tint)
+ knockout.draw_word(self,since,display_font)
+
 func draw_victory(accent:Color):
  if not in_3d():
   reds.enemies(self,b)
@@ -1795,7 +1915,7 @@ func draw_victory(accent:Color):
  var cx:float=battlefield.boss_focus.x if in_3d() else 270.0
  var center:=Vector2(cx,y)
  var t:=minf(1,finish_time/.82)
- if t<1:
+ if t<1 and not (in_3d() and b.fierce):
   var fade:=1-t
   draw_circle(center,92*sqrt(t),Color(GOLD,.35*fade))
   draw_arc(center,15+175*sqrt(t),0,TAU,56,Color(GOLD,fade),2+6*fade)
@@ -1804,8 +1924,9 @@ func draw_victory(accent:Color):
    var dir:=Vector2.RIGHT.rotated(TAU*i/24.0)
    var tip:=center+dir*(24+(130+i%5*23)*t)+Vector2.DOWN*95*t*t
    draw_line(tip-dir*(24*fade),tip,Color(Color.WHITE if i%3==0 else GOLD,fade),4)
- if finish_time>.55:
-  var fade:=clampf((finish_time-.55)*5,0,1)
+ var shown_from:float=knockout.DONE+1.2 if in_3d() and b.fierce else .55
+ if finish_time>shown_from:
+  var fade:=clampf((finish_time-shown_from)*5,0,1)
   var banner_y:=int(446+16*(1-fade))
   draw_rect(Rect2(0,banner_y-54,540,82),Color(INK,.93*fade))
   for side in [-1,1]:

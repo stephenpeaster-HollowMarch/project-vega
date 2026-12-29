@@ -10,7 +10,7 @@ func run():
  var squad=Formation.new()
  assert(squad.points.size()==256)
  var initial=squad.points.duplicate()
- for count in [1,24,256]:
+ for count in [1,24,256,300]:
   squad=Formation.new()
   squad.follow(270,count)
   for target in [76,464,76,270]:

@@ -61,6 +61,11 @@ func add(b,scene,from:Vector3,gun:int,delay:float,plasma:bool,lead:bool):
  if b.fired_lane!=1:
   shot.kind=2
   shot.y=b.belt.last_hit.y if b.belt and b.belt.last_hit else 354.0
+ elif b.blocked_at==b.time:
+  # The round flattens itself on the obstacle.
+  shot.kind=4
+  shot.x=hashed(serial,2)-.5
+  shot.y=b.blocked_z
  elif b.aimed_foe:
   shot.x=b.aimed_foe.x
   shot.y=b.aimed_foe.y
@@ -80,6 +85,10 @@ func goal(shot:Shot,scene)->Vector2:
  match shot.kind:
   1: return scene.boss_focus+spread*Vector2(86,74)*(.35 if shot.lead else 1.0)
   2: return scene.supply_target(shot.lane,shot.y)+spread*Vector2(30,34)
+  4:
+   # It keeps to the obstacle while that rolls on.
+   var ahead:float=(shot.from.x*.35+shot.x*7.0)
+   return scene.cam.unproject_position(Vector3(ahead,2.2+hashed(shot.id,4)*3.6,shot.y+.3))
  return scene.enemy_screen(shot.x,shot.y)+spread*Vector2(16,20)
 
 func paint(canvas,b,scene,glow:Callable):
