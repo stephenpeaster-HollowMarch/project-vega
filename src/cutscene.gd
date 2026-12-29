@@ -13,8 +13,8 @@ const ASK:=2.6 # the first tap asks, a second one within this time skips
 const NAMES:=["dread_vega","dread_nyx"]
 var films:=["res://assets/cut/dread_vega.ogv","res://assets/cut/dread_nyx.ogv"]
 # What the game adds to the film's own sound: second, name, volume, pitch.
-var cues:=[[5.45,"dread_death",2,1.0],[8.0,"boom",-4,.7],[8.05,"win",-2,1.0]]
-const TOLD:=10.3 # by now the film has shown who was defeated
+var cues:=[[5.45,"dread_death",2,1.0],[7.3,"boom",-4,.7],[7.4,"win",-2,1.0]]
+const TOLD:=9.0 # by now the film has shown who was defeated
 var back:=ColorRect.new()
 var reel:=VideoStreamPlayer.new()
 var front:=Control.new()

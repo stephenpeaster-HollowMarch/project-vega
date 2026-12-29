@@ -206,7 +206,7 @@
   let shown = null, over = false, wish = false, told = null;
   const say2 = (css, words) => { const e = d.createElement('div'); e.textContent = words; e.style.cssText = 'position:absolute;left:0;right:0;text-align:center;white-space:nowrap;font-family:BellesPixel,monospace;line-height:1;' + css; stage.appendChild(e); return e; };
   const lay = () => { const w = wideNow(); stage.style.width = w + 'px'; stage.style.height = innerHeight + 'px'; stage.style.left = (innerWidth - w) / 2 + 'px'; };
-  const FILM = { dread_vega: { word: ['DREADNOUGHT', 'DEFEATED'], from: 8, to: 10.35 } };
+  const FILM = { dread_vega: { word: ['DREADNOUGHT', 'DEFEATED'], from: 7.3, to: 9.2 } };
   const names = () => {
     const f = shown && FILM[shown.name]; if (!f || !f.word) return;
     const on = shown.v.currentTime >= f.from && shown.v.currentTime < f.to;
