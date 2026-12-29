@@ -186,13 +186,16 @@
     } catch (x) { tell(); }
   });
   // START on a phone: the game takes the whole screen. Quietly, if it may not.
-  window.belleScreen = { full() {
+  // How far the camera reaches into the picture, in the game's own pixels.
+  const probe = d.createElement('i'); probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none'; d.body.appendChild(probe);
+  const wideNow = () => Math.min(innerWidth, innerHeight * 9 / 16);
+  window.belleScreen = { hole: () => probe.offsetHeight * 540 / Math.max(1, wideNow()), full() {
     if (isFull() || !able || !matchMedia('(pointer: coarse)').matches) return;
     try { Promise.resolve(el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen()).catch(() => {}); } catch (x) {}
   } };
   const place = () => {
     // Just under the Comment button, at the right edge of the game.
-    const wide = Math.min(innerWidth, innerHeight * 9 / 16), k = wide / 540, left = (innerWidth - wide) / 2, high = wide * 16 / 9, more = Math.max(0, Math.min(190, (innerHeight / k - 960) / 2)), top = (innerHeight - high) / 2 - (more - Math.min(more, 14)) * k, s = Math.max(30, 38 * k);
+    const wide = Math.min(innerWidth, innerHeight * 9 / 16), k = wide / 540, left = (innerWidth - wide) / 2, high = wide * 16 / 9, more = Math.max(0, Math.min(190, (innerHeight / k - 960) / 2)), top = (innerHeight - high) / 2 - (more - Math.min(more, Math.max(14, window.belleScreen.hole()))) * k, s = Math.max(30, 38 * k);
     full.style.cssText = 'display:block;width:' + s + 'px;height:' + s + 'px;left:' + (left + wide - s - 8 * k) + 'px;top:' + (top + 62 * k) + 'px';
     $('path', full).setAttribute('d', isFull() ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
   };

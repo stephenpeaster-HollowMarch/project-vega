@@ -6,10 +6,16 @@ extends RefCounted
 const MOST:=190.0
 static var spare:=0.0
 # The bars along the edges move out, but stay clear of rounded corners.
-static func lift()->float: return maxf(0,spare-minf(spare,14))
+static func lift()->float: return maxf(0,spare-minf(spare,maxf(14,hole)))
+# In full screen the picture runs behind the phone's camera, the bars do not.
+static var hole:=0.0
 
 static func measure(view:Viewport):
  spare=clampf((view.get_visible_rect().size.y-960)*.5,0,MOST)
+ hole=0.0
+ if OS.has_feature("web"):
+  var page=JavaScriptBridge.get_interface("belleScreen")
+  if page: hole=clampf(float(page.hole()),0,90)
 
 # The whole picture, for flashes and veils.
 static func whole()->Rect2: return Rect2(-60,-spare-60,660,1080+2*spare)

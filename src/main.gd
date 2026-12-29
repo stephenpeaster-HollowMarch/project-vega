@@ -37,6 +37,8 @@ const PAUSE_ROW:=76.0
 const SOUND_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*3,540,PAUSE_ROW)
 const SHAKE_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*4,540,PAUSE_ROW)
 const Crt:=preload("res://src/crt.gd")
+const Edge:=preload("res://src/edge.gd")
+var glass_edge:=Edge.new()
 var pause_row:=0
 # Every fifty soldiers the count slams onto the road once per run.
 const MARK_STEP:=50
@@ -356,6 +358,7 @@ func fit_screen():
  for layer in [arcade,feedback]: layer.offset.y=Tall.spare
  for part in [freeze_view.words,last_stand.words]: part.position.y=Tall.spare
  queue_redraw()
+ glass_edge.queue_redraw()
  hud.queue_redraw()
 
 func _ready():
@@ -394,6 +397,7 @@ func _ready():
  reactions.gunfire.embers=embers
  add_child(embers)
  hud.draw.connect(draw_hud)
+ add_child(glass_edge)
  add_child(hud)
  add_child(call_out)
  still.draw.connect(draw_pause)
@@ -2171,7 +2175,7 @@ func draw_hud():
 func sunbreak_header():
  # The bar moves up to the edge. What is left above it takes its colour.
  hud.draw_set_transform(Vector2(0,-Tall.lift()))
- if Tall.spare>0: hud.draw_rect(Rect2(0,-40,540,40),Color("09142bed"))
+ if Tall.spare>0: hud.draw_rect(Rect2(0,-Tall.spare-20,540,Tall.spare+20),Color("09142bed"))
  # Keep the time centered and free up the horizon for the approaching boss.
  var rim:=PackedVector2Array([Vector2(0,53),Vector2(186,53),Vector2(202,69),Vector2(338,69),Vector2(354,53),Vector2(540,53)])
  hud.draw_colored_polygon(PackedVector2Array([Vector2(0,0),Vector2(540,0),Vector2(540,53),Vector2(354,53),Vector2(338,69),Vector2(202,69),Vector2(186,53),Vector2(0,53)]),Color("09142bed"))
