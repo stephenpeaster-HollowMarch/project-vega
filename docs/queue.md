@@ -13,6 +13,7 @@ Rules
 
 ## In work
 8. Dreadnought reference sheet, whole and damaged. Then sheets for the other bosses, enemies and weapons.
+   - Stephen, December 29: the sword version looked too different. In phase 2 he changes only a little and just looks battle damaged, not like a new character. Nothing goes in the game before he approves the art.
 
 ## Next, oldest first
 9. Dreadnought phase 2: after his guns are beaten he is visibly damaged, parts broken off, and fights with an energy sword and melee: charge, chops, swipes, soldiers fly. Between the phases several pickups come through to win soldiers back, and always a health pickup. Storyboard first.
