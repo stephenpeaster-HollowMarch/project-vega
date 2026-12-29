@@ -1,0 +1,38 @@
+# Web pack trial
+
+Godot 4.7.2, Web release preset at 8d280d7. Decimal MB of game data only. Engine WASM, JavaScript and HTTP overhead are separate. Gzip figures use level 6 locally.
+
+| Export | Full | Core | Wave 2 | Wave 3 | Full gzip | Core gzip |
+|---|---:|---:|---:|---:|---:|---:|
+| Original import | 32.50 | 24.22 | 4.65 | 3.62 | 32.20 | 23.96 |
+| Staged hull | 29.97 | 21.70 | 4.65 | 3.62 | 29.68 | 21.45 |
+| Original with compress.sh | 23.08 | | | | 19.81 | |
+| Staged hull with compress.sh | 21.69 | 17.33 | 2.46 | 1.90 | 19.04 | 15.39 |
+
+prepare.sh skips the normal and metallic/roughness maps disabled by dreadnought() on the parts mesh. The source GLB and color map remain intact. This removes 2,525,372 bytes from the default export or 1,399,096 with GPU compression. The GPU export here contains S3TC. Verify WebGL extension support and hero texture readback on real phones before switching the default. Keep the ordinary compact export available.
+
+## Repeat the isolated pack test
+
+Run from the checkout with Godot on PATH and model files fetched.
+
+```bash
+mkdir -p build
+d=$(bash tools/bridge3d/prepare.sh)
+godot --headless --path "$d" --import
+# For the GPU variant, run compress.sh on "$d" then repeat the import.
+godot --headless --path "$d" --export-pack Web "$d/build/full.pck"
+python3 tools/bridge3d/wave_packs.py "$d/build/full.pck" "$d/build/split"
+mkdir "$d/build/check"
+echo config_version=5 > "$d/build/check/project.godot"
+cp tools/bridge3d/pack_check.gd "$d/build/check/"
+godot --headless --path "$d/build/check" -s pack_check.gd -- "$d/build/split"
+```
+
+The offline splitter checks all file payloads against the exported pack. The isolated Godot check mounts each pack in order, checks model availability, instantiates the scenes and checks their albedo textures. This proves pack separation. The current game still ships one complete PCK.
+
+## Runtime integration order
+
+1. Replace later-wave GLB preloads in bridge.gd, queen.gd and thresher.gd with loading after mount. Defer actor creation and shader warmup. Guard pose, hit, muzzle, fall and warmup paths until actors exist. Keep shared assets in core.
+2. Ship core as index.pck using the correct byte count in the Web shell. Request the next pack during the preceding wave, using a build-specific URL and local filename. Load via ProjectSettings.load_resource_pack on the main thread after a successful download. A Wave 2 practice start needs the second pack immediately.
+3. At a missing pack boundary, hold the simulation before entering the gates. Show progress, retry and return to menu. Keep input history and replay ticks frozen. Test offline, interrupted transfers, stale caches and practice retries before switching builds.
+4. Check actual mobile network transfer, peak memory and frame time during mount. Count the new species atlases once available. A separate download alone does not release GPU memory.

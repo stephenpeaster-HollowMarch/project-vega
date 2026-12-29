@@ -156,3 +156,6 @@ Verified 27 card touches, seven projected gate clicks and three last-tick change
 ### Wave crowd renderer
 In tools/bridge3d/bridge.gd set ENEMY_FORMS entries to [texture, world height, body rows] and ALLY_FORMS to [texture, world height, fire tip, run tip]. Add new sheets to prepare.sh. All sheets use eight frames across. Enemy row is stable ID modulo row count (1–3), keeping one sorted batch. Ally tips are offsets from sole center in cell heights, positive right and up. Current entries reuse placeholder art. Verify final weapons in both poses.
 Run staged tests/crowd_check.gd and tests/parity.gd with the compatibility renderer for actual pixel and drum transform checks. Full-count fixture uses 2,048 raiders and 256 recruits. Hardware phone timings still needed.
+
+### Web loading
+See [wave pack trial](../tools/bridge3d/WAVE_PACKS.md) for measured sizes and mount checks. Staged builds omit two unused hull maps. Keep full-pack delivery until later-wave preloads and warmups are deferred.
