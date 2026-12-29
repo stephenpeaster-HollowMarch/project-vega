@@ -728,9 +728,13 @@ func shake_at(seconds:float)->Vector2:
  var cleared:float=seconds-b.cleared_at
  if b.fierce and b.stage>0 and cleared<3: trauma=maxf(trauma,knockout.shake(cleared))
  elif cleared>=0 and cleared<.9: trauma=maxf(trauma,1-cleared/.9)
+ # Her fall stops the game clock, and with it every fade above. The picture
+ # calms down by itself while she sinks to the ground.
+ if b.result!="" and b.result!="Bridge secured": trauma*=1-smoothstep(.15,CALM_AFTER,finish_time if finish_time>=0 else CALM_AFTER)
  var clock:=seconds+maxf(0,finish_time)
  return Vector2(sin(clock*71)+.5*sin(clock*113+1),cos(clock*83)+.5*sin(clock*127))*8*trauma*trauma*[1.0,.4,0.0][shake_step]
 
+const CALM_AFTER:=1.1
 var jolted_at:=-10.0
 
 const DEPLOY=Rect2(31,662,478,76)
