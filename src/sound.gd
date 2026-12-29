@@ -20,7 +20,7 @@ var ending:=-1.0
 var rng:=RandomNumberGenerator.new()
 
 # The opening is heard once. After the end the music goes on from here.
-const AGAIN:={"battle":58.9787,"boss":68.8239}
+const AGAIN:={"menu":19.8298,"battle":58.9787,"boss":68.8239}
 func _ready():
  for i in VOICES:
   var voice:=AudioStreamPlayer.new()
@@ -149,7 +149,7 @@ func _process(dt:float):
  for name in players:
   var player:AudioStreamPlayer=players[name]
   if not player.playing: continue
-  var level:=(-13.0 if name=="menu" else -20.0 if name=="overdrive" else -15.0)-duck-hush if name==track else -60.0
+  var level:=(-17.0 if name=="menu" else -20.0 if name=="overdrive" else -15.0)-duck-hush if name==track else -60.0
   player.pitch_scale=move_toward(player.pitch_scale,.34 if icy else 1.0,dt*(1.1 if icy else 2.4))
   if icy: level-=9
   player.volume_db=move_toward(player.volume_db,level,dt*(70 if level>player.volume_db else 45))

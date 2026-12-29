@@ -26,7 +26,6 @@ Rules
 
 ## Next, oldest first
 11. Dreadnought's big moves: his approval in the real game. Hive Queen and Thresher boards.
-12. Black strip at the top of the phone in fullscreen.
 13. New enemy species, army evolution. Weapon drops later.
 14. A little vignette around the screen during play, a nod to the curved cabinet glass. Must cost nothing on slow phones.
 15. Coins and a shop after a boss. His idea, December 29:
@@ -35,12 +34,13 @@ Rules
     - When the next wave starts the power gates cost coins. Two to three rounds of them. After the first boss there is usually enough for only one, unless she did exceptionally well.
     - One that is too expensive is grayish, perhaps with a crossed circle or an X. The price floats in the power-up.
     - Ask him the open questions one at a time, then concept art options, then build.
-18. The menus before and after the game get a calmer, more nostalgic music than the battle music of the level. Options to choose from. He picked the style of track 1 (soft 8 bit memory, no drums in the front) but wants it calmer still.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- Menu music: "Quiet evening", soft 8 bit with almost no drums (chosen), quieter than the battle music.
+- Full screen on a phone runs behind the camera instead of leaving a black strip, the bars stay below it. To confirm on his phone.
 - Reduced startup texture data by 2.41 MiB by skipping two unused Dreadnought maps in staged builds. Source model unchanged.
 - Airborne squad performance (Codex): each beam endpoint is read once per light query, the picture stays exactly the same.
 - Name selection: the letters stand in the middle of the console screen, arrows above and below, OK underneath, and the joystick works there too.
