@@ -152,3 +152,9 @@ Checks covered threats, input, waves, formation, reactions and 448 parity checkp
 The three fixed power cards and the projected gate faces select lanes directly until the countdown expires. Steering still overrides a prior choice. Rail prompts and the aim reticle clear during selection. Shell warnings count down and point inward if a single blast reaches a deck edge. No changes to combat timing, enemy count or replay format.
 
 Verified 27 card touches, seven projected gate clicks and three last-tick changes with the camera offset, plus input, threats, waves, parity and an 8,928-tick replay. Inspected native portrait captures from both belts and center. Next check choice feedback with powers on a physical phone and the visibility of traps behind the gates.
+
+## Dreadnought attack cycle handoff
+
+The isolated prototype in src/attack_cycle.gd runs at 60 ticks per second. Run `godot --headless -s tests/attack_cycle.gd` for a dummy encounter with recorded x and row inputs. The live game still uses the legacy timer. Integrate after warning visuals are ready, using a versioned replay flag, stable seed and one cycle per boss. Never run both damage timers. The owner handles casualties and health on a true return from step(b).
+
+Read cycle.kind, phase, ticks_left and zones after each step. Warning shows the whole path. Active shows the current collision geometry. Recovery clears all zones. Rectangles use rect in simulation x and row, projected at all four corners. Circles use center and radius with Battle.on_spot depth scaling. Serial counts attacks. Use gap_x only for missiles and pound. The two starting moves are stomp and missiles, followed by laser at two-thirds health and pound at one-third. First warnings add 24 ticks. Test with the actual nearest-row restriction before enabling attacks. Queen and Thresher geometry is pending.
