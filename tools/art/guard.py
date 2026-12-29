@@ -6,6 +6,12 @@
 import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WHO = {'vega': r'\bvega\b|white (tousled )?hair|(white|silver) braid', 'nyx': r'\bnyx\b|twin ?tails|violet hair|purple hair'}
+# The bosses and enemies: words that name them, and what a link to their sheet looks like.
+THEM = {'dreadnought': (r'\bdreadnought\b|red war robot', r'phase[12][^/]*\.jpg|dreadnought/|/robot[^/]*\.jpg'),
+        'hive-queen': (r'\bhive queen\b|wasp queen', r'(hive-)?queen[-/]sheet\.jpg'),
+        'thresher': (r'\bthresher\b', r'thresher[-/]sheet\.jpg'),
+        'raider': (r'\braiders?\b|red (robot )?soldiers?', r'raider([-/]sheet)?\.jpg'),
+        'runner': (r'\brunner robot\b|bomb runner', r'runner[-/]sheet\.jpg')}
 mode = sys.argv[1] if len(sys.argv) > 1 else ''
 if mode == 'request':
     call = json.load(sys.stdin)
@@ -15,15 +21,16 @@ if mode == 'request':
     has = {n: bool(re.search(r'%s[-/]sheet(-front)?\.jpg' % n, pictures)) for n in WHO}
     missing = [n for n, words in WHO.items() if re.search(words, prompt) and not has[n]]
     if not missing and re.search(r'heroine|commander', prompt) and not any(has.values()): missing = ['her']
+    missing += [n for n, (words, link) in THEM.items() if re.search(words, prompt) and not re.search(link, pictures)]
     video = 'video' in call.get('tool_name', '')
     if missing:
-        why = 'Character art without the sheet of: %s. Attach art/characters/<name>/sheet.jpg by link, paste LOCKS.md, and write out hands and weapon direction (docs/art-check.md).' % ', '.join(missing)
+        why = 'Character art without the sheet of: %s. Attach art/{characters,bosses,enemies}/<name>/sheet.jpg by link, paste LOCKS.md, and write out hands and weapon direction (docs/art-check.md).' % ', '.join(missing)
         out = {'hookEventName': 'PreToolUse'}
         # A video takes only its first picture, so that one must have passed the check already.
         out.update({'additionalContext': why + ' For video: the first picture must have passed the art check and have his approval.'} if video else {'permissionDecision': 'deny', 'permissionDecisionReason': why})
         print(json.dumps({'hookSpecificOutput': out}))
 elif mode == 'session':
-    for f in ('docs/queue.md', 'docs/art-check.md', 'art/characters/LOCKS.md'): print(open(os.path.join(ROOT, f)).read())
+    for f in ('docs/queue.md', 'docs/art-check.md', 'art/characters/LOCKS.md', 'art/bosses/LOCKS.md', 'art/enemies/LOCKS.md'): print(open(os.path.join(ROOT, f)).read())
 elif mode == 'remind':
     work = open(os.path.join(ROOT, 'docs/queue.md')).read().split('## In work')[-1].split('## ')[0]
     print('Queue (docs/queue.md): a new request goes to the end of the list in that file, finish what is in work first, look there for the next item. Only "front of the line" jumps ahead. In work now: ' + ' '.join(work.split())[:300])

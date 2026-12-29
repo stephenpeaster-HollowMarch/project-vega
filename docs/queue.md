@@ -22,7 +22,8 @@ Rules
    - Stephen, December 29: the sword version looked too different. In phase 2 he changes only a little and just looks battle damaged, not like a new character. Nothing goes in the game before he approves the art.
    - His idea: a plasma sword comes straight out of the busted end of his broken arm, no hand. It looks a little broken itself, with lightning and electric sparks flying out of the arm while he uses it.
    - Otherwise he is the same character with some broken parts, and electricity and sparks come out of several places to show the damage.
-   - APPROVED December 29: `art/bosses/dreadnought/phase2.jpg`, lock text in `art/bosses/LOCKS.md`. Still to do here: the other bosses, enemies and weapons.
+   - APPROVED December 29: `art/bosses/dreadnought/phase2.jpg`, lock text in `art/bosses/LOCKS.md`. 
+   - Done: sheets and locks for the Hive Queen, the Thresher, the red soldier and the runner, taken from the real game models. The art guard asks for them. New species get theirs with item 13.
 
 ## Next, oldest first
 11. Dreadnought's big moves: his approval in the real game. Hive Queen and Thresher boards.

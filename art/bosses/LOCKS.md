@@ -13,3 +13,19 @@ Phase 2, the same robot with some broken parts:
 > Bullet holes, scratches, scorch marks and thin orange glowing cracks, a little smoke. His RIGHT arm (left side of the picture when he faces us) is blown off behind the round red collar: a busted stump of torn red metal with hanging wires. Straight out of the stump grows a PLASMA SWORD, a broad straight blade in the SAME energy as his lasers: wide creamy white hot core, thin vivid orange red edges, red glow, NO hand, NO handle. Cyan white lightning and yellow sparks fly out of the stump, and smaller ones at the neck, the waist and the knees. His LEFT cannon is still attached, scorched and burnt out, its lights are off.
 
 Never: hands or fingers, a sword handle, missing horns, an open chest, a new face, thinner arms, other colours. He changes only a little and never looks like a new character.
+
+## Hive Queen
+
+Sheet: `hive-queen/sheet.jpg` (the picture her 3D model was made from, then the model from the front, the side and the back).
+
+> Giant robot wasp queen, cel shaded with ink lines. Deep purple armor plates, dark grey joints. Small head with big glowing green eyes, a third green gem on the forehead and a crown of long curved purple antennae. FOUR see-through bright green insect wings with dark veins, two large above, two small below. Broad shoulders with green lights, two arms with small claws, on each forearm ONE huge curved scythe blade, purple with a glowing green edge. NO legs: under the waist hangs a big striped wasp abdomen with glowing green slits and side spikes, ending in a stinger. She hovers.
+
+Never: legs or feet, a human face, yellow stripes, more or fewer than four wings, blades held in the hands.
+
+## Thresher
+
+Sheet: `thresher/sheet.jpg` (his 3D model from the front, the side and the back).
+
+> Giant heavy industrial robot, cel shaded with ink lines. Worn yellow armor with black warning stripes on the shoulders, dark grey iron body, rust and scratches. Small yellow head without a neck, orange red eyes and an iron breathing mask. Open furnace in the belly with glowing orange coals behind bars. Three iron exhaust pipes behind the head, their openings glow. Long crane struts outside both arms from the shoulder to the elbow. Big dark iron hands with fingers, broad yellow legs, heavy dark block feet. He pushes a spiked grey drum with yellow stripes, as wide as the road.
+
+Never: horns, wings, cannons, blue or green lights, clean new paint.
