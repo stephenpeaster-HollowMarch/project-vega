@@ -2075,7 +2075,7 @@ func _draw():
    ko_at=battlefield.boss_focus
    ko_wide=maxf(70,battlefield.boss_reach)
   var blazing:bool=playing and b.result=="" and b.hero==Battle.Hero.VEGA and b.boost>0
-  dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4))
+  dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4),battlefield.goods_boxes(b) if blazing else PackedVector4Array(),battlefield.marks_from() if blazing else 2000.0)
   storm.show_at(Battle.OVERDRIVE_TIME-b.boost,clampf(b.boost/dark_world.LAST,0,1) if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)),dark_world.pulse(Battle.OVERDRIVE_TIME-b.boost))
   embers.visible=playing and b.result==""
   embers.tick(b.time)

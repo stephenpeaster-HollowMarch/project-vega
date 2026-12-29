@@ -369,6 +369,28 @@ func drop_lid(slot:int,item:Battle.Conveyor.Pickup,lane:int,pos:Vector3,seconds:
  goods.set_instance_color(slot,Color(1,1,1,1-smoothstep(.62,1,age/OPEN_TIME)))
  goods.set_instance_custom_data(slot,Color(LID,0,0,0))
 
+# Where each pickup stands in the picture: middle and half size.
+const GOODS_WIDE:=[.92,.92,.92,.92,.80,.80,.80,.80,.80]
+func goods_boxes(b:Battle)->PackedVector4Array:
+ var out:=PackedVector4Array()
+ if not b.belt: return out
+ for lane in [0,2]:
+  for item in b.belt.tracks[lane]:
+   if item.hp<=0 or item.y<236 or item.y>OUT_OF_REACH+22 or out.size()==14: continue
+   var kind:=good_kind(item,lane)
+   var tall:=good_height(item,lane,item.y)
+   var wide:float=tall*(GOODS_WIDE[kind] if kind<CAGE else .45 if lane==0 else .67)
+   out.append(Vector4(screen_x(supply_x(lane,item.y),item.y),item.y-tall*.5,wide*.5,tall*.5+3))
+ return out
+
+# The highest row in the picture that any danger mark reaches.
+func marks_from()->float:
+ var top:=2000.0
+ for zone in siege.covers+danger.covers:
+  top=minf(top,cam.unproject_position(Vector3(0,.2,zone[0].z-zone[1].y)).y)
+ if danger.haven.visible: top=minf(top,cam.unproject_position(Vector3(0,.2,danger.room.position.y)).y)
+ return top
+
 func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,seconds:float):
  var kind:=good_kind(item,lane)
  var tint:=Color.WHITE

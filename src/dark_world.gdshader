@@ -7,6 +7,11 @@ uniform vec2 hero = vec2(270.0, 600.0);
 uniform float power;  // 0 to 1, how dark the world is
 uniform float reach;  // radius of the ring that brings it, in layout pixels
 uniform float beat;   // 1 on the beat, falling to 0
+// What she has to read at a glance keeps its daylight: everything on the belts,
+// and the green and red on the floor.
+uniform vec4 goods[14]; // middle and half size of each pickup, in layout pixels
+uniform int goods_count;
+uniform float marks_from = 2000.0; // how far up the picture the floor marks reach
 varying vec2 at;
 void vertex() { at = VERTEX - vec2(80.0, 500.0); }
 void fragment() {
@@ -35,11 +40,20 @@ void fragment() {
  // Her light falls on the road around her and up the lane she fires along.
  float pool = exp(-pow(away / 170.0, 2.0)) + 0.55 * exp(-pow((at.x - hero.x) / 95.0, 2.0)) * smoothstep(260.0, 520.0, at.y) * (1.0 - smoothstep(620.0, 760.0, at.y));
  night += vec3(1.0, 0.68, 0.22) * lum * pool * (0.24 + 0.16 * beat);
+ float plain = 0.0;
+ for (int i = 0; i < goods_count; i++) {
+  vec2 d = abs(at - goods[i].xy) - goods[i].zw + 7.0;
+  plain = max(plain, 1.0 - smoothstep(4.0, 9.0, length(max(d, 0.0)) + min(max(d.x, d.y), 0.0)));
+ }
+ float onfloor = smoothstep(marks_from - 6.0, marks_from + 6.0, at.y);
+ float green = clamp((c.g - max(c.r, c.b)) * 9.0 - 0.15, 0.0, 1.0);
+ float scarlet = clamp((c.r - max(c.g, c.b)) * 7.0 - 0.45, 0.0, 1.0);
+ plain = max(plain, onfloor * max(green, scarlet));
  vec2 rim = (at - vec2(270.0, 500.0)) / vec2(330.0, 560.0);
  float vignette = smoothstep(0.55, 1.15, length(rim));
  night *= 1.0 - 0.85 * vignette;
  night += vec3(0.95, 0.55, 0.12) * smoothstep(0.80, 1.35, length(rim)) * (0.05 + 0.11 * beat);
- c = mix(c, night, inside * power);
+ c = mix(c, night, inside * power * (1.0 - plain));
  c += vec3(1.0, 0.80, 0.38) * edge * power;
  COLOR = vec4(c, 1.0);
 }
