@@ -17,6 +17,7 @@ Rules
    - APPROVED December 29: the storyboard, both versions.
    - Storyboard: five pictures for each heroine, on our own bridge, from the sheets.
    - Stephen, December 29: let Muse try to make it with Muse Video 2, with the action described and the references. Anime style action. This film only: the rule that only Claude animates the heroines stands for everything else. Brief and key frames: branch claude/mockups-01, mockups/cutscene/BRIEF.md. Asked on the Relay, test clip first.
+   - Stephen, December 29: Muse makes the cutscenes, it saves money against RFab. No RFab filming for cutscenes.
 8. Dreadnought reference sheet, whole and damaged. Then sheets for the other bosses, enemies and weapons.
    - Stephen, December 29: the sword version looked too different. In phase 2 he changes only a little and just looks battle damaged, not like a new character. Nothing goes in the game before he approves the art.
    - His idea: a plasma sword comes straight out of the busted end of his broken arm, no hand. It looks a little broken itself, with lightning and electric sparks flying out of the arm while he uses it.
