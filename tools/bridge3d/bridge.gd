@@ -818,14 +818,20 @@ func sync_allies(b:Battle,formation,t:float):
  allies.buffer=packed
 
 # One camera-facing quad per soldier, textured from the baked sheets.
-func soldier(friendly:bool)->ArrayMesh:
+func soldier_quad(top:float)->ArrayMesh:
  var st:=surface()
- for corner in [[-.5,0],[.5,0],[-.5,1],[-.5,1],[.5,0],[.5,1]]:
+ for corner in [[-.5,0],[.5,0],[-.5,top],[-.5,top],[.5,0],[.5,top]]:
   st.set_uv(Vector2(corner[0]+.5,1.0-corner[1]))
   st.add_vertex(Vector3(corner[0],corner[1],0))
  st.index()
- var mesh:=st.commit()
+ return st.commit()
+
+func soldier(friendly:bool)->ArrayMesh:
  var image:Image=(preload("res://stage/allies.png") if friendly else preload("res://stage/raiders.png")).get_image()
+ # The raider atlas has one row. Remove only shared empty space above
+ # every pose, leaving a 16-texel gutter for distant mip filtering.
+ var trim:=0 if friendly else maxi(0,image.get_used_rect().position.y-16) & ~15
+ var mesh:=soldier_quad(1.0-float(trim)/image.get_height())
  image.generate_mipmaps()
  var material:=ShaderMaterial.new()
  material.shader=preload("res://stage/crowd.gdshader")
