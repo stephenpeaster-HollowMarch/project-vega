@@ -164,6 +164,11 @@ func listen(b):
    play("well_in",0)
    buzz([20,60,20,40,20,20,20])
    duck=8
+ # It stays open longer than the first pull sounds, so it breathes in again.
+ if b.well_open() and b.time-b.well_at>1.6 and seen.get("gulp",-10.0)!=b.well_at:
+  seen.gulp=b.well_at
+  play("well_in",1,.86)
+  duck=8
  if b.blast_at!=seen.get("burst",-10.0):
   seen.burst=b.blast_at
   play("well_out",2)

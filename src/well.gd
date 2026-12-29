@@ -5,6 +5,7 @@ extends ColorRect
 # interface, so numbers and buttons stay straight.
 const Battle=preload("res://src/battle.gd")
 const RADIUS:=78.0
+const FED:=1.45 # how much wider it grows on what it swallows
 const AFTER:=.85
 var paint:=ShaderMaterial.new()
 
@@ -34,6 +35,7 @@ func show_for(b,scene,muzzle:Vector2,playing:bool):
   var fly:=clampf(since/b.WELL_LAND,0,1)
   at=muzzle.lerp(home,fly*fly*(3-2*fly))-Vector2(0,70*sin(fly*PI))
   round=lerpf(9,RADIUS,smoothstep(b.WELL_LAND*.8,b.WELL_LAND+.4,since))
+  round*=lerpf(1,FED,smoothstep(b.WELL_LAND+.4,b.WELL_BLAST-.3,since))
   # In the last moment it swallows itself.
   round*=1-.93*smoothstep(b.WELL_BLAST-.16,b.WELL_BLAST,since)
  paint.set_shader_parameter("center",at)

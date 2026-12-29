@@ -21,10 +21,10 @@ func _init():
  while b.well_open():
   b.tick(1.0/60)
   for i in range(b.head+1,b.threats.size()): assert(b.threats[i]<=b.threats[i-1]+.001)
- assert(b.weak() and b.kills-kills>=mini(before,40))
+ assert(b.weak() and b.kills-kills>=before)
  assert(b.head==b.threats.size() or b.threats[b.head]<Battle.WELL_ROW)
  var plain:=b.shot_damage()
- for i in 60*6: b.tick(1.0/60)
+ for i in ceili(60*(Battle.WEAK_TIME+1)): b.tick(1.0/60)
  assert(not b.weak() and b.shot_damage()<plain)
  b.boss=5
  b.boss_max=5000

@@ -726,12 +726,12 @@ const PAIN:=.006 # charge for each soldier lost
 const PAIN_LIFE:=.15 # and for a life
 const WELL_ROW:=395.0
 const WELL_LAND:=.32
-const WELL_BLAST:=1.75
-const WELL_CRUSH:=.60 # share of the caught raiders that dies
-const WELL_MOST:=140
-const WELL_PUSH:=230.0
-const WELL_BITE:=.06 # of the boss's full health
-const WEAK_TIME:=5.0
+const WELL_BLAST:=3.4
+const WELL_CRUSH:=.92 # share of the caught raiders that dies
+const WELL_MOST:=420
+const WELL_PUSH:=260.0
+const WELL_BITE:=.10 # of the boss's full health
+const WEAK_TIME:=6.0
 const WEAK:=1.25
 var well_at:=-10.0
 var blast_at:=-10.0
@@ -761,7 +761,7 @@ func tick_well(dt:float):
  for k in n:
   var i:=head+k
   var y:=threats[i]
-  if y>230: y=lerpf(y,WELL_ROW+26-52*minf(1,k/90.0),pull)
+  y=lerpf(y,WELL_ROW+26-52*minf(1,k/90.0),pull)
   y=minf(y,limit)
   threats[i]=y
   limit=y

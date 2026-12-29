@@ -1633,7 +1633,6 @@ func sync(b:Battle,x:float,formation):
  hero.position=actor_world(x,row)
  alternate.position=hero.position
  var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
- rig.cheer=cheer
  rig.pose(formation,t,kick,lean)
  march.set_shader_parameter("newest",b.first_id+b.threats.size()-b.head-1)
  surf.set_shader_parameter("clock",t)
