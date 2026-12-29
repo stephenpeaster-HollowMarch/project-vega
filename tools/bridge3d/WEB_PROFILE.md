@@ -62,3 +62,23 @@ Chromium WebAssembly timings in milliseconds per call to `sync_swarm` on this ho
 | 2,048 repulse | 3.871 | 2.358 | 2.229 |
 
 The separate buffer setter took 0.050–0.058 ms for 98,304 bytes after the change. It measures CPU submission only. The bridge sample includes swarm updates. The draw timer covers the staged main draw callback. None of these measure GPU completion or physical phone FPS. Overdraw remains a separate target.
+
+## Throttled draw callback
+
+```bash
+D=$(bash tools/bridge3d/web_cpu.sh --frames)
+CHROMIUM=/usr/bin/chromium node tools/bridge3d/web_cpu.cjs "$D/build/web" 1 --frames
+```
+
+At 540×960 with Chromium 4× CPU throttling and SwiftShader, the fixture holds 1,000 enemy positions fixed while animation time and both conveyors advance. It uses 64 recruits to keep both belts populated. Discard the first ten frames and take the nearest-rank median and p95 of the remaining 50. The test isolates drawing and belt updates and skips live combat physics.
+
+| Scope | Median ms | p95 ms |
+|---|---:|---:|
+| Main draw callback | 16.5 | 28.1 |
+| 3D sync inside draw | 6.9 | 14.9 |
+| Supply display inside sync | 1.3 | 4.2 |
+| Header, controls and buttons inside draw | 2.1 | 4.4 |
+| Conveyor advance outside draw | 0.6 | 1.6 |
+| Frame interval including software rendering | 590.5 | 714.6 |
+
+The 20 ms p95 goal remains open. Nested costs overlap and percentiles cannot be summed. Browser timers are coarse and CPU throttling produces variable pauses. Use hardware WebGL for frame pacing decisions. The measured branch predates the new row controls. Retest those before changing the UI.
