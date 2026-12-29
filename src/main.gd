@@ -264,7 +264,7 @@ func dev_spawn(what:int):
   1,2:
    b.dev_foes=true
    var rate:float=b.shot_damage()/b.shot_interval()
-   b.foes.enlist(b.Foes.Kind.WALKER if what==1 else b.Foes.Kind.RUNNER,now,roundi(rate*(1.9 if what==1 else .34)),b.threats[b.head] if b.head<b.threats.size() else 330.0)
+   b.foes.enlist(b.Foes.Kind.WALKER if what==1 else b.Foes.Kind.RUNNER,now,roundi(rate*(1.9 if what==1 else .30)),115.0,-1 if what==1 else randi()%3)
   3,4:
    b.obstacle.begin(2 if what==4 else mini(b.stage,1),now,randi())
   12: b.powers.draw(randi()); b.cleared_at=now-b.rest(); b.stage_from=now+b.GATE_REST; b.boss_at=maxf(b.boss_at,b.stage_from+10)
@@ -372,6 +372,8 @@ func _ready():
  add_child(dark_world)
  add_child(attacks)
  add_child(well)
+ well.bolts.soft=arcade.soft
+ add_child(well.bolts)
  add_child(storm)
  reactions.gunfire.embers=embers
  add_child(embers)
@@ -402,9 +404,12 @@ func play_again():
  menu.hide()
  select(arcade.hero)
  steer(Vector2(270,700),true)
- # No enemies until she has had a moment with the belts. She will start without
- # her weapon as soon as there are pictures of her with empty hands.
- b.open_run(false)
+ # No enemies until she has her weapon and has had a moment with the belts.
+ # She starts far back, so the first thing to do is run.
+ b.open_run(in_3d())
+ if in_3d():
+  formation.row=Formation.ROW_LOW
+  formation.goal_row=Formation.ROW_LOW
 
 func go_to_menu():
  var who:=selected
@@ -695,7 +700,7 @@ func shake_at(seconds:float)->Vector2:
  if crossed>=0 and crossed<.5: trauma=maxf(trauma,.8*(1-crossed/.5))
  if finish_time>=0 and b.result=="Bridge secured": trauma=maxf(trauma,knockout.shake(finish_time) if b.fierce else 1-finish_time/.8)
  if b.hero==Battle.Hero.VEGA and b.boost>0: trauma=maxf(trauma,.24)
- if b.well_open(): trauma=maxf(trauma,.30*well.opening(b))
+ if b.well_open(): trauma=maxf(trauma,maxf(.30*well.opening(b),.45*exp(-(b.time-b.well_at)*9)))
  if b.time-b.blast_at>=0 and b.time-b.blast_at<.7: trauma=maxf(trauma,1-(b.time-b.blast_at)/.7)
  var cleared:float=seconds-b.cleared_at
  if b.fierce and b.stage>0 and cleared<3: trauma=maxf(trauma,knockout.shake(cleared))
@@ -2155,7 +2160,7 @@ func _draw():
   storm.show_at(Battle.OVERDRIVE_TIME-b.boost,clampf(b.boost/dark_world.LAST,0,1) if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)),dark_world.pulse(Battle.OVERDRIVE_TIME-b.boost))
   embers.visible=playing and b.result==""
   embers.tick(b.time)
-  well.show_for(b,battlefield,battlefield.on_glass(battlefield.muzzle_world(x,b.hero)),playing and b.result=="")
+  well.show_for(b,battlefield,battlefield.on_glass(battlefield.muzzle_world(x,b.hero)),playing and b.result=="",battlefield.goods_boxes(b) if b.well_open() else PackedVector4Array(),battlefield.marks_from() if b.well_open() else 2000.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4))
   attacks.show_for(b,battlefield,playing and b.result=="")
   last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,formation.row),formation.row-(64 if selected==1 else 0)))
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
@@ -2205,6 +2210,7 @@ func _draw():
  if not (playing and b.result=="" and in_3d()): draw_rect(Rect2(0,0,540,95),INK)
  if playing and b.result=="" and in_3d():
   if b.hero==Battle.Hero.VEGA and b.boost>0: dark_world.draw_over(self,Battle.OVERDRIVE_TIME-b.boost,b.boost,display_font)
+  if b.well_open() and b.time-b.well_at>b.WELL_LAND: dark_world.draw_over(self,b.time-b.well_at-b.WELL_LAND,1.0,display_font,"BLACK HOLE",[Color("1d0338"),Color("9a3dff"),Color("f6e4ff"),Color(.80,.62,1.0,.7)],668)
   knock.draw_light(self,b.time)
   if b.time-b.picked_at<triumph.TIME: triumph.draw_world(self,b.time-b.picked_at,Battle.Powers.LIST[b.picked].tint,battlefield.on_glass(battlefield.actor_world(x,formation.row)),battlefield.ally_spots(b.recruits))
   knock.draw_bodies(self,b.time,battlefield.HIT_SHEET)

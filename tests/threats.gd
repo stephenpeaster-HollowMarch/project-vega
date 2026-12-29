@@ -94,6 +94,13 @@ func _init():
  alone(b)
  for i in 60: b.threats.append(400.0-i*.4)
  b.foes.enlist(Foes.Kind.RUNNER,b.time,1,450.0)
+ # Off its lane nothing can stop it. On its lane it goes down at once.
+ b.foes.active[0].y=360.0
+ b.stand_x=Foes.lane_at(b.foes.active[0].x)+Foes.LINED_UP+8
+ b.volley=0
+ b.tick(1.0/60)
+ assert(b.foes.active.size()==1)
+ b.stand_x=Foes.lane_at(b.foes.active[0].x)
  var before:=b.alive()
  b.volley=0
  b.tick(1.0/60)

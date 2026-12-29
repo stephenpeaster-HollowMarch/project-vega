@@ -92,6 +92,20 @@ func set_closed(on:bool):
   for item:Pickup in tracks[lane]:
    if item.y<215: item.lap=-1
 
+# After a boss falls the belts run empty: the moment is hers.
+var empty:=false
+func set_empty(on:bool):
+ if empty==on: return
+ empty=on
+ for lane in [0,2]:
+  for item:Pickup in tracks[lane]:
+   if on:
+    item.hp=0
+    item.broken_at=-10
+   elif item.y<215: item.lap=-1
+  select_target(lane)
+
+var peaceful:=false # no traps at all
 var maxed:=false
 var most:=256
 # Current rules: two kinds of trap, and they keep coming at full strength.
@@ -157,7 +171,7 @@ func advance(seconds:float,squad:int):
     # A full squad still has to watch what it shoots. Repairs stay honest.
     var turn:=lap*ROWS+i+(3 if lane==2 else 0)
     item.trap=item.trap or maxed and turn%maxi(3,trap_every-1)==1
-    if item.effect==HEAL or closed: item.trap=false
+    if item.effect==HEAL or closed or peaceful: item.trap=false
     item.deadly=item.trap and turn%3==0
    item.maximum=(1+item.effect*2 if lane==0 else ARMOR[i])
    item.hp=item.maximum if squad<most or maxed else 0
@@ -166,6 +180,7 @@ func advance(seconds:float,squad:int):
    if closed and (lane==0 or item.effect>0 or item.effect==DOUBLE) and (lap*ROWS+i+lane*2)%aid!=0: item.hp=0
    item.hit_at=-10
    item.broken_at=-10
+   if empty: item.hp=0
    if scaled and item.hp>0: price(item,lane,i,squad)
  for lane in [0,2]: select_target(lane)
 

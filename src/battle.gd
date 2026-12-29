@@ -205,6 +205,7 @@ const GATE_AT:=6.0
 # The deck waits while she celebrates, then the rewards roll in.
 # First the knockout, then a slow celebration.
 const CHEER_REST:=6.6
+const REFILL:=2.5 # the belts fill again just before the next wave
 func rest()->float: return CHEER_REST if fierce else 0.0
 func since_clear()->float: return time-cleared_at-rest()
 var picked:=-1
@@ -451,9 +452,9 @@ func advance_stage():
 enum Level { EASY, MEDIUM, HARD }
 const LEVELS:=["EASY","MEDIUM","HARD"]
 const TUNING:=[
- {"spawn":.72,"tough":.55,"boss":.5,"strike":.6,"price":.78,"pace":1.35,"traps":7,"aid":3},
- {"spawn":1.0,"tough":1.0,"boss":1.0,"strike":1.0,"price":1.0,"pace":1.0,"traps":5,"aid":5},
- {"spawn":1.0,"tough":1.08,"boss":1.0,"strike":1.2,"price":1.06,"pace":.88,"traps":4,"aid":11}]
+ {"spawn":.72,"tough":.55,"boss":.5,"strike":.6,"price":.78,"pace":1.35,"traps":17,"aid":3,"rush":1.75,"mortar":1.7},
+ {"spawn":1.0,"tough":1.0,"boss":1.0,"strike":1.0,"price":1.0,"pace":1.0,"traps":5,"aid":5,"rush":1.0,"mortar":1.0},
+ {"spawn":1.0,"tough":1.08,"boss":1.0,"strike":1.2,"price":1.06,"pace":.88,"traps":4,"aid":11,"rush":1.0,"mortar":1.0}]
 var level:=Level.MEDIUM
 var tune:Dictionary=TUNING[Level.MEDIUM]
 
@@ -481,7 +482,7 @@ func set_assault(on:bool):
 # a power-up or two from the belts in peace. Only then do they come. Nothing
 # is explained: the road itself shows how it works.
 enum Opening { NONE, BARE, CALM }
-const WEAPON_SPOT:=Vector2(270,644)
+const WEAPON_SPOT:=Vector2(352,640) # ahead and to the side, so she does not hide it
 const WEAPON_REACH:=62.0
 const TAKE:=2 # power-ups that end the calm at once
 const PATIENCE:=6.0 # after the first one
@@ -695,11 +696,20 @@ func tick_foes(dt:float):
  else:
   var rate:=shot_damage()/shot_interval()
   if time>=foes.next_walker:
-   foes.next_walker+=Foes.WALKER_GAP*killer_pace()
+   foes.next_walker+=Foes.WALKER_GAP*killer_pace()*(tune.mortar if fierce else 1.0)
    foes.enlist(Foes.Kind.WALKER,time,roundi(rate*(1.9 if fierce else 1.5)))
   if time>=foes.next_runner:
-   foes.next_runner+=Foes.RUNNER_GAP*killer_pace()
-   foes.enlist(Foes.Kind.RUNNER,time,roundi(rate*.34),threats[head] if head<threats.size() else 330.0)
+   if fierce:
+    # Which lane comes from the count alone, so a replay sees the same ones.
+    # Never the same lane twice in a row: she has to move.
+    foes.next_runner+=Foes.RUSH_GAP*killer_pace()*tune.rush
+    rushes+=1
+    rush_lane=(rush_lane+1+hash([stage,rushes,level])%2)%3
+    foes.enlist(Foes.Kind.RUNNER,time,roundi(rate*.30),115.0,rush_lane)
+    if rushes%Foes.PAIR_EVERY==0 and level>0: foes.enlist(Foes.Kind.RUNNER,time-.0001,roundi(rate*.22),115.0,(rush_lane+1+rushes/Foes.PAIR_EVERY%2)%3)
+   else:
+    foes.next_runner+=Foes.RUNNER_GAP*killer_pace()
+    foes.enlist(Foes.Kind.RUNNER,time,roundi(rate*.34),threats[head] if head<threats.size() else 330.0)
  for foe:Foes.Foe in foes.active.duplicate():
   if foe.kind==Foes.Kind.WALKER:
    foe.y=minf(Foes.HOLD_Y,foe.y+dt*MARCH_SPEED)
@@ -747,6 +757,10 @@ func mark(index:int):
  if not hangs_back(foe) or foe.y<MARK_FROM: return
  marked=foe.id
 
+var rushes:=0
+var rush_lane:=1
+# A runner only falls to someone standing on its lane.
+func lined_up(foe:Foes.Foe)->bool: return absf(stand()-Foes.lane_at(foe.x))<=Foes.LINED_UP
 const MARK_FROM:=175.0
 # Stored in a recording when a tap on the front line calls everyone back.
 const RELEASE:=254
@@ -763,6 +777,7 @@ func pick_foe()->Foes.Foe:
  var best:Foes.Foe=null
  for foe:Foes.Foe in foes.active:
   if fierce and hangs_back(foe): continue
+  if fierce and foe.kind==Foes.Kind.RUNNER and not lined_up(foe): continue
   if manual:
    if absf(foe.x-beam_x())>Foes.BEAM+4: continue
   elif foe.kind==Foes.Kind.WALKER and head<threats.size() and threats[head]>LINE-190: continue
@@ -798,8 +813,8 @@ func strike_foe(foe:Foes.Foe,damage:int):
 const PAIN:=.006 # charge for each soldier lost
 const PAIN_LIFE:=.15 # and for a life
 const WELL_ROW:=395.0
-const WELL_LAND:=.32
-const WELL_BLAST:=3.4
+const WELL_LAND:=.70 # the ball's flight from her cannon
+const WELL_BLAST:=3.9
 const WELL_CRUSH:=.92 # share of the caught raiders that dies
 const WELL_MOST:=420
 const WELL_PUSH:=260.0
@@ -1109,6 +1124,13 @@ func shoot():
     else:
      close_wave()
      result = "Bridge secured"
+     if fierce:
+      # Nothing is left on the bridge but her and her squad.
+      threats.clear()
+      gone.clear()
+      head=0
+      foes=Foes.new()
+      belt.set_empty(true)
 
 func tick(dt: float):
  if result != "":
@@ -1130,6 +1152,9 @@ func tick(dt: float):
    belt.most=cap()
    belt.mixed=true
    belt.set_maxed(recruits>=cap())
+   # Easy keeps the first wave free of traps. Later ones see very few.
+   belt.peaceful=level==Level.EASY and stage==0
+   belt.set_empty(stage>0 and time<stage_from-REFILL)
   belt.advance(time,recruits)
   sync_targets()
  charge_rail(dt)

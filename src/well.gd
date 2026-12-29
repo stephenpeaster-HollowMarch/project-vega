@@ -4,10 +4,13 @@ extends ColorRect
 # itself, stains it violet and leaves in a shock ring. This node sits under the
 # interface, so numbers and buttons stay straight.
 const Battle=preload("res://src/battle.gd")
-const RADIUS:=78.0
-const FED:=1.45 # how much wider it grows on what it swallows
+const RADIUS:=112.0
+const FED:=1.42 # how much wider it grows on what it swallows
 const AFTER:=.85
 var paint:=ShaderMaterial.new()
+var bolts=preload("res://src/bolts.gd").new()
+var centre:=Vector2.ZERO
+var wide:=0.0
 
 func _init():
  show_behind_parent=true
@@ -21,23 +24,39 @@ func _init():
 # How far the hole has opened, from 0 to 1.
 static func opening(b)->float:
  if not b.well_open(): return 0.0
- return smoothstep(b.WELL_LAND*.5,b.WELL_LAND+.35,b.time-b.well_at)
+ return smoothstep(b.WELL_LAND,b.WELL_LAND+.35,b.time-b.well_at)
 
-func show_for(b,scene,muzzle:Vector2,playing:bool):
+func show_for(b,scene,muzzle:Vector2,playing:bool,goods:=PackedVector4Array(),marks:=2000.0,her:=Vector2(270,620)):
  var since:float=b.time-b.well_at
  var after:float=b.time-b.blast_at
  visible=playing and b.hero==Battle.Hero.NYX and (b.well_open() or after>=0 and after<AFTER)
- if not visible: return
+ if not visible:
+  bolts.hide()
+  return
  var home:Vector2=scene.enemy_screen(270,b.WELL_ROW)-Vector2(0,58)
  var at:=home
  var round:=0.0
  if b.well_open():
   var fly:=clampf(since/b.WELL_LAND,0,1)
-  at=muzzle.lerp(home,fly*fly*(3-2*fly))-Vector2(0,70*sin(fly*PI))
-  round=lerpf(9,RADIUS,smoothstep(b.WELL_LAND*.8,b.WELL_LAND+.4,since))
+  # It leaves her cannon fast and slows down into its place.
+  at=muzzle.lerp(home,1-pow(1-fly,1.7))-Vector2(0,24*sin(fly*PI))
+  round=lerpf(12,RADIUS,smoothstep(b.WELL_LAND*.96,b.WELL_LAND+.42,since))
   round*=lerpf(1,FED,smoothstep(b.WELL_LAND+.4,b.WELL_BLAST-.3,since))
   # In the last moment it swallows itself.
   round*=1-.93*smoothstep(b.WELL_BLAST-.16,b.WELL_BLAST,since)
+ # The violet runs out over the world from the hole, like Overdrive's ring.
+ var ran:=maxf(0,since-b.WELL_LAND) if b.well_open() else 9.0
+ paint.set_shader_parameter("spread",20+2300*ran*ran+900*ran)
+ paint.set_shader_parameter("beat",pow(1-fposmod(ran*2.2,1.0),2.4))
+ var boxes:=goods.duplicate()
+ boxes.resize(14)
+ paint.set_shader_parameter("goods",boxes)
+ paint.set_shader_parameter("goods_count",mini(14,goods.size()))
+ paint.set_shader_parameter("marks_from",marks)
+ paint.set_shader_parameter("her",her)
+ centre=at
+ wide=round
+ bolts.show_at(b,muzzle,at,round)
  paint.set_shader_parameter("center",at)
  paint.set_shader_parameter("radius",round)
  paint.set_shader_parameter("open",opening(b))

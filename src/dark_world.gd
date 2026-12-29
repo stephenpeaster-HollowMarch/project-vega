@@ -35,18 +35,17 @@ func show_at(since:float,left:float,hero:Vector2,goods:=PackedVector4Array(),mar
  paint.set_shader_parameter("beat",pulse(since))
 
 # The slam of the name, drawn over the world. The storm draws the rest.
-func draw_over(canvas,since:float,left:float,font:Font):
+func draw_over(canvas,since:float,left:float,font:Font,text:="OVERDRIVE",tints:=[Color("3a1500"),Color("ff8a1f"),Color("fff4c8"),Color(1,.93,.7)],row:=330.0):
  if left<=0: return
  # The name lands with the shockwave.
  if since<1.15:
   var hit:=maxf(0,1-since/.22)
-  if hit>0: canvas.draw_rect(preload("res://src/tall.gd").whole(),Color(1,.93,.7,.85*hit*hit))
+  if hit>0: canvas.draw_rect(preload("res://src/tall.gd").whole(),Color(tints[3],.85*tints[3].a*hit*hit))
   var out:=1-smoothstep(.85,1.15,since)
   var grow:=lerpf(2.6,1.0,smoothstep(0,.16,since))+.35*(1-out)
-  var text:="OVERDRIVE"
   var size_now:=int(78*grow)
   var wide:=font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,78).x
-  canvas.draw_set_transform(Vector2(270,330),-.05,Vector2.ONE*(size_now/78.0)*minf(1,500/wide))
-  for step in [[26,Color("3a1500",out)],[14,Color("ff8a1f",out)]]: canvas.draw_string_outline(font,Vector2(-wide*.5,28),text,HORIZONTAL_ALIGNMENT_LEFT,-1,78,step[0],step[1])
-  canvas.draw_string(font,Vector2(-wide*.5,28),text,HORIZONTAL_ALIGNMENT_LEFT,-1,78,Color("fff4c8",out))
+  canvas.draw_set_transform(Vector2(270,row),-.05,Vector2.ONE*(size_now/78.0)*minf(1,500/wide))
+  for step in [[26,Color(tints[0],out)],[14,Color(tints[1],out)]]: canvas.draw_string_outline(font,Vector2(-wide*.5,28),text,HORIZONTAL_ALIGNMENT_LEFT,-1,78,step[0],step[1])
+  canvas.draw_string(font,Vector2(-wide*.5,28),text,HORIZONTAL_ALIGNMENT_LEFT,-1,78,Color(tints[2],out))
   canvas.draw_set_transform(Vector2.ZERO)

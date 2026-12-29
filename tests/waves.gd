@@ -38,6 +38,7 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
  var aside:=false
  var read:=-1
  var read_at:=0.0
+ var chase:=INF
  while b.result=="" and b.time<480:
   var bossy:bool=b.boss>0 or b.time>=b.boss_at-1
   if b.time-last>=delay:
@@ -70,6 +71,19 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
    at=move_toward(at,goal,560.0/60)
    b.stand_x=at
    if b.boss>0: b.lane=0 if at<138 else 2 if at>402 else 1
+  # A runner only falls to someone on its lane: go there, a moment late.
+  if dodges and not bossy and not manual and b.powers.offers.is_empty():
+   var rush=null
+   for foe in b.foes.active:
+    if foe.kind==1 and b.time-foe.born>delay+.6 and foe.y<600 and (rush==null or foe.y>rush.y): rush=foe
+   if rush:
+    if chase==INF: chase=b.stand()
+    chase=move_toward(chase,b.Foes.lane_at(rush.x),560.0/60)
+    b.stand_x=chase
+    b.lane=0 if chase<138 else 2 if chase>402 else 1
+   elif chase!=INF:
+    chase=INF
+    if b.stage!=2: b.stand_x=INF
   if b.charge>=1 and (b.strike_left>0 or (b.boss<=0 and b.seconds_to_line()<1.3)): b.activate()
   if b.powers.strikes>0 and (b.boss>0 or b.threats.size()-b.head>90): b.orbital()
   if dodges and b.marked<0 and b.seconds_to_line()>2.2:
@@ -221,7 +235,8 @@ func _init():
  var nyx:=fight(2,.35,true,1)
  for row in [["medium dodge",ready],["medium still",stubborn],["easy dodge",easy],["hard dodge",hard],["hard Nyx",nyx]]: print(row)
  # Good play on Medium wins, yet every boss leaves a mark on the squad.
- assert(ready.won and ready.wounds<=1)
+ # Runners now need her on their lane, so a slow hand takes a few hits.
+ assert(ready.won and ready.wounds<=3 and ready.hp>=3)
  # The first boss teaches, the other two bite.
  for act in 3: assert(ready.killed[act]>=[15,60,60][act])
  assert(not stubborn.won and stubborn.wounds>=5)

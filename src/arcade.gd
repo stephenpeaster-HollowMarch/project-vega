@@ -32,10 +32,15 @@ const GLASS:=Rect2(304,204,416,548)
 const HANG:=.94
 const START:=Rect2(120,690,300,250)
 # On the cabinet the coin hovers over the panel and drops into the slot below.
-const PANEL_COIN:=Vector2(408,806)
-const SLOT:=Vector2(262,918)
+const PANEL_COIN:=Vector2(673,862) # these are places on the cabinet
+const SLOT:=Vector2(503,985)
 const COIN:=Vector2(270,622)
-const CAB_BUTTON:=Rect2(150,752,240,130)
+const BUTTON:=Vector2(512,858)
+const ABOVE:=694.0 # how much of the cabinet's picture lies above the hood
+const TALL_ART:=2412.0
+func on_cabinet(at:Vector2)->Vector2: return place()+at*zoom()
+func on_button(at:Vector2)->bool: return ((at-on_cabinet(BUTTON))*Vector2(.62,1)).length()<62*zoom()/HANG
+func on_coin(at:Vector2)->bool: return at.distance_to(on_cabinet(PANEL_COIN))<76*maxf(.8,zoom()/HANG)
 const BREATHS:=12.0 # pictures of motion a second
 
 var show:int=Show.OFF
@@ -103,7 +108,7 @@ func _init():
  glass.material=bent
  glass.draw.connect(show_glass)
  wood.shader=preload("res://src/cabinet.gdshader")
- wood.set_shader_parameter("pane",Vector4(GLASS.position.x,GLASS.position.y,GLASS.size.x,GLASS.size.y)/1024.0)
+ wood.set_shader_parameter("pane",Vector4(GLASS.position.x/1024,(GLASS.position.y+ABOVE)/TALL_ART,GLASS.size.x/1024,GLASS.size.y/TALL_ART))
  case.material=wood
  case.draw.connect(show_case)
  for part in [page,body,glass,case,front]:
@@ -203,6 +208,7 @@ func _process(dt):
   Show.BOARD,Show.MENU:
    if show==Show.MENU and not picking and paid():
     picking=true
+    came_at=clock
     chosen_at=clock
     sound.call("ui_pick",-2)
    if press_at>=0 and age-press_at>.30:
@@ -267,21 +273,22 @@ func tap_board(at:Vector2,go:bool,e:InputEvent):
      typed[i]=posmod(typed[i]-way,ABC.length())
      sound.call("ui_move",-3,1.0+.04*typed[i]/12.0)
      return
-  if CAB_BUTTON.has_point(at) or done_box().has_point(at): enter()
+  if on_button(at) or done_box().has_point(at): enter()
   return
  if Rect2(0,0,150,66).has_point(at):
   sound.call("ui_back",-2)
   close()
   leave.emit()
  elif Rect2(390,0,150,66).has_point(at): comment.emit()
- elif coin_at<0 and (go or at.distance_to(PANEL_COIN)<78 or Rect2(90,600,360,110).has_point(at)): insert()
- elif go or CAB_BUTTON.has_point(at) or Rect2(90,600,360,110).has_point(at):
+ elif coin_at<0 and (go or on_coin(at) or Rect2(90,600,360,110).has_point(at)): insert()
+ elif go or on_button(at) or Rect2(90,600,360,110).has_point(at):
   if paid(): press()
   elif coin_at<0: sound.call("ui_back",-4,.8)
 
 # Boxes on the glass, in the monitor's own layout.
 func level_box(i:int)->Rect2: return Rect2(38+i*116,486,108,34)
 var picking:=false # the coin is in, she chooses
+var came_at:=-9.0
 func tap_menu(at:Vector2,go:bool,e:InputEvent):
  if press_at>=0 or age<.3: return
  if e is InputEventKey and e.pressed and not e.echo:
@@ -296,11 +303,11 @@ func tap_menu(at:Vector2,go:bool,e:InputEvent):
     if picking: harden(e.keycode-KEY_1)
  if coin_at<0:
   # Any tap on the glass or the coin pays. The dead button only knocks.
-  if go or at.distance_to(PANEL_COIN)<78 or at.x>=0 and Rect2(place()+GLASS.position*zoom(),GLASS.size*zoom()).has_point(at): insert()
-  elif CAB_BUTTON.has_point(at): sound.call("ui_back",-4,.8)
+  if go or on_coin(at) or at.x>=0 and Rect2(place()+GLASS.position*zoom(),GLASS.size*zoom()).has_point(at): insert()
+  elif on_button(at): sound.call("ui_back",-4,.8)
   return
  if not picking: return
- if go or CAB_BUTTON.has_point(at):
+ if go or on_button(at):
   press()
   return
  if at.x<0: return
@@ -332,7 +339,7 @@ func stick_home()->Vector2: return place()+(STICK-Vector2(0,40))*zoom()
 
 func stick(e:InputEvent)->bool:
  if (e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT):
-  if e.pressed and e.position.distance_to(stick_home())<66:
+  if e.pressed and e.position.distance_to(stick_home())<66*zoom()/HANG:
    held=true
    pull_from=e.position
    sound.call("ui_move",-8,.7)
@@ -446,8 +453,15 @@ var far:=0.0 # 0 with the nose on the glass, 1 a step back
 var clear:=0.0 # how much of the running game shows through the glass
 var shrinking:=false # the last picture still hangs on the monitor
 func place()->Vector2:
+ if far>1: return Vector2(270,lerpf(450,480,far-1))-GLASS.get_center().lerp(Vector2(512,378),far-1)*zoom()
  return Vector2(270,480).lerp(Vector2(270,450),far)-GLASS.get_center()*zoom()
-func zoom()->float: return lerpf((1010.0+2*preload("res://src/tall.gd").spare)/GLASS.size.y,HANG,far)
+const Tall:=preload("res://src/tall.gd")
+# far: 0 with the nose on the glass, 1 at the controls, 2 back far enough to
+# see the whole machine under its sign.
+func zoom()->float:
+ if far>1: return lerpf(HANG,whole(),far-1)
+ return lerpf((1010.0+2*Tall.spare)/GLASS.size.y,HANG,far)
+func whole()->float: return minf(.80,(960+2*Tall.spare)/1570.0)
 
 func aim_view():
  view=Transform2D.IDENTITY
@@ -459,7 +473,9 @@ func aim_view():
    clear=0
    shrinking=age<PULL*.55 and not won
   Show.MENU:
-   far=1.0 if from_afar else 1-pow(1-clampf(age/PULL,0,1),3)
+   far=2.0 if from_afar else 2-2*pow(1-clampf(age/(PULL*1.3),0,1),3)
+   # The coin is in: over to the controls.
+   if picking: far=minf(far,lerpf(2,1,smoothstep(0,.85,clock-came_at)))
    clear=0
   Show.DIVE:
    far=1-pow(clampf(age/PLUNGE,0,1),2.2)
@@ -515,7 +531,8 @@ func show_case():
  if show==Show.CONTINUE: return
  wood.set_shader_parameter("tube",faint.get_texture())
  wood.set_shader_parameter("power",0.0 if shrinking else 1-.7*clear)
- case.draw_texture_rect(CABINET,Rect2(place(),Vector2(1024,1024)*zoom()),false)
+ wood.set_shader_parameter("clock",clock)
+ case.draw_texture_rect(CABINET,Rect2(place()-Vector2(0,ABOVE)*zoom(),Vector2(1024,TALL_ART)*zoom()),false)
 
 func show_glass():
  if show==Show.CONTINUE or shrinking or clear>=1: return
@@ -531,32 +548,33 @@ func draw_cabinet():
  var corner:=place()
  view=Transform2D.IDENTITY
  pen.draw_set_transform_matrix(view)
- var sheet:=Rect2(corner,Vector2(1024,1024)*size)
+ var sheet:=Rect2(corner-Vector2(0,ABOVE)*size,Vector2(1024,TALL_ART)*size)
  # The cabinet runs on past its picture, for any shape of screen.
  pen.draw_rect(Rect2(sheet.position.x-900,-1500,900,4000),Color("0b0912"))
  pen.draw_rect(Rect2(sheet.end.x,-1500,900,4000),Color("080c12"))
  pen.draw_texture_rect_region(CABINET,Rect2(sheet.position.x,sheet.position.y-900,sheet.size.x,901),Rect2(0,0,1024,3))
- pen.draw_texture_rect_region(CABINET,Rect2(sheet.position.x,sheet.end.y-1,sheet.size.x,900),Rect2(0,1021,1024,3))
+ pen.draw_texture_rect_region(CABINET,Rect2(sheet.position.x,sheet.end.y-1,sheet.size.x,900),Rect2(0,TALL_ART-3,1024,3))
  draw_stick()
  if show in [Show.BOARD,Show.MENU] and far>.9:
   # The button on the panel begs to be hit.
-  var hit:=corner+Vector2(512,858)*size
+  var near:=size/HANG
+  var hit:=corner+BUTTON*size
   var beat:=.5+.5*sin(clock*6)
   # It lights up for a coin, and to confirm the letters.
   var lit:=paid() or typing
-  if lit: glow(hit,Vector2(90,56)*(1+.08*beat),Color(.25,1,.25,.55+.35*beat))
+  if lit: glow(hit,Vector2(90,56)*near*(1+.08*beat),Color(.25,1,.25,.55+.35*beat))
   if not lit:
-   for s in 4: glow(hit+Vector2(0,26+10*s),Vector2(58-3*s,16),Color(0,0,0,.30-.05*s))
+   for s in 4: glow(hit+Vector2(0,26+10*s)*near,Vector2(58-3*s,16)*near,Color(0,0,0,.30-.05*s))
   var part:=2 if press_at>=0 else 1 if lit else 0
-  pen.draw_texture_rect_region(PIECES,Rect2(hit-Vector2(58,54),Vector2(116,102)),Rect2(part*341,0,341,300))
+  pen.draw_texture_rect_region(PIECES,Rect2(hit-Vector2(58,54)*near,Vector2(116,102)*near),Rect2(part*341,0,341,300))
   if not typing and show==Show.BOARD:
    chip(Rect2(10,10,122,44),"MENU")
    chip(Rect2(408,10,122,44),"NOTE")
   if not typing and not paid():
    # The coin floats in front of the panel, then arcs into its slot.
    var fly:=clampf((clock-coin_at)/DROP,0,1) if coin_at>=0 else 0.0
-   var at:=PANEL_COIN.lerp(SLOT,fly)-Vector2(0,sin(fly*PI)*70)
-   spin_coin(at,46*(1-.72*fly*fly),fly)
+   var at:=on_cabinet(PANEL_COIN.lerp(SLOT,fly)-Vector2(0,sin(fly*PI)*76))
+   spin_coin(at,46*(1-.72*fly*fly)*size/HANG,fly)
 
 func chip(r:Rect2,word:String):
  pen.draw_rect(r,Color(.03,.02,.08,.82))

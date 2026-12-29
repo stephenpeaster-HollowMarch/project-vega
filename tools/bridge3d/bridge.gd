@@ -1158,6 +1158,16 @@ func _ready():
  nyx_feet.skirt.hide()
  nyx_film=preload("res://stage/film.gd").new(alternate,"nyx")
  nyx_tip=nyx_film.tip
+ var haze:=GradientTexture2D.new()
+ haze.fill=GradientTexture2D.FILL_RADIAL
+ haze.fill_from=Vector2(.5,.5)
+ haze.fill_to=Vector2(1,.5)
+ haze.width=128
+ haze.height=128
+ haze.gradient=Gradient.new()
+ haze.gradient.offsets=PackedFloat32Array([0,.4,1])
+ haze.gradient.colors=PackedColorArray([Color.WHITE,Color(1,1,1,.45),Color(1,1,1,0)])
+ drop=preload("res://stage/drop.gd").new(self,haze)
  init_threats()
  wrecks=preload("res://stage/wreck.gd").new(self,march.get_shader_parameter("sheet"))
  thresher=preload("res://stage/thresher.gd").new(self,BOSS_HEIGHT)
@@ -1792,6 +1802,8 @@ var hop:=-1.0
 # Light of a new power on her and the squad.
 var surge:=Color(0,0,0,0)
 # Seconds since the last boss fell, for the victory spin. Negative is off.
+var drop
+var row_was:=0.0
 var cheer:=-1.0
 const RIG_PACE:=.049
 var posed_at:=-10.0
@@ -1817,6 +1829,12 @@ func sync(b:Battle,x:float,formation):
  support.set_shader_parameter("clock",t)
  support.set_shader_parameter("recoil",kick)
  support.set_shader_parameter("surge",surge)
+ var climbing:=clampf(absf(row-row_was)*.6,0,1)
+ row_was=row
+ for each in [film,nyx_film]:
+  each.bare=b.bare()
+  each.stride=climbing
+ drop.sync(b,actor_world(Battle.WEAPON_SPOT.x,Battle.WEAPON_SPOT.y),hero.position+Vector3.UP*3.2)
  film.paint.set_shader_parameter("surge",surge)
  film.hop=hop
  nyx_film.paint.set_shader_parameter("surge",surge)

@@ -34,10 +34,60 @@ func _initialize():
   bare.lane=0 if i%200<100 else 1
   bare.tick(1.0/60)
  assert(bare.bare() and bare.threats.is_empty() and bare.taken==0 and bare.charge==0)
+ bare.stand_x=bare.WEAPON_SPOT.x-20
  bare.stand_y=650
  bare.tick(1.0/60)
  assert(not bare.bare() and bare.armed_at>0)
  for i in 60*30: bare.tick(1.0/60)
  assert(bare.opening==bare.Opening.NONE and bare.kills+bare.alive()>0)
+ # When a boss falls the road and the belts are empty until the next wave.
+ var after:=Battle.new(0,true)
+ after.lane=1
+ after.stand_x=270
+ while after.time<20:
+  after.health=5
+  after.recruits=60
+  after.tick(1.0/60)
+  assert(after.result=="")
+ after.recruits=100
+ after.advance_stage()
+ after.tick(1.0/60)
+ while after.time<after.stage_from-after.REFILL-.1:
+  assert(after.threats.is_empty() and after.foes.active.is_empty())
+  for lane in [0,2]:
+   assert(after.belt.focus[lane]==null)
+   for item in after.belt.tracks[lane]: assert(item.hp==0)
+  after.tick(1.0/60)
+ while after.time<after.stage_from+3:
+  after.health=5
+  after.tick(1.0/60)
+ assert(after.belt.focus[0]!=null and after.alive()>0)
+ # Easy: no traps in the first wave, few later, and fewer killers.
+ var seen_traps:=[[0,0],[0,0]]
+ var killers:=[[0,0],[0,0]]
+ for level in 2:
+  var run:=Battle.new(0,true)
+  run.set_level(level)
+  for act in 2:
+   if act==1: run.advance_stage()
+   var laps:={}
+   var ids:={}
+   var until:=run.boss_at-4.0
+   while run.time<until:
+    run.health=5
+    run.recruits=300
+    run.lane=1
+    run.stand_x=270
+    run.tick(1.0/60)
+    for lane in [0,2]:
+     for i in 10:
+      var item=run.belt.tracks[lane][i]
+      if item.trap and item.hp>0: laps[[lane,i,item.lap]]=true
+    for foe in run.foes.active: ids[foe.id]=true
+   seen_traps[level][act]=laps.size()
+   killers[level][act]=ids.size()
+ print("traps easy, medium ",seen_traps,", killers ",killers)
+ assert(seen_traps[0][0]==0 and seen_traps[0][1]<=seen_traps[1][1]*.5)
+ assert(killers[0][0]<killers[1][0] and killers[0][1]<=killers[1][1]*.75)
  print("Passed the calm before a run")
  quit()

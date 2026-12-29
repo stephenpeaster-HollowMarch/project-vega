@@ -13,6 +13,13 @@ const FIRST_WALKER:=9.0
 const WALKER_GAP:=15.0
 const FIRST_RUNNER:=5.0
 const RUNNER_GAP:=7.5
+# Current rules: runners start at the gate, on one of three lanes, and only
+# fall to someone who stands on their lane.
+const LANES:=[-54.0,0.0,54.0]
+const RUSH_GAP:=4.4
+const PAIR_EVERY:=4 # every so many, a second one comes on another lane
+const LINED_UP:=46.0 # how far off the lane still counts, in her own columns
+static func lane_at(x:float)->float: return 270+(x-270)*132.0/72
 const RELOAD:=4.6
 # How wide the laser is in the raiders' own columns, and the bonus for using it.
 const BEAM:=22.0
@@ -66,7 +73,7 @@ func burst(kind:int,x:float,y:float,at:float,hurt:bool):
  event.hurt=hurt
  blasts.append(event)
 
-func enlist(kind:int,now:float,hp:int,front:=115.0):
+func enlist(kind:int,now:float,hp:int,front:=115.0,lane:=-1):
  var foe:=Foe.new()
  foe.kind=kind as Kind
  foe.id=count
@@ -77,6 +84,9 @@ func enlist(kind:int,now:float,hp:int,front:=115.0):
  # Stay off the middle, so manual aim has to move.
  foe.x=270+[-52,46,-24,58,20,-60][foe.id%6]
  foe.y=115.0 if kind==Kind.WALKER else clampf(front-90,230,430)
+ if lane>=0:
+  foe.x=270+LANES[lane]
+  foe.y=115.0
  foe.fire_at=now+3.6
  active.append(foe)
 

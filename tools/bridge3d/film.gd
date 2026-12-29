@@ -18,8 +18,11 @@ const FALL_TIME:=3.7
 const HOP_TIME:=.80
 const HOP_HIGH:=1.35
 var hop:=-1.0
+var stride:=0.0 # how fast she moves up or down the road, 0 to 1
 var clips:Dictionary={}
-var sizes:=[Vector2.ONE,Vector2.ONE]
+var sizes:=[Vector2.ONE,Vector2.ONE,Vector2.ONE]
+var bare:=false # no weapon yet
+var bare_sheet:Texture2D # only held while she needs it
 var quad:=MeshInstance3D.new()
 var paint:=ShaderMaterial.new()
 var state:="idle"
@@ -34,8 +37,8 @@ func _init(parent:Node3D,name_of:="vega"):
  who=name_of
  tip=TIPS[who][0]
  var data:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://stage/%s_film.json"%who))
- for page in 2:
-  var part:Dictionary=data["play" if page==0 else "scene"]
+ for page in 3:
+  var part:Dictionary=data[["play","scene","bare"][page]]
   sizes[page]=Vector2(part.size[0],part.size[1])
   for name in part.clips: clips[name]={"page":page,"frames":part.clips[name]}
  var st:=SurfaceTool.new()
@@ -62,7 +65,8 @@ func show_frame(name:String,index:int,kick:=0.0):
  var size:Vector2=sizes[page]
  # Only the commander on the field takes up texture memory.
  if sheets.is_empty(): sheets=[load("res://stage/%s_play.png"%who),load("res://stage/%s_scene.png"%who)]
- paint.set_shader_parameter("sheet",sheets[page])
+ if page==2 and bare_sheet==null: bare_sheet=load("res://stage/%s_bare.png"%who)
+ paint.set_shader_parameter("sheet",bare_sheet if page==2 else sheets[page])
  var cut:=Vector4(frame[0]/size.x,frame[1]/size.y,frame[2]/size.x,frame[3]/size.y)
  # An eighth value means the same pixels seen in a mirror.
  if frame.size()>7: cut=Vector4(cut.x+cut.z,cut.y,-cut.z,cut.w)
@@ -92,6 +96,21 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   show_frame("win",int(cheer/WIN_TIME*clips.win.frames.size()))
   return
  paint.set_shader_parameter("burn",0.0)
+ if bare:
+  # Empty hands: she jogs when she moves, in any direction, else she waits.
+  since+=dt
+  var way:="bare_run" if effort>.12 or stride>.12 else "bare_idle"
+  if state!=way: enter(way)
+  var many:int=clips[way].frames.size()
+  if way=="bare_run": show_frame(way,int(fposmod(since*26,many)))
+  else:
+   var round_trip:=2*many-2
+   var step:=int(fposmod(now*9,round_trip))
+   show_frame(way,round_trip-step if step>=many else step)
+  return
+ if state.begins_with("bare"):
+  enter("idle")
+  bare_sheet=null
  if hurt>=0 and hurt<.62:
   # She buckles under a direct hit and catches herself.
   var bend:=sin(PI*clampf(hurt/.62,0,1))

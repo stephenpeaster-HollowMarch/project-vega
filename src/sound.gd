@@ -166,6 +166,17 @@ func listen(b):
  elif b.time==b.breach_at: buzz([22],.16)
  elif b.casualties>3: buzz([35])
  if b.special_on and b.special.serial!=seen.get("special",-1) or b.obstacle.born!=seen.get("obstacle",INF): buzz([16,50,16])
+ if b.armed_at==b.time and b.opened_as==b.Opening.BARE:
+  # The weapon snaps into her hands.
+  play("lock",0,1.15)
+  play("powerup",-4)
+  play("cheer_nyx" if b.hero==Battle.Hero.NYX else "cheer_vega",-3)
+  buzz([18,30,40])
+ if b.opened_as!=b.Opening.NONE and b.opening==b.Opening.NONE and not seen.get("come",false):
+  # The peace is over.
+  seen.come=true
+  play("warning",-6,.82)
+  play("drum",-6,.9)
  if b.shot_number!=seen.shot:
   seen.shot=b.shot_number
   if b.hero==Battle.Hero.NYX: play("nyx",-11,1.0,.05)
@@ -230,11 +241,19 @@ func listen(b):
  if b.well_at!=seen.get("well",-10.0):
   seen.well=b.well_at
   if b.well_at>0:
-   play("well_in",0)
-   buzz([20,60,20,40,20,20,20])
-   duck=8
+   play("well_shot",1)
+   buzz([60,20,14,20,14])
+   duck=10
+ if b.well_open() and b.time-b.well_at>=b.WELL_LAND and seen.get("torn",-10.0)!=b.well_at:
+  # It tears open.
+  seen.torn=b.well_at
+  play("well_in",1)
+  play("boom",-2,.5)
+  play("well_storm",-3)
+  buzz([90,30,40,30,30])
+  duck=12
  # It stays open longer than the first pull sounds, so it breathes in again.
- if b.well_open() and b.time-b.well_at>1.6 and seen.get("gulp",-10.0)!=b.well_at:
+ if b.well_open() and b.time-b.well_at>2.1 and seen.get("gulp",-10.0)!=b.well_at:
   seen.gulp=b.well_at
   play("well_in",1,.86)
   duck=8
