@@ -160,3 +160,6 @@ Run staged tests/crowd_check.gd and tests/parity.gd with the compatibility rende
 ### Phone frame budget
 Run staged tests/hd_cost.gd with a compatibility display at least 1080 by 1920. One optional argument sets a screenshot prefix. The fixture keeps 2,048 enemies and 256 recruits (24 foreground allies). On llvmpipe, pre/post frame medians for one paired sample were 1173/1108 ms at 1080x1920 and 157/158 ms at 540x960. The 8-frame samples are noisy software regression checks. No phone FPS inference. Max pixel change 2/255. Current sheet geometry skips an average 13.8% of enemy columns and 39.6%/22.8% of firing/running ally columns. Keep the 16 px mip gutter.
 Synthetic timing tests at sustained 20 FPS now reduce quality after 45 frames instead of 135. Next verify browser canvas resizing and frame pacing on real hardware.
+
+### Web loading
+See [wave pack trial](../tools/bridge3d/WAVE_PACKS.md) for measured sizes and mount checks. Staged builds omit two unused hull maps. Keep full-pack delivery until later-wave preloads and warmups are deferred.
