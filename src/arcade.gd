@@ -62,6 +62,8 @@ const ABC:="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 # What is on the monitor is drawn flat in here and bent by the glass.
 var tube:=SubViewport.new()
 var inside:=Control.new()
+var labels:=Control.new()
+var label_state:=Vector3i(-1,-1,-1)
 var glass:=Control.new()
 var faint:=SubViewport.new() # the same picture, small and soft: its light
 var lamp:=Control.new()
@@ -87,6 +89,9 @@ func _init():
  tube.disable_3d=true
  tube.render_target_update_mode=SubViewport.UPDATE_DISABLED
  tube.add_child(inside)
+ labels.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ labels.draw.connect(paint_labels)
+ tube.add_child(labels)
  add_child(tube)
  faint.size=Vector2i(24,32)
  faint.disable_3d=true
@@ -180,6 +185,13 @@ func redraw():
  tube.render_target_update_mode=SubViewport.UPDATE_ALWAYS if lit else SubViewport.UPDATE_DISABLED
  faint.render_target_update_mode=tube.render_target_update_mode
  if lit:
+  # Keep lettering above the animated tube without rebuilding it each frame.
+  var state:=Vector3i.ZERO
+  if showing_title():
+   state=Vector3i(2,hero,level) if picking else Vector3i(1,int(fmod(clock,1.0)<.62),0)
+  if state!=label_state:
+   label_state=state
+   labels.queue_redraw()
   inside.queue_redraw()
   lamp.queue_redraw()
 
@@ -502,12 +514,15 @@ func paint_front():
   pen.draw_rect(Rect2(-400,-200,1340,1400),Color(.01,.01,.03,smoothstep(PULL*.2,PULL*.55,age)))
  draw_cabinet()
 
+func showing_title()->bool:
+ return show==Show.MENU and attract() or show==Show.DIVE and to_menu
+
 func paint_glass():
  pen=inside
  pen.draw_rect(Rect2(-20,-20,460,590),dark(1))
  var keep:=view
  view=Transform2D.IDENTITY
- if show==Show.MENU and attract() or show==Show.DIVE and to_menu: draw_title(1)
+ if showing_title(): draw_title(1)
  else: draw_scores(1)
  view=keep
 
@@ -577,9 +592,17 @@ func draw_title(alpha:float):
  pen.draw_texture_rect_region(TITLES,Rect2(0,0,416,548),Rect2(14+which*557,30,529,697),fade)
  for i in 26: pen.draw_rect(Rect2(0,300+i*10,416,11),dark(alpha*.94*smoothstep(0,16,i)))
  pen.draw_rect(Rect2(0,fmod(clock*60,640)-60,416,46),Color(1,1,1,.035*alpha))
+
+func paint_labels():
+ if label_state.x==0: return
+ pen=labels
+ if label_state.x==2:
+  select_labels()
+  return
+ var alpha:=1.0
  solid(Vector2(208,344),"BULLET",70,Color(1,1,1,alpha),Color(.72,.94,1,alpha),Color(.85,.10,.55,alpha))
  solid(Vector2(208,412),"BELLES",70,Color(1,.96,.52,alpha),Color(1,.64,.10,alpha),Color(.75,.19,.03,alpha))
- if fmod(clock,1.0)<.62: text(Vector2(208,492),"INSERT COIN",36,Color("8ffcff",alpha))
+ if label_state.y: text(Vector2(208,492),"INSERT COIN",36,Color("8ffcff",alpha))
 
 # Choose your belle: the list on the left, the chosen one full size beside it.
 const SELECT:=preload("res://assets/arcade/select.png")
@@ -620,7 +643,6 @@ func shade(from:float,to:float,most:float):
  for i in 20: pen.draw_rect(Rect2(0,lerpf(from,to,i/20.0),416,(to-from)/20+1),dark(most*smoothstep(0,20,i+1)))
 
 func draw_select():
- var tint:Color=TINTS[hero]
  var enter:=1-pow(1-clampf((clock-chosen_at)/.30,0,1),3)
  var sway:=sin(clock*.5)*5
  # She stands on her own ground, and the ground is wet.
@@ -632,6 +654,9 @@ func draw_select():
  glow(feet-Vector2(0,4),Vector2(120,13),Color(0,0,0,.75*enter))
  belle(hero,feet,366,Color(1,1,1,enter))
  for i in ROSTER: tile(i,slot_box(i))
+
+func select_labels():
+ var tint:Color=TINTS[hero]
  solid(Vector2(250,444),["VEGA","NYX"][hero],40,Color.WHITE,tint.lightened(.45),tint.darkened(.45))
  for i in 14: pen.draw_rect(Rect2(0,i*6,416,6.5),dark(.80*(1-smoothstep(5,14,i))))
  text(Vector2(209,27),"CHOOSE YOUR BELLE",24,Color("3a0a52"))
