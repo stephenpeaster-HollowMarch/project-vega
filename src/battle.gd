@@ -79,13 +79,27 @@ var lull:=0.0
 var coming:=false
 var drone_down:=-10.0
 
-func open_special():
+# He alternates: the twin beams, then one of the big moves once they are in.
+var cycles:={}
+func open_special(light:=false):
  special_on=true
- if special_stage==stage: return
+ var key:=stage*2+int(light)
  special_stage=stage
+ if cycles.has(key):
+  special=cycles[key]
+  return
+ if light:
+  special=AttackCycle.new(hash([stage,kills,roundi(time*60),3]),AttackCycle.TWINS)
+  special.serial=1000
+  special.pace=[.75,.95,1.15][level]
+  special.first=1
+  special.mercy=[36,18,4][level]
+  cycles[key]=special
+  return
  var list:Array=AttackCycle.ARTILLERY if stage==0 else AttackCycle.SETS[stage].slice(1)
  if only_move>=0: list=[list[only_move]]
  special=AttackCycle.new(hash([stage,kills,roundi(time*60)]),list)
+ cycles[key]=special
  special.first=1
  if stage==0:
   # The whole set from the start, beginning with a different move each run.
@@ -103,7 +117,7 @@ func tick_special():
   # A volley can catch her more than once, but costs one life at most.
   var again:=special_hit
   special_hit=true
-  land_special(SPECIAL_HIT[stage]*(.5 if special.kind=="volley" else 1.0))
+  land_special(FIERCE_HIT[stage] if special.kind=="twins" else SPECIAL_HIT[stage]*(.5 if special.kind=="volley" else 1.0))
   if recruits+casualties>0 and not again: wound()
  if special.phase==AttackCycle.Phase.RECOVERY and phase==AttackCycle.Phase.ACTIVE:
   if not special_hit:
@@ -113,7 +127,7 @@ func tick_special():
   special_end=time
   special_on=false
   lull=LULL
-  coming=preview and only_move>=0
+  coming=preview and only_move>=0 or special.kind=="twins" and (SPECIALS_READY[stage] or preview)
 
 func land_special(share:float):
  hit_x=stand()
@@ -1146,9 +1160,10 @@ func tick(dt: float):
    lull-=dt
    if lull<=0 and coming:
     coming=false
-    open_special()
+    open_special(only_move==3 and stage==0)
   elif fierce and special_on: tick_special()
-  elif fierce and preview and only_move>=0 and stage==0: open_special()
+  elif fierce and preview and only_move>=0 and stage==0: open_special(only_move==3)
+  elif fierce and stage==0: open_special(true)
   elif strike_left<=0:
    if fierce: strike_time=strike_pace()
    strike_left=strike_time

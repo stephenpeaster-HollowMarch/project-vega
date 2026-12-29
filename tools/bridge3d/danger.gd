@@ -19,8 +19,15 @@ var haven:=MeshInstance3D.new()
 var haven_paint:=ShaderMaterial.new()
 var room:=Rect2()
 var holes:=PackedVector4Array()
-func shelter(marks:Array,reach:Rect2,seconds:float):
+var ways:=PackedVector4Array()
+var way_half:=1.0
+func shelter(marks:Array,reach:Rect2,seconds:float,paths:=[]):
  holes.clear()
+ ways.clear()
+ for line in paths:
+  if ways.size()==4 or line[3]<=.01: continue
+  ways.append(Vector4(line[0].x,line[0].z,line[1].x,line[1].z))
+  way_half=line[2]
  var solid:=0.0
  for zone in marks:
   if zone[3]<=.01 or holes.size()==HOLES: continue
@@ -35,6 +42,11 @@ func shelter(marks:Array,reach:Rect2,seconds:float):
  var padded:=holes.duplicate()
  padded.resize(HOLES)
  haven_paint.set_shader_parameter("holes",padded)
+ var lines:=ways.duplicate()
+ lines.resize(4)
+ haven_paint.set_shader_parameter("ways",ways.size())
+ haven_paint.set_shader_parameter("paths",lines)
+ haven_paint.set_shader_parameter("path_half",way_half)
  haven_paint.set_shader_parameter("room",Vector4(reach.position.x,reach.position.y,reach.end.x,reach.end.y))
  haven_paint.set_shader_parameter("strength",clampf(solid,0,1))
  haven_paint.set_shader_parameter("clock",fposmod(seconds,600.0))
@@ -48,6 +60,9 @@ func green(x:float,z:float)->bool:
   if hole.z<0:
    if absf(q.x)<=h.x+.12 and absf(q.y)<=h.y+.12: return false
   elif (q/h).length()<=1+.12/minf(h.x,h.y): return false
+ for line in ways:
+  var here:=Vector2(x,z)
+  if here.distance_to(Geometry2D.get_closest_point_to_segment(here,Vector2(line.x,line.y),Vector2(line.z,line.w)))<=way_half+.12: return false
  return true
 
 func _init(node:Node3D):

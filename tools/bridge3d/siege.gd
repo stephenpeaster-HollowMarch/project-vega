@@ -25,7 +25,7 @@ var node:=MultiMeshInstance3D.new()
 var used:=0
 # Rings and shadows lie on the road under everyone. Troops in the way turn
 # see-through instead.
-const RINGS:=18
+const RINGS:=96
 var rings:=MultiMesh.new()
 var ring_node:=MultiMeshInstance3D.new()
 var ringed:=0
@@ -183,6 +183,7 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
  used=0
  ringed=0
  covers.clear()
+ paths.clear()
  fires.clear()
  threats.clear()
  alarm=0.0
@@ -190,6 +191,7 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
  if b.time<seen:
   scars.clear()
   sear.clear()
+  trail.clear()
  seen=b.time
  while not scars.is_empty() and b.time-scars[0][1]>SCAR: scars.pop_front()
  for s in scars:
@@ -203,8 +205,10 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
    "missiles": rain(b,spot,[titan.pod(-1),titan.pod(1)],grown)
    "laser": sweep(b,titan.eye(),grown)
    "volley": volley(b,spot,titan,grown)
+   "twins": twins(b,spot,titan,grown)
  if b.artillery(): single(b,spot,titan,grown)
  scorch(b)
+ cinders(b)
  # Far blasts first, so the near ones cover them.
  for s in scars:
   # The bite of the impact: a short warm glow on the spot, never the screen.
@@ -389,6 +393,89 @@ func scorch(b:Battle):
   sear.clear()
   return
  mark(sear[0],EDGE*2,sear[1]*1.12,Color(-1,6,sear[2] if age<.05 else 1.0,age),Color.WHITE)
+
+# Two beams, one from each arm. Each bites where its circle flashed and then
+# wanders, dragging a burning trail behind it.
+const STEP:=.7 # metres between two marks of the trail
+const EMBER:=2.8
+var trail:=[] # place, when, which arm
+func twins(b:Battle,spot:Callable,titan,grown:float):
+ var cycle=b.special
+ var warming:bool=cycle.phase==cycle.Phase.WARNING
+ if not warming and cycle.phase!=cycle.Phase.ACTIVE: return
+ var f:float=cycle.warning()
+ var left:float=cycle.ticks_left/60.0
+ var gone:float=(cycle.warned-cycle.ticks_left)/60.0
+ var since:float=b.time-b.special_at
+ for i in cycle.zones.size():
+  var zone:Dictionary=cycle.zones[i]
+  var land:Vector3=spot.call(zone.center.x,zone.center.y)
+  var wide:float=zone.radius*b.ACROSS*2
+  var arm:Vector3=titan.cannon(zone.arm)
+  var under:PackedVector2Array=cycle.under(zone,b)
+  var clear:=Vector3(under[1].x,0,under[1].y)
+  if warming:
+   var pop:=smoothstep(.05,.22,gone)
+   var bounce:=lerpf(1.35,1.0,pop)
+   path(land,clear,maxf(.02,pop*lerpf(.7,1.0,beat(gone,cycle.warned/60.0))),beat(gone,cycle.warned/60.0))
+   mark(land,wide*bounce,wide*.8*bounce,Color(-1,1,f,beat(gone,cycle.warned/60.0)),Color(RED,pop))
+   cover(land,Vector2(wide*.5,wide*.4),false,maxf(.02,pop))
+   threats.append([land,wide*.5,gone])
+   var ball:=grown*lerpf(.25,1.15,f*f)*(1+.12*sin(gone*lerpf(12,50,f)))
+   for k in 12:
+    var life:=fposmod(gone*lerpf(.9,2.4,f)+k*.61803,1.0)
+    var way:=Vector2.from_angle(k*2.39996+i)
+    var far:=grown*3.6*pow(1-life,1.5)
+    needle(arm+Vector3(way.x*far,way.y*far*.8,.5),-way,grown*.20,grown*1.3*(1-life*.6),Color(1,lerpf(.3,.65,life),.2,smoothstep(0,.25,life)*smoothstep(0,.15,f)))
+   stand(arm+Vector3(0,0,.5),ball,ball,0,Color(-1,7,0,0),Color(1,1,1,smoothstep(0,.12,f)))
+   # A thread of light finds the spot just before the blow.
+   if left<.35: place_beam(arm,land+UP*.1,.16*grown,Color(1,1,1,.5+.5*sin(left*90)))
+   continue
+  var ending:=smoothstep(0,.22,left)
+  path(land,clear,maxf(.02,ending),1.0)
+  mark(land,wide,wide*.8,Color(-1,1,1,1),Color(RED,ending))
+  cover(land,Vector2(wide*.5,wide*.4),false,1.0)
+  threats.append([land,wide*.5,since+2.0])
+  var last:=Vector3(INF,0,0)
+  for k in range(trail.size()-1,-1,-1):
+   if trail[k][2]==i:
+    last=trail[k][0]
+    break
+  if last.x==INF or last.distance_to(land)>STEP:
+   trail.append([land,b.time,i])
+  var thick:=grown*.36*(1+1.2*exp(-since*10))*(1+.10*sin(b.time*67+i))*ending
+  place_beam(arm,land+Vector3(0,.1,.35),thick,Color.WHITE)
+  var ball:=grown*(.80+.9*exp(-since*9))*ending
+  stand(arm+Vector3(0,0,.5),ball,ball,0,Color(-1,7,0,0),Color.WHITE)
+  stand(land+UP*.5,3.0,3.0,0,Color(-1,3,0,0),Color(1,.55,.2,.95*ending))
+  stand(land+UP*.4,1.3,1.3,0,Color(-1,3,0,0),Color(1,.97,.88,ending))
+  for k in 9:
+   var life:=fposmod(b.time*2.6+k*.37+i*.2,1.0)
+   var way:=sin(k*12.9+i*5)*4.4
+   needle(land+Vector3(way*life,.4+7*life*(1-life),.8),Vector2(way,7*(1-2*life)).normalized(),.18,1.2*(1-life)+.3,Color(1,.72,.30,1-life*.6))
+  burn(land,6.0,1.3*ending)
+# The deadly road under a beam: from the bite up to where she could walk below.
+var paths:=[] # from, to, half width, strength
+const PATH_HALF:=1.0
+func path(from:Vector3,to:Vector3,strength:float,flash:float):
+ paths.append([from,to,PATH_HALF,strength])
+ if ringed>=RINGS or strength<=.01: return
+ var along:=to-from
+ var side:=Vector3(-along.z,0,along.x).normalized()
+ var middle:=(from+to)*.5
+ rings.set_instance_transform(ringed,Transform3D(Basis(side*PATH_HALF*2,along,Vector3.UP),Vector3(middle.x,.225,middle.z)))
+ rings.set_instance_color(ringed,Color(RED,strength))
+ rings.set_instance_custom_data(ringed,Color(-1,11,along.length(),flash))
+ ringed+=1
+
+func cinders(b:Battle):
+ while not trail.is_empty() and b.time-trail[0][1]>EMBER: trail.pop_front()
+ for k in trail.size():
+  var age:float=b.time-trail[k][1]
+  var at:Vector3=trail[k][0]
+  mark(at,1.9,1.5,Color(-1,10,age,fposmod(k*.37+trail[k][1],1.0)),Color.WHITE)
+  # Small flames lick up behind the beam.
+  if k%3==0 and age<1.1: blast(at+Vector3(0,0,.4),1.3+.35*sin(k*2.4),age*1.1,k%2==1)
 
 func volley(b:Battle,spot:Callable,titan,grown:float):
  var cycle=b.special

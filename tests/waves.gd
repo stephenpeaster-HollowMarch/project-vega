@@ -239,6 +239,9 @@ func _init():
    f.volley=INF
    f.tick(1.0/60)
    assert(f.boss>0 and f.boss_y<200)
+   if act==0:
+    twin_beams(f,dodge)
+    continue
    while f.strike_left<=0: f.tick(1.0/60)
    assert(f.time-f.boss_at<2 and f.boss_y<Battle.LINE-300)
    if act==2: f.stand_x=f.gap_x if dodge else f.gap_x+(130 if f.gap_x<270 else -130)
@@ -258,3 +261,30 @@ func _init():
    assert(absi(lost-roundi(100*share))<=5 and lost>=Battle.FIERCE_LEAST,"act %d dodge %s lost %d"%[act,dodge,lost])
  print("Passed carry-over, rest, lane marking, dodge and difficulty checks.")
  quit()
+
+# The first boss opens with a beam from each arm. Standing still costs a life
+# and part of the squad, stepping out of their way only the small share.
+func twin_beams(f:Battle,dodge:bool):
+ while not f.special_on: f.tick(1.0/60)
+ while f.special.phase!=f.special.Phase.WARNING: f.tick(1.0/60)
+ assert(f.special.kind=="twins" and f.special.zones.size()==2 and f.time-f.boss_at<2)
+ assert(f.special.ticks_left>=84 and f.strike_left<=0)
+ f.recruits=100
+ var life:=f.health
+ var lost:=0
+ var gap:=INF
+ while f.special_on:
+  f.volley=INF
+  var here:=Vector2(f.stand(),f.stand_y)
+  if dodge and f.special.covers(here,f):
+   var way:Vector2=f.special.refuge(here)
+   f.stand_x=move_toward(here.x,way.x,560.0/60)
+   f.stand_y=move_toward(here.y,way.y,330.0/60)
+  f.tick(1.0/60)
+  lost+=f.casualties
+  if f.special_on and f.special.zones.size()==2: gap=minf(gap,f.special.zones[0].center.distance_to(f.special.zones[1].center))
+ assert(f.health==life-(0 if dodge else 1))
+ var share:float=Battle.SPECIAL_MISS[0] if dodge else Battle.FIERCE_HIT[0]
+ assert(absi(lost-roundi(100*share))<=5 and lost>=Battle.FIERCE_LEAST)
+ # The two never close in on the same spot.
+ assert(gap>40)

@@ -72,6 +72,23 @@ void fragment() {
    float sheath = smoothstep(0.62, 0.34, x);
    ALBEDO = mix(tint.rgb, vec3(1.0, 0.96, 0.90), core);
    ALPHA = max(sheath, pow(max(0.0, 1.0 - x), 2.0) * 0.7) * tint.a;
+  } else if (cut.y > 10.5) {
+   // The road under a beam: red, with arrows running down towards the bite.
+   float edge = smoothstep(0.80, 0.86, abs(p.x));
+   float lane = fract(UV.y * cut.z * 0.55 - abs(p.x) * 0.35 - clock * 1.8);
+   float arrow = smoothstep(0.0, 0.04, lane) * smoothstep(0.42, 0.38, lane) * step(abs(p.x), 0.74);
+   ALBEDO = mix(tint.rgb, vec3(1.0, 0.84, 0.78), max(arrow * 0.55, edge * 0.35));
+   ALPHA = max(edge * 0.95, 0.34 + arrow * 0.42 + cut.w * 0.18) * tint.a * smoothstep(0.0, 0.18, UV.y);
+  } else if (cut.y > 9.5) {
+   // One step of a burnt trail: charred, with cracks that glow and cool.
+   vec2 q = p * 1.7 + cut.w * 31.0;
+   float n = mist(q * 1.6) * 0.6 + mist(q * 3.7) * 0.4;
+   float burnt = smoothstep(0.95, 0.50, d + (n - 0.5) * 0.8);
+   float vein = 1.0 - smoothstep(0.0, 0.12, abs(mist(q * 1.2 + 9.0) - 0.5));
+   float heat = exp(-cut.z * 1.5);
+   float glow = clamp(vein * (0.2 + 1.2 * heat) * smoothstep(2.6, 1.0, cut.z) + exp(-cut.z * 5.0) * (1.0 - d), 0.0, 1.0);
+   ALBEDO = mix(vec3(0.060, 0.045, 0.045), mix(vec3(0.85, 0.12, 0.02), vec3(1.0, 0.86, 0.45), heat), glow);
+   ALPHA = burnt * mix(0.72, 1.0, glow) * (1.0 - smoothstep(1.9, 2.8, cut.z)) * tint.a;
   } else if (cut.y > 8.5) {
    // The great beam: plasma racing down a column, white inside, ragged red outside.
    float run = clock * 9.0;

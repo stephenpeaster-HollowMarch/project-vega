@@ -47,6 +47,8 @@ func _init():
     b.tick(1.0/60)
    print("level ",level," pilot ",pilot," stage ",b.stage," result '",b.result,"' t ",snappedf(b.time,.1)," squad ",b.recruits," hp ",b.health," moves ",moves.keys())
    assert(b.stage==1)
- assert(all.size()==3)
+ # The twin beams between them, and each of the three big ones.
+ all.erase("")
+ assert(all.size()==4 and all.has("twins"))
  print("Passed the first boss with the whole long-range set.")
  quit()

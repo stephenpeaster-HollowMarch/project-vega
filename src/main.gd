@@ -561,7 +561,11 @@ func fling_soldiers():
    if shot.blown==b.time:
     each=7
     spot.call(shot.center.x,shot.center.y,230.0)
-  if b.special_at==b.time and b.special.kind!="volley":
+  if b.special.kind=="twins" and b.special.phase==1 and b.special.ticks_left%13==0:
+   # Whoever a roaming beam runs into goes up.
+   each=1 if b.special_at!=b.time else 3
+   for zone in b.special.zones: spot.call(zone.center.x,zone.center.y+8,105.0 if each==1 else 170.0)
+  elif b.special_at==b.time and b.special.kind!="volley":
    for zone in b.special.zones:
     if zone.has("center"): spot.call(zone.center.x,zone.center.y,150.0)
     elif b.special.kind=="laser":
@@ -613,10 +617,11 @@ func shake_at(seconds:float)->Vector2:
  for hit in [[b.last_strike,.55,1.0 if b.last_dodge!=b.last_strike else .35],[b.boss_at+.72 if b.boss>0 else -10.0,.6,.85],[jolted_at,.28,.42]]:
   var age:float=seconds-hit[0]
   if age>=0 and age<hit[1]: trauma=maxf(trauma,hit[2]*(1-age/hit[1]))
- if b.special and b.artillery():
+ if b.special and b.fierce and b.stage==0:
   # His shells jolt the bridge as they land, the beam makes it tremble.
   var since:float=seconds-b.special_at
   if b.special.kind=="missiles" and since>=0 and since<.8: trauma=maxf(trauma,.95*(1-since/.8))
+  if b.special.kind=="twins" and b.special_on and b.special.phase==1: trauma=maxf(trauma,maxf(.22,.65*(1-since/.4)))
   if b.special.kind=="laser" and b.special_on and b.special.phase==1: trauma=maxf(trauma,maxf(.42,.95*(1-since/.5)))
   for shot in b.special.shots:
    var ago:float=seconds-shot.blown

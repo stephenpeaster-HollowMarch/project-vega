@@ -8,6 +8,9 @@ uniform float strength;
 uniform vec4 room;      // the reach: left, far, right, near, in metres
 uniform vec4 holes[12]; // middle x and z, half width and depth; a negative width is a strip
 uniform int count;
+uniform vec4 paths[4];  // the road under a slanting beam: from x and z, to x and z
+uniform int ways;
+uniform float path_half;
 varying vec3 at;
 void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float box(vec2 p, vec2 h) { vec2 d = abs(p) - h; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
@@ -20,6 +23,12 @@ void fragment() {
   vec2 q = p - holes[i].xy;
   vec2 h = abs(holes[i].zw);
   gap = min(gap, holes[i].z < 0.0 ? box(q, h) : (length(q / h) - 1.0) * min(h.x, h.y));
+ }
+ for (int i = 0; i < ways; i++) {
+  vec2 along = paths[i].zw - paths[i].xy;
+  vec2 q = p - paths[i].xy;
+  float t = clamp(dot(q, along) / max(dot(along, along), 0.001), 0.0, 1.0);
+  gap = min(gap, length(q - along * t) - path_half);
  }
  float d = min(room_edge, gap - 0.12);
  float px = max(fwidth(d), 0.001);

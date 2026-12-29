@@ -103,12 +103,12 @@ func pod(side:int)->Vector3:
  var name:="Left" if side>0 else "Right"
  return place_of(name+"Arm")+parent.global_basis*Vector3(0,.42,-.1)
 
+# The mouth of the barrel, measured on the model: it lies on the hand bone's own
+# axis, a quarter of a unit out, whichever way the arm points.
+const MUZZLE:=.25
 func cannon(side:int)->Vector3:
- # The barrel runs from the elbow through the hand.
- var name:="Left" if side>0 else "Right"
- var hand:=place_of(name+"Hand")
- var tip:=hand+(hand-place_of(name+"ForeArm")).normalized()*.36*parent.global_basis.get_scale().x
- return tip+parent.global_basis*Vector3(side*.10,-.05,0)
+ var hand:Transform3D=skeleton.global_transform*skeleton.get_bone_global_pose(bones["LeftHand" if side>0 else "RightHand"])
+ return hand*Vector3(-.004,MUZZLE,.004)
 
 func chest()->Vector3:
  return place_of("Spine2")+(parent.global_basis*Vector3.BACK)*.45

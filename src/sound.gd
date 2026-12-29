@@ -39,6 +39,9 @@ func artillery(b):
  var due:=[]
  match cycle.kind:
   "missiles": due=[["d_launch",35,-1],["d_fall",cycle.warned-62,-3]]
+  "twins":
+   due=[["lock",2,-5],["d_charge",cycle.warned-70,-6]]
+   if cycle.phase==cycle.Phase.ACTIVE and cycle.ticks_left in [150,84]: play("h_laser",-7,1.15)
   "laser":
    due=[["d_charge",cycle.warned-104,1]]
    if cycle.phase==cycle.Phase.WARNING: charge(cycle)
@@ -168,7 +171,7 @@ func listen(b):
   artillery(b)
   if b.special_at!=seen.get("blow",-10.0) and b.special_at==b.time:
    seen.blow=b.special_at
-   for part in {"missiles":[["d_blast",0,1.0]],"laser":[["d_beam",2,.92],["orbital",-5,.72],["boom",-3,.62]],"volley":[],"pound":[["stomp",-1,.85]],"scythe":[["bars",-3,.7],["cannons",-12,1.7]],"acid":[["mortar",-7,.7]],"drones":[["boom",-5,1.4]],"saws":[["drum",-3,1.35]],"magnet":[["repulse",-4,.75]],"furnace":[["orbital",-5,.8]]}[b.special.kind]: play(part[0],part[1],part[2])
+   for part in {"missiles":[["d_blast",0,1.0]],"laser":[["d_beam",2,.92],["orbital",-5,.72],["boom",-3,.62]],"volley":[],"twins":[["d_beam",-3,1.35],["h_laser",-5,1.2]],"pound":[["stomp",-1,.85]],"scythe":[["bars",-3,.7],["cannons",-12,1.7]],"acid":[["mortar",-7,.7]],"drones":[["boom",-5,1.4]],"saws":[["drum",-3,1.35]],"magnet":[["repulse",-4,.75]],"furnace":[["orbital",-5,.8]]}[b.special.kind]: play(part[0],part[1],part[2])
  if b.last_strike!=seen.strike:
   seen.strike=b.last_strike
   play(["cannons","queen","drum"][b.stage],-3 if b.wounds else -10)

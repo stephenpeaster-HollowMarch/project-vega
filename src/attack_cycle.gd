@@ -17,6 +17,15 @@ const ARTILLERY=[
  {"kind":"laser","warn":126,"active":78,"rest":54},
  {"kind":"volley","warn":48,"active":282,"rest":54},
 ]
+# His lighter blow between the big ones: a beam from each arm bites into the
+# road and wanders. One hunts her, the other crosses the deck on its own way.
+const TWINS=[{"kind":"twins","warn":84,"active":216,"rest":54}]
+const TWIN_ROUND:=26.0
+const HUNT:=100.0 # units a second at first, less than a fifth of her own pace
+const CROSS:=145.0
+const TURN:=2.4 # how quickly the hunter can change its mind
+var drift:Array[Vector2]=[]
+var pace:=1.0 # by difficulty
 const SHELLS:=4
 const SHELL_EVERY:=56 # ticks between two shots
 const SHELL_FLIGHT:=88 # ticks from the mark to the blow
@@ -84,7 +93,9 @@ func intercept(x:float)->bool:
    return true
  return false
 
+var _fight:WeakRef # the battle it belongs to, for pilots that ask the way out
 func _start(b):
+ _fight=weakref(b)
  var available:=mini(_list.size(),first+int(b.boss*3<=b.boss_max*2)+int(b.boss*3<=b.boss_max))
  index=(index+1)%available
  var entry:Dictionary=_list[index]
@@ -104,6 +115,13 @@ func _start(b):
  beat=0
  match kind:
   "volley": pass
+  "twins":
+   # One lands on her, the other on her short side: the long side is the way out.
+   var over:float=maxf(LEFT+20,_target.x-190) if _target.x<LEFT+WIDTH*.5 else minf(LEFT+WIDTH-20,_target.x+190)
+   var arm:=1 if _target.x>=over else -1
+   zones.append({"center":_target,"radius":TWIN_ROUND,"arm":arm})
+   zones.append({"center":Vector2(clampf(over,LEFT+20,LEFT+WIDTH-20),TOP+HEIGHT*.15),"radius":TWIN_ROUND,"arm":-arm})
+   drift=[Vector2.ZERO,Vector2(signf(_target.x-over)*CROSS,0)]
   "stomp":
    zones.append({"center":_target,"radius":b.MARK_HALF})
   "missiles":
@@ -171,6 +189,7 @@ func striking()->float: return 1.0-float(ticks_left)/_list[index].active if phas
 func refuge(at:Vector2)->Vector2:
  match kind:
   "laser","scythe","magnet": return Vector2(at.x,safe_y)
+  "twins": return dodge_twins(at,_fight.get_ref())
   "volley":
    # The nearest spot on her row that no shell is about to hit.
    for step in 60:
@@ -188,7 +207,10 @@ func refuge(at:Vector2)->Vector2:
    return best
  return Vector2(gap_x,at.y)
 
+# For pilots: is this a place to leave? A roaming beam counts while it is near.
 func covers(at:Vector2,b)->bool:
+ if kind=="twins":
+  return room_at(at,b,.25)<2.7
  for zone in zones:
   if zone.has("rect"):
    if zone.rect.grow(9).has_point(at): return true
@@ -215,6 +237,77 @@ func fire(b)->bool:
    if b.on_spot(shot.center.x,shot.center.y,shot.radius): struck=true
  return struck
 
+func wander(b):
+ const DT:=1.0/60
+ var age:float=(_list[index].active-ticks_left)*DT
+ # The hunter swings round after her, but it tires: one good dash shakes it
+ # off, and it can never press her into a corner.
+ var way:Vector2=(Vector2(b.stand(),b.stand_y)-zones[0].center)*Vector2(1,1.6)
+ drift[0]=drift[0].lerp(way.limit_length(HUNT*pace*(1-.75*striking())),1-exp(-TURN*DT))
+ zones[0].center+=drift[0]*Vector2(1,.6)*DT
+ # The other runs from rail to rail and weaves up and down the deck.
+ var next:Vector2=zones[1].center
+ next.x+=drift[1].x*pace*DT
+ if next.x<LEFT+12 or next.x>LEFT+WIDTH-12:
+  drift[1].x=-drift[1].x
+  next.x=clampf(next.x,LEFT+12,LEFT+WIDTH-12)
+ # It bites far up the deck, so there always is room to slip past behind it.
+ next.y=move_toward(next.y,TOP+HEIGHT*(.13+.11*sin(age*4.0+serial)),150*DT)
+ zones[1].center=next
+ zones[0].center=zones[0].center.clamp(Vector2(LEFT,TOP),Vector2(LEFT+WIDTH,TOP+HEIGHT))
+
+# The beams come down at a slant. Under their last stretch there is no room to
+# stand, so the road beneath it is as deadly as the spot where they bite.
+const BEAM_HALF:=.9 # metres to each side
+const HEAD_ROOM:=.23 # share of the way where the beam is lower than she is tall
+const MUZZLE_X:=5.6
+const MUZZLE_Z:=[[129.0,-80.0],[195.0,-41.0],[261.0,-22.5],[327.0,-8.6],[393.0,-.8],[459.0,5.7],[591.0,8.4],[657.0,11.7],[710.0,15.2]]
+static func metres(at:Vector2,b)->Vector2: return Vector2((at.x-270)*b.ACROSS,b.depth(at.y))
+static func muzzle(arm:int,b)->Vector2:
+ var z:float=MUZZLE_Z[-1][1]
+ for i in range(1,MUZZLE_Z.size()):
+  if b.boss_y<=MUZZLE_Z[i][0]:
+   z=remap(maxf(b.boss_y,MUZZLE_Z[i-1][0]),MUZZLE_Z[i-1][0],MUZZLE_Z[i][0],MUZZLE_Z[i-1][1],MUZZLE_Z[i][1])
+   break
+ return Vector2(arm*MUZZLE_X,z)
+
+# From where a beam bites to where it is high enough to walk under, in metres.
+static func under(zone:Dictionary,b)->PackedVector2Array:
+ var bite:=metres(zone.center,b)
+ return PackedVector2Array([bite,bite+((muzzle(zone.arm,b)-bite)*HEAD_ROOM).limit_length(11.0)])
+
+static func beneath(at:Vector2,zone:Dictionary,b)->bool:
+ var path:=under(zone,b)
+ var here:=metres(at,b)
+ return here.distance_to(Geometry2D.get_closest_point_to_segment(here,path[0],path[1]))<=BEAM_HALF
+
+# A step out of reach of both beams, away from where they are heading.
+func dodge_twins(at:Vector2,b)->Vector2:
+ var best:=at
+ var most:=-INF
+ for k in 30:
+  for row in [TOP+14,TOP+HEIGHT*.5,TOP+HEIGHT-14]:
+   var spot:=Vector2(LEFT+WIDTH*k/29.0,row)
+   var score:=minf(room_at(spot,b,.4),5.0)-.010*spot.distance_to(at)
+   # Never through a beam to get there.
+   for zone in zones:
+    var path:=under(zone,b)
+    if Geometry2D.segment_intersects_segment(metres(at,b),metres(spot,b),path[0]+(path[0]-path[1]).normalized()*1.4,path[1])!=null: score-=4
+   if score>most:
+    most=score
+    best=spot
+ return best
+
+# Metres to the nearest danger, now and a moment ahead.
+func room_at(at:Vector2,b,ahead:=0.0)->float:
+ var here:=metres(at,b)
+ var near:=INF
+ for i in zones.size():
+  for later in [0.0,ahead]:
+   var path:=under({"center":zones[i].center+drift[i]*later,"arm":zones[i].arm},b)
+   near=minf(near,here.distance_to(Geometry2D.get_closest_point_to_segment(here,path[0],path[1])))
+ return near
+
 func step(b)->bool:
  if ticks_left==0:
   match phase:
@@ -238,6 +331,7 @@ func step(b)->bool:
     r.position.y=TOP+progress*(HEIGHT-26)
     r.size.y=26
    zone.rect=r
+ if kind=="twins" and phase==Phase.ACTIVE: wander(b)
  ticks_left-=1
  if kind=="volley": return phase==Phase.ACTIVE and fire(b)
  if phase!=Phase.ACTIVE or _hit: return false
@@ -249,7 +343,7 @@ func step(b)->bool:
    if point.x<r.position.x or point.x>r.end.x or point.y<r.position.y or point.y>r.end.y: continue
   elif zone.has("polygon"):
    if not Geometry2D.is_point_in_polygon(point,zone.polygon): continue
-  elif not b.on_spot(zone.center.x,zone.center.y,zone.radius): continue
+  elif not b.on_spot(zone.center.x,zone.center.y,zone.radius) and not (kind=="twins" and beneath(point,zone,b)): continue
   _hit=true
   return true
  return false

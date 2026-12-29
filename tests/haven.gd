@@ -6,7 +6,7 @@ const Battle=preload("res://src/battle.gd")
 func _init(): call_deferred("run")
 func run():
  var fails:=[]
- for job in [["boss",0],["boss",1],["boss",2],["boss",1,90],["boss",1,450],["boss",2,450],["move",0],["move",1],["move",2]]:
+ for job in [["boss",0],["boss",1],["boss",2],["boss",1,90],["boss",1,450],["boss",2,450],["move",0],["move",1],["move",2],["move",3],["move",3,90]]:
   var g=Game.new()
   root.add_child(g)
   g.set_physics_process(false)
@@ -51,6 +51,7 @@ func safe(b,at:Vector2)->bool:
    if zone.has("rect") and zone.rect.has_point(at): return false
    if zone.has("polygon") and Geometry2D.is_point_in_polygon(at,zone.polygon): return false
    if zone.has("center") and inside(at,zone.center,zone.radius): return false
+   if zone.has("arm") and b.special.beneath(at,zone,b): return false
  if b.strike_left>0 and not b.special_on:
   match b.stage:
    Battle.Boss.DREADNOUGHT:

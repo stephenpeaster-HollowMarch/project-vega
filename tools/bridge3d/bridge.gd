@@ -1252,6 +1252,10 @@ func endangered(at:Vector3)->float:
    var way:=Vector2(maxf(0,absf(at.x-zone[0].x)-.7)/zone[1].x,maxf(0,ahead-HIDES if ahead>0 else -ahead)/zone[1].y)
    var far:float=maxf(way.x,way.y) if zone[2] else way.length()
    most=maxf(most,zone[3]*(1-smoothstep(.95,1.25,far)))
+ for line in siege.paths:
+  var here:=Vector2(at.x,at.z-HIDES*.5)
+  var far:=here.distance_to(Geometry2D.get_closest_point_to_segment(here,Vector2(line[0].x,line[0].z),Vector2(line[1].x,line[1].z)))
+  most=maxf(most,line[3]*(1-smoothstep(line[2]+.4,line[2]+1.3,far)))
  return most
 
 # The squad sees shells coming. Whoever stands in a circle backs out of it to
@@ -1436,6 +1440,11 @@ func aim_of(b:Battle)->Dictionary:
    else: x=13.0
    out.yaw=atan2(x,actor_world(270,row).z-boss.position.z)*1.5*ready*after
    out.bow=.42*ready*after
+  "twins":
+   # Both arms up, each kicking a little as its beam bites.
+   for i in 2:
+    out.lift[i]=after*(smoothstep(0,.6,cycle.warning()) if cycle.phase==cycle.Phase.WARNING else 1.0)
+    if cycle.phase==cycle.Phase.ACTIVE: out.kick[i]=.35*exp(-(b.time-b.special_at)*3)+.05*sin(b.time*40+i)
   "volley":
    out.yaw=atan2(spot,actor_world(270,row).z-boss.position.z)*after
    for i in 2: out.lift[i]=after*(smoothstep(0,.8,cycle.warning()) if cycle.phase==cycle.Phase.WARNING else 1.0)
@@ -1818,7 +1827,7 @@ func sync(b:Battle,x:float,formation):
  # Where whole lanes are struck, the free lane is painted as far up the road.
  for zone in marks:
   if zone[2] and zone[1].y>8: top=minf(top,zone[0].z-zone[1].y)
- danger.shelter(marks,Rect2(near_left.x-1.2,top,far_right.x-near_left.x+2.4,far_right.z+1.4-top),b.time)
+ danger.shelter(marks,Rect2(near_left.x-1.2,top,far_right.x-near_left.x+2.4,far_right.z+1.4-top),b.time,siege.paths if marks.size()>0 else [])
  lit=lanes[b.aim_lane()]
  for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0
