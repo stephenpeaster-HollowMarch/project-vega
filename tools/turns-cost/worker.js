@@ -1,7 +1,7 @@
 window.startTurns = buf => {
   const bench = window.turnBench
   bench.start = Math.round(performance.now())
-  if (bench.mode==="baseline") return
+  if (bench.mode==="baseline" || bench.mode==="control") return
   const data = new Uint8Array(buf).slice(bench.offset, bench.offset+bench.size)
   async function unpack({data}) {
     let decoder, frame

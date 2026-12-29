@@ -11,9 +11,15 @@ func now()->int:
 func _ready():
  var entry:=now()
  var bench=JavaScriptBridge.get_interface("turnBench")
- if bench.mode!="baseline":
+ var frames:=0
+ if bench.mode=="control":
+  for i in int(bench.frames):
+   await get_tree().process_frame
+   frames+=1
+ elif bench.mode!="baseline":
   while not bench.ready and now()-entry<5000:
    await get_tree().process_frame
+   frames+=1
   if not bench.ready or bench.failed:
    print("CPU FAIL decoder")
    return
@@ -28,6 +34,7 @@ func _ready():
   atlas.take_over_path(ATLAS)
   pixels.clear()
   print("CPU worker callback=",bench.callback," wait=",received-entry," copy=",copied-received," texture=",now()-copied)
+ var construct:=now()
  var game=Game.new()
  game.save_records=save_records
  add_child(game)
@@ -36,7 +43,7 @@ func _ready():
   print("CPU FAIL binding")
   return
  await RenderingServer.frame_post_draw
- print("CPU DONE ",bench.mode," pack=",bench.start," entry=",entry," loaded=",loaded," draw=",now())
+ print("CPU DONE ",bench.mode," pack=",bench.start," entry=",entry," frames=",frames," construct=",construct," loaded=",loaded," draw=",now())
 
 func matches_reference(pixels:PackedByteArray)->bool:
  var config:=ConfigFile.new()
