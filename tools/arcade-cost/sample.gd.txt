@@ -1,0 +1,141 @@
+var bench_ready:=0
+var bench_open:=0
+var bench_costs:=[]
+
+func fail_bench(reason:String):
+ print("CPU FAIL ",reason)
+ get_tree().quit(1)
+
+func first_frame():
+ var now:=Time.get_ticks_usec()
+ if not cabinet_menu or arcade.show!=arcade.Show.MENU or arcade.paint_us<=0:
+  return fail_bench("no title")
+ print("CPU menu us ready ",now-bench_ready," open ",now-bench_open," paint ",arcade.paint_us)
+ report_sheets("title")
+ run_bench()
+
+func run_bench():
+ for i in 90:
+  if battlefield.warm_frames<0 and arcade.age>.35: break
+  await RenderingServer.frame_post_draw
+ if battlefield.warm_frames>=0: return fail_bench("cold world")
+ await get_tree().process_frame
+ var tap:=InputEventScreenTouch.new()
+ tap.pressed=true
+ tap.position=arcade.CAB_BUTTON.get_center()
+ var start:=Time.get_ticks_usec()
+ _input(tap)
+ if arcade.press_at<0: return fail_bench("button")
+ var frame_start:=start
+ for i in 90:
+  await RenderingServer.frame_post_draw
+  if playing: break
+  await get_tree().process_frame
+  frame_start=Time.get_ticks_usec()
+ if not playing or not in_3d(): return fail_bench("deployment")
+ var now:=Time.get_ticks_usec()
+ print("CPU tap to gameplay us ",now-start," first gameplay frame us ",now-frame_start)
+ report_sheets("play")
+ for i in 200:
+  if not arcade.busy(): break
+  await RenderingServer.frame_post_draw
+ if arcade.busy(): return fail_bench("zoom")
+ set_physics_process(false)
+ set_process(false)
+ for screen in ["continue","board"]:
+  await get_tree().process_frame
+  arcade.paint_us=0
+  start=Time.get_ticks_usec()
+  if screen=="continue": arcade.open(0,21350,false,false)
+  else: arcade.board()
+  await RenderingServer.frame_post_draw
+  if arcade.paint_us<=0: return fail_bench("missing "+screen)
+  print("CPU ",screen," us first ",Time.get_ticks_usec()-start," paint ",arcade.paint_us)
+ arcade.close()
+ await stress_bench()
+
+func stress_bench():
+ # Freeze a real sweep halfway through its active phase. Only change
+ # the tested uniform between blocks, leaving the rest of the frame intact.
+ guiding=false
+ b.time=32
+ b.head=0
+ b.threats.clear()
+ for i in 1000: b.threats.append(680.-i*.53)
+ b.recruits=256
+ b.boss_max=2000
+ b.boss=550
+ b.boss_at=24
+ b.boss_y=335
+ b.special_on=true
+ b.special_at=b.time-.3
+ b.special=Battle.AttackCycle.new(101)
+ b.special.index=1
+ b.special._start(b)
+ b.special.phase=Battle.AttackCycle.Phase.ACTIVE
+ b.special.ticks_left=18
+ b.boost=Battle.OVERDRIVE_TIME-1.5
+ queue_redraw()
+ for i in 4: await RenderingServer.frame_post_draw
+ var scene=battlefield
+ var lamps=scene.siege.fires
+ if not is_finite(scene.siege.beam_x) or lamps.size()<2 or not dark_world.visible:
+  return fail_bench("missing beam or boost")
+ print("CPU natural lights ",lamps.size()/2," boxes ",dark_world.paint.get_shader_parameter("goods_count")," viewport ",get_viewport().size)
+ # Pad with valid lines and pickup rectangles for the requested worst case.
+ var lines:=PackedVector4Array()
+ var boxes:=PackedVector4Array()
+ for i in 8:
+  var idx:int=2*(i%(lamps.size()/2))
+  lines.append(lamps[idx])
+  lines.append(lamps[idx+1])
+ for i in 14: boxes.append(Vector4(85+370*(i%2),245+90*(i/2),32,40))
+ scene.march.set_shader_parameter("lamps",lines)
+ scene.march.set_shader_parameter("lamp_count",8)
+ dark_world.paint.set_shader_parameter("goods",boxes)
+ dark_world.paint.set_shader_parameter("goods_count",14)
+ for key in ["lamp_count","goods_count"]:
+  var mat:ShaderMaterial=scene.march if key=="lamp_count" else dark_world.paint
+  var count:=8 if key=="lamp_count" else 14
+  for active in [true,false,false,true]:
+   var n:int=count if active else 0
+   mat.set_shader_parameter(key,n)
+   for i in 3: await RenderingServer.frame_post_draw
+   var times:=[]
+   var last:=Time.get_ticks_usec()
+   for i in 10:
+    await RenderingServer.frame_post_draw
+    var now:=Time.get_ticks_usec()
+    times.append(now-last)
+    last=now
+    if mat.get_shader_parameter(key)!=n or scene.swarm.visible_instance_count!=1000:
+     return fail_bench("unstable "+key)
+   print("CPU ",key," ",n," ",JSON.stringify(times))
+ var spots=scene.ally_spots(24)
+ if spots.is_empty(): return fail_bench("no launch positions")
+ for i in 26:
+  var spot=spots[i%spots.size()]
+  var body=knock.launch(spot,Vector2(270,600),b.time-.18,i,true)
+  body.place=scene.ally_place(spot[0])
+  knock.bodies.append(body)
+ for i in 24:
+  queue_redraw()
+  await RenderingServer.frame_post_draw
+ if bench_costs.size()<24: return fail_bench("missing knock samples")
+ print("CPU knock26 ",JSON.stringify(bench_costs.slice(4)))
+ select(1)
+ begin_run()
+ queue_redraw()
+ for i in 2: await RenderingServer.frame_post_draw
+ report_sheets("switch")
+ if battlefield.nyx_film.sheets.size()!=2: return fail_bench("nyx sheets")
+ print("CPU DONE")
+
+func report_sheets(phase:String):
+ var active:=[]
+ for who in ["vega","nyx"]:
+  for page in ["play","scene"]:
+   var label:String=who+"_"+page
+   if ResourceLoader.has_cached("res://stage/"+label+".png"):
+    active.append(label)
+ print("CPU cached ",phase," ",JSON.stringify(active))
