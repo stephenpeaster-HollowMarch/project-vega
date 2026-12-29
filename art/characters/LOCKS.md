@@ -12,6 +12,8 @@ Sheet: `vega/sheet.jpg` (the approved v04 master, unchanged)
 
 Weapon lock: about as long as her torso and head together, thick as her thigh. Back to front: open shoulder stock, black body with gold trim, pistol grip underneath, small orange vent group, large group of three orange bars, wide round orange muzzle. Fight: right hand on the pistol grip, left hand under the front, muzzle at the enemy. Rest: stock on the ground, muzzle up, hand round the body.
 
+After a lost fight: `vega/battle-worn.jpg` (approved December 29). Same costume with realistic rips: crop top torn at the neckline and hem with a little cleavage, jacket full of tears and burns, bandaged arm, scraped knees, soot.
+
 Never: solid or leather jacket, minigun, long thin barrels, blue lights, olive shorts, thigh straps, short boots.
 
 ## Nyx
@@ -23,5 +25,7 @@ Sheets: `nyx/sheet-front.jpg` when she faces us, `nyx/sheet.jpg` when she faces 
 > Adult woman, light skin, teal eyes. Long violet twin tails, black hair clips with cyan lights. Cropped translucent lilac jacket, high collar, ribbed violet cuffs and hem. Solid opaque black one-piece bodysuit up to a high neck, no see-through panel, glowing violet collar and chest seams, black buckle belt under the bust. Sheer violet skirt with a glowing hem over ONLY the bodysuit. Bare legs. Tall black boots with glowing violet seams, buckles and platform soles. Black fingerless gloves with a violet cuff. Weapon: violet and black plasma cannon, rear grip and drum, carry handle on top, twin rail barrel with glowing violet coils. Held at her RIGHT HIP with both hands.
 
 Weapon lock: about as long as her torso and head together. Back to front: rear handle, body with the round drum underneath and the carry handle on top, twin rail barrel with violet coils, open muzzle. It has NO shoulder stock. Fight: at her right hip, one hand on the rear handle, one on the carry handle, muzzle pointing where she faces. The hold picture on the sheet is seen from behind: do not copy its angle for a front view. Rest: back end on the ground, muzzle up, hand on the carry handle.
+
+After a lost fight: `nyx/battle-worn.jpg` (approved December 29). Same costume with realistic rips: bodysuit torn at the upper chest with a little cleavage and open at the stomach so the belly button shows, jacket and skirt hem torn, bandaged arm, scraped knees, soot.
 
 Never: shorts under the skirt, brown gloves, plain boots, a black skirt, the cannon on her shoulder in the game.

@@ -19,7 +19,8 @@ const CABINET:=preload("res://assets/arcade/cabinet.png")
 const DOWN:=[preload("res://assets/arcade/down.png"),preload("res://assets/arcade/nyx-down.png")]
 const PANT:=[preload("res://assets/arcade/pant.png"),preload("res://assets/arcade/nyx-pant.png")]
 # Where each kneels on the neon floor: middle, sole and width of the picture.
-const KNEEL:=[Vector3(270,565,532),Vector3(286,572,292)]
+const KNEEL:=[Vector3(270,572,470),Vector3(270,572,352)]
+const MOUTH:=[Vector2(316,240),Vector2(318,240)]
 const TYPE:=preload("res://assets/barlow/BarlowCondensed-BlackItalic.ttf")
 const ORDER:=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?!.-^v:+><"
 enum Show { OFF, CONTINUE, BOARD, DIVE, MENU }
@@ -41,7 +42,7 @@ const TALL_ART:=2412.0
 func on_cabinet(at:Vector2)->Vector2: return place()+at*zoom()
 func on_button(at:Vector2)->bool: return ((at-on_cabinet(BUTTON))*Vector2(.62,1)).length()<62*zoom()/HANG
 func on_coin(at:Vector2)->bool: return at.distance_to(on_cabinet(PANEL_COIN))<76*maxf(.8,zoom()/HANG)
-const BREATHS:=12.0 # pictures of motion a second
+const BREATHS:=8.6 # pictures of motion a second
 
 var show:int=Show.OFF
 var page:=Control.new() # behind her
@@ -710,15 +711,16 @@ func scene_back(t:float):
  for i in range(-22,23): pen.draw_line(Vector2(270+i*15,505),Vector2(270+i*170,1070),Color(1,.36,.86,.26),1.3)
  var inserted:=coin_at>=0
  var left:=clampi(ceili(COUNT-(coin_at if inserted else t))-1,0,9)
- digit(str(left),[Vector2(138,182),Vector2(76,132)][hero],.45 if inserted else .75+.25*pow(1-beat,2),[1.0,.68][hero]*(1.0 if inserted else 1+.10*pow(1-beat,6)))
- glow(Vector2(270,512),Vector2(260,44),Color(0,0,0,.75))
+ digit(str(left),Vector2(236,92),.45 if inserted else .75+.25*pow(1-beat,2),.68*(1.0 if inserted else 1+.10*pow(1-beat,6)))
+ glow(Vector2(270,560),Vector2(250,30),Color(0,0,0,.8))
 
 func scene_front(t:float):
  var inserted:=coin_at>=0
  # Her breath hangs in the cold neon air, one puff for each time she lets go.
- for k in 2 if hero==0 else 0:
-  var p:=fmod(clock*BREATHS/12.5+.35+k,2.0)
-  if p<1: glow(Vector2(250-46*p,262+8*p),Vector2(14+30*p,10+22*p),Color(.92,.92,1,.55*(1-p)*smoothstep(0,.12,p)))
+ var mouth:Vector2=MOUTH[hero]
+ for k in 2:
+  var p:=fmod(clock*BREATHS/12.5+.54+k,2.0)
+  if p<1: glow(mouth+Vector2(-10-44*p,4+10*p),Vector2(12+34*p,9+24*p),Color(.92,.92,1,.5*(1-p)*smoothstep(0,.12,p)))
  for i in 26:
   var p:=fmod(i*.618+clock*(.10+.05*(i%3)),1.0)
   pen.draw_rect(Rect2(fmod(i*97.0,540)+16*sin(clock+i),560-p*430,2.6,2.6),Color(1,.6+.12*(i%3),.3,.8*(1-p)))
