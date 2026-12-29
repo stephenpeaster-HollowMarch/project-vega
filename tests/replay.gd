@@ -13,6 +13,15 @@ func _init():
   printerr("Expected a breakwater-03 recording")
   quit(2)
   return
+ if not record.get("inputs") is String or not record.get("state") is Dictionary or record.get("tick")!=record.inputs.length():
+  printerr("Invalid input tick count or state")
+  quit(2)
+  return
+ for trace in ["aims","steering"]:
+  if record.state.has(trace) and not record.state[trace] is String:
+   printerr("Invalid trace type")
+   quit(2)
+   return
  var b = Battle.new(Battle.Hero.NYX if record.hero=="NYX" else Battle.Hero.VEGA,record.state.has("conveyor"),record.state.get("smart_targets",false))
  b.last_stand_enabled=record.state.has("strike_left")
  b.engage_y=float(record.state.get("engage_y",0))
@@ -33,9 +42,17 @@ func _init():
   return
  var offset:=0
  var aims:=Marshalls.base64_to_raw(record.state.aims) if record.state.has("aims") else PackedByteArray()
+ if record.state.has("aims") and (not b.belt or not record.state.has("steering") or aims.size()!=record.inputs.length()):
+  printerr("Invalid aim trace")
+  quit(2)
+  return
  for code in record.inputs.to_ascii_buffer():
   # One character per tick: lane, then skill, aim switch and orbital flags.
   var keys:int=code-48
+  if keys<0 or keys>=24:
+   printerr("Invalid input flags")
+   quit(2)
+   return
   b.lane=keys%3
   if (keys/3)&1: b.activate()
   if (keys/3)&2: b.set_manual(not b.manual)
@@ -65,6 +82,9 @@ func _init():
   if record.state.has("powers"): state.powers=Array(b.powers.owned).map(func(value): return float(value))
   state.strikes=b.powers.strikes
   if record.state.has("score"): state.score=float(b.score())
+  if record.state.has("ranks"): state.ranks=Array(b.ranks).map(func(value): return float(value))
+  if record.state.has("banked"): state.banked=b.banked
+  if record.state.has("wave_score"): state.wave_score=b.wave_score
   state.wall=b.powers.wall
  if b.last_stand_enabled: state.strike_left=b.strike_left
  if not b.rails_enabled:

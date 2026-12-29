@@ -155,7 +155,11 @@ func describe(game)->Dictionary:
   state.foes=b.foes.snapshot()
   state.powers=Array(b.powers.owned)
   state.strikes=b.powers.strikes
-  if b.fierce: state.score=b.score()
+  if b.fierce:
+   state.score=b.score()
+   state.ranks=Array(b.ranks)
+   state.banked=b.banked
+   state.wave_score=b.wave_score
   state.wall=b.powers.wall
  if game.battlefield and b.hazards: state.aims=Marshalls.raw_to_base64(game.aim_rows)
  if game.battlefield: state.steering=Marshalls.raw_to_base64(game.run_goals)

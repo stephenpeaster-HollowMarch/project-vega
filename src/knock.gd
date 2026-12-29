@@ -49,7 +49,7 @@ func strike(lost:int,share:float,now:float,spots:Array,hit:Vector2):
  bodies.clear()
  var seed_id:=int(now*60)%97
  var many:=clampi(ceili(spots.size()*share*2),4 if lost>=HEAVY else mini(lost,3),MOST)
- many=mini(many,spots.size())
+ many=mini(lost,mini(many,spots.size()))
  # Only the soldiers standing where it landed.
  spots.sort_custom(func(a,b): return a[1].distance_squared_to(hit)<b[1].distance_squared_to(hit))
  center=Vector2.ZERO

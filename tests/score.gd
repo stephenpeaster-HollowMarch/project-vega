@@ -2,6 +2,18 @@ extends SceneTree
 const Battle=preload("res://src/battle.gd")
 
 func _init():
+ # A reinforcement and a broken pad can land on the same simulation tick.
+ var combo:=Battle.new(0,true)
+ combo.hazards=true
+ combo.powers.owned[Battle.Powers.REINFORCE]=1
+ combo.powers.join_in=0
+ combo.fired_lane=0
+ combo.tick_powers(1.0/60)
+ combo.hit_pickup(99999)
+ assert(combo.recruits>1 and combo.gained==combo.recruits)
+ var slams=preload("res://src/slams.gd").new()
+ slams.tick(combo)
+ assert(slams.gain.amount==combo.recruits)
  # A full squad turns soldier pickups into score. They never add soldiers.
  var b:=Battle.new(0,true)
  b.recruits=256
