@@ -219,7 +219,7 @@
     } else if (!on && told) { told.remove(); told = null; }
   };
   window.belleFilm = {
-    load(n) { if (n in films) return; films[n] = null; fetch('film_' + n + '.bin').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => {
+    load(n) { if (n in films) return; films[n] = null; fetch('film_' + n + '.mp4').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => {
       const v = d.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.disableRemotePlayback = true; v.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
       v.addEventListener('canplaythrough', () => { films[n] = v; }, { once: true }); v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); v.load();
     }).catch(() => {}); },
