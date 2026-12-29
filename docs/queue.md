@@ -32,7 +32,7 @@ Rules
    - Done: sheets and locks for the Hive Queen, the Thresher, the red soldier and the runner, taken from the real game models. The art guard asks for them. New species get theirs with item 13.
 
 ## Next, oldest first
-11. Dreadnought's three big moves (missile rain, visor laser, volley) are only in the DEV menu until he approves them there. Thresher: twin saws, furnace blast and bull charge APPROVED and built December 29.
+11. DONE. Dreadnought's three big moves (missile rain, visor laser, volley) APPROVED December 29 and on in the normal fight, before the sword (flag `guns`). Thresher: twin saws, furnace blast and bull charge APPROVED and built December 29.
     - Hive Queen: sky dive, acid rain and laser drones APPROVED and built (December 29), on in the normal game. DEV, Bosses, has each one alone.
 13. New enemy species, army evolution. Weapon drops later.
     - CHOSEN December 29: all three designs of each sheet, mixed (mockups/enemies-01 w2.jpg and w3.jpg). Wave 2: A mantis = the crowd, B crawler = slow tank, C wasp soldier = the fast one, flying. Wave 3: A saw worker = the crowd, B furnace brute = tank, C drill racer = the fast one. Filmed running, sheets and locks in art/enemies.

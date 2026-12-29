@@ -188,6 +188,7 @@ func describe(game)->Dictionary:
   state.hive=b.hive
   state.yard=b.yard
   state.shop=b.shop
+  state.guns=b.guns
   state.opening=b.opened_as
   state.manual=b.manual
   state.foes=b.foes.snapshot()

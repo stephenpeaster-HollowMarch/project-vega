@@ -184,6 +184,7 @@ func begin_run():
  b.hive=b.fierce
  b.yard=b.fierce
  b.shop=b.fierce
+ b.guns=b.fierce
  if battlefield: battlefield.follow(270,10)
  x = 270
  formation=Formation.new()
@@ -554,6 +555,7 @@ func select(index: int):
  b.hive=b.fierce
  b.yard=b.fierce
  b.shop=b.fierce
+ b.guns=b.fierce
  playing = false
  x = 270
  queue_redraw()

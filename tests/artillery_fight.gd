@@ -7,7 +7,7 @@ func _init():
   for pilot in 2:
    var b:=Battle.new(pilot,true)
    b.set_level(level)
-   b.preview=true
+   b.guns=true
    # Straight to the boss with a usual squad, like the test menu does.
    b.recruits=140
    b.boss_at=1.5+level*.7+pilot*.3

@@ -72,6 +72,9 @@ func drop():
  forward=0
  aside=0
  if players.is_empty(): return
+ # The material outlives the players. Both samplers hold the last video frame.
+ paint.set_shader_parameter("film",null)
+ paint.set_shader_parameter("plain",null)
  for name in players: players[name].queue_free()
  players.clear()
 

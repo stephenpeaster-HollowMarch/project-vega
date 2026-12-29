@@ -61,7 +61,7 @@ const Powers=preload("res://src/powers.gd")
 # it weakens: one more at full health, two below two thirds, three below one.
 const AttackCycle=preload("res://src/attack_cycle.gd")
 # Bosses whose new attacks are finished and approved. The rest keep their own blow.
-const SPECIALS_READY:=[false,false,false]
+var guns:=false # off for older recordings
 # The test menu shows unfinished moves before they are approved.
 var preview:=false
 # The Queen has her big set: sky dive, acid rain, laser drones. Off for older recordings.
@@ -69,6 +69,7 @@ var hive:=false
 func sky()->bool: return hive and fierce and stage==1
 # The same for the Thresher: twin saws, furnace blast, bull charge.
 var yard:=false
+func big_guns()->bool: return guns and fierce and stage==0
 func works()->bool: return yard and fierce and stage==2
 func grown()->bool: return sky() or works()
 var only_move:=-1 # the test menu can ask for one move again and again
@@ -139,7 +140,7 @@ func tick_special():
   special_end=time
   special_on=false
   lull=SWORD_LULL if swords() else LULL
-  coming=not swords() and preview and only_move>=0 or special.kind=="twins" and (SPECIALS_READY[stage] or preview)
+  coming=not swords() and preview and only_move>=0 or special.kind=="twins" and (big_guns() or preview)
 
 func land_special(share:float):
  hit_x=stand()
@@ -212,7 +213,7 @@ func pulled(row:float)->float:
 func special_wind()->float: return special.warning() if special_on and special.phase==AttackCycle.Phase.WARNING else 0.0
 
 # His finished set of long-range moves is on.
-func artillery()->bool: return fierce and stage==0 and not swords() and not is_down() and (SPECIALS_READY[0] or preview)
+func artillery()->bool: return fierce and stage==0 and not swords() and not is_down() and (guns or preview)
 
 # He stands his ground while the missiles are in the air.
 func kneeling()->bool: return special_on and stage==0 and special.kind=="missiles"
@@ -1407,7 +1408,7 @@ func tick(dt: float):
     if fierce: strike_time=strike_pace()
     strike_left=strike_time
     strikes_made+=1
-    if fierce and boss>0 and (SPECIALS_READY[stage] or preview and stage==0 or grown()):
+    if fierce and boss>0 and (big_guns() or preview and stage==0 or grown()):
      coming=true
      lull=LULL
      strike_left=0
