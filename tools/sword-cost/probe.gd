@@ -1,0 +1,82 @@
+extends Node2D
+const Battle=preload("res://src/battle.gd")
+const Bridge=preload("res://stage/bridge.gd")
+@export var save_records:=false
+var b=Battle.new(0,true)
+var scene=Bridge.new()
+var squad=preload("res://src/formation.gd").new()
+
+func now()->float:
+ return JavaScriptBridge.eval("performance.now()")
+
+func memory(label:String):
+ print("CPU MEM ",label," textures=",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED))
+
+func block(label:String,count:int):
+ var gaps:=[]
+ var syncs:=[]
+ var previous:=now()
+ for i in count:
+  b.time+=.05
+  var start:=now()
+  scene.sync(b,270,squad)
+  syncs.append(snappedf(now()-start,.1))
+  await RenderingServer.frame_post_draw
+  var end:=now()
+  gaps.append(snappedf(end-previous,.1))
+  previous=end
+ print("CPU DATA ",JSON.stringify([label,syncs,gaps,scene.sword.shown]))
+
+func _ready():
+ add_child(scene)
+ b.opening=Battle.Opening.NONE
+ b.time=b.boss_at-.05
+ b.belt.advance(b.time,120)
+ b.recruits=120
+ for i in 90:
+  if b.boss<=0: b.tick(1.0/60)
+ if b.boss<=0:
+  print("CPU FAIL boss")
+  return
+ squad.follow(270,120)
+ scene.follow(270,1)
+ await block("warm",8)
+ await block("guns",10)
+ memory("before")
+ b.second_wind=true
+ await block("load",5)
+ var sword=scene.sword
+ print("CPU order ",sword.players.keys())
+ if sword.players.size()!=5:
+  print("CPU FAIL preload")
+  return
+ memory("loaded")
+ await block("ready",8)
+ b.go_down()
+ await block("rise",12)
+ if sword.shown!="rise":
+  print("CPU FAIL rise")
+  return
+ memory("rise")
+ b.rise_again()
+ b.time=b.down_at+sword.length("rise")
+ b.boss_y=Battle.LINE
+ b.special=b.melee
+ for clip in ["wait","chop","sweep","charge"]:
+  b.special_on=clip!="wait"
+  if b.special_on:
+   b.special.kind=clip
+   b.special.phase=b.special.Phase.WARNING
+   b.special.warned=120
+   b.special.ticks_left=50 if clip=="charge" else 104
+  await block(clip,12)
+  if sword.shown!=clip or not sword.quad.visible:
+   print("CPU FAIL ",clip)
+   return
+ memory("last")
+ var reference:WeakRef=weakref(sword.players[sword.shown].get_video_texture())
+ sword.drop()
+ for i in 12: await RenderingServer.frame_post_draw
+ memory("released")
+ print("CPU retained ",reference.get_ref()!=null)
+ print("CPU DONE")
