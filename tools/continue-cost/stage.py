@@ -7,6 +7,7 @@ import tempfile
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--prep", action="store_true")
+parser.add_argument("--resize", action="store_true")
 options = parser.parse_args()
 
 root = Path(__file__).resolve().parents[2]
@@ -19,6 +20,9 @@ for directory in ['assets', 'src']:
     shutil.copytree(root/directory, d/directory)
 shutil.copy(root/'export_presets.cfg', d)
 shutil.copy(Path(__file__).with_name('check.gd'), d)
+if options.resize:
+    check = d/"check.gd"
+    check.write_text(check.read_text().replace("RESIZE:=false","RESIZE:=true"))
 if options.prep:
     check = d/"check.gd"
     check.write_text(check.read_text().replace("PREP:=false","PREP:=true"))
@@ -28,6 +32,11 @@ arcade = d/'src/arcade.gd'
 s = arcade.read_text()+'\nvar costs:=[0,0,0,0,0]\n'
 for i, name in enumerate(['paint_back','paint_body','paint_front','digit','draw_coin']):
     line = next(v for v in s.splitlines() if v.startswith('func '+name+'('))
+    # Claude's coin wrapper now has an inline body.
+    signature, body = line.split('):', 1)
+    if body.strip():
+        s = s.replace(line, signature+'):\n '+body.strip())
+        line = signature+'):'
     args = line.split('(')[1].split(')')[0]
     call = ','.join(arg.split(':')[0] for arg in args.split(','))
     s = s.replace(line, f"""{line}

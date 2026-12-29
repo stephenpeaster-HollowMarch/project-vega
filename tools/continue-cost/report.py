@@ -35,7 +35,17 @@ def read(path, prepared):
         print('prep ms (first five calls, worst call, total)',
               [r[2]/1000 for r in prep[:5]], max(r[2] for r in prep)/1000,
               sum(r[2] for r in prep)/1000)
-    return pixels
+    resized = [json.loads(s.removeprefix("CPU resized ")) for s in lines
+               if s.startswith("CPU resized ")]
+    if resized or any(s.startswith('CPU resize ') for s in lines):
+        if ([r[0] for r in resized] != [320, 270, 320, 270]
+                or any(len(r) != 5 or r[3] <= 0 for r in resized)
+                or resized[0][1:3] == resized[1][1:3]):
+            raise ValueError(f'{path}: incomplete resize sequence')
+        if resized[:2] != resized[2:]:
+            raise ValueError(f'{path}: pixels or atlas storage changed on return')
+        print('resize atlas MiB (large, original)', [r[3]/2**20 for r in resized[:2]])
+    return pixels, [r[:3]+r[4:] for r in resized]
 
 
 parser = argparse.ArgumentParser()
@@ -47,4 +57,4 @@ baseline = read(args.baseline, False)
 if args.other:
     if baseline != read(args.other, not args.compare):
         raise ValueError('pixel fingerprint mismatch')
-    print('10 matching pixel fingerprints')
+    print('matching pixel fingerprints', len(baseline[0])+len(baseline[1]))

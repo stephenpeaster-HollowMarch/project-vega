@@ -87,3 +87,33 @@ The fractional and high-density originals used the earlier aggregate probe.
 Treat this as an atlas memory improvement. Through-draw timing varied,
 including a slower fractional-scale sample. First-use outline allocation
 still stalls and these observations cannot establish a phone FPS change.
+
+## Fractional viewport and resize check
+
+Stage both source trees with this version of the probe using
+`python3 tools/continue-cost/stage.py --resize`. From a checkout with
+Playwright available, point the runner at the two generated Web directories.
+
+```bash
+CHROMIUM=/usr/bin/chromium CPU_RATE=1 python3 tools/continue-cost/paired.py \
+  "$base/build/web" "$candidate/build/web" build/resize-pairs
+```
+
+Each pair launches fresh browser processes. The four pairs run in AB, BA,
+BA, AB order. Use an unused output directory. Add --report-only to recheck
+saved logs. At the default device scale factor of 1.5 the probe starts at
+405 × 720. After three countdown visits, it alternates between 480 × 960
+and 405 × 720 twice with the final digit held still. Each resize compares
+pixel fingerprints between builds and checks that returning to the same
+size reproduces the same pixels and atlas storage. Storage sums large
+font cache entries (140 px and up, appropriate for these two sizes) five
+frames after each resize. This does not measure peak GPU memory.
+
+On 27cdc4b with and without direct glyphs, four paired software Chromium
+runs at normal CPU speed matched all 56 pixel fingerprints. Both sizes
+settled at 24 MiB of large font textures before and 20 MiB after, without
+growth on the second cycle. Median digit callback time went from 55.85 to
+39.05 ms (three pairs faster). Median time through draw went from 135.1
+to 149.85 ms (two pairs faster, two slower). The median of within-pair
+through-draw savings was 1.15 ms. No consistent opening-time gain was
+established. These are browser fixture results only.

@@ -1,5 +1,6 @@
 extends Node
 const PREP:=false
+const RESIZE:=false
 
 func _ready(): run.call_deferred()
 
@@ -48,6 +49,24 @@ func run():
       return
      if lap==0: print("CPU pixels ",i," ",hash(image.get_data()))
      if lap==0: images.append(image.get_data())
+ if RESIZE:
+  for width in [320,270,320,270]:
+   var before:Vector2i=get_viewport().size
+   print("CPU resize ",width)
+   for frame in 180:
+    await get_tree().process_frame
+    if get_viewport().size!=before: break
+   if get_viewport().size==before:
+    print("CPU FAIL resize")
+    return
+   for frame in 5:
+    a.redraw()
+    await RenderingServer.frame_post_draw
+   var storage:=0
+   for entry in server.font_get_size_cache_info(rid):
+    if entry.size_px.x>=140: storage+=int(entry.textures_size)
+   var data:=get_viewport().get_texture().get_image().get_data()
+   print("CPU resized ",JSON.stringify([width,get_viewport().size.x,get_viewport().size.y,storage,hash(data)]))
  print("CPU DONE")
 
 func prepare_digit(a, i):

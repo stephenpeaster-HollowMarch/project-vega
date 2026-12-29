@@ -23,6 +23,10 @@ server.listen(0,'127.0.0.1',async()=>{
     page.on('pageerror',e=>errors.push(e.message))
     page.on('console',m=>{
       const s=m.text()
+      if(s.startsWith("CPU resize ")) {
+        const width=Number(s.split(" ").pop())
+        page.setViewportSize({width,height:width===320?640:480}).catch(e=>errors.push(e.message))
+      }
       if(/ERROR|CPU FAIL/.test(s)) errors.push(s)
       if(/CPU |ERROR/.test(s)) console.log(s)
     })
