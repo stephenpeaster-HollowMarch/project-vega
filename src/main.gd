@@ -103,6 +103,7 @@ var lesson=preload("res://src/lesson.gd").new()
 var freeze_view=preload("res://src/freeze_view.gd").new()
 var pending_mark:=-1
 var pending_release:=false
+var dark_world=preload("res://src/dark_world.gd").new()
 var triumph=preload("res://src/triumph.gd").new()
 var taps:=PackedByteArray()
 const ORBITAL_BUTTON:=Rect2(6,806,132,48)
@@ -194,6 +195,7 @@ func _ready():
  add_child(last_stand)
  freeze_view.write=draw_lesson
  add_child(freeze_view)
+ add_child(dark_world)
  if save_records and FileAccess.file_exists("user://muted.txt"): sound.set_muted(true)
  sound.music("menu")
 
@@ -795,6 +797,17 @@ func shell_escape(target:float)->String:
 
 func draw_threat_marks():
  # The decals live on the road. Up here a beam points each one out.
+ if b.boss>0 and b.stage==Battle.Boss.DREADNOUGHT and b.strike_left>0 and b.fierce:
+  # Both cannons sight on the mark before they fire.
+  var f:float=1-b.strike_left/b.strike_time
+  var mark_at:=deck_point(b.mark_x,745,.2)
+  for side in [-1,1]:
+   var from:Vector2=battlefield.cam.unproject_position(battlefield.titan.cannon(side))
+   var aim:Vector2=mark_at+Vector2(side*lerpf(150,0,smoothstep(0,.45,f)),0)
+   draw_line(from,aim,Color("ff1f38",.22+.2*f),10+4*sin(b.time*30),true)
+   draw_line(from,aim,Color("ffb0b6",.7+.3*f),2.2,true)
+   reactions.glow(self,from,Vector2.ONE*(46+50*f),Color("ff2a3c",.8))
+   reactions.glow(self,aim,Vector2(80,40),Color("ff4a58",.8))
  for shell in b.foes.shells: draw_beam(shell.x,752,clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1))
 
 func draw_beam(at_x:float,row:float,f:float):
@@ -806,14 +819,9 @@ func draw_beam(at_x:float,row:float,f:float):
   var low:=foot.y-tall*k/steps
   var high:=foot.y-tall*(k+1)/steps
   var fade:=1-(k+.5)/steps
-  draw_line(Vector2(foot.x,low),Vector2(foot.x,high),Color("ff4a2a",fade*(.10+.22*f)),13+5*pulse,true)
-  draw_line(Vector2(foot.x,low),Vector2(foot.x,high),Color("ffd9a0",fade*(.25+.5*f)),2.4,true)
- reactions.glow(self,foot,Vector2(190,80)*(.7+.5*f),Color("ff7a2e",.30+.35*f))
- # Embers climb out of the cracks.
- for k in 12:
-  var life:=fposmod(b.time*(.8+.05*(k%5))+k*.37,1.0)
-  var spot:=foot+Vector2(sin(k*2.4)*78+10*sin(b.time*3+k),cos(k*1.9)*24-120*life)
-  draw_circle(spot,2.6*(1-life)+.6,Color("ffb35a",(1-life)*(.35+.6*f)),true,-1,true)
+  draw_line(Vector2(foot.x,low),Vector2(foot.x,high),Color("ff2036",fade*(.08+.18*f)),13+5*pulse,true)
+  draw_line(Vector2(foot.x,low),Vector2(foot.x,high),Color("ffc2c6",fade*(.2+.45*f)),2.2,true)
+ reactions.glow(self,foot,Vector2(190,80)*(.7+.5*f),Color("ff2e3e",.22+.30*f))
 
 func draw_shell_warning():
  var imminent=null
@@ -1616,6 +1624,8 @@ func _draw():
   var lifted:float=triumph.surge(b.time-b.picked_at)
   battlefield.surge=Color(Battle.Powers.LIST[b.picked].tint,lifted*.9)
   battlefield.sync(b,x,formation)
+  var blazing:bool=playing and b.result=="" and b.hero==Battle.Hero.VEGA and b.boost>0
+  dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,731)+Vector3.UP*2.4))
   last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,731),731))
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
   battlefield.fell(b,finish_time if b.result=="Bridge secured" else -1.0)
@@ -1656,6 +1666,7 @@ func _draw():
   label(x,721,PILOTS[selected].left(1),20,INK)
  if not (playing and b.result=="" and in_3d()): draw_rect(Rect2(0,0,540,95),INK)
  if playing and b.result=="" and in_3d():
+  if b.hero==Battle.Hero.VEGA and b.boost>0: dark_world.draw_over(self,reactions,Battle.OVERDRIVE_TIME-b.boost,b.boost,battlefield.cam.unproject_position(battlefield.actor_world(x,731)),display_font)
   knock.draw_light(self,b.time)
   if b.time-b.picked_at<triumph.TIME: triumph.draw_world(self,b.time-b.picked_at,Battle.Powers.LIST[b.picked].tint,battlefield.cam.unproject_position(battlefield.actor_world(x,731)),battlefield.ally_spots(b.recruits))
   knock.draw_bodies(self,b.time,battlefield.HIT_SHEET)

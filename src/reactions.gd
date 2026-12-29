@@ -223,6 +223,7 @@ func volley(canvas,b,scene):
 func ability(canvas,b,x:float,scene):
  if b.boost<=0: return
  if b.hero==Battle.Hero.VEGA:
+  if b.fierce: return # the whole screen shows it instead
   if scene: x=scene.actor_x(x,731)
   var angle:float=b.time*4
   for side in [0,PI]:
