@@ -113,6 +113,8 @@ const GRAPHICS=Rect2(224,2,132,55)
 var steering_touch := -1
 # Every finger that began on the playfield, newest last, at its latest position.
 var fingers:Dictionary={}
+# A thumb keeps its original role even if a second touch takes over.
+var aiming_fingers:Dictionary={}
 var mouse_steering:=false
 # After a pickup tap, or when an older finger regains control, ignore
 # movement around this point. A resting thumb must not cancel the choice.
@@ -135,18 +137,23 @@ func set_break(value:bool):
 func release_steering():
  steer_keys.clear()
  fingers.clear()
+ aiming_fingers.clear()
+ reticle_drag=false
  steering_touch=-1
  mouse_steering=false
  hold_point=Vector2.INF
 
 func lift_finger(index:int):
  fingers.erase(index)
+ aiming_fingers.erase(index)
  if index!=steering_touch: return
  steering_touch=-1
+ reticle_drag=false
  hold_point=Vector2.INF
  if not fingers.is_empty():
   steering_touch=fingers.keys()[-1]
   hold_point=fingers[steering_touch]
+  reticle_drag=aiming_fingers.has(steering_touch)
 
 func _notification(what):
  # Releases are never delivered to an unfocused window, even behind Comment.
@@ -467,12 +474,13 @@ func steer(pos: Vector2, pressed: bool):
   hold_point=Vector2.INF
  if battlefield:
   steer_keys.clear()
-  if in_3d() and b.manual and not choosing_gate():
-   if pressed: reticle_drag=pos.y<RETICLE_FLOOR
-   if reticle_drag:
-    reticle_moved=true
-    move_reticle(pos)
-    return
+  # Include a toggle queued earlier in this same physics tick.
+  var manual:bool=in_3d() and (b.manual!=pending_aim) and not choosing_gate()
+  if pressed: reticle_drag=manual and pos.y<RETICLE_FLOOR
+  if manual and reticle_drag:
+   reticle_moved=true
+   move_reticle(pos)
+   return
   var aim_x:float=pos.x
   # The lower screen is a fixed steering surface even as the camera travels.
   formation.goal=roundf(clampf(aim_x,Formation.MIN_X,Formation.MAX_X))
@@ -561,6 +569,9 @@ func _input(e):
     fingers[e.index]=e.position
     steering_touch=e.index
    steer(e.position,true)
+   if steering_touch==e.index:
+    if reticle_drag: aiming_fingers[e.index]=true
+    else: aiming_fingers.erase(e.index)
  elif e is InputEventScreenDrag:
   if fingers.has(e.index): fingers[e.index]=e.position
   if e.index==steering_touch: steer(e.position,false)
