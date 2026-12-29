@@ -338,6 +338,7 @@ func _ready():
   quality.apply(get_viewport())
 
  add_child(menu)
+ menu.visibility_changed.connect(restore_world)
  menu.deploy.connect(func(): menu.hide(); select(0); steer(Vector2(270,700),true))
  menu.leveled.connect(choose_level)
  menu.commanders.connect(func(): menu.hide(); select(0))
@@ -392,9 +393,25 @@ func wake():
  woke_us=Time.get_ticks_usec()
 func note_work(): busy_us=Time.get_ticks_usec()-woke_us if woke_us>0 else 0
 
+# Keep the warmup, then stop submitting the hidden world while the opaque
+# title covers it. Restore synchronously even for a tap between frames.
+var title_suspended:=false
+
+func restore_world():
+ if title_suspended:
+  get_viewport().disable_3d=false
+  title_suspended=false
+
+func _exit_tree():
+ restore_world()
+
 func _process(_dt):
- # The menu redraws its own canvas. Advance the hidden 3D warmup too.
- if menu.visible and battlefield and battlefield.warm_frames>=0: queue_redraw()
+ if menu.visible and battlefield:
+  if battlefield.warm_frames>=0:
+   queue_redraw()
+  elif not title_suspended and not get_viewport().disable_3d:
+   get_viewport().disable_3d=true
+   title_suspended=true
  if finish_time>=0 and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   finish_time+=_dt
   var duration:float=VICTORY_TIME if b.result=="Bridge secured" else (last_stand.TIME if in_3d() else BREACH_TIME)
