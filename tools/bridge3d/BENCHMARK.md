@@ -190,3 +190,39 @@ frame in both pairs, but combined synchronous audio time increased by
 directions. One run per condition cannot establish a net startup gain.
 Keep this in the fixture. Next measure incremental decoding under load
 and check underruns and loop continuity before considering any switch.
+
+#### Streamed battle music under frame pressure
+
+Run `bash tools/bridge3d/opening_web.sh --stream`. Both pilots use
+the same single-threaded Web export with a fresh browser per run.
+Only the fixture changes the battle player's playback type. The local
+server instruments Godot 4.7.2's output worklet in memory for **both**
+policies. It counts render quanta with insufficient mixed samples and
+sends cumulative counters every 128 quanta. No audio data is captured.
+Recheck with
+`python3 tools/bridge3d/opening_report.py --stream "$d"/open-{stream0,0,1,stream1}.json`.
+
+The window spans the first and last counter messages received after
+entry to battle. Delivery can lag during a slow frame. Compare the
+battle playhead to wall time from the first unarmed draw to the end
+of capture. Playback starts before that draw. The worklet serves the
+mixed stream path. Default registered samples use Web Audio buffer
+sources separately, so a skipped mixer block does **not** establish
+that a default sample dropped out. The probe cannot verify what a
+listener hears or predict performance on a physical phone.
+
+Chromium 156.0.8078.79 with SwiftShader on game revision 59cd572.
+One trial per combination. Each pilot matched across policies for
+arming time, pickups, calm period and adaptive quality.
+
+| Pilot | Playback | play() ms | First unarmed interval ms | Playhead s | Wall s | Mixer skips |
+|---|---|---:|---:|---:|---:|---:|
+| Vega | stream | 0.6 | 677 | 1.38 | 14.05 | 90.8% |
+| Vega | sample | 388.7 | 1228 | 11.11 | 13.27 | 90.9% |
+| Nyx | sample | 388.8 | 1115 | 10.08 | 12.07 | 91.0% |
+| Nyx | stream | 0.8 | 743 | 1.36 | 12.98 | 90.3% |
+
+Keep sample playback. Streaming removed the synchronous registration
+cost but the streamed playhead advanced only about one tenth of wall
+time under this load. Sample playheads also lagged. Checking actual
+output continuity requires separate testing.

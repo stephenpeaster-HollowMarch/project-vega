@@ -6,7 +6,9 @@ from statistics import median
 import sys
 
 phases = ['menu', 'coin', 'select', 'start', 'unarmed', 'armed', 'arrival', 'wave']
-paired = sys.argv[1:2] == ['--audio']
+streaming = sys.argv[1:2] == ['--stream']
+paired = streaming or sys.argv[1:2] == ['--audio']
+trial = 'stream' if streaming else 'register'
 results = {}
 for filename in sys.argv[2 if paired else 1:]:
     trace = json.loads(Path(filename).read_text())
@@ -37,8 +39,8 @@ for filename in sys.argv[2 if paired else 1:]:
     print("battle play() ms", trace["battleStartUs"]/1000)
     if 'audio' in trace:
         policy, cost, states, draw, playing, position = trace['audio']
-        if (policy not in ('default', 'register') or draw <= 0 or not playing
-                or states != [False, policy == 'register', True]
+        if (policy not in ('default', 'register', 'stream') or draw <= 0 or not playing
+                or states != [False, policy == 'register', policy != 'stream']
                 or position <= 0 or trace['battleStartUs'] < 0 or cost < 0 or (cost > 0) != (policy == 'register')):
             raise ValueError(f'{filename}: unexpected registration or playback state')
         first = order.index(phases.index('unarmed'))
@@ -48,6 +50,19 @@ for filename in sys.argv[2 if paired else 1:]:
               'first unarmed interval ms', rows[first][1]/1000,
               'first unarmed physics ms', rows[first][8]/1000)
 
+        if streaming or 'blocks' in trace:
+            blocks = trace.get('blocks', [])
+            if len(blocks) < 3 or any(
+                    t - prev != 128 or not 0 <= n - lost <= 128 or not 0 <= lost <= prev
+                    for (prev, lost), (t, n) in zip(blocks, blocks[1:])):
+                raise ValueError(f'{filename}: invalid worklet counters')
+            total = blocks[-1][0] - blocks[0][0]
+            missed = blocks[-1][1] - blocks[0][1]
+            # Exclude the interval containing the launch itself. The playhead
+            # can exceed this duration if playback starts before that draw.
+            elapsed = sum(row[1] for row in rows[first+1:])/1e6
+            print('elapsed after first unarmed draw s', round(elapsed, 2))
+            print('worklet output blocks skipped', missed, '/', total, f'({missed/total:.1%})')
         if paired:
             key = trace['pilot'], policy
             if key in results:
@@ -56,11 +71,11 @@ for filename in sys.argv[2 if paired else 1:]:
                             trace['taken'], sorted({r[7] for r in rows})), cost + trace['battleStartUs']
 
 if paired:
-    if set(results) != {(p, mode) for p in (0, 1) for mode in ('default', 'register')}:
+    if set(results) != {(p, mode) for p in (0, 1) for mode in ('default', trial)}:
         raise ValueError('expected both audio policies for both pilots')
     for pilot, name in enumerate(('Vega', 'Nyx')):
         base, play = results[pilot, 'default']
-        check, combined = results[pilot, 'register']
+        check, combined = results[pilot, trial]
         if base != check:
             raise ValueError(f'{name}: differing browser, pickup, timing or quality state')
         print(name, 'registration + play() change ms', (combined-play)/1000)

@@ -23,6 +23,8 @@ func _ready():
   pilot=int(JavaScriptBridge.eval("window.openingPilot || 0"))
   audio_mode=str(JavaScriptBridge.eval("window.openingAudio || 'default'"))
   registration.append(AudioServer.is_stream_registered_as_sample(sound.players.battle.stream))
+  if audio_mode=="stream":
+   sound.players.battle.playback_type=AudioServer.PLAYBACK_TYPE_STREAM
   if audio_mode=="register":
    var stamp:=Time.get_ticks_usec()
    AudioServer.register_stream_as_sample(sound.players.battle.stream)
@@ -71,6 +73,8 @@ func sample_opening():
     arcade.press()
     phase="start"
   return
+ if phase=="start" and OS.has_feature("web"):
+  JavaScriptBridge.eval("window.openingBattle=true")
  if b.bare(): phase="unarmed"
  elif b.opening!=Battle.Opening.NONE: phase="armed"
  elif b.alive()==0 and phase!="wave": phase="arrival"

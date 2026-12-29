@@ -6,6 +6,19 @@ const path = require('node:path')
 const root = process.argv[2]
 const mode=process.argv[3] || 'hits'
 const mime = {'.wasm':'application/wasm','.js':'text/javascript','.html':'text/html','.png':'image/png'}
+const probe=mode==='opening' && process.argv[6]==='worklet'
+let worklet
+if (probe) {
+  const source=fs.readFileSync(path.join(root,'index.audio.worklet.js'),'utf8')
+  const marker='if (this.output.data_left() >= chunk) {'
+  if (source.split(marker).length!==2) throw Error('Unexpected Godot worklet')
+  worklet=source.replace(marker,`
+    this.total=(this.total||0)+1
+    if (this.output.data_left()<chunk) this.missing=(this.missing||0)+1
+    if (this.total%128===0)
+      this.port.postMessage({cmd:'probe',total:this.total,missing:this.missing||0})
+    ${marker}`)
+}
 const server = http.createServer((req,res)=>{
   const name = req.url === '/' ? 'index.html' : req.url.slice(1)
   if (!/^index[.a-z0-9_-]+$/.test(name) || !fs.existsSync(path.join(root,name))) {
@@ -13,6 +26,7 @@ const server = http.createServer((req,res)=>{
     return
   }
   res.setHeader('Content-Type',mime[path.extname(name)] || 'application/octet-stream')
+  if (probe && name==='index.audio.worklet.js') return res.end(worklet)
   fs.createReadStream(path.join(root,name)).pipe(res)
 })
 async function run(){
@@ -25,7 +39,20 @@ async function run(){
       const pilot=Number(process.argv[4]||0)
       if (![0,1].includes(pilot)) throw Error('Expected pilot 0 or 1')
       const policy=process.argv[5]||'default'
-      if (!['default','register'].includes(policy)) throw Error('Invalid audio policy')
+      if (!['default','register','stream'].includes(policy)) throw Error('Invalid audio policy')
+      if (probe) await page.addInitScript(()=>{
+        window.blocks=[]
+        window.AudioWorkletNode=class extends AudioWorkletNode {
+          constructor(...args) {
+            super(...args)
+            if (args[1]==='godot-processor') this.port.addEventListener('message',e=>{
+              if (e.data.cmd!=='probe') return
+              e.stopImmediatePropagation()
+              if (window.openingBattle) window.blocks.push([e.data.total,e.data.missing])
+            })
+          }
+        }
+      })
       await page.addInitScript(({pilot,policy})=>{
         window.openingPilot=pilot
         window.openingAudio=policy
@@ -47,7 +74,9 @@ async function run(){
         throw Error('Invalid opening state '+JSON.stringify({requested,hero,armed,prologue,taken}))
       if (audio[0]!==policy || audio[3]<=0 || !audio[4] || (policy==='register' && !audio[2][1]))
         throw Error('Invalid audio state '+JSON.stringify(audio))
-      console.log(JSON.stringify({browser:browser.version(),pilot,armed,prologue,taken,frames,sections,battleStartUs,audio}))
+      const blocks=probe ? await page.evaluate(()=>window.blocks) : undefined
+      if (probe && blocks.length<3) throw Error('Missing output measurements')
+      console.log(JSON.stringify({blocks,browser:browser.version(),pilot,armed,prologue,taken,frames,sections,battleStartUs,audio}))
       return
     }
     const times=[[],[]]
