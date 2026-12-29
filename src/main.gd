@@ -170,6 +170,7 @@ func begin_run():
  finish_time=-1
  b = Battle.new(selected,battlefield!=null)
  b.set_level(level)
+ b.second_wind=b.fierce
  if battlefield: battlefield.follow(270,10)
  x = 270
  formation=Formation.new()
@@ -239,6 +240,10 @@ func dev_choice(what:String,value:int):
    b.result="Vega fell"
    finish_time=0
   "spawn": dev_spawn(value)
+  "sword":
+   dev_jump(0,true)
+   b.boss_at=b.time+.02
+   b.go_soon=true
   "move":
    dev_jump(0,true)
    b.preview=true
@@ -518,6 +523,7 @@ func select(index: int):
  selected = index
  b = Battle.new(selected,battlefield!=null)
  b.set_level(level)
+ b.second_wind=b.fierce
  playing = false
  x = 270
  queue_redraw()
@@ -663,6 +669,13 @@ func fling_soldiers():
      # They go up one after another as the beam runs by.
      each=1
      for k in 16: spot.call(lerpf(20,520,(k+.5)/16),770,210.0,(k+.5)/16*b.special.ticks_left/60.0)
+    elif b.special.kind=="sweep":
+     # He mows them from one side to the other.
+     each=1
+     for k in 14: spot.call(lerpf(24,516,(k+.5)/14),735,170.0,k*.022)
+    elif b.special.kind in ["chop","charge"]:
+     each=1 if b.special.kind=="charge" else 2
+     for k in 3: spot.call(zone.rect.get_center().x,700+k*36.0,200.0,k*.03)
     elif zone.has("rect"): spot.call(zone.rect.get_center().x,745,240.0)
  elif b.last_strike==b.time:
   match b.stage:
@@ -2086,9 +2099,11 @@ func draw_boss_status():
   var bar:=Rect2(24,168,132,11)
   if in_3d() and b.fierce:
    # A name and its health. He shows the rest himself.
+   # An empty bar that goes away: for all she knows, he is beaten.
+   if b.is_down() and b.down_for()>1.6: return
    bevel(Rect2(69,96,402,43),BLUE.lerp(GOLD,hit))
    label(192,116,Battle.BOSS_NAMES[b.stage],17)
-   label(382,116,"%d HP"%int(b.boss),17,tint)
+   label(382,116,"%d HP"%(0 if b.is_down() else int(b.boss)),17,tint)
    bar=Rect2(85,122,370,9)
   elif in_3d() and (b.recruits>=b.cap() or b.strike_left>0):
    var warning:bool=b.strike_left>0
@@ -2119,7 +2134,9 @@ func draw_boss_status():
    label(450,170,clock,27,tint)
   draw_rect(bar,Color("462537"))
   draw_rect(Rect2(bar.position,Vector2(bar.size.x*reactions.trailing_hp/b.boss_max,bar.size.y)),GOLD)
-  draw_rect(Rect2(bar.position,Vector2(maxf(1,bar.size.x*b.boss/b.boss_max),bar.size.y)),RED)
+  # When he rises, his health fills up again before her eyes.
+  var fill:float=0.0 if b.is_down() else b.boss/b.boss_max*(smoothstep(b.DOWN_TIME,b.DOWN_TIME+.9,b.down_for()) if b.swords() else 1.0)
+  draw_rect(Rect2(bar.position,Vector2(maxf(1,bar.size.x*fill),bar.size.y)),RED)
   if b.hero==Battle.Hero.NYX and b.time-b.push_time<1.4 and b.boss_push>3.3 and b.time>=reactions.right_until:
    if b.interrupted_strike>0:
     bevel(Rect2(143,168,254,36),VIOLET)

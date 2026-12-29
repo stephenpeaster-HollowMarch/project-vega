@@ -42,6 +42,16 @@ const THRESHER=[
  {"kind":"magnet","warn":54,"active":90,"rest":60},
  {"kind":"furnace","warn":60,"active":48,"rest":60},
 ]
+# His second round, with the sword that grows out of his broken arm. The chop
+# and the charge come down one lane: step aside. The sweep mows the front of
+# the deck there and back: step out of its reach.
+const MELEE=[
+ {"kind":"chop","warn":96,"active":10,"rest":54},
+ {"kind":"sweep","warn":96,"active":64,"rest":54},
+ {"kind":"charge","warn":102,"active":22,"rest":54},
+]
+const CHOP_HALF:=58.0
+const CHARGE_HALF:=72.0
 const VERSION:=1
 const SETS:=[DREADNOUGHT,QUEEN,THRESHER]
 const LEFT:=Formation.MIN_X
@@ -135,8 +145,15 @@ func _start(b):
    for i in 6:
     if i!=slot:
      zones.append({"center":Vector2(LEFT+SLOT*(i+.5),clampf(_target.y+(5 if i%2 else -5),TOP,TOP+HEIGHT)),"radius":SLOT*.56})
-  "laser":
+  "laser","sweep":
    band(b)
+  "chop","charge":
+   # The short way out is never longer than half his reach and a step.
+   var half:=CHOP_HALF if kind=="chop" else CHARGE_HALF
+   var middle:=clampf(_target.x,LEFT+half-26,LEFT+WIDTH-half+26)
+   zones.append({"rect":Rect2(maxf(LEFT,middle-half),TOP,minf(LEFT+WIDTH,middle+half)-maxf(LEFT,middle-half),HEIGHT)})
+   var ways:=[middle-half-24,middle+half+24]
+   gap_x=ways[0] if ways[0]>=LEFT and (absf(ways[0]-_target.x)<=absf(ways[1]-_target.x) or ways[1]>LEFT+WIDTH) else ways[1]
   "pound":
    var cut:=gap_x-SLOT*.5
    if slot>0: zones.append({"rect":Rect2(LEFT,TOP,cut-LEFT,HEIGHT)})
@@ -188,7 +205,7 @@ func striking()->float: return 1.0-float(ticks_left)/_list[index].active if phas
 # The nearest place that is safe from the attack that is coming.
 func refuge(at:Vector2)->Vector2:
  match kind:
-  "laser","scythe","magnet": return Vector2(at.x,safe_y)
+  "laser","scythe","magnet","sweep": return Vector2(at.x,safe_y)
   "twins": return dodge_twins(at,_fight.get_ref())
   "volley":
    # The nearest spot on her row that no shell is about to hit.

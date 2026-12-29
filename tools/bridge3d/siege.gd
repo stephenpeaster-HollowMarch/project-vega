@@ -199,6 +199,12 @@ func dust(at:Vector3,wide:float,age:float,id:float,front:bool):
   var late:=age-.16-.07*j
   if late>0: puff(at+UP*wide*(1.05+.55*late+.16*j)+Vector3(sin(j*2.4+id*5)*wide*.42,0,.6),wide*.66,late/1.25,fposmod(id+j*.43,1),Color(.25,.21,.21))
 
+# Fire in the air, with no crater under it: place, time and width.
+var bursts:=[]
+func burst(at:Vector3,when:float,wide:float):
+ if bursts.size()>=12: bursts.pop_front()
+ bursts.append([at,when,wide])
+
 # half: how far from its middle the squad had to clear.
 func scar(at:Vector3,when:float,wide:float,half:=-1.0):
  if scars.size()>=24: scars.pop_front()
@@ -250,6 +256,8 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
  for s in scars:
   blast(s[0]+Vector3(0,0,1.2),s[2]*2.0,b.time-s[1],s[3])
   if b.time>=s[1]: dust(s[0],s[2],b.time-s[1],fposmod(s[0].x*.37,1.0),true)
+ while not bursts.is_empty() and b.time-bursts[0][1]>2: bursts.pop_front()
+ for s in bursts: if b.time>=s[1]: blast(s[0]-UP*s[2]*.38,s[2],b.time-s[1],fposmod(s[0].x,.2)>.1)
  batch.visible_instance_count=used
  node.visible=used>0
  rings.visible_instance_count=ringed

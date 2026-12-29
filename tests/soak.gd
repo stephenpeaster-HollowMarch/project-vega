@@ -15,11 +15,12 @@ func _init():
   var b:=Battle.new(n%2,true)
   b.set_level(n%3)
   b.preview=n%4==0
+  b.second_wind=n%4!=3 # most meet his second round
   var sturdy:bool=n%5<3 # most runs keep her alive to see all three waves
   var next:=0.0
   var goal:=270.0
   var bad:=""
-  while b.result=="" and b.time<520 and bad=="":
+  while b.result=="" and b.time<620 and bad=="":
    if b.time>=next:
     next=b.time+rng.randf_range(.3,1.6)
     b.lane=rng.randi_range(0,2)

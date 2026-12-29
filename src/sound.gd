@@ -62,6 +62,8 @@ func artillery(b):
   "twins":
    due=[["lock",2,-5],["d_charge",cycle.warned-70,-6]]
    if cycle.phase==cycle.Phase.ACTIVE and cycle.ticks_left in [150,84]: play("h_laser",-7,1.15)
+  "chop","sweep": due=[["h_laser",6,-9],["d_charge",cycle.warned-62,-9]]
+  "charge": due=[["d_charge",4,-9],["stomp",cycle.warned-56,-5],["drum",cycle.warned-36,-4]]
   "laser":
    due=[["d_charge",cycle.warned-104,1]]
    if cycle.phase==cycle.Phase.WARNING: charge(cycle)
@@ -147,7 +149,7 @@ func _process(dt:float):
  for name in players:
   var player:AudioStreamPlayer=players[name]
   if not player.playing: continue
-  var level:=(-13.0 if name=="menu" else -20.0 if name=="overdrive" else -15.0)-duck if name==track else -60.0
+  var level:=(-13.0 if name=="menu" else -20.0 if name=="overdrive" else -15.0)-duck-hush if name==track else -60.0
   player.pitch_scale=move_toward(player.pitch_scale,.34 if icy else 1.0,dt*(1.1 if icy else 2.4))
   if icy: level-=9
   player.volume_db=move_toward(player.volume_db,level,dt*(70 if level>player.volume_db else 45))
@@ -228,7 +230,7 @@ func listen(b):
   artillery(b)
   if b.special_at!=seen.get("blow",-10.0) and b.special_at==b.time:
    seen.blow=b.special_at
-   for part in {"missiles":[["d_blast",0,1.0]],"laser":[["d_beam",2,.92],["orbital",-5,.72],["boom",-3,.62]],"volley":[],"twins":[["d_beam",-3,1.35],["h_laser",-5,1.2]],"pound":[["stomp",-1,.85]],"scythe":[["bars",-3,.7],["cannons",-12,1.7]],"acid":[["mortar",-7,.7]],"drones":[["boom",-5,1.4]],"saws":[["drum",-3,1.35]],"magnet":[["repulse",-4,.75]],"furnace":[["orbital",-5,.8]]}[b.special.kind]: play(part[0],part[1],part[2])
+   for part in {"missiles":[["d_blast",0,1.0]],"laser":[["d_beam",2,.92],["orbital",-5,.72],["boom",-3,.62]],"volley":[],"twins":[["d_beam",-3,1.35],["h_laser",-5,1.2]],"chop":[["d_blast",-1,.86],["h_laser",-6,1.25],["stomp",-3,.8]],"sweep":[["d_beam",-4,1.25],["h_laser",-4,.85]],"charge":[["stomp",1,.78],["d_blast",-3,.8],["boom",-5,.7]],"pound":[["stomp",-1,.85]],"scythe":[["bars",-3,.7],["cannons",-12,1.7]],"acid":[["mortar",-7,.7]],"drones":[["boom",-5,1.4]],"saws":[["drum",-3,1.35]],"magnet":[["repulse",-4,.75]],"furnace":[["orbital",-5,.8]]}[b.special.kind]: play(part[0],part[1],part[2])
  if b.last_strike!=seen.strike:
   seen.strike=b.last_strike
   play(["cannons","queen","drum"][b.stage],-3 if b.wounds else -10)
@@ -237,6 +239,7 @@ func listen(b):
  if b.strike_left>0 and (seen.left<=0 or b.strike_left>seen.left+.2): play("warning",-11,[.9,1.0,1.12][b.stage])
  if b.stage==2 and seen.left>Battle.ROLL_TIME and b.strike_left<=Battle.ROLL_TIME and b.strike_left>0: play("drum",-4)
  seen.left=b.strike_left
+ second_round(b)
  if b.boss>0 and not seen.boss:
   play(["stomp","queen","stomp"][b.stage],0)
   duck=8
@@ -330,6 +333,19 @@ func listen(b):
    play("vega_fall",-1,1.0 if b.hero==Battle.Hero.VEGA else 1.12)
    play("heartbeat",-3)
  music("" if b.result!="" and b.result!="Bridge secured" else "overdrive" if b.hero==Battle.Hero.VEGA and b.boost>.4 and b.result=="" else "well" if b.hero==Battle.Hero.NYX and b.result=="" and (b.well_open() or b.weak()) else "boss" if b.boss>0 or b.boss_countdown()>0 else "battle")
+
+# He goes down, the music sinks, and for a moment it is over. Then his eyes
+# light up. One cue each: battle seconds after the fall, sound, volume, pitch.
+const RISING:=[[0.0,"boom",-2,.8],[.12,"d_blast",-3,.9],[2.75,"stomp",0,.72],[2.85,"boom",-9,.6],[5.75,"lock",-6,.6],[6.0,"d_charge",-9,.7],[8.6,"h_laser",-6,.8],[9.3,"stomp",-4,.8],[10.6,"d_beam",-6,.8],[10.85,"dread_over",3,1.0],[13.9,"h_laser",-9,1.2]]
+var hush:=0.0
+func second_round(b):
+ var gone:float=b.down_for()
+ hush=20.0 if gone>=0 and gone<b.DOWN_TIME-.1 else 0.0
+ var before:float=seen.get("gone",-1.0)
+ seen.gone=gone
+ if gone<0 or before>gone: return
+ for cue in RISING:
+  if before<cue[0] and gone>=cue[0]: play(cue[1],cue[2],cue[3])
 
 # The world winds down with the music, and winds up again.
 var icy:=false

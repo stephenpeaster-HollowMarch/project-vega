@@ -10,3 +10,8 @@ Stephen's rule: moving art is filmed, then cut into frames. Never bend a still.
 4. Items: film one full turn, `angle.py` measures the angle in every frame,
    `sheet.py` picks 36 even angles, lines them up and writes `turns.png`.
    Every new item gets a full turn the same way.
+5. The Dreadnought's second round (`boss/`): `canv.py` lines the keyframes up on
+   one size and one floor line, `finish.py` cuts him out and completes every
+   sword that leaves the picture (check all frames, a cut tip is a fault),
+   `bake.py` joins the films into the five clips of the game and writes their size.
+   `tools/bridge3d/sword.gd` plays them, led by battle time.

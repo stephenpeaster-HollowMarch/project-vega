@@ -107,6 +107,11 @@ func open_special(light:=false):
   special.index=absi(hash([kills,roundi(time*60),7]))%list.size()
  special.mercy=[36,18,4][level]
 
+func open_melee():
+ special_on=true
+ special_stage=stage
+ special=melee
+
 func tick_special():
  var phase:=special.phase
  var hit:=special.step(self)
@@ -117,7 +122,7 @@ func tick_special():
   # A volley can catch her more than once, but costs one life at most.
   var again:=special_hit
   special_hit=true
-  land_special(FIERCE_HIT[stage] if special.kind=="twins" else SPECIAL_HIT[stage]*(.5 if special.kind=="volley" else 1.0))
+  land_special(FIERCE_HIT[stage] if special.kind=="twins" else SWORD_HIT if swords() else SPECIAL_HIT[stage]*(.5 if special.kind=="volley" else 1.0))
   if recruits+casualties>0 and not again: wound()
  if special.phase==AttackCycle.Phase.RECOVERY and phase==AttackCycle.Phase.ACTIVE:
   if not special_hit:
@@ -126,13 +131,72 @@ func tick_special():
   special.ready()
   special_end=time
   special_on=false
-  lull=LULL
-  coming=preview and only_move>=0 or special.kind=="twins" and (SPECIALS_READY[stage] or preview)
+  lull=SWORD_LULL if swords() else LULL
+  coming=not swords() and preview and only_move>=0 or special.kind=="twins" and (SPECIALS_READY[stage] or preview)
 
 func land_special(share:float):
  hit_x=stand()
  if recruits>0: hurt(maxi(FIERCE_LEAST,ceili(recruits*share*tune.strike)),stand())
  elif special_hit: hurt(1,stand())
+
+# The Dreadnought comes back. His guns are beaten and he goes down on one knee.
+# The road is empty, the music sinks, it looks won. Then his eyes light up, he
+# rises, and a sword grows out of his broken arm.
+enum Bout { GUNS, DOWN, SWORD }
+const FALL_TIME:=3.25
+const SILENCE:=2.4
+const RISES_AT:=FALL_TIME+SILENCE
+const DOWN_TIME:=10.8 # until he roars and can be hurt again
+const ROAR_TIME:=4.2 # before his first blow
+const WALKS_AFTER:=3.9 # then he closes in
+const WALK:=150.0
+const SWORD_LULL:=2.5 # his recovery, and her chance
+const SWORD_HP:=.62 # share of his first health
+const SWORD_HIT:=.19
+var second_wind:=false # off for older recordings
+var bout:=Bout.GUNS
+var down_at:=-10.0
+var melee:AttackCycle
+var go_soon:=false # the test menu skips his first round
+
+func is_down()->bool: return bout==Bout.DOWN
+func swords()->bool: return bout==Bout.SWORD
+# Seconds since he went down, or -1.
+func down_for()->float: return time-down_at if bout!=Bout.GUNS else -1.0
+
+func go_down():
+ bout=Bout.DOWN
+ down_at=time
+ boss=1
+ special_on=false
+ strike_left=0
+ interrupted_strike=0
+ boss_push=0
+ # Nothing is left on the road but him, her and her squad.
+ kills+=alive()
+ first_id+=threats.size()-head
+ threats.clear()
+ gone.clear()
+ head=0
+ repulse_offsets.clear()
+ foes=Foes.new()
+ if belt: belt.set_empty(true)
+
+func rise_again():
+ bout=Bout.SWORD
+ boss_max*=SWORD_HP
+ boss=boss_max
+ lull=ROAR_TIME
+ coming=false
+ melee=AttackCycle.new(hash([kills,roundi(time*60),11]),AttackCycle.MELEE)
+ # All three from the start, beginning with a different one each run.
+ melee.first=AttackCycle.MELEE.size()
+ melee.index=absi(hash([kills,roundi(time*60),13]))%AttackCycle.MELEE.size()
+ melee.serial=2000
+ melee.mercy=[40,16,2][level]
+ if belt:
+  belt.set_empty(false)
+  belt.relief(time)
 
 # The magnet drags her up the road for as long as it runs.
 func pulled(row:float)->float:
@@ -141,7 +205,7 @@ func pulled(row:float)->float:
 func special_wind()->float: return special.warning() if special_on and special.phase==AttackCycle.Phase.WARNING else 0.0
 
 # His finished set of long-range moves is on.
-func artillery()->bool: return fierce and stage==0 and (SPECIALS_READY[0] or preview)
+func artillery()->bool: return fierce and stage==0 and not swords() and not is_down() and (SPECIALS_READY[0] or preview)
 
 # He stands his ground while the missiles are in the air.
 func kneeling()->bool: return special_on and stage==0 and special.kind=="missiles"
@@ -405,7 +469,7 @@ static func rank_for(points:int,wave:int)->int:
  return 0 if part>=1.0 else 1 if part>=.85 else 2 if part>=.7 else 3
 
 func close_wave():
- wave_score=live_score()+BOSS_POINTS+maxi(0,roundi((FAST_BOSS-(time-boss_at))*60))+recruits*TROOP_POINTS+health*LIFE_POINTS
+ wave_score=live_score()+BOSS_POINTS+maxi(0,roundi((FAST_BOSS-(time-boss_at-(DOWN_TIME if swords() else 0.0)))*60))+recruits*TROOP_POINTS+health*LIFE_POINTS
  ranks.append(rank_for(wave_score,mini(stage,2)))
  banked+=wave_score
  kills_banked=kills
@@ -416,6 +480,7 @@ func advance_stage():
  close_wave()
  stage+=1
  cleared_at=time
+ bout=Bout.GUNS
  special_on=false
  stage_from=time+(GATE_REST+rest() if hazards else STAGE_REST)
  if hazards: powers.draw(hash([kills,roundi(time*60),recruits]))
@@ -1030,6 +1095,8 @@ func cache_window()->CacheWindow:
 
 # The Dreadnought towers over the raiders, so it can be hit at any distance.
 func has_target()->bool:
+ # Everyone holds their fire: he does not move any more.
+ if is_down(): return false
  # She fires as soon as anyone is on the bridge. Rounds that fall short do no harm.
  if fierce and (head<threats.size() or not foes.active.is_empty()): return true
  if fierce and marked_foe(): return true
@@ -1138,7 +1205,7 @@ func shoot():
   impact_count=hit
   close_gaps()
   damage = maxi(0,damage-ceili(hit*toughness())) if assault else damage-hit
-  if boss > 0:
+  if boss > 0 and not is_down():
    damage+=roundi(damage*rails*RAIL_PERCENT/100.0)
    # Her railgun pierces boss armor, making up for a skill without damage.
    if stages>1 and hero==Hero.NYX: damage=roundi(damage*RAILGUN)
@@ -1147,7 +1214,8 @@ func shoot():
    boss_damage=mini(int(boss),damage)
    boss = maxf(0, boss - damage)
    if boss == 0:
-    if stage+1<stages: advance_stage()
+    if second_wind and stage==0 and bout==Bout.GUNS: go_down()
+    elif stage+1<stages: advance_stage()
     else:
      close_wave()
      result = "Bridge secured"
@@ -1181,7 +1249,7 @@ func tick(dt: float):
    belt.set_maxed(recruits>=cap())
    # Easy keeps the first wave free of traps. Later ones see very few.
    belt.peaceful=level==Level.EASY and stage==0
-   belt.set_empty(stage>0 and time<stage_from-REFILL)
+   belt.set_empty(stage>0 and time<stage_from-REFILL or is_down())
   belt.advance(time,recruits)
   sync_targets()
  charge_rail(dt)
@@ -1201,10 +1269,18 @@ func tick(dt: float):
  elif boss == 0:
   boss = boss_max
   boss_entry=Vector2i(recruits,rails)
+  if go_soon and second_wind:
+   go_soon=false
+   boss_y=360
+   go_down()
  for i in range(head,threats.size()):
   if not well_open() or time-well_at<WELL_LAND: threats[i] += dt * MARCH_SPEED
  if boss > 0:
-  if not well_open() and not kneeling(): boss_y += dt * boss_speed
+  if is_down():
+   if down_for()>=DOWN_TIME: rise_again()
+  elif swords():
+   if down_for()>DOWN_TIME+WALKS_AFTER and not well_open(): boss_y=move_toward(boss_y,LINE,WALK*dt)
+  elif not well_open() and not kneeling(): boss_y += dt * boss_speed
  tick_well(dt)
  tick_powers(dt)
  if opening==Opening.NONE:
@@ -1247,11 +1323,12 @@ func tick(dt: float):
  elif head >= 256 and head*2 >= threats.size():
   threats = threats.slice(head)
   head = 0
- if boss>0 and not well_open() and (boss_y>=LINE or (fierce and time-boss_at>=FIRST_STRIKE)):
+ if boss>0 and not is_down() and not well_open() and (boss_y>=LINE or (fierce and time-boss_at>=FIRST_STRIKE)):
   if not last_stand_enabled:
    result = "Boss broke through"
    return
   boss_y=minf(boss_y,LINE)
+  if swords() and boss_y<LINE: lull=maxf(lull,.5)
   if fierce and lull>0:
    lull-=dt
    if lull<=0 and coming:
@@ -1259,6 +1336,7 @@ func tick(dt: float):
     open_special(only_move==3 and stage==0)
   elif fierce and special_on: tick_special()
   elif fierce and preview and only_move>=0 and stage==0: open_special(only_move==3)
+  elif fierce and swords(): open_melee()
   elif fierce and stage==0: open_special(true)
   elif strike_left<=0:
    if fierce: strike_time=strike_pace()

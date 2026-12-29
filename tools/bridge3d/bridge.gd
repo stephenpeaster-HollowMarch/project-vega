@@ -890,6 +890,7 @@ func dreadnought()->ArrayMesh:
 
 var joints:Array[MeshInstance3D]=[]
 var titan:RefCounted
+var sword:RefCounted
 var queen:RefCounted
 var debris:Array[MeshInstance3D]=[]
 var pivots:=PackedVector3Array()
@@ -1027,7 +1028,7 @@ var siege:RefCounted
 # Every spot that is about to be hit, burned into the road.
 func mark_dangers(b:Battle):
  danger.begin()
- if b.result=="" and b.boss>0 and b.special_on and b.stage!=0: mark_special(b)
+ if b.result=="" and b.boss>0 and b.special_on and (b.stage!=0 or b.swords()): mark_special(b)
  if b.result=="":
   for shell in b.foes.shells:
    var f:float=clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1)
@@ -1068,7 +1069,11 @@ func mark_special(b:Battle):
  if cycle.phase!=cycle.Phase.WARNING: return
  var near:=Battle.depth(812)
  match cycle.kind:
-  "laser","scythe","magnet":
+  "chop","charge":
+   var r:Rect2=cycle.zones[0].rect
+   var top:=world(270,maxf(430.0,boss_row-20)).z
+   danger.add(Vector3((r.get_center().x-270)*STRAFE,0,(top+near+4)*.5),Vector2(r.size.x*.5*STRAFE,(near+4-top)*.5),f,true,b.time)
+  "laser","scythe","magnet","sweep":
    var r:Rect2=cycle.zones[0].rect
    var ahead:bool=cycle.safe_y<r.position.y
    var top:=Battle.depth(r.position.y-(0 if ahead else 40))
@@ -1148,6 +1153,7 @@ func _ready():
   boss.add_child(joint)
   joints.append(joint)
  queen=preload("res://stage/queen.gd").new(self)
+ sword=preload("res://stage/sword.gd").new(self)
  titan=preload("res://stage/dreadnought.gd").new(boss,BOSS_HEIGHT,debris[0].mesh.surface_get_material(0))
  hero=Node3D.new()
  add_child(hero)
@@ -1660,6 +1666,8 @@ func prewarm():
   thing.scale=Vector3.ONE*(.002 if showing else 1.0)
 
 func pose_boss(b:Battle):
+ sword.prepare(b)
+ if not sword.active(b): sword.quad.hide()
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
  # trench later, but that must never replay the entrance or its impact.
  queen.body.visible=b.boss>0 and b.stage==1
@@ -1691,11 +1699,49 @@ func pose_boss(b:Battle):
  boss.position=world(270,anchor)-Vector3.UP*size*(1.24*(1-rise)+.12*settle)
  boss.rotation=Vector3(.14*(1-rise)+.09*settle,0,sin(b.time*3)*.024)
  boss.scale=Vector3.ONE*size
+ if sword.active(b):
+  # The rest of the bridge keeps asking where he is, so the hidden body moves
+  # along with the film.
+  sword.step(b)
+  anchor=lerpf(anchor,FRONT_ROW,sword.forward)
+  size=clampf(anchor-BOSS_TOP,BOSS_FAR,BOSS_NEAR+90*sword.forward)/(BOSS_HEIGHT*pixels(anchor))
+  boss.position=world(270,anchor)+Vector3(sword.aside,0,0)
+  boss.rotation=Vector3.ZERO
+  boss.scale=Vector3.ONE*size
+  sword.paint.set_shader_parameter("surge",surge)
+  sword.show(b,boss.position,BOSS_HEIGHT*size)
+  if not sword.quad.visible: pass
+  else: boss.visible=false
+  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
+  boss_row=anchor
+  boss_focus=on_glass(boss.position+Vector3.UP*size*BOSS_HEIGHT*.60)
+  land_sword(b)
+  return
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
  boss_row=anchor
  titan.pose(age,boss_drive[0],boss_drive[1],boss_drive[2],boss_drive[3],kneel(b),aim_of(b))
  # Track the visor until the chest clears the deck.
  boss_focus=on_glass(titan.place_of("Head") if rise<.5 else titan.chest())
+
+const FRONT_ROW:=706.0
+# What his blows do to the road.
+var sword_blow:=-10.0
+var sword_down:=-10.0
+func land_sword(b:Battle):
+ if b.down_at!=sword_down:
+  # His arm goes up in flames as he goes down.
+  sword_down=b.down_at
+  var size:=boss.scale.x
+  for k in 4: siege.burst(boss.position+Vector3((-.62+.12*k)*size,(1.25+.22*(k%2))*size,1.0),b.down_at+k*.07,size*(1.5-.2*k))
+ if b.special_at==sword_blow or b.special_at<b.down_at or not b.special: return
+ sword_blow=b.special_at
+ match b.special.kind:
+  "chop":
+   for k in 4: siege.scar(actor_world(270+sword.lane/Battle.ACROSS,690+k*34.0),b.special_at+k*.035,3.4-.3*k)
+  "charge":
+   for k in 3: siege.scar(actor_world(270+sword.lane/Battle.ACROSS+(k-1)*46,735+absf(k-1)*14),b.special_at+k*.04,3.2)
+  "sweep":
+   for k in 6: siege.burst(actor_world(50+k*88.0,700)+Vector3(0,.7,1),b.special_at+k*.035,2.2)
 
 # Squad killers, gates and the barricade.
 const Stalker=preload("res://stage/stalker.gd")

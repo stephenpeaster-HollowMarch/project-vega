@@ -105,6 +105,15 @@ func set_empty(on:bool):
    elif item.y<215: item.lap=-1
   select_target(lane)
 
+# A breather in the middle of a boss fight: for a while everything rides in
+# again, without traps, and a repair is always among the first.
+const RELIEF:=8.0
+var relief_until:=-INF
+var heal_due:=false
+func relief(now:float):
+ relief_until=now+RELIEF
+ heal_due=true
+
 var peaceful:=false # no traps at all
 var maxed:=false
 var most:=256
@@ -176,19 +185,24 @@ func advance(seconds:float,squad:int):
     if reprice and item.hp>0 and item.hp==item.maximum: apply_price(item,lane,i,squad)
     continue
    item.lap=lap
+   var easing:=seconds<relief_until
+   if lane==2 and item.effect==HEAL and i<DRUMS.size() and DRUMS[i]!=HEAL: item.effect=DRUMS[i]
+   if easing and heal_due and lane==2:
+    item.effect=HEAL
+    heal_due=false
    item.trap=is_trap(lap,i,lane,seconds)
    item.deadly=false
    if mixed:
     # A full squad still has to watch what it shoots. Repairs stay honest.
     var turn:=lap*ROWS+i+(3 if lane==2 else 0)
     item.trap=item.trap or maxed and turn%maxi(3,trap_every-1)==1
-    if item.effect==HEAL or closed or peaceful: item.trap=false
+    if item.effect==HEAL or closed or peaceful or easing: item.trap=false
     item.deadly=item.trap and turn%3==0
    item.maximum=(1+item.effect*2 if lane==0 else ARMOR[i])
    item.hp=item.maximum if squad<most or maxed else 0
    item.gem=maxed and pays(item)
    # During a boss only the odd one gets through, fewer on harder levels.
-   if closed and (lane==0 or item.effect>0 or item.effect==DOUBLE) and (lap*ROWS+i+lane*2)%aid!=0: item.hp=0
+   if closed and not easing and (lane==0 or item.effect>0 or item.effect==DOUBLE) and (lap*ROWS+i+lane*2)%aid!=0: item.hp=0
    item.hit_at=-10
    item.broken_at=-10
    if empty: item.hp=0

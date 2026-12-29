@@ -1,0 +1,150 @@
+extends RefCounted
+
+# The Dreadnought's second round, played from film: he goes down, rises, roars
+# and fights on with the sword that grew out of his broken arm. Battle time
+# leads. The film waits for it, so a pause or a slow phone never lets a blow
+# land before or after the picture shows it.
+const Battle=preload("res://src/battle.gd")
+const RATE:=24.0
+# The raised pose he holds until the mark on the road runs out, and the blow.
+const HOLD:={"chop":26/RATE,"sweep":20/RATE}
+const BLOW:={"chop":36/RATE,"sweep":30/RATE}
+const STAMP:=.95 # seconds he paws the road before he charges
+const RUSH:=.34 # how long the charge itself takes
+const BACK:=1.5
+var clips:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://stage/sword.json"))
+var parent:Node3D
+var players:={}
+var quad:=MeshInstance3D.new()
+var paint:=ShaderMaterial.new()
+var shown:="" # what is on screen
+var wanted:=""
+var last:=-1.0
+var held:=false
+var forward:=0.0 # 0 at his place, 1 at the front line
+var aside:=0.0 # metres toward the lane he strikes
+
+func _init(on:Node3D):
+ parent=on
+ var st:=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for shade in [1.0,0.0]:
+  for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
+   st.set_uv(uv)
+   st.set_uv2(Vector2(shade,0))
+   st.add_vertex(Vector3(uv.x-.5,1-uv.y,0))
+ quad.mesh=st.commit()
+ quad.custom_aabb=AABB(Vector3(-14,-2,-10),Vector3(28,24,20))
+ paint.shader=preload("res://stage/sword.gdshader")
+ quad.material_override=paint
+ quad.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ quad.hide()
+ parent.add_child(quad)
+
+static func due(b)->bool: return b.second_wind and b.stage==0 and b.boss>0 and b.result==""
+
+func active(b)->bool: return due(b) and b.bout!=Battle.Bout.GUNS
+
+# One film at a time while he still fights with his guns, so nothing has to
+# load at the moment he falls.
+func prepare(b):
+ if not due(b):
+  if b.stage>0 or b.boss<=0 or b.time<1: drop()
+  return
+ for name in clips:
+  if players.has(name): continue
+  var player:=VideoStreamPlayer.new()
+  player.stream=load("res://stage/sword_%s.ogv"%name)
+  player.loop=name in ["wait","charge"]
+  player.volume_db=-80
+  player.modulate=Color(1,1,1,0)
+  player.mouse_filter=Control.MOUSE_FILTER_IGNORE
+  player.size=Vector2(8,8)
+  parent.add_child(player)
+  players[name]=player
+  return
+
+func drop():
+ quad.hide()
+ shown=""
+ wanted=""
+ forward=0
+ aside=0
+ if players.is_empty(): return
+ for name in players: players[name].queue_free()
+ players.clear()
+
+func length(name:String)->float: return clips[name].frames/RATE
+
+# Which film, and where in it. A place of -1 means it simply runs.
+func choose(b)->Array:
+ var gone:float=b.down_for()
+ if gone<length("rise")-.06: return ["rise",gone]
+ var cycle=b.special
+ if b.special_on and cycle and cycle.phase==cycle.Phase.WARNING:
+  var left:float=cycle.ticks_left/60.0
+  var been:float=(cycle.warned-cycle.ticks_left)/60.0
+  if cycle.kind=="charge": return ["charge" if left<STAMP else "wait",-1.0]
+  if left>BLOW[cycle.kind]-HOLD[cycle.kind]: return [cycle.kind,minf(been,HOLD[cycle.kind])]
+  return [cycle.kind,BLOW[cycle.kind]-left]
+ var since:float=b.time-b.special_at
+ if cycle and b.swords() and b.special_at>b.down_at and since>=0:
+  if cycle.kind=="charge":
+   if since<BACK: return ["charge",-1.0]
+  elif BLOW[cycle.kind]+since<length(cycle.kind)-.06: return [cycle.kind,BLOW[cycle.kind]+since]
+ return ["charge" if b.boss_y<Battle.LINE-1 and gone>Battle.DOWN_TIME+Battle.WALKS_AFTER else "wait",-1.0]
+
+# How far he leaves his place, and to which side.
+func step(b):
+ var cycle=b.special
+ forward=0
+ aside=0
+ if not b.swords() or not cycle: return
+ var since:float=b.time-b.special_at
+ var warn:bool=b.special_on and cycle.phase==cycle.Phase.WARNING
+ if not warn and (b.special_at<b.down_at or since>2.4): return
+ var left:float=cycle.ticks_left/60.0 if warn else 0.0
+ if not cycle.zones.is_empty() and cycle.kind!="sweep": lane=(cycle.zones[0].rect.get_center().x-270)*Battle.ACROSS
+ match cycle.kind:
+  "chop":
+   var near:=smoothstep(.2,1.0,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,2.2,since)
+   forward=.42*near
+   aside=lane*near
+  "sweep": forward=.36*(smoothstep(.2,1.0,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.1,2.0,since))
+  "charge":
+   aside=lane*(1-smoothstep(RUSH,STAMP,left) if warn else 1-smoothstep(.5,BACK,since))
+   forward=pow(1-clampf(left/RUSH,0,1),1.6)*.94 if warn else .94*(1-smoothstep(.35,BACK,since))
+var lane:=0.0
+
+# at: where his feet are. tall: his height in metres.
+func show(b,at:Vector3,tall:float):
+ var pick:=choose(b)
+ if not players.has(pick[0]): return
+ var frozen:bool=is_equal_approx(b.time,last)
+ last=b.time
+ var player:VideoStreamPlayer=players[pick[0]]
+ if wanted!=pick[0]:
+  wanted=pick[0]
+  player.stop()
+  player.play()
+  player.speed_scale=1.0
+ var place:float=player.stream_position
+ if pick[1]<0: player.paused=frozen
+ else:
+  if not player.is_playing(): player.play()
+  player.paused=frozen or place>pick[1]+.03
+  if pick[1]-place>.6: player.stream_position=pick[1]
+  else: player.speed_scale=clampf(1+(pick[1]-place)*3.0,1.0,2.5)
+ # The last picture stays until the new film has its first one.
+ if shown!=wanted and (shown=="" or place>.03):
+  if shown!="" and players.has(shown): players[shown].stop()
+  shown=wanted
+ var film:Texture2D=players[shown].get_video_texture()
+ if film==null: return
+ paint.set_shader_parameter("film",film)
+ paint.set_shader_parameter("plain",film)
+ var c:Dictionary=clips[shown]
+ paint.set_shader_parameter("box",Vector4(c.left*tall,(c.top-c.high)*tall,c.wide*tall,c.high*tall))
+ paint.set_shader_parameter("burn",maxf(0,1-b.down_for()/.22)*.9)
+ quad.position=at
+ quad.show()

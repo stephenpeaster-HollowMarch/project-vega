@@ -7,6 +7,7 @@ and start the direction with the same character sentence, then add the mood.
 | Character | Voice id | Character sentence | State |
 |---|---|---|---|
 | Vega | **gem-zephyr** | Young adult anime action heroine, confident and cheeky, bright, loud, quick | chosen by Stephen 2026-12-29 |
+| Dreadnought | **gem-algenib** | Extremely deep, gravelly, dark robotic villain; then lowered and roughened with `tools/audio/robot_voice.py` | in the approved phase 2 preview, 2026-12-29 |
 | Nyx | **gem-pulcherrima** | Adult anime cyberpunk heroine, mischievous troublemaker, playful, fast, electric energy, laughing at danger | chosen by Stephen 2026-12-29 |
 | Arcade announcer | **gem-algenib** | 1990s arcade fighting game announcer. Huge, deep, gravelly, dramatic and booming, larger than life | chosen by Stephen 2026-12-29 |
 
@@ -21,3 +22,5 @@ nyx_win1 "Ha! Too easy!", nyx_win2 "Woohoo! Boom, baby!", nyx_win3 "Yes! We did 
 nyx.ogg is her gun, not a voice.
 
 Announcer lines so far: a_continue "Continue?", a_9 to a_0, a_over "Game over!".
+
+Dreadnought: dread_over "This isn't over."
