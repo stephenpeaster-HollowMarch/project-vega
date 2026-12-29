@@ -34,6 +34,7 @@ Rules
 11. Dreadnought's three big moves (missile rain, visor laser, volley) are only in the DEV menu until he approves them there. Thresher: twin saws, furnace blast and bull charge APPROVED and built December 29.
     - Hive Queen: sky dive, acid rain and laser drones APPROVED and built (December 29), on in the normal game. DEV, Bosses, has each one alone.
 13. New enemy species, army evolution. Weapon drops later.
+    - CHOSEN December 29: all three designs of each sheet, mixed (mockups/enemies-01 w2.jpg and w3.jpg). Wave 2: A mantis = the crowd, B crawler = slow tank, C wasp soldier = the fast one, flying. Wave 3: A saw worker = the crowd, B furnace brute = tank, C drill racer = the fast one. Filmed running. In work.
 15. Coins and a shop after a boss. His idea, December 29:
     - After (or during) the celebration the total score flashes with the rank and turns into coins. Not one for one: the amount follows the rank.
     - The coins explode out of the score, land on the ground, then fly into the hero, like a jackpot. She does a small celebration: a hop and a "Woohoo!".
