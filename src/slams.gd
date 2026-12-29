@@ -14,6 +14,9 @@ const LOSS_AT:=Vector2(270,476)
 # drop straight down, over the freeze and the thrown bodies.
 var style:int=Style.SHATTER
 var loss_style:int=Style.METEOR
+# Losses from an attack she dodged stay small and quiet.
+var soft:=false
+const SOFT_AT:=Vector2(270,520)
 
 class Slam:
  var amount:=0
@@ -27,6 +30,7 @@ var count:=0
 func reset():
  gain=Slam.new()
  loss=Slam.new()
+ soft=false
  points=Slam.new()
  count=0
 
@@ -42,7 +46,10 @@ func add(slam:Slam,amount:int,now:float):
 func tick(b):
  if b.gained>0: add(gain,b.gained,b.time)
  if b.scored>0: add(points,b.scored,b.time)
- if b.casualties>0: add(loss,b.casualties,b.time)
+ if b.casualties>0:
+  if b.time-loss.at>=MERGE: soft=true
+  if b.wounds>0: soft=false
+  add(loss,b.casualties,b.time)
 
 static func weight(amount:int)->float: return clampf(sqrt(amount/45.0),.25,1.0)
 
@@ -50,6 +57,7 @@ static func weight(amount:int)->float: return clampf(sqrt(amount/45.0),.25,1.0)
 func force(now:float)->float:
  var most:=0.0
  for slam in [gain,loss,points]:
+  if slam==loss and soft: continue
   var since:float=now-slam.at-FALL
   if since>=0 and since<.34: most=maxf(most,(.36+.44*(.5 if slam==points else weight(slam.amount)))*(1-since/.34))
  return most
@@ -57,7 +65,20 @@ func force(now:float)->float:
 func draw(canvas,now:float,quiet_gain:bool):
  if not quiet_gain: paint(canvas,gain,now,GAIN_AT,"+",Color("6ff0ff"),Color("1786ff"),Color("eafcff"))
  if not quiet_gain: paint(canvas,points,now,GAIN_AT,"+",Color("ffc62e"),Color("b34d00"),Color("fff6cf"))
- paint(canvas,loss,now,LOSS_AT,"−",Color("ff4b3e"),Color("8d0f1c"),Color("ffe3dc"))
+ if soft: whisper(canvas,now)
+ else: paint(canvas,loss,now,LOSS_AT,"−",Color("ff4b3e"),Color("8d0f1c"),Color("ffe3dc"))
+
+# A plain small number that drops in and drifts away.
+func whisper(canvas,now:float):
+ var age:=now-loss.at
+ if age<0 or age>=TIME or loss.amount<=0: return
+ var fade:=1-smoothstep(.45,.85,age)
+ var size:=int(lerpf(38,52,weight(loss.amount)))
+ var text:="−%d"%loss.amount
+ var width:float=canvas.display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+ var base:=SOFT_AT+Vector2(-width*.5+128,-18*(1-clampf(age/.10,0,1))+16*age)
+ canvas.draw_string_outline(canvas.display_font,base,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,10,Color(INK,fade))
+ canvas.draw_string(canvas.display_font,base,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color("ffc46b",fade))
 
 static func noise(n:int)->float: return absf(fposmod(sin(n*12.9898)*43758.5453,1.0))
 

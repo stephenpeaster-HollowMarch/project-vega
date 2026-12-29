@@ -287,8 +287,8 @@ func _physics_process(dt):
   if in_3d(): check_max()
   if in_3d():
    slams.tick(b)
-   if b.casualties>0: throw_soldiers()
-  if b.casualties or b.wounds: jolted_at=b.time
+   if b.casualties>0 or b.wounds>0: throw_soldiers()
+  if b.wounds: jolted_at=b.time
   if b.time-b.cleared_at>=1.49 and b.time-b.cleared_at<1.51 and b.stage>0: jolted_at=b.time
   if b.result!="":
    if b.result=="Bridge secured": records.record(selected,history.size(),b.boss_entry)
@@ -321,7 +321,8 @@ func _physics_process(dt):
 func throw_soldiers():
  var before:int=b.recruits+b.casualties
  var hit:Vector2=battlefield.cam.unproject_position(battlefield.actor_world(clampf(b.hit_x,40,500),745))
- knock.strike(b.casualties,b.casualties/float(before),b.time,battlefield.ally_spots(before),hit)
+ knock.strike(b.casualties,b.casualties/float(maxi(1,before)),b.time,battlefield.ally_spots(before),hit,b.wounds>0)
+ knock.hero_at=Vector2(battlefield.actor_x(x,731),560)
  for body in knock.bodies: battlefield.fallen[body.slot]=knock.at+battlefield.REFILL
 
 # Trauma-style shake: squared falloff from the hits that matter. Strikes and
@@ -330,13 +331,13 @@ func shake_at(seconds:float)->Vector2:
  var trauma:=0.0
  for event in b.foes.blasts:
   var ago:float=seconds-event.at
-  if ago>=0 and ago<.5: trauma=maxf(trauma,(.85 if event.hurt else .45)*(1-ago/.5))
+  if ago>=0 and ago<.5: trauma=maxf(trauma,(.85 if event.hurt and knock.direct else .28)*(1-ago/.5))
  var strike:float=seconds-b.orbital_at-Battle.ORBITAL_TIME
  if strike>=0 and strike<.7: trauma=maxf(trauma,1-strike/.7)
  var slam:float=seconds-marked_at-MARK_FALL
  trauma=maxf(trauma,maxf(slams.force(seconds),knock.force(seconds)))
  if slam>=0 and slam<.45: trauma=maxf(trauma,.95*(1-slam/.45))
- for hit in [[b.last_strike,.55,1.0],[b.boss_at+.72 if b.boss>0 else -10.0,.6,.85],[jolted_at,.28,.42]]:
+ for hit in [[b.last_strike,.55,1.0 if b.last_dodge!=b.last_strike else .35],[b.boss_at+.72 if b.boss>0 else -10.0,.6,.85],[jolted_at,.28,.42]]:
   var age:float=seconds-hit[0]
   if age>=0 and age<hit[1]: trauma=maxf(trauma,hit[2]*(1-age/hit[1]))
  if finish_time>=0 and b.result=="Bridge secured": trauma=maxf(trauma,1-finish_time/.8)
@@ -1562,6 +1563,9 @@ func _draw():
  if playing and b.result=="" and in_3d():
   knock.draw_light(self,b.time)
   knock.draw_bodies(self,b.time,battlefield.HIT_SHEET)
+  knock.hero_at=Vector2(battlefield.actor_x(x,731),560)
+  knock.draw_hero(self,b.time,display_font)
+  battlefield.hurt_for=b.time-knock.at if knock.direct else -1.0
   sunbreak_header()
   sunbreak_controls()
   draw_buttons()

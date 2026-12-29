@@ -5,6 +5,7 @@ uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 rect; // where the frame sits in the sheet, 0 to 1
 uniform vec4 box;  // left, bottom, width and height on the ground, in metres
 uniform float glow;
+uniform float burn; // white-hot at the moment of a direct hit
 uniform vec3 heat : source_color;
 const float TILT = 0.2443461;
 void vertex() {
@@ -16,5 +17,6 @@ void fragment() {
  vec4 c = texture(sheet, UV);
  // Muzzle light warms the side that faces it.
  ALBEDO = c.rgb + heat * glow * c.rgb * 0.8;
+ ALBEDO = mix(ALBEDO, vec3(1.0, .86, .82), burn);
  ALPHA = c.a;
 }

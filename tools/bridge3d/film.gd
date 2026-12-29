@@ -57,7 +57,7 @@ func enter(next:String):
  since=0.0
 
 # speed: sideways motion from -1 to 1. effort: 0 standing, 1 running.
-func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float):
+func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,hurt:=-1.0):
  var dt:=now-last
  if dt<0 or dt>.5:
   enter("idle")
@@ -68,6 +68,13 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float):
   return
  if cheer>=0 and cheer<WIN_TIME:
   show_frame("win",int(cheer/WIN_TIME*clips.win.frames.size()))
+  return
+ paint.set_shader_parameter("burn",0.0)
+ if hurt>=0 and hurt<.62:
+  # She buckles under a direct hit and catches herself.
+  var bend:=sin(PI*clampf(hurt/.62,0,1))
+  paint.set_shader_parameter("burn",1.0 if hurt<.03 else maxf(0,.75-hurt*2.2))
+  show_frame("fall",int(bend*6.4))
   return
  since+=dt
  var going:=effort>.35

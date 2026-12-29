@@ -87,7 +87,7 @@ func listen(b):
  elif b.bonus!="": play("pickup",-8,.86)
  if b.last_strike!=seen.strike:
   seen.strike=b.last_strike
-  play(["cannons","queen","drum"][b.stage],-3)
+  play(["cannons","queen","drum"][b.stage],-3 if b.wounds else -10)
   if b.wounds: play("boom",-5,.9)
  # A clear cue as each boss strike winds up.
  if b.strike_left>0 and (seen.left<=0 or b.strike_left>seen.left+.2): play("warning",-11,[.9,1.0,1.12][b.stage])
@@ -116,7 +116,7 @@ func listen(b):
  for event in b.foes.blasts:
   if event.at<=seen.blast: continue
   seen.blast=event.at
-  play("boom",-3 if event.hurt else -8,1.0,.08)
+  play("boom",-3 if event.hurt and b.wounds>0 else -11,1.0,.08)
  if b.wounds: play("hurt",-5)
  if b.result!="" and seen.result=="":
   seen.result=b.result

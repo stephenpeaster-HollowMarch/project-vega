@@ -18,6 +18,13 @@ var amount:=0
 # Ticks of hit-stop still owed. The game holds still while this counts down.
 var hold:=0
 var stops:=true
+# A dodged attack still costs soldiers, but only a direct hit on the
+# commander stops the clock, turns the road red and takes a life.
+enum Take { ALARM, SHIELD, IMPACT }
+const TAKES:=["RED ALERT","SHIELD BREAK","SLOW-MO IMPACT"]
+var take:int=Take.IMPACT
+var direct:=false
+var hero_at:=Vector2(270,560)
 var center:=Vector2.ZERO
 
 class Body:
@@ -39,16 +46,28 @@ static func noise(n:float)->float: return absf(fposmod(sin(n*12.9898)*43758.5453
 
 # spots: slot, screen feet and height of each soldier on show. hit is the
 # impact on the screen, and share the part of the squad that was lost.
-func strike(lost:int,share:float,now:float,spots:Array,hit:Vector2):
+func strike(lost:int,share:float,now:float,spots:Array,hit:Vector2,wounded:=true):
+ if wounded and lost<=0 and spots.is_empty():
+  at=now
+  amount=HEAVY
+  direct=true
+  bodies.clear()
+  center=hit
+  if stops: hold=FREEZE
+  return
  if lost<=0 or spots.is_empty(): return
  if now-at<MERGE:
   amount+=lost
+  if wounded and not direct:
+   direct=true
+   if stops: hold=FREEZE
   return
  at=now
  amount=lost
+ direct=wounded
  bodies.clear()
  var seed_id:=int(now*60)%97
- var many:=clampi(ceili(spots.size()*share*2),4 if lost>=HEAVY else mini(lost,3),MOST)
+ var many:=clampi(ceili(spots.size()*share*2),4 if wounded else 1,MOST if wounded else 2)
  many=mini(many,spots.size())
  # Only the soldiers standing where it landed.
  spots.sort_custom(func(a,b): return a[1].distance_squared_to(hit)<b[1].distance_squared_to(hit))
@@ -67,10 +86,10 @@ func strike(lost:int,share:float,now:float,spots:Array,hit:Vector2):
   var away:=body.from.x-hit.x
   var side:=signf(away) if absf(away)>8 else (1.0 if body.id%2==0 else -1.0)
   body.land=body.from+Vector2(side*lerpf(70,250,noise(body.id*1.7)),lerpf(-60,70,noise(body.id*4.3)))
-  body.high=body.tall*lerpf(1.1,2.5,noise(body.id*3.1+5))
+  body.high=body.tall*(lerpf(1.1,2.5,noise(body.id*3.1+5)) if wounded else .55)
  # Far to near, so bodies overlap the right way.
  bodies.sort_custom(func(a,b): return a.from.y<b.from.y)
- if stops and lost>=HEAVY: hold=FREEZE
+ if stops and wounded: hold=FREEZE+(10 if take==Take.IMPACT else 0)
 
 func heavy()->float: return clampf(sqrt(amount/30.0),.35,1.0)
 
@@ -78,7 +97,8 @@ func force(now:float)->float:
  var age:=now-at
  if age<0: return 0.0
  # The blast, then a small knock as the bodies come down.
- var kick:=(.45+.5*heavy())*(1-age/.42) if age<.42 else 0.0
+ var kick:=((.55+.45*heavy()) if direct else .16)*(1-age/.42) if age<.42 else 0.0
+ if not direct: return kick
  var thud:=age-FLIGHT
  return maxf(kick,.34*heavy()*(1-thud/.2) if thud>=0 and thud<.2 else 0.0)
 
@@ -90,18 +110,27 @@ func draw_light(canvas,now:float):
  if age<0 or age>=LIFE: return
  var power:=heavy()
  if struck(now):
-  if amount<HEAVY: return
+  if not direct: return
   canvas.draw_rect(Rect2(0,0,540,960),Color(Color("4a0008"),.62*power))
   vignette(canvas,1,240)
   return
  var fade:=1-clampf(age/.6,0,1)
- canvas.draw_rect(Rect2(0,0,540,960),Color(1,.22,.18,.36*power*fade*fade))
- vignette(canvas,.9*power*fade,150)
+ if not direct:
+  # Dodged: amber light at the edges, and it is over.
+  vignette(canvas,.22*fade*fade,48,Color("ffb02e"))
+  return
+ canvas.draw_rect(Rect2(0,0,540,960),Color(1,.22,.18,.36*fade*fade))
+ match take:
+  Take.ALARM:
+   # Red light pulses three times, like an alarm.
+   vignette(canvas,maxf(0,1-age/LIFE)*(.35+.65*absf(cos(age*PI*2.6))),180)
+  Take.SHIELD: vignette(canvas,.9*fade,150)
+  Take.IMPACT: vignette(canvas,.95*(1-age/LIFE),230,Color("5a0008"))
 
-func vignette(canvas,strength:float,width:float):
+func vignette(canvas,strength:float,width:float,hue:=RED):
  if strength<=0: return
- var edge:=Color(RED,minf(1,strength))
- var none:=Color(RED,0)
+ var edge:=Color(hue,minf(1,strength))
+ var none:=Color(hue,0)
  var o:=PackedVector2Array([Vector2(0,0),Vector2(540,0),Vector2(540,960),Vector2(0,960)])
  var n:=PackedVector2Array([Vector2(width*.7,width),Vector2(540-width*.7,width),Vector2(540-width*.7,960-width),Vector2(width*.7,960-width)])
  for k in 4:
@@ -112,7 +141,7 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
  var age:=now-at
  if age<0 or age>=LIFE or bodies.is_empty(): return
  var frozen:=struck(now)
- if not frozen and age<.42: draw_blast(canvas,age/.42)
+ if not frozen and age<.42 and direct: draw_blast(canvas,age/.42)
  for body in bodies:
   # The nearest go first. The rest follow within a blink.
   var t:=maxf(0,age-.03-.05*noise(body.id*2.3))
@@ -155,3 +184,65 @@ func draw_blast(canvas,t:float):
   var ray:=Vector2.from_angle(-PI*(.05+.90*noise(k+amount)))
   var tip:=center-Vector2(0,30)+ray*(40+lerpf(110,280,noise(k*3.0))*sqrt(t))+Vector2(0,90*t*t)
   canvas.draw_line(tip-ray*34*fade,tip,Color("ffe0a8" if k%2==0 else "ff6a3a",fade),6*fade+1,true)
+
+# What she shows for it, drawn over the road and under the interface.
+func draw_hero(canvas,now:float,font:Font):
+ var age:=now-at
+ if age<0 or age>=LIFE: return
+ var chest:=hero_at
+ if not direct:
+  # The attack goes wide: a streak past her, and a word for the dodge.
+  var t:=clampf(age/.55,0,1)
+  if take==Take.SHIELD and t<1:
+   for k in 3: canvas.draw_arc(chest,64+16*k+26*t,-PI*.95,-PI*.05,28,Color("6fe8ff",(1-t)*(.8-.2*k)),5-k,true)
+  elif t<1:
+   for k in 6:
+    var y:=chest.y-90+k*34
+    var x:=lerpf(-60,640,clampf(t*1.7-k*.05,0,1))
+    canvas.draw_line(Vector2(x-120,y+26),Vector2(x,y),Color(1,.92,.7,.65*(1-t)),4,true)
+  write(canvas,font,"DODGED",chest+Vector2(0,-118-26*t),30,Color("8df5c0",1-smoothstep(.6,.95,age)),1+.5*pow(1-clampf(age/.12,0,1),2))
+  return
+ var frozen:=struck(now)
+ match take:
+  Take.SHIELD:
+   # Her shield bursts into blue glass across the screen.
+   var t:=clampf((age-.03)/.7,0,1)
+   if frozen:
+    canvas.draw_circle(chest,118,Color(.55,.93,1,.5),true,-1,true)
+    canvas.draw_arc(chest,118,0,TAU,48,Color.WHITE,7,true)
+    for k in 9: canvas.draw_line(chest,chest+Vector2.from_angle(k*.7+.2)*118,Color(1,1,1,.9),3,true)
+   elif t<1:
+    for k in 30:
+     var ray:=Vector2.from_angle(k*2.39996)
+     var spot:=chest+ray*(110+520*noise(k*1.3)*(1-pow(1-t,2)))+Vector2(0,280*t*t)
+     var r:=(12+26*noise(k*2.9))*(1-.5*t)
+     var spin:=k+t*7
+     canvas.draw_colored_polygon(PackedVector2Array([spot+Vector2.from_angle(spin)*r,spot+Vector2.from_angle(spin+2.0)*r*.8,spot+Vector2.from_angle(spin+4.2)*r]),Color(Color("bff4ff") if k%3==0 else Color("4fcfff"),.9*(1-t)))
+  Take.IMPACT:
+   if frozen:
+    # Speed lines rush in at her while time stands still.
+    for k in 40:
+     var ray:=Vector2.from_angle(k*TAU/40+noise(k)*.1)
+     var from:=170+130*noise(k*5.0)
+     canvas.draw_line(chest+ray*from,chest+ray*900,Color(1,1,1,.55),3+5*noise(k*3.0),true)
+  Take.ALARM:
+   if age<.4: canvas.draw_arc(chest,40+240*sqrt(age/.4),0,TAU,48,Color(RED,1-age/.4),16*(1-age/.4)+1,true)
+ # The life square itself breaks: one square, one crack, two halves.
+ var t:=clampf((age-.02)/1.1,0,1)
+ var fade:=1-smoothstep(.75,1.0,t)
+ var grow:=1+.55*pow(1-clampf(age/.13,0,1),2)
+ var place:=chest+Vector2(0,-252)
+ var part:=22*smoothstep(.12,.7,t)
+ for side in [-1,1]:
+  var shift:=Vector2(side*(4+part),part*part*.12)
+  var square:=PackedVector2Array([Vector2(0,-20),Vector2(side*24+4,-20),Vector2(side*24-4,20),Vector2(-3,20),Vector2(4,4),Vector2(-4,-6)])
+  for k in square.size(): square[k]=place+(square[k].rotated(side*.35*smoothstep(.12,.8,t))+shift)*grow+Vector2(-112*grow,0)
+  canvas.draw_colored_polygon(square,Color("ffb84a",fade))
+ write(canvas,font,"−1 LIFE",place+Vector2(30*grow,17*grow),46,Color("ff5048",fade),grow)
+
+func write(canvas,font:Font,text:String,at_point:Vector2,size:int,tint:Color,grow:float):
+ var wide:=font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+ canvas.draw_set_transform(at_point,0,Vector2.ONE*grow)
+ canvas.draw_string_outline(font,Vector2(-wide*.5,0),text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,12,Color(.04,.08,.15,tint.a))
+ canvas.draw_string(font,Vector2(-wide*.5,0),text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,tint)
+ canvas.draw_set_transform(Vector2.ZERO)
