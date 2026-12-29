@@ -1,0 +1,25 @@
+--- src/main.gd
++++ src/main.gd
+@@ -412,10 +412,21 @@ func _ready():
+  add_child(arcade)
+  move_child(feedback,-1)
+  cabinet_menu=battlefield!=null and save_records
+- if cabinet_menu: arcade.open_menu(0,level)
++ if cabinet_menu:
++  arcade.slapped.connect(warm_commander)
++  arcade.open_menu(0,level)
+  sound.music("menu")
+  fit_screen()
+
++# Give the button its first frame before decoding the selected sheets
++# during the remaining press, ahead of the dive into the battlefield.
++func warm_commander():
++ var film=battlefield.film if arcade.hero==0 else battlefield.nyx_film
++ if film.sheets.size()==2: return
++ await RenderingServer.frame_post_draw
++ await get_tree().process_frame
++ film.prepare_sheets(true)
++
+ func play_again():
+  menu.hide()
+  select(arcade.hero)

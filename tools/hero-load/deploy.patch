@@ -1,0 +1,36 @@
+--- stage/bridge.gd
++++ stage/bridge.gd
+@@ -1854,6 +1854,9 @@ func sync(b:Battle,x:float,formation):
+  film.hop=hop
+  nyx_film.paint.set_shader_parameter("surge",surge)
+  nyx_film.hop=hop
++ if b.fierce:
++  var active_film=film if b.hero==Battle.Hero.VEGA else nyx_film
++  if active_film.sheets.size()<2: active_film.prepare_sheets(true)
+  if b.hero==Battle.Hero.VEGA:
+   film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
+   vega_muzzle=film.tip
+--- stage/film.gd
++++ stage/film.gd
+@@ -57,14 +57,19 @@ func _init(parent:Node3D,name_of:="vega"):
+  quad.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  parent.add_child(quad)
+
++# The cabinet previews idle Vega before the player chooses a commander.
++# Keep win, hop and fall frames out of memory until her run begins.
++func prepare_sheets(include_scene:bool):
++ if sheets.is_empty(): sheets.append(load("res://stage/%s_play.png"%who))
++ if include_scene and sheets.size()==1: sheets.append(load("res://stage/%s_scene.png"%who))
++
+ func show_frame(name:String,index:int,kick:=0.0):
+  var clip:Dictionary=clips[name]
+  var frame:Array=clip.frames[clampi(index,0,clip.frames.size()-1)]
+  var page:int=clip.page
+  var unit:float=TALL/PIXELS*frame[6]
+  var size:Vector2=sizes[page]
+- # Only the commander on the field takes up texture memory.
+- if sheets.is_empty(): sheets=[load("res://stage/%s_play.png"%who),load("res://stage/%s_scene.png"%who)]
++ if sheets.is_empty() or (page==1 and sheets.size()==1): prepare_sheets(page==1)
+  if page==2 and bare_sheet==null: bare_sheet=load("res://stage/%s_bare.png"%who)
+  paint.set_shader_parameter("sheet",bare_sheet if page==2 else sheets[page])
+  var cut:=Vector4(frame[0]/size.x,frame[1]/size.y,frame[2]/size.x,frame[3]/size.y)
