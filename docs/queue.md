@@ -12,10 +12,9 @@ Rules
 - Codex works on speed, memory and size only, never on how things look.
 
 ## In work
-1. Overdrive ready: big letters, the hero says yes, button within reach. Art direction needs his approval first.
+1. Every menu in the arcade look: pause, DEV, notes box, dialogs. Mockups first.
 
 ## Next, oldest first
-4. Every menu in the arcade look: pause, DEV, notes box, dialogs. Mockups first.
 5. Arcade sounds and music, music options to choose from. Cues for coin, select and start stay separate.
 6. Sound effects like a slot machine: one key, bells that climb with each pickup in a row, coin pours and jackpots for big wins, traps and hits low and short, guns and blasts quieter. Three sets to listen to. (Do together with 5.)
 7. Nyx title pictures redrawn from her sheets. Win lines in her chosen voice.
@@ -25,11 +24,13 @@ Rules
 11. Dreadnought's big moves: his approval in the real game. Hive Queen and Thresher boards.
 12. Black strip at the top of the phone in fullscreen.
 13. New enemy species, army evolution. Weapon drops later.
+14. A little vignette around the screen during play, a nod to the curved cabinet glass. Must cost nothing on slow phones.
 
 ## Later, he said so
-14. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
+15. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- Overdrive ready: cut-in banner, she calls it out, and the UNLEASH button hovers just above the panel without covering it. Nyx has her own: BLACK HOLE READY.
 - Tap a power-up: she runs to its lane, everyone fires at it, and it wears a bright outline. The automatically shot one has the same outline.
 - Runners: flare, lit lane, bells. Tap him and she runs into his lane. Every special enemy that kills soldiers has to be tapped.
 - The heart is gray while health is full, and keeps turning.

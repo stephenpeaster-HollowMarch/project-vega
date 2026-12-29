@@ -230,6 +230,12 @@ func listen(b):
   heard=b.time
   if gone<2.4: duck=maxf(duck,16)
   if gone>3.4: knocked_at=-1.0
+ var full:bool=b.charge>=1
+ if full and not seen.get("full",false) and b.fierce:
+  play(["vega_ready","nyx_ready"][b.hero],1)
+  play("powerup",-7)
+  duck=maxf(duck,10)
+ seen.full=full
  if b.boost>seen.boost+.01:
   if b.hero==Battle.Hero.NYX:
    if not b.fierce: play("repulse",-4)

@@ -118,6 +118,7 @@ var attacks=preload("res://src/attacks.gd").new()
 var well=preload("res://src/well.gd").new()
 # The frame around the field. It is only drawn again when something on it changes.
 var hud:=Node2D.new()
+var call_out:=preload("res://src/ready_call.gd").new()
 var hud_state:=[]
 var triumph=preload("res://src/triumph.gd").new()
 var knockout=preload("res://src/knockout.gd").new()
@@ -381,6 +382,7 @@ func _ready():
  add_child(embers)
  hud.draw.connect(draw_hud)
  add_child(hud)
+ add_child(call_out)
  get_tree().physics_frame.connect(wake)
  RenderingServer.frame_post_draw.connect(note_work)
  if save_records and FileAccess.file_exists("user://muted.txt"): sound.set_muted(true)
@@ -868,6 +870,10 @@ func take(e):
  if menu.visible:
   if click and e.pressed: sound.play("ui_move",-4)
   menu.handle(e)
+  return
+ if click and e.pressed and fighting() and b.charge>=1 and lesson.phase!=lesson.FROZEN and call_out.box().grow(9).has_point(e.position):
+  pending_skill=true
+  get_viewport().set_input_as_handled()
   return
  # The bars sit at the real edges of the screen while she fights.
  if Tall.spare>0 and playing and b.result=="" and not paused and not dev.visible and (click or e is InputEventScreenTouch): e.position=Tall.fit(e.position)
@@ -2091,7 +2097,10 @@ func bevel(rect:Rect2,tint:Color,canvas:CanvasItem=self):
  canvas.draw_colored_polygon(outline,INK)
  canvas.draw_polyline(outline,tint,2)
 
+func fighting()->bool: return playing and b.result=="" and in_3d() and b.fierce and not paused
+
 func sync_hud():
+ call_out.sync(b,selected,fighting())
  hud.visible=playing and b.result=="" and in_3d()
  if not hud.visible: return
  var ready:bool=b.charge>=1
