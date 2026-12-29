@@ -892,6 +892,7 @@ var joints:Array[MeshInstance3D]=[]
 var titan:RefCounted
 var sword:RefCounted
 var queen:RefCounted
+var hive:RefCounted
 var debris:Array[MeshInstance3D]=[]
 var pivots:=PackedVector3Array()
 
@@ -1061,6 +1062,8 @@ func mark_dangers(b:Battle):
 # Where the next blow falls, and the safe place beside it.
 func mark_special(b:Battle):
  var cycle=b.special
+ # The Queen's big set has marks of its own, see hive.gd.
+ if b.sky(): return
  var f:float=cycle.warning()
  for zone in cycle.zones:
   if zone.has("center"):
@@ -1153,6 +1156,7 @@ func _ready():
   boss.add_child(joint)
   joints.append(joint)
  queen=preload("res://stage/queen.gd").new(self)
+ hive=preload("res://stage/hive.gd").new(self,siege,queen)
  sword=preload("res://stage/sword.gd").new(self)
  titan=preload("res://stage/dreadnought.gd").new(boss,BOSS_HEIGHT,debris[0].mesh.surface_get_material(0))
  hero=Node3D.new()
@@ -1567,6 +1571,8 @@ func pose_queen(b:Battle):
  var perch:=world(270,anchor)+Vector3(cam.position.x*.68,0,0)
  queen.strike_at=world(270,690)+Vector3(lane_x,0,0)
  queen.pose(b,perch,size*lerpf(.5,1,rise),lane_x,3.4)
+ # Her dive takes over half the deck, whatever the row.
+ hive.carry(b,size*lerpf(.5,1,rise),func(row:float)->float: return 300.0/(hive.SPAN*pixels(row)))
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
  boss_row=anchor
  boss_focus=on_glass(queen.focus)

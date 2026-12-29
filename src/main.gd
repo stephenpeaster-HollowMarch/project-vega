@@ -177,6 +177,7 @@ func begin_run():
  b = Battle.new(selected,battlefield!=null)
  b.set_level(level)
  b.second_wind=b.fierce
+ b.hive=b.fierce
  if battlefield: battlefield.follow(270,10)
  x = 270
  formation=Formation.new()
@@ -250,6 +251,10 @@ func dev_choice(what:String,value:int):
    dev_jump(0,true)
    b.boss_at=b.time+.02
    b.go_soon=true
+  "hive":
+   dev_jump(1,true)
+   b.preview=true
+   b.only_move=value
   "move":
    dev_jump(0,true)
    b.preview=true
@@ -536,6 +541,7 @@ func select(index: int):
  b = Battle.new(selected,battlefield!=null)
  b.set_level(level)
  b.second_wind=b.fierce
+ b.hive=b.fierce
  playing = false
  x = 270
  queue_redraw()
@@ -687,7 +693,10 @@ func fling_soldiers():
    for zone in b.special.zones: spot.call(zone.center.x,zone.center.y+8,105.0 if each==1 else 170.0)
   elif b.special_at==b.time and b.special.kind!="volley":
    for zone in b.special.zones:
-    if zone.has("center"): spot.call(zone.center.x,zone.center.y,150.0)
+    if b.special.kind=="plunge":
+     each=5
+     for k in 3: spot.call(zone.center.x+(k-1)*70,zone.center.y,230.0,absf(k-1)*.03)
+    elif zone.has("center"): spot.call(zone.center.x,zone.center.y,150.0)
     elif b.special.kind=="laser":
      # They go up one after another as the beam runs by.
      each=1
@@ -746,6 +755,12 @@ func shake_at(seconds:float)->Vector2:
  for hit in [[b.last_strike,.55,1.0 if b.last_dodge!=b.last_strike else .35],[b.boss_at+.72 if b.boss>0 else -10.0,.6,.85],[jolted_at,.28,.42]]:
   var age:float=seconds-hit[0]
   if age>=0 and age<hit[1]: trauma=maxf(trauma,hit[2]*(1-age/hit[1]))
+ if b.special and b.sky():
+  # Her landing cracks the bridge, the drones make it hum.
+  var hit:float=seconds-b.special_at
+  if b.special.kind=="plunge" and hit>=0 and hit<1.1: trauma=maxf(trauma,1-hit/1.1)
+  if b.special.kind=="rain" and hit>=0 and hit<.5: trauma=maxf(trauma,.5*(1-hit/.5))
+  if b.special.kind=="stings" and b.special_on and b.special.phase==1: trauma=maxf(trauma,.36)
  if b.special and b.fierce and b.stage==0:
   # His shells jolt the bridge as they land, the beam makes it tremble.
   var since:float=seconds-b.special_at

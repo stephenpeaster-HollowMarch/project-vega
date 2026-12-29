@@ -50,6 +50,23 @@ const MELEE=[
  {"kind":"sweep","warn":96,"active":64,"rest":54},
  {"kind":"charge","warn":102,"active":22,"rest":54},
 ]
+# The Queen's big set. She climbs out of sight and comes down where her shadow
+# lies. Acid falls in blobs and stays on the road. Drones aim along a thin line
+# before they fire, and she can shoot them out of the air first.
+const SKY=[
+ {"kind":"plunge","warn":150,"active":10,"rest":54},
+ {"kind":"rain","warn":132,"active":132,"rest":48},
+ {"kind":"stings","warn":150,"active":44,"rest":54},
+]
+const PLUNGE_ROUND:=86.0
+const PLUNGE_LOCK:=54 # ticks before the blow in which the shadow stands still
+const PLUNGE_CHASE:=300.0 # a little over half her own pace
+const BLOBS:=5
+const BLOB_ROUND:=46.0
+const STINGS:=4
+const STING_ROUND:=38.0
+const STING_LIFE:=11 # rounds it takes to down a drone
+const STING_OUT:=48 # ticks until the drones are in place
 const CHOP_HALF:=58.0
 const CHARGE_HALF:=72.0
 const VERSION:=1
@@ -75,6 +92,7 @@ var _hit:=false
 # The cannon volley: one mark after the other, each where she stands.
 var shots:=[]
 var beat:=0
+var downed:=[] # drones she shot down: place and time
 var _introduced:={}
 var _rng:=RandomNumberGenerator.new()
 var _target:=Vector2.ZERO
@@ -96,7 +114,19 @@ func pull_row(row:float,nearest:float)->float:
 
 # The gun can intercept drones during the warning. Resolve ties left to right.
 func intercept(x:float)->bool:
- if kind!="drones" or phase!=Phase.WARNING: return false
+ if phase!=Phase.WARNING: return false
+ if kind=="stings":
+  if warned-ticks_left<STING_OUT: return false
+  for i in zones.size():
+   if absf(x-zones[i].center.x)<=zones[i].radius:
+    zones[i].life-=1
+    zones[i].stung=_fight.get_ref().time
+    if zones[i].life>0: return false
+    downed.append([zones[i].center,zones[i].stung])
+    zones.remove_at(i)
+    return true
+  return false
+ if kind!="drones": return false
  for i in zones.size():
   if absf(x-zones[i].center.x)<=zones[i].radius:
    zones.remove_at(i)
@@ -123,7 +153,19 @@ func _start(b):
  zones.clear()
  shots=[]
  beat=0
+ downed=[]
  match kind:
+  "plunge": zones.append({"center":hunted(b),"radius":PLUNGE_ROUND})
+  "rain":
+   zones.append({"center":_target,"radius":BLOB_ROUND})
+   scatter(b,BLOBS,BLOB_ROUND)
+  "stings":
+   # One over her, the others spread over the rest of the deck.
+   zones.append({"center":_target,"radius":STING_ROUND,"life":STING_LIFE,"stung":-10.0})
+   var from:float=LEFT+WIDTH/STINGS*.5
+   var own:=clampi(int((_target.x-LEFT)/(WIDTH/STINGS)),0,STINGS-1)
+   for i in STINGS:
+    if i!=own: zones.append({"center":Vector2(from+i*WIDTH/STINGS+_rng.randf_range(-8,8),clampf(_target.y+_rng.randf_range(-34,34),TOP+10,TOP+HEIGHT-10)),"radius":STING_ROUND,"life":STING_LIFE,"stung":-10.0})
   "volley": pass
   "twins":
    # One lands on her, the other on her short side: the long side is the way out.
@@ -185,6 +227,34 @@ func _start(b):
     Vector2(270+side*194,TOP+HEIGHT),Vector2(270-side*128,TOP+HEIGHT)])})
   _: assert(false,"Unknown boss attack")
 
+# Where the Queen aims: at her, but never so far out that she lands beside the road.
+func hunted(b)->Vector2: return Vector2(clampf(b.stand(),LEFT+76,LEFT+WIDTH-76),b.stand_y)
+
+# More of the same circles, spread so that they never touch each other.
+func scatter(b,most:int,wide:float):
+ for turn in 60:
+  if zones.size()>=most: return
+  var spot:=Vector2(_rng.randf_range(LEFT+14,LEFT+WIDTH-14),_rng.randf_range(TOP+8,TOP+HEIGHT-8))
+  var free:=true
+  for zone in zones: free=free and ((metres(spot,b)-metres(zone.center,b))*Vector2(1,1.25)).length()>wide*b.ACROSS*2.5
+  if free: zones.append({"center":spot,"radius":wide})
+
+# The nearest spot outside every circle, wherever they lie.
+func way_out(at:Vector2,b)->Vector2:
+ var best:=at
+ var least:=INF
+ for k in 25:
+  for row in [clampf(at.y,TOP,TOP+HEIGHT),TOP+8,TOP+HEIGHT*.33,TOP+HEIGHT*.66,TOP+HEIGHT-6]:
+   var spot:=Vector2(LEFT+WIDTH*k/24.0,maxf(row,b.nearest_row()))
+   var room:=INF
+   for zone in zones: room=minf(room,((metres(spot,b)-metres(zone.center,b))*Vector2(1,1.25)).length()-zone.radius*b.ACROSS)
+   if room<.55: continue
+   var way:=(spot-at).length()+absf(spot.y-at.y)
+   if way<least:
+    least=way
+    best=spot
+ return best
+
 # A band across the whole road, over the row she stands on. She steps back
 # out of it, or forward when she already has her back to the edge.
 func band(b):
@@ -207,6 +277,7 @@ func refuge(at:Vector2)->Vector2:
  match kind:
   "laser","scythe","magnet","sweep": return Vector2(at.x,safe_y)
   "twins": return dodge_twins(at,_fight.get_ref())
+  "plunge","rain","stings": return way_out(at,_fight.get_ref())
   "volley":
    # The nearest spot on her row that no shell is about to hit.
    for step in 60:
@@ -349,6 +420,9 @@ func step(b)->bool:
     r.size.y=26
    zone.rect=r
  if kind=="twins" and phase==Phase.ACTIVE: wander(b)
+ if kind=="plunge" and phase==Phase.WARNING and ticks_left>PLUNGE_LOCK:
+  # Her shadow follows, then it lies still.
+  zones[0].center=zones[0].center.move_toward(hunted(b),PLUNGE_CHASE/60.0)
  ticks_left-=1
  if kind=="volley": return phase==Phase.ACTIVE and fire(b)
  if phase!=Phase.ACTIVE or _hit: return false

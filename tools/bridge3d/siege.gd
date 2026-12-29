@@ -148,6 +148,7 @@ const FIRES:=8
 var alarm:=0.0
 var beam_x:=INF
 var fires:=PackedVector4Array()
+var green:=0.0 # the colour of that light
 func burn(at:Vector3,reach:float,strength:float): shine(at+UP*1.2,at+UP*1.2,reach,strength)
 # A line of light from one end to the other, for the beams.
 func shine(from:Vector3,to:Vector3,reach:float,strength:float):
@@ -161,6 +162,7 @@ func light_up(paints:Array):
  for ink in paints:
   ink.set_shader_parameter("lamps",out)
   ink.set_shader_parameter("lamp_count",fires.size()/2)
+  ink.set_shader_parameter("lamp_green",green)
 
 # How brightly a spot in the picture is lit, for what is drawn over the scene.
 func glow_at(at:Vector3)->float:
@@ -190,13 +192,13 @@ func spill(from:Vector3,to:Vector3,wide:float,strength:float):
  ringed+=1
 
 # Rolls along the road from under the blast, and dark smoke over it.
-func dust(at:Vector3,wide:float,age:float,id:float,front:bool):
+func dust(at:Vector3,wide:float,age:float,id:float,front:bool,cold:=false):
  for j in 12:
   var way:=Vector2.from_angle(TAU*(j+.35*sin(id*9+j*2.1))/12.0)
   if (way.y>.05)!=front: continue
   var out:float=wide*(.30+(.62+.22*sin(j*1.7+id))*(1-exp(-age*4.6)))
   puff(at+Vector3(way.x*out,.35+.55*age,way.y*out*.9+(1.6 if front else .2)),wide*(.50 if front else .40),age/(1.15+.25*sin(j*2.7)),fposmod(id+j*.31,1),Color(.90,.82,.72))
- if front: return
+ if front or cold: return
  for j in 4:
   var late:=age-.16-.07*j
   if late>0: puff(at+UP*wide*(1.05+.55*late+.16*j)+Vector3(sin(j*2.4+id*5)*wide*.42,0,.6),wide*.66,late/1.25,fposmod(id+j*.43,1),Color(.25,.21,.21))
@@ -208,13 +210,15 @@ func burst(at:Vector3,when:float,wide:float):
  bursts.append([at,when,wide])
 
 # half: how far from its middle the squad had to clear.
-func scar(at:Vector3,when:float,wide:float,half:=-1.0):
+# cold: a blow without fire, only broken road, dust and a green flash.
+func scar(at:Vector3,when:float,wide:float,half:=-1.0,cold:=false):
  if scars.size()>=24: scars.pop_front()
- scars.append([at,when,wide,scars.size()%2==1,half if half>0 else wide*.5])
+ scars.append([at,when,wide,scars.size()%2==1,half if half>0 else wide*.5,cold])
 
 # spot turns a battle place into metres. titan: his body. grown: how large he
 # stands.
 var ring_ink:ShaderMaterial
+var guest:=Callable() # the Queen adds her marks here
 func lights_clock(now:float):
  for ink in [ring_ink,paint]: ink.set_shader_parameter("clock",fposmod(now,300.0))
 
@@ -225,6 +229,7 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
  paths.clear()
  fires.clear()
  threats.clear()
+ green=1.0 if b.sky() else 0.0
  alarm=0.0
  beam_x=INF
  if b.time<seen:
@@ -237,7 +242,7 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
   var age:float=b.time-s[1]
   if age<0: continue
   lay(s[0],s[2]*1.02,s[2]*.86,picture(CRATER),Color(1,1,1,1-smoothstep(SCAR-.9,SCAR,age)),.05)
-  lay(s[0],s[2]*2.0,s[2]*1.9,Color(-1,3,0,0),Color(1,.50,.16,.95*(1-smoothstep(.05,.75,age))),.07)
+  lay(s[0],s[2]*2.0,s[2]*1.9,Color(-1,3,0,0),Color(.35,1,.14,.95*(1-smoothstep(.10,1.1,age))) if s[5] else Color(1,.50,.16,.95*(1-smoothstep(.05,.75,age))),.07)
   burn(s[0],s[2]*1.5,1.7*exp(-age*3.0)*smoothstep(0,.03,age+.012))
  if b.boss>0 and b.special_on and b.stage==0:
   match b.special.kind:
@@ -246,17 +251,18 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
    "volley": volley(b,spot,titan,grown)
    "twins": twins(b,spot,titan,grown)
  if b.artillery(): single(b,spot,titan,grown)
+ if guest.is_valid(): guest.call(b,spot)
  scorch(b)
  cinders(b)
  # Far blasts first, so the near ones cover them.
  for s in scars:
   # The bite of the impact: a short warm glow on the spot, never the screen.
   var age:float=b.time-s[1]
-  if age>=0 and age<.22: stand(s[0]+UP*s[2]*.5+Vector3(0,0,1),s[2]*3.4,s[2]*3.4,0,Color(-1,3,0,0),Color(1,.80,.46,1-age/.22))
+  if age>=0 and age<.22: stand(s[0]+UP*s[2]*.5+Vector3(0,0,1),s[2]*3.4,s[2]*3.4,0,Color(-1,3,0,0),Color(.75,1,.50,1-age/.22) if s[5] else Color(1,.80,.46,1-age/.22))
  for s in scars:
-  if b.time>=s[1]: dust(s[0],s[2],b.time-s[1],fposmod(s[0].x*.37,1.0),false)
+  if b.time>=s[1]: dust(s[0],s[2],b.time-s[1],fposmod(s[0].x*.37,1.0),false,s[5])
  for s in scars:
-  blast(s[0]+Vector3(0,0,1.2),s[2]*2.0,b.time-s[1],s[3])
+  if not s[5]: blast(s[0]+Vector3(0,0,1.2),s[2]*2.0,b.time-s[1],s[3])
   if b.time>=s[1]: dust(s[0],s[2],b.time-s[1],fposmod(s[0].x*.37,1.0),true)
  while not bursts.is_empty() and b.time-bursts[0][1]>2: bursts.pop_front()
  for s in bursts: if b.time>=s[1]: blast(s[0]-UP*s[2]*.38,s[2],b.time-s[1],fposmod(s[0].x,.2)>.1)

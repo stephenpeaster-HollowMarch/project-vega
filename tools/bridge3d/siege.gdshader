@@ -72,6 +72,20 @@ void fragment() {
    float sheath = smoothstep(0.62, 0.34, x);
    ALBEDO = mix(tint.rgb, vec3(1.0, 0.96, 0.90), core);
    ALPHA = max(sheath, pow(max(0.0, 1.0 - x), 2.0) * 0.7) * tint.a;
+  } else if (cut.y > 14.5) {
+   // A piece of broken road: a rough many-sided stone, light on top.
+   float a = atan(p.y, p.x);
+   float side = 0.66 + 0.16 * sin(a * 3.0 + cut.z * 2.1) + 0.10 * sin(a * 5.0 + cut.z);
+   float in_it = smoothstep(side, side - 0.10, d);
+   float face = step(0.05, p.y + p.x * 0.4 + 0.2 * sin(cut.z * 3.0));
+   ALBEDO = mix(vec3(0.10, 0.09, 0.11), mix(vec3(0.36, 0.33, 0.33), vec3(0.74, 0.69, 0.64), face), smoothstep(side - 0.04, side - 0.20, d));
+   ALPHA = in_it * tint.a;
+  } else if (cut.y > 13.5) {
+   // A shock wave along the road: a sharp front with a soft tail inside it.
+   float front = smoothstep(0.99, 0.94, d) * smoothstep(0.62, 0.95, d);
+   float torn = 0.65 + 0.35 * mist(vec2(atan(p.y, p.x) * 6.0, cut.z * 5.0));
+   ALBEDO = mix(tint.rgb, vec3(0.93, 1.0, 0.80), smoothstep(0.86, 0.95, d));
+   ALPHA = front * torn * tint.a;
   } else if (cut.y > 11.5) {
    // Light beside a beam, spilling over the road and fading with distance.
    float x = abs(p.x);

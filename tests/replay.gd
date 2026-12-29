@@ -23,6 +23,7 @@ func _init():
   b.hazards=record.state.get("hazards",false)
   b.set_fierce(record.state.get("fierce",false))
   b.second_wind=record.state.get("second_wind",false)
+  b.hive=record.state.get("hive",false)
   if int(record.state.get("opening",0))>0: b.open_run(int(record.state.opening)==1)
  b.rails_enabled=record.state.has("rails")
  var reach:=float(record.state.get("reach",Formation.OLD_REACH))

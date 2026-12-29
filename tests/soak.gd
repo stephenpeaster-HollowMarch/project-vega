@@ -16,6 +16,7 @@ func _init():
   b.set_level(n%3)
   b.preview=n%4==0
   b.second_wind=n%4!=3 # most meet his second round
+  b.hive=n%5!=4 # and most the Queen's big set
   var sturdy:bool=n%5<3 # most runs keep her alive to see all three waves
   var next:=0.0
   var goal:=270.0
