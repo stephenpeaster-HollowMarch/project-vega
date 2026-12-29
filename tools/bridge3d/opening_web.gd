@@ -2,6 +2,11 @@ extends "res://src/main.gd"
 
 # Disposable benchmark scene only. Leave the player clock and quality policy live.
 var pilot:=0
+var audio_mode:="default"
+var registration_us:=0
+var first_draw_ms:=0.0
+var registration:=[]
+var audio_position:=0.0
 var intervals:=[]
 var previous:=0
 var ticks:=0
@@ -16,6 +21,13 @@ func _ready():
  super._ready()
  if OS.has_feature("web"):
   pilot=int(JavaScriptBridge.eval("window.openingPilot || 0"))
+  audio_mode=str(JavaScriptBridge.eval("window.openingAudio || 'default'"))
+  registration.append(AudioServer.is_stream_registered_as_sample(sound.players.battle.stream))
+  if audio_mode=="register":
+   var stamp:=Time.get_ticks_usec()
+   AudioServer.register_stream_as_sample(sound.players.battle.stream)
+   registration_us=Time.get_ticks_usec()-stamp
+  registration.append(AudioServer.is_stream_registered_as_sample(sound.players.battle.stream))
  RenderingServer.frame_pre_draw.connect(before_render)
  RenderingServer.frame_post_draw.connect(sample_opening)
 
@@ -37,6 +49,8 @@ func _physics_process(dt):
 func sample_opening():
  if finished: return
  var now:=Time.get_ticks_usec()
+ if not previous and OS.has_feature("web"):
+  first_draw_ms=JavaScriptBridge.eval("performance.now()")
  if previous:
   intervals.append([phase,now-previous,busy_us,ticks,b.time,b.recruits,b.alive(),quality.step,physics_us,now-render_start])
  physics_us=0
@@ -63,4 +77,7 @@ func sample_opening():
  else: phase="wave"
  if phase=="wave" and b.time-b.prologue>3.5:
   finished=true
-  print("OPEN_TRACE ",JSON.stringify([pilot,b.hero,b.armed_at,b.prologue,b.taken,intervals,opening_sections,sound.battle_start_us]))
+  registration.append(AudioServer.is_stream_registered_as_sample(sound.players.battle.stream))
+  audio_position=sound.players.battle.get_playback_position()
+  var audio:=[audio_mode,registration_us,registration,first_draw_ms,sound.players.battle.playing,audio_position]
+  print("OPEN_TRACE ",JSON.stringify([pilot,b.hero,b.armed_at,b.prologue,b.taken,intervals,opening_sections,sound.battle_start_us,audio]))

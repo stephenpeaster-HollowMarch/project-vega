@@ -155,3 +155,38 @@ pair without the inner timer also spent 403.9 / 378.0 ms in sound.listen.
 Next isolate Web sample registration from ordinary playback. Check total
 launch time, menu responsiveness and audible continuity before changing
 the audio path. Rendering remains a separate substantial cost.
+
+#### Battle sample registration
+
+Run `bash tools/bridge3d/opening_web.sh --audio`. This uses a single
+instrumented export and four fresh browsers. Vega runs default then
+early registration, Nyx runs in reverse order. Both opening modes now
+permit autoplay because the script bypasses the browser's gesture handler.
+Compare within this batch. Rerun the paired checks with
+`python3 tools/bridge3d/opening_report.py --audio "$d"/open-{0,register0,register1,1}.json`.
+
+The trial registers the existing battle stream after the main scene's
+ready handler, before drawing the menu. Check registration before and
+after setup and at wave arrival. Require active playback with a positive
+playhead at the end. This cannot detect dropouts or verify audio fidelity.
+First draw measures navigation through Godot's first post-draw signal.
+The first unarmed timestamp adds subsequent engine frame intervals up
+through that frame. These are approximate elapsed times on loopback,
+including loading and software rendering. Neither measures display latency.
+
+Chromium 156.0.8078.79 SwiftShader, game revision 59cd572, milliseconds.
+
+| Pilot | Setup | Register | play() | First draw | Peak menu gap | First unarmed interval | Elapsed through first unarmed |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Vega | default | 0 | 394.8 | 14622 | 664 | 1268 | 22912 |
+| Vega | early | 614.1 | 48.5 | 13854 | 483 | 890 | 20238 |
+| Nyx | early | 461.2 | 40.6 | 12218 | 659 | 854 | 19477 |
+| Nyx | default | 0 | 431.3 | 10385 | 1480 | 1342 | 19693 |
+
+Both pairs matched on pickups (three), arming (1.32 s), calm period
+and quality step (0). Early registration shortened the first battle
+frame in both pairs, but combined synchronous audio time increased by
+267.8 ms for Vega and 70.5 ms for Nyx. First draw moved in opposite
+directions. One run per condition cannot establish a net startup gain.
+Keep this in the fixture. Next measure incremental decoding under load
+and check underruns and loop continuity before considering any switch.

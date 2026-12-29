@@ -18,13 +18,20 @@ const server = http.createServer((req,res)=>{
 async function run(){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
   const browser=await chromium.launch({executablePath:process.env.CHROME || '/usr/bin/chromium',
-    args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+    args:[...(mode==='opening'?['--autoplay-policy=no-user-gesture-required']:[]),'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
   try {
     const page=await browser.newPage({viewport:{width:405,height:720},hasTouch:true})
     if (mode==='opening') {
       const pilot=Number(process.argv[4]||0)
       if (![0,1].includes(pilot)) throw Error('Expected pilot 0 or 1')
-      await page.addInitScript(id=>{window.openingPilot=id;window.belleScreen={full(){}};window.belleBuzz={play(){}}},pilot)
+      const policy=process.argv[5]||'default'
+      if (!['default','register'].includes(policy)) throw Error('Invalid audio policy')
+      await page.addInitScript(({pilot,policy})=>{
+        window.openingPilot=pilot
+        window.openingAudio=policy
+        window.belleScreen={full(){}}
+        window.belleBuzz={play(){}}
+      },{pilot,policy})
       const trace=new Promise((resolve,reject)=>{
         page.on('pageerror',reject)
         page.on('console',msg=>{
@@ -34,11 +41,13 @@ async function run(){
         })
       })
       const [,data]=await Promise.all([page.goto('http://127.0.0.1:'+server.address().port+'/'),trace])
-      const [requested,hero,armed,prologue,taken,frames,sections,battleStartUs]=JSON.parse(data)
+      const [requested,hero,armed,prologue,taken,frames,sections,battleStartUs,audio]=JSON.parse(data)
       if (!(battleStartUs>=0) || sections.length!==10 || pilot!==requested || hero!==pilot || !(armed>0 && prologue>armed && taken>=1) ||
           !frames.some(r=>r[6]>0) || !frames.every(r=>r[1]>0 && r.length===10 && r[9]>=0 && r[9]<=r[1]))
         throw Error('Invalid opening state '+JSON.stringify({requested,hero,armed,prologue,taken}))
-      console.log(JSON.stringify({browser:browser.version(),pilot,armed,prologue,taken,frames,sections,battleStartUs}))
+      if (audio[0]!==policy || audio[3]<=0 || !audio[4] || (policy==='register' && !audio[2][1]))
+        throw Error('Invalid audio state '+JSON.stringify(audio))
+      console.log(JSON.stringify({browser:browser.version(),pilot,armed,prologue,taken,frames,sections,battleStartUs,audio}))
       return
     }
     const times=[[],[]]
