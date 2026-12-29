@@ -20,6 +20,9 @@ var revision:=0
 var size:=.82
 var centers:=PackedFloat32Array()
 var speeds:=PackedFloat32Array()
+# Fixed-step animation clocks. Changing gait never resamples elapsed match time.
+var stride:=PackedFloat32Array()
+var jogging:=PackedByteArray()
 var occupied:=0
 var spans:=PackedFloat32Array()
 var belt_stop:=-1.0
@@ -29,6 +32,8 @@ func _init():
  centers.resize(RANKS)
  centers.fill(270)
  speeds.resize(RANKS)
+ stride.resize(RANKS)
+ jogging.resize(RANKS)
  var candidates:Array[Vector2]=[]
  for row in RANKS:
   for col in 25:
@@ -72,6 +77,11 @@ func follow(x:float,count:int=0):
   var acceleration:=clampf(pull-1.85*frequency*speeds[row],-1960,1960)
   speeds[row]=clampf(speeds[row]+acceleration/60,-365,365)
   centers[row]+=speeds[row]/60
+  var speed:=absf(speeds[row])
+  stride[row]=fposmod(stride[row]+(.55+speed*.003)/60,1.0)
+  # Separate entry and exit speeds prevent flickering between atlas rows.
+  if speed>85: jogging[row]=1
+  elif speed<52: jogging[row]=0
  var moving:=previous!=count
  var width:=minf(157,spacing*spans[count-1]+5)
  for i in count:

@@ -10,6 +10,18 @@ func run():
  var squad=Formation.new()
  assert(squad.points.size()==256)
  var initial=squad.points.duplicate()
+ for count in [1,24,256]:
+  squad=Formation.new()
+  squad.follow(270,count)
+  for target in [76,464,76,270]:
+   for frame in 100:
+    var clocks=squad.stride.duplicate()
+    squad.follow(target,count)
+    for rank in 4:
+     var delta=fposmod(squad.stride[rank]-clocks[rank],1.0)
+     assert(delta>.009 and delta<.028)
+     if absf(squad.speeds[rank])>85: assert(squad.jogging[rank]==1)
+     if absf(squad.speeds[rank])<52: assert(squad.jogging[rank]==0)
  for count in [1,8,36,80,160,256]:
   squad=Formation.new()
   for tick in 16: squad.follow(270,count)

@@ -725,6 +725,8 @@ var nyx_spine:Node3D
 var nyx_tip:Vector3
 
 func _ready():
+ # Draw the far boots first even within a staggered row.
+ ally_order.sort_custom(func(a,b): return ally_slot(a).y<ally_slot(b).y)
  add_child(cam)
  cam.fov=FOV
  cam.near=2.0
@@ -852,7 +854,7 @@ func sync_allies(b:Battle,formation,t:float):
  var base:=0
  for i in ally_order:
   if i>=count: continue
-  var speed:float=formation.speeds[mini(i/6,3)]
+  var rank:=mini(i/6,3)
   var pos:=ally_place(i)
   packed[base]=ALLY_CELL*CELL_WIDTH
   packed[base+5]=ALLY_CELL
@@ -860,9 +862,8 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+3]=pos.x
   packed[base+7]=0
   packed[base+11]=pos.z
-  var running:=absf(speed)>70
-  packed[base+12]=1.0 if running else 0.0
-  packed[base+13]=fposmod(t*(1.5 if running else .55)+i*.37,1.0)
+  packed[base+12]=formation.jogging[rank]
+  packed[base+13]=fposmod(formation.stride[rank]+i*.37+t*.035*sin(i*7.31),1.0)
   packed[base+14]=i
   # Allies may crowd the commander. Anyone in front of her turns see-through.
   packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero.position.x)))

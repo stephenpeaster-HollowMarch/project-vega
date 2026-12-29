@@ -192,6 +192,7 @@ func run():
  var sheet=preload("res://stage/raiders.png").get_image()
  var skipped=(1.0-scene.swarm.mesh.get_aabb().size.y)*sheet.get_height()
  assert(skipped>0 and skipped+16<=sheet.get_used_rect().position.y)
+ check_strides(scene)
  # Allies flank the commander on both sides and stay on the bridge.
  for stance in [76,270,464]:
   scene.last_formation=null
@@ -497,3 +498,28 @@ func check_heroine(scene,battle,runner,commander:int):
   scene.sync(battle,pos,runner)
  assert(rig.sway.hair.at.length()<.12 and rig.sway.soft.at.length()<.03)
  assert((rig.skirt!=null)==(commander==1))
+
+
+func check_strides(scene):
+ var battle=Battle.new(0,true)
+ for count in [1,24,256]:
+  var formation=Game.Formation.new()
+  battle.recruits=count
+  formation.follow(270,count)
+  var prior:=PackedFloat32Array()
+  for tick in 180:
+   formation.follow([76,464,270][tick/60],count)
+   var time:=tick/60.0
+   scene.sync_allies(battle,formation,time)
+   var packed:PackedFloat32Array=scene.buffers[1].duplicate()
+   scene.sync_allies(battle,formation,time)
+   assert(packed==scene.buffers[1])
+   var last_depth:=-INF
+   for slot in mini(count,scene.ALLIES_SHOWN):
+    var base:=slot*16
+    assert(packed[base+11]>=last_depth)
+    last_depth=packed[base+11]
+    if tick>0:
+     var step:=fposmod(packed[base+13]-prior[base+13],1.0)
+     assert(step>.008 and step<.029)
+   prior=packed
