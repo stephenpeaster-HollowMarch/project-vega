@@ -114,6 +114,12 @@ func run():
  wait(a,1)
  var glass:=func(at:Vector2)->Vector2: return a.place()+(a.GLASS.position+at)*a.zoom()
  a.aim_view()
+ # Retained lettering must track the blink even before a coin is inserted.
+ a.clock=0.1
+ a.redraw()
+ var title=a.label_state
+ wait(a,.6)
+ assert(a.label_state!=title)
  # The title asks for a coin. Only then she can choose.
  tap(a,a.on_cabinet(a.BUTTON))
  wait(a,.5)
@@ -121,8 +127,16 @@ func run():
  tap(a,a.on_cabinet(a.PANEL_COIN))
  wait(a,.6)
  assert(a.picking)
+ var vega=a.label_state
+ wait(a,.1)
+ assert(a.label_state==vega and vega!=title)
  tap(a,glass.call(a.level_box(2).get_center()))
+ wait(a,.05)
+ var hard=a.label_state
+ assert(hard!=vega)
  tap(a,glass.call(a.slot_box(1).get_center()))
+ wait(a,.05)
+ assert(a.label_state!=hard)
  assert(picked==[2] and a.level==2 and a.hero==1)
  tap(a,glass.call(a.slot_box(3).get_center()))
  assert(a.hero==1 and a.press_at<0)
@@ -161,7 +175,7 @@ func run():
  # Left alone, it shows the scores for a while. A tap on the glass pays.
  a.open_menu(0,1,true)
  wait(a,a.ATTRACT+1)
- assert(not a.attract())
+ assert(not a.attract() and a.label_state==Vector3i.ZERO)
  tap(a,glass.call(Vector2(208,200)))
  assert(a.coin_at>=0)
  wait(a,.6)
