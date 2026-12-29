@@ -1660,6 +1660,9 @@ var hop:=-1.0
 var surge:=Color(0,0,0,0)
 # Seconds since the last boss fell, for the victory spin. Negative is off.
 var cheer:=-1.0
+const RIG_PACE:=.049
+var posed_at:=-10.0
+var posed_for:=-1
 func sync(b:Battle,x:float,formation):
  # Sample simulation time so pausing and opening Comment freeze every pose.
  var t:=float(b.time)
@@ -1668,7 +1671,12 @@ func sync(b:Battle,x:float,formation):
  hero.position=actor_world(x,row)
  alternate.position=hero.position
  var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
- rig.pose(formation,t,kick,lean)
+ # The hidden skeleton only steers the soft shadow under her, so it need not
+ # move on every frame.
+ if absf(t-posed_at)>=RIG_PACE or posed_for!=b.hero:
+  posed_at=t
+  posed_for=b.hero
+  rig.pose(formation,t,kick,lean)
  march.set_shader_parameter("newest",b.first_id+b.threats.size()-b.head-1)
  surf.set_shader_parameter("clock",t)
  march.set_shader_parameter("swarm",float(b.stage))

@@ -332,7 +332,8 @@ func run():
  assert(scene.tread.get_shader_parameter("clock")==saved.time)
  assert(scene.surf.get_shader_parameter("clock")==saved.time)
  game.set_break(false)
- game._physics_process(1.0/60)
+ # The hidden skeleton moves twenty times a second, so give it four ticks.
+ for i in 4: game._physics_process(1.0/60)
  scene.sync(saved,game.x,game.formation)
  assert(scene.spine.transform!=frozen and scene.muzzle(game.x,0)!=frozen_tip)
  # The same slot advances from inside the portal and returns after Repulse.
