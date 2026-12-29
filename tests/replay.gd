@@ -55,6 +55,7 @@ func _init():
  if b.hazards:
   state.foes=b.foes.snapshot()
   state.manual=b.manual
+  if record.state.has("powers"): state.powers=Array(b.powers.owned).map(func(value): return float(value))
   state.strikes=b.powers.strikes
   state.wall=b.powers.wall
  if b.last_stand_enabled: state.strike_left=b.strike_left

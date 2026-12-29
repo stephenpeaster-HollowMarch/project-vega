@@ -193,7 +193,7 @@ func run():
  var skipped=(1.0-scene.swarm.mesh.get_aabb().size.y)*sheet.get_height()
  assert(skipped>0 and skipped+16<=sheet.get_used_rect().position.y)
  check_strides(scene)
- # Allies flank the commander on both sides and stay on the bridge.
+ # Every pair trails the commander and stays inside the rails.
  for stance in [76,270,464]:
   scene.last_formation=null
   scene.follow(stance,1)
@@ -201,7 +201,11 @@ func run():
    var spot:Vector3=scene.ally_place(i)
    assert(absf(spot.x)<scene.ROAD_HALF+scene.BELT_WIDTH-.5)
  scene.follow(270,1)
- for i in scene.ALLIES_SHOWN: assert(absf(scene.ally_place(i).x)>1.7)
+ for i in scene.ALLIES_SHOWN:
+  var slot=scene.ally_slot(i)
+  assert(slot.y>=788 and slot.y<=902)
+  assert(absf(slot.x)>.75 and absf(slot.x)<4.85)
+  assert(signf(slot.x)==(-1.0 if i%2==0 else 1.0))
  for strategy in 3:
   var pilot:=1 if strategy==2 else 0
   game.select(pilot)
@@ -517,6 +521,7 @@ func check_strides(scene):
    var last_depth:=-INF
    for slot in mini(count,scene.ALLIES_SHOWN):
     var base:=slot*16
+    assert(packed[base+15]==1.0)
     assert(packed[base+11]>=last_depth)
     last_depth=packed[base+11]
     if tick>0:

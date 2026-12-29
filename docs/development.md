@@ -140,3 +140,9 @@ Headless formation update and 3D sync with 256 allies and no enemies measured 2 
 With the new lens, a 2,048-enemy / 256-ally local CPU sync sample measured 0.814 ms median marching and 1.418 ms during Repulse. These exclude drawing. The earlier [3D sync benchmark](../tools/bridge3d/BENCHMARK.md#crowd-transform-cost) measures 2,048 enemies and 256 stationary recruits. Caching horizontal coordinates by enemy ID reduced median CPU sync time from 1.92 to 0.34 ms during normal marching. The parity test checks every enemy transform at 366 checkpoints. Rendering and browser latency remain separate measurements.
 
 Keep this handoff current as work lands. Keep private reports, recordings and screenshots outside Git and Relay.
+
+## Threats and squad review
+
+Combined the new wave-two hazards and upgrades with the continuous squad stride on codex/threats-review. After comparing both pilots through a left-right reversal, moved the first rank farther behind the commander, reduced recruit size and kept natural depth ordering. Boots may briefly pass behind a recruit. The full squad still contributes to combat and the renderer still draws up to 24 nearby allies. A separate test of forcing the character on top made her appear to run across helmets and was discarded.
+
+Checks covered threats, input, waves, formation, reactions and 448 parity checkpoints. A new 8,928-tick recording and a legacy 11,982-tick recording matched. A changed power inventory correctly failed replay validation. Next check the upgrade choice window and hazard readability with manual aim on both belts.

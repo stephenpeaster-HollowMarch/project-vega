@@ -34,7 +34,7 @@ const RUNWAY:=NEAR_Y-115.0
 # Raiders keep one height in the world. The lens alone makes them tiny at
 # the gate and nearly as tall as the commander at the line.
 const RAIDER_CELL:=4.9
-const ALLY_CELL:=4.4
+const ALLY_CELL:=3.05
 const CELL_WIDTH:=.75
 # Raiders fan across this half-width, clear of both conveyors.
 const WAVE_HALF:=6.1
@@ -817,8 +817,8 @@ func ground_commander(pilot:int,rig):
 
 var last_formation
 
-# Large allies flank the commander in two wedges and leave her silhouette and
-# firing lane clear. A bigger squad is denser, but only the nearest are drawn.
+# Stagger the pairs behind the boots. The inner files close the gap
+# progressively as the following ranks enter the foreground.
 const ALLIES_SHOWN:=24
 static func ally_slot(i:int)->Vector2:
  var pair:=i>>1
@@ -826,7 +826,7 @@ static func ally_slot(i:int)->Vector2:
  var line:=pair/3
  var side:=-1.0 if i%2==0 else 1.0
  var jitter:=sin(i*7.31)
- return Vector2(side*(2.05+column*1.95+line*.12+.2*jitter),772+line*42-column*15+5*sin(i*3.7))
+ return Vector2(side*(1.58+column*1.54-line*.21+.16*jitter),814+line*27-column*10+6*sin(i*3.7))
 
 func ally_center(i:int)->float:
  var middle:float=last_x if last_formation==null else last_formation.centers[mini(i/6,3)]
@@ -838,7 +838,7 @@ func ally_place(i:int)->Vector3:
  # Close ranks beside the rail instead of walking over it.
  var room:=ROAD_HALF+BELT_WIDTH-1.1-center*signf(slot.x)
  var pos:=world(270,slot.y)
- pos.x=center+slot.x*minf(1,room/8.2)
+ pos.x=center+slot.x*minf(1,room/4.85)
  return pos
 
 func ally_muzzle(i:int)->Vector2:
@@ -865,8 +865,7 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+12]=formation.jogging[rank]
   packed[base+13]=fposmod(formation.stride[rank]+i*.37+t*.035*sin(i*7.31),1.0)
   packed[base+14]=i
-  # Allies may crowd the commander. Anyone in front of her turns see-through.
-  packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero.position.x)))
+  packed[base+15]=1.0
   base+=16
  buffers[1]=packed
  allies.buffer=packed
