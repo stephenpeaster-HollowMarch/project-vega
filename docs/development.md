@@ -152,3 +152,7 @@ Checks covered threats, input, waves, formation, reactions and 448 parity checkp
 The three fixed power cards and the projected gate faces select lanes directly until the countdown expires. Steering still overrides a prior choice. Rail prompts and the aim reticle clear during selection. Shell warnings count down and point inward if a single blast reaches a deck edge. No changes to combat timing, enemy count or replay format.
 
 Verified 27 card touches, seven projected gate clicks and three last-tick changes with the camera offset, plus input, threats, waves, parity and an 8,928-tick replay. Inspected native portrait captures from both belts and center. Next check choice feedback with powers on a physical phone and the visibility of traps behind the gates.
+
+### Wave crowd renderer
+In tools/bridge3d/bridge.gd set ENEMY_FORMS entries to [texture, world height, body rows] and ALLY_FORMS to [texture, world height, fire tip, run tip]. Add new sheets to prepare.sh. All sheets use eight frames across. Enemy row is stable ID modulo row count (1–3), keeping one sorted batch. Ally tips are offsets from sole center in cell heights, positive right and up. Current entries reuse placeholder art. Verify final weapons in both poses.
+Run staged tests/crowd_check.gd and tests/parity.gd with the compatibility renderer for actual pixel and drum transform checks. Full-count fixture uses 2,048 raiders and 256 recruits. Hardware phone timings still needed.

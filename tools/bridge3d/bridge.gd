@@ -34,9 +34,27 @@ const RUNWAY:=NEAR_Y-115.0
 # Raiders keep one height in the world. The lens alone makes them tiny at
 # the gate and nearly as tall as the commander at the line.
 const RAIDER_CELL:=4.9
-const ALLY_CELL:=4.88
+# Wave slots share the placeholder atlas until each final sheet lands.
+# Add new filenames to prepare.sh too. One row per body, eight frames.
+const RAIDER_SHEET=preload("res://stage/raiders.png")
+const ALLY_SHEET=preload("res://stage/allies.png")
+const ENEMY_FORMS:=[
+ [RAIDER_SHEET,RAIDER_CELL,1],
+ [RAIDER_SHEET,4.5,1],
+ [RAIDER_SHEET,5.1,1],
+]
+var enemy_cell:=RAIDER_CELL
+var enemy_form:=-1
+var ally_form:=-1
+var ally_cell:=4.88
+var soldier_meshes:={}
 # Where the baked rifle ends: across the cell, and up from the soles.
-const ALLY_TIP:=[Vector2(.157,.851),Vector2(.23,.67)]
+# Offsets are fractions of cell height, relative to center at the soles.
+const ALLY_FORMS:=[
+ [ALLY_SHEET,4.88,Vector2(.157,.851),Vector2(.23,.67)],
+ [ALLY_SHEET,4.96,Vector2(.157,.851),Vector2(.23,.67)],
+ [ALLY_SHEET,5.04,Vector2(.157,.851),Vector2(.23,.67)],
+]
 const CELL_WIDTH:=.75
 # Raiders fan across this half-width, clear of both conveyors.
 const WAVE_HALF:=6.1
@@ -61,7 +79,7 @@ func approach(y:float)->float:
 
 # Projected cell height, relative to a unit at the camera plane.
 func depth_size(feet:float)->float:
- return RAIDER_CELL*(ZOOM+(feet-480)*SLOPE)
+ return enemy_cell*(ZOOM+(feet-480)*SLOPE)
 
 # Fixed world widths. The lens, not the phone edge, determines visibility.
 const ROAD_HALF:=7.35
@@ -754,7 +772,8 @@ func _ready():
   var batch:MultiMesh=[swarm,allies][slot]
   batch.transform_format=MultiMesh.TRANSFORM_3D
   batch.use_custom_data=slot==1
-  batch.mesh=soldier(slot==1)
+  if slot==0: select_enemy_form(0)
+  else: select_ally_form(0)
   allocate(batch,slot,1024 if slot==0 else ALLIES_SHOWN)
   batch.visible_instance_count=0
   var unit:=MultiMeshInstance3D.new()
@@ -848,7 +867,7 @@ func ally_place(i:int)->Vector3:
 func ally_muzzle_world(i:int)->Vector3:
  i%=ALLIES_SHOWN
  var running:=0 if last_formation==null else int(last_formation.jogging[mini(i/6,3)])
- var tip:Vector2=ALLY_TIP[running]*ALLY_CELL
+ var tip:Vector2=ALLY_FORMS[ally_form][2+running]*ally_cell
  # The same lean toward the lens that crowd.gdshader gives each quad.
  return ally_place(i)+Vector3(tip.x,tip.y*cos(.2443461)+.03,-tip.y*sin(.2443461)+.116)
 
@@ -859,6 +878,7 @@ func muzzle_world(x:float,pilot:int)->Vector3:
 
 var ally_order:=range(ALLIES_SHOWN)
 func sync_allies(b:Battle,formation,t:float):
+ if ally_form!=b.stage: select_ally_form(b.stage)
  last_formation=formation
  var count:=mini(b.recruits,ALLIES_SHOWN)
  allies.visible_instance_count=count
@@ -869,9 +889,9 @@ func sync_allies(b:Battle,formation,t:float):
   if i>=count: continue
   var rank:=mini(i/6,3)
   var pos:=ally_place(i)
-  packed[base]=ALLY_CELL*CELL_WIDTH
-  packed[base+5]=ALLY_CELL
-  packed[base+10]=ALLY_CELL
+  packed[base]=ally_cell*CELL_WIDTH
+  packed[base+5]=ally_cell
+  packed[base+10]=ally_cell
   packed[base+3]=pos.x
   packed[base+7]=0
   packed[base+11]=pos.z
@@ -893,11 +913,26 @@ func soldier_quad(top:float)->ArrayMesh:
  st.index()
  return st.commit()
 
-func soldier(friendly:bool)->ArrayMesh:
- var image:Image=(preload("res://stage/allies.png") if friendly else preload("res://stage/raiders.png")).get_image()
- # The raider atlas has one row. Remove only shared empty space above
- # every pose, leaving a 16-texel gutter for distant mip filtering.
- var trim:=0 if friendly else maxi(0,image.get_used_rect().position.y-16) & ~15
+func select_enemy_form(stage:int):
+ enemy_form=clampi(stage,0,ENEMY_FORMS.size()-1)
+ var form:Array=ENEMY_FORMS[enemy_form]
+ enemy_cell=form[1]
+ swarm.mesh=soldier(false,form[0],form[2])
+ march=swarm.mesh.surface_get_material(0)
+
+func select_ally_form(stage:int):
+ ally_form=clampi(stage,0,ALLY_FORMS.size()-1)
+ ally_cell=ALLY_FORMS[ally_form][1]
+ allies.mesh=soldier(true,ALLY_FORMS[ally_form][0],2)
+ support=allies.mesh.surface_get_material(0)
+
+func soldier(friendly:bool,atlas:Texture2D,rows:int)->ArrayMesh:
+ # Reuse texture uploads across retries. Each sheet has a fixed layout.
+ if soldier_meshes.has(atlas): return soldier_meshes[atlas]
+ assert(rows>=1 and rows<=3 and atlas.get_width()%8==0 and atlas.get_height()%rows==0)
+ var image:=atlas.get_image()
+ # Only single-row sheets can trim a global transparent margin.
+ var trim:=0 if rows>1 else maxi(0,image.get_used_rect().position.y-16) & ~15
  var mesh:=soldier_quad(1.0-float(trim)/image.get_height())
  image.generate_mipmaps()
  var material:=ShaderMaterial.new()
@@ -905,14 +940,16 @@ func soldier(friendly:bool)->ArrayMesh:
  material.set_shader_parameter("sheet",ImageTexture.create_from_image(image))
  material.set_shader_parameter("friendly",friendly)
  material.render_priority=2 if friendly else 1
- if friendly: support=material
- else: march=material
+ material.set_shader_parameter("rows",float(rows))
+ soldier_meshes[atlas]=mesh
  mesh.surface_set_material(0,material)
  return mesh
 
 # Enemy IDs survive queue compaction. Their horizontal coordinates never
 # change, so a new wave only adds columns for enemies we haven't seen yet.
 func sync_swarm(b:Battle):
+ if enemy_form!=b.stage: select_enemy_form(b.stage)
+ march.set_shader_parameter("newest",b.first_id+b.threats.size()-b.head-1)
  var count:=b.threats.size()-b.head
  if count>swarm.instance_count: allocate(swarm,0,count)
  swarm.visible_instance_count=count
@@ -935,7 +972,7 @@ func sync_swarm(b:Battle):
   var k:=ZOOM+offset*SLOPE
   packed[cursor]=enemy_columns[first+i]*(wave_width(feet) if feet<OPEN_ROAD else WAVE_HALF)/74
   packed[cursor+8]=offset/(DEPTH_SCALE*k)
-  var size:=0.0 if gaps and b.gone.has(first+i) else RAIDER_CELL
+  var size:=0.0 if gaps and b.gone.has(first+i) else enemy_cell
   packed[cursor+4]=0
   packed[cursor-3]=size*CELL_WIDTH
   packed[cursor+2]=size
@@ -1241,18 +1278,16 @@ func sync(b:Battle,x:float,formation):
  alternate.position=hero.position
  var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
  rig.pose(formation,t,kick,lean)
- march.set_shader_parameter("newest",b.first_id+b.threats.size()-b.head-1)
  surf.set_shader_parameter("clock",t)
- march.set_shader_parameter("swarm",float(b.stage))
- march.set_shader_parameter("clock",t)
- support.set_shader_parameter("clock",t)
- support.set_shader_parameter("recoil",kick)
+
  vega_muzzle=feet.tip()-hero.global_position
  nyx_tip=nyx_feet.tip()-alternate.global_position
  sync_threats(b)
  pose_boss(b)
  sync_swarm(b)
  sync_allies(b,formation,t)
+ march.set_shader_parameter("clock",t)
+ support.set_shader_parameter("recoil",kick)
  var drain:=0.0
  if b.recruits==256: drain=t-formation.belt_stop if formation.belt_stop>=0 else INF
  scroll_supplies(t,drain,b.belt)
