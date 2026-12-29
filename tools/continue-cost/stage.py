@@ -36,6 +36,22 @@ for i, name in enumerate(['paint_back','paint_body','paint_front','digit','draw_
  costs[{i}]=Time.get_ticks_usec()-start
 
 {line.replace('func ', 'func measured_')}""")
+# Measure the actual digit calls without changing their order or arguments.
+start = s.index("func measured_digit(")
+end = s.index("\nfunc ", start+1)
+digit = s[start:end]
+digit = digit.replace(" var wide:=", " stamp=Time.get_ticks_usec()\n var wide:=", 1)
+digit = digit.replace(" pen.draw_set_transform_matrix(", " parts[0]=Time.get_ticks_usec()-stamp\n pen.draw_set_transform_matrix(", 1)
+draw = 'server.font_draw_glyph' if 'server.font_draw_glyph' in digit else 'pen.draw_string'
+for prefix, index in [('  '+draw+'_outline(', 'ring_index'), (' '+draw+'(', '5')]:
+    line, = [line for line in digit.splitlines() if line.startswith(prefix)]
+    indent = line[:len(line)-len(line.lstrip())]
+    timed = f"{indent}stamp=Time.get_ticks_usec()\n{line}\n{indent}parts[{index}]=Time.get_ticks_usec()-stamp"
+    if index == 'ring_index':
+        timed += "\n  ring_index+=1"
+    digit = digit.replace(line, timed)
+digit = digit.replace(" var size:=300", " var stamp:int\n var ring_index:=1\n var size:=300")
+s = s[:start] + digit + s[end:] + "\nvar parts:=[0,0,0,0,0,0]\n"
 arcade.write_text(s)
 for command in [['--import'],['--check-only','-s','check.gd'],['--export-release','Web']]:
     with (d/(command[0]+'.log')).open('w') as log:

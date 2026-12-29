@@ -14,6 +14,9 @@ func run():
   a._process(1.0/60)
   await RenderingServer.frame_post_draw
  print("CPU viewport ",get_viewport().size)
+ var server:=TextServerManager.get_primary_interface()
+ var rid:RID=a.TYPE.get_rids()[0]
+ var initial:=server.font_get_size_cache_info(rid)
  var images:=[]
  for lap in 3:
   a.close()
@@ -35,6 +38,9 @@ func run():
      print("CPU FAIL countdown")
      return
     print("CPU ",JSON.stringify([lap,i,sub,total]+a.costs))
+    print("CPU parts ",JSON.stringify([lap,i,sub]+a.parts))
+    if lap==0 and i==0 and sub==0:
+     print("CPU cache ",server.font_get_size_cache_info(rid).filter(func(entry): return entry not in initial))
     if sub==0:
      var image:=get_viewport().get_texture().get_image()
      if image.is_empty() or (lap>0 and image.get_data()!=images[i]):

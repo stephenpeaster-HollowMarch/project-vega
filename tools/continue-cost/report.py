@@ -1,6 +1,6 @@
 """Compare two complete paired Web captures, baseline first."""
 import json
-import sys
+import argparse
 from pathlib import Path
 from statistics import median
 
@@ -18,6 +18,15 @@ def read(path, prepared):
             or [r[:2] for r in prep] != rings or len(pixels) != 10):
         raise ValueError(f'{path}: unexpected measurement sequence')
     print(path)
+    parts = [json.loads(s[10:]) for s in lines if s.startswith('CPU parts ')]
+    if parts:
+        if [r[:3] for r in parts] != expected or any(len(r) != 9 for r in parts):
+            raise ValueError(f'{path}: missing digit timings')
+        print(next(s for s in lines if s.startswith('CPU cache ')))
+        for name, group in [('first', parts[:1]), ('later', parts[2:20:2]),
+                            ('warm', parts[20::2])]:
+            print(name, 'median ms (setup, outlines 44/30/18/8, fill)',
+                  [median(v)/1000 for v in list(zip(*group))[3:]])
     for name, group in [('opening', samples[:1]), ('later digits', samples[2:20:2]),
                         ('immediate repeats', samples[1:20:2]), ('revisits', samples[20::2])]:
         print(name, 'median ms (digit, callbacks, through draw)',
@@ -29,6 +38,13 @@ def read(path, prepared):
     return pixels
 
 
-if read(sys.argv[1], False) != read(sys.argv[2], True):
-    raise ValueError('pixel fingerprint mismatch')
-print('10 matching pixel fingerprints')
+parser = argparse.ArgumentParser()
+parser.add_argument("baseline")
+parser.add_argument("other", nargs="?")
+parser.add_argument("--compare", action="store_true", help="second run has no preparation")
+args = parser.parse_args()
+baseline = read(args.baseline, False)
+if args.other:
+    if baseline != read(args.other, not args.compare):
+        raise ValueError('pixel fingerprint mismatch')
+    print('10 matching pixel fingerprints')

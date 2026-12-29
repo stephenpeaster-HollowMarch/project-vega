@@ -54,3 +54,36 @@ smaller tests had longer opening draws even before charging preparation.
 Keep nominal-size preparation out of production. Next isolate fill versus
 each outline and check actual raster sizes at different viewport scales
 before considering a targeted preload. Avoid moving work into active play.
+
+## Direct countdown glyphs
+
+Use the same stage and runner without --prep in both checkouts. Copy the
+current tools/continue-cost into a disposable checkout of c95612f for the
+original string path. Compare captures at the same scale with
+`python3 tools/continue-cost/report.py --compare old.log new.log`.
+CPU parts logs the visit, offset, repeat, then setup (including width),
+each outline and fill in microseconds. CPU cache lists new or changed font
+cache entries after opening relative to the warmed menu. Use textures_size
+for atlas bytes. This excludes driver overhead and other allocations.
+
+At 270 × 480 the original width measurement alone took 54.9 ms on one
+normal-speed launch. It allocated a 4 MiB 300 px texture, in addition to
+five 4 MiB 150 px textures for drawing. Direct glyph submission retained the
+same five draw textures and eliminated the extra texture. At 540 × 960
+the width and fill already shared an atlas, so both paths used 20 MiB.
+Changing the font or size requires checking the advance table in tests/arcade.gd.
+
+Ten countdown fingerprints matched at each of four backing sizes. Single
+normal-speed Web launches in software Chromium gave these times in ms.
+The fractional and high-density originals used the earlier aggregate probe.
+
+| backing | first digit old / new | through draw old / new |
+|---|---:|---:|
+| 270 × 480 | 105.0 / 41.9 | 203.9 / 187.7 |
+| 405 × 720 | 100.2 / 87.6 | 194.7 / 278.7 |
+| 540 × 960 | 55.7 / 55.1 | 142.4 / 119.7 |
+| 810 × 1440 | 56.8 / 57.7 | 166.8 / 123.3 |
+
+Treat this as an atlas memory improvement. Through-draw timing varied,
+including a slower fractional-scale sample. First-use outline allocation
+still stalls and these observations cannot establish a phone FPS change.
