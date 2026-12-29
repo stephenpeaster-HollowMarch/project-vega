@@ -52,4 +52,6 @@ func check():
   for prev in regions: assert(not rect.intersects(prev))
   regions.append(rect)
  print("Passed six portrait states, touch activation and retry.")
+ game.free()
+ await create_timer(0.6).timeout
  quit()

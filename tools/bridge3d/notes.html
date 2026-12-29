@@ -1,0 +1,184 @@
+<style>
+#bbFull{position:fixed;z-index:20;display:none;width:38px;height:38px;border:1.5px solid rgba(89,222,253,.8);border-radius:9px;background:rgba(9,20,43,.72);padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#bbFull svg{width:20px;height:20px;stroke:#dff6ff;stroke-width:2.4;fill:none;display:block;margin:auto}
+#bbBack{display:none;position:fixed;inset:0;z-index:40;background:rgba(4,8,18,.72)}
+#bbBack.on{display:block}
+#bbToast{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:42;padding:11px 18px;max-width:88vw;background:rgba(9,20,43,.96);border:1.5px solid #59defd;border-radius:10px;color:#eaf7ff;font:600 15px/1.35 system-ui,sans-serif;text-align:center}
+#bbToast.on{display:block}
+#bbToast.ok{border-color:#7ee6a1;color:#c9ffdc}
+#bbNote{display:none;position:fixed;z-index:41;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(720px,96vw);max-height:96vh;overflow-y:auto;padding:14px;background:#0a1527;border:1.5px solid #59defd;border-radius:14px;color:#eaf7ff;font:15px/1.4 system-ui,sans-serif}
+#bbNote.on{display:block}
+#bbNote .hd{font-weight:700;font-size:18px;margin:0 0 10px}
+#bbNote .cols{display:flex;gap:12px;align-items:flex-start}
+#bbNote .pic{flex:0 0 auto;width:min(38vw,250px);position:relative}
+#bbNote .side{flex:1 1 0;min-width:0}
+#bbNote canvas{display:block;width:100%;aspect-ratio:9/16;border-radius:8px;border:1px solid #2f4a6b;background:#050b16;touch-action:none;cursor:crosshair}
+#bbNote .dtip{position:absolute;left:6px;right:6px;top:8px;text-align:center;font-size:13px;font-weight:600;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none}
+#bbNote textarea{width:100%;box-sizing:border-box;height:118px;resize:vertical;background:#13233b;color:#fff;border:1px solid #35557c;border-radius:8px;padding:10px;font:16px/1.4 system-ui,sans-serif}
+#bbNote textarea:focus{outline:2px solid #59defd}
+#bbNote .live{min-height:18px;color:#9fc3dd;font-size:13px;margin:6px 0}
+#bbNote .set{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
+#bbNote button{min-height:42px;padding:6px 8px;border-radius:8px;border:1px solid #35557c;background:#15273f;color:#eaf7ff;font:600 14px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#bbNote button.sel{border-color:#ff4f7a;background:#3b1426;color:#ffd6e0}
+#bbNote .acts{display:flex;gap:8px;margin-top:10px}
+#bbNote .acts button{flex:1;min-height:48px}
+#bbNote .go{background:#59defd;border-color:#59defd;color:#05202b}
+#bbNote .talk{display:none}
+#bbNote .talk.on{display:block}
+#bbNote .talk.rec{background:#7a2420;border-color:#ff7a5e}
+</style>
+<button id="bbFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<div id="bbBack"></div><div id="bbToast" role="status"></div>
+<div id="bbNote" role="dialog" aria-label="Note to Claude"><div class="hd">Note to Claude</div><div class="cols">
+<div class="pic"><canvas class="draw" width="540" height="960"></canvas><div class="dtip">Drag to mark a spot</div><div class="set tools"><button data-t="rect">Box</button><button data-t="arrow">Arrow</button><button data-t="undo">Undo</button><button data-t="clear">Clear</button></div></div>
+<div class="side"><textarea maxlength="3000" placeholder="What did you notice?"></textarea><div class="live"></div><div class="set kinds"><button data-k="broken">Broken</button><button data-k="look">Look</button><button data-k="idea">Idea</button><button data-k="feel">Feel</button></div><div class="acts"><button class="talk">Speak</button><button class="no">Cancel</button><button class="go">Send</button></div></div></div></div>
+<script>
+// Notes to Claude, after the box in Hollow March. It is an ordinary form over
+// the game, so typing never waits for the game engine. The game hands over its
+// picture and state when Comment is pressed and stays paused until it closes.
+(function () {
+  const d = document, $ = (s, r) => (r || d).querySelector(s), all = (s, r) => [...(r || d).querySelectorAll(s)];
+  const box = $('#bbNote'), back = $('#bbBack'), toast = $('#bbToast'), ta = $('textarea', box), live = $('.live', box);
+  const talk = $('.talk', box), go = $('.go', box), dc = $('canvas', box), dtip = $('.dtip', box);
+  const use = (n) => (window.claude ? window.claude.use(n) : Promise.resolve(null)).catch(() => null);
+  let db = null, comments = null, dict = null, assets = null, owner = false, uid = null;
+  let base = null, shapes = [], cur = null, tool = 'rect', kind = null, state = {}, resume = null, sending = false, count = 0;
+  const say = (text, ms, ok) => { toast.textContent = text; toast.classList.add('on'); toast.classList.toggle('ok', !!ok); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), ms); };
+
+  const drawShapes = (g, list, k, lw) => {
+    g.lineJoin = g.lineCap = 'round';
+    for (const [ink, w] of [['rgba(0,0,0,.6)', lw + 3], ['#ff3060', lw]]) {
+      g.strokeStyle = ink; g.lineWidth = w;
+      for (const q of list) {
+        g.beginPath();
+        if (q.k === 'rect') g.rect(Math.min(q.x0, q.x1) * k, Math.min(q.y0, q.y1) * k, Math.abs(q.x1 - q.x0) * k, Math.abs(q.y1 - q.y0) * k);
+        else {
+          const a = Math.atan2(q.y1 - q.y0, q.x1 - q.x0), h = Math.max(20 * k, lw * 3), x = q.x1 * k, y = q.y1 * k;
+          g.moveTo(q.x0 * k, q.y0 * k); g.lineTo(x, y);
+          g.moveTo(x - h * Math.cos(a - .45), y - h * Math.sin(a - .45)); g.lineTo(x, y); g.lineTo(x - h * Math.cos(a + .45), y - h * Math.sin(a + .45));
+        }
+        g.stroke();
+      }
+    }
+  };
+  const paint = () => {
+    const g = dc.getContext('2d');
+    g.clearRect(0, 0, 540, 960);
+    if (base) g.drawImage(base, 0, 0, 540, 960);
+    drawShapes(g, cur ? [...shapes, cur] : shapes, 1, 6);
+    dtip.style.display = shapes.length || cur ? 'none' : '';
+    all('.tools button', box).forEach((b) => b.classList.toggle('sel', b.dataset.t === tool));
+    all('.kinds button', box).forEach((b) => b.classList.toggle('sel', b.dataset.k === kind));
+  };
+  const at = (e) => { const r = dc.getBoundingClientRect(), c = (v, m) => Math.max(0, Math.min(m, v)); return { x: Math.round(c((e.clientX - r.left) / r.width * 540, 540)), y: Math.round(c((e.clientY - r.top) / r.height * 960, 960)) }; };
+  dc.addEventListener('pointerdown', (e) => { e.preventDefault(); try { dc.setPointerCapture(e.pointerId); } catch (x) {} const p = at(e); cur = { k: tool, x0: p.x, y0: p.y, x1: p.x, y1: p.y }; paint(); });
+  dc.addEventListener('pointermove', (e) => { if (!cur) return; const p = at(e); cur.x1 = p.x; cur.y1 = p.y; paint(); });
+  const lift = () => { if (!cur) return; if (Math.hypot(cur.x1 - cur.x0, cur.y1 - cur.y0) >= 8) shapes.push(cur); cur = null; paint(); };
+  dc.addEventListener('pointerup', lift); dc.addEventListener('pointercancel', lift);
+  all('.tools button', box).forEach((b) => b.addEventListener('click', () => { const t = b.dataset.t; if (t === 'undo') shapes.pop(); else if (t === 'clear') shapes = []; else tool = t; paint(); }));
+  all('.kinds button', box).forEach((b) => b.addEventListener('click', () => { kind = kind === b.dataset.k ? null : b.dataset.k; paint(); }));
+
+  const why = (code) => {
+    if (!code || code === 'stopped' || code === 'viewer_stopped') { live.textContent = ''; return; }
+    if (code === 'unavailable') { live.textContent = 'Tap the microphone on your keyboard and talk.'; ta.focus(); return; }
+    live.textContent = code === 'not_granted' ? 'The microphone is off for this page. You can still type.' : 'Listening stopped. Press Speak to try again. (' + code + ')';
+  };
+  const close = () => {
+    if (dict && dict.active()) dict.stop().catch(() => {});
+    box.classList.remove('on'); back.classList.remove('on'); ta.blur();
+    const go_on = resume; resume = null;
+    if (go_on) go_on();
+  };
+  // Called by the game: its picture as base64, and what was going on.
+  window.belleNotes = {
+    ready: false,
+    open(picture, json, done) {
+      resume = done; shapes = []; cur = null;
+      try { state = JSON.parse(json); } catch (e) { state = {}; }
+      base = new Image(); base.onload = paint; base.src = 'data:image/jpeg;base64,' + picture;
+      live.textContent = ''; talk.textContent = 'Speak'; talk.classList.add('on'); talk.classList.remove('rec');
+      back.classList.add('on'); box.classList.add('on'); toast.classList.remove('on');
+      paint();
+      if (!matchMedia('(pointer: coarse)').matches) ta.focus();
+    },
+  };
+  const where = () => 'build ' + (state.build || '?') + ', wave ' + (((state.state || {}).stage || 0) + 1) + ', ' + (state.hero || '') + ', at ' + Math.round((state.state || {}).seconds || 0) + ' s, screen ' + innerWidth + 'x' + innerHeight;
+  const send = () => {
+    if (sending) return;
+    const listening = !!(dict && dict.active());
+    if (!listening && !ta.value.trim() && !shapes.length) { close(); return; }
+    sending = true;
+    const stamp = Date.now() + '-' + (++count), place = where(), marks = shapes.slice(), label = kind;
+    const out = d.createElement('canvas'); out.width = 540; out.height = 960;
+    const g = out.getContext('2d'); if (base) g.drawImage(base, 0, 0, 540, 960); drawShapes(g, marks, 1, 5);
+    const small = out.toDataURL('image/jpeg', .72);
+    // The press that sends is what lets the note reach Claude, so ask at once.
+    const can = comments && owner && comments.canSendToClaude ? comments.canSendToClaude().catch(() => 'off') : Promise.resolve('off');
+    const anchor = comments ? comments.anchorFor(d.getElementById('canvas') || d.body).catch(() => null) : Promise.resolve(null);
+    const stop = listening ? dict.stop().catch(() => {}) : Promise.resolve();
+    say('Sending your note…', 9000);
+    stop.then(async () => {
+      const words = ta.value.trim() || '(marked on the picture)';
+      const text = words + '\n\n(Note from the game: ' + place + (label ? ', ' + label : '') + '. Note id ' + stamp + '.)';
+      const direct = (async () => {
+        const spot = await anchor;
+        if (!comments || !spot) return false;
+        if ((await can) === 'available') {
+          try { await comments.sendToClaude({ anchor: spot, text }); return 'claude'; }
+          catch (e) { if (!e || e.code !== 'claude_unavailable') throw e; }
+        }
+        await comments.create({ anchor: spot, text }); return 'comment';
+      })().catch(() => false);
+      const kept = (async () => {
+        if (!db) return false;
+        const doc = { text: words, where: place, kind: label, marks, at: new Date().toISOString(), read: false, shot: small.length < 170000 ? small : null, state };
+        if (JSON.stringify(doc).length > 235000) doc.state = { ...state, inputs: '', state: { ...(state.state || {}), steering: '', taps: '' } };
+        const path = owner || !uid ? 'notes/' + stamp : 'testernotes/' + uid + '/notes/' + stamp;
+        await db.doc(path).set(doc); return true;
+      })().catch(() => false);
+      const [a, b] = await Promise.all([direct, kept]);
+      if (a || b) { ta.value = ''; kind = null; say(a === 'claude' ? 'Thank you! Your note went straight to Claude.' : 'Thank you! Your note is saved for Claude.', 3600, true); }
+      else say('Not sent. Your words are still in the box.', 6000);
+    }).catch(() => say('Not sent. Your words are still in the box.', 6000)).then(() => { sending = false; });
+    close();
+  };
+  go.addEventListener('click', send);
+  $('.no', box).addEventListener('click', close);
+  talk.addEventListener('click', () => { if (!dict) { ta.focus(); live.textContent = 'This browser cannot listen by itself. Tap the microphone on your keyboard and talk.'; return; } if (dict.active()) dict.stop().catch(() => {}); else { live.textContent = ''; dict.start().catch((e) => why((e && e.code) || 'upstream_error')); } });
+  // Nothing pressed or typed here reaches the game underneath.
+  for (const t of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'wheel']) { box.addEventListener(t, (e) => e.stopPropagation()); back.addEventListener(t, (e) => { e.stopPropagation(); if (t !== 'touchend') e.preventDefault(); }, { passive: false }); }
+  for (const t of ['keydown', 'keyup', 'keypress']) box.addEventListener(t, (e) => { e.stopPropagation(); if (t === 'keydown' && e.key === 'Escape') close(); });
+
+  use('user').then(async (u) => { if (!u) return; owner = await u.isOwner().then((v) => v === true, () => false); if (!owner) uid = await u.id().catch(() => null); });
+  use('db').then((x) => { db = x; }); use('comments').then((x) => { comments = x; });
+  use('dictation').then((x) => {
+    dict = x; if (!dict) return;
+    dict.onPartial((e) => { live.textContent = e.text || ''; });
+    dict.onFinal((e) => { const t = (e.text || '').trim(); if (t) ta.value = (ta.value.trim() + ' ' + t).trim(); live.textContent = ''; });
+    dict.onState((e) => { const on = e.state === 'listening'; talk.classList.toggle('rec', on); talk.textContent = on ? 'Stop' : 'Speak'; if (on) live.textContent = 'Listening…'; else why(e.reason); });
+  });
+  window.belleNotes.ready = true;
+
+  // Full screen. An iPhone browser never lets a page do it, so say what helps.
+  const full = $('#bbFull'), el = d.documentElement;
+  const isFull = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const able = !!(d.fullscreenEnabled || d.webkitFullscreenEnabled) && !!(el.requestFullscreen || el.webkitRequestFullscreen);
+  const tell = () => say('This browser does not allow full screen here. On a phone, turn on Hide Toolbar or open the link in Chrome.', 6000);
+  full.addEventListener('click', (e) => {
+    e.stopPropagation(); full.blur();
+    if (isFull()) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+    if (!able) { tell(); return; }
+    try {
+      const asked = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen();
+      Promise.resolve(asked).then(() => setTimeout(() => { if (!isFull()) tell(); else dispatchEvent(new Event('resize')); }, 500)).catch(tell);
+    } catch (x) { tell(); }
+  });
+  const place = () => {
+    // Just under the Comment button, at the right edge of the game.
+    const wide = Math.min(innerWidth, innerHeight * 9 / 16), k = wide / 540, left = (innerWidth - wide) / 2, high = wide * 16 / 9, top = (innerHeight - high) / 2, s = Math.max(30, 38 * k);
+    full.style.cssText = 'display:block;width:' + s + 'px;height:' + s + 'px;left:' + (left + wide - s - 8 * k) + 'px;top:' + (top + 62 * k) + 'px';
+    $('path', full).setAttribute('d', isFull() ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+  };
+  addEventListener('resize', place); d.addEventListener('fullscreenchange', place); d.addEventListener('webkitfullscreenchange', place); place();
+})();
+</script>

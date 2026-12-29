@@ -128,19 +128,14 @@ func enemy_screen(px:float,y:float)->Vector2:
 
 var lean:=0.0
 var last_x:=270.0
-# While a finger holds the reticle the camera waits, so the reticle stays put
-# and she runs across the view to line up with it.
-var holding:=false
-var recover:=0.0
 func follow(x:float,dt:float):
  var speed:=clampf((x-last_x)/maxf(.001,dt*950),-1,1)
  lean=lerpf(lean,speed,1-exp(-dt*11))
  last_x=x
  # Bound the lead during reversals so the player never outruns the view.
  var goal:=(x-270)*STRAFE
- recover=4.6 if holding else maxf(0,recover-dt*9)
- var slack:=maxf(1.85,recover)
- var pace:=0.0 if holding else 5.0 if recover>1.85 else 13.0
+ var slack:=1.85
+ var pace:=13.0
  cam.position.x=clampf(lerpf(cam.position.x,goal,1-exp(-dt*pace)),goal-slack,goal+slack)
 
 # Offset the lens for impacts. Overlays move with it through the canvas, and
@@ -276,6 +271,8 @@ func supply_tracks():
  init_mines()
  init_slats()
  init_gems()
+ init_goods()
+ danger=preload("res://stage/danger.gd").new(self)
  scroll_supplies(0)
 
 # The belts are chains of steel plates that really travel, at the exact pace
@@ -283,6 +280,57 @@ func supply_tracks():
 const SLAT:=1.15
 const SLAT_REPEAT:=4
 var slats:=MeshInstance3D.new()
+
+# Every pickup under the current rules is a lit machine or a cut gem from one
+# sheet, one quad each, in one draw.
+var goods:=MultiMesh.new()
+var goods_paint:=ShaderMaterial.new()
+var show_goods:=false
+const GOODS_TALL:=[5.4,4.5,5.0,4.6,4.0,4.3,4.6,4.9,5.7]
+const GEM_TINTS:=[Color("ff9a2b"),Color("2fe07a"),Color("3d8bff"),Color("ff2f4f"),Color("f4f8ff")]
+func init_goods():
+ var st:=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ goods_paint.shader=preload("res://stage/goods.gdshader")
+ goods_paint.set_shader_parameter("sheet",preload("res://stage/goods.png"))
+ st.set_material(goods_paint)
+ for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
+  st.set_uv(uv)
+  st.add_vertex(Vector3(uv.x-.5,1-uv.y,0))
+ goods.transform_format=MultiMesh.TRANSFORM_3D
+ goods.use_colors=true
+ goods.use_custom_data=true
+ goods.mesh=st.commit()
+ goods.instance_count=ROWS*2
+ goods.visible_instance_count=0
+ var node:=MultiMeshInstance3D.new()
+ node.multimesh=goods
+ supplies.add_child(node)
+
+const OUT_OF_REACH:=600.0
+static func good_kind(item:Battle.Conveyor.Pickup,lane:int)->int:
+ if item.gem: return 4+item.tier()
+ return 0 if lane==0 else 2 if item.effect==Battle.Conveyor.HEAL else 3 if item.effect==Battle.Conveyor.POWER else 1
+
+# Screen height of a pickup standing on this row.
+func good_height(item:Battle.Conveyor.Pickup,lane:int,row:float)->float:
+ return (2.7 if item.trap else GOODS_TALL[good_kind(item,lane)]*.95)*SCALE*(ZOOM+(row-480)*SLOPE)*.97
+
+func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,seconds:float):
+ var kind:=good_kind(item,lane)
+ var tint:=Color.WHITE
+ if item.gem: tint=GEM_TINTS[item.tier()]
+ elif item.effect==Battle.Conveyor.DOUBLE: tint=Color("c79bff")
+ if item.blocked: tint=Color("7d8794")
+ var struck:=clampf(1-(seconds-item.hit_at)/.10,0,1)
+ var size:float=GOODS_TALL[kind]*(1+.05*struck)
+ # Hovering machines bob. Pods stand on the belt.
+ var bob:=0.0 if kind==0 else .10*sin(seconds*2.6+i*1.7)
+ goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3(size,size,size)),pos+Vector3.UP*bob))
+ # Past the last row a shot can reach, a pickup turns into a faint ghost.
+ tint.a=lerpf(1,.13,smoothstep(OUT_OF_REACH-6,OUT_OF_REACH+22,item.y))
+ goods.set_instance_color(slot,tint)
+ goods.set_instance_custom_data(slot,Color(kind,struck,1-float(item.hp)/item.maximum,float((i*7+lane)%10)/10))
 
 # Score pickups: a cut golden gem over a lit pad.
 var gems:=MultiMesh.new()
@@ -399,7 +447,10 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
  var counts:=[0,0]
  var traps:=0
  var jewels:=0
+ var shelf:=[]
  var nearest:=INF
+ goods_paint.set_shader_parameter("clock",seconds)
+ var wares:=0
  tread.set_shader_parameter("clock",seconds)
  slats.position.z=fposmod(seconds*slat_speed,SLAT*SLAT_REPEAT)
  for material in supply_materials: material.set_shader_parameter("clock",seconds)
@@ -427,6 +478,10 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
     state.g=1-float(item.hp)/item.maximum
     state.b=1 if items.focus[lane]==item else 0
    var pos:=world(supply_x(lane,row),row)+Vector3.UP*(.1-3.9*(1-lift))
+   if show_goods and items and not items.tracks[lane][i].trap:
+    # Far to near, so nearer machines cover the ones behind.
+    shelf.append([row,items.tracks[lane][i],lane,i,pos])
+    continue
    if items and items.tracks[lane][i].gem:
     var item:Battle.Conveyor.Pickup=items.tracks[lane][i]
     var struck:=clampf(1-(seconds-item.hit_at)/.12,0,1)
@@ -447,10 +502,15 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
    belts[side].set_instance_color(slot,Color.WHITE)
    belts[side].set_instance_custom_data(slot,state)
    counts[side]+=1
+ shelf.sort_custom(func(a,b): return a[0]<b[0])
+ for entry in shelf:
+  stock(wares,entry[1],entry[2],entry[3],entry[4],seconds)
+  wares+=1
+ goods.visible_instance_count=wares
  for side in 2: belts[side].visible_instance_count=counts[side]
  mines.visible_instance_count=traps
  gems.visible_instance_count=jewels
- supplies.visible=counts[0]+counts[1]+traps+jewels>0
+ supplies.visible=counts[0]+counts[1]+traps+jewels+wares>0
 
 # The foreground rails move faster than the distant island plane.
 var surf:=ShaderMaterial.new()
@@ -848,6 +908,36 @@ var nyx_feet:RefCounted
 var film:RefCounted
 # Seconds since she fell, for the last stand. Negative is off.
 var fallen_for:=-1.0
+var danger:RefCounted
+# Every spot that is about to be hit, burned into the road.
+func mark_dangers(b:Battle):
+ danger.begin()
+ if b.result=="":
+  for shell in b.foes.shells:
+   var f:float=clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1)
+   var round:float=Battle.Foes.RADIUS*STRAFE
+   danger.add(actor_world(shell.x,752),Vector2(round,round*.8),f,false,b.time)
+  if b.boss>0 and b.strike_left>0 and b.fierce:
+   var f:float=1-b.strike_left/b.strike_time
+   if b.stage==Battle.Boss.DREADNOUGHT:
+    var round:float=Battle.MARK_HALF*STRAFE
+    danger.add(actor_world(b.mark_x,745),Vector2(round,round*.8),f,false,b.time)
+   else:
+    var far:=world(270,430.0 if b.stage==Battle.Boss.HIVE_QUEEN else maxf(300,drum_row(b))).z
+    var near:=world(270,900).z
+    var half:=(near-far)*.5
+    if b.stage==Battle.Boss.HIVE_QUEEN:
+     var edges:=[-13.2,-7.35,7.35,13.2]
+     var left:float=edges[b.strike_lane]
+     var right:float=edges[b.strike_lane+1]
+     danger.add(Vector3((left+right)*.5,0,far+half),Vector2((right-left)*.5,half),f,true,b.time)
+    else:
+     var gap:float=(b.gap_x-270)*STRAFE
+     var open:=Battle.GAP_HALF*STRAFE+.55
+     for band in [[-13.2,gap-open,false],[gap+open,13.2,false],[gap-open,gap+open,true]]:
+      if band[1]-band[0]<.3: continue
+      danger.add(Vector3((band[0]+band[1])*.5,0,far+half),Vector2((band[1]-band[0])*.5,half),f,true,b.time,band[2])
+ danger.finish()
 # Seconds since a direct hit, for her stagger. Negative is off.
 var hurt_for:=-1.0
 var nyx_spine:Node3D
@@ -1341,8 +1431,7 @@ func install_waves():
   thresher.hide()
 
 func init_threats():
- # Fierce mode can introduce both threats twelve seconds into Wave 1.
- for i in 3: walkers.append(Stalker.new(self,preload("res://stage/walker.glb"),"walk",8.6))
+ for i in 3: walkers.append(Stalker.new(self,preload("res://stage/walker.glb"),"walk",WALKER_TALL))
  for i in 4: runners.append(Stalker.new(self,preload("res://stage/runner.glb"),"run",5.2))
  var widths:=[BELT_WIDTH,ROAD_HALF*2,BELT_WIDTH]
  for i in 3:
@@ -1371,6 +1460,8 @@ func init_threats():
  add_child(wall)
  wall.hide()
 
+# Tall enough to stand clear above the horde from the back of the road.
+const WALKER_TALL:=14.0
 func foe_world(x:float,y:float)->Vector3:
  var feet:=raider_feet(y)
  var spot:=world(270,feet)
@@ -1378,8 +1469,10 @@ func foe_world(x:float,y:float)->Vector3:
  return spot
 
 func foe_screen(foe)->Vector2:
- return cam.unproject_position(foe_world(foe.x,foe.y)+Vector3.UP*(4.6 if foe.kind==Foes.Kind.WALKER else 2.9))
+ return cam.unproject_position(foe_world(foe.x,foe.y)+Vector3.UP*(WALKER_TALL*.66 if foe.kind==Foes.Kind.WALKER else 2.9))
 
+var lit_foe:=-1
+var lit_power:=0.0
 func sync_threats(b:Battle):
  var used:=[0,0]
  for foe in b.foes.active:
@@ -1395,7 +1488,11 @@ func sync_threats(b:Battle):
    var march_on:=1-smoothstep(Foes.HOLD_Y-14,Foes.HOLD_Y,foe.y)
    var since:float=b.time-(foe.fire_at-Foes.RELOAD*b.tune.pace)
    var kick:=clampf(1-since/.45,0,1) if since>=0 and foe.fire_at-foe.born>4 else 0.0
-   actor.pose(age/1.25,march_on,flash,Color(0,0,0,0),kick)
+   # A marked walker burns red. In a lesson it shines gold.
+   var shine:=Color(0,0,0,0)
+   if foe.id==lit_foe: shine=Color(1,.72,.22,.34*lit_power)
+   elif foe.id==b.marked: shine=Color(1,.22,.10,.13+.09*sin(b.time*12))
+   actor.pose(age/1.25,march_on,flash,shine,kick)
   else:
    # The charge blinks faster as it nears the squad.
    var beat:=pow(.5+.5*sin(age*(9+foe.y*.03)),3)
@@ -1450,7 +1547,9 @@ func sync(b:Battle,x:float,formation):
  support.set_shader_parameter("recoil",kick)
  var drain:=0.0
  if b.full(): drain=t-formation.belt_stop if formation.belt_stop>=0 else INF
+ show_goods=b.fierce
  scroll_supplies(t,drain,b.belt)
+ mark_dangers(b)
  lit=lanes[b.aim_lane()]
  for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0

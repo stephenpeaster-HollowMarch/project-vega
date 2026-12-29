@@ -17,12 +17,14 @@ func _init():
   printerr("Invalid input tick count or state")
   quit(2)
   return
- for trace in ["aims","steering"]:
+ for trace in ["aims","steering","taps"]:
   if record.state.has(trace) and not record.state[trace] is String:
    printerr("Invalid trace type")
    quit(2)
    return
  var b = Battle.new(Battle.Hero.NYX if record.hero=="NYX" else Battle.Hero.VEGA,record.state.has("conveyor"),record.state.get("smart_targets",false))
+ b.legacy_aim=record.state.has("aims")
+ if b.belt: b.belt.legacy_aim=b.legacy_aim
  b.last_stand_enabled=record.state.has("strike_left")
  b.engage_y=float(record.state.get("engage_y",0))
  if b.belt: b.set_assault(record.state.get("assault",false))
@@ -43,6 +45,11 @@ func _init():
   quit(2)
   return
  var offset:=0
+ var taps:=Marshalls.base64_to_raw(record.state.taps) if record.state.has("taps") else PackedByteArray()
+ if record.state.has("taps") and (not b.hazards or not record.state.has("steering") or record.state.has("aims") or taps.size()!=record.inputs.length()):
+  printerr("Invalid tap trace")
+  quit(2)
+  return
  var aims:=Marshalls.base64_to_raw(record.state.aims) if record.state.has("aims") else PackedByteArray()
  if record.state.has("aims") and (not b.belt or not record.state.has("steering") or aims.size()!=record.inputs.length()):
   printerr("Invalid aim trace")
@@ -60,6 +67,15 @@ func _init():
   if (keys/3)&2: b.set_manual(not b.manual)
   if (keys/3)&4: b.orbital()
   if b.hazards: b.stand_x=x
+  if not taps.is_empty():
+   b.goal_x=clampf(steering.decode_u16(offset),Formation.MIN_X,Formation.MAX_X)
+   if taps[offset/2]>0:
+    var index:=int(taps[offset/2])-1
+    if index>=b.foes.active.size() or not b.hangs_back(b.foes.active[index]) or b.foes.active[index].y<Battle.MARK_FROM:
+     printerr("Invalid tap target at tick ",offset/2)
+     quit(2)
+     return
+    b.mark(index)
   if not aims.is_empty():
    var row:int=aims[offset/2]
    b.goal_x=clampf(steering.decode_u16(offset),Formation.MIN_X,Formation.MAX_X)

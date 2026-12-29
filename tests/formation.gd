@@ -74,4 +74,6 @@ func run():
  game.steer(Vector2(270,700),true)
  assert(game.formation.points==initial and game.history.is_empty())
  print("Passed formation spacing, trail, idle cache and full-squad aiming.")
+ game.free()
+ await create_timer(0.6).timeout
  quit()

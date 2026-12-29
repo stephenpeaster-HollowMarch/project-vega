@@ -35,6 +35,8 @@ var kills := 0
 # front, so fallen ones stay queued as gaps until the front reaches them.
 var first_id:=0
 var gone:={}
+# Only the replay reader enables pre-tap rules for historical traces.
+var legacy_aim:=false
 var manual:=false
 # Where the commander stands. The game sets it; scripts fall back to the lane.
 var stand_x:=INF
@@ -303,9 +305,9 @@ func advance_stage():
 enum Level { EASY, MEDIUM, HARD }
 const LEVELS:=["EASY","MEDIUM","HARD"]
 const TUNING:=[
- {"spawn":.72,"tough":.55,"boss":.5,"strike":.6,"price":.78,"pace":1.35,"traps":7},
- {"spawn":1.0,"tough":1.0,"boss":1.0,"strike":1.0,"price":1.0,"pace":1.0,"traps":5},
- {"spawn":1.05,"tough":1.1,"boss":1.04,"strike":1.2,"price":1.06,"pace":.88,"traps":4}]
+ {"spawn":.72,"tough":.55,"boss":.5,"strike":.6,"price":.78,"pace":1.35,"traps":7,"aid":3},
+ {"spawn":1.0,"tough":1.0,"boss":1.0,"strike":1.0,"price":1.0,"pace":1.0,"traps":5,"aid":5},
+ {"spawn":1.0,"tough":1.08,"boss":1.0,"strike":1.2,"price":1.06,"pace":.88,"traps":4,"aid":11}]
 var level:=Level.MEDIUM
 var tune:Dictionary=TUNING[Level.MEDIUM]
 
@@ -313,6 +315,9 @@ var tune:Dictionary=TUNING[Level.MEDIUM]
 func set_level(value:int):
  level=clampi(value,0,2) as Level
  tune=TUNING[level]
+ if legacy_aim and level==Level.HARD:
+  tune=tune.duplicate()
+  tune.merge({"spawn":1.05,"tough":1.1,"boss":1.04},true)
  if not assault: return
  boss_max=ASSAULT_BOSS_HP*tune.boss*(LEAN[0] if fierce else 1.0)
  belt.price_scale=tune.price
@@ -512,13 +517,13 @@ func tick_foes(dt:float):
   var rate:=shot_damage()/shot_interval()
   if time>=foes.next_walker:
    foes.next_walker+=Foes.WALKER_GAP*killer_pace()
-   foes.enlist(Foes.Kind.WALKER,time,roundi(rate*1.5))
+   foes.enlist(Foes.Kind.WALKER,time,roundi(rate*(1.9 if fierce and not legacy_aim else 1.5)))
   if time>=foes.next_runner:
    foes.next_runner+=Foes.RUNNER_GAP*killer_pace()
    foes.enlist(Foes.Kind.RUNNER,time,roundi(rate*.34),threats[head] if head<threats.size() else 330.0)
  for foe:Foes.Foe in foes.active.duplicate():
   if foe.kind==Foes.Kind.WALKER:
-   foe.y=minf(Foes.HOLD_Y,foe.y+dt*MARCH_SPEED)
+   foe.y=minf(300.0 if legacy_aim else Foes.HOLD_Y,foe.y+dt*MARCH_SPEED)
    if time>=foe.fire_at and time<boss_at-3:
     foe.fire_at=time+Foes.RELOAD*tune.pace
     var shell:=Foes.Shell.new()
@@ -547,10 +552,31 @@ func tick_foes(dt:float):
   elif close: hurt(foe_value(.16,4),shell.x)
 
 # Auto fire deals with the nearest danger. Aimed fire takes what is in the beam.
+# Enemies that hang back are out of auto fire's reach. A tap marks one, and
+# everyone fires on it until it falls or a second tap lets it go.
+var marked:=-1
+static func hangs_back(foe:Foes.Foe)->bool: return foe.kind==Foes.Kind.WALKER
+
+func mark(index:int):
+ if index<0 or index>=foes.active.size(): return
+ var foe:Foes.Foe=foes.active[index]
+ if not hangs_back(foe) or foe.y<MARK_FROM: return
+ marked=-1 if marked==foe.id else foe.id
+
+const MARK_FROM:=175.0
+func marked_foe()->Foes.Foe:
+ if marked<0: return null
+ for foe:Foes.Foe in foes.active:
+  if foe.id==marked: return foe
+ marked=-1
+ return null
+
 func pick_foe()->Foes.Foe:
+ if fierce and marked_foe(): return marked_foe()
  if foes.active.is_empty() or aim_lane()!=1: return null
  var best:Foes.Foe=null
  for foe:Foes.Foe in foes.active:
+  if fierce and not legacy_aim and hangs_back(foe): continue
   if manual:
    if absf(foe.x-beam_x())>Foes.BEAM+4: continue
   elif foe.kind==Foes.Kind.WALKER and head<threats.size() and threats[head]>LINE-190: continue
@@ -617,6 +643,7 @@ func hit_pickup(damage:int):
   return
  if item.hp==0 and item.gem:
   scored=item.points()
+  if legacy_aim: scored=1000 if item.effect==Conveyor.DOUBLE else item.effect*(50 if item.effect<=10 else 25)
   bonus_points+=scored
  elif item.hp==0:
   var before:=recruits
@@ -644,6 +671,7 @@ func cache_total()->int:
 func full()->bool: return recruits==256 and not fierce
 
 func aim_lane() -> int:
+ if fierce and marked>=0 and marked_foe(): return 1
  return 1 if full() or (belt and lane!=1 and not belt.focus[lane]) else lane
 
 func charge_rail(dt:float):
@@ -690,6 +718,7 @@ func cache_window()->CacheWindow:
 
 # The Dreadnought towers over the raiders, so it can be hit at any distance.
 func has_target()->bool:
+ if fierce and marked_foe(): return true
  if reticle() and aim_lane()==1 and first_marked()>=0: return true
  if aim_lane()==1 and pick_foe(): return true
  if aim_lane()!=1 or boss>0 or engage_y<=0: return true
@@ -821,6 +850,7 @@ func tick(dt: float):
  if belt:
   # Closed early enough that the last soldiers roll past before he arrives.
   if fierce:
+   belt.aid=tune.aid
    belt.set_closed(time>=boss_at-BELT_CLEAR)
    belt.set_maxed(recruits==256)
   belt.advance(time,recruits)

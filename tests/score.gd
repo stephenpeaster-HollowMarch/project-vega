@@ -25,6 +25,13 @@ func _init():
    assert(item.gem==(item.effect>0 or item.effect==b.belt.DOUBLE))
    if item.gem: gems+=1
  assert(gems>14)
+ # Better gems pay more, take more hits, and all five kinds ride the belts.
+ var armor:={}
+ for lane in [0,2]:
+  for item in b.belt.tracks[lane]:
+   if item.gem and item.hp==item.maximum: armor[item.tier()]=item.maximum
+ assert(armor.size()==5)
+ for k in 4: assert(armor[k]<armor[k+1] and b.belt.GEM_POINTS[k]<b.belt.GEM_POINTS[k+1])
  b.lane=0
  var before:=b.score()
  var paid:=0

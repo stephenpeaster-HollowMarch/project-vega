@@ -13,6 +13,9 @@ const PADS:=[2,1,5,9,3,7,10,4,8,6]
 const DRUMS:=[33,12,POWER,24,HEAL,18,40,15,DOUBLE,21]
 const ARMOR:=[64,32,44,52,60,42,84,36,96,48]
 
+const GEM_POINTS:=[150,300,500,750,1500]
+const GEM_ARMOR:=[5,10,17,27,52]
+
 class Pickup:
  var y:=0.0
  var hp:=0
@@ -29,8 +32,12 @@ class Pickup:
  var hit_at:=-10.0
  var broken_at:=-10.0
 
- func points()->int:
-  return 1000 if effect==DOUBLE else effect*(50 if effect<=10 else 25)
+ # Five cuts of gem. A better one pays far more and takes longer to break.
+ func tier()->int:
+  if effect==DOUBLE: return 4
+  if effect<=10: return [0,0,0,0,1,1,2,2,3,3,4][effect]
+  return 0 if effect<=15 else 1 if effect<=21 else 2 if effect<=24 else 3 if effect<=33 else 4
+ func points()->int: return GEM_POINTS[tier()]
 
  func caption()->String:
   if gem: return "+%d PTS"%points()
@@ -73,6 +80,8 @@ static func trap_cost(squad:int,scale:float)->int:
 
 # While a boss is up no soldiers ride in. Health and skill still do.
 var closed:=false
+var legacy_aim:=false
+var aid:=5
 func set_closed(on:bool):
  if closed==on: return
  closed=on
@@ -87,7 +96,11 @@ func set_maxed(on:bool):
  if maxed==on: return
  maxed=on
  for lane in [0,2]:
-  for item:Pickup in tracks[lane]: item.gem=maxed and pays(item)
+  for i in ROWS:
+   var item:Pickup=tracks[lane][i]
+   var fresh:=item.hp==item.maximum
+   item.gem=maxed and pays(item)
+   if not legacy_aim and fresh and scaled and item.hp>0: price(item,lane,i,256 if maxed else 200)
 
 static func pays(item:Pickup)->bool: return not item.trap and (item.effect>0 or item.effect==DOUBLE)
 
@@ -138,7 +151,8 @@ func advance(seconds:float,squad:int):
    item.maximum=(1+item.effect*2 if lane==0 else ARMOR[i])
    item.hp=item.maximum if squad<256 or maxed else 0
    item.gem=maxed and pays(item)
-   if closed and (lane==0 or item.effect>0 or item.effect==DOUBLE): item.hp=0
+   # During a boss only the odd one gets through, fewer on harder levels.
+   if closed and (lane==0 or item.effect>0 or item.effect==DOUBLE) and (legacy_aim or (lap*ROWS+i+lane*2)%aid!=0): item.hp=0
    item.hit_at=-10
    item.broken_at=-10
    if scaled and item.hp>0: price(item,lane,i,squad)
@@ -149,6 +163,10 @@ func price(item:Pickup,lane:int,i:int,squad:int):
   # A brief stray burst is forgiven. Standing there is not.
   item.cost=trap_cost(squad,trap_scale)
   item.maximum=TRAP_SHOTS*(1+mini(squad,4)+maxi(0,squad-4)/4)
+  item.hp=item.maximum
+  return
+ if item.gem and not legacy_aim:
+  item.maximum=maxi(1,roundi(GEM_ARMOR[item.tier()]*armor_scale(squad,true)*price_scale))
   item.hp=item.maximum
   return
  item.maximum=maxi(1,roundi((1+item.effect*2 if lane==0 else ARMOR[i])*armor_scale(squad,lane==0)*price_scale))

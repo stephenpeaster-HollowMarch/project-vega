@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Plays a whole run through the real game with aim switches, an orbital call
+# Plays a whole run through the real game with target taps, an orbital call
 # and steering, then writes a report for tests/replay.gd to reproduce.
 const Game=preload("res://src/main.gd")
 func _init(): call_deferred("run")
@@ -12,7 +12,7 @@ func run():
  driver.start(game)
  while game.b.result=="" and game.history.size()<20000:
   driver.step(game)
- assert(game.b.stage==2 and driver.switched>=4 and game.b.picked>=0)
+ assert(game.b.stage==2 and driver.targeted>=2 and game.lesson.done and game.b.picked>=0)
  var file:=FileAccess.open(OS.get_cmdline_user_args()[0],FileAccess.WRITE)
  file.store_string(JSON.stringify({"build":"breakwater-03","hero":"VEGA","state":game.feedback.describe(game),"tick":game.history.size(),"inputs":game.history.get_string_from_ascii()},"",true,true))
  file.close()

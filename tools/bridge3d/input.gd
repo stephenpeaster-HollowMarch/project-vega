@@ -68,7 +68,6 @@ func run():
   quit(2)
   return
  check_gates()
- check_manual_handoff()
  assert(game.shell_escape(76)=="MOVE RIGHT" and game.shell_escape(464)=="MOVE LEFT")
  assert(game.shell_escape(270)=="MOVE")
  # A thumb always wobbles. Every visible pickup must keep the tap that chose it.
@@ -194,7 +193,6 @@ func check_gates():
   b.time=90
   b.recruits=256
   b.advance_stage()
-  b.set_manual(true)
   assert(not game.choosing_gate())
   b.time=b.cleared_at+b.rest()+3.5
   assert(game.choosing_gate())
@@ -229,53 +227,6 @@ func check_gates():
   touch(0,tap,true)
   touch(0,tap,false)
   step(1)
-  assert(b.picked==expected and not game.choosing_gate() and b.manual)
+  assert(b.picked==expected and not game.choosing_gate())
  assert(projected>=5)
  print("Verified 27 gate card taps and ",projected," projected gate clicks.")
-
-func check_manual_handoff():
- fresh()
- var toggle:Vector2=game.AIM_BUTTON.get_center()
- touch(1,toggle,true)
- touch(1,toggle,false)
- touch(0,Vector2(270,300),true)
- assert(game.reticle_drag)
- touch(0,Vector2(270,300),false)
- step(1)
- assert(game.b.manual)
- # A low steering thumb resumes steering after the aiming finger lifts.
- touch(0,Vector2(110,720),true)
- touch(1,Vector2(270,300),true)
- var row:float=game.aim_row
- touch(1,Vector2(270,300),false)
- drag(0,Vector2(430,720))
- assert(not game.reticle_drag and game.aim_row==row and game.formation.goal==430)
- touch(0,Vector2(430,720),false)
- # Reverse the order and cross the floor. The first finger still owns aim.
- touch(0,Vector2(270,320),true)
- touch(1,Vector2(440,720),true)
- touch(1,Vector2(440,720),false)
- drag(0,Vector2(275,680))
- assert(game.reticle_drag and game.aim_row!=row)
- touch(0,Vector2(275,680),false)
- for x in [90,450]:
-  touch(0,Vector2(x,700),true)
-  for n in 20:
-   touch(1,toggle,true)
-   touch(1,toggle,false)
-   if n%4==3: step(1)
-   assert(game.steering_touch==0 and game.formation.goal==x)
-  assert(game.b.manual)
-  touch(0,Vector2(x,700),false)
- touch(1,toggle,true)
- touch(1,toggle,false)
- step(1)
- assert(not game.b.manual)
- assert(game.aiming_fingers.is_empty())
- var args:=OS.get_cmdline_user_args()
- if args.size()==2 and args[0]=="--save-aim":
-  step(480)
-  var file:=FileAccess.open(args[1],FileAccess.WRITE)
-  file.store_string(JSON.stringify({"build":"breakwater-03","hero":"VEGA","state":game.feedback.describe(game),"tick":game.history.size(),"inputs":game.history.get_string_from_ascii()},"",true,true))
-  file.close()
- print("Passed manual aim handoff and 40 rapid side-lane toggles.")

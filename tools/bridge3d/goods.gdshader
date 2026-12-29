@@ -1,0 +1,69 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_prepass_alpha;
+// Every pickup is one quad that faces the lens, all from one sheet: four
+// machines in the top row, then twelve turns of a cut diamond.
+uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
+uniform float clock;
+const float TILT = 0.2443461;
+const vec2 SIZE = vec2(2048.0, 1196.0);
+varying flat float kind; // 0 to 3 machines, 4 to 8 gem tiers
+varying flat vec4 state; // kind, struck, damage, phase
+varying flat vec3 tint;
+varying flat float reach; // falls once it can no longer be shot
+varying vec2 local;
+void vertex() {
+ state = INSTANCE_CUSTOM;
+ kind = floor(state.x + 0.5);
+ tint = COLOR.rgb;
+ reach = COLOR.a;
+ local = UV;
+ if (kind < 3.5) UV = (vec2(kind, 0.0) + UV) * 512.0 / SIZE;
+ else {
+  float turn = floor(fract(clock * 0.42 + state.w) * 12.0);
+  UV = (vec2(mod(turn, 6.0), floor(turn / 6.0)) * 341.0 + vec2(0.0, 512.0) + UV * 341.0) / SIZE;
+ }
+ float h = VERTEX.y;
+ VERTEX = vec3(VERTEX.x, h * cos(TILT), -h * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.35;
+}
+float star(vec2 p, vec2 at, float size, float blink) {
+ vec2 d = abs(p - at) / size;
+ float rays = max(0.0, 1.0 - d.x * 14.0) * max(0.0, 1.0 - d.y) + max(0.0, 1.0 - d.y * 14.0) * max(0.0, 1.0 - d.x);
+ return (rays + max(0.0, 1.0 - length(d) * 4.0)) * blink;
+}
+vec3 rainbow(float t) { return 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.0, 0.33, 0.67))); }
+void fragment() {
+ vec4 c = texture(sheet, UV);
+ float beat = 0.5 + 0.5 * sin(clock * 5.0 + state.w * 6.283);
+ if (kind > 3.5) {
+  float body = 1.0 - smoothstep(0.70, 0.76, local.y);
+  float lum = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+  vec3 cut = tint * (0.25 + 1.15 * lum) + vec3(1.0) * smoothstep(0.72, 1.0, lum) * 0.85;
+  if (kind > 7.5) {
+   // Platinum throws colour from every facet.
+   vec3 fire = rainbow(lum * 2.2 + local.x * 1.4 - clock * 0.5);
+   cut = c.rgb * 1.12 + fire * 0.34 * smoothstep(0.35, 0.9, lum);
+  }
+  c.rgb = mix(c.rgb * mix(vec3(1.0), tint, 0.35), cut, body);
+  float glints = 0.0;
+  for (int k = 0; k < 4; k++) {
+   float f = float(k);
+   float life = fract(clock * 0.9 + f * 0.27 + state.w);
+   vec2 at = vec2(0.24 + 0.52 * fract(sin(f * 12.9 + floor(clock * 0.9 + f * 0.27 + state.w) * 3.1) * 437.5), 0.12 + 0.42 * fract(f * 0.618 + 0.2));
+   glints += star(local, at, kind > 7.5 ? 0.17 : 0.10, sin(life * 3.1416));
+  }
+  c.rgb += glints * mix(vec3(1.0), tint, 0.25);
+  c.a = max(c.a, clamp(glints, 0.0, 1.0));
+ } else {
+  // Machines hum: lights breathe and a sheen crosses the glass.
+  float lit = smoothstep(0.55, 0.95, max(c.r, max(c.g, c.b)));
+  c.rgb = c.rgb * mix(vec3(1.0), tint, 0.85) * (1.0 + 0.30 * beat * lit);
+  float sheen = smoothstep(0.05, 0.0, abs(fract(local.x * 0.6 + local.y * 0.35 - clock * 0.28 + state.w) - 0.5) - 0.012);
+  c.rgb += sheen * 0.28 * c.a;
+ }
+ // Damage shows as heat, a hit as a white flash.
+ c.rgb += vec3(0.9, 0.22, 0.05) * state.z * (0.10 + 0.22 * beat);
+ c.rgb = mix(c.rgb, vec3(1.0), state.y * 0.8);
+ c.rgb = mix(vec3(dot(c.rgb, vec3(.3, .59, .11))) * vec3(.75, .85, 1.0), c.rgb, smoothstep(.1, 1.0, reach));
+ ALBEDO = c.rgb;
+ ALPHA = c.a * reach;
+}

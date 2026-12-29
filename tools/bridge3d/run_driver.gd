@@ -1,5 +1,5 @@
 extends RefCounted
-var switched:=0
+var targeted:=0
 
 func press(game,point:Vector2):
  for down in [true,false]:
@@ -26,12 +26,16 @@ func step(game):
   var spot:float=[70,225+tick%90,470][lane]
   if b.stage==2 and b.boss>0 and b.strike_left>0: spot=b.gap_x
   game.steer(Vector2(spot,700),true)
- if tick%1300==700:
-  var was:bool=b.manual
-  press(game,game.AIM_BUTTON.get_center())
+ # Walkers fall only to a tap. The first one also answers the lesson.
+ var walker=null
+ for foe in b.foes.active:
+  if b.hangs_back(foe) and foe.y>=230: walker=foe
+ if walker and b.marked<0 and (game.lesson.phase==game.lesson.FROZEN or game.lesson.done) and b.seconds_to_line()>1.6:
+  press(game,game.battlefield.foe_screen(walker))
+  assert(game.lesson.done)
   game._physics_process(1.0/60)
-  assert(b.manual!=was)
-  switched+=1
+  assert(b.marked==walker.id and b.aim_lane()==1)
+  targeted+=1
   return
  if b.powers.strikes>0 and b.boss>0 and b.time-b.orbital_at>3:
   var had:int=b.powers.strikes

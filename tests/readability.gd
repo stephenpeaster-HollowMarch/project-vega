@@ -6,6 +6,8 @@ func _init():
  call_deferred("check")
 
 func check():
+ # These prompts and double-cache timings belong to the original guided mode.
+ ProjectSettings.set_setting("bullet_belles/bridge_3d",false)
  for pilot in 2:
   for interval in [15,30,60,90]:
    follow_prompts(pilot,interval)
@@ -92,6 +94,8 @@ func check():
  game._input(key)
  assert(not game.paused)
  print("Passed line timing, target health and pause tests.")
+ game.free()
+ await create_timer(0.6).timeout
  quit()
 
 func follow_prompts(pilot:int,interval:int):

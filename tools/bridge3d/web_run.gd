@@ -36,7 +36,7 @@ func run():
    print("WEB_FAIL premature installation")
    return
   await get_tree().process_frame
- if game.b.result!="Bridge secured" or loader.mounted!=2 or driver.switched<4:
+ if game.b.result!="Bridge secured" or loader.mounted!=2 or driver.targeted<2 or not game.lesson.done:
   print("WEB_FAIL ",game.b.result," at ",game.history.size())
   return
  print("WEB_WIN ",game.history.size()," recruits ",game.b.recruits," retries ",retries)

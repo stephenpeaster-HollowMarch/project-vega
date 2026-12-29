@@ -185,3 +185,9 @@ Removed the opaque crossbar, faded the approaching hologram and kept touch targe
 
 ### Three-wave browser recovery
 See tools/bridge3d/WAVE_PACKS.md for the accelerated Chromium test. Corrupt first deliveries of Queen and Thresher recovered via two retries. Browser and replayed native control won at tick 12,843 with 245 recruits. One software Chromium run measured successful installs at 77 and 148 ms at wave boundaries. Profile those stalls on a physical phone before tuning.
+
+### Tap targeting integration — e42f44d and e5689bc descendants
+- Tap the ring on a mortar walker to focus fire, tap again to release. The first lesson pauses for an answer. Removed the player reticle and its input state. Preserved aim-era rules only for replay compatibility. The host-specific notes form is included in artifact_page.py. Ordinary Web exports keep Godot feedback.
+- Twenty staged Godot suites passed, including input, practice, lesson, gem tiers, parity and the original guided-mode checks. The synthetic win replayed at 13,654 ticks with 236 recruits. Practice matched 620 ticks. Two older wins matched 12,801 and 12,843 ticks.
+- Run python3 tools/bridge3d/check_taps.py STAGE CONTROL_JSON on the synthetic full-run recording. It checks a clean replay, truncated trace, nonexistent target and dropped first tap. The Web recovery test now uses the same tap driver.
+- Next profile and split synchronous verification and actor construction. Software Chromium measured 81 and 113 ms for successful installs, above the 50 ms goal. The accelerated run does not establish device frame rate.
