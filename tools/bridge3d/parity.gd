@@ -500,7 +500,7 @@ func check_heroine(scene,battle,runner,commander:int):
    pos=runner.run(pos,1.0/60)
    scene.follow(pos,1.0/60)
    scene.sync(battle,pos,runner)
-   assert(absf(rig.feet_level()-rig.sole)<.12)
+   assert(absf(rig.feet_level()-rig.sole)<.07)
    var muzzle:Vector2=scene.muzzle(pos,commander)
    assert(muzzle.is_finite() and muzzle.y<scene.cam.unproject_position(rig.spine.global_position).y+40)
    var chest:Vector3=rig.spine.global_position-stand.global_position

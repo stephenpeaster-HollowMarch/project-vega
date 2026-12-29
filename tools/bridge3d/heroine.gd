@@ -198,12 +198,14 @@ func pose(move,seconds:float=0.0,kick:float=0.0,lean:float=0.0):
   reach(side+"UpLeg",side+"Leg",side+"Foot",at(foot+Vector3(0,ankle,0)),knee)
   face(side+"Foot",rest_turn[side+"Foot"],s.toes[0 if side=="Left" else 1],-.45*s.heel if side=="Right" else 0.0)
  if power>0:
+  var planted:=lowest()
   pose_clip(RUN,move.run_phase/TAU*lengths[RUN]*.5+lengths[RUN]*.1,power,legs_only)
   turn("Hips",Vector3.UP,-move.heading*TURN*power)
   # The run clip travels, so pin the hips over the commander's position.
   var drift:=place_of("Hips")-at(hip)
   model.position-=Vector3(drift.x,0,drift.z)
-  model.position.y+=(ground+sole-lowest())*power
+  # Ease from the stance's contact height to the run's, never above either.
+  model.position.y+=lerpf(planted,ground+sole,power)-lowest()
  # Bring the chest back toward the enemy from wherever the hips point.
  var twist:float=-(s.yaw*hold-move.heading*TURN*power)
  for part in ["Spine","Spine1","Spine2"]:

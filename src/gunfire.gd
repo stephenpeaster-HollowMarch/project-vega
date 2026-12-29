@@ -25,6 +25,8 @@ class Shot:
 var shots:Array[Shot]=[]
 var last_shot:=0
 var serial:=0
+# Share of squad rounds drawn. Slow phones draw fewer of the small ones.
+var density:=1.0
 var near:=PackedVector2Array()
 var far:=PackedVector2Array()
 
@@ -37,7 +39,7 @@ func capture(b,x:float,scene):
  var beat:float=b.shot_interval()
  # One lead stream and a staggered crackle from the visible rifles.
  var shown:=mini(b.firing_squad,scene.ALLIES_SHOWN)
- var guns:=mini(shown,14)
+ var guns:=mini(shown,maxi(4,roundi(14*density)))
  var bursts:=2 if beat>.1 else 1
  for n in (3 if beat>.1 else 1) if not plasma else 1:
   add(b,scene,scene.muzzle_world(x,b.hero),-1,n*beat/3.0,plasma,true)

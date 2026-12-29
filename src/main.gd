@@ -27,6 +27,7 @@ var history := PackedByteArray()
 var pending_skill := false
 var pending_aim:=false
 var pending_orbital:=false
+var quality=preload("res://src/quality.gd").new()
 var sound=preload("res://src/sound.gd").new()
 const SOUND_BUTTON:=Rect2(68,704,404,58)
 # Every fifty soldiers the count slams onto the road once per run.
@@ -190,6 +191,9 @@ func _process(_dt):
   queue_redraw()
  if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
   feedback.frame()
+  if in_3d() and quality.frame(_dt):
+   quality.apply(get_viewport())
+   reactions.gunfire.density=quality.sparks()
 
 var selected := 0
 var level:int=Battle.Level.MEDIUM
@@ -361,6 +365,7 @@ func steer(pos: Vector2, pressed: bool):
    mark=0
    marked_at=-10.0
    sound.reset(b)
+   reactions.gunfire.density=quality.sparks()
    sound.play("click",-8)
    returning_from_double=false
    guiding=first_deploy
