@@ -132,6 +132,16 @@ func check_boss_push():
   assert(run.result==("Bridge secured" if wait else "Boss broke through"))
   assert((run.boss_push==Battle.PUSH_LIMIT)==wait)
  var fx=Reactions.new()
+ var queen=Battle.new(Battle.Hero.NYX,true)
+ queen.advance_stage()
+ queen.boss=queen.boss_max
+ queen.boss_y=Battle.BOSS_START+46
+ assert("DELAY 1.0 s   /   MAX PUSH IN 2.5 s"==fx.ready_hint(queen))
+ queen.boss_y=Battle.LINE
+ queen.charge=1
+ assert("MAX DELAY 3.5 s" in fx.ready_hint(queen))
+ queen.activate()
+ assert(is_equal_approx(queen.boss_eta(),Battle.PUSH_LIMIT/Battle.QUEEN_SPEED))
  for distance in [0,66,160,380]:
   var b=Battle.new(Battle.Hero.NYX)
   b.boss=Battle.BOSS_HP

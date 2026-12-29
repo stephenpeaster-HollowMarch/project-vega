@@ -157,8 +157,9 @@ var stage:=0
 var stage_from:=0.0
 var boss_at:=BOSS_AT
 var boss_speed:=BOSS_SPEED
-var cleared_at:=-10.0
 var healed:=0
+var carried:=0
+var cleared_at:=-10.0
 var strike_lane:=1
 var dive_lane:=1
 var last_dodge:=-10.0
@@ -177,6 +178,7 @@ func advance_stage():
  head=0
  repulse_offsets.clear()
  wave=0
+ carried=recruits
  healed=mini(5-health,STAGE_HEAL)
  health+=healed
  boss=0

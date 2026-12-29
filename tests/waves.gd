@@ -54,6 +54,18 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
  return {"won":b.result=="Bridge secured","stage":b.stage,"time":snappedf(b.time,.1),"hits":hits,"dodged":dodged,"entry":entry,"squad":b.recruits,"picked":b.picked}
 
 func _init():
+ # Single-wave recordings predate the Nyx boss damage bonus.
+ for count in [1,2]:
+  var nyx_run:=Battle.new(Battle.Hero.NYX,true)
+  nyx_run.stages=count
+  nyx_run.recruits=40
+  nyx_run.boss=1000
+  var base:=nyx_run.shot_damage()
+  nyx_run.shoot()
+  assert(nyx_run.boss_damage==(base if count==1 else roundi(base*Battle.RAILGUN)))
+  nyx_run.health=3+count
+  nyx_run.advance_stage()
+  assert(nyx_run.health==5 and nyx_run.healed==2-count and nyx_run.carried==40)
  # Survivors, charge and identities carry over. The fallen wave is counted.
  var b:Battle=to_second_stage()
  assert(b.stage==1 and b.result=="" and b.recruits==120 and b.health==4 and b.charge>.39)

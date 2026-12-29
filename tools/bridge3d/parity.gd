@@ -59,6 +59,12 @@ func run():
  assert(cursor==intact.size())
  scene.breakup(.91)
  for piece in scene.debris: assert(not piece.visible)
+ assert(scene.raider_feet(115)==scene.ENTRY_FEET)
+ assert(scene.wave_width(scene.ENTRY_FEET)+scene.RAIDER_CELL*scene.CELL_WIDTH/2<scene.ROAD_HALF*.72)
+ assert(scene.raider_feet(205)==scene.approach(205)+8)
+ for y in range(115,310):
+  assert(scene.raider_feet(y)<scene.raider_feet(y+1))
+  assert(scene.wave_width(scene.raider_feet(y))<=scene.wave_width(scene.raider_feet(y+1)))
  assert(scene.approach(115)>scene.DECK_TOP and scene.approach(Battle.LINE)==Battle.LINE)
  assert(scene.half_width(scene.ENTRY_FEET)<.45*scene.half_width(410))
  assert(scene.half_width(410)/scene.edge(410)>.54 and scene.half_width(710)>270)
@@ -81,7 +87,7 @@ func run():
   for depth in [115,240,559,560,710]:
    for px in [196,270,344]:
     var point=scene.enemy_screen(px,depth)
-    var row=scene.approach(depth)+8
+    var row=scene.raider_feet(depth)
     var feet=scene.cam.unproject_position(scene.world(270+(px-270)*scene.column(row),row))
     assert(absf(feet.x-point.x)<.1 and absf(feet.y-point.y-.46*scene.SCALE*scene.depth_size(row))<.1)
   for y in [scene.DECK_TOP,325,710,852]:
@@ -175,6 +181,17 @@ func run():
   check_heroine(scene,test_battle,runner,commander)
  # One textured quad per soldier, whatever the size of the horde.
  for batch in [scene.swarm,scene.allies]: assert(batch.mesh.surface_get_array_index_len(0)==6)
+ # Trimming empty texture rows must preserve scale and every sampled UV.
+ for batch in [scene.swarm,scene.allies]:
+  var arrays=batch.mesh.surface_get_arrays(0)
+  for i in arrays[Mesh.ARRAY_VERTEX].size():
+   var v:Vector3=arrays[Mesh.ARRAY_VERTEX][i]
+   var uv:Vector2=arrays[Mesh.ARRAY_TEX_UV][i]
+   assert(uv.is_equal_approx(Vector2(v.x+.5,1-v.y)))
+ assert(scene.allies.mesh.get_aabb().size.y==1.0)
+ var sheet=preload("res://stage/raiders.png").get_image()
+ var skipped=(1.0-scene.swarm.mesh.get_aabb().size.y)*sheet.get_height()
+ assert(skipped>0 and skipped+16<=sheet.get_used_rect().position.y)
  # Allies flank the commander on both sides and stay on the bridge.
  for stance in [76,270,464]:
   scene.last_formation=null
@@ -211,8 +228,9 @@ func run():
     assert(game.b.cache_number==ref.cache_number and game.b.charge==ref.charge)
     for j in count:
      var rank=count-1-j
-     var y=scene.approach(ref.enemy_y(rank))+8
+     var y=scene.raider_feet(ref.enemy_y(rank))
      # Test the actual projected scale across the entire approach.
+     assert(scene.buffers[0][j*12+7]==0)
      var projected=scene.buffers[0][j*12+5]*(scene.ZOOM+(y-480)*scene.SLOPE)
      assert(is_equal_approx(projected,scene.depth_size(y)))
      var expected=scene.world(270+(Battle.enemy_x(ref.kills+ref.passed+rank,true)-270)*scene.column(y),y)
@@ -305,21 +323,20 @@ func run():
  game._physics_process(1.0/60)
  scene.sync(saved,game.x,game.formation)
  assert(scene.spine.transform!=frozen and scene.muzzle(game.x,0)!=frozen_tip)
- # The same instance slot can enter, clear the lip and get repelled.
- # Keep the visor above the deck throughout, including on a frozen frame.
+ # The same slot advances from inside the portal and returns after Repulse.
  var arrival=Battle.new(1)
  arrival.threats.append(115.0)
  for cycle in 2:
-  var previous_height:=-INF
+  var previous_z:=-INF
   for tick in 16:
    arrival.threats[0]=115+tick*Battle.MARCH_SPEED/60
    scene.sync_swarm(arrival)
    var data:PackedFloat32Array=scene.buffers[0]
-   var height:=data[7]/data[5]
-   assert(height>=previous_height and height<=0 and height+.423>0)
-   if tick==0: assert(height<-.2)
-   if tick==15: assert(height==0)
-   previous_height=height
+   assert(data[7]==0 and data[11]>previous_z)
+   if tick==0:
+    assert(is_equal_approx(data[11],scene.world(270,scene.ENTRY_FEET).z))
+    assert(absf(data[3])<=scene.ENTRY_WIDTH)
+   previous_z=data[11]
   arrival.repel()
   assert(arrival.enemy_y(0)==115)
  # The boss enters only once. Repulse can return it to the same depth.
