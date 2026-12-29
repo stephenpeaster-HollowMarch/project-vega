@@ -261,7 +261,14 @@ func _process(dt):
 # She waits while the announcer counts. A coin and the button bring her back
 # to her feet; nobody pays, and she sulks.
 const NAMES:=["vega","nyx"]
+# The old clip covers startup of the next one. Stop its looping decoder
+# on the same tick that paint_body switches to the new texture.
+func covering_start()->bool:
+ return act!=Act.PANT and show==Show.CONTINUE and age-act_at<.12
+
 func play_continue():
+ if act!=Act.PANT and not covering_start() and reels[Act.PANT].is_playing():
+  reels[Act.PANT].stop()
  match act:
   Act.PANT:
    if beeped==11 and age>.25:
@@ -581,7 +588,7 @@ func paint_body():
  var from:Vector2=STAND[hero][0]
  var since:=age-act_at if show==Show.CONTINUE else 9.0
  # The next clip takes a moment to start: until then the last one stays.
- if act!=Act.PANT and since<.12: picture=reels[Act.PANT].get_video_texture()
+ if covering_start(): picture=reels[Act.PANT].get_video_texture()
  elif act==Act.RISE:
   var wide:=WIDE/RISE_SIZE
   from-=STAND[hero][1]*wide
