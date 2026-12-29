@@ -1,0 +1,34 @@
+"""Compare two complete paired Web captures, baseline first."""
+import json
+import sys
+from pathlib import Path
+from statistics import median
+
+
+def read(path, prepared):
+    lines = Path(path).read_text().splitlines()
+    if 'CPU DONE' not in lines or any('FAIL' in s or 'ERROR' in s for s in lines):
+        raise ValueError(f'{path}: failed or incomplete run')
+    samples = [json.loads(s[4:]) for s in lines if s.startswith('CPU [')]
+    prep = [json.loads(s[9:]) for s in lines if s.startswith('CPU prep ')]
+    pixels = [s for s in lines if s.startswith('CPU pixels ')]
+    expected = [[lap, i, sub] for lap in range(3) for i in range(10) for sub in range(2)]
+    rings = [[i, r] for i in range(10) for r in (0, 44, 30, 18, 8)] if prepared else []
+    if ([r[:3] for r in samples] != expected or any(len(r) != 9 for r in samples)
+            or [r[:2] for r in prep] != rings or len(pixels) != 10):
+        raise ValueError(f'{path}: unexpected measurement sequence')
+    print(path)
+    for name, group in [('opening', samples[:1]), ('later digits', samples[2:20:2]),
+                        ('immediate repeats', samples[1:20:2]), ('revisits', samples[20::2])]:
+        print(name, 'median ms (digit, callbacks, through draw)',
+              [median(v)/1000 for v in zip(*[(r[7], sum(r[4:7]), r[3]) for r in group])])
+    if prep:
+        print('prep ms (first five calls, worst call, total)',
+              [r[2]/1000 for r in prep[:5]], max(r[2] for r in prep)/1000,
+              sum(r[2] for r in prep)/1000)
+    return pixels
+
+
+if read(sys.argv[1], False) != read(sys.argv[2], True):
+    raise ValueError('pixel fingerprint mismatch')
+print('10 matching pixel fingerprints')
