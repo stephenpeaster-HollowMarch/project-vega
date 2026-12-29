@@ -11,7 +11,13 @@ THEM = {'dreadnought': (r'\bdreadnought\b|red war robot', r'phase[12][^/]*\.jpg|
         'hive-queen': (r'\bhive queen\b|wasp queen', r'(hive-)?queen[-/]sheet\.jpg'),
         'thresher': (r'\bthresher\b', r'thresher[-/]sheet\.jpg'),
         'raider': (r'\braiders?\b|red (robot )?soldiers?', r'raider([-/]sheet)?\.jpg'),
-        'runner': (r'\brunner robot\b|bomb runner', r'runner[-/]sheet\.jpg')}
+        'runner': (r'\brunner robot\b|bomb runner', r'runner[-/]sheet\.jpg'),
+        'mantis': (r'\bmantis\b', r'mantis[-/]sheet\.jpg'),
+        'crawler': (r'\bcrawler\b', r'crawler[-/]sheet\.jpg'),
+        'wasp': (r'\bwasp soldier\b', r'wasp[-/]sheet\.jpg'),
+        'worker': (r'\bsaw worker\b|worker robot', r'worker[-/]sheet\.jpg'),
+        'brute': (r'\bfurnace (brute|robot)\b', r'brute[-/]sheet\.jpg'),
+        'racer': (r'\bdrill racer\b', r'racer[-/]sheet\.jpg')}
 mode = sys.argv[1] if len(sys.argv) > 1 else ''
 if mode == 'request':
     call = json.load(sys.stdin)
