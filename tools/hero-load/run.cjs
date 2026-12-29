@@ -28,6 +28,19 @@ server.listen(0,'127.0.0.1',async()=>{
     })
     const done=page.waitForEvent('console',{predicate:m=>/CPU (DONE|FAIL)|SCRIPT ERROR/.test(m.text()),timeout:420000})
     await page.addInitScript(()=>{window.belleScreen={full(){}};window.belleBuzz={play(){}}})
+    if (process.argv[4] === "decode" || process.argv[5] === "warm") {
+      // Resolve unique lossless WebP payload sizes for this exact disposable export.
+      const pack = fs.readFileSync(path.join(process.argv[2],'index.pck'))
+      const offsets = {}
+      for (let i=pack.indexOf('WEBPVP8L'); i>=0; i=pack.indexOf('WEBPVP8L',i+8)) {
+        if (pack.toString('ascii',i-8,i-4)!=='RIFF' || i<64) continue
+        const size = pack.readUInt32LE(i-4)+8
+        if (pack.readUInt32LE(i-12)!==size) continue
+        offsets[size] = size in offsets ? null : i-8
+      }
+      await page.addInitScript(map=>{window.heroOffsets=map},offsets)
+      await page.addInitScript({path:path.join(__dirname,'decode.js')})
+    }
     await page.addInitScript(pilot=>{window.openingPilot=pilot},Number(process.argv[4]))
     await page.goto('http://127.0.0.1:'+server.address().port+'/')
     await done
