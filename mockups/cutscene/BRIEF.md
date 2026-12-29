@@ -34,6 +34,14 @@ The `shot` pictures are the key frames. Use each one as the FIRST frame of its s
 | 5.6 to 7.4 | `nyx-shot4.jpg` | Slow motion close-up. He screams, armor plates peel off and spiral into the hole, one golden horn breaks off, he stretches and is gone. |
 | 7.4 to 10 | `nyx-shot5.jpg` | The hole collapses in a violet flash, a ring of light races over the sea. Nyx winks and gives a small two finger salute, a golden horn splashes into the water behind her. |
 
+## Changes from Stephen, December 29
+
+- Nothing on Vega's back: no wings, no star, no flash. Her jacket back is plain.
+- Her army of blue soldiers stands behind her. Sheet: `refs/soldier-sheet.jpg`, how they stand in the game: `refs/soldier-army.jpg`.
+  - Shots seen from behind her (shot 3): the soldiers stand between us and her, in two blocks at the left and the right edge of the picture, seen from the back, rifles up. The middle stays free, so she, the beam and the robot are never covered.
+  - Shots seen from the front (shot 2 and 5): they stand in rows on the bridge behind her, seen from the front, smaller and a little softer than she is. In shot 5 they cheer with raised rifles while the explosion rises behind them.
+  - Eight to twenty soldiers are enough. They all look the same.
+
 ## Known faults in the key frames, do not copy them
 
 - `vega-shot5`: her right hand must be CLOSED around the pistol grip in front of the shoulder stock. In the picture it lies beside it.
@@ -62,6 +70,11 @@ Never: shorts under the skirt, brown gloves, plain boots, a black skirt, the can
 > Bullet holes, scratches, scorch marks and thin orange glowing cracks, a little smoke. His RIGHT arm (left side of the picture when he faces us) is blown off behind the round red collar: a busted stump of torn red metal with hanging wires. Straight out of the stump grows a PLASMA SWORD, a broad straight blade in the SAME energy as his lasers: wide creamy white hot core, thin vivid orange red edges, red glow, NO hand, NO handle. Cyan white lightning and yellow sparks fly out of the stump, and smaller ones at the neck, the waist and the knees. His LEFT cannon is still attached, scorched and burnt out, its lights are off.
 
 Never: hands or fingers, a sword handle, missing horns, an open chest, a new face, thinner arms, other colours. He changes only a little and never looks like a new character.
+
+### Blue soldiers
+> Armored robot soldier, cel shaded with ink lines, a little taller and much broader than Vega. Bright royal blue plates over a dark grey body, big round shoulder plates with a screw, blue helmet with two short pointed horns and a glowing YELLOW V shaped visor, small round grey hatch on the forehead. Dark grey hands with fingers, blue boots with dark soles. Weapon: a blocky dark grey rifle with a long thin barrel, a square muzzle and bright CYAN light strips. All soldiers look the same.
+
+Hold: both hands on the rifle, right hand on the grip, left hand under the barrel, muzzle at the enemy, or across the chest at rest. Never: a human face, red parts, capes, wings, a second weapon, different sizes.
 
 ### Everyone
 Exactly two arms and two legs, five fingers on each hand, one weapon each. Costumes whole, not torn. Both heroines are adults. Nothing sexual.
