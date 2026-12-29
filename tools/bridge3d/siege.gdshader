@@ -32,6 +32,10 @@ void fragment() {
    float hair = smoothstep(0.024 + w, 0.024, abs(d - 0.800));
    ALBEDO = mix(ALBEDO, vec3(1.0), hair);
    ALPHA = max(a, hair * 0.92) * tint.a;
+   // Flash: the whole disc lights up and falls back.
+   float lit = cut.w * step(d, 0.975);
+   ALBEDO = mix(ALBEDO, mix(vec3(1.0, 0.20, 0.14), ALBEDO, 0.45 * max(ring, hair)), lit);
+   ALPHA = max(ALPHA * mix(0.60, 1.0, cut.w), lit * mix(0.34, 0.58, cut.z) * tint.a);
   } else if (cut.y < 2.5) {
    // The rocket flame, wide at the nozzle.
    float along = UV.y;

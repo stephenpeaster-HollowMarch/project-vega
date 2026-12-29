@@ -31,10 +31,15 @@ func around(sides:int,edge:Callable)->ArrayMesh:
    st.add_vertex(Vector3(corner[0].x,corner[2],corner[0].y))
  return st.commit()
 
-func begin(): used=0
+# What is marked this frame, for the troops standing in it.
+var covers:=[]
+func begin():
+ used=0
+ covers.clear()
 
 # center in metres, half sizes in metres, ready from 0 to 1.
 func add(center:Vector3,half:Vector2,ready:float,strip:bool,seconds:float,safe:=false):
+ if not safe: covers.append([center,half,strip,smoothstep(0,.16,ready)])
  if used==zones.size():
   var plane:=PlaneMesh.new()
   plane.size=Vector2.ONE

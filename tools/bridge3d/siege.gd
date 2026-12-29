@@ -70,6 +70,18 @@ func _init(parent:Node3D):
  ring_node.custom_aabb=node.custom_aabb
  parent.add_child(ring_node)
 
+# Every mark on the road this frame: middle, half size, is it a strip, how
+# solid it is. Troops standing in one turn see-through.
+var covers:=[]
+func cover(at:Vector3,half:Vector2,strip:bool,strength:float): covers.append([at,half,strip,strength])
+
+# The marks flash, slowly at first and faster as the blow comes closer, but
+# never more than three times a second.
+static func beat(gone:float,total:float)->float:
+ if gone<=0: return 1.0
+ var turns:=1.3*gone+.8*gone*gone/maxf(total,.1)
+ return .5+.5*cos(TAU*turns)
+
 func mark(at:Vector3,wide:float,deep:float,cut:Color,tint:Color):
  if ringed>=RINGS or tint.a<=.01: return
  rings.set_instance_transform(ringed,Transform3D(Basis(Vector3(wide,0,0),Vector3(0,0,-deep),Vector3.UP),Vector3(at.x,.1,at.z)))
@@ -136,6 +148,7 @@ func scar(at:Vector3,when:float,wide:float):
 func sync(b:Battle,spot:Callable,titan,grown:float):
  used=0
  ringed=0
+ covers.clear()
  if b.time<seen: scars.clear()
  seen=b.time
  while not scars.is_empty() and b.time-scars[0][1]>SCAR: scars.pop_front()
@@ -182,7 +195,8 @@ func rain(b:Battle,spot:Callable,pods:Array,grown:float):
   var pop:=smoothstep(fired-.05,fired+.14,gone)
   if pop>0:
    var bounce:=lerpf(1.35,1.0,pop)
-   mark(land,wide*bounce,wide*.8*bounce,Color(-1,1,ready,0),Color(RED,pop))
+   mark(land,wide*bounce,wide*.8*bounce,Color(-1,1,ready,beat(gone-fired,gone+left-fired)),Color(RED,pop))
+   cover(land,Vector2(wide*.5,wide*.4),false,pop)
    mark(land,wide*.9,wide*.72,Color(-1,0,smoothstep(.35,1,ready),0),Color(1,1,1,pop))
   # Up out of the shoulder.
   var side:int=i%2
@@ -227,7 +241,9 @@ func sweep(b:Battle,eye:Vector3,grown:float):
  var clock:=fposmod(b.time,60.0)
  if cycle.phase==cycle.Phase.WARNING:
   var f:float=cycle.warning()
-  mark(middle,EDGE*2,low-top,Color(-1,5,f,clock),Color(RED,smoothstep(0,.12,f)))
+  var gone:float=(cycle.warned-cycle.ticks_left)/60.0
+  mark(middle,EDGE*2,low-top,Color(-1,5,f,clock),Color(RED,smoothstep(0,.12,f)*lerpf(.62,1,beat(gone,cycle.warned/60.0))))
+  cover(middle,Vector2(EDGE,(low-top)*.5),true,smoothstep(0,.12,f))
   # The visor gathers light until it is almost white.
   var glow:=grown*lerpf(.3,3.2,f*f)*(1+.10*sin(b.time*38))
   stand(eye,glow*1.5,glow*1.5,0,Color(-1,3,0,0),Color(1,.10,.06,.35+.6*f))
@@ -237,6 +253,7 @@ func sweep(b:Battle,eye:Vector3,grown:float):
  var x:=lerpf(-EDGE,EDGE,go)
  var hit:=Vector3(x,.1,middle.z)
  mark(middle,EDGE*2,low-top,Color(-1,5,1,clock),Color(RED,.55*(1-go)))
+ cover(middle,Vector2(EDGE,(low-top)*.5),true,1-go)
  # The road burns where it has been.
  var seconds:float=1.3
  for k in 13:
@@ -267,7 +284,8 @@ func volley(b:Battle,spot:Callable,titan,grown:float):
   var flight:float=(shot.lands-shot.fired)/60.0
   var t:=clampf(age/flight,0,1)
   var pop:=smoothstep(0,.12,age)
-  mark(land,wide*lerpf(1.35,1,pop),wide*.8*lerpf(1.35,1,pop),Color(-1,1,t,0),Color(RED,pop))
+  mark(land,wide*lerpf(1.35,1,pop),wide*.8*lerpf(1.35,1,pop),Color(-1,1,t,beat(age,flight)),Color(RED,pop))
+  cover(land,Vector2(wide*.5,wide*.4),false,pop)
   mark(land,wide*.8,wide*.64,Color(-1,0,smoothstep(.3,1,t),0),Color(1,1,1,pop))
   var mouth:Vector3=titan.cannon(shot.side)
   shell(mouth,land,age,t,grown,b.time,i)
@@ -298,7 +316,8 @@ func single(b:Battle,spot:Callable,titan,grown:float):
  var wide:float=b.MARK_HALF*b.ACROSS*2
  var gone:float=b.strike_time-b.strike_left
  var pop:=smoothstep(0,.14,gone)
- mark(land,wide*lerpf(1.35,1,pop),wide*.8*lerpf(1.35,1,pop),Color(-1,1,1-b.strike_left/b.strike_time,0),Color(RED,pop))
+ mark(land,wide*lerpf(1.35,1,pop),wide*.8*lerpf(1.35,1,pop),Color(-1,1,1-b.strike_left/b.strike_time,beat(gone,b.strike_time)),Color(RED,pop))
+ cover(land,Vector2(wide*.5,wide*.4),false,pop)
  var age:float=AIR-b.strike_left
  if age<0: return
  mark(land,wide*.7,wide*.56,Color(-1,0,smoothstep(.2,1,age/AIR),0),Color(1,1,1,smoothstep(0,.2,age)))

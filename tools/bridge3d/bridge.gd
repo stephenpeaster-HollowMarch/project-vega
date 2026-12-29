@@ -1213,6 +1213,19 @@ func muzzle_world(x:float,pilot:int)->Vector3:
  return actor_world(x,row)+(nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle)
 
 var ally_order:=range(ALLIES_SHOWN)
+# How much a soldier is in a marked danger zone, or hides it from the player by
+# standing between it and the lens. From 0 to 1.
+const HIDES:=15.0 # metres of road a soldier covers up the screen
+func endangered(at:Vector3)->float:
+ var most:=0.0
+ for source in [siege.covers,danger.covers]:
+  for zone in source:
+   var ahead:float=at.z-zone[0].z
+   var way:=Vector2(maxf(0,absf(at.x-zone[0].x)-.7)/zone[1].x,maxf(0,ahead-HIDES if ahead>0 else -ahead)/zone[1].y)
+   var far:float=maxf(way.x,way.y) if zone[2] else way.length()
+   most=maxf(most,zone[3]*(1-smoothstep(.95,1.25,far)))
+ return most
+
 func sync_allies(b:Battle,formation,t:float):
  last_formation=formation
  var count:=mini(b.recruits,ALLIES_SHOWN)
@@ -1235,6 +1248,7 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+14]=i
   # Allies may crowd the commander. Anyone in front of her turns see-through.
   packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero.position.x)))
+  packed[base+15]*=1-.42*endangered(pos)
   if fallen.has(i):
    var back:float=(t-fallen[i])/.25
    if back>=1 or back<-REFILL/.25-1: fallen.erase(i)

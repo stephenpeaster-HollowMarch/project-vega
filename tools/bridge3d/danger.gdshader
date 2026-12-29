@@ -16,7 +16,7 @@ void fragment() {
  float r = length(at);
  float edge = strip > 0.5 ? max(abs(at.x), 0.0) : r;
  float inside = strip > 0.5 ? smoothstep(1.0, 0.97, abs(at.x)) : smoothstep(1.0, 0.985, r);
- float pulse = 0.5 + 0.5 * sin(clock * mix(7.0, 20.0, ready));
+ float pulse = 0.5 + 0.5 * cos(clock * 14.0); // a little over twice a second
  vec3 c = vec3(0.0); float a = 0.0;
  if (safe > 0.5) {
   float flow = fract(metres.y * 0.22 + abs(at.x) * 0.5 - clock * 1.1);
@@ -54,5 +54,5 @@ void fragment() {
   }
  }
  ALBEDO = c;
- ALPHA = clamp(a, 0.0, 1.0);
+ ALPHA = clamp(a, 0.0, 1.0) * (safe > 0.5 ? 1.0 : mix(0.52, 1.0, pulse));
 }
