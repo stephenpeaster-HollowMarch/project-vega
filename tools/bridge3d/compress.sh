@@ -5,7 +5,13 @@
 set -e
 cd "$1"
 grep -q import_etc2_astc project.godot || sed -i 's/^\[rendering\]$/[rendering]\ntextures\/vram_compression\/import_s3tc_bptc=true\ntextures\/vram_compression\/import_etc2_astc=true/' project.godot
-for file in stage/*_*-*-*-*-*.png.import stage/*_*-*-*-*-*.jpg.import stage/island.png.import stage/allies_hit.png.import stage/vega_play.png.import stage/vega_scene.png.import stage/nyx_play.png.import stage/nyx_scene.png.import stage/goods.png.import stage/join.png.import stage/barriers.png.import; do
+for file in stage/*_*-*-*-*-*.png.import stage/*_*-*-*-*-*.jpg.import stage/island.png.import stage/allies_hit.png.import stage/vega_play.png.import stage/vega_scene.png.import stage/nyx_play.png.import stage/nyx_scene.png.import stage/goods.png.import stage/join.png.import stage/barriers.png.import stage/siege.png.import; do
  [ -f "$file" ] || continue
  sed -i "s/^compress\/mode=.*/compress\/mode=${TEXTURE_MODE:-4}/; s/^mipmaps\/generate=.*/mipmaps\/generate=true/; s/^detect_3d\/compress_to=.*/detect_3d\/compress_to=0/" "$file"
+done
+# The commanders are painted frames now. Their old models only lend a skeleton
+# and never show, so their textures shrink to almost nothing.
+for file in stage/vega_*-*-*-*-*.import stage/nyx_*-*-*-*-*.import; do
+ [ -f "$file" ] || continue
+ sed -i "s/^process\/size_limit=.*/process\/size_limit=32/" "$file"
 done
