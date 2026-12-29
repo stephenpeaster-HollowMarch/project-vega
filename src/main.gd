@@ -30,6 +30,7 @@ var pending_orbital:=false
 var quality=preload("res://src/quality.gd").new()
 var sound=preload("res://src/sound.gd").new()
 var slams=preload("res://src/slams.gd").new()
+var last_stand=preload("res://src/last_stand.gd").new()
 var knock=preload("res://src/knock.gd").new()
 const SOUND_BUTTON:=Rect2(68,704,404,58)
 # Every fifty soldiers the count slams onto the road once per run.
@@ -185,6 +186,8 @@ func _ready():
  menu.commanders.connect(func(): menu.hide(); select(0))
  add_child(feedback)
  add_child(sound)
+ last_stand.font=display_font
+ add_child(last_stand)
  if save_records and FileAccess.file_exists("user://muted.txt"): sound.set_muted(true)
  sound.music("menu")
 
@@ -204,7 +207,7 @@ func _process(_dt):
  if menu.visible and battlefield and battlefield.warm_frames>=0: queue_redraw()
  if finish_time>=0 and not feedback.modal.visible and not feedback.capturing:
   finish_time+=_dt
-  var duration:=VICTORY_TIME if b.result=="Bridge secured" else BREACH_TIME
+  var duration:float=VICTORY_TIME if b.result=="Bridge secured" else (last_stand.TIME if in_3d() else BREACH_TIME)
   if finish_time>=duration: finish_time=-1
   queue_redraw()
  if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
@@ -532,7 +535,7 @@ func _input(e):
  if finish_time>=0:
   if (click and e.pressed and COMMENT.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_C):
    feedback.open(self)
-  elif finish_time>.3 and ((click and e.pressed) or (e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_SPACE,KEY_ESCAPE])):
+  elif finish_time>(1.6 if in_3d() and b.result!="Bridge secured" else .3) and ((click and e.pressed) or (e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_SPACE,KEY_ESCAPE])):
    finish_time=-1
    queue_redraw()
   get_viewport().set_input_as_handled()
@@ -876,7 +879,7 @@ func power_icon(power:int,center:Vector2,size:float,tint:=Color.WHITE):
  draw_texture_rect_region(battlefield.icons,Rect2(center-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(128*power,0,128,128),tint)
 
 func choosing_gate()->bool:
- return not b.powers.offers.is_empty() and b.time-b.cleared_at>=Battle.GATE_FROM
+ return not b.powers.offers.is_empty() and b.since_clear()>=Battle.GATE_FROM
 
 static func gate_card(index:int)->Rect2:
  return Rect2(4+179*index,144,174,68)
@@ -924,7 +927,7 @@ func draw_gates():
   power_icon(b.powers.offers[i],middle,size*(1.08+.05*sin(b.time*7) if chosen else 1.0),Color(1,1,1,1.0 if chosen else .72))
  # Names sit in one fixed strip, so they stay readable while the gates move.
  draw_rect(Rect2(0,104,540,112),Color(INK,.96))
- var left:=maxf(0,Battle.GATE_AT-(b.time-b.cleared_at))
+ var left:=maxf(0,Battle.GATE_AT-b.since_clear())
  label(270,131,"TAP A POWER OR STEER",21)
  label(480,131,"%.1f s"%(ceilf(left*10)/10),19,GOLD)
  draw_rect(Rect2(0,214,540*(1-b.gate_progress()),4),GOLD)
@@ -1212,7 +1215,7 @@ func draw_rank():
 
 func draw_stage_banner():
  # The gates come first, then the warning for the wave behind them.
- var age:float=b.time-b.cleared_at-(6.9 if b.hazards else 0.0)
+ var age:float=b.since_clear()-(6.9 if b.hazards else 0.0)
  var rest:=2.0 if b.hazards else Battle.STAGE_REST
  if b.stage==0 or age<.7 or age>=rest+.6: return
  var fade:=smoothstep(.7,1.0,age)*(1-smoothstep(rest,rest+.6,age))
@@ -1514,14 +1517,17 @@ func _draw():
  if in_3d():
   battlefield.shake(shake_at(b.time) if not paused else Vector2.ZERO)
   battlefield.cheer=finish_time if b.result=="Bridge secured" and finish_time>=0 else b.time-b.cleared_at if b.stage>0 and b.result=="" else -1.0
+  var falling:=finish_time if playing and finish_time>=0 and b.result!="" and b.result!="Bridge secured" else -1.0
+  battlefield.fallen_for=falling
   battlefield.sync(b,x,formation)
+  last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,731),731))
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
   battlefield.fell(b,finish_time if b.result=="Bridge secured" else -1.0)
  else:
   flat_bridge()
  if finish_time>=0:
   if b.result=="Bridge secured": draw_victory(accent)
-  else: draw_breach()
+  elif not in_3d(): draw_breach()
   return
  for i in 3:
   if in_3d() or (b.recruits==256 and i!=1): continue

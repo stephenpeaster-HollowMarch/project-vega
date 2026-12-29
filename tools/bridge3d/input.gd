@@ -192,7 +192,7 @@ func check_gates():
   b.advance_stage()
   b.set_manual(true)
   assert(not game.choosing_gate())
-  b.time=b.cleared_at+3.5
+  b.time=b.cleared_at+b.rest()+3.5
   assert(game.choosing_gate())
   scene.follow(stance,1)
   for lane in 3:
@@ -213,7 +213,7 @@ func check_gates():
   # A late change must win, even when the camera still faces the other belt.
   var choice:int=2-[76,270,464].find(stance)
   var expected:int=b.powers.offers[choice]
-  b.time=b.cleared_at+Game.Battle.GATE_AT-.01
+  b.time=b.cleared_at+b.rest()+Game.Battle.GATE_AT-.01
   var tap:Vector2=game.gate_card(choice).get_center()
   touch(0,tap,true)
   touch(0,tap,false)

@@ -100,7 +100,8 @@ func listen(b):
  if b.stage!=seen.stage:
   seen.stage=b.stage
   play("boom",-1,.75)
-  play("milestone",-6,.94)
+  play("stage_clear",-2)
+  duck=14
  if b.boost>seen.boost+.01: play("repulse" if b.hero==Battle.Hero.NYX else "overdrive",-4)
  seen.boost=b.boost
  if b.picked_at!=seen.picked:
@@ -121,8 +122,11 @@ func listen(b):
   seen.result=b.result
   if b.result=="Bridge secured":
    play("boom",-1,.7)
-   play("milestone",-1)
-  else: play("defeat",-2)
+   play("stage_clear",0)
+  else:
+   play("boom",-3,.8)
+   play("vega_fall",-1,1.0 if b.hero==Battle.Hero.VEGA else 1.12)
+   play("heartbeat",-3)
  music("" if b.result!="" and b.result!="Bridge secured" else "boss" if b.boss>0 or b.boss_countdown()>0 else "battle")
 
 func milestone(count:int):
