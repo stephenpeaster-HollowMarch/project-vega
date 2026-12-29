@@ -8,6 +8,7 @@ var base:=""
 var failed:=false
 var active:=0
 var mounted:=0
+var pending:=PackedByteArray()
 
 func setup(scene):
  bridge=scene
@@ -25,6 +26,15 @@ func setup(scene):
 
 func need(stage:int)->bool:
  if mounted>=2: return false
+ # Buffer one future pack. Disk I/O, verification and GPU resources must
+ # wait for the wave boundary, even if the download finishes mid-fight.
+ if not pending.is_empty():
+  if stage<=mounted: return false
+  var started:=Time.get_ticks_usec()
+  install(pending)
+  pending=PackedByteArray()
+  print("Wave %d install %.2f ms" % [stage+1,(Time.get_ticks_usec()-started)/1000.0])
+  return mounted<stage
  if not active and not failed and stage+1>mounted:
   if hashes.size()!=2:
    failed=true
@@ -39,7 +49,13 @@ func finish(result:int,status:int,_headers:PackedStringArray,body:PackedByteArra
  var part:=active
  active=0
  failed=true
- if result!=RESULT_SUCCESS or status!=200 or part!=mounted+1: return
+ if result!=RESULT_SUCCESS or status!=200 or part!=mounted+1 or body.is_empty(): return
+ pending=body
+ failed=false
+
+func install(body:PackedByteArray):
+ failed=true
+ var part:=mounted+1
  var path:="user://belles-wave%d.pck"%(part+1)
  var file:=FileAccess.open(path,FileAccess.WRITE)
  if not file: return

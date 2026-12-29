@@ -848,6 +848,8 @@ var nyx_feet:RefCounted
 var film:RefCounted
 # Seconds since she fell, for the last stand. Negative is off.
 var fallen_for:=-1.0
+# Seconds since a direct hit, for her stagger. Negative is off.
+var hurt_for:=-1.0
 var nyx_spine:Node3D
 var nyx_tip:Vector3
 
@@ -1436,7 +1438,7 @@ func sync(b:Battle,x:float,formation):
  rig.pose(formation,t,kick,lean)
  surf.set_shader_parameter("clock",t)
  if b.hero==Battle.Hero.VEGA:
-  film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for)
+  film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
   vega_muzzle=film.tip
  nyx_tip=nyx_feet.tip()-alternate.global_position
  sync_threats(b)

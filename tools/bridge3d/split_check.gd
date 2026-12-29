@@ -27,6 +27,7 @@ func run():
   var before:int=game.history.size()
   game._physics_process(1.0/60)
   loader.finish(0,200,PackedStringArray(),PackedByteArray([1,2,3]))
+  assert(loader.need(wave))
   assert(loader.failed and game.waiting_for_wave() and game.history.size()==before)
   var tap:=InputEventScreenTouch.new()
   tap.position=game.RESUME.get_center()
@@ -35,9 +36,12 @@ func run():
   assert(not loader.failed)
   loader.active=wave
   var payload:=FileAccess.get_file_as_bytes(packs[wave-1])
-  var started:=Time.get_ticks_usec()
   loader.finish(0,200,PackedStringArray(),payload)
-  print("Wave %d verify, mount and install %.2f ms" % [wave+1,(Time.get_ticks_usec()-started)/1000.0])
+  # A prefetched pack must remain inert throughout the previous wave.
+  for tick in 120:
+   assert(not loader.need(wave-1))
+   assert(loader.mounted==wave-1 and not loader.active and not loader.pending.is_empty())
+  assert(not loader.need(wave) and loader.pending.is_empty())
   assert(not loader.failed and not game.waiting_for_wave() and loader.mounted==wave)
   assert(bridge.walkers.size()==3 and bridge.runners.size()==4)
   assert((bridge.thresher!=null)==(wave==2))

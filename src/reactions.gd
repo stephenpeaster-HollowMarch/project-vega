@@ -300,7 +300,7 @@ func paint(canvas,b):
   badge(canvas,450,203+10*(right_until-b.time),bonus_text if bonus_text else caption,AMBER)
  if loss_until>b.time and not canvas.in_3d():
   badge(canvas,90,426,"−%d SQUAD"%lost,RED)
- if injury_until>b.time:
+ if injury_until>b.time and not canvas.in_3d():
   badge(canvas,450,426,"−%d HP"%injured,RED)
   var alpha:=clampf((injury_until-b.time)*.75,0,.55)
   canvas.draw_rect(Rect2(2,95,536,762),Color(RED,alpha),false,6)
