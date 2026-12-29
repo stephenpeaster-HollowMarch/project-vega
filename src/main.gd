@@ -104,6 +104,7 @@ var lesson=preload("res://src/lesson.gd").new()
 var freeze_view=preload("res://src/freeze_view.gd").new()
 var pending_mark:=-1
 var pending_release:=false
+var pending_pick:=-1 # a tapped power-up, by its place on the belts
 # The last change of target, for the call-out, and where the finger was.
 var switched_at:=-10.0
 var switched_back:=false
@@ -189,6 +190,7 @@ func begin_run():
  formation.row=Formation.HOME
  formation.goal_row=Formation.HOME
  taps.clear()
+ pending_pick=-1
  pending_mark=-1
  lesson.cancel()
  steer_keys.clear()
@@ -548,17 +550,21 @@ func _physics_process(dt):
    var place:=0
    for k in b.foes.active.size():
     if b.foes.active[k].id==pending_mark: place=k+1
+   if place==0 and pending_pick>=0: place=pending_pick+1
+   var picked:=place>Battle.PICK and place<=Battle.RELEASE
    if place==0 and pending_release: place=Battle.RELEASE+1
    pending_mark=-1
    pending_release=false
+   pending_pick=-1
    taps.append(place)
    if place>0:
     b.mark(place-1)
     var chosen=b.marked_foe()
-    switched_back=b.marked<0
+    switched_back=b.marked<0 and not picked
     # Runners come often: no big words for them.
-    if chosen==null or Battle.hangs_back(chosen): switched_at=b.time
-    if switched_back:
+    if not picked and (chosen==null or Battle.hangs_back(chosen)): switched_at=b.time
+    if picked: sound.play("ui_pick",-9,1.25)
+    elif switched_back:
      sound.play("lock",-1,.72)
      sound.play("gate",-13,1.5)
     else: sound.play("lock",-3)
@@ -821,6 +827,9 @@ func steer(pos: Vector2, pressed: bool):
     return
   var side:=pickup_lane_at(pos) if pressed and pos.y<625 and not choosing_gate() else -1
   if side>=0:
+   if tapped_row>=0:
+    pending_pick=Battle.PICK+side/2*Battle.PICK_ROW+tapped_row
+    tapped_at=pos
    formation.goal=Formation.MIN_X if side==0 else Formation.MAX_X
    b.lane=side
    hold_point=pos
@@ -982,7 +991,9 @@ func rail_panel(cx:int)->Rect2:
 
 # A reward floats above the row where the lane is drawn. At the mouth of
 # the funnel that vertical difference can put its label over the center.
+var tapped_row:=-1 # which one the last look below found
 func pickup_lane_at(pos:Vector2)->int:
+ tapped_row=-1
  if pos.y<95 or pos.y>680: return -1
  var lane:=0 if pos.x<battlefield.screen_x(270,pos.y) else 2
  if b.fierce and b.belt:
@@ -990,7 +1001,8 @@ func pickup_lane_at(pos:Vector2)->int:
   var found:=-1
   var best:=INF
   for side in [0,2]:
-   for item in b.belt.tracks[side]:
+   for i in b.belt.tracks[side].size():
+    var item=b.belt.tracks[side][i]
     if item.hp<=0 or item.y<220 or item.y>=672: continue
     var spot:Vector2=battlefield.supply_target(side,item.y)
     if spot.x<0 or spot.x>540: continue
@@ -1001,6 +1013,7 @@ func pickup_lane_at(pos:Vector2)->int:
     if away<best:
      best=away
      found=side
+     tapped_row=i
   return found
  if b.full():
   for side in [0,2]:

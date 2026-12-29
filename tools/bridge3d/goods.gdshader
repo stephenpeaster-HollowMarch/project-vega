@@ -88,6 +88,17 @@ void fragment() {
   ALPHA = soft * mix(0.58, 0.88, smoothstep(0.55, 1.0, local.y)) * reach;
  } else {
  vec4 c = film.y > 0.5 ? turning(local) : texture(sheet, UV);
+ // The one in her sights has a bright line all around it.
+ float line = 0.0;
+ if (fract(state.x + 0.1) > 0.25) {
+  float body = c.a;
+  for (int k = 0; k < 10; k++) {
+   vec2 way = vec2(cos(float(k) * 0.6283), sin(float(k) * 0.6283));
+   float near = film.y > 0.5 ? texture(turns, shot_at(floor(shot + 0.5), local + way * 0.0195 * vec2(256.0 / film.y, 1.0))).a : texture(sheet, UV + way * 5.5 / SIZE).a;
+   line = max(line, near);
+  }
+  line = smoothstep(0.25, 0.75, line) * (1.0 - smoothstep(0.35, 0.9, body));
+ }
  float beat = 0.5 + 0.5 * sin(clock * 5.0 + state.w * 6.283);
  if (state.y < -0.5) c.rgb = vec3(dot(c.rgb, vec3(0.3, 0.5, 0.2))) * vec3(1.02, 1.05, 1.12) + 0.04;
  if (kind > 8.5) {
@@ -133,6 +144,10 @@ void fragment() {
  c.rgb = mix(vec3(dot(c.rgb, vec3(.3, .59, .11))) * vec3(.75, .85, 1.0), c.rgb, smoothstep(.1, 1.0, reach));
  vec2 n = clamp(vec2(local.x * 2.0 - 1.0, 0.6 - 1.2 * local.y) * vec2(1.3, 0.8), -1.0, 1.0);
  ALBEDO = lamplit(sunlit(c.rgb, n), lamp, n);
- ALPHA = c.a * reach;
+ if (line > 0.0) {
+  vec3 hot = mix(vec3(1.0, 0.86, 0.30), vec3(1.0), 0.35 + 0.35 * beat);
+  ALBEDO = mix(ALBEDO, hot, line / max(line + c.a * (1.0 - line), 0.001));
+ }
+ ALPHA = max(c.a, line) * reach;
  }
 }

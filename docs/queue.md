@@ -12,10 +12,9 @@ Rules
 - Codex works on speed, memory and size only, never on how things look.
 
 ## In work
-1. Tapping a power-up: she runs over to its lane and everyone targets that one. The targeted power-up has an outline. When none was tapped and she stands in a power-up lane, the one being shot automatically has the outline. (Tapping a mortar enemy never moves her, only runners do.)
+1. Overdrive ready: big letters, the hero says yes, button within reach. Art direction needs his approval first.
 
 ## Next, oldest first
-3. Overdrive ready: big letters, the hero says yes, button within reach. Art direction needs his approval first.
 4. Every menu in the arcade look: pause, DEV, notes box, dialogs. Mockups first.
 5. Arcade sounds and music, music options to choose from. Cues for coin, select and start stay separate.
 6. Sound effects like a slot machine: one key, bells that climb with each pickup in a row, coin pours and jackpots for big wins, traps and hits low and short, guns and blasts quieter. Three sets to listen to. (Do together with 5.)
@@ -31,6 +30,7 @@ Rules
 14. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- Tap a power-up: she runs to its lane, everyone fires at it, and it wears a bright outline. The automatically shot one has the same outline.
 - Runners: flare, lit lane, bells. Tap him and she runs into his lane. Every special enemy that kills soldiers has to be tapped.
 - The heart is gray while health is full, and keeps turning.
 - Filmed continue screen: heavy breathing, announcer counts, CONTINUE pulses, she stands up and cheers, or throws the weapon down and says "No fair!"

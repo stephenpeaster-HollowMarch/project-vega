@@ -396,6 +396,15 @@ func marks_from()->float:
  if danger.haven.visible: top=minf(top,on_glass(Vector3(0,.2,danger.room.position.y)).y)
  return top
 
+# The one everybody is firing at, or will be in a moment: it wears an outline.
+var targeted:Battle.Conveyor.Pickup
+func find_target(b:Battle):
+ targeted=null
+ if not b.belt or b.result!="" or b.bare(): return
+ var lane:int=b.aim_lane()
+ if b.belt.still_chosen() and b.belt.chosen.y>=236 and b.marked<0: targeted=b.belt.chosen
+ elif lane!=1: targeted=b.belt.focus[lane]
+
 func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,seconds:float):
  var kind:=good_kind(item,lane)
  var tint:=Color.WHITE
@@ -420,7 +429,7 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
  goods.set_instance_color(slot,tint)
  # A heart nobody needs loses its colour: struck below zero.
  if kind==2 and item.blocked: struck=-1.0
- goods.set_instance_custom_data(slot,Color(kind,struck,1-float(item.hp)/item.maximum,float((i*7+lane)%10)/10))
+ goods.set_instance_custom_data(slot,Color(kind+(.3 if item==targeted else 0.0),struck,1-float(item.hp)/item.maximum,float((i*7+lane)%10)/10))
  # The lid throws light up onto the number, the same for every pickup.
  var n:=beams.visible_instance_count
  beams.set_instance_transform(n,Transform3D(Basis.IDENTITY.scaled(Vector3(4.6,4.3,1)),pos+Vector3(0,size*.90*cos(ANGLE),-size*.90*sin(ANGLE))))
@@ -1869,6 +1878,7 @@ func sync(b:Battle,x:float,formation):
  var drain:=0.0
  if b.full(): drain=t-formation.belt_stop if formation.belt_stop>=0 else INF
  show_goods=b.fierce
+ find_target(b)
  scroll_supplies(t,drain,b.belt)
  joiners.sync(t,ally_place,b.recruits)
  mark_dangers(b)

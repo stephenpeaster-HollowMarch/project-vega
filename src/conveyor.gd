@@ -198,7 +198,22 @@ func price(item:Pickup,lane:int,i:int,squad:int):
  item.maximum=maxi(1,roundi((1+item.effect*2 if lane==0 else ARMOR[i])*armor_scale(squad,lane==0)*price_scale))
  item.hp=item.maximum
 
+# A tapped item comes first, for as long as the gun can reach it.
+var chosen:Pickup
+func choose(lane:int,i:int):
+ if lane not in [0,2] or i<0 or i>=tracks[lane].size(): return
+ var item:Pickup=tracks[lane][i]
+ chosen=null
+ if item.trap or item.blocked or item.hp<=0 or item.y>600: return
+ chosen=item
+ select_target(lane)
+
+func still_chosen()->bool: return chosen!=null and chosen.hp>0 and not chosen.blocked and not chosen.trap and chosen.y<=600
+
 func select_target(lane:int):
+ if still_chosen() and tracks[lane].has(chosen) and chosen.y>=240:
+  focus[lane]=chosen
+  return
  # Stay on a damaged item through lane switches until it passes the gun.
  var current:=focus[lane]
  if current and not current.blocked and current.hp>0 and current.y<=600: return

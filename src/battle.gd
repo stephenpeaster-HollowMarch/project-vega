@@ -759,6 +759,12 @@ func mark(index:int):
  if index==RELEASE:
   marked=-1
   waiting_mark=-1
+ if index>=PICK and index<RELEASE:
+  # A tapped power-up: the guns let go of everyone else.
+  marked=-1
+  waiting_mark=-1
+  if belt: belt.choose((index-PICK)/PICK_ROW*2,(index-PICK)%PICK_ROW)
+  return
  if index<0 or index>=foes.active.size(): return
  var foe:Foes.Foe=foes.active[index]
  if not can_mark(foe): return
@@ -777,6 +783,9 @@ const MARK_FROM:=175.0
 const RUNNER_FROM:=118.0
 # Stored in a recording when a tap on the front line calls everyone back.
 const RELEASE:=254
+# From here on it is a power-up: its place in the lane, the right lane after the left.
+const PICK:=150
+const PICK_ROW:=50
 func marked_foe()->Foes.Foe:
  if marked<0: return null
  for foe:Foes.Foe in foes.active:

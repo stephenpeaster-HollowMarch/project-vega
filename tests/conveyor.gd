@@ -47,6 +47,36 @@ func _init():
     assert(run.health==(4 if item.effect==Belt.HEAL else 3))
     assert(run.charge==(.25 if item.effect==Belt.POWER else 0.0))
     assert(run.belt.focus[lane].hp==run.belt.focus[lane].maximum)
+ # A tapped item is shot first, through whatever stands nearer, until it is
+ # gone or out of reach. Then the nearest one takes over again.
+ var picky=Battle.new(0,true)
+ picky.set_assault(false)
+ var nearest
+ var other:=-1
+ var clock:=0.0
+ for turn in 60:
+  clock=turn*.25
+  picky.belt.advance(clock,0)
+  nearest=picky.belt.focus[2]
+  for i in Belt.ROWS:
+   var item=picky.belt.tracks[2][i]
+   if item!=nearest and item.hp>0 and not item.trap and not item.blocked and item.y>=245 and item.y<500: other=i
+  if nearest and other>=0: break
+ assert(other>=0)
+ var wanted=picky.belt.tracks[2][other]
+ picky.mark(Battle.PICK+Battle.PICK_ROW+other)
+ assert(picky.belt.focus[2]==wanted and picky.belt.still_chosen())
+ picky.belt.advance(clock+.2,0)
+ assert(picky.belt.focus[2]==wanted)
+ picky.lane=2
+ wanted.hp=1
+ picky.shoot()
+ assert(wanted.hp==0 and not picky.belt.still_chosen() and picky.belt.focus[2]!=wanted)
+ # Nobody can ask for a trap.
+ var bomb=picky.belt.tracks[0][3]
+ bomb.trap=true
+ picky.mark(Battle.PICK+3)
+ assert(not picky.belt.still_chosen())
  var exhausted=Battle.new(0,true)
  exhausted.set_assault(false)
  exhausted.lane=0
