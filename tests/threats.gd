@@ -1,0 +1,145 @@
+extends SceneTree
+const Battle=preload("res://src/battle.gd")
+const Foes=preload("res://src/foes.gd")
+const Powers=preload("res://src/powers.gd")
+
+func wave_two(squad:=100)->Battle:
+ var b:Battle=Battle.new(0,true)
+ b.recruits=squad
+ b.time=Battle.BOSS_AT+4
+ b.boss=1
+ b.volley=0
+ b.tick(1.0/60)
+ assert(b.stage==1)
+ while b.time<b.stage_from: b.tick(1.0/60)
+ # Start without the power her gate happened to offer.
+ b.powers=Powers.new()
+ b.foes.next_walker=INF
+ b.foes.next_runner=INF
+ b.recruits=squad
+ return b
+
+func alone(b:Battle):
+ b.first_id+=b.threats.size()-b.head
+ b.threats.clear()
+ b.gone.clear()
+ b.head=0
+ b.wave=-1e6
+
+func _init():
+ # The first wave has no squad killers and no barrels.
+ var calm:Battle=Battle.new(0,true)
+ while calm.time<40 and calm.result=="":
+  calm.recruits=maxi(calm.recruits,40)
+  calm.tick(1.0/60)
+  assert(calm.foes.active.is_empty() and calm.foes.shells.is_empty())
+  for lane in [0,2]:
+   for item in calm.belt.tracks[lane]: assert(not item.trap)
+ # A shell marks where she stood. Standing still costs allies, moving does not.
+ for moves in [false,true]:
+  var b:=wave_two()
+  alone(b)
+  b.foes.enlist(Foes.Kind.WALKER,b.time,999999)
+  while b.foes.shells.is_empty(): b.tick(1.0/60)
+  if moves: b.lane=2
+  b.casualties=0
+  var lost:=0
+  while not b.foes.shells.is_empty():
+   b.tick(1.0/60)
+   lost+=b.casualties
+   if b.foes.blasts.size()>0: break
+  assert(lost==0 if moves else lost>=10)
+ # A runner that gets through hurts. One shot early takes raiders with it.
+ var b:=wave_two()
+ alone(b)
+ b.foes.enlist(Foes.Kind.RUNNER,b.time,999999)
+ var lost:=0
+ while not b.foes.active.is_empty():
+  b.tick(1.0/60)
+  lost+=b.casualties
+ assert(lost>=8)
+ b=wave_two()
+ alone(b)
+ for i in 60: b.threats.append(400.0-i*.4)
+ b.foes.enlist(Foes.Kind.RUNNER,b.time,1,450.0)
+ var before:=b.alive()
+ b.volley=0
+ b.tick(1.0/60)
+ assert(b.foes.active.is_empty() and before-b.alive()>=5)
+ # Barrels: nothing happens when ignored, allies fall when shot open.
+ b=wave_two()
+ alone(b)
+ b.lane=1
+ var tries:=0
+ while not (b.belt.focus[2] and b.belt.focus[2].trap) and tries<4000:
+  alone(b)
+  b.tick(1.0/60)
+  tries+=1
+ assert(b.belt.focus[2].trap)
+ var cost:=b.belt.focus[2].cost
+ b.lane=2
+ before=b.recruits
+ lost=0
+ for i in 110:
+  b.tick(1.0/60)
+  lost+=b.casualties
+  if lost>0: break
+ assert(lost==cost)
+ # Aimed fire favors the column she faces, and gaps close without miscounts.
+ b=wave_two()
+ alone(b)
+ for i in 200: b.threats.append(560.0-i*.5)
+ b.set_manual(true)
+ b.stand_x=402
+ var first:=b.first_id
+ var total:=b.alive()+b.kills
+ for i in 40:
+  b.tick(1.0/60)
+  assert(b.alive()+b.kills+b.passed==total+b.passed)
+ var right:=0
+ var left:=0
+ for id in range(first,first+200):
+  if id>=b.first_id and not b.gone.has(id): continue
+  if Battle.enemy_x(id,true)>315: right+=1
+  if Battle.enemy_x(id,true)<225: left+=1
+ assert(right>left)
+ # Every power does its job.
+ for power in Powers.LIST.size():
+  b=wave_two(80)
+  b.powers.offers=PackedInt32Array([power,power,power])
+  b.powers.take(1)
+  assert(b.powers.count(power)==1)
+  match power:
+   Powers.BARRICADE:
+    alone(b)
+    for i in 40: b.threats.append(560.0-i)
+    b.recruits=0
+    b.volley=INF
+    for i in 60: b.tick(1.0/60)
+    assert(b.threats[b.head]<=Powers.WALL_Y and b.powers.wall<Powers.WALL_HP)
+   Powers.ORBITAL:
+    alone(b)
+    for i in 80: b.threats.append(500.0-i)
+    b.volley=INF
+    b.orbital()
+    for i in 40: b.tick(1.0/60)
+    assert(b.alive()==0 and b.powers.strikes==2)
+   Powers.ARMOR: assert(b.powers.loss_scale()<.7)
+   Powers.BREAKER: assert(b.powers.boss_scale()>1.2)
+   Powers.REINFORCE:
+    alone(b)
+    var had:=b.recruits
+    for i in 180: b.tick(1.0/60)
+    assert(b.recruits>=had+2)
+   Powers.OVERCHARGE: assert(b.powers.charge_scale()>1.5)
+   Powers.SPREAD: assert(b.powers.reach_scale()>1.3 and b.powers.beam_scale()>1.8)
+ # The three gates always differ, and the draw repeats for the same run.
+ for seed_value in 40:
+  var one:=Powers.new()
+  var two:=Powers.new()
+  one.draw(seed_value)
+  two.draw(seed_value)
+  assert(one.offers==two.offers)
+  assert(one.offers[0]!=one.offers[1] and one.offers[1]!=one.offers[2] and one.offers[0]!=one.offers[2])
+ print("Passed calm first wave, shells, runners, barrels, aimed fire, powers and gate checks.")
+ quit()

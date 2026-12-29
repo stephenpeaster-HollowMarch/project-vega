@@ -98,7 +98,7 @@ func remember_hits(b):
  # At 18 volleys/s the ring covers six volleys, including flight time.
  var count:=mini(b.impact_count,3)
  for i in count:
-  var id:int=b.impact_id+i
+  var id:int=b.impact_ids[i]
   var hit:=Vector4(Battle.enemy_x(id,true),b.impact_y[i],b.time+HIT_DELAY,id%17)
   if hits.size()<HIT_LIMIT: hits.append(hit)
   else: hits[hit_cursor]=hit
@@ -166,9 +166,9 @@ func volley(canvas,b,scene):
  for i in origins.size():
   var end:=Vector2(aim+sin(i*17.2)*22,b.target)
   if b.impact_count>0:
-   var id:int=b.impact_id+i%b.impact_count
+   var id:int=b.impact_ids[i%b.impact_count%Battle.MAX_TRACERS]
    end.x=b.enemy_x(id,scene!=null)
-   end.y=b.impact_y[i%b.impact_count]
+   end.y=b.impact_y[i%b.impact_count%Battle.MAX_TRACERS]
   elif b.boss_damage>0: end.y=b.boss_visual_y()
   var origin:=origins[i]
   if scene:
@@ -246,12 +246,12 @@ func ready_hint(b)->String:
  if b.hero==Battle.Hero.VEGA: return "TAP OR SPACE   /   3× FIRE FOR 5 s"
  if b.boss<=0: return "TAP OR SPACE   /   PUSH BACK"
  var distance:float=b.push_distance()
- var gain:=distance/Battle.BOSS_SPEED
+ var gain:float=distance/b.boss_speed
  if distance>=Battle.PUSH_LIMIT:
   return "TAP OR SPACE   /   MAX DELAY %.1f s"%gain
  # A drone can cross while waiting for the boss to advance.
  if b.head<b.threats.size(): return "TAP OR SPACE   /   PUSH BACK"
- var wait:=ceilf(10*(Battle.PUSH_LIMIT-distance)/Battle.BOSS_SPEED)/10
+ var wait:float=ceilf(10*(Battle.PUSH_LIMIT-distance)/b.boss_speed)/10
  return "DELAY %.1f s   /   MAX PUSH IN %.1f s"%[gain,wait]
 
 func skill_bar(canvas,b,bar:Rect2,skill:String):

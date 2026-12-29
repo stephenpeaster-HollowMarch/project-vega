@@ -1,0 +1,53 @@
+extends SceneTree
+
+# Plays a whole run through the real game with aim switches, an orbital call
+# and steering, then writes a report for tests/replay.gd to reproduce.
+const Game=preload("res://src/main.gd")
+func _init(): call_deferred("run")
+
+func press(game,point:Vector2):
+ for down in [true,false]:
+  var event:=InputEventScreenTouch.new()
+  event.position=point
+  event.pressed=down
+  game._input(event)
+
+func run():
+ var game=Game.new()
+ root.add_child(game)
+ game.set_physics_process(false)
+ game.set_process(false)
+ game.level=0
+ game.menu.hide()
+ game.select(0)
+ game.steer(Vector2(270,700),true)
+ var switched:=0
+ while game.b.result=="" and game.history.size()<11500:
+  var b=game.b
+  var tick:int=game.history.size()
+  if tick%36==0:
+   var lane:=1 if b.boss>0 or b.seconds_to_line()<1.9 else (0 if b.recruits<8 else 2)
+   if not b.powers.offers.is_empty(): lane=b.powers.offers.find(2) if b.powers.offers.has(2) else 1
+   if lane!=1 and b.belt.focus[lane] and b.belt.focus[lane].trap: lane=1
+   game.steer(Vector2([70,225+tick%90,470][lane],700),true)
+  if tick%1300==700:
+   var was:bool=b.manual
+   press(game,game.AIM_BUTTON.get_center())
+   game._physics_process(1.0/60)
+   assert(b.manual!=was)
+   switched+=1
+   continue
+  if b.powers.strikes>0 and b.boss>0 and b.time-b.orbital_at>3:
+   var had:int=b.powers.strikes
+   press(game,game.ORBITAL_BUTTON.get_center())
+   game._physics_process(1.0/60)
+   assert(b.powers.strikes==had-1)
+   continue
+  if b.charge>=1: press(game,Vector2(440,905))
+  game._physics_process(1.0/60)
+ assert(game.b.stage==1 and switched>=4 and game.b.picked>=0)
+ var file:=FileAccess.open(OS.get_cmdline_user_args()[0],FileAccess.WRITE)
+ file.store_string(JSON.stringify({"build":"breakwater-03","hero":"VEGA","state":game.feedback.describe(game),"tick":game.history.size(),"inputs":game.history.get_string_from_ascii()},"",true,true))
+ file.close()
+ print("Recorded ",game.history.size()," ticks, ",game.b.result,", power ",game.b.picked)
+ quit()

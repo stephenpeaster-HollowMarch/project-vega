@@ -37,7 +37,10 @@ func enemies(canvas, battle):
  reserve(n)
  for j in n:
   var i := n-1-j
-  buffer[j*8+3] = battle.enemy_x(i+battle.kills+battle.passed,false)
+  if battle.gone.has(battle.first_id+i):
+   buffer[j*8+3]=-900
+   continue
+  buffer[j*8+3] = battle.enemy_x(i+battle.first_id,false)
   buffer[j*8+7] = battle.enemy_y(i)+2
  mesh.buffer=buffer
  mesh.visible_instance_count=n

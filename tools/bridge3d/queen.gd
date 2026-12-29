@@ -6,6 +6,8 @@ const Battle=preload("res://src/battle.gd")
 var body:=MeshInstance3D.new()
 var paint:=ShaderMaterial.new()
 var focus:=Vector3.ZERO
+var died_at:=Vector3.ZERO
+var died_scale:=Vector3.ONE
 
 func _init(parent:Node3D):
  var source:Node3D=preload("res://stage/queen.glb").instantiate()
@@ -63,14 +65,17 @@ func pose(b:Battle,ground:Vector3,scale:float,lane_x:float,reach:float):
  body.scale=Vector3.ONE*scale
  body.position=Vector3(lerpf(ground.x,lane_x,lunge*.62),ground.y,ground.z)+Vector3(sin(t*1.1)*.22*scale*(1-wind),hover*HEIGHT*scale,reach*lunge)
  body.rotation=Vector3(.10-.12*wind+.34*lunge,0,-signf(lane_x-ground.x)*lunge*.22+sin(t*1.7)*.035)
+ died_at=body.position
+ died_scale=body.scale
  focus=body.position+Vector3(0,.14*HEIGHT*scale,.2*scale)
 
 func fall(time:float):
  body.visible=time>=0 and time<.95
  if not body.visible: return
- body.position+=Vector3(0,-time*.16*body.scale.y,0)
+ # Fall from the pose she died in, however many times this frame is drawn.
+ body.position=died_at+Vector3(0,-time*time*4.8*died_scale.y,0)
  body.rotation=Vector3(time*1.4,time*7,time*2.2)
- body.scale=body.scale*(1-.06*smoothstep(.3,.95,time))
+ body.scale=died_scale*(1-.8*smoothstep(.3,.95,time))
 
 func claw(side:int)->Vector3:
  return body.to_global(Vector3(side*1.05,-.55,.75))

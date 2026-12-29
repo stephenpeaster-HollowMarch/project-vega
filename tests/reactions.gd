@@ -20,7 +20,7 @@ func _init():
  b.lane=1
  b.volley=0
  b.tick(1.0/60)
- assert(b.impact_id==2 and b.impact_count==1)
+ assert(b.impact_ids[0]==2 and b.impact_count==1)
  assert(is_equal_approx(b.impact_y[0],b.target))
  assert(b.gained==0 and b.casualties==0 and b.wounds==0)
  b.lane=2

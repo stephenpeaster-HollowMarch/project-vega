@@ -20,6 +20,7 @@ func _init():
  if b.assault:
   b.stages=int(record.state.get("stages",1))
   b.set_level(int(record.state.get("level",1)))
+  b.hazards=record.state.get("hazards",false)
  b.rails_enabled=record.state.has("rails")
  var reach:=float(record.state.get("reach",Formation.OLD_REACH))
  var x := 270.0
@@ -31,8 +32,13 @@ func _init():
   return
  var offset:=0
  for code in record.inputs.to_ascii_buffer():
-  b.lane=(code-48)%3
-  if code>=51: b.activate()
+  # One character per tick: lane, then skill, aim switch and orbital flags.
+  var keys:int=code-48
+  b.lane=keys%3
+  if (keys/3)&1: b.activate()
+  if (keys/3)&2: b.set_manual(not b.manual)
+  if (keys/3)&4: b.orbital()
+  if b.hazards: b.stand_x=x
   b.tick(1.0/60)
   if not steering.is_empty():
    formation.goal=steering.decode_u16(offset)
@@ -40,10 +46,15 @@ func _init():
    x=formation.run(x,1.0/60)
   else: x=formation.bound(x,b.lane,1.0/60) if record.state.get("bound",false) else Formation.advance(x,b.lane,1.0/60,reach)
  var state={"rails":b.rails,"rail_lane":b.rail_lane,"rail_time":b.rail_time,"x":x,"seconds":b.time,"squad":b.recruits,"hp":b.health,"kills":b.kills,
-  "enemies":b.threats.size()-b.head,"front":b.threats[b.head] if b.head<b.threats.size() else null,
+  "enemies":b.alive(),"front":b.threats[b.head] if b.head<b.threats.size() else null,
   "boss_hp":b.boss,"boss_y":b.boss_y,"charge":b.charge,"boost":b.boost,
   "cache_hp":b.cache_hp,"cache_number":b.cache_number,"small_hp":b.small_hp,"result":b.result}
  if b.belt: state.conveyor=b.belt.snapshot()
+ if b.hazards:
+  state.foes=b.foes.snapshot()
+  state.manual=b.manual
+  state.strikes=b.powers.strikes
+  state.wall=b.powers.wall
  if b.last_stand_enabled: state.strike_left=b.strike_left
  if not b.rails_enabled:
   for key in ["rails","rail_lane","rail_time"]: state.erase(key)
