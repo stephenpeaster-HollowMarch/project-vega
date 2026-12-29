@@ -23,9 +23,15 @@ Rules
 12. Black strip at the top of the phone in fullscreen.
 13. New enemy species, army evolution. Weapon drops later.
 14. A little vignette around the screen during play, a nod to the curved cabinet glass. Must cost nothing on slow phones.
+15. Coins and a shop after a boss. His idea, December 29:
+    - After (or during) the celebration the total score flashes with the rank and turns into coins. Not one for one: the amount follows the rank.
+    - The coins explode out of the score, land on the ground, then fly into the hero, like a jackpot. She does a small celebration: a hop and a "Woohoo!".
+    - When the next wave starts the power gates cost coins. Two to three rounds of them. After the first boss there is usually enough for only one, unless she did exceptionally well.
+    - One that is too expensive is grayish, perhaps with a crossed circle or an X. The price floats in the power-up.
+    - Ask him the open questions one at a time, then concept art options, then build.
 
 ## Later, he said so
-15. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
+16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
 - All menus on the monitor: pixel letters on the frozen game, an arrow for touch, mouse and keys. Pause, DEV and the notes box (chosen style A).
