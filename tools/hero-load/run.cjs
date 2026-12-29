@@ -28,6 +28,12 @@ server.listen(0,'127.0.0.1',async()=>{
     })
     const done=page.waitForEvent('console',{predicate:m=>/CPU (DONE|FAIL)|SCRIPT ERROR/.test(m.text()),timeout:420000})
     await page.addInitScript(()=>{window.belleScreen={full(){}};window.belleBuzz={play(){}}})
+    if (process.env.CAPTURE || process.env.PRIME) {
+      if (process.env.PRIME) await page.addInitScript(list=>{window.primeList=list},JSON.parse(fs.readFileSync(process.env.PRIME,'utf8')))
+      await page.addInitScript({path:path.join(__dirname,'programs.js')})
+    }
+    if (process.argv[6] === "pixels") await page.addInitScript(()=>{window.pixelCheck=true})
+    if (process.argv[5] === "render") await page.addInitScript({path:path.join(__dirname,"render.js")})
     if (process.argv[4] === "decode" || process.argv[5] === "warm") {
       // Resolve unique lossless WebP payload sizes for this exact disposable export.
       const pack = fs.readFileSync(path.join(process.argv[2],'index.pck'))
@@ -45,6 +51,8 @@ server.listen(0,'127.0.0.1',async()=>{
     await page.goto('http://127.0.0.1:'+server.address().port+'/')
     await done
     assert.deepEqual(errors,[])
+    if (process.env.CAPTURE) fs.writeFileSync(process.env.CAPTURE,
+      JSON.stringify(await page.evaluate(()=>window.openingPrograms)),{flag:'wx',mode:0o600})
   } catch(e) {
     console.error(e)
     process.exitCode=1

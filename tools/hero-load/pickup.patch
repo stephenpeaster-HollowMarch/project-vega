@@ -1,0 +1,30 @@
+--- src/main.gd
++++ src/main.gd
+@@ -2240,6 +2240,8 @@ func _draw():
+   var lifted:float=triumph.surge(b.time-b.picked_at)
+   battlefield.surge=Color(Battle.Powers.LIST[b.picked].tint,lifted*.9)
+   battlefield.sync(b,x,formation)
++  if cabinet_menu and menu.visible and not playing and battlefield.warm_frames>=0:
++   battlefield.drop.prewarm(battlefield.warm_frames,battlefield.world(270,600))
+   if b.boss>0:
+    ko_at=battlefield.boss_focus
+    ko_wide=maxf(70,battlefield.boss_reach)
+--- stage/drop.gd
++++ stage/drop.gd
+@@ -42,6 +42,16 @@ func _init(parent:Node3D,soft:Texture2D):
+   part.hide()
+  parent.add_child(gun)
+
++# Use the bridge's existing hidden warmup frames after the first title draw.
++# sync restores visibility and placement before the next draw, even on an
++# immediate launch. No commander sheet is needed to compile these materials.
++func prewarm(remaining:int,point:Vector3):
++ if remaining<0 or remaining>2: return
++ var part:MeshInstance3D=[gun,dark,pool][remaining]
++ part.position=point
++ part.scale=Vector3.ONE*.00001
++ part.show()
++
+ func sync(b,spot:Vector3,hand:Vector3):
+  var gone:float=b.time-b.armed_at
+  var here:bool=b.bare()

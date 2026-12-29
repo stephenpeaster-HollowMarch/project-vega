@@ -106,3 +106,58 @@ Vega's scene and reached pickup at simulation time 1.317 s. Vega warmed
 both remaining pages in a separate smoke run. Keep this experimental.
 Investigate first-use rendering stalls and test an early press, rapid
 swaps, decoder failure and memory pressure before any production use.
+
+## First gameplay render trace
+
+In a fresh staged project, copy check.gd, render.gd and pixels.gd into
+stage/. In src/main.tscn replace src/main.gd with stage/pixels.gd.
+Export Web release as index.html. Run with the local Chromium runner.
+
+```sh
+export CHROMIUM=/usr/bin/chromium
+tool=tools/hero-load
+for pilot in 0 1; do
+  node "$tool/run.cjs" "$d/build/web" 1 "$pilot" render >"$d/build/frame$pilot.log" || exit 1
+done
+python3 "$tool/render_report.py" "$d"/build/frame*.log
+node "$tool/run.cjs" "$d/build/web" 1 0 render pixels
+cp "$tool/interrupt.gd" "$d/tests/"
+godot --headless --path "$d" -s tests/interrupt.gd
+```
+
+Compare the six fixed-clock cabinet hashes in separate launches before
+and after the runtime change. The interruption test uses the patched drop.
+The render probe times WebGL calls on the JS thread with no added fences.
+Status includes waits in shader/program queries during draw. Upload includes
+texture submissions before and during draw. Gap is the longest interval
+between instrumented calls and can include scheduling, GPU backpressure
+and unrelated work. Sub-millisecond totals may round down or be omitted.
+The first two intervals end on deployment and the following gameplay draw.
+
+On the d309c7d baseline, use CAPTURE=/absolute/new/file.json on a render
+run to collect the opening shader sources locally. Use PRIME pointing at
+that file to try linking disposable copies during selection. Keep the
+capture outside version control. Both trials still linked 28 programs on
+Nyx deployment. To exercise the separate five-material experiment instead,
+copy targeted.gd to stage/ and use stage/targeted.gd as the entry script
+on the unpatched baseline. That test requests extra redraws and includes
+the conveyor. Neither experimental path belongs in a shipping build.
+
+### Measured on d309c7d, Chromium 156 software rendering
+
+For the smaller experiment, apply `patch -d "$d" -p0 --fuzz=0 <tools/hero-load/pickup.patch` in a disposable stage before export. This uses only three
+existing warmup draws, one each for the pickup pool, shadow and weapon.
+The six cabinet hashes matched. Both commanders matched unwarmed weapon
+transforms and visibility at each of five simulated interruptions.
+
+| Nyx runs | New links, first two draws | First two intervals (ms) | First four menu intervals combined (ms) |
+|---|---:|---:|---:|
+| Baseline | 17 + 11 | 2434, 2336 | 832, 836 |
+| Pickup only | 2 + 11 | 1982, 2022 | 1582, 1065 |
+| Pickup and conveyor trial | 2 + 6 | 1706, 1927 | 1302, 1573 |
+
+One Vega baseline and pickup run went from 18 to 3 links on deployment
+but 2035 to 2125 ms across both frames. Keep these experiments out of
+production. The early menu can regress and a large gap before the next
+frame remains unattributed. Capture animation-frame scheduling and
+main-thread work separately before changing the loading order again.
