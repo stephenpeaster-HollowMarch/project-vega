@@ -42,8 +42,32 @@ func start_boss():
  squad.follow(270,120)
  scene.follow(270,1)
 
+# The existing shader collapses both triangles and their shadow to points
+# when box.zw is zero. Submit no fragments and never start the movie here.
+func measure_warmup(trace,mode:String):
+ var sword=scene.sword
+ trace.take()
+ var previous:=now()
+ for i in 6:
+  b.time+=.05
+  scene.sync(b,270,squad)
+  if mode=="sword" and i==0:
+   var texture=sword.players.rise.get_video_texture()
+   sword.paint.set_shader_parameter("film",texture)
+   sword.paint.set_shader_parameter("plain",texture)
+   sword.paint.set_shader_parameter("box",Vector4.ZERO)
+   sword.quad.position=scene.world(270,600)
+   sword.quad.show()
+  await RenderingServer.frame_post_draw
+  var end:=now()
+  print("CPU PREP ",JSON.stringify([mode,i,end-previous])," ",trace.take())
+  previous=end
+ if sword.quad.visible or sword.players.rise.is_playing():
+  print("CPU FAIL warm state")
+
 func compare_rises(trace):
- for attempt in 2:
+ var mode:String=JavaScriptBridge.eval("window.warmMode || ''")
+ for attempt in (1 if mode!="" else 2):
   start_boss()
   b.second_wind=true
   await block("guns"+str(attempt),14)
@@ -51,6 +75,7 @@ func compare_rises(trace):
   if sword.players.size()!=5 or sword.shown!="":
    print("CPU FAIL initial players")
    return
+  if mode!="": await measure_warmup(trace,mode)
   b.go_down()
   trace.take()
   var previous:=now()

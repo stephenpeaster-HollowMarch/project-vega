@@ -18,7 +18,12 @@ server.listen(0,'127.0.0.1',async()=>{
   try {
     browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']})
     const page=await browser.newPage({viewport:{width:360,height:640},deviceScaleFactor:Number(process.argv[3]||1)})
-    const rise=process.env.RISE==='1'
+    const warm=process.env.WARM
+    if(warm) {
+      assert(['control','sword'].includes(warm))
+      await page.addInitScript(value=>{window.warmMode=value},warm)
+    }
+    const rise=!!warm || process.env.RISE==='1'
     if(rise) await page.addInitScript({path:path.join(__dirname,'trace.js')})
     const errors=[]
     const system=await browser.newBrowserCDPSession()

@@ -94,3 +94,49 @@ was mostly before pre-draw and cannot be attributed to decoding or GPU work
 from this trace alone. A useful next test is a controlled shader warmup
 with total time charged to both the warmup and the encounter. Avoid adding
 a startup stall just to move these costs. No physical phone measurement.
+
+## Charging preparation to the same encounter
+
+Use the same disposable export as above. Each launch runs in a fresh browser.
+The order reverses for the second pair to reduce order bias.
+
+```bash
+set -eo pipefail
+for trial in sword1 control1 control2 sword2; do
+  WARM=${trial%?} CPU_RATE=4 CHROMIUM=/usr/bin/chromium \
+    node tools/sword-cost/run.cjs "$d/build/web" >"$d/$trial.log"
+done
+python3 tools/sword-cost/warm.py "$d"/{sword1,control1,control2,sword2}.log
+```
+
+After 14 identical gun-phase steps including the five player loads, both
+variants advance through six more gun-phase draws and eight rise draws.
+In the first of the six, the sword trial binds the existing rise texture
+to the two samplers with a zero-area box. The sword vertex shader maps
+each layer to a single point. The normal gun-phase sync hides the quad on
+the next draw. The probe checks that the movie has not started and the
+quad is hidden before the boss goes down. No production code uses this path.
+
+The reporter includes main-thread sampling overhead between draws. It
+excludes the shared initial 14 draws, phase setup and final teardown. The
+peak is the longest interval among the 14 measured draws. The setting
+isolates one specific shader, with no earlier artillery warmup. Treat
+differences in combined cost as exploratory on this small software-rendered
+sample. The link counts provide a separate check of what moved.
+
+Chromium 156 SwiftShader at 360×640, 4× CPU throttle. Durations in ms.
+
+| Trial | Preparation | Prep peak | First two rise draws | All rise draws | Combined | Peak |
+|---|---:|---:|---:|---:|---:|---:|
+| Sword 1 |1778.4|495.3|1226.2|2512.0|4290.4|680.5|
+| Control 1 |1806.1|410.1|1677.8|3172.1|4978.2|876.5|
+| Control 2 |2614.7|620.6|1685.8|2764.0|5378.7|985.8|
+| Sword 2 |2028.8|558.8|1638.5|2785.8|4814.6|867.9|
+
+All six sword links moved to preparation in both trials. All five sheet
+links remained on the rise. Peak intervals fell by 196 and 118 ms.
+However, preparation peak increased 85 ms in pair one and the eight rise
+draws took 22 ms longer in pair two. The second pair's entire combined gain
+came from faster preparation despite extra work. Keep this experimental.
+Before considering integration, test against ordinary artillery use, which
+may already warm sheet programs. No physical phone measurements.
