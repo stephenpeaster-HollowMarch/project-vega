@@ -178,6 +178,7 @@ func toggle_graphics():
 
 const PRACTICE_BUTTON=Rect2(31,815,478,64)
 const PAUSE_PRACTICE=Rect2(68,704,404,64)
+const REPEAT_GATES=Rect2(68,788,404,64)
 const VIEW_BUTTON=Rect2(68,620,404,64)
 var display_font:=FontVariation.new()
 func _ready():
@@ -430,14 +431,14 @@ func toggle_aim():
  aim_manual=not aim_manual
  pending_aim=not pending_aim
 
-func start_practice(pilot:int):
+func start_practice(pilot:int, seed_value:int=-1):
  set_break(false)
  menu.hide()
  select(pilot)
  battlefield.show()
- steer(DEPLOY.get_center(),true,true)
+ steer(DEPLOY.get_center(),true,randi() if seed_value<0 else seed_value)
 
-func steer(pos: Vector2, pressed: bool, practice:=false):
+func steer(pos: Vector2, pressed: bool, practice_seed:int=-1):
  if not playing or b.result != "":
   if pressed:
    if battlefield and not playing:
@@ -452,13 +453,14 @@ func steer(pos: Vector2, pressed: bool, practice:=false):
     for i in 2:
      if Rect2(31+248*i,305,230,345).has_point(pos): select(i)
     return
-   practice=practice or b.practice_seed>=0
+   if practice_seed<0 and b.practice_seed>=0: practice_seed=randi()
+   var practice:=practice_seed>=0
    finish_time=-1
    b = Battle.new(selected,battlefield!=null)
    b.set_level(level)
    if practice:
     battlefield.show()
-    b.start_practice(randi())
+    b.start_practice(practice_seed)
    if battlefield: battlefield.follow(270,10)
    x = 270
    formation=Formation.new()
@@ -569,6 +571,8 @@ func _input(e):
    set_break(false)
   elif battlefield and click and e.pressed and PAUSE_PRACTICE.has_point(e.position):
    start_practice(selected)
+  elif b.practice_seed>=0 and click and e.pressed and REPEAT_GATES.has_point(e.position):
+   start_practice(selected,b.practice_seed)
   elif battlefield and click and e.pressed and VIEW_BUTTON.has_point(e.position):
    toggle_graphics()
   elif click and e.pressed and SOUND_BUTTON.has_point(e.position): toggle_sound()
@@ -1710,7 +1714,10 @@ func _draw():
   label(270,578,"End run and return to menu",20)
   if battlefield:
    bevel(PAUSE_PRACTICE,GOLD)
-   label(270,744,"Restart Wave 2" if b.practice_seed>=0 else "End run and practice Wave 2",20,GOLD)
+   label(270,744,"Restart Wave 2 · Reroll" if b.practice_seed>=0 else "End run and practice Wave 2",20,GOLD)
+   if b.practice_seed>=0:
+    bevel(REPEAT_GATES,BLUE)
+    label(270,828,"Restart with same choices",20,BLUE)
    bevel(VIEW_BUTTON,BLUE)
    label(270,661,"Switch to 2D" if in_3d() else "Switch to 3D",20,BLUE)
   bevel(SOUND_BUTTON,BLUE)
