@@ -163,3 +163,6 @@ Synthetic timing tests at sustained 20 FPS now reduce quality after 45 frames in
 
 ### Web loading
 See [wave pack trial](../tools/bridge3d/WAVE_PACKS.md) for measured sizes and mount checks. Staged builds omit two unused hull maps. Keep full-pack delivery until later-wave preloads and warmups are deferred.
+
+### Wave 2 practice
+In the 3D build, tap Wave 2 Practice on the title for Vega or choose a commander and use the practice button below difficulty. Pause can switch an active run to practice or restart at the gates. Retry stays in practice. Each attempt gets 120 allies, full charge and a fresh gate draw. Best times are excluded. Feedback stores practice_seed to replay the draw. Run tests/practice.gd in the prepared bridge project and tests/results.gd in both projects.

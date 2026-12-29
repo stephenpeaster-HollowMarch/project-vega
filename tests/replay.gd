@@ -32,6 +32,7 @@ func _init():
   b.hazards=record.state.get("hazards",false)
   b.set_fierce(record.state.get("fierce",false))
  b.rails_enabled=record.state.has("rails")
+ if b.hazards and record.state.has("practice_seed"): b.start_practice(int(record.state.practice_seed))
  var reach:=float(record.state.get("reach",Formation.OLD_REACH))
  var x := 270.0
  var formation:=Formation.new()

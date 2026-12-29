@@ -241,6 +241,20 @@ func close_wave():
  kills_banked=kills
  bonus_points=0
 
+var practice_seed:=-1
+
+# Enter at the first selectable gate frame. Anchor the wave timers to
+# the practice clock so the simulation and feedback both start at zero.
+func start_practice(seed_value:int):
+ practice_seed=seed_value
+ recruits=120
+ charge=1.0
+ time=-GATE_FROM
+ advance_stage()
+ time=0
+ powers.draw(practice_seed)
+ sync_targets()
+
 func advance_stage():
  kills+=alive()
  close_wave()
