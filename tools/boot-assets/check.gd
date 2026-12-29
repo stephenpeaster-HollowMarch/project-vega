@@ -5,6 +5,7 @@ func _ready():
  var resources:=[]
  var loads:={}
  for name in ["dreadnought_parts.glb","dreadnought.glb","queen.glb","thresher.glb","walker.glb","runner.glb","vega.glb","nyx.glb","cannon.glb","goods.png","turns.png","island.png","allies_hit.png","allies.png","raiders.png","barriers.png","join.png","siege.png","power_icons.png","bridge.gd"]:
+  if name=="cannon.glb" and not ResourceLoader.exists("res://stage/"+name): continue
   var start:=Time.get_ticks_usec()
   var resource=load("res://stage/"+name)
   loads[name]=Time.get_ticks_usec()-start
