@@ -1407,15 +1407,17 @@ func soldier_quad(top:float)->ArrayMesh:
  return st.commit()
 
 func soldier(friendly:bool)->ArrayMesh:
- var image:Image=(preload("res://stage/allies.png") if friendly else preload("res://stage/raiders.png")).get_image()
+ # prepare.sh imports both sheets with the same mip chain we used to
+ # generate at startup. Keep one texture per sheet, including its mips.
+ var sheet:Texture2D=preload("res://stage/allies.png") if friendly else preload("res://stage/raiders.png")
  # The raider atlas has one row. Remove only shared empty space above
  # every pose, leaving a 16-texel gutter for distant mip filtering.
- var trim:=0 if friendly else maxi(0,image.get_used_rect().position.y-16) & ~15
- var mesh:=soldier_quad(1.0-float(trim)/image.get_height())
- image.generate_mipmaps()
+ var trim:=0 if friendly else int(ProjectSettings.get_setting("bullet_belles/raider_trim",-1))
+ if trim<0: trim=maxi(0,sheet.get_image().get_used_rect().position.y-16) & ~15
+ var mesh:=soldier_quad(1.0-float(trim)/sheet.get_height())
  var material:=ShaderMaterial.new()
  material.shader=preload("res://stage/crowd.gdshader")
- material.set_shader_parameter("sheet",ImageTexture.create_from_image(image))
+ material.set_shader_parameter("sheet",sheet)
  material.set_shader_parameter("friendly",friendly)
  material.render_priority=2 if friendly else 1
  if friendly: support=material
