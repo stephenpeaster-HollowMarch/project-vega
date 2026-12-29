@@ -1,0 +1,23 @@
+# Character locks
+
+Paste the matching block into every prompt, together with the sheet. The links must serve the real picture. Large PNG files in art/ are stored as pointers and the image services reject them, so use the JPG sheets.
+
+## Vega
+
+Sheet: `vega/sheet.jpg` (the approved v04 master, unchanged)
+
+> Adult woman of 30, warm brown skin, amber eyes. Silver white tousled hair with ONE thick braid with gold bands. Gold hoops, black headset with orange light. Cropped orange bomber jacket of transparent MESH, arms and top visible through it, black ribbed collar, cuffs and hem, two black chevrons on each sleeve. Opaque black crop top. BLACK shorts, black belt with gold buckle, pouches. Bare thighs and knees, no straps, no armor. Tall black lace-up boots to just below the knee, gold buckles, chunky heels. Black fingerless gloves. Weapon: short chunky black cannon with gold trim, shoulder stock, pistol grip, glowing orange vents, wide round orange muzzle.
+
+Weapon lock: about as long as her torso and head together, thick as her thigh. Back to front: open shoulder stock, black body with gold trim, pistol grip underneath, small orange vent group, large group of three orange bars, wide round orange muzzle. Fight: right hand on the pistol grip, left hand under the front, muzzle at the enemy. Rest: stock on the ground, muzzle up, hand round the body.
+
+Never: solid or leather jacket, minigun, long thin barrels, blue lights, olive shorts, thigh straps, short boots.
+
+## Nyx
+
+Sheet: `nyx/sheet.jpg` (approved v03 design, approved hip hold, approved face)
+
+> Adult woman, light skin, teal eyes. Long violet twin tails, black hair clips with cyan lights. Cropped translucent lilac jacket, high collar, ribbed violet cuffs and hem. Solid opaque black one-piece bodysuit up to a high neck, no see-through panel, glowing violet collar and chest seams, black buckle belt under the bust. Sheer violet skirt with a glowing hem over ONLY the bodysuit. Bare legs. Tall black boots with glowing violet seams, buckles and platform soles. Black fingerless gloves with a violet cuff. Weapon: violet and black plasma cannon, rear grip and drum, carry handle on top, twin rail barrel with glowing violet coils. Held at her RIGHT HIP with both hands.
+
+Weapon lock: about as long as her torso and head together. Back to front: rear handle, body with the round drum underneath and the carry handle on top, twin rail barrel with violet coils, open muzzle. It has NO shoulder stock. Fight: right hip, right hand on the carry handle, left hand across to the rear handle (as in the approved hold picture), muzzle at the enemy. Rest: back end on the ground, muzzle up, hand on the carry handle.
+
+Never: shorts under the skirt, brown gloves, plain boots, a black skirt, the cannon on her shoulder in the game.

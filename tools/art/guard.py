@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Keeps character art true to the approved sheets (docs/art-check.md).
+  guard.py request   before an image request: refuses one that shows a heroine without her sheet
+  guard.py session   at session start: prints the rules and the locks
+  guard.py remind    on every message: one line"""
+import json, os, re, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+WHO = {'vega': r'\bvega\b|white (tousled )?hair|(white|silver) braid', 'nyx': r'\bnyx\b|twin ?tails|violet hair|purple hair'}
+mode = sys.argv[1] if len(sys.argv) > 1 else ''
+if mode == 'request':
+    call = json.load(sys.stdin)
+    given = call.get('tool_input') or {}
+    prompt = str(given.get('prompt', '')).lower()
+    pictures = json.dumps({k: v for k, v in given.items() if k != 'prompt'}).lower()
+    has = {n: bool(re.search(r'%s[-/]sheet\.jpg' % n, pictures)) for n in WHO}
+    missing = [n for n, words in WHO.items() if re.search(words, prompt) and not has[n]]
+    if not missing and re.search(r'heroine|commander', prompt) and not any(has.values()): missing = ['her']
+    video = 'video' in call.get('tool_name', '')
+    if missing:
+        why = 'Character art without the sheet of: %s. Attach art/characters/<name>/sheet.jpg by link, paste LOCKS.md, and write out hands and weapon direction (docs/art-check.md).' % ', '.join(missing)
+        out = {'hookEventName': 'PreToolUse'}
+        # A video takes only its first picture, so that one must have passed the check already.
+        out.update({'additionalContext': why + ' For video: the first picture must have passed the art check and have his approval.'} if video else {'permissionDecision': 'deny', 'permissionDecisionReason': why})
+        print(json.dumps({'hookSpecificOutput': out}))
+elif mode == 'session':
+    for f in ('docs/art-check.md', 'art/characters/LOCKS.md'): print(open(os.path.join(ROOT, f)).read())
+elif mode == 'remind':
+    print('Bullet Belles character art: attach the sheet, paste the lock, weapon held naturally (muzzle up or at the enemy, never on the ground), compare enlarged with the sheet, second look, then Stephen approves. docs/art-check.md')
