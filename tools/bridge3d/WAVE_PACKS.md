@@ -63,3 +63,31 @@ CHROMIUM=/usr/bin/chromium node tools/bridge3d/web_run.cjs "$D/build/check"
 ```
 
 This creates a disposable test scene and a native control recording. Never distribute the test export as a playable build. The local server flips one byte on the first request for each boss. The test presses Retry after each failure and checks that blocked physics updates preserve the input count, both transitions occur in order, each pack is requested twice, and the victory tick and recruit count match the replayed native control. The browser batches up to 320 physics steps per rendered frame. Use this for correctness, not frame rate or device performance. The harness does not compare every intermediate browser state.
+
+## Fast boss stage
+
+For the lower-latency split variant, use a fresh stage from prepare.sh and run
+`bash tools/bridge3d/fast_boss.sh "$d"` after the first import and before
+exporting Web. Then run split_web.py as above. The automated browser run uses
+this variant. Skip fast_boss.sh for smaller transfers. Keep the two exports
+in separate directories.
+
+Godot stores the deferred 1024px textures with mipmaps in raw format, and
+the Queen mesh includes baked wing and limb weights. The skin stays in the
+Queen pack. No resolution reduction or GPU compression extension is required.
+The loader verifies 512 KiB per idle frame and loads one texture or model per
+step. The bridge only activates the prepared actor at the appropriate wave.
+Retry changes the request URL while retaining the original digest.
+
+| Player pack | Compact MB | Fast MB |
+|---|---:|---:|
+| Core | 33.52 | 33.53 |
+| Queen | 2.47 | 5.26 |
+| Thresher | 3.62 | 8.89 |
+
+These are file sizes before transport compression. The additional 8.06 MB is
+deferred. Test the transfer time on a slow network before shipping by default.
+The browser harness expects the first unqualified response for each boss to
+fail integrity verification. It also exits and reopens practice while the
+first request is active, then runs the whole campaign. A passing run checks
+that no second copy of the same initial request was needed.

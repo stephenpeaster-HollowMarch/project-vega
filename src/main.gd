@@ -315,7 +315,7 @@ func _physics_process(dt):
   var old_cache = b.cache_number
   b.tick(dt)
   # Mount a ready pack before the first victory frame to avoid flashing the loader.
-  if battlefield and b.stage>wave_loader.mounted and not wave_loader.pending.is_empty():
+  if battlefield and b.stage>wave_loader.mounted and wave_loader.ready_pack:
    wave_loader.need(b.stage)
   sound.listen(b)
   if in_3d() and b.fierce and not lesson.done and lesson.phase==lesson.OFF: watch_for_lesson()
@@ -567,6 +567,7 @@ func _input(e):
    select(0)
    menu.show()
   elif click and e.pressed and RESUME.has_point(e.position):
+   wave_loader.retry+=1
    wave_loader.failed=false
   return
  var pause_key=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_P]
@@ -1652,6 +1653,8 @@ func _draw():
   if wave_loader.failed:
    bevel(RESUME,BLUE)
    label(270,492,"Retry download",22,BLUE)
+  elif wave_loader.preparing:
+   label(270,470,"Preparing boss…",20,BLUE)
   else:
    var received:=wave_loader.get_downloaded_bytes()
    var total:=wave_loader.get_body_size()

@@ -9,7 +9,21 @@ var focus:=Vector3.ZERO
 var strike_at:=Vector3.ZERO
 var last_pose:=Transform3D.IDENTITY
 
+const BAKED:="res://stage/queen_baked.res"
+
 func _init(parent:Node3D):
+ if ResourceLoader.exists(BAKED):
+  body.mesh=load(BAKED)
+  # Keep animation uniforms independent across scene instances.
+  paint=body.mesh.surface_get_material(0).duplicate()
+  body.material_override=paint
+ else:
+  build_mesh()
+ body.extra_cull_margin=6
+ body.visible=false
+ parent.add_child(body)
+
+func build_mesh():
  var source:Node3D=load("res://stage/queen.glb").instantiate()
  var shape:MeshInstance3D=source.find_children("*","MeshInstance3D",true,false)[0]
  var arrays:=shape.mesh.surface_get_arrays(0)
@@ -43,9 +57,6 @@ func _init(parent:Node3D):
  paint.set_shader_parameter("unit",unit)
  mesh.surface_set_material(0,paint)
  body.mesh=mesh
- body.extra_cull_margin=6
- body.visible=false
- parent.add_child(body)
  source.free()
 
 # A lunge peaks on the strike and eases home before the next mark locks.

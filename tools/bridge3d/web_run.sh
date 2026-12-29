@@ -8,6 +8,7 @@ printf '[gd_scene format=3]\n[ext_resource path="res://web_run.gd" type="Script"
 sed -i 's|run/main_scene=.*|run/main_scene="res://check.tscn"|' "$d/project.godot"
 echo "$d"
 godot --headless --path "$d" --import > "$d/import.log" 2>&1
+bash tools/bridge3d/fast_boss.sh "$d"
 godot --headless --path "$d" -s tests/record.gd -- "$d/build/control.json"
 godot --headless --path "$d" -s tests/replay.gd -- "$d/build/control.json"
 godot --headless --path "$d" --export-release Web > "$d/export.log" 2>&1

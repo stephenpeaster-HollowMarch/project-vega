@@ -9,6 +9,8 @@ ENTRY = struct.Struct("<QQ16sI")
 
 
 def group(name):
+    if name == "stage/queen_baked.res":
+        return "wave2"
     match = re.match(r"(?:stage/|\.godot/imported/)(queen|thresher)(?:\.glb|_.*\.(?:jpg|png))", name)
     if not match:
         return "core"

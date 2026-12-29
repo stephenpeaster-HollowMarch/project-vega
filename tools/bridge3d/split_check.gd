@@ -27,6 +27,7 @@ func run():
   var before:int=game.history.size()
   game._physics_process(1.0/60)
   loader.finish(0,200,PackedStringArray(),PackedByteArray([1,2,3]))
+  for frame in 3: loader._process(0)
   assert(loader.need(wave))
   assert(loader.failed and game.waiting_for_wave() and game.history.size()==before)
   var tap:=InputEventScreenTouch.new()
@@ -37,14 +38,18 @@ func run():
   loader.active=wave
   var payload:=FileAccess.get_file_as_bytes(packs[wave-1])
   loader.finish(0,200,PackedStringArray(),payload)
-  # A prefetched pack must remain inert throughout the previous wave.
+  # Preparation may finish early, but activation must wait for the next wave.
   for tick in 120:
+   loader._process(0)
    assert(not loader.need(wave-1))
-   assert(loader.mounted==wave-1 and not loader.active and not loader.pending.is_empty())
-  assert(not loader.need(wave) and loader.pending.is_empty())
+   assert(loader.mounted==wave-1 and not loader.active and (loader.preparing or loader.ready_pack))
+  assert(loader.ready_pack and not loader.need(wave) and loader.resources.is_empty())
   assert(not loader.failed and not game.waiting_for_wave() and loader.mounted==wave)
   assert(bridge.walkers.size()==3 and bridge.runners.size()==4)
   assert((bridge.thresher!=null)==(wave==2))
+  var skin:Texture2D=bridge.queen.paint.get_shader_parameter("skin")
+  assert(skin and skin.get_width()==1024 and skin.get_height()==1024)
+  assert(bridge.queen.body.mesh.surface_get_array_len(0)>0)
   if wave==1: loader.active=2 # Simulate the next prefetch in flight.
   game._physics_process(1.0/60)
   assert(game.history.size()==before+1)
