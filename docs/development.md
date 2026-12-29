@@ -182,3 +182,6 @@ Integrated Wave 2 practice, split downloads, timing adaptation, multitouch hando
 
 ### Upgrade gate visibility
 Removed the opaque crossbar, faded the approaching hologram and kept touch targets aligned with the bounded power icons. Wave 2 practice no longer celebrates the initial 120 recruits as a pickup. Checked the approach in Chromium emulation and covered the practice milestone fix in Godot. Input, practice, results and the 12,843-tick replay passed.
+
+### Three-wave browser recovery
+See tools/bridge3d/WAVE_PACKS.md for the accelerated Chromium test. Corrupt first deliveries of Queen and Thresher recovered via two retries. Browser and replayed native control won at tick 12,843 with 245 recruits. One software Chromium run measured successful installs at 77 and 148 ms at wave boundaries. Profile those stalls on a physical phone before tuning.

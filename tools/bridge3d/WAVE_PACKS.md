@@ -52,3 +52,14 @@ godot --headless --path "$d/build/check" -s split_check.gd -- "$d/build/split"
 ```
 
 The shell supplies content hashes. Wave 1 prefetches the Queen and Wave 2 prefetches the Thresher. During a slow or failed transition the simulation and replay stop together. Retry downloads the missing pack. The menu remains available. The isolated test supplies a corrupt body before each valid download. Mounting and constructing the actors still run on the main thread. Profile these costs on phones before enabling this variant by default. Single-file distribution should keep the original complete export.
+
+## Browser recovery regression
+
+Use Godot 4.7.2 with Web templates, Node with Playwright and Chromium. From the checkout run the script below, then use the absolute staging directory it prints on the first line as D. Set CHROMIUM to a local executable if using system Chromium.
+
+```bash
+bash tools/bridge3d/web_run.sh
+CHROMIUM=/usr/bin/chromium node tools/bridge3d/web_run.cjs "$D/build/check"
+```
+
+This creates a disposable test scene and a native control recording. Never distribute the test export as a playable build. The local server flips one byte on the first request for each boss. The test presses Retry after each failure and checks that blocked physics updates preserve the input count, both transitions occur in order, each pack is requested twice, and the victory tick and recruit count match the replayed native control. The browser batches up to 320 physics steps per rendered frame. Use this for correctness, not frame rate or device performance. The harness does not compare every intermediate browser state.
