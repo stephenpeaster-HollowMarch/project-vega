@@ -11,8 +11,8 @@ const HEIGHT:=5.0
 const TURN:=1.05
 # What differs between commanders. Heights are fractions of the figure.
 const LOOKS:=[
- {"model":preload("res://stage/vega.glb"),"tie":.84,"span":.30,"hair_sat":[0.0,.24],"hair_x":-.052,"suit":false,"skirt":false,"flow":.22,"gun":Color.WHITE,"length":1.0},
- {"model":preload("res://stage/nyx.glb"),"tie":.93,"span":.33,"hair_sat":[.27,1.0],"hair_x":-.036,"suit":true,"skirt":true,"flow":1.0,"gun":Color("b48cff"),"length":1.35}]
+ {"model":preload("res://stage/vega.glb"),"tie":.84,"span":.30,"hair_sat":[0.0,.24],"hair_x":-.052,"suit":false,"skirt":false,"flow":.22,"length":1.0},
+ {"model":preload("res://stage/nyx.glb"),"tie":.93,"span":.33,"hair_sat":[.27,1.0],"hair_x":-.036,"suit":true,"skirt":true,"flow":1.0,"length":1.35}]
 var look:Dictionary
 var paint:=ShaderMaterial.new()
 var sway=preload("res://stage/sway.gd").new()
@@ -37,14 +37,8 @@ func _init(parent:Node3D,who:int=0):
  dress(model.find_children("*","MeshInstance3D",true,false)[0])
  gun=Node3D.new()
  root.add_child(gun)
- var weapon:Node3D=preload("res://stage/cannon.glb").instantiate()
- gun.add_child(weapon)
+ # Only the transform drives the rig. The visible weapon is in the film.
  gun.scale=Vector3(1,1,look.length)*HEIGHT*.44
- if look.gun!=Color.WHITE:
-  for part in weapon.find_children("*","MeshInstance3D",true,false):
-   var tint:BaseMaterial3D=part.mesh.surface_get_material(0).duplicate()
-   tint.albedo_color=look.gun
-   part.material_override=tint
  if look.skirt: sew()
  for leg in legs: root.add_child(leg.foot)
  root.add_child(spine)

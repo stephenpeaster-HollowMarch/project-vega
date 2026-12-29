@@ -58,3 +58,32 @@ Three Chromium launches completed video playback through the probe's
 end signal. Request assertions cover gzip success, absent decoder and
 a missing compressed file. This tests local functionality only. No live
 hosting or phone measurements were taken.
+
+## Hidden weapon rig
+
+Both commander rigs hide the gun node in bridge.gd. The visible weapon
+comes from the film, and the road pickup uses drop.gd. Retain the node,
+scale and hand transforms but omit its hidden mesh from the staged game.
+The original model stays available in the source tree.
+
+On the same compressed stage as above, rebuilding without the cannon scene,
+three maps and their import records reduced 80,702,168 bytes to 79,788,124.
+All 46 remaining textures were identical. Only the UID cache and heroine.gdc
+changed among shared entries. This saving is independent of engine gzip.
+
+For before/after tests copy rig.gd into each disposable project's tests
+directory and run from the repo root with absolute stage paths:
+
+```bash
+for d in "$base" "$candidate"; do
+  cp tools/pack-audit/rig.gd "$d/tests/"
+  godot --headless --path "$d" -s tests/rig.gd -- "$d/build/trace.bin"
+done
+cmp "$base/build/trace.bin" "$candidate/build/trace.bin"
+```
+
+All 600 samples matched across both heroes and five steering targets.
+The trace checks the hidden node, weapon and body transforms, film state,
+feet and muzzle. It does not compare rendered screenshots. Keep the films
+in the pack for now. The sword preloader and continue screen both expect
+synchronous local loads. A network delay at either call could stall play.
