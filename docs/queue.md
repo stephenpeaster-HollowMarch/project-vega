@@ -12,6 +12,9 @@ Rules
 - Codex works on speed, memory and size only, never on how things look.
 
 ## In work
+10. Anime cutscene when a boss dies, 10 seconds at most. The boss shouts something as he falls. Cel shaded like the game, strictly from the reference sheets, can be skipped. Storyboard first.
+   - Stephen, December 29: it plays on his final, real defeat, after phase 2, and it is dramatic. One version for Vega and one for Nyx. Built only from the character sheets, the boss sheets and the other references, so every detail matches the game.
+   - Storyboard: five pictures for each heroine, on our own bridge, from the sheets.
 8. Dreadnought reference sheet, whole and damaged. Then sheets for the other bosses, enemies and weapons.
    - Stephen, December 29: the sword version looked too different. In phase 2 he changes only a little and just looks battle damaged, not like a new character. Nothing goes in the game before he approves the art.
    - His idea: a plasma sword comes straight out of the busted end of his broken arm, no hand. It looks a little broken itself, with lightning and electric sparks flying out of the arm while he uses it.
@@ -19,8 +22,6 @@ Rules
    - APPROVED December 29: `art/bosses/dreadnought/phase2.jpg`, lock text in `art/bosses/LOCKS.md`. Still to do here: the other bosses, enemies and weapons.
 
 ## Next, oldest first
-10. Anime cutscene when a boss dies, 10 seconds at most. The boss shouts something as he falls. Cel shaded like the game, strictly from the reference sheets, can be skipped. Storyboard first.
-   - Stephen, December 29: it plays on his final, real defeat, after phase 2, and it is dramatic. One version for Vega and one for Nyx. Built only from the character sheets, the boss sheets and the other references, so every detail matches the game.
 11. Dreadnought's big moves: his approval in the real game. Hive Queen and Thresher boards.
 12. Black strip at the top of the phone in fullscreen.
 13. New enemy species, army evolution. Weapon drops later.
@@ -31,6 +32,8 @@ Rules
     - When the next wave starts the power gates cost coins. Two to three rounds of them. After the first boss there is usually enough for only one, unless she did exceptionally well.
     - One that is too expensive is grayish, perhaps with a crossed circle or an X. The price floats in the power-up.
     - Ask him the open questions one at a time, then concept art options, then build.
+17. Name selection after you beat the game: the letters sit in the bottom right corner of the console screen. They must be centered in the console screen.
+18. The menus before and after the game get a calmer, more nostalgic music than the battle music of the level. Options to choose from.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
