@@ -2,16 +2,47 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_prepass_alpha;
 #include "light.gdshaderinc"
 varying vec3 lamp;
-// Every pickup is one quad that faces the lens, all from one sheet: four
-// machines in the top row, twelve turns of a cut diamond, then the glass capsule
-// of the left belt and the golden vault of the right one, whole and broken.
+// Every pickup is one quad that faces the lens. The first sheet has twelve turns
+// of a cut diamond and the broken capsule and vault. The second one has the six
+// machines filmed on a turntable, 36 pictures for a full turn.
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D turns : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
 varying flat float east;
 const float TILT = 0.2443461;
 const vec2 SIZE = vec2(2048.0, 1768.0);
 const vec4 CAGES[5] = { vec4(8.0, 1264.0, 223.0, 496.0), vec4(247.0, 1237.0, 349.0, 523.0), vec4(612.0, 1487.0, 375.0, 273.0), vec4(1003.0, 1229.0, 405.0, 531.0), vec4(1424.0, 1526.0, 187.0, 234.0) };
 varying flat float kind; // 0 to 3 machines, 4 to 8 gem tiers, 9 to 11 locked cages, 12 to 14 open ones, 15 the fallen lid
+const vec2 WHOLE = vec2(4096.0, 3840.0);
+// First row, width of one picture, pictures in a row, and how far its round
+// body reaches from the middle. Negative: it turns the other way.
+const vec4 FILMS[6] = { vec4(0.0, 231.0, 17.0, 0.315), vec4(768.0, 278.0, 14.0, -0.361), vec4(1536.0, 223.0, 18.0, -0.370), vec4(2048.0, 232.0, 17.0, -0.329), vec4(2816.0, 127.0, 32.0, -0.325), vec4(3328.0, 192.0, 21.0, 0.353) };
+const float SHOTS = 36.0;
+const float TURNS_A_SECOND = 0.22;
+varying flat vec4 film; // row, width, pictures in a row, reach; no width: not filmed
+varying flat float shot;
+vec2 shot_at(float n, vec2 at) {
+ n = mod(n, SHOTS);
+ vec2 inside = clamp(at, vec2(0.012), vec2(0.988));
+ return (vec2(mod(n, film.z), floor(n / film.z)) * vec2(film.y, 256.0) + vec2(0.0, film.x) + inside * vec2(film.y, 256.0)) / WHOLE;
+}
+// Between two pictures the round body goes on turning: each one is rolled a
+// little toward the moment in between before they are blended.
+vec4 turning(vec2 at) {
+ float n = floor(shot), part = shot - n;
+ float reach_out = abs(film.w), way = sign(film.w) * 6.2831853 / SHOTS;
+ float x = clamp((at.x - 0.5) / reach_out, -1.0, 1.0), angle = asin(x);
+ // Of the bomb, the heart and the orb only the foot is one round body.
+ float roll = kind > 0.5 && kind < 3.5 ? smoothstep(0.70, 0.78, at.y) : 1.0;
+ float half_turn = 1.5707963;
+ float ahead = (sin(clamp(angle - way * part, -half_turn, half_turn)) - x) * reach_out * roll;
+ float behind = (sin(clamp(angle + way * (1.0 - part), -half_turn, half_turn)) - x) * reach_out * roll;
+ vec4 a = texture(turns, shot_at(n, at + vec2(ahead, 0.0)));
+ vec4 b = texture(turns, shot_at(n + 1.0, at + vec2(behind, 0.0)));
+ float t = smoothstep(0.46, 0.54, part); // a quick change, so no edge shows twice
+ float full = mix(a.a, b.a, t);
+ return vec4(mix(a.rgb * a.a, b.rgb * b.a, t) / max(full, 0.001), full);
+}
 varying flat vec4 state; // kind, struck, damage, phase
 varying flat vec3 tint;
 varying flat float reach; // falls once it can no longer be shot
@@ -24,12 +55,17 @@ void vertex() {
  reach = COLOR.a;
  east = step(0.0, MODEL_MATRIX[3].x);
  local = UV;
- if (kind > 8.5) {
+ film = vec4(0.0);
+ shot = 0.0;
+ if (kind < 3.5 || (kind > 8.5 && kind < 11.5)) {
+  film = FILMS[kind < 3.5 ? int(kind) : 4 + int(east + 0.5)];
+  shot = fract(clock * TURNS_A_SECOND + state.w) * SHOTS;
+  VERTEX.x *= film.y / 256.0;
+ } else if (kind > 8.5) {
   vec4 cell = CAGES[kind > 14.5 ? 4 : (kind > 11.5 ? 2 : 0) + int(east + 0.5)];
   VERTEX.x *= cell.z / cell.w;
   UV = (cell.xy + UV * cell.zw) / SIZE;
- } else if (kind < 3.5) UV = (vec2(kind, 0.0) + UV) * 512.0 / SIZE;
- else {
+ } else {
   float turn = floor(fract(clock * 0.42 + state.w) * 12.0);
   UV = (vec2(mod(turn, 6.0), floor(turn / 6.0)) * 341.0 + vec2(0.0, 512.0) + UV * 341.0) / SIZE;
  }
@@ -47,11 +83,11 @@ float star(vec2 p, vec2 at, float size, float blink) {
 vec3 rainbow(float t) { return 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.0, 0.33, 0.67))); }
 void fragment() {
  if (shade > 0.5) {
-  float soft = textureLod(sheet, UV, 3.0).a;
+  float soft = film.y > 0.5 ? textureLod(turns, shot_at(floor(shot), local), 2.0).a : textureLod(sheet, UV, 3.0).a;
   ALBEDO = vec3(0.02, 0.03, 0.08);
   ALPHA = soft * mix(0.58, 0.88, smoothstep(0.55, 1.0, local.y)) * reach;
  } else {
- vec4 c = texture(sheet, UV);
+ vec4 c = film.y > 0.5 ? turning(local) : texture(sheet, UV);
  float beat = 0.5 + 0.5 * sin(clock * 5.0 + state.w * 6.283);
  if (kind > 8.5) {
   // The light inside breathes, and gutters as the shell gives way.

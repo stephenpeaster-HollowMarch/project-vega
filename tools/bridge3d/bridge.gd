@@ -294,6 +294,7 @@ func init_goods():
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
  goods_paint.shader=preload("res://stage/goods.gdshader")
  goods_paint.set_shader_parameter("sheet",preload("res://stage/goods.png"))
+ goods_paint.set_shader_parameter("turns",preload("res://stage/turns.png"))
  st.set_material(goods_paint)
  for shade in [1.0,0.0]:
   for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
@@ -345,7 +346,7 @@ func holo_unit(row:float)->float: return SCALE*(ZOOM+(row-480)*SLOPE)
 func holo_tint(item:Battle.Conveyor.Pickup,lane:int)->Color:
  if item.trap: return Color("ff4a3a")
  if item.gem: return GEM_TINTS[item.tier()]
- if item.effect==Battle.Conveyor.HEAL: return Color("ff6f86")
+ if item.effect==Battle.Conveyor.HEAL: return Color("5dff9c")
  if item.effect==Battle.Conveyor.POWER: return Color("d98bff")
  if item.effect==Battle.Conveyor.DOUBLE: return Color("c79bff")
  return Color("38b8ff") if lane==0 else Color("ffb92e")

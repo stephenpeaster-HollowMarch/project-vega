@@ -39,15 +39,36 @@ func run():
  tap(a,Vector2(270,800))
  wait(a,.2)
  assert(calls.again==0) # the coin is still falling
- wait(a,14) # and the clock has stopped
+ wait(a,16) # and the clock has stopped
  assert(a.show==a.Show.CONTINUE)
  tap(a,Vector2(270,800))
- wait(a,.5)
- assert(calls.again==1 and a.show==a.Show.OFF and heard.has("slap"))
+ # First she gets back on her feet and shouts, then the game starts.
+ wait(a,1)
+ assert(calls.again==0 and a.act==a.Act.RISE)
+ wait(a,a.RISE_TIME)
+ assert(calls.again==1 and a.show==a.Show.OFF and heard.has("slap") and heard.has("vega_back"))
+ # A second tap skips it.
+ a.open(1,21350,false)
+ wait(a,1)
+ tap(a,a.COIN)
+ wait(a,1)
+ tap(a,Vector2(270,800))
+ wait(a,1.2)
+ assert(a.act==a.Act.RISE and calls.again==1)
+ tap(a,Vector2(270,400))
+ assert(calls.again==2 and a.show==a.Show.OFF)
+ calls.again=1
  assert(not a.handle(InputEventScreenTouch.new()))
  # No coin: ten seconds, then the cabinet asks for three letters.
  a.open(0,21350,false)
+ heard.clear()
  wait(a,a.COUNT+.1)
+ # The announcer asks, counts to nothing and calls it. Then she sulks.
+ assert(heard.has("a_continue") and heard.has("a_over"))
+ for n in 10: assert(heard.has("a_%d"%n))
+ assert(a.show==a.Show.CONTINUE and a.act==a.Act.SULK)
+ wait(a,a.SULK_TIME+.1)
+ assert(heard.has("vega_nofair"))
  assert(a.show==a.Show.BOARD and a.row==2 and a.typing)
  wait(a,2)
  tap(a,a.arrow(0,-1).get_center())

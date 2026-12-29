@@ -16,15 +16,23 @@ const STAGES:=preload("res://assets/arcade/stages.jpg")
 const KNOB:=preload("res://assets/arcade/knob.png")
 const PIECES:=preload("res://assets/arcade/pieces.png")
 const CABINET:=preload("res://assets/arcade/cabinet.png")
-const DOWN:=[preload("res://assets/arcade/down.png"),preload("res://assets/arcade/nyx-down.png")]
-const PANT:=[preload("res://assets/arcade/pant.png"),preload("res://assets/arcade/nyx-pant.png")]
+# Filmed clips of her on the ground: out of breath, back on her feet, sulking.
+enum Act { PANT, RISE, SULK }
+const REELS:=[["vega_pant","vega_rise","vega_sulk"],["nyx_pant","nyx_rise","nyx_sulk"]]
+const WIDE:=500.0
+# Where the picture sits, then where the rise clip begins inside its own frame.
+const STAND:=[[Vector2(0,107),Vector2(.171,.298)],[Vector2(0,90),Vector2(.115,.277)]]
+const RISE_SIZE:=.72 # she is drawn smaller there, to leave room to stand up
+const RISE_TIME:=3.05
+const FIST_AT:=1.75
+const SULK_TIME:=4.3
+const CROSSED_AT:=1.75
+const THUD_AT:=.62
 # Where each kneels on the neon floor: middle, sole and width of the picture.
-const KNEEL:=[Vector3(270,572,470),Vector3(270,572,352)]
-const MOUTH:=[Vector2(316,240),Vector2(318,240)]
 const TYPE:=preload("res://assets/barlow/BarlowCondensed-BlackItalic.ttf")
 const ORDER:=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?!.-^v:+><"
 enum Show { OFF, CONTINUE, BOARD, DIVE, MENU }
-const COUNT:=10.0
+const COUNT:=11.4 # the announcer asks first, then counts from nine
 const DROP:=.42 # the coin on its way into the slot
 const PULL:=1.25 # seconds to step back from the glass
 const PLUNGE:=.95
@@ -42,14 +50,17 @@ const TALL_ART:=2412.0
 func on_cabinet(at:Vector2)->Vector2: return place()+at*zoom()
 func on_button(at:Vector2)->bool: return ((at-on_cabinet(BUTTON))*Vector2(.62,1)).length()<62*zoom()/HANG
 func on_coin(at:Vector2)->bool: return at.distance_to(on_cabinet(PANEL_COIN))<76*maxf(.8,zoom()/HANG)
-const BREATHS:=8.6 # pictures of motion a second
 
 var show:int=Show.OFF
 var page:=Control.new() # behind her
 var body:=Control.new() # Vega herself, bent by her breath
 var front:=Control.new() # everything before her
 var pen:Control=page
-var lungs:=ShaderMaterial.new()
+var cut_out:=ShaderMaterial.new()
+var reels:Array[VideoStreamPlayer]=[]
+var act:=Act.PANT
+var act_at:=0.0 # when it began, on the screen's own clock
+var cued:=0 # sounds of the act already played
 var table:Scores
 var clock:=0.0
 var age:=0.0 # since this screen came up
@@ -62,7 +73,7 @@ var row:=-1
 var typing:=false
 var typed:=PackedInt32Array([0,0,0])
 var sound:Callable=func(_n,_v:=0.0,_p:=1.0): pass
-var beeped:=10
+var beeped:=11
 const ABC:="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
 # What is on the monitor is drawn flat in here and bent by the glass.
@@ -84,9 +95,15 @@ func _init():
  soft.gradient=Gradient.new()
  soft.gradient.offsets=PackedFloat32Array([0,.35,.7,1])
  soft.gradient.colors=PackedColorArray([Color(1,1,1,1),Color(1,1,1,.55),Color(1,1,1,.14),Color(1,1,1,0)])
- lungs.shader=preload("res://src/down.gdshader")
- lungs.set_shader_parameter("motion",PANT[0])
- body.material=lungs
+ cut_out.shader=preload("res://src/reel.gdshader")
+ body.material=cut_out
+ for i in 3:
+  var reel:=VideoStreamPlayer.new()
+  reel.loop=i==0
+  reel.modulate=Color(1,1,1,0)
+  reel.mouse_filter=Control.MOUSE_FILTER_IGNORE
+  reels.append(reel)
+  add_child(reel)
  tube.size=Vector2i(832,1096)
  tube.size_2d_override=Vector2i(416,548)
  tube.size_2d_override_stretch=true
@@ -130,12 +147,26 @@ func open(who:int,points:int,victory:bool,ranked:=true):
  won=victory
  coin_at=-1
  press_at=-1
- beeped=10
+ beeped=11
  row=-1
  typing=false
  visible=true
  if victory: board()
- else: turn(Show.CONTINUE)
+ else:
+  for i in 3: reels[i].stream=load("res://assets/arcade/%s.ogv"%REELS[who][i])
+  turn(Show.CONTINUE)
+  perform(Act.PANT)
+
+func perform(which:int):
+ act=which as Act
+ act_at=age
+ cued=0
+ reels[which].play()
+
+func cue(n:int,at:float,name:String,volume:=0.0,pitch:=1.0):
+ if cued==n and age-act_at>=at:
+  cued+=1
+  sound.call(name,volume,pitch)
 
 # The cabinet waiting for a player. Art and high scores take turns on it.
 const TITLES:=preload("res://assets/vega-menu.png")
@@ -175,6 +206,7 @@ func board():
 
 func close():
  show=Show.OFF
+ for reel in reels: reel.stop()
  tube.render_target_update_mode=SubViewport.UPDATE_DISABLED
  faint.render_target_update_mode=SubViewport.UPDATE_DISABLED
  held=false
@@ -198,14 +230,7 @@ func _process(dt):
  if show!=Show.CONTINUE: spring(dt)
  match show:
   Show.CONTINUE:
-   var left:=ceili(COUNT-age)
-   if coin_at<0 and left<beeped and left>0:
-    beeped=left
-    sound.call("tick",-2,1.0+.035*(10-left))
-   if coin_at<0 and age>=COUNT: board()
-   if press_at>=0 and age-press_at>.34:
-    close()
-    again.emit()
+   play_continue()
   Show.BOARD,Show.MENU:
    if show==Show.MENU and not picking and paid():
     picking=true
@@ -221,6 +246,36 @@ func _process(dt):
    if age>=PLUNGE: close()
  redraw()
 
+# She waits while the announcer counts. A coin and the button bring her back
+# to her feet; nobody pays, and she sulks.
+const NAMES:=["vega","nyx"]
+func play_continue():
+ match act:
+  Act.PANT:
+   if beeped==11 and age>.25:
+    beeped=10
+    sound.call("a_continue",1)
+   var left:=number()
+   if coin_at<0 and left<beeped and age>1.4 and age<COUNT and beeped<=10:
+    beeped=left
+    sound.call("a_%d"%left,1)
+    sound.call("tick",-9,1.0+.035*(9-left))
+   if press_at>=0 and age-press_at>.2: perform(Act.RISE)
+   elif coin_at<0 and age>=COUNT:
+    sound.call("a_over",1)
+    perform(Act.SULK)
+  Act.RISE:
+   cue(0,FIST_AT,NAMES[hero]+"_back",2)
+   if age-act_at>RISE_TIME:
+    close()
+    again.emit()
+  Act.SULK:
+   cue(0,THUD_AT,"stomp",-4,1.3)
+   cue(1,CROSSED_AT,NAMES[hero]+"_nofair",2)
+   if age-act_at>SULK_TIME: board()
+var held_at:=9 # what the clock showed when the coin went in
+func number()->int: return clampi(ceili(COUNT-age)-1,0,9)
+
 # Every tap and key while one of these screens is up. The dive lets play begin.
 func handle(e:InputEvent)->bool:
  if show==Show.OFF or show==Show.DIVE: return false
@@ -234,9 +289,19 @@ func handle(e:InputEvent)->bool:
  return true
 
 func tap_continue(at:Vector2,go:bool):
+ # Whoever has seen it can tap it away.
+ var tapped:=go or at.x>=0
+ if act!=Act.PANT:
+  if tapped and age-act_at>.8:
+   if act==Act.SULK: board()
+   else:
+    close()
+    again.emit()
+  return
  if age<.35 or press_at>=0: return
  if coin_at<0:
   if go or at.distance_to(COIN)<118:
+   held_at=number()
    coin_at=age
    sound.call("coin",2)
   elif START.has_point(at): sound.call("ui_back",-4,.8)
@@ -499,13 +564,21 @@ func paint_back():
 func paint_body():
  pen=body
  if show!=Show.CONTINUE and not shrinking: return
- lungs.set_shader_parameter("motion",PANT[hero])
- lungs.set_shader_parameter("phase",fmod(clock*BREATHS,25.0))
  pen.draw_set_transform_matrix(view)
- var spot:Vector3=KNEEL[hero]
- var art:Texture2D=DOWN[hero]
- var tall:float=spot.z*art.get_height()/art.get_width()
- pen.draw_texture_rect(art,Rect2(spot.x-spot.z*.5,spot.y-tall,spot.z,tall),false)
+ var picture:=reels[act].get_video_texture()
+ var from:Vector2=STAND[hero][0]
+ var since:=age-act_at if show==Show.CONTINUE else 9.0
+ # The next clip takes a moment to start: until then the last one stays.
+ if act!=Act.PANT and since<.12: picture=reels[Act.PANT].get_video_texture()
+ elif act==Act.RISE:
+  var wide:=WIDE/RISE_SIZE
+  from-=STAND[hero][1]*wide
+  # The camera steps back so her fist stays on the screen.
+  var back:=lerpf(1,minf(1,(556+Tall.spare)/648),smoothstep(.5,1.5,since))
+  var feet:=Vector2(270,572)
+  if picture: pen.draw_texture_rect(picture,Rect2(feet+(from-feet)*back,Vector2.ONE*wide*back),false)
+  return
+ if picture: pen.draw_texture_rect(picture,Rect2(from,Vector2.ONE*WIDE),false)
 
 func paint_front():
  pen=front
@@ -709,22 +782,24 @@ func scene_back(t:float):
   var y:=505+pow(k,2.3)*560
   pen.draw_line(Vector2(-500,y),Vector2(1040,y),Color(1,.36,.86,.10+.45*k),1.3)
  for i in range(-22,23): pen.draw_line(Vector2(270+i*15,505),Vector2(270+i*170,1070),Color(1,.36,.86,.26),1.3)
- var inserted:=coin_at>=0
- var left:=clampi(ceili(COUNT-(coin_at if inserted else t))-1,0,9)
- digit(str(left),Vector2(236,92),.45 if inserted else .75+.25*pow(1-beat,2),.68*(1.0 if inserted else 1+.10*pow(1-beat,6)))
+ var top:=62-Tall.spare*.55
+ var gone:=smoothstep(0,.5,age-act_at) if act==Act.RISE and show==Show.CONTINUE else 0.0
+ if act==Act.SULK: text(Vector2(270,top+20),"GAME OVER",66,Color("ff5a78"))
+ elif gone<1:
+  # It swells and shrinks slowly, asking.
+  var swell:=1+.07*sin(clock*3.4)
+  var hue:=Color("7ff6ff").lerp(Color.WHITE,.35+.35*sin(clock*3.4))
+  text(Vector2(196,top+20-24*swell),"CONTINUE?",46*swell,Color(hue,1-gone))
+  digit(str(number() if coin_at<0 else held_at),Vector2(430,top+22),(.45 if coin_at>=0 else .75+.25*pow(1-beat,2))*(1-gone),.54*(1.0 if coin_at>=0 else 1+.14*pow(1-beat,6)))
  glow(Vector2(270,560),Vector2(250,30),Color(0,0,0,.8))
 
 func scene_front(t:float):
  var inserted:=coin_at>=0
- # Her breath hangs in the cold neon air, one puff for each time she lets go.
- var mouth:Vector2=MOUTH[hero]
- for k in 2:
-  var p:=fmod(clock*BREATHS/12.5+.54+k,2.0)
-  if p<1: glow(mouth+Vector2(-10-44*p,4+10*p),Vector2(12+34*p,9+24*p),Color(.92,.92,1,.5*(1-p)*smoothstep(0,.12,p)))
  for i in 26:
   var p:=fmod(i*.618+clock*(.10+.05*(i%3)),1.0)
   pen.draw_rect(Rect2(fmod(i*97.0,540)+16*sin(clock+i),560-p*430,2.6,2.6),Color(1,.6+.12*(i%3),.3,.8*(1-p)))
  var since:=t-coin_at if inserted else -1.0
+ if act==Act.SULK: return
  if since<DROP: draw_coin(clampf(since/DROP,0,1))
  draw_button(since)
 
