@@ -246,10 +246,44 @@ func supply_tracks():
   var node:=MultiMeshInstance3D.new()
   node.multimesh=batch
   supplies.add_child(node)
+ init_mines()
  scroll_supplies(0)
+
+# Barrels of trouble: one drum shape for both lanes.
+var mines:=MultiMesh.new()
+func init_mines():
+ var st:=surface()
+ contact(st,Vector3(-.2,-.06,.11),Vector3(1.2,0,1.1))
+ var steel:=Color("16181f")
+ drum(st,Vector3.ZERO,1.02,.24,steel)
+ drum(st,Vector3.UP*.24,.92,2.02,Color("e0202c"))
+ for h in [.52,1.72]:
+  drum(st,Vector3.UP*h,.97,.30,steel)
+  for k in 10:
+   var turn:=k*TAU/10
+   plate(st,Vector3(sin(turn)*.955,h+.15,cos(turn)*.955),Vector3(.25,.24,.10),Color("ffcf2e"),.2,0)
+ drum(st,Vector3.UP*2.26,.98,.16,steel)
+ drum(st,Vector3.UP*2.42,.62,.06,Color("ff5a3c"))
+ drum(st,Vector3.UP*2.48,.30,.16,steel)
+ st.index()
+ mines.transform_format=MultiMesh.TRANSFORM_3D
+ mines.use_colors=true
+ mines.mesh=st.commit()
+ var paint:=StandardMaterial3D.new()
+ paint.vertex_color_use_as_albedo=true
+ paint.vertex_color_is_srgb=true
+ paint.metallic=.35
+ paint.roughness=.42
+ mines.mesh.surface_set_material(0,paint)
+ mines.instance_count=ROWS*2
+ mines.visible_instance_count=0
+ var node:=MultiMeshInstance3D.new()
+ node.multimesh=mines
+ supplies.add_child(node)
 
 func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
  var counts:=[0,0]
+ var traps:=0
  var nearest:=INF
  tread.set_shader_parameter("clock",seconds)
  for material in supply_materials: material.set_shader_parameter("clock",seconds)
@@ -277,13 +311,22 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
     state.g=1-float(item.hp)/item.maximum
     state.b=1 if items.focus[lane]==item else 0
    var pos:=world(supply_x(lane,row),row)+Vector3.UP*(.1-3.9*(1-lift))
+   if items and items.tracks[lane][i].trap:
+    var item:Battle.Conveyor.Pickup=items.tracks[lane][i]
+    var beat:=.5+.5*sin(seconds*9+i)
+    var struck:=clampf(1-(seconds-item.hit_at)/.12,0,1)
+    mines.set_instance_transform(traps,Transform3D(basis.scaled(Vector3.ONE*(1+.05*struck)),pos))
+    mines.set_instance_color(traps,Color.WHITE.lerp(Color(2.2,1.5,1.3),maxf(struck,.35*beat)))
+    traps+=1
+    continue
    var slot:int=counts[side]
    belts[side].set_instance_transform(slot,Transform3D(basis,pos))
    belts[side].set_instance_color(slot,Color.WHITE)
    belts[side].set_instance_custom_data(slot,state)
    counts[side]+=1
  for side in 2: belts[side].visible_instance_count=counts[side]
- supplies.visible=counts[0]+counts[1]>0
+ mines.visible_instance_count=traps
+ supplies.visible=counts[0]+counts[1]+traps>0
 
 # The foreground rails move faster than the distant island plane.
 var surf:=ShaderMaterial.new()
@@ -740,6 +783,7 @@ func _ready():
  nyx_feet=preload("res://stage/heroine.gd").new(alternate,1)
  nyx_spine=nyx_feet.spine
  nyx_tip=nyx_feet.tip()-alternate.global_position
+ init_threats()
  var ring:=TorusMesh.new()
  ring.inner_radius=.51
  ring.outer_radius=.574
@@ -860,22 +904,25 @@ func sync_swarm(b:Battle):
  if count>swarm.instance_count: allocate(swarm,0,count)
  swarm.visible_instance_count=count
  if count==0: return
- var first:=b.kills+b.passed
+ var first:=b.first_id
  var end:=first+count
  for id in range(enemy_columns.size(),end):
   enemy_columns.append(Battle.enemy_x(id,true)-270)
  var packed:PackedFloat32Array=buffers[0]
  var cursor:=3
+ var gaps:=not b.gone.is_empty()
  var repelled:=first<b.repulse_first+b.repulse_offsets.size()
  for j in count:
   var i:=count-1-j
   var y:=b.enemy_y(i) if repelled else b.threats[b.head+i]
-  var feet:=raider_feet(y)
+  # Inline approach for this hot loop. Only the fort exit needs the helpers.
+  var remaining:=maxf(0,NEAR_Y-y)
+  var feet:=raider_feet(y) if y<205 else y+remaining*remaining*(COMPRESSION/RUNWAY)+8
   var offset:=feet-480
   var k:=ZOOM+offset*SLOPE
-  packed[cursor]=enemy_columns[first+i]*wave_width(feet)/74
+  packed[cursor]=enemy_columns[first+i]*(wave_width(feet) if feet<OPEN_ROAD else WAVE_HALF)/74
   packed[cursor+8]=offset/(DEPTH_SCALE*k)
-  var size:=RAIDER_CELL
+  var size:=0.0 if gaps and b.gone.has(first+i) else RAIDER_CELL
   packed[cursor+4]=0
   packed[cursor-3]=size*CELL_WIDTH
   packed[cursor+2]=size
@@ -973,6 +1020,10 @@ func prewarm():
  for piece in debris:
   piece.visible=showing
   piece.transform=boss.transform
+ for thing in [walkers[0].root,runners[0].root,gates[0],wall]:
+  thing.visible=showing
+  thing.position=world(270,600)
+  thing.scale=Vector3.ONE*(.002 if showing else 1.0)
 
 func pose_boss(b:Battle):
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
@@ -1007,6 +1058,107 @@ func pose_boss(b:Battle):
  # Track the visor until the chest clears the deck.
  boss_focus=cam.unproject_position(titan.place_of("Head") if rise<.5 else titan.chest())
 
+# Squad killers, gates and the barricade.
+const Stalker=preload("res://stage/stalker.gd")
+const Foes=Battle.Foes
+var icons:Texture2D=preload("res://stage/power_icons.png")
+var walkers:Array[Stalker]=[]
+var runners:Array[Stalker]=[]
+var gates:Array[Node3D]=[]
+var gate_paints:Array[ShaderMaterial]=[]
+var wall:MeshInstance3D
+var wall_paint:=ShaderMaterial.new()
+
+func panel(size:Vector2,paint:ShaderMaterial)->MeshInstance3D:
+ var quad:=QuadMesh.new()
+ quad.size=size
+ var node:=MeshInstance3D.new()
+ node.mesh=quad
+ paint.shader=preload("res://stage/gate.gdshader")
+ node.material_override=paint
+ return node
+
+const GATE_HIGH:=9.0
+func init_threats():
+ for i in 3: walkers.append(Stalker.new(self,preload("res://stage/walker.glb"),"walk",8.6))
+ for i in 4: runners.append(Stalker.new(self,preload("res://stage/runner.glb"),"run",5.2))
+ var widths:=[BELT_WIDTH,ROAD_HALF*2,BELT_WIDTH]
+ for i in 3:
+  var gate:=Node3D.new()
+  add_child(gate)
+  var paint:=ShaderMaterial.new()
+  var face:=panel(Vector2(widths[i]-.5,GATE_HIGH),paint)
+  face.position.y=GATE_HIGH*.5
+  gate.add_child(face)
+  var st:=surface()
+  for side in [-1,1]:
+   var post:=Vector3(side*(widths[i]*.5-.15),GATE_HIGH*.5,0)
+   plate(st,post,Vector3(.62,GATE_HIGH+.6,.6),Color("20293e"),.7,0)
+   plate(st,post+Vector3.BACK*.34,Vector3(.16,GATE_HIGH*.86,.06),Color.WHITE,.4,0)
+  plate(st,Vector3.UP*(GATE_HIGH+.2),Vector3(widths[i],.6,.6),Color("20293e"),.5,0)
+  st.index()
+  var frame:=MeshInstance3D.new()
+  frame.mesh=st.commit()
+  gate.add_child(frame)
+  gate.hide()
+  gates.append(gate)
+  gate_paints.append(paint)
+ wall=panel(Vector2(ROAD_HALF*2-.3,4.4),wall_paint)
+ wall_paint.set_shader_parameter("tint",Color("4fe3ff"))
+ wall_paint.set_shader_parameter("cells",12.0)
+ add_child(wall)
+ wall.hide()
+
+func foe_world(x:float,y:float)->Vector3:
+ var feet:=raider_feet(y)
+ var spot:=world(270,feet)
+ spot.x=(x-270)*wave_width(feet)/74
+ return spot
+
+func foe_screen(foe)->Vector2:
+ return cam.unproject_position(foe_world(foe.x,foe.y)+Vector3.UP*(4.6 if foe.kind==Foes.Kind.WALKER else 2.9))
+
+func sync_threats(b:Battle):
+ var used:=[0,0]
+ for foe in b.foes.active:
+  var pool:Array[Stalker]=walkers if foe.kind==Foes.Kind.WALKER else runners
+  if used[foe.kind]>=pool.size(): continue
+  var actor:Stalker=pool[used[foe.kind]]
+  used[foe.kind]+=1
+  actor.root.show()
+  var age:float=b.time-foe.born
+  actor.root.position=foe_world(foe.x,foe.y)-Vector3.UP*actor.height*(1-smoothstep(0,.7,age))
+  var flash:=clampf(1-(b.time-foe.hit_at)/.1,0,1)*.6
+  if foe.kind==Foes.Kind.WALKER:
+   var march_on:=1-smoothstep(Foes.HOLD_Y-14,Foes.HOLD_Y,foe.y)
+   var since:float=b.time-(foe.fire_at-Foes.RELOAD*b.tune.pace)
+   var kick:=clampf(1-since/.45,0,1) if since>=0 and foe.fire_at-foe.born>4 else 0.0
+   actor.pose(age/1.25,march_on,flash,Color(0,0,0,0),kick)
+  else:
+   # The charge blinks faster as it nears the squad.
+   var beat:=pow(.5+.5*sin(age*(9+foe.y*.03)),3)
+   actor.pose(age/.62,1,flash,Color(1,.25,.05,.55*beat),0)
+ for i in range(used[0],walkers.size()): walkers[i].root.hide()
+ for i in range(used[1],runners.size()): runners[i].root.hide()
+ var showing:=not b.powers.offers.is_empty() and b.time-b.cleared_at>=Battle.GATE_FROM
+ var row:=gate_row(b)
+ for i in 3:
+  gates[i].visible=showing
+  if not showing: continue
+  gates[i].position=world(270,row)
+  gates[i].position.x=(i-1)*(ROAD_HALF+BELT_WIDTH*.5)
+  gate_paints[i].set_shader_parameter("tint",Battle.Powers.LIST[b.powers.offers[i]].tint)
+  gate_paints[i].set_shader_parameter("clock",b.time)
+  gate_paints[i].set_shader_parameter("strength",1.25 if i==b.lane else .62)
+ wall.visible=b.powers.wall>0
+ if wall.visible:
+  var left:float=b.powers.wall/(Battle.Powers.WALL_HP*b.powers.count(Battle.Powers.BARRICADE))
+  wall.position=foe_world(270,Battle.Powers.WALL_Y+6)+Vector3.UP*2.2
+  wall_paint.set_shader_parameter("clock",b.time)
+  wall_paint.set_shader_parameter("tint",Color("ff5a4a").lerp(Color("4fe3ff"),smoothstep(.1,.6,left)))
+
+func gate_row(b:Battle)->float: return lerpf(262,742,pow(b.gate_progress(),1.7))
+
 func muzzle(x:float,pilot:int)->Vector2:
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle
  return cam.unproject_position(actor_world(x,731)+tip)
@@ -1019,7 +1171,7 @@ func sync(b:Battle,x:float,formation):
  alternate.position=hero.position
  var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
  rig.pose(formation,t,kick,lean)
- march.set_shader_parameter("newest",b.kills+b.passed+b.threats.size()-b.head-1)
+ march.set_shader_parameter("newest",b.first_id+b.threats.size()-b.head-1)
  surf.set_shader_parameter("clock",t)
  march.set_shader_parameter("swarm",float(b.stage))
  march.set_shader_parameter("clock",t)
@@ -1027,6 +1179,7 @@ func sync(b:Battle,x:float,formation):
  support.set_shader_parameter("recoil",kick)
  vega_muzzle=feet.tip()-hero.global_position
  nyx_tip=nyx_feet.tip()-alternate.global_position
+ sync_threats(b)
  pose_boss(b)
  sync_swarm(b)
  sync_allies(b,formation,t)

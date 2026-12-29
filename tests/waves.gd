@@ -14,28 +14,44 @@ func to_second_stage(level:=1)->Battle:
  b.tick(1.0/60)
  return b
 
-# Scripted dodger: reacts late, steps aside, then returns to fire.
-func fight(level:int,delay:float,dodges:bool,pilot:=0)->Dictionary:
- var b:Battle=Battle.new(pilot,true)
+# Scripted player: reacts late, avoids barrels, steps out from under shells
+# and dives when dodging, and takes the gate it prefers.
+func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Dictionary:
+ var b:=Battle.new(pilot,true)
  b.set_level(level)
+ b.set_manual(manual)
  var last:=-delay*.5
  var hits:=0
  var dodged:=0
+ var entry:=0
  while b.result=="" and b.time<330:
   var bossy:bool=b.boss>0 or b.time>=b.boss_at-1
   if b.time-last>=delay:
    last=b.time
    b.lane=1 if bossy or b.seconds_to_line()<1.9 or b.time<b.stage_from else (0 if b.recruits<8 else 2)
    if b.recruits==256 and not bossy: b.lane=b.rail_lane if b.rail_lane>=0 else 1
+   if not b.powers.offers.is_empty(): b.lane=gate
+   if dodges:
+    if b.lane!=1 and b.belt.focus[b.lane] and b.belt.focus[b.lane].trap: b.lane=1
+    if b.foes.active.any(func(foe): return foe.kind==1 and foe.y>330): b.lane=1
+    for shell in b.foes.shells:
+     if b.time-shell.fired>delay and absf(b.stand()-shell.x)<95: b.lane=0 if b.lane==1 else 1
   if dodges and b.stage==1 and b.strike_left>0 and b.strike_time-b.strike_left>delay and b.lane==b.strike_lane:
    b.lane=0 if b.strike_lane!=0 else 1
    last=b.time
+  if manual and b.lane==1:
+   # Sweep the laser across the road, or hold it on a squad killer.
+   b.stand_x=270+110*sin(b.time*2.1)
+   for foe in b.foes.active: b.stand_x=270+(foe.x-270)/72*132
+  else: b.stand_x=INF
   if b.charge>=1 and (b.strike_left>0 or (b.boss<=0 and b.seconds_to_line()<1.3)): b.activate()
+  if b.powers.strikes>0 and (b.boss>0 or b.threats.size()-b.head>90): b.orbital()
   b.tick(1.0/60)
+  if b.boss>0 and b.stage==1 and entry==0: entry=b.recruits
   if b.stage==1 and b.last_strike==b.time:
    if b.last_dodge==b.time: dodged+=1
    else: hits+=1
- return {"won":b.result=="Bridge secured","stage":b.stage,"time":b.time,"hits":hits,"dodged":dodged,"squad":b.recruits}
+ return {"won":b.result=="Bridge secured","stage":b.stage,"time":snappedf(b.time,.1),"hits":hits,"dodged":dodged,"entry":entry,"squad":b.recruits,"picked":b.picked}
 
 func _init():
  # Single-wave recordings predate the Nyx boss damage bonus.
@@ -53,9 +69,11 @@ func _init():
  # Survivors, charge and identities carry over. The fallen wave is counted.
  var b:Battle=to_second_stage()
  assert(b.stage==1 and b.result=="" and b.recruits==120 and b.health==4 and b.charge>.39)
- assert(b.kills==30 and b.threats.size()==b.head and b.boss==0 and b.boss_max==Battle.QUEEN_HP)
+ assert(b.kills==30 and b.alive()==0 and b.boss==0 and b.boss_max==Battle.QUEEN_HP)
  var quiet:=b.stage_from
+ assert(b.powers.offers.size()==3 and quiet-b.time>6)
  while b.time<quiet-.05: b.tick(1.0/60)
+ assert(b.powers.offers.is_empty() and b.powers.count(b.picked)==1)
  assert(b.threats.size()==b.head)
  while b.time<quiet+2: b.tick(1.0/60)
  assert(b.threats.size()>b.head)

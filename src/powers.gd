@@ -1,0 +1,53 @@
+extends RefCounted
+
+# Powers picked at the gates between waves. They last for the run and stack,
+# so later waves can simply offer more of them. Add a row to add a power.
+enum { BARRICADE, SPREAD, ORBITAL, ARMOR, BREAKER, REINFORCE, OVERCHARGE }
+const LIST:=[
+ {"name":"BARRICADE","hint":"Wall holds the rush","tint":Color("4fe3ff")},
+ {"name":"SPREAD SHOT","hint":"Fire hits wider","tint":Color("ffc24a")},
+ {"name":"ORBITAL STRIKE","hint":"3 uses","tint":Color("ff6df0")},
+ {"name":"ALLY ARMOR","hint":"Lose fewer allies","tint":Color("6aa8ff")},
+ {"name":"BOSS BREAKER","hint":"+25% boss damage","tint":Color("ff8a3c")},
+ {"name":"REINFORCE","hint":"Allies keep joining","tint":Color("6affa0")},
+ {"name":"OVERCHARGE","hint":"Skill charges faster","tint":Color("c08bff")}]
+const STRIKES:=3
+const WALL_Y:=585.0
+const WALL_HP:=190.0
+const WALL_RETURN:=16.0
+const JOIN_TIME:=1.4
+
+var owned:=PackedInt32Array()
+var offers:=PackedInt32Array()
+var strikes:=0
+var wall:=0.0
+var wall_down_at:=-100.0
+var join_in:=JOIN_TIME
+
+func _init():
+ owned.resize(LIST.size())
+
+func count(power:int)->int: return owned[power]
+
+# Three different powers. The draw depends only on the run so far, so a
+# recording always meets the same gates.
+func draw(seed_value:int):
+ var rng:=RandomNumberGenerator.new()
+ rng.seed=seed_value
+ var pool:=range(LIST.size())
+ offers.clear()
+ for i in 3: offers.append(pool.pop_at(rng.randi_range(0,pool.size()-1)))
+
+func take(lane:int)->int:
+ var power:=offers[lane]
+ owned[power]+=1
+ if power==ORBITAL: strikes+=STRIKES
+ if power==BARRICADE: wall=WALL_HP*owned[power]
+ offers.clear()
+ return power
+
+func loss_scale()->float: return pow(.62,owned[ARMOR])
+func boss_scale()->float: return 1+.25*owned[BREAKER]
+func charge_scale()->float: return 1+.7*owned[OVERCHARGE]
+func reach_scale()->float: return 1+.35*owned[SPREAD]
+func beam_scale()->float: return 1+.9*owned[SPREAD]

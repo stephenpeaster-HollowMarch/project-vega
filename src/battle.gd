@@ -31,6 +31,90 @@ var push_time:=-10.0
 var interrupted_strike:=0.0
 var result := ""
 var kills := 0
+# Identity of the first queued raider. Aimed fire can fell raiders behind the
+# front, so fallen ones stay queued as gaps until the front reaches them.
+var first_id:=0
+var gone:={}
+var manual:=false
+# Where the commander stands. The game sets it; scripts fall back to the lane.
+var stand_x:=INF
+var hazards:=false
+const Foes=preload("res://src/foes.gd")
+var foes:=Foes.new()
+var aimed_foe:Foes.Foe
+var trap_hit:=-10.0
+const Powers=preload("res://src/powers.gd")
+var powers:=Powers.new()
+# The gates roll down the deck after a boss falls. Her lane chooses.
+const GATE_REST:=6.6
+const GATE_FROM:=1.1
+const GATE_AT:=6.0
+var picked:=-1
+var picked_at:=-10.0
+var orbital_at:=-10.0
+const ORBITAL_TIME:=.55
+const ORBITAL_BOSS:=1500.0
+
+func gate_progress()->float:
+ return clampf((time-cleared_at-GATE_FROM)/(GATE_AT-GATE_FROM),0,1)
+
+func orbital():
+ if result!="" or powers.strikes<=0 or time-orbital_at<1.2: return
+ powers.strikes-=1
+ orbital_at=time
+
+# The beam lands a moment after the call and sweeps the visible horde.
+func land_orbital():
+ var taken:=0
+ for i in range(head,threats.size()):
+  if threats[i]<300 or taken>=110: break
+  var id:=first_id+i-head
+  if gone.has(id): continue
+  gone[id]=true
+  taken+=1
+ kills+=taken
+ close_gaps()
+ for foe in foes.active:
+  foes.burst(3 if foe.kind==Foes.Kind.WALKER else 2,foe.x,foe.y,time,false)
+  kills+=1
+ foes.active.clear()
+ foes.shells.clear()
+ # It never lands the last blow, so every boss falls to the squad.
+ if boss>0: boss=maxf(1,boss-ORBITAL_BOSS)
+
+func tick_powers(dt:float):
+ if not hazards: return
+ if not powers.offers.is_empty() and time-cleared_at>=GATE_AT:
+  picked=powers.take(lane)
+  picked_at=time
+ if orbital_at>0 and time-orbital_at>=ORBITAL_TIME and time-dt-orbital_at<ORBITAL_TIME: land_orbital()
+ if powers.count(Powers.REINFORCE) and recruits<256:
+  powers.join_in-=dt*powers.count(Powers.REINFORCE)
+  if powers.join_in<=0:
+   powers.join_in+=Powers.JOIN_TIME
+   recruits+=1
+   gained+=1
+ if not powers.count(Powers.BARRICADE): return
+ if powers.wall<=0:
+  if time-powers.wall_down_at>=Powers.WALL_RETURN: powers.wall=Powers.WALL_HP*powers.count(Powers.BARRICADE)
+  return
+ # Raiders pile up behind the wall in ranks and grind it down.
+ var pushing:=0
+ for i in range(head,threats.size()):
+  var limit:=Powers.WALL_Y-(i-head)*.55
+  if threats[i]<limit: break
+  threats[i]=limit
+  pushing+=1
+ for foe in foes.active:
+  if foe.kind==Foes.Kind.RUNNER and foe.y>=Powers.WALL_Y:
+   foes.active.erase(foe)
+   foes.burst(2,foe.x,foe.y,time,false)
+   powers.wall-=45
+   break
+ powers.wall-=minf(pushing,60)*.5*dt
+ if powers.wall<=0:
+  powers.wall=0
+  powers.wall_down_at=time
 var wave := 0.0
 var volley := 0.0
 var small_hp := 3
@@ -83,10 +167,13 @@ var last_dodge:=-10.0
 func advance_stage():
  stage+=1
  cleared_at=time
- stage_from=time+STAGE_REST
+ stage_from=time+(GATE_REST if hazards else STAGE_REST)
+ if hazards: powers.draw(hash([kills,roundi(time*60),recruits]))
  boss_at=stage_from+STAGE_LENGTH
  # The last of the wave falls with its boss.
- kills+=threats.size()-head
+ kills+=alive()
+ first_id+=threats.size()-head
+ gone.clear()
  threats.clear()
  head=0
  repulse_offsets.clear()
@@ -102,14 +189,20 @@ func advance_stage():
  boss_max=QUEEN_HP*tune.boss
  boss_speed=QUEEN_SPEED
  strike_time=QUEEN_STRIKE_TIME
+ if hazards:
+  foes.begin(stage_from,tune.pace)
+  belt.traps_from=stage_from
+  belt.traps_until=boss_at-4
+  belt.trap_every=tune.traps
+  belt.trap_scale=tune.strike
 
 # Medium is the reference tuning. The others scale the same rules.
 enum Level { EASY, MEDIUM, HARD }
 const LEVELS:=["EASY","MEDIUM","HARD"]
 const TUNING:=[
- {"spawn":.72,"tough":.55,"boss":.5,"strike":.6,"price":.78},
- {"spawn":1.0,"tough":1.0,"boss":1.0,"strike":1.0,"price":1.0},
- {"spawn":1.05,"tough":1.1,"boss":1.04,"strike":1.2,"price":1.06}]
+ {"spawn":.72,"tough":.55,"boss":.5,"strike":.6,"price":.78,"pace":1.35,"traps":7},
+ {"spawn":1.0,"tough":1.0,"boss":1.0,"strike":1.0,"price":1.0,"pace":1.0,"traps":5},
+ {"spawn":1.05,"tough":1.1,"boss":1.04,"strike":1.2,"price":1.06,"pace":.88,"traps":4}]
 var level:=Level.MEDIUM
 var tune:Dictionary=TUNING[Level.MEDIUM]
 
@@ -126,6 +219,7 @@ func set_level(value:int):
 func set_assault(on:bool):
  assault=on
  stages=2 if on else 1
+ hazards=on
  boss_max=ASSAULT_BOSS_HP if on else BOSS_HP
  strike_time=ASSAULT_STRIKE_TIME if on else STRIKE_TIME
  if belt: belt.scaled=on
@@ -155,7 +249,7 @@ var rails_enabled:=true
 var rail_lane:=-1
 var rail_time:=0.0
 var rails:=0
-var impact_id := -1
+var impact_ids:=PackedInt32Array()
 var impact_count := 0
 var impact_y := PackedFloat32Array()
 const MAX_TRACERS := 12
@@ -178,6 +272,7 @@ func _init(selected: Hero = Hero.VEGA,individual:=false,smart_targets:=true):
   sync_targets()
  hero = selected
  impact_y.resize(MAX_TRACERS)
+ impact_ids.resize(MAX_TRACERS)
 
 # Each rank visits all 17 columns once. Uneven strides break up diagonal
 # files. The two-column shift keeps adjacent spawns apart across seams.
@@ -198,7 +293,7 @@ static func enemy_x(id:int,spatial:bool) -> int:
 func enemy_y(i:int) -> float:
  var y:=threats[head+i]
  if repulse_offsets.is_empty(): return y
- var index:=kills+passed+i-repulse_first
+ var index:=first_id+i-repulse_first
  if index<0 or index>=repulse_offsets.size(): return y
  # Only presentation is spread. Rejoin the simulation before the two-second alert.
  var offset:=repulse_offsets[index]
@@ -208,7 +303,7 @@ func enemy_y(i:int) -> float:
  return y+lerpf(spread,offset.x,t*t)
 
 func repel():
- repulse_first=kills+passed
+ repulse_first=first_id
  repulse_offsets.resize(threats.size()-head)
  var stacked:=0
  for i in range(head,threats.size()):
@@ -239,6 +334,117 @@ func boss_visual_y()->float:
  var y:=boss_motion_y()
  return y-138*smoothstep(450,LINE,y) if last_stand_enabled else y
 
+func alive()->int: return threats.size()-head-gone.size()
+
+# Drop fallen raiders once they reach the front of the queue.
+func close_gaps():
+ while head<threats.size() and gone.has(first_id):
+  gone.erase(first_id)
+  head+=1
+  first_id+=1
+
+func fell_raider(i:int):
+ kills+=1
+ if i==head:
+  head+=1
+  first_id+=1
+ else: gone[first_id+i-head]=true
+
+func stand()->float: return stand_x if stand_x<INF else 74.0+196*lane
+
+# The road spans the raiders' columns, so her place on it picks a column.
+func beam_x()->float: return 270+clampf((stand()-270)/132.0,-1,1)*72
+
+func set_manual(on:bool): manual=on
+
+# Losses from a blast. A commander without a squad takes the hit herself.
+func hurt(count:int):
+ if recruits>0:
+  var loss:=mini(recruits,ceili(count*powers.loss_scale()))
+  recruits-=loss
+  casualties+=loss
+  rail_time=0
+ else:
+  health-=1
+  wounds+=1
+  if health<=0: result="Vega fell"
+
+func foe_value(share:float,extra:int)->int: return ceili((extra+recruits*share)*tune.strike)
+
+func tick_foes(dt:float):
+ if stage!=1 or not hazards: return
+ while not foes.blasts.is_empty() and time-foes.blasts[0].at>1.2: foes.blasts.pop_front()
+ if boss>0 or time>=boss_at-3:
+  # The Queen has the deck to herself.
+  if boss>0 and not foes.active.is_empty():
+   for foe in foes.active: foes.burst(3 if foe.kind==Foes.Kind.WALKER else 2,foe.x,foe.y,time,false)
+   foes.active.clear()
+ else:
+  var rate:=shot_damage()/shot_interval()
+  if time>=foes.next_walker:
+   foes.next_walker+=Foes.WALKER_GAP*tune.pace
+   foes.enlist(Foes.Kind.WALKER,time,roundi(rate*1.5))
+  if time>=foes.next_runner:
+   foes.next_runner+=Foes.RUNNER_GAP*tune.pace
+   foes.enlist(Foes.Kind.RUNNER,time,roundi(rate*.34),threats[head] if head<threats.size() else 330.0)
+ for foe:Foes.Foe in foes.active.duplicate():
+  if foe.kind==Foes.Kind.WALKER:
+   foe.y=minf(Foes.HOLD_Y,foe.y+dt*MARCH_SPEED)
+   if time>=foe.fire_at and time<boss_at-3:
+    foe.fire_at=time+Foes.RELOAD*tune.pace
+    var shell:=Foes.Shell.new()
+    shell.from=Vector2(foe.x,foe.y)
+    shell.x=stand()
+    shell.fired=time
+    shell.lands=time+Foes.SHELL_TIME
+    foes.shells.append(shell)
+  else:
+   foe.y+=dt*Foes.RUN_SPEED
+   if foe.y>=Foes.BURST_Y:
+    foes.active.erase(foe)
+    foes.burst(1,foe.x,foe.y,time,true)
+    hurt(foe_value(.12,3))
+ for shell:Foes.Shell in foes.shells.duplicate():
+  if time<shell.lands: continue
+  foes.shells.erase(shell)
+  var close:=absf(stand()-shell.x)<Foes.RADIUS
+  foes.burst(0,shell.x,LINE,time,close)
+  if close: hurt(foe_value(.16,4))
+
+# Auto fire deals with the nearest danger. Aimed fire takes what is in the beam.
+func pick_foe()->Foes.Foe:
+ if foes.active.is_empty() or aim_lane()!=1: return null
+ var best:Foes.Foe=null
+ for foe:Foes.Foe in foes.active:
+  if manual:
+   if absf(foe.x-beam_x())>Foes.BEAM+4: continue
+  elif foe.kind==Foes.Kind.WALKER and head<threats.size() and threats[head]>LINE-190: continue
+  if foe.y<200: continue
+  if best==null or foe.kind>best.kind or (foe.kind==best.kind and foe.y>best.y): best=foe
+ return best
+
+func strike_foe(foe:Foes.Foe,damage:int):
+ aimed_foe=foe
+ foe.hp-=damage
+ foe.hit_at=time
+ target=foe.y
+ if foe.hp>0: return
+ foes.active.erase(foe)
+ kills+=1
+ if foe.kind==Foes.Kind.WALKER:
+  foes.burst(3,foe.x,foe.y,time,false)
+  return
+ foes.burst(2,foe.x,foe.y,time,false)
+ var taken:=0
+ for i in range(head,threats.size()):
+  if threats[i]<foe.y-62 or taken>=18: break
+  if threats[i]>foe.y+62 or gone.has(first_id+i-head): continue
+  if absf(enemy_x(first_id+i-head,true)-foe.x)>44: continue
+  gone[first_id+i-head]=true
+  taken+=1
+ kills+=taken
+ close_gaps()
+
 func activate():
  if result == "" and charge >= 1:
   if hero == Hero.VEGA:
@@ -267,6 +473,13 @@ func sync_targets():
 
 func hit_pickup(damage:int):
  var item:=belt.hit(fired_lane,damage,time)
+ if item.trap:
+  if item.hp==0:
+   trap_hit=time
+   foes.burst(4,74.0+196*fired_lane,item.y,time,true)
+   hurt(item.cost)
+  sync_targets()
+  return
  if item.hp==0:
   var before:=recruits
   recruits=item.total(before)
@@ -326,6 +539,7 @@ func cache_window()->CacheWindow:
  if eta<=reserve or boss_countdown()>0 or boss>0 or recruits==256 or not cache_total():
   return CacheWindow.DEFEND
  var gaps:=ceili(float(cache_hp)/shot_damage())-1
+ if belt and belt.focus[2] and belt.focus[2].trap: return CacheWindow.DEFEND
  var fast:=0
  if hero==Hero.VEGA and boost>volley:
   fast=mini(gaps,floori((boost-volley)/shot_interval()))
@@ -334,10 +548,22 @@ func cache_window()->CacheWindow:
 
 # The Dreadnought towers over the raiders, so it can be hit at any distance.
 func has_target()->bool:
+ if aim_lane()==1 and pick_foe(): return true
  if aim_lane()!=1 or boss>0 or engage_y<=0: return true
  return head<threats.size() and threats[head]>=engage_y
 
+# Index of the first raider standing in the laser, or -1.
+func in_beam()->int:
+ var line:=beam_x()
+ var wide:=Foes.BEAM*powers.beam_scale()
+ for i in range(head,threats.size()):
+  if threats[i]<engage_y: return -1
+  var id:=first_id+i-head
+  if not gone.has(id) and absf(enemy_x(id,true)-line)<=wide: return i
+ return -1
+
 func shoot():
+ aimed_foe=null
  var damage:=shot_damage()
  shot_number += 1
  firing_squad = recruits
@@ -346,6 +572,7 @@ func shoot():
  impact_count = 0
  boss_damage = 0
  target = 327
+ if manual: damage=roundi(damage*Foes.STEADY)
  if belt and fired_lane!=1:
   hit_pickup(damage)
  elif fired_lane == 0:
@@ -365,23 +592,51 @@ func shoot():
    cache_number += 1
    cache_hp = 85 + 12 * recruits
    cache_max = cache_hp
+ elif pick_foe():
+  strike_foe(pick_foe(),damage)
  else:
   target = threats[head] if head < threats.size() and threats[head]>=engage_y else boss_y if boss > 0 else 115.0
   # Raiders are ordered front to back. Stop at the first one out of range.
   var hit := 0
-  var reach:=maxi(1,floori(damage/toughness()))
-  while hit<reach and head+hit<threats.size() and threats[head+hit]>=engage_y: hit+=1
-  impact_id=kills+passed
+  var reach:=maxi(1,floori(damage*powers.reach_scale()/toughness()))
+  var line:=beam_x()
+  var wide:=Foes.BEAM*powers.beam_scale()
+  var i:=head
+  while hit<reach and i<threats.size() and threats[i]>=engage_y:
+   var id:=first_id+i-head
+   if gone.has(id) or (manual and absf(enemy_x(id,true)-line)>wide):
+    i+=1
+    continue
+   if hit<MAX_TRACERS:
+    impact_ids[hit]=id
+    impact_y[hit]=enemy_y(i-head)
+   # Felling the front raider moves the head up to the next index.
+   fell_raider(i)
+   hit+=1
+   i+=1
+  # Allies spend what the beam leaves over on whoever is closest.
+  if manual and hit<reach:
+   var spare:=ceili((reach-hit)*.6)
+   i=head
+   while spare>0 and i<threats.size() and threats[i]>=engage_y:
+    if gone.has(first_id+i-head):
+     i+=1
+     continue
+    if hit<MAX_TRACERS:
+     impact_ids[hit]=first_id+i-head
+     impact_y[hit]=enemy_y(i-head)
+    fell_raider(i)
+    hit+=1
+    spare-=1
+    i+=1
   impact_count=hit
-  for i in mini(hit,MAX_TRACERS):
-   impact_y[i]=enemy_y(i)
-  head += hit
-  kills += hit
+  close_gaps()
   damage = maxi(0,damage-ceili(hit*toughness())) if assault else damage-hit
   if boss > 0:
    damage+=roundi(damage*rails*RAIL_PERCENT/100.0)
    # Her railgun pierces boss armor, making up for a skill without damage.
-   if assault and stages>1 and hero==Hero.NYX: damage=roundi(damage*RAILGUN)
+   if stages>1 and hero==Hero.NYX: damage=roundi(damage*RAILGUN)
+   if hazards: damage=roundi(damage*powers.boss_scale())
    boss_damage=mini(int(boss),damage)
    boss = maxf(0, boss - damage)
    if boss == 0:
@@ -397,7 +652,7 @@ func tick(dt: float):
  casualties=0
  wounds=0
  time += dt
- charge = minf(1, charge + dt / CHARGE_TIME)
+ charge = minf(1, charge + dt * powers.charge_scale() / CHARGE_TIME)
  if belt:
   belt.advance(time,recruits)
   sync_targets()
@@ -419,6 +674,9 @@ func tick(dt: float):
   threats[i] += dt * MARCH_SPEED
  if boss > 0:
   boss_y += dt * boss_speed
+ tick_powers(dt)
+ tick_foes(dt)
+ if result!="": return
  volley -= dt
  if volley <= 0:
   if has_target():
@@ -429,7 +687,9 @@ func tick(dt: float):
   rail_lane=0 if lane==2 else 2
  while head < threats.size() and threats[head] >= LINE:
   head += 1
+  first_id+=1
   passed+=1
+  close_gaps()
   if recruits > 0:
    rail_time=0
    casualties+=1
@@ -478,8 +738,8 @@ func struck()->bool:
  return stage==0 or lane==strike_lane
 
 func strike_loss()->int:
- if stage==1: return ceili(recruits*(DIVE_HIT if struck() else DIVE_MISS)*tune.strike)
- return ceili(recruits*(ASSAULT_STRIKE_SHARE*tune.strike if assault else .25))
+ if stage==1: return ceili(recruits*(DIVE_HIT if struck() else DIVE_MISS)*tune.strike*powers.loss_scale())
+ return ceili(recruits*(ASSAULT_STRIKE_SHARE*tune.strike*powers.loss_scale() if assault else .25))
 
 func boss_eta() -> float:
  return maxf(0.0,(LINE-boss_y)/boss_speed) if boss>0 else INF

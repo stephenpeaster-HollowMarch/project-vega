@@ -19,12 +19,16 @@ class Pickup:
  var maximum:=0
  var effect:=0
  var blocked:=false
+ # A trap costs squad members when shot, and nothing when left alone.
+ var trap:=false
+ var cost:=0
  var skill_percent:=25
  var lap:=-1
  var hit_at:=-10.0
  var broken_at:=-10.0
 
  func caption()->String:
+  if trap: return "−%d"%cost
   if blocked:
    match effect:
     DOUBLE: return "×2 EMPTY"
@@ -37,6 +41,7 @@ class Pickup:
   return "+%d"%effect
 
  func total(count:int)->int:
+  if trap: return maxi(0,count-cost)
   return mini(256,count*2 if effect==DOUBLE else count+maxi(0,effect))
 
 var tracks:=[[],[],[]]
@@ -48,6 +53,18 @@ var smart_targets:=true
 # first hit locks the durability shown to the player.
 var scaled:=false
 var price_scale:=1.0
+# Barrels only ride in on laps that begin after this moment.
+var traps_from:=INF
+var traps_until:=INF
+var trap_every:=5
+var trap_scale:=1.0
+const TRAP_SHOTS:=5
+static func trap_cost(squad:int,scale:float)->int:
+ return clampi(roundi((5+squad*.15)*scale),5,60)
+
+func is_trap(lap:int,i:int,lane:int,seconds:float)->bool:
+ if seconds<traps_from or seconds>=traps_until: return false
+ return (lap*ROWS+i+(2 if lane==2 else 0))%trap_every==0
 static func armor_scale(squad:int,pad:bool)->float:
  var damage:=1+mini(squad,4)+maxi(0,squad-4)/4
  return .3+damage*(.21 if pad else .14)
@@ -55,6 +72,9 @@ static func armor_scale(squad:int,pad:bool)->float:
 func refresh_rewards(squad:int,health:int,charge:float):
  if not smart_targets: return
  for item:Pickup in tracks[2]:
+  if item.trap:
+   item.blocked=false
+   continue
   match item.effect:
    DOUBLE: item.blocked=squad==0
    HEAL: item.blocked=health>=5
@@ -85,6 +105,7 @@ func advance(seconds:float,squad:int):
     if scaled and item.hp>0 and item.hp==item.maximum: price(item,lane,i,squad)
     continue
    item.lap=lap
+   item.trap=is_trap(lap,i,lane,seconds)
    item.maximum=(1+item.effect*2 if lane==0 else ARMOR[i])
    item.hp=item.maximum if squad<256 else 0
    item.hit_at=-10
@@ -93,6 +114,12 @@ func advance(seconds:float,squad:int):
  for lane in [0,2]: select_target(lane)
 
 func price(item:Pickup,lane:int,i:int,squad:int):
+ if item.trap:
+  # A brief stray burst is forgiven. Standing there is not.
+  item.cost=trap_cost(squad,trap_scale)
+  item.maximum=TRAP_SHOTS*(1+mini(squad,4)+maxi(0,squad-4)/4)
+  item.hp=item.maximum
+  return
  item.maximum=maxi(1,roundi((1+item.effect*2 if lane==0 else ARMOR[i])*armor_scale(squad,lane==0)*price_scale))
  item.hp=item.maximum
 
@@ -104,6 +131,8 @@ func select_target(lane:int):
  var best:=INF
  for item:Pickup in tracks[lane]:
   if item.blocked or item.hp<=0 or item.y<240 or item.y>600: continue
+  # The gun only reaches a barrel once it rolls up close.
+  if item.trap and (item.y<370 or item.y>540): continue
   var distance:=absf(item.y-450)
   if distance<best:
    best=distance

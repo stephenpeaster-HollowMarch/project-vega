@@ -133,6 +133,31 @@ func frame():
    index=(index+1)%180
  last=now
 
+# Everything a recording needs to be replayed and compared.
+func describe(game)->Dictionary:
+ var b=game.b
+ var state={"reach":game.Formation.REACH,"rails":b.rails,"rail_lane":b.rail_lane,"rail_time":b.rail_time,"lane":b.lane,"x":game.x,"seconds":b.time,"squad":b.recruits,
+  "hp":b.health,"kills":b.kills,"enemies":b.alive(),
+  "front":b.threats[b.head] if b.threats.size()>b.head else null,
+  "strike_left":b.strike_left,"boss_hp":b.boss,"boss_y":b.boss_y,"charge":b.charge,"boost":b.boost,
+  "cache_hp":b.cache_hp,"cache_number":b.cache_number,"small_hp":b.small_hp,"result":b.result}
+ if b.belt:
+  state.conveyor=b.belt.snapshot()
+  state.smart_targets=b.belt.smart_targets
+  state.engage_y=b.engage_y
+  state.assault=b.assault
+  state.stages=b.stages
+  state.level=b.level
+  state.stage=b.stage
+  state.hazards=b.hazards
+  state.manual=b.manual
+  state.foes=b.foes.snapshot()
+  state.powers=Array(b.powers.owned)
+  state.strikes=b.powers.strikes
+  state.wall=b.powers.wall
+ if game.battlefield: state.steering=Marshalls.raw_to_base64(game.run_goals)
+ return state
+
 func open(game):
  capturing=true
  # Wait for this exact simulation tick to render without any panel on top.
@@ -156,20 +181,7 @@ func open(game):
  for us in ordered: total+=us
  var fps:=roundi(1000000.0*ordered.size()/maxi(total,1))
  var peak:=roundi(sorted[-1]/1000.0) if total else 0
- var state={"reach":game.Formation.REACH,"rails":b.rails,"rail_lane":b.rail_lane,"rail_time":b.rail_time,"lane":b.lane,"x":game.x,"seconds":b.time,"squad":b.recruits,
-  "hp":b.health,"kills":b.kills,"enemies":b.threats.size()-b.head,
-  "front":b.threats[b.head] if b.threats.size()>b.head else null,
-  "strike_left":b.strike_left,"boss_hp":b.boss,"boss_y":b.boss_y,"charge":b.charge,"boost":b.boost,
-  "cache_hp":b.cache_hp,"cache_number":b.cache_number,"small_hp":b.small_hp,"result":b.result}
- if b.belt:
-  state.conveyor=b.belt.snapshot()
-  state.smart_targets=b.belt.smart_targets
-  state.engage_y=b.engage_y
-  state.assault=b.assault
-  state.stages=b.stages
-  state.level=b.level
-  state.stage=b.stage
- if game.battlefield: state.steering=Marshalls.raw_to_base64(game.run_goals)
+ var state:=describe(game)
  var hero:String=game.PILOTS[game.selected]
  report={"nonce":Crypto.new().generate_random_bytes(16).hex_encode(),"build":"breakwater-03",
   "hero":hero,"state":state,"tick":game.history.size(),"inputs":game.history.get_string_from_ascii(),
