@@ -17,7 +17,7 @@ const FALL:=.62 # seconds a missile takes to come down
 const BURN:=1.25 # seconds a blast takes to burn out
 const SCAR:=3.2 # seconds a crater stays
 # How long each of the twenty painted blast frames is held.
-const PACE:=[.02,.02,.03,.03,.03,.04,.04,.05,.05,.05,.06,.06,.07,.08,.09,.09,.10,.10,.12,.12]
+const PACE:=[.012,.012,.016,.02,.025,.04,.05,.05,.05,.05,.06,.06,.07,.08,.09,.09,.10,.10,.12,.12]
 var batch:=MultiMesh.new()
 var paint:=ShaderMaterial.new()
 var node:=MultiMeshInstance3D.new()
@@ -120,7 +120,7 @@ func blast(at:Vector3,wide:float,age:float,mirror:bool):
  var k:=frame_at(age)
  if k>=PACE.size(): return
  var cell:=Color((k%5)*384.0/SHEET,floorf(k/5.0)*384.0/SHEET,384.0/SHEET,384.0/SHEET)
- var grow:=lerpf(.55,1.0,smoothstep(0,.12,age))
+ var grow:=lerpf(.74,1.0,smoothstep(0,.09,age))
  # The fire stands on the road at 84 hundredths of the frame.
  var tall:=wide*grow
  stand(at+UP*tall*.34,(-tall if mirror else tall),tall,0,cell,Color.WHITE)
@@ -149,6 +149,10 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
    "volley": volley(b,spot,titan,grown)
  if b.artillery(): single(b,spot,titan,grown)
  # Far blasts first, so the near ones cover them.
+ for s in scars:
+  # The bite of the impact: a short warm glow on the spot, never the screen.
+  var age:float=b.time-s[1]
+  if age>=0 and age<.22: stand(s[0]+UP*s[2]*.5+Vector3(0,0,1),s[2]*3.4,s[2]*3.4,0,Color(-1,3,0,0),Color(1,.80,.46,1-age/.22))
  for s in scars: blast(s[0]+Vector3(0,0,1.2),s[2]*2.0,b.time-s[1],s[3])
  batch.visible_instance_count=used
  node.visible=used>0
@@ -161,7 +165,7 @@ func rain(b:Battle,spot:Callable,pods:Array,grown:float):
  if cycle.phase!=cycle.Phase.WARNING:
   if noted!=b.special_at and cycle.phase==cycle.Phase.ACTIVE:
    noted=b.special_at
-   for zone in cycle.zones: scar(spot.call(zone.center.x,zone.center.y),b.special_at+absf(zone.center.x-270)*.0006,zone.radius*b.ACROSS*2)
+   for zone in cycle.zones: scar(spot.call(zone.center.x,zone.center.y),b.special_at+absf(zone.center.x-270)*.0002,zone.radius*b.ACROSS*2)
   return
  var gone:float=(cycle.warned-cycle.ticks_left)/60.0
  var left:float=cycle.ticks_left/60.0

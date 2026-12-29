@@ -32,6 +32,7 @@ var slams=preload("res://src/slams.gd").new()
 var last_stand=preload("res://src/last_stand.gd").new()
 var knock=preload("res://src/knock.gd").new()
 const SOUND_BUTTON:=Rect2(68,704,404,58)
+const SHAKE_BUTTON:=Rect2(68,784,404,58)
 # Every fifty soldiers the count slams onto the road once per run.
 const MARK_STEP:=50
 const MARK_FIRST:=100
@@ -359,7 +360,15 @@ func _ready():
  get_tree().physics_frame.connect(wake)
  RenderingServer.frame_post_draw.connect(note_work)
  if save_records and FileAccess.file_exists("user://muted.txt"): sound.set_muted(true)
+ if save_records and FileAccess.file_exists("user://shake.txt"): shake_step=clampi(int(FileAccess.get_file_as_string("user://shake.txt")),0,2)
  sound.music("menu")
+
+# How strongly the picture shakes: full, low or not at all.
+var shake_step:=0
+func next_shake():
+ shake_step=(shake_step+1)%3
+ if save_records: FileAccess.open("user://shake.txt",FileAccess.WRITE).store_string(str(shake_step))
+ queue_redraw()
 
 func toggle_sound():
  sound.set_muted(not sound.muted)
@@ -563,6 +572,14 @@ func shake_at(seconds:float)->Vector2:
  for hit in [[b.last_strike,.55,1.0 if b.last_dodge!=b.last_strike else .35],[b.boss_at+.72 if b.boss>0 else -10.0,.6,.85],[jolted_at,.28,.42]]:
   var age:float=seconds-hit[0]
   if age>=0 and age<hit[1]: trauma=maxf(trauma,hit[2]*(1-age/hit[1]))
+ if b.special and b.artillery():
+  # His shells jolt the bridge as they land, the beam makes it tremble.
+  var since:float=seconds-b.special_at
+  if b.special.kind=="missiles" and since>=0 and since<.6: trauma=maxf(trauma,.85*(1-since/.6))
+  if b.special.kind=="laser" and b.special_on and b.special.phase==1: trauma=maxf(trauma,.34)
+  for shot in b.special.shots:
+   var ago:float=seconds-shot.blown
+   if shot.blown>0 and ago>=0 and ago<.45: trauma=maxf(trauma,.70*(1-ago/.45))
  var crossed:float=b.time-b.picked_at
  if crossed>=0 and crossed<.5: trauma=maxf(trauma,.8*(1-crossed/.5))
  if finish_time>=0 and b.result=="Bridge secured": trauma=maxf(trauma,knockout.shake(finish_time) if b.fierce else 1-finish_time/.8)
@@ -573,7 +590,7 @@ func shake_at(seconds:float)->Vector2:
  if b.fierce and b.stage>0 and cleared<3: trauma=maxf(trauma,knockout.shake(cleared))
  elif cleared>=0 and cleared<.9: trauma=maxf(trauma,1-cleared/.9)
  var clock:=seconds+maxf(0,finish_time)
- return Vector2(sin(clock*71)+.5*sin(clock*113+1),cos(clock*83)+.5*sin(clock*127))*8*trauma*trauma
+ return Vector2(sin(clock*71)+.5*sin(clock*113+1),cos(clock*83)+.5*sin(clock*127))*8*trauma*trauma*[1.0,.4,0.0][shake_step]
 
 var jolted_at:=-10.0
 
@@ -719,6 +736,7 @@ func _input(e):
   elif battlefield and click and e.pressed and VIEW_BUTTON.has_point(e.position):
    toggle_graphics()
   elif click and e.pressed and SOUND_BUTTON.has_point(e.position): toggle_sound()
+  elif click and e.pressed and SHAKE_BUTTON.has_point(e.position): next_shake()
   elif click and e.pressed and EXIT_RUN.has_point(e.position):
    sound.music("menu")
    set_break(false)
@@ -1025,7 +1043,7 @@ func shell_escape(target:float)->String:
 
 func draw_threat_marks():
  # The decals live on the road. Up here a beam points each one out.
- if b.boss>0 and b.stage==Battle.Boss.DREADNOUGHT and b.strike_left>0 and b.fierce:
+ if b.boss>0 and b.stage==Battle.Boss.DREADNOUGHT and b.strike_left>0 and b.fierce and not b.artillery():
   # Both cannons sight on the mark before they fire.
   var f:float=1-b.strike_left/b.strike_time
   var mark_at:=deck_point(b.mark_x,b.mark_y,.2)
@@ -1055,7 +1073,8 @@ func draw_shell_warning():
  var imminent=null
  for shell in b.foes.shells:
   if b.on_spot(shell.x,shell.y,Battle.Foes.RADIUS) and (imminent==null or shell.lands<imminent.lands): imminent=shell
- if imminent!=null:
+ # The mark on the road says it all. Only old recordings keep the prompt.
+ if imminent!=null and not b.fierce:
   var left:=maxf(0,imminent.lands-b.time)
   var tint:=GOLD if left>.8 else RED
   var action:=shell_escape(imminent.x) if b.foes.shells.size()==1 else "MOVE"
@@ -1572,7 +1591,7 @@ func draw_front():
   draw_line(Vector2(5,y),Vector2(535,y),tint if eta<=2.0 else RED,4 if urgent else 2)
  if b.strike_left>0:
   draw_strike()
- elif eta<=2.0 and not (b.fierce and b.boss>0 and eta==b.boss_eta()):
+ elif eta<=2.0 and not b.fierce:
   # Flank indicators leave the leading row visible, including during dense waves.
   for side in [-1,1]:
    var pos:=Vector2(270+side*146,y-35)
@@ -2129,6 +2148,8 @@ func _draw():
    label(270,661,"Switch to 2D" if in_3d() else "Switch to 3D",20,BLUE)
   bevel(SOUND_BUTTON,BLUE)
   label(270,741,"Sound: Off" if sound.muted else "Sound: On",20,BLUE)
+  bevel(SHAKE_BUTTON,BLUE)
+  label(270,821,"Screen shake: "+["Full","Low","Off"][shake_step],20,BLUE)
 
 # The fight is over. Advance only the presentation clock until results open.
 func draw_knockout(since:float):

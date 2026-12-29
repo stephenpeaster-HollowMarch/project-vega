@@ -159,7 +159,7 @@ func tick_obstacle():
 
 # The train cares for nobody: raiders on its track go down.
 func run_over():
- if not obstacle.train or time<obstacle.born+obstacle.WARN: return
+ if not obstacle.train or time<obstacle.born+obstacle.warn: return
  var lead:=obstacle.front(time)
  var taken:=0
  for i in range(head,threats.size()):

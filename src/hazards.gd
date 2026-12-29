@@ -6,6 +6,7 @@ extends RefCounted
 # metres, across it in the commander's own units.
 # The last wave sends a war train down one half of the road instead.
 const WARN:=1.7 # the marked path is shown this long before they move
+const FIRST:=.5 # and this much longer the first time she ever meets them
 const PACE:=16.5
 const TRAIN_PACE:=36.0
 const TRAIN_LONG:=27.0
@@ -14,6 +15,7 @@ const BETWEEN:=[27.0,25.0,23.0] # metres from one gate to the next, by wave
 const DEEP:=.8
 const BODY:=9.0
 var born:=INF
+var warn:=WARN
 var count:=2
 var gap:=27.0
 var side:=1.0 # which side the first gate blocks, or the train takes
@@ -23,6 +25,7 @@ var cleared:=false
 
 func begin(wave:int,now:float,pick:int):
  born=now
+ warn=WARN+(FIRST if wave==0 else 0.0)
  train=wave==2
  count=1 if train else 2+clampi(wave,0,2)
  gap=BETWEEN[clampi(wave,0,2)]
@@ -32,7 +35,7 @@ func begin(wave:int,now:float,pick:int):
 
 func pace()->float: return TRAIN_PACE if train else PACE
 
-func front(now:float)->float: return FAR+pace()*maxf(0,now-born-WARN)
+func front(now:float)->float: return FAR+pace()*maxf(0,now-born-warn)
 
 func deep()->float: return TRAIN_LONG if train else DEEP
 
@@ -52,7 +55,7 @@ func open_x(gate:int)->float:
  return 118.0 if blocks_right(gate) else 422.0
 
 func touches(now:float,x:float,z:float)->bool:
- if now<born+WARN: return false
+ if now<born+warn: return false
  for gate in count:
   var at:=front(now)-gap*gate
   var reach:=span(gate)
