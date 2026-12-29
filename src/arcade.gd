@@ -15,6 +15,7 @@ const COIN_TURN:=preload("res://assets/arcade/coin-turn.png")
 const STAGES:=preload("res://assets/arcade/stages.jpg")
 const KNOB:=preload("res://assets/arcade/knob.png")
 const PIECES:=preload("res://assets/arcade/pieces.png")
+const BUTTONS:=preload("res://assets/arcade/button.png")
 const CABINET:=preload("res://assets/arcade/cabinet.png")
 # Filmed clips of her on the ground: out of breath, back on her feet, sulking.
 enum Act { PANT, RISE, SULK }
@@ -66,6 +67,7 @@ var clock:=0.0
 var age:=0.0 # since this screen came up
 var coin_at:=-1.0
 var press_at:=-1.0
+var pushed_at:=-10.0 # on the clock that never stands still
 var hero:=0
 var score:=0
 var won:=false
@@ -325,7 +327,7 @@ func tap_continue(at:Vector2,go:bool):
    held_at=number()
    coin_at=age
    sound.call("coin",2)
-  elif START.has_point(at): sound.call("ui_back",-4,.8)
+  elif START.has_point(at): knock()
   elif Rect2(0,0,140,60).has_point(at): board()
  elif age-coin_at>DROP and (go or START.has_point(at)): press()
 
@@ -336,8 +338,14 @@ func insert():
  coin_at=clock
  sound.call("coin",2)
 
+# Without a coin it only goes down and comes back.
+func knock():
+ pushed_at=clock
+ sound.call("ui_back",-4,.8)
+
 func press():
  press_at=age
+ pushed_at=clock
  sound.call("slap",2)
  slapped.emit()
 
@@ -393,7 +401,7 @@ func tap_menu(at:Vector2,go:bool,e:InputEvent):
  if coin_at<0:
   # Any tap on the glass or the coin pays. The dead button only knocks.
   if go or on_coin(at) or at.x>=0 and Rect2(place()+GLASS.position*zoom(),GLASS.size*zoom()).has_point(at): insert()
-  elif on_button(at): sound.call("ui_back",-4,.8)
+  elif on_button(at): knock()
   return
  if not picking: return
  if go or on_button(at):
@@ -668,18 +676,19 @@ func draw_cabinet():
  pen.draw_texture_rect_region(CABINET,Rect2(sheet.position.x,sheet.position.y-900,sheet.size.x,901),Rect2(0,0,1024,3))
  pen.draw_texture_rect_region(CABINET,Rect2(sheet.position.x,sheet.end.y-1,sheet.size.x,900),Rect2(0,TALL_ART-3,1024,3))
  draw_stick()
- if show in [Show.BOARD,Show.MENU] and far>.9:
-  # The button on the panel begs to be hit.
+ if show in [Show.BOARD,Show.MENU,Show.DIVE]:
+  # The button on the panel begs to be hit. It is the same one at every distance,
+  # also while the picture rushes into the glass.
   var near:=size/HANG
   var hit:=corner+BUTTON*size
   var beat:=.5+.5*sin(clock*6)
   # It lights up for a coin, and to confirm the letters.
-  var lit:=paid() or typing
+  var lit:=paid() or typing or show==Show.DIVE
   if lit: glow(hit,Vector2(90,56)*near*(1+.08*beat),Color(.25,1,.25,.55+.35*beat))
   if not lit:
    for s in 4: glow(hit+Vector2(0,26+10*s)*near,Vector2(58-3*s,16)*near,Color(0,0,0,.30-.05*s))
-  var part:=2 if press_at>=0 else 1 if lit else 0
-  pen.draw_texture_rect_region(PIECES,Rect2(hit-Vector2(58,54)*near,Vector2(116,102)*near),Rect2(part*341,0,341,300))
+  push_button(Rect2(hit-Vector2(58,54)*near,Vector2(116,102)*near),lit)
+ if show in [Show.BOARD,Show.MENU] and far>.9:
   if not typing and show==Show.BOARD:
    chip(Rect2(10,10,122,44),"MENU")
    chip(Rect2(408,10,122,44),"NOTE")
@@ -873,6 +882,17 @@ func spin_coin(at:Vector2,r:float,go:float):
  var frame:=int(turn_to)
  pen.draw_texture_rect_region(COIN_TURN,Rect2(at-Vector2.ONE*r*1.02,Vector2.ONE*r*2.04),Rect2((frame%8)*208,(frame/8)*208,208,208))
 
+# The one green button. Pressing it only moves its cap: down at once, held for a
+# moment, and back up. Its light is a matter of what is going on, not of the press.
+const DOWN:=.05
+const HOLD:=.13
+const UP:=.14
+func push_button(place:Rect2,lit:bool):
+ var deep:=0.0
+ var since:=clock-pushed_at
+ if since>=0 and since<DOWN+HOLD+UP: deep=clampf(since/DOWN,0,1) if since<DOWN+HOLD else 1-(since-DOWN-HOLD)/UP
+ pen.draw_texture_rect_region(BUTTONS,place,Rect2(roundi(deep*4)*341,300 if lit else 0,341,300))
+
 func draw_button(since:float):
  var lit:=since>=DROP
  var flash:=exp(-(since-DROP)*5) if lit else 0.0
@@ -881,8 +901,7 @@ func draw_button(since:float):
  if lit: glow(middle,Vector2(230,150)*(1+.10*pulse),Color(.3,1,.28,.55+.3*pulse))
  else: glow(middle+Vector2(0,44),Vector2(160,60),Color(0,0,0,.6))
  var size:=.86+.015*pulse+.07*flash
- var part:=2 if press_at>=0 else 1 if lit else 0
- pen.draw_texture_rect_region(PIECES,Rect2(middle-Vector2(170.5,150)*size,Vector2(341,300)*size),Rect2(part*341,0,341,300))
+ push_button(Rect2(middle-Vector2(170.5,150)*size,Vector2(341,300)*size),lit)
  if flash>.02:
   for k in 22:
    var spot:=middle+Vector2.from_angle(k*2.4)*(60+230*(1-flash)*(.6+.2*(k%3)))*Vector2(1,.6)
