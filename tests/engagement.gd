@@ -22,14 +22,14 @@ func run(pilot:int,engage:float)->Dictionary:
 func _init():
  # Old shared-track rules keep unlimited range.
  assert(Battle.new().engage_y==0 and Battle.new(0,true).engage_y==Battle.ENGAGE_Y)
- # Hold fire without spending the shot, then fire as soon as one arrives.
+ # She fires from the first raider on the bridge. Rounds that fall short do no harm.
  var b=Battle.new(0,true)
  b.threats.append(Battle.ENGAGE_Y-10)
  for i in 3: b.tick(1.0/60)
- assert(b.shot_number==0 and b.kills==0 and b.flash<=0)
+ assert(b.shot_number==1 and b.kills==0 and b.impact_count==0)
  while b.threats.size()>b.head and b.threats[b.head]+Battle.MARCH_SPEED/60<Battle.ENGAGE_Y: b.tick(1.0/60)
- b.tick(1.0/60)
- assert(b.shot_number==1 and b.kills==1)
+ for i in 12: b.tick(1.0/60)
+ assert(b.kills==1)
  # A strong volley stops at the edge of its range.
  b=Battle.new(0,true)
  b.recruits=200

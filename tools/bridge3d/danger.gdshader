@@ -24,7 +24,10 @@ void fragment() {
   c = vec3(0.30, 1.0, 0.62) * (0.65 + arrow); a = inside * (0.20 + 0.45 * arrow) + inside * smoothstep(0.84, 0.97, abs(at.x)) * 0.8;
  } else {
   // A laser grid laid over the road, brighter as the blow comes closer.
-  vec2 g = abs(fract(metres * 0.62) - 0.5);
+  // It rolls at her on a strip, and turns with the drum of light on a circle.
+  float ca = cos(clock * 0.9), sa = sin(clock * 0.9);
+  vec2 cloth = strip > 0.5 ? metres - vec2(0.0, clock * 5.0) : mat2(vec2(ca, sa), vec2(-sa, ca)) * metres;
+  vec2 g = abs(fract(cloth * 0.62) - 0.5);
   float grid = smoothstep(0.455, 0.49, max(g.x, g.y));
   float node = smoothstep(0.13, 0.05, length(0.5 - g));
   c = hot; a = inside * mix(0.24, 0.44, ready) * (0.85 + 0.15 * pulse);
@@ -32,18 +35,22 @@ void fragment() {
   c = mix(c, vec3(1.0, 0.9, 0.85), node * inside); a = max(a, inside * node * 0.85);
   if (strip > 0.5) {
    float rail = smoothstep(0.93, 0.96, abs(at.x)) * inside;
-   float run = fract(metres.y * 0.16 + abs(at.x) * 0.55 - clock * 1.5);
-   float chevron = smoothstep(0.03, 0.0, abs(run - 0.5) - 0.09) * step(abs(at.x), 0.80);
-   c = mix(c, vec3(1.0, 0.72, 0.66), chevron); a = max(a, chevron * 0.72 * inside);
+   float run = fract(metres.y * 0.16 + abs(at.x) * 0.55 - clock * mix(1.3, 2.0, step(0.6, ready)));
+   float chevron = smoothstep(0.03, 0.0, abs(run - 0.5) - 0.13) * step(abs(at.x), 0.86);
+   c = mix(c, vec3(1.0, 0.80, 0.72), chevron); a = max(a, chevron * 0.92 * inside);
    c = mix(c, vec3(1.0, 0.86, 0.80), rail); a = max(a, rail);
   } else {
    float turn = atan(at.y, at.x) / 6.2832;
    for (int k = 0; k < 3; k++) {
     float f = float(k);
-    float arcs = step(0.20 + 0.1 * f, fract(turn * (3.0 + f) + clock * (mod(f, 2.0) < 0.5 ? 0.28 : -0.40)));
+    float arcs = step(0.20 + 0.1 * f, fract(turn * (3.0 + f) + clock * (mod(f, 2.0) < 0.5 ? 1.1 : -1.5)));
     float hoop = ring(r, 0.42 + 0.20 * f, 0.016) * arcs;
     c = mix(c, vec3(1.0, 0.72, 0.68), hoop); a = max(a, hoop * 0.9);
    }
+   // Rings of light run in towards the middle, faster near the end.
+   float inward = fract(r * 1.6 + clock * mix(0.9, 1.7, step(0.6, ready)));
+   float wave = smoothstep(0.80, 0.98, inward) * inside * 0.55;
+   c = mix(c, vec3(1.0, 0.60, 0.52), wave); a = max(a, wave);
    // Cross hairs close in on the middle.
    float hair = max(smoothstep(0.02, 0.0, abs(at.x)), smoothstep(0.02, 0.0, abs(at.y))) * step(mix(0.62, 0.10, ready), r) * step(r, mix(0.88, 0.34, ready));
    c = mix(c, vec3(1.0, 0.95, 0.90), hair); a = max(a, hair);

@@ -62,6 +62,7 @@ func _init(parent:Node3D):
  var ink:=ShaderMaterial.new()
  ink.shader=paint.shader
  ink.set_shader_parameter("sheet",art)
+ ring_ink=ink
  ink.render_priority=-1
  ring_node.multimesh=rings
  ring_node.material_override=ink
@@ -143,6 +144,9 @@ func blast(at:Vector3,wide:float,age:float,mirror:bool):
 # What burns this frame: place on the road, reach and strength. The squad, the
 # commander and the raiders are lit by it.
 const FIRES:=8
+# The laser for the squad's nerves: how alarmed they are, where the beam is.
+var alarm:=0.0
+var beam_x:=INF
 var fires:=PackedVector4Array()
 func burn(at:Vector3,reach:float,strength:float):
  if strength>.02 and fires.size()<FIRES: fires.append(Vector4(at.x,at.z,reach,strength))
@@ -164,18 +168,24 @@ func dust(at:Vector3,wide:float,age:float,id:float,front:bool):
   var late:=age-.16-.07*j
   if late>0: puff(at+UP*wide*(1.05+.55*late+.16*j)+Vector3(sin(j*2.4+id*5)*wide*.42,0,.6),wide*.66,late/1.25,fposmod(id+j*.43,1),Color(.25,.21,.21))
 
-func scar(at:Vector3,when:float,wide:float):
+# half: how far from its middle the squad had to clear.
+func scar(at:Vector3,when:float,wide:float,half:=-1.0):
  if scars.size()>=24: scars.pop_front()
- scars.append([at,when,wide,scars.size()%2==1])
+ scars.append([at,when,wide,scars.size()%2==1,half if half>0 else wide*.5])
 
 # spot turns a battle place into metres. titan: his body. grown: how large he
 # stands.
+var ring_ink:ShaderMaterial
+func lights_clock(now:float): ring_ink.set_shader_parameter("clock",now)
+
 func sync(b:Battle,spot:Callable,titan,grown:float):
  used=0
  ringed=0
  covers.clear()
  fires.clear()
  threats.clear()
+ alarm=0.0
+ beam_x=INF
  if b.time<seen: scars.clear()
  seen=b.time
  while not scars.is_empty() and b.time-scars[0][1]>SCAR: scars.pop_front()
@@ -210,6 +220,9 @@ func rain(b:Battle,spot:Callable,pods:Array,grown:float):
  var cycle=b.special
  var n:int=cycle.zones.size()
  if cycle.phase!=cycle.Phase.WARNING:
+  # Still deadly while they land.
+  if cycle.phase==cycle.Phase.ACTIVE:
+   for zone in cycle.zones: cover(spot.call(zone.center.x,zone.center.y),Vector2(zone.radius*b.ACROSS,zone.radius*b.ACROSS*.8),false,1.0)
   if noted!=b.special_at and cycle.phase==cycle.Phase.ACTIVE:
    noted=b.special_at
    for zone in cycle.zones: scar(spot.call(zone.center.x,zone.center.y),b.special_at+absf(zone.center.x-270)*.0002,zone.radius*b.ACROSS*2)
@@ -225,10 +238,12 @@ func rain(b:Battle,spot:Callable,pods:Array,grown:float):
   var fired:float=.60+.09*i
   var ready:=clampf((gone-fired)/maxf(.1,gone+left-fired),0,1)
   var pop:=smoothstep(fired-.05,fired+.14,gone)
+  # The green floor spares every circle from the start, also the ones still to come.
+  if pop<=.02 and gone>.55: cover(land,Vector2(wide*.5,wide*.4),false,.02)
   if pop>0:
    var bounce:=lerpf(1.35,1.0,pop)
    mark(land,wide*bounce,wide*.8*bounce,Color(-1,1,ready,beat(gone-fired,gone+left-fired)),Color(RED,pop))
-   cover(land,Vector2(wide*.5,wide*.4),false,pop)
+   if pop>.02: cover(land,Vector2(wide*.5,wide*.4),false,pop)
    threats.append([land,wide*.5,gone-fired])
    mark(land,wide*.9,wide*.72,Color(-1,0,smoothstep(.35,1,ready),0),Color(1,1,1,pop))
   # Up out of the shoulder.
@@ -270,7 +285,7 @@ func sweep(b:Battle,eye:Vector3,grown:float):
  var r:Rect2=cycle.zones[0].rect
  var ahead:bool=cycle.safe_y<r.position.y
  var top:=Battle.depth(r.position.y-(0 if ahead else 40))
- var low:=Battle.depth(r.end.y+(24 if ahead else 0))
+ var low:=Battle.depth(r.end.y+(24 if ahead else 8))
  var middle:=Vector3(0,0,(top+low)*.5)
  var clock:=fposmod(b.time,60.0)
  if cycle.phase==cycle.Phase.WARNING:
@@ -278,6 +293,7 @@ func sweep(b:Battle,eye:Vector3,grown:float):
   var gone:float=(cycle.warned-cycle.ticks_left)/60.0
   mark(middle,EDGE*2,low-top,Color(-1,5,f,clock),Color(RED,smoothstep(0,.12,f)*lerpf(.62,1,beat(gone,cycle.warned/60.0))))
   cover(middle,Vector2(EDGE,(low-top)*.5),true,smoothstep(0,.12,f))
+  alarm=gone
   # The visor gathers light until it is almost white.
   var glow:=grown*lerpf(.3,3.2,f*f)*(1+.10*sin(b.time*38))
   stand(eye,glow*1.5,glow*1.5,0,Color(-1,3,0,0),Color(1,.10,.06,.35+.6*f))
@@ -288,6 +304,8 @@ func sweep(b:Battle,eye:Vector3,grown:float):
  var hit:=Vector3(x,.1,middle.z)
  mark(middle,EDGE*2,low-top,Color(-1,5,1,clock),Color(RED,.55*(1-go)))
  cover(middle,Vector2(EDGE,(low-top)*.5),true,1-go)
+ alarm=9.0
+ beam_x=x
  # The road burns where it has been.
  var seconds:float=1.3
  for k in 13:
@@ -313,7 +331,7 @@ func volley(b:Battle,spot:Callable,titan,grown:float):
   if shot.blown>=0:
    if shot.blown>noted:
     noted=shot.blown
-    scar(land,shot.blown,wide*.86)
+    scar(land,shot.blown,wide*.86,wide*.5)
    continue
   var age:float=(cycle.beat-shot.fired)/60.0
   var flight:float=(shot.lands-shot.fired)/60.0
@@ -321,6 +339,7 @@ func volley(b:Battle,spot:Callable,titan,grown:float):
   var pop:=smoothstep(0,.12,age)
   mark(land,wide*lerpf(1.35,1,pop),wide*.8*lerpf(1.35,1,pop),Color(-1,1,t,beat(age,flight)),Color(RED,pop))
   cover(land,Vector2(wide*.5,wide*.4),false,pop)
+  threats.append([land,wide*.5,age])
   mark(land,wide*.8,wide*.64,Color(-1,0,smoothstep(.3,1,t),0),Color(1,1,1,pop))
   var mouth:Vector3=titan.cannon(shot.side)
   shell(mouth,land,age,t,grown,b.time,i)
@@ -345,7 +364,7 @@ const AIR:=1.35
 var fired_last:=-10.0
 func single(b:Battle,spot:Callable,titan,grown:float):
  if b.last_strike>fired_last and b.last_strike>b.boss_at:
-  if b.time-b.last_strike<.3: scar(spot.call(b.last_mark,b.mark_y),b.last_strike,4.4)
+  if b.time-b.last_strike<.3: scar(spot.call(b.last_mark,b.mark_y),b.last_strike,4.4,b.MARK_HALF*b.ACROSS)
  fired_last=b.last_strike
  if b.boss<=0 or b.strike_left<=0 or b.special_on: return
  var land:Vector3=spot.call(b.mark_x,b.mark_y)
@@ -354,6 +373,7 @@ func single(b:Battle,spot:Callable,titan,grown:float):
  var pop:=smoothstep(0,.14,gone)
  mark(land,wide*lerpf(1.35,1,pop),wide*.8*lerpf(1.35,1,pop),Color(-1,1,1-b.strike_left/b.strike_time,beat(gone,b.strike_time)),Color(RED,pop))
  cover(land,Vector2(wide*.5,wide*.4),false,pop)
+ threats.append([land,wide*.5,gone])
  var age:float=AIR-b.strike_left
  if age<0: return
  mark(land,wide*.7,wide*.56,Color(-1,0,smoothstep(.2,1,age/AIR),0),Color(1,1,1,smoothstep(0,.2,age)))

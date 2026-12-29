@@ -13,8 +13,54 @@ var box:ArrayMesh
 var parent:Node3D
 var used:=0
 
+# The safe floor: everywhere she can stand that no mark covers.
+const HOLES:=12
+var haven:=MeshInstance3D.new()
+var haven_paint:=ShaderMaterial.new()
+var room:=Rect2()
+var holes:=PackedVector4Array()
+func shelter(marks:Array,reach:Rect2,seconds:float):
+ holes.clear()
+ var solid:=0.0
+ for zone in marks:
+  if zone[3]<=.01 or holes.size()==HOLES: continue
+  solid=maxf(solid,zone[3])
+  holes.append(Vector4(zone[0].x,zone[0].z,-zone[1].x if zone[2] else zone[1].x,zone[1].y))
+ haven.visible=solid>0
+ if solid<=0: return
+ room=reach
+ haven.position=Vector3(reach.get_center().x,.15,reach.get_center().y)
+ haven.scale=Vector3(reach.size.x,1,reach.size.y)
+ haven_paint.set_shader_parameter("count",holes.size())
+ var padded:=holes.duplicate()
+ padded.resize(HOLES)
+ haven_paint.set_shader_parameter("holes",padded)
+ haven_paint.set_shader_parameter("room",Vector4(reach.position.x,reach.position.y,reach.end.x,reach.end.y))
+ haven_paint.set_shader_parameter("strength",clampf(solid,0,1))
+ haven_paint.set_shader_parameter("clock",fposmod(seconds,600.0))
+
+# Is this spot green? The same sum as the shader, for the tests.
+func green(x:float,z:float)->bool:
+ if not haven.visible or not room.has_point(Vector2(x,z)): return false
+ for hole in holes:
+  var q:=Vector2(x-hole.x,z-hole.y)
+  var h:=Vector2(absf(hole.z),hole.w)
+  if hole.z<0:
+   if absf(q.x)<=h.x+.12 and absf(q.y)<=h.y+.12: return false
+  elif (q/h).length()<=1+.12/minf(h.x,h.y): return false
+ return true
+
 func _init(node:Node3D):
  parent=node
+ haven_paint.shader=preload("res://stage/haven.gdshader")
+ haven_paint.render_priority=-3
+ var sheet:=PlaneMesh.new()
+ sheet.size=Vector2.ONE
+ haven.mesh=sheet
+ haven.material_override=haven_paint
+ haven.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ haven.hide()
+ parent.add_child(haven)
  tube=around(48,func(f): return Vector2.from_angle(f*TAU))
  # Four flat sides for a strip, each with its own corner points.
  box=around(4,func(f): return Vector2.from_angle(f*TAU+PI/4)*sqrt(2))

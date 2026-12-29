@@ -277,7 +277,8 @@ func run():
    scene.sync(game.b,game.x,game.formation)
    var outside=scene.hero.position.x*direction
    assert(outside>scene.ROAD_HALF+1 and game.b.lane==1+direction)
-   assert(outside+1+scene.supply_scale(731)<scene.CARGO_X)
+   # Cargo runs down the middle of its belt, and has faded before it reaches her.
+   assert(is_equal_approx(scene.CARGO_X,scene.ROAD_HALF+scene.BELT_WIDTH*.5))
    assert(scene.CARGO_X+scene.supply_scale(731)<scene.ROAD_HALF+scene.BELT_WIDTH)
    keypress.pressed=false
    game._input(keypress)

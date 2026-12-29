@@ -888,8 +888,6 @@ func full()->bool: return recruits==256 and not fierce
 
 func aim_lane() -> int:
  if fierce and marked>=0 and marked_foe(): return 1
- # Stepping aside for an obstacle never stops her holding the road.
- if obstacle_ahead(): return 1
  return 1 if full() or (belt and lane!=1 and not belt.focus[lane]) else lane
 
 func charge_rail(dt:float):
@@ -937,6 +935,8 @@ func cache_window()->CacheWindow:
 
 # The Dreadnought towers over the raiders, so it can be hit at any distance.
 func has_target()->bool:
+ # She fires as soon as anyone is on the bridge. Rounds that fall short do no harm.
+ if fierce and (head<threats.size() or not foes.active.is_empty()): return true
  if fierce and marked_foe(): return true
  if reticle() and aim_lane()==1 and first_marked()>=0: return true
  if aim_lane()==1 and pick_foe(): return true

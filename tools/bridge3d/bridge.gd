@@ -66,9 +66,8 @@ func depth_size(feet:float)->float:
 # Fixed world widths. The lens, not the phone edge, determines visibility.
 const ROAD_HALF:=7.35
 const BELT_WIDTH:=5.9
-# The commander can stand fully on the moving lane. Keep the outer
-# cargo track clear of her boots, even with the largest drum passing.
-const CARGO_X:=ROAD_HALF+BELT_WIDTH-1.59
+# Cargo rides down the middle of its belt. It has faded by the time it passes her.
+const CARGO_X:=ROAD_HALF+BELT_WIDTH*.5
 const STRAFE:=(ROAD_HALF+1.86)/194.0
 func pixels(row:float)->float:
  return SCALE*(ZOOM+(row-480)*SLOPE)
@@ -276,10 +275,10 @@ var goods:=MultiMesh.new()
 var goods_paint:=ShaderMaterial.new()
 var show_goods:=false
 # Barrel, reactor, heal, skill and gems, then cages for one, a few or many soldiers.
-const GOODS_TALL:=[4.7,5.1,5.0,4.6,4.0,4.3,4.6,4.9,5.7,5.0,5.5,7.2]
+const GOODS_TALL:=[4.7,5.1,5.0,4.6,4.0,4.3,4.6,4.9,5.7,5.0,5.6,6.5]
 const CAGE:=9
 const OPEN:=12
-const OPEN_TIME:=.75
+const OPEN_TIME:=1.0
 var beams:=MultiMesh.new()
 var beam_paint:=ShaderMaterial.new()
 var joiners:RefCounted
@@ -301,7 +300,7 @@ func init_goods():
  goods.use_colors=true
  goods.use_custom_data=true
  goods.mesh=st.commit()
- goods.instance_count=ROWS*2
+ goods.instance_count=ROWS*3
  goods.visible_instance_count=0
  var node:=MultiMeshInstance3D.new()
  node.multimesh=goods
@@ -350,11 +349,30 @@ func holo_tint(item:Battle.Conveyor.Pickup,lane:int)->Color:
 func good_height(item:Battle.Conveyor.Pickup,lane:int,row:float)->float:
  return GOODS_TALL[good_kind(item,lane)]*.95*SCALE*(ZOOM+(row-480)*SLOPE)*.97
 
+const BASE_TALL:=.55
+const CAP_TALL:=.47
+const LID:=15
+# The lid of a broken capsule tips off, hits the belt, hops once and lies there.
+func drop_lid(slot:int,item:Battle.Conveyor.Pickup,lane:int,pos:Vector3,seconds:float):
+ var age:=seconds-item.broken_at
+ var tall:float=GOODS_TALL[good_kind(item,lane)]
+ var fall:=clampf(age/.34,0,1)
+ var hop:=clampf((age-.34)/.20,0,1)
+ var high:=tall*.53*(1-fall*fall)+.55*sin(hop*PI)
+ var turn:=-1.82*smoothstep(0,1,fall)+.16*sin(hop*PI)
+ var size:=tall*CAP_TALL
+ var side:=tall*(.02+.36*fall+.03*hop)
+ # It turns about its own middle, and rests on its side.
+ var spin:=Basis(Vector3.BACK,turn)
+ var middle:=Vector3(side,high+lerpf(size*.5,tall*.17,fall),.5)
+ goods.set_instance_transform(slot,Transform3D(spin.scaled(Vector3.ONE*size),pos+middle-spin*Vector3(0,size*.5,0)))
+ goods.set_instance_color(slot,Color(1,1,1,1-smoothstep(.62,1,age/OPEN_TIME)))
+ goods.set_instance_custom_data(slot,Color(LID,0,0,0))
+
 func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,seconds:float):
  var kind:=good_kind(item,lane)
  var tint:=Color.WHITE
  if item.gem: tint=GEM_TINTS[item.tier()]
- elif item.effect==Battle.Conveyor.DOUBLE: tint=Color("c79bff")
  if item.blocked: tint=Color("7d8794")
  var struck:=clampf(1-(seconds-item.hit_at)/.10,0,1)
  var size:float=GOODS_TALL[kind]*(1+.05*struck)
@@ -363,8 +381,10 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
  if item.hp<=0:
   # Broken open: the empty cage stands a moment, then fades.
   var gone:=(seconds-item.broken_at)/OPEN_TIME
+  # The glass one leaves its foot standing, a little over half its height.
+  if lane==0: size*=BASE_TALL
   goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size*(1+.10*maxf(0,1-gone*5))),pos))
-  goods.set_instance_color(slot,Color(1,1,1,1-smoothstep(.45,1,gone)))
+  goods.set_instance_color(slot,Color(1,1,1,1-smoothstep(.62,1,gone)))
   goods.set_instance_custom_data(slot,Color(kind-CAGE+OPEN,maxf(0,1-gone*5),0,0))
   return
  goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3(size,size,size)),pos+Vector3.UP*bob))
@@ -564,6 +584,9 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
  for entry in shelf:
   stock(wares,entry[1],entry[2],entry[3],entry[4],seconds)
   wares+=1
+  if entry[1].hp<=0 and entry[2]==0:
+   drop_lid(wares,entry[1],entry[2],entry[4],seconds)
+   wares+=1
  goods.visible_instance_count=wares
  freed_at=freed
  for side in 2: belts[side].visible_instance_count=counts[side]
@@ -978,17 +1001,18 @@ func mark_dangers(b:Battle):
     var round:float=Battle.MARK_HALF*STRAFE
     danger.add(actor_world(b.mark_x,b.mark_y),Vector2(round,round*.8),f,false,b.time)
    else:
-    var far:=world(270,430.0 if b.stage==Battle.Boss.HIVE_QUEEN else maxf(300,drum_row(b))).z
+    var far:=world(270,430.0 if b.stage==Battle.Boss.HIVE_QUEEN else clampf(drum_row(b),300,612)).z
     var near:=world(270,900).z
     var half:=(near-far)*.5
     if b.stage==Battle.Boss.HIVE_QUEEN:
-     var edges:=[-13.2,-7.35,7.35,13.2]
+     # Where the rules turn from one lane into the next.
+     var edges:=[-13.2,-132*STRAFE,132*STRAFE,13.2]
      var left:float=edges[b.strike_lane]
      var right:float=edges[b.strike_lane+1]
      danger.add(Vector3((left+right)*.5,0,far+half),Vector2((right-left)*.5,half),f,true,b.time)
     else:
      var gap:float=(b.gap_x-270)*STRAFE
-     var open:=Battle.GAP_HALF*STRAFE+.55
+     var open:=Battle.GAP_HALF*STRAFE-.12 # what the rules spare, and not a step more
      for band in [[-13.2,gap-open],[gap+open,13.2]]:
       if band[1]-band[0]>.3: danger.add(Vector3((band[0]+band[1])*.5,0,far+half),Vector2((band[1]-band[0])*.5,half),f,true,b.time)
  if b.result=="" and b.fierce and b.obstacle.active(b.time): mark_way(b)
@@ -1234,12 +1258,14 @@ func endangered(at:Vector3)->float:
 # the nearest edge, is thrown back by the blast, and closes ranks afterwards.
 var shoved:=PackedVector3Array()
 var hurry:=PackedFloat32Array()
-func brace_squad(t:float):
+func brace_squad(battle:Battle,t:float):
  shoved.resize(ALLIES_SHOWN)
  hurry.resize(ALLIES_SHOWN)
  shoved.fill(Vector3.ZERO)
  hurry.fill(0.0)
- if siege.threats.is_empty() and siege.scars.is_empty(): return
+ var calming:=0.0
+ if battle.special and battle.special_stage==0 and battle.special.kind=="laser" and not battle.special_on and t>=battle.special_end: calming=1-smoothstep(.25,1.05,t-battle.special_end)
+ if siege.threats.is_empty() and siege.scars.is_empty() and siege.alarm<=0 and calming<=0: return
  for i in ALLIES_SHOWN:
   var at:=ally_place(i)
   var nerve:=fposmod(sin(i*12.9898)*43758.547,1.0)
@@ -1253,7 +1279,7 @@ func brace_squad(t:float):
   for scar in siege.scars:
    var age:float=t-scar[1]
    var dx:float=at.x-scar[0].x
-   var half:float=scar[2]*.5
+   var half:float=scar[4]
    var side:=1.0 if dx>=0 else -1.0
    if age<0 or age>2.2: continue
    if absf(dx)<half*1.1:
@@ -1265,6 +1291,15 @@ func brace_squad(t:float):
    if near>0:
     var blow:=(1-exp(-age*18))*(1-smoothstep(.45,1.5,age))
     push+=Vector3(side*.7*near*blow,near*1.15*maxf(0,sin(PI*clampf(age/.46,0,1))),2.3*near*blow)
+  if siege.alarm>0 or calming>0:
+   # A beam is coming: everyone backs off a step, flinches as it passes and
+   # comes forward again.
+   var u:=maxf(smoothstep(.15+.35*nerve,.65+.35*nerve,siege.alarm),calming)
+   push.z+=1.7*u
+   if u>.02 and u<.98: hurry[i]=1.0
+   if siege.beam_x<INF:
+    var near:=1-smoothstep(.6,3.6,absf(at.x-siege.beam_x))
+    push+=Vector3(0,.55*near,1.6*near)
   # Two circles can push from both sides. Nobody leaves the bridge.
   push.x=clampf(push.x,-2.2,2.2)
   push.z=minf(push.z,4.2)
@@ -1755,9 +1790,10 @@ func sync(b:Battle,x:float,formation):
  sync_threats(b)
  pose_boss(b)
  shade_boss(b)
+ siege.lights_clock(b.time)
  if titan: siege.sync(b,actor_world,titan,boss.scale.x)
  for paint in [march,support,film.paint,nyx_film.paint]: paint.set_shader_parameter("fires",siege.lights())
- brace_squad(t)
+ brace_squad(b,t)
  var hole:=world(270,b.WELL_ROW)
  march.set_shader_parameter("well",Vector4(hole.x,5.2,hole.z,preload("res://src/well.gd").opening(b)))
  march.set_shader_parameter("weak",1-smoothstep(b.WEAK_TIME-.6,b.WEAK_TIME,b.time-b.blast_at) if b.weak() else 0.0)
@@ -1772,6 +1808,16 @@ func sync(b:Battle,x:float,formation):
  scroll_supplies(t,drain,b.belt)
  joiners.sync(t,ally_place,b.recruits)
  mark_dangers(b)
+ # In a boss fight the floor says it plainly: green is safe, red is not.
+ var marks:=[]
+ if b.fierce and b.boss>0 and b.result=="": marks=siege.covers+danger.covers
+ var near_left:Vector3=actor_world(formation.MIN_X,formation.ROW_TOP)
+ var far_right:Vector3=actor_world(formation.MAX_X,formation.ROW_LOW)
+ var top:=near_left.z-1.0
+ # Where whole lanes are struck, the free lane is painted as far up the road.
+ for zone in marks:
+  if zone[2] and zone[1].y>8: top=minf(top,zone[0].z-zone[1].y)
+ danger.shelter(marks,Rect2(near_left.x-1.2,top,far_right.x-near_left.x+2.4,far_right.z+1.4-top),b.time)
  lit=lanes[b.aim_lane()]
  for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0

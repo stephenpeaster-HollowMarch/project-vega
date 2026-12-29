@@ -1,14 +1,15 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_prepass_alpha;
 // Every pickup is one quad that faces the lens, all from one sheet: four
-// machines in the top row, twelve turns of a cut diamond, then three sizes of
-// prison cage, each locked and broken open.
+// machines in the top row, twelve turns of a cut diamond, then the glass capsule
+// of the left belt and the golden vault of the right one, whole and broken.
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
+varying flat float east;
 const float TILT = 0.2443461;
 const vec2 SIZE = vec2(2048.0, 1768.0);
-const vec4 CAGES[6] = { vec4(4.0, 1381.0, 235.0, 383.0), vec4(490.0, 1350.0, 326.0, 414.0), vec4(1158.0, 1215.0, 335.0, 549.0), vec4(247.0, 1381.0, 235.0, 383.0), vec4(824.0, 1350.0, 326.0, 414.0), vec4(1501.0, 1215.0, 335.0, 549.0) };
-varying flat float kind; // 0 to 3 machines, 4 to 8 gem tiers, 9 to 11 locked cages, 12 to 14 open ones
+const vec4 CAGES[5] = { vec4(8.0, 1264.0, 223.0, 496.0), vec4(247.0, 1237.0, 349.0, 523.0), vec4(612.0, 1487.0, 375.0, 273.0), vec4(1003.0, 1229.0, 405.0, 531.0), vec4(1424.0, 1526.0, 187.0, 234.0) };
+varying flat float kind; // 0 to 3 machines, 4 to 8 gem tiers, 9 to 11 locked cages, 12 to 14 open ones, 15 the fallen lid
 varying flat vec4 state; // kind, struck, damage, phase
 varying flat vec3 tint;
 varying flat float reach; // falls once it can no longer be shot
@@ -20,9 +21,10 @@ void vertex() {
  kind = floor(state.x + 0.5);
  tint = COLOR.rgb;
  reach = COLOR.a;
+ east = step(0.0, MODEL_MATRIX[3].x);
  local = UV;
  if (kind > 8.5) {
-  vec4 cell = CAGES[int(kind) - 9];
+  vec4 cell = CAGES[kind > 14.5 ? 4 : (kind > 11.5 ? 2 : 0) + int(east + 0.5)];
   VERTEX.x *= cell.z / cell.w;
   UV = (cell.xy + UV * cell.zw) / SIZE;
  } else if (kind < 3.5) UV = (vec2(kind, 0.0) + UV) * 512.0 / SIZE;
@@ -50,11 +52,13 @@ void fragment() {
  vec4 c = texture(sheet, UV);
  float beat = 0.5 + 0.5 * sin(clock * 5.0 + state.w * 6.283);
  if (kind > 8.5) {
-  // The bars hum, and gutter as the lock gives way.
-  float bars = clamp((c.r - max(c.g, c.b)) * 1.6, 0.0, 1.0) * step(0.62, c.r);
+  // The light inside breathes, and gutters as the shell gives way.
+  float lit = smoothstep(0.45, 0.90, max(c.b, c.r)) * (1.0 - smoothstep(0.0, 0.10, abs(local.x - 0.5) - 0.30));
   float gutter = step(0.5, fract(sin(floor(clock * 22.0) * 7.3 + state.w * 40.0) * 91.7)) * state.z;
   c.rgb *= mix(vec3(1.0), tint, 0.55);
-  c.rgb = c.rgb * 1.06 + vec3(1.0, 0.45, 0.45) * bars * (0.18 + 0.20 * beat) * (1.0 - 0.8 * gutter);
+  c.rgb *= 1.03 + (0.16 * beat - 0.30 * gutter) * lit * step(kind, 11.5);
+  float sheen = smoothstep(0.05, 0.0, abs(fract(local.x * 0.5 + local.y * 0.30 - clock * 0.24 + state.w) - 0.5) - 0.010);
+  c.rgb += sheen * 0.20 * c.a * step(kind, 11.5);
  } else if (kind > 3.5) {
   float body = 1.0 - smoothstep(0.70, 0.76, local.y);
   float lum = dot(c.rgb, vec3(0.3, 0.59, 0.11));
@@ -84,7 +88,8 @@ void fragment() {
   if (kind < 1.5) c.rgb = c.rgb * (0.92 + 0.35 * (0.5 + 0.5 * sin(clock * 11.0))) + vec3(0.35, 0.02, 0.0) * (0.5 + 0.5 * sin(clock * 11.0)) * c.a;
  }
  // Damage shows as heat, a hit as a white flash.
- if (kind < 11.5) c.rgb += vec3(0.9, 0.22, 0.05) * state.z * (0.10 + 0.22 * beat);
+ vec3 heat = kind > 8.5 ? mix(vec3(0.45, 0.85, 1.0), vec3(1.0, 0.62, 0.15), east) : vec3(0.9, 0.22, 0.05);
+ if (kind < 11.5) c.rgb += heat * state.z * (0.10 + 0.22 * beat);
  c.rgb = mix(c.rgb, vec3(1.0), state.y * 0.8);
  c.rgb = mix(vec3(dot(c.rgb, vec3(.3, .59, .11))) * vec3(.75, .85, 1.0), c.rgb, smoothstep(.1, 1.0, reach));
  ALBEDO = c.rgb;
