@@ -98,3 +98,34 @@ Chromium 156.0.8078.79, Godot 4.7.2, one trial per build, 48 samples per mode. T
 | Sparks and 3D armor | 433.8 / 482.7 | 431.8 / 510.4 |
 
 Both modes were very slow. Disabling the impact visuals alone did not restore responsiveness. The armor trial showed similar medians and a slower tail with hits. Next separate the cost of crowd geometry, simulation catch-up and software rasterization in isolated fixtures before changing game quality.
+
+### Opening simulation and conveyor pricing
+
+From the repository root with Godot 4.7.2 and the bridge LFS assets
+available, run the same probe in each checkout. Copy opening_cost.gd into
+tools/bridge3d first if the baseline predates the probe.
+
+```bash
+mkdir -p build
+stage=$(bash tools/bridge3d/prepare.sh)
+cp tools/bridge3d/opening_cost.gd "$stage/tests/"
+godot --headless --path "$stage" --import
+godot --headless --path "$stage" -s tests/opening_cost.gd
+xvfb-run -a godot --path "$stage" --audio-driver Dummy --resolution 540x960 \
+  -s tests/opening_cost.gd -- --pixels
+```
+
+Vega takes the left belt and Nyx the right. Each run advances 1,440 fixed
+ticks per pilot, including enemy arrival. Compare state lines and the 18
+frame hashes on the same renderer. CPU timing samples only the calm
+opening after 31 warmup ticks. Tick plus follow includes battle updates,
+formation and camera tracking. The separate belt sample averages 32
+advances at unchanged time and squad size, emphasizing repeated work.
+It uses its own conveyor. These are CPU measurements, not device FPS.
+
+Four paired headless runs against 272d583 (AB, BA, BA, AB) yielded
+median-of-run-medians of 64.5 → 45 microseconds for tick plus follow
+and 26.02 → 9.03 microseconds for the isolated belt. All state fingerprints
+and 18 software OpenGL frames matched. Run tests/conveyor_prices.gd to
+exercise 5,400 ticks of difficulty changes, full squads, traps, damage,
+reopening, explicit price overrides and scaled pricing toggles.
