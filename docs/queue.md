@@ -27,7 +27,6 @@ Rules
 ## Next, oldest first
 11. Dreadnought's big moves: his approval in the real game. Hive Queen and Thresher boards.
 13. New enemy species, army evolution. Weapon drops later.
-14. A little vignette around the screen during play, a nod to the curved cabinet glass. Must cost nothing on slow phones.
 15. Coins and a shop after a boss. His idea, December 29:
     - After (or during) the celebration the total score flashes with the rank and turns into coins. Not one for one: the amount follows the rank.
     - The coins explode out of the score, land on the ground, then fly into the hero, like a jackpot. She does a small celebration: a hop and a "Woohoo!".
@@ -39,6 +38,7 @@ Rules
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- Curved glass edge around the screen during play, medium (chosen).
 - Menu music: "Quiet evening", soft 8 bit with almost no drums (chosen), quieter than the battle music.
 - Full screen on a phone runs behind the camera instead of leaving a black strip, the bars stay below it. To confirm on his phone.
 - Reduced startup texture data by 2.41 MiB by skipping two unused Dreadnought maps in staged builds. Source model unchanged.
