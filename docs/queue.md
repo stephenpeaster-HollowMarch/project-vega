@@ -38,7 +38,7 @@ Rules
 13. New enemy species, army evolution. Weapon drops later.
     - CHOSEN December 29: all three designs of each sheet, mixed (mockups/enemies-01 w2.jpg and w3.jpg). Wave 2: A mantis = the crowd, B crawler = slow tank, C wasp soldier = the fast one, flying. Wave 3: A saw worker = the crowd, B furnace brute = tank, C drill racer = the fast one. Filmed running, sheets and locks in art/enemies.
     - December 29: built. Each wave marches with its own army, same rules and same difficulty. Left: weapon drops.
-    - Weapon drops CHOSEN December 29 (mockups/drops-01/choice.jpg): all three. When a big robot falls it leaves a floating core, running over it changes her shots for about 10 seconds: fire (burns the front rows), lightning (jumps through the crowd), rockets (blow holes). Each big robot drops a different one. Her own gun stays as designed. In work.
+    - Weapon drops CHOSEN December 29 (mockups/drops-01/choice.jpg): all three. When a big robot falls it leaves a floating core, running over it changes her shots for about 10 seconds: fire (burns the front rows), lightning (jumps through the crowd), rockets (blow holes). Each big robot drops a different one. Her own gun stays as designed. DONE December 29 (src/cores.gd, src/arms.gd). The rocket core and its rockets are green, red is for danger only. Wave 3 now really sends its brutes and drill racers, before it never did.
 15. Coins and a shop after a boss. His idea, December 29:
     - After (or during) the celebration the total score flashes with the rank and turns into coins. Not one for one: the amount follows the rank.
     - The coins explode out of the score, land on the ground, then fly into the hero, like a jackpot. She does a small celebration: a hop and a "Woohoo!".
@@ -48,7 +48,7 @@ Rules
     - Stephen, December 29: the prices should float ABOVE the gates. Asked for generated pictures of that (mockups/shop-01).
     - CHOSEN December 29: number 3 (mockups/shop-01/above.jpg). Huge 3D gold numbers above each gate with small coins circling them. Too expensive: gray stone number, gray coins, gray gate. NO red X (his correction, December 29).
     - December 29: built (src/jackpot.gd, shop rules in src/battle.gd). Purse by rank S 160, A 110, B 80, C 50, a quarter more after the second boss. Two rows of gates after the first boss, three after the second. Prices 45 to 120, a second one of the same kind costs half as much again. Coins left over come along to the next shop. Running through a gray gate buys nothing.
-17. The big banner when the overdrive or the black hole is ready goes away, it hides too much. Her voice line announces it, the glowing UNLEASH button stays (Stephen, December 29).
+17. The big banner when the overdrive or the black hole is ready goes away, it hides too much. Her voice line announces it, the glowing UNLEASH button stays (Stephen, December 29). DONE.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
