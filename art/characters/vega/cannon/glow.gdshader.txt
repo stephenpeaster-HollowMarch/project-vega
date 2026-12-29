@@ -1,0 +1,33 @@
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D paint:source_color,filter_linear_mipmap_anisotropic;
+uniform sampler2D right_side:source_color,filter_linear_mipmap_anisotropic;
+uniform sampler2D left_side:source_color,filter_linear_mipmap_anisotropic;
+uniform sampler2D front_side:source_color,filter_linear_mipmap_anisotropic;
+uniform sampler2D back_side:source_color,filter_linear_mipmap_anisotropic;
+uniform vec3 middle; uniform vec3 size; uniform float centre;
+varying vec3 at; varying vec3 facing;
+void vertex(){ at=VERTEX-middle; facing=NORMAL; }
+vec4 look(sampler2D side,vec2 pixel){
+ vec3 c=texture(side,pixel/1024.0).rgb;
+ // The paper around the drawing is light grey: that is not paint.
+ float grey=1.0-smoothstep(.02,.07,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)));
+ return vec4(c,1.0-grey*smoothstep(.45,.62,c.g));
+}
+void fragment(){
+ vec3 c=texture(paint,UV).rgb;
+ c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.7)*1.25;
+ vec3 n=normalize(facing);
+ float x=at.x/size.x; float y=at.y/size.y; float z=at.z-centre;
+ float down=512.0;
+ vec4 r=look(right_side,vec2(509.0+x*958.0,527.0-y*374.0));
+ vec4 l=look(left_side,vec2(513.5-x*959.0,527.5-y*375.0));
+ vec4 f=look(front_side,vec2(511.5-at.z*1520.0,558.5-y*705.0));
+ vec4 b=look(back_side,vec2(511.5+at.z*1535.0,531.0-y*712.0));
+ c=mix(c,r.rgb,r.a*smoothstep(.72,.9,n.z)); c=mix(c,l.rgb,l.a*smoothstep(.72,.9,-n.z));
+ // Muzzle and stock plate come from the front and back paintings.
+ c=mix(c,f.rgb,f.a*smoothstep(.36,.42,x)*smoothstep(.35,.6,n.x)); c=mix(c,b.rgb,b.a*smoothstep(-.40,-.47,x)*smoothstep(.35,.6,-n.x));
+ // Orange lights, brighter than the gold trim.
+ float lamp=smoothstep(.86,.97,c.r)*(1.0-smoothstep(.35,.6,c.b))*smoothstep(.22,.34,c.g);
+ ALBEDO=c*mix(1.0,.35,lamp); EMISSION=c*mix(.22,1.0,lamp);
+}

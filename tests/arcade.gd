@@ -109,6 +109,35 @@ func run():
  wait(a,.4)
  assert(calls.again==3 and a.show==a.Show.DIVE)
  wait(a,1.2)
+ # The stick: pulled down it takes the next name, held it does not run away,
+ # sideways it changes the level, and let go it stands straight again.
+ a.open_menu(0,1,true)
+ a.style=0
+ wait(a,.5)
+ tap(a,a.PANEL_COIN)
+ wait(a,.6)
+ var pull:=func(by:Vector2,down:bool):
+  var e:=InputEventScreenTouch.new()
+  e.position=a.stick_home()+by
+  e.pressed=down
+  a.handle(e)
+ var drag:=func(by:Vector2):
+  var e:=InputEventScreenDrag.new()
+  e.position=a.stick_home()+by
+  a.handle(e)
+ pull.call(Vector2.ZERO,true)
+ assert(a.held)
+ drag.call(Vector2(0,40))
+ wait(a,.2)
+ assert(a.hero==1 and a.lean.y>.8)
+ drag.call(Vector2.ZERO)
+ wait(a,.1)
+ drag.call(Vector2(40,0))
+ wait(a,.2)
+ assert(a.level==2 and a.hero==1)
+ pull.call(Vector2(40,0),false)
+ wait(a,1.5)
+ assert(not a.held and a.lean.length()<.05)
  # Left alone, it shows the scores for a while. A tap on the glass pays.
  a.open_menu(0,1,true)
  wait(a,a.ATTRACT+1)

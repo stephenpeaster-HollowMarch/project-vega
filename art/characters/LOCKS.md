@@ -4,6 +4,8 @@ Paste the matching block into every prompt, together with the sheet. The links m
 
 ## Vega
 
+Weapon from any angle: `vega/cannon/cannon.glb`, turn it to the pose and send the render along.
+
 Sheet: `vega/sheet.jpg` (the approved v04 master, unchanged)
 
 > Adult woman of 30, warm brown skin, amber eyes. Silver white tousled hair with ONE thick braid with gold bands. Gold hoops, black headset with orange light. Cropped orange bomber jacket of transparent MESH, arms and top visible through it, black ribbed collar, cuffs and hem, two black chevrons on each sleeve. Opaque black crop top. BLACK shorts, black belt with gold buckle, pouches. Bare thighs and knees, no straps, no armor. Tall black lace-up boots to just below the knee, gold buckles, chunky heels. Black fingerless gloves. Weapon: short chunky black cannon with gold trim, shoulder stock, pistol grip, glowing orange vents, wide round orange muzzle.

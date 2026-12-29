@@ -11,6 +11,9 @@ signal leveled(value:int)
 signal slapped
 const Scores=preload("res://src/scores.gd")
 const LETTERS:=preload("res://assets/arcade/letters.png")
+const COIN_TURN:=preload("res://assets/arcade/coin-turn.png")
+const STAGES:=preload("res://assets/arcade/stages.jpg")
+const KNOB:=preload("res://assets/arcade/knob.png")
 const PIECES:=preload("res://assets/arcade/pieces.png")
 const CABINET:=preload("res://assets/arcade/cabinet.png")
 const DOWN:=[preload("res://assets/arcade/down.png"),preload("res://assets/arcade/nyx-down.png")]
@@ -56,6 +59,15 @@ var sound:Callable=func(_n,_v:=0.0,_p:=1.0): pass
 var beeped:=10
 const ABC:="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
+# What is on the monitor is drawn flat in here and bent by the glass.
+var tube:=SubViewport.new()
+var inside:=Control.new()
+var glass:=Control.new()
+var faint:=SubViewport.new() # the same picture, small and soft: its light
+var lamp:=Control.new()
+var case:=Control.new() # the machine around it, lit by the screen
+var wood:=ShaderMaterial.new()
+
 func _init():
  layer=8
  soft.fill=GradientTexture2D.FILL_RADIAL
@@ -69,7 +81,32 @@ func _init():
  lungs.shader=preload("res://src/down.gdshader")
  lungs.set_shader_parameter("motion",PANT[0])
  body.material=lungs
- for part in [page,body,front]:
+ tube.size=Vector2i(832,1096)
+ tube.size_2d_override=Vector2i(416,548)
+ tube.size_2d_override_stretch=true
+ tube.disable_3d=true
+ tube.render_target_update_mode=SubViewport.UPDATE_DISABLED
+ tube.add_child(inside)
+ add_child(tube)
+ faint.size=Vector2i(24,32)
+ faint.disable_3d=true
+ faint.render_target_update_mode=SubViewport.UPDATE_DISABLED
+ var soften:=ShaderMaterial.new()
+ soften.shader=preload("res://src/soften.gdshader")
+ lamp.material=soften
+ lamp.draw.connect(func(): lamp.draw_texture_rect(tube.get_texture(),Rect2(0,0,24,32),false))
+ faint.add_child(lamp)
+ add_child(faint)
+ inside.draw.connect(paint_glass)
+ var bent:=ShaderMaterial.new()
+ bent.shader=preload("res://src/glass.gdshader")
+ glass.material=bent
+ glass.draw.connect(show_glass)
+ wood.shader=preload("res://src/cabinet.gdshader")
+ wood.set_shader_parameter("pane",Vector4(GLASS.position.x,GLASS.position.y,GLASS.size.x,GLASS.size.y)/1024.0)
+ case.material=wood
+ case.draw.connect(show_case)
+ for part in [page,body,glass,case,front]:
   part.set_anchors_preset(Control.PRESET_FULL_RECT)
   part.mouse_filter=Control.MOUSE_FILTER_IGNORE
   add_child(part)
@@ -132,10 +169,19 @@ func board():
 
 func close():
  show=Show.OFF
+ tube.render_target_update_mode=SubViewport.UPDATE_DISABLED
+ faint.render_target_update_mode=SubViewport.UPDATE_DISABLED
+ held=false
  hide()
 
 func redraw():
- for part in [page,body,front]: part.queue_redraw()
+ for part in [page,body,glass,case,front]: part.queue_redraw()
+ var lit:=show in [Show.BOARD,Show.MENU,Show.DIVE] and visible
+ tube.render_target_update_mode=SubViewport.UPDATE_ALWAYS if lit else SubViewport.UPDATE_DISABLED
+ faint.render_target_update_mode=tube.render_target_update_mode
+ if lit:
+  inside.queue_redraw()
+  lamp.queue_redraw()
 
 func busy()->bool: return show!=Show.OFF
 
@@ -143,6 +189,7 @@ func _process(dt):
  if show==Show.OFF: return
  clock+=dt
  age+=dt
+ if show!=Show.CONTINUE: spring(dt)
  match show:
   Show.CONTINUE:
    var left:=ceili(COUNT-age)
@@ -173,6 +220,7 @@ func handle(e:InputEvent)->bool:
  var at:=Vector2(-1,-1)
  if (e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT) and e.pressed: at=e.position
  var go:bool=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_SPACE]
+ if show!=Show.CONTINUE and stick(e): return true
  if show==Show.CONTINUE: tap_continue(at,go)
  elif show==Show.MENU: tap_menu(at,go,e)
  else: tap_board(at,go,e)
@@ -232,13 +280,17 @@ func tap_board(at:Vector2,go:bool,e:InputEvent):
   elif coin_at<0: sound.call("ui_back",-4,.8)
 
 # Boxes on the glass, in the monitor's own layout.
-func level_box(i:int)->Rect2: return Rect2(28+i*124,452,112,38)
+func level_box(i:int)->Rect2: return Rect2(38+i*116,486,108,34)
 var picking:=false # the coin is in, she chooses
 func tap_menu(at:Vector2,go:bool,e:InputEvent):
  if press_at>=0 or age<.3: return
  if e is InputEventKey and e.pressed and not e.echo:
   match e.keycode:
-   KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D,KEY_UP,KEY_W,KEY_DOWN,KEY_S,KEY_TAB:
+   KEY_LEFT,KEY_A: key_lean(Vector2i.LEFT)
+   KEY_RIGHT,KEY_D: key_lean(Vector2i.RIGHT)
+   KEY_UP,KEY_W: key_lean(Vector2i.UP)
+   KEY_DOWN,KEY_S: key_lean(Vector2i.DOWN)
+   KEY_TAB:
     if picking: swap()
    KEY_1,KEY_2,KEY_3:
     if picking: harden(e.keycode-KEY_1)
@@ -248,11 +300,11 @@ func tap_menu(at:Vector2,go:bool,e:InputEvent):
   elif CAB_BUTTON.has_point(at): sound.call("ui_back",-4,.8)
   return
  if not picking: return
- if go or CAB_BUTTON.has_point(at) or Rect2(90,652,360,60).has_point(at):
+ if go or CAB_BUTTON.has_point(at):
   press()
   return
  if at.x<0: return
- var on_glass:=(at-place())/zoom()-GLASS.position
+ var on_glass:=on_tube(at)
  for i in 3:
   if level_box(i).grow(5).has_point(on_glass):
    harden(i)
@@ -263,7 +315,97 @@ func tap_menu(at:Vector2,go:bool,e:InputEvent):
    elif i>1: sound.call("ui_back",-4,.8)
    return
  # A tap on the big picture shows the other one.
- if Rect2(104,44,300,338).has_point(on_glass): swap()
+ if hero_box().has_point(on_glass): swap()
+
+# --- the stick ---------------------------------------------------------------
+# Take the ball, pull it any way. It steps once, repeats while held over, and
+# springs back when let go.
+const STICK:=Vector2(361,861)
+var held:=false
+var pull_from:=Vector2.ZERO
+var lean:=Vector2.ZERO # where the stick is, -1 to 1
+var lean_to:=Vector2.ZERO
+var lean_speed:=Vector2.ZERO
+var stepped:=Vector2i.ZERO
+var step_at:=0.0
+func stick_home()->Vector2: return place()+(STICK-Vector2(0,40))*zoom()
+
+func stick(e:InputEvent)->bool:
+ if (e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT):
+  if e.pressed and e.position.distance_to(stick_home())<66:
+   held=true
+   pull_from=e.position
+   sound.call("ui_move",-8,.7)
+   return true
+  if not e.pressed and held:
+   held=false
+   lean_to=Vector2.ZERO
+   sound.call("ui_move",-10,.6)
+   return true
+ elif held and (e is InputEventScreenDrag or e is InputEventMouseMotion):
+  lean_to=((e.position-pull_from)/34.0).limit_length(1)
+  return true
+ return false
+
+func spring(dt:float):
+ # Quick to the hand, with a little wobble on the way home.
+ if held:
+  lean=lean.lerp(lean_to,1-exp(-dt*30))
+  lean_speed=Vector2.ZERO
+ else:
+  lean_speed+=((lean_to-lean)*420-lean_speed*15)*minf(dt,.03)
+  lean+=lean_speed*minf(dt,.03)
+  if step_at>0 and clock-step_at>.12 and lean_to!=Vector2.ZERO: lean_to=Vector2.ZERO
+ var way:=Vector2i.ZERO
+ if held and lean_to.length()>.55: way=Vector2i(int(signf(lean_to.x)),0) if absf(lean_to.x)>absf(lean_to.y) else Vector2i(0,int(signf(lean_to.y)))
+ if way==Vector2i.ZERO: stepped=way
+ elif way!=stepped or clock-step_at>.42:
+  stepped=way
+  nudge(way)
+
+func key_lean(way:Vector2i):
+ lean_to=Vector2(way)
+ nudge(way)
+
+func nudge(way:Vector2i):
+ step_at=clock
+ if show!=Show.MENU or press_at>=0: return
+ if not picking:
+  sound.call("ui_back",-6,.8)
+  return
+ var across:=way.x!=0
+ # The list runs down the glass in the first layout and across in the others.
+ if across==(style!=0):
+  if (way.x+way.y>0)==(hero==0): swap()
+  else: sound.call("ui_back",-6,.8)
+ else:
+  var next:=clampi(level+way.x+way.y,0,2)
+  if next!=level: harden(next)
+  else: sound.call("ui_back",-6,.8)
+
+# The colour the room gets from what is on the screen now.
+func screen_tint()->Color:
+ if show==Show.MENU and picking: return TINTS[hero].lerp(Color.WHITE,.35)
+ if show==Show.MENU and attract(): return [Color(1,.72,.42),Color(.50,.88,1),Color(1,.55,.85)][int(clock/ATTRACT)%3]
+ return Color(.72,.66,1)
+
+func draw_stick():
+ var k:=zoom()
+ var foot:=place()+STICK*k
+ var ball:=foot+(Vector2(-1,-55)+Vector2(lean.x*27,lean.y*15))*k
+ var size:=k*24.5*(1+.07*lean.y)
+ # The screen is behind it, so its shadow falls toward us.
+ for s in 5: glow(foot+Vector2(lean.x*(6+7*s),10+11*s)*k,Vector2(20+3*s,11)*k,Color(0,0,0,.34-.05*s))
+ var side:=(ball-foot).normalized().orthogonal()*7*k
+ for s in 6:
+  var a:=lerpf(-1,1,s/6.0)
+  var b:=lerpf(-1,1,(s+1)/6.0)
+  var tone:Color=[Color("3a3842"),Color("6d6a78"),Color("a5a2b0"),Color("6d6a78"),Color("45434e"),Color("2b2a32")][s].lerp(screen_tint(),.16)
+  pen.draw_colored_polygon(PackedVector2Array([foot+side*a,foot+side*b,ball+side*b*.9,ball+side*a*.9]),tone)
+ # While there is a choice to make, it asks for a hand.
+ if picking and not held and press_at<0: glow(ball,Vector2.ONE*(46+10*sin(clock*4))*k,Color(.55,.85,1,.22+.10*sin(clock*4)))
+ pen.draw_texture_rect_region(KNOB,Rect2(ball-Vector2.ONE*size,Vector2.ONE*size*2),Rect2(0,0,160,160))
+ pen.draw_texture_rect_region(KNOB,Rect2(ball-Vector2.ONE*size,Vector2.ONE*size*2),Rect2(160,0,160,160),screen_tint())
 
 func harden(value:int):
  level=value
@@ -358,10 +500,31 @@ func paint_front():
   scene_front(COUNT-.01)
   # It gives way to the scores.
   pen.draw_rect(Rect2(-400,-200,1340,1400),Color(.01,.01,.03,smoothstep(PULL*.2,PULL*.55,age)))
- elif clear<1:
-  if show==Show.MENU and attract() or show==Show.DIVE and to_menu: draw_title(1-clear)
-  else: draw_scores(1-clear)
  draw_cabinet()
+
+func paint_glass():
+ pen=inside
+ pen.draw_rect(Rect2(-20,-20,460,590),dark(1))
+ var keep:=view
+ view=Transform2D.IDENTITY
+ if show==Show.MENU and attract() or show==Show.DIVE and to_menu: draw_title(1)
+ else: draw_scores(1)
+ view=keep
+
+func show_case():
+ if show==Show.CONTINUE: return
+ wood.set_shader_parameter("tube",faint.get_texture())
+ wood.set_shader_parameter("power",0.0 if shrinking else 1-.7*clear)
+ case.draw_texture_rect(CABINET,Rect2(place(),Vector2(1024,1024)*zoom()),false)
+
+func show_glass():
+ if show==Show.CONTINUE or shrinking or clear>=1: return
+ glass.draw_texture_rect(tube.get_texture(),Rect2(place()+GLASS.position*zoom(),GLASS.size*zoom()),false,Color(1,1,1,1-clear))
+
+# From a place on the screen to the same place in the bent picture.
+func on_tube(at:Vector2)->Vector2:
+ var p:=((at-place())/zoom()-GLASS.position)/GLASS.size*2-Vector2.ONE
+ return (p*(Vector2.ONE+.075*Vector2(p.y*p.y,p.x*p.x))*.5+Vector2(.5,.5))*GLASS.size
 
 func draw_cabinet():
  var size:=zoom()
@@ -369,12 +532,12 @@ func draw_cabinet():
  view=Transform2D.IDENTITY
  pen.draw_set_transform_matrix(view)
  var sheet:=Rect2(corner,Vector2(1024,1024)*size)
- pen.draw_texture_rect(CABINET,sheet,false)
  # The cabinet runs on past its picture, for any shape of screen.
  pen.draw_rect(Rect2(sheet.position.x-900,-1500,900,4000),Color("0b0912"))
  pen.draw_rect(Rect2(sheet.end.x,-1500,900,4000),Color("080c12"))
  pen.draw_texture_rect_region(CABINET,Rect2(sheet.position.x,sheet.position.y-900,sheet.size.x,901),Rect2(0,0,1024,3))
  pen.draw_texture_rect_region(CABINET,Rect2(sheet.position.x,sheet.end.y-1,sheet.size.x,900),Rect2(0,1021,1024,3))
+ draw_stick()
  if show in [Show.BOARD,Show.MENU] and far>.9:
   # The button on the panel begs to be hit.
   var hit:=corner+Vector2(512,858)*size
@@ -382,6 +545,8 @@ func draw_cabinet():
   # It lights up for a coin, and to confirm the letters.
   var lit:=paid() or typing
   if lit: glow(hit,Vector2(90,56)*(1+.08*beat),Color(.25,1,.25,.55+.35*beat))
+  if not lit:
+   for s in 4: glow(hit+Vector2(0,26+10*s),Vector2(58-3*s,16),Color(0,0,0,.30-.05*s))
   var part:=2 if press_at>=0 else 1 if lit else 0
   pen.draw_texture_rect_region(PIECES,Rect2(hit-Vector2(58,54),Vector2(116,102)),Rect2(part*341,0,341,300))
   if not typing and show==Show.BOARD:
@@ -404,7 +569,7 @@ func solid(at:Vector2,words:String,size:float,top:Color,low:Color,side:Color): p
 func dark(alpha:float)->Color: return Color(.012,.010,.030,alpha)
 func draw_title(alpha:float):
  if picking:
-  draw_select(alpha)
+  draw_select()
   return
  # The painting for the commander fills the tube.
  var fade:=Color(1,1,1,alpha)
@@ -419,47 +584,101 @@ func draw_title(alpha:float):
 # Choose your belle: the list on the left, the chosen one full size beside it.
 const SELECT:=preload("res://assets/arcade/select.png")
 const ROSTER:=4 # two are still to come
-func slot_box(i:int)->Rect2: return Rect2(18,52+i*82,74,74)
+static var style:=0 # 0 stage, 1 face to face, 2 fighter cards
+func slot_box(i:int)->Rect2:
+ if style==1: return Rect2(208*i,60,208,390) if i<2 else Rect2()
+ if style==2: return Rect2(36+i*88,352,80,80)
+ return Rect2(24,96+i*78,70,70)
+func hero_box()->Rect2: return Rect2(104,60,290,380) if style==0 else Rect2() if style==1 else Rect2(36,58,344,284)
 var chosen_at:=-9.0
-func draw_select(alpha:float):
- var fade:=Color(1,1,1,alpha)
- var tint:Color=[Color("ff9a1e"),Color("a04dff")][hero]
- pen.draw_rect(Rect2(0,0,416,548),dark(alpha))
- # Her colour behind her, with rays that turn slowly.
- var stage:=Rect2(104,44,300,338)
- pen.draw_rect(stage,Color(tint.darkened(.72),alpha))
- var middle:=stage.position+Vector2(150,180)
- for i in 14:
-  var a:=Vector2.from_angle(i*TAU/14+clock*.12)
-  var b:=Vector2.from_angle(i*TAU/14+.22+clock*.12)
-  var ray:=Geometry2D.intersect_polygons(PackedVector2Array([middle,middle+a*400,middle+b*400]),PackedVector2Array([stage.position,Vector2(stage.end.x,stage.position.y),stage.end,Vector2(stage.position.x,stage.end.y)]))
-  for shape in ray: pen.draw_colored_polygon(shape,Color(tint,.20*alpha))
- var enter:=1-pow(1-clampf((clock-chosen_at)/.28,0,1),3)
- pen.draw_texture_rect_region(SELECT,Rect2(118+60*(1-enter),32,278,356),Rect2(hero*704,0,704,900),Color(1,1,1,alpha*enter))
- var flash:=1-clampf((clock-chosen_at)/.22,0,1)
- if flash>0: pen.draw_rect(stage,Color(1,1,1,.55*flash*alpha))
- pen.draw_rect(stage,Color(tint,alpha),false,3)
- text(Vector2(208,15),"CHOOSE YOUR BELLE",25,Color("8ffcff",alpha))
- for i in ROSTER:
-  var r:=slot_box(i)
-  if i<2: pen.draw_texture_rect_region(SELECT,r,Rect2(1410,4+i*128,124,124),fade if i==hero else Color(.55,.55,.62,alpha))
-  else:
-   pen.draw_rect(r,Color(.10,.08,.16,alpha))
-   text(r.get_center()-Vector2(0,24),"?",48,Color(.42,.38,.55,alpha))
-  if i==hero:
-   var beat:=.5+.5*sin(clock*7)
-   pen.draw_rect(r.grow(3+2*beat),Color("fff27a",alpha),false,4)
-   text(Vector2(r.position.x-2,r.position.y+22),">",28,Color("fff27a",alpha),0)
-  else: pen.draw_rect(r,Color(.45,.40,.62,alpha*(1.0 if i<2 else .5)),false,2)
- solid(Vector2(208,388),["VEGA","NYX"][hero],52,Color(1,1,1,alpha),Color(tint.lightened(.45),alpha),Color(tint.darkened(.45),alpha))
+const TINTS:=[Color("ff9a1e"),Color("a04dff")]
+
+# One of them with her boots on the ground at feet.
+func belle(who:int,feet:Vector2,tall:float,tint:=Color.WHITE,mirror:=false):
+ var wide:=tall*704/900
+ var from:=Rect2(who*704,0,704,900)
+ if mirror: pen.draw_texture_rect_region(SELECT,Rect2(feet.x-wide*.5,feet.y+tall*.012,wide,-tall),from,tint)
+ else: pen.draw_texture_rect_region(SELECT,Rect2(feet.x-wide*.5,feet.y-tall,wide,tall),from,tint)
+
+func tile(i:int,r:Rect2):
+ if i<2: pen.draw_texture_rect_region(SELECT,r,Rect2(1410,4+i*128,124,124),Color.WHITE if i==hero else Color(.42,.42,.50))
+ else:
+  pen.draw_rect(r,Color(.05,.04,.09,.85))
+  text(r.get_center()-Vector2(0,20),"?",40,Color(.42,.38,.55))
+ if i==hero:
+  var beat:=.5+.5*sin(clock*6)
+  pen.draw_rect(r.grow(2),Color("fff27a"),false,3)
+  pen.draw_rect(r.grow(6+2*beat),Color(1,.95,.48,.35*(1-beat)),false,3)
+ else: pen.draw_rect(r,Color(.62,.56,.82,.8 if i<2 else .35),false,2)
+
+func levels():
  for i in 3:
   var r:=level_box(i)
   var hue:Color=[Color("7ee6a1"),Color("ffc64a"),Color("ff5a5a")][i]
-  hue.a=alpha
-  if i==level: pen.draw_rect(r,Color(hue,.26*alpha))
-  pen.draw_rect(r,hue if i==level else Color(hue,.45*alpha),false,2)
-  text(Vector2(r.get_center().x,r.position.y+8),["EASY","MEDIUM","HARD"][i],21,hue if i==level else Color(hue,.65*alpha))
- if fmod(clock,1.0)<.62: text(Vector2(208,500),"PRESS START",34,Color("8ffcff",alpha))
+  pen.draw_rect(r,Color(.02,.015,.05,.72))
+  if i==level: pen.draw_rect(r,Color(hue,.30))
+  pen.draw_rect(r,hue if i==level else Color(hue,.45),false,2)
+  text(Vector2(r.get_center().x,r.position.y+7),["EASY","MEDIUM","HARD"][i],20,hue if i==level else Color(hue,.65))
+
+func shade(from:float,to:float,most:float):
+ for i in 20: pen.draw_rect(Rect2(0,lerpf(from,to,i/20.0),416,(to-from)/20+1),dark(most*smoothstep(0,20,i+1)))
+
+func draw_select():
+ var tint:Color=TINTS[hero]
+ var enter:=1-pow(1-clampf((clock-chosen_at)/.30,0,1),3)
+ var flash:=1-clampf((clock-chosen_at)/.20,0,1)
+ var sway:=sin(clock*.5)*5
+ if style==0:
+  # She stands on her own ground, and the ground is wet.
+  pen.draw_texture_rect_region(STAGES,Rect2(0,0,416,548),Rect2(hero*832+8+sway,8,816,1075))
+  shade(430,548,.92)
+  for i in 28: pen.draw_rect(Rect2(i*6,0,6.5,548),dark(.62*(1-smoothstep(8,28,i))))
+  var feet:=Vector2(250+46*(1-enter),438)
+  belle(hero,feet,366,Color(.8,.8,1,.20*enter),true)
+  glow(feet-Vector2(0,4),Vector2(120,13),Color(0,0,0,.75*enter))
+  belle(hero,feet,366,Color(1,1,1,enter))
+  for i in ROSTER: tile(i,slot_box(i))
+  solid(Vector2(250,444),["VEGA","NYX"][hero],40,Color.WHITE,tint.lightened(.45),tint.darkened(.45))
+ elif style==1:
+  # Face to face. The chosen one is in the light.
+  for i in 2:
+   var on:=i==hero
+   var light:=lerpf(.30,1.0,enter if on else 1-enter)
+   var shape:=PackedVector2Array([Vector2(0,0),Vector2(236,0),Vector2(180,548),Vector2(0,548)]) if i==0 else PackedVector2Array([Vector2(236,0),Vector2(416,0),Vector2(416,548),Vector2(180,548)])
+   var uv:=PackedVector2Array()
+   for v in shape: uv.append(Vector2((i*832+200+(v.x-i*180)*1.55+sway)/1664,(80+v.y*1.75)/1096))
+   pen.draw_polygon(shape,PackedColorArray([Color(light,light,light)]),uv,STAGES)
+  for i in 2:
+   var on:=i==hero
+   var light:=lerpf(.34,1.0,enter if on else 1-enter)
+   var tall:=lerpf(296,330,enter if on else 1-enter)
+   var feet:=Vector2(100+i*204,434)
+   glow(feet-Vector2(0,3),Vector2(90,11),Color(0,0,0,.7))
+   belle(i,feet,tall,Color(light,light,light*1.05))
+  shade(420,548,.94)
+  for w in 3: pen.draw_line(Vector2(236,0),Vector2(180,548),[Color(1,.35,.85,.20),Color(1,.45,.90,.55),Color.WHITE][w],[13.0,6.0,2.0][w],true)
+  for i in 2:
+   var on:=i==hero
+   solid(Vector2(100+i*212,440),["VEGA","NYX"][i],38 if on else 28,Color.WHITE if on else Color(.5,.5,.6),TINTS[i].lightened(.45) if on else Color(.34,.34,.44),TINTS[i].darkened(.45) if on else Color(.12,.12,.2))
+ else:
+  # Cards along the bottom, her card come alive above.
+  pen.draw_rect(Rect2(0,0,416,548),Color("0a0718"))
+  for i in 12: pen.draw_line(Vector2(208+(i-5.5)*40,350),Vector2(208+(i-5.5)*150,560),Color(tint,.20),1.5)
+  for i in 6: pen.draw_line(Vector2(0,356+i*i*6),Vector2(416,356+i*i*6),Color(tint,.16),1.5)
+  var card:=hero_box()
+  glow(card.get_center(),card.size*.62,Color(tint,.35))
+  pen.draw_texture_rect_region(STAGES,card,Rect2(hero*832+20+sway*2,250,792,654))
+  var feet:=Vector2(208+40*(1-enter),336)
+  glow(feet-Vector2(0,3),Vector2(100,10),Color(0,0,0,.75*enter))
+  belle(hero,feet,268,Color(1,1,1,enter))
+  if flash>0: pen.draw_rect(card,Color(1,1,1,.45*flash))
+  pen.draw_rect(card.grow(1),tint.lightened(.2),false,3)
+  solid(Vector2(98 if hero==0 else 88,288),["VEGA","NYX"][hero],38,Color.WHITE,tint.lightened(.45),tint.darkened(.45))
+  for i in ROSTER: tile(i,slot_box(i))
+ for i in 14: pen.draw_rect(Rect2(0,i*6,416,6.5),dark(.80*(1-smoothstep(5,14,i))))
+ text(Vector2(209,27),"CHOOSE YOUR BELLE",24,Color("3a0a52"))
+ text(Vector2(208,25),"CHOOSE YOUR BELLE",24,Color("a8fdff"))
+ levels()
 
 const RAINBOW:=[Color("ff5a4a"),Color("ff8a3a"),Color("ffc23a"),Color("e8ff4a"),Color("6cff4a"),Color("4affc8"),Color("4ac8ff"),Color("6a8aff"),Color("b46aff"),Color("ff5ad8")]
 func draw_scores(alpha:float):
@@ -545,22 +764,13 @@ func draw_coin(go:float): spin_coin(COIN+Vector2(0,go*go*150),74*(1-.62*go),go)
 func spin_coin(at:Vector2,r:float,go:float):
  var k0:=r/74.0
  at.y+=sin(clock*2.6)*7*(1-go)*k0
- var wink:=.5+.5*sin(clock*6)
- glow(at,Vector2.ONE*(150+16*wink)*k0,Color(1,.45,.85,.55))
- glow(at,Vector2.ONE*108*k0,Color(1,.86,.42,.75))
- for i in 12:
-  var way:=Vector2.from_angle(i*TAU/12+clock*.25)
-  var fan:=way.orthogonal()
-  var ray:=(r+58*(1-go)*k0)
-  if ray>r+9: pen.draw_colored_polygon(PackedVector2Array([at+way*(r+8)-fan*4*k0,at+way*(r+8)+fan*4*k0,at+way*ray+fan*13*k0,at+way*ray-fan*13*k0]),Color(1,.88,.55,.16+.10*wink))
- var turn_to:=clock*2.7+go*go*9
- var wide:=maxf(.05,absf(cos(turn_to)))
- var edge:=sin(turn_to)*r*.16*(-1 if cos(turn_to)>0 else 1)
- for k in range(8,-1,-1):
-  pen.draw_set_transform_matrix(view*Transform2D(0,Vector2(wide,1),0,at+Vector2(edge*k/8.0,0)))
-  if k>0: pen.draw_circle(Vector2.ZERO,r*.99,Color("7a4300") if k==8 else Color("d18a14"),true,-1,true)
-  else: pen.draw_texture_rect_region(PIECES,Rect2(-r,-r,r*2,r*2),Rect2(0,302,208,208))
- pen.draw_set_transform_matrix(view)
+ # A gentle glow from the gold itself, slowly breathing.
+ var breath:=.5+.5*sin(clock*1.9)
+ glow(at,Vector2.ONE*(128+10*breath)*k0,Color(1,.76,.36,.20+.16*breath))
+ # 64 drawings of the real coin for half a turn; both faces are the same.
+ var turn_to:=fposmod(clock*.46+go*go*1.6,1.0)*64
+ var frame:=int(turn_to)
+ pen.draw_texture_rect_region(COIN_TURN,Rect2(at-Vector2.ONE*r*1.02,Vector2.ONE*r*2.04),Rect2((frame%8)*208,(frame/8)*208,208,208))
 
 func draw_button(since:float):
  var lit:=since>=DROP
