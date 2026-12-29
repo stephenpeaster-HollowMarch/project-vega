@@ -42,3 +42,23 @@ The 540-wide repeat slowed during a concurrent build. Use the first pass for the
 Reducing the 16-texel margin to four and trimming the empty top reduces quad area by 19.3% on the current single-row sheet. The two 1080 medians were 1,496 and 1,386 ms. However, the rendered comparison at the same pose showed a maximum difference of 12 and a mean of 0.0655. Even the more conservative eight-texel horizontal crop at 540 produced 10 and 0.0544. Both exceed the existing trim check thresholds of 4 and 0.01. Keep the original sampling bounds in gameplay. The experiments run only in the benchmark scene.
 
 A separate 540-wide trial inserted an explicit discard for zero alpha after the texture sample. It reproduced the reference image exactly but did not consistently improve timing. The second discard pass took 438 ms between baseline passes of 449 and 422 ms. Avoid adding this branch to the live shader without hardware evidence.
+
+## Crowd CPU timings
+
+Run a separate disposable export to isolate script time with identical enemy artwork, 256 recruits and fixed rows. The repulse case exercises the spread after knockback. Each result is the median of nine batches of 24 calls after a warm-up pass. The scene clock advances but the simulation stays fixed.
+
+```bash
+D=$(bash tools/bridge3d/web_cpu.sh)
+CHROMIUM=/usr/bin/chromium node tools/bridge3d/web_cpu.cjs "$D/build/web"
+```
+
+Chromium WebAssembly timings in milliseconds per call to `sync_swarm` on this host, comparing 10eedbd with slot reuse and cached row projection in the same export.
+
+| Crowd | Baseline | Updated | Repeat |
+|---|---:|---:|---:|
+| 1,000 march | 0.904 | 0.546 | 0.529 |
+| 1,000 repulse | 1.588 | 1.092 | 1.088 |
+| 2,048 march | 1.888 | 1.004 | 1.050 |
+| 2,048 repulse | 3.871 | 2.358 | 2.229 |
+
+The separate buffer setter took 0.050–0.058 ms for 98,304 bytes after the change. It measures CPU submission only. The bridge sample includes swarm updates. The draw timer covers the staged main draw callback. None of these measure GPU completion or physical phone FPS. Overdraw remains a separate target.

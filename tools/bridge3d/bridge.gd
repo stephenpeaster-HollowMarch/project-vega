@@ -899,6 +899,7 @@ func allocate(batch:MultiMesh,slot:int,n:int):
  # Recruits carry four additional floats for individual gait animation.
  data.resize(size*(16 if slot==1 else 12))
  buffers[slot]=data
+ if slot==0: basis_cell=0.0
 
 var march:ShaderMaterial
 var support:ShaderMaterial
@@ -1175,38 +1176,63 @@ func soldier(friendly:bool,atlas:Texture2D,rows:int)->ArrayMesh:
  mesh.surface_set_material(0,material)
  return mesh
 
-# Enemy IDs survive queue compaction. Their horizontal coordinates never
-# change, so a new wave only adds columns for enemies we haven't seen yet.
+# Each slot has a constant diagonal basis until the wave changes. Only
+# positions move. Restore holes by slot before mapping the next set of IDs.
+var basis_cell:=0.0
+var hidden_slots:=PackedInt32Array()
+
 func sync_swarm(b:Battle):
  if enemy_form!=b.stage: select_enemy_form(b.stage)
- march.set_shader_parameter("newest",b.first_id+b.threats.size()-b.head-1)
- var count:=b.threats.size()-b.head
+ var head:=b.head
+ var rows:=b.threats
+ var count:=rows.size()-head
+ var first:=b.first_id
+ var end:=first+count
+ march.set_shader_parameter("newest",end-1)
  if count>swarm.instance_count: allocate(swarm,0,count)
  swarm.visible_instance_count=count
  if count==0: return
- var first:=b.first_id
- var end:=first+count
  for id in range(enemy_columns.size(),end):
   enemy_columns.append(Battle.enemy_x(id,true)-270)
  var packed:PackedFloat32Array=buffers[0]
+ var size:=enemy_cell
+ if basis_cell!=size:
+  for slot in range(0,packed.size(),12):
+   packed[slot]=size*CELL_WIDTH
+   packed[slot+5]=size
+   packed[slot+10]=size
+  basis_cell=size
+ else:
+  for slot in hidden_slots:
+   packed[slot]=size*CELL_WIDTH
+   packed[slot+5]=size
+   packed[slot+10]=size
+ hidden_slots.clear()
+ for id:int in b.gone:
+  if id<first or id>=end: continue
+  var slot:=(end-1-id)*12
+  hidden_slots.append(slot)
+  packed[slot]=0
+  packed[slot+5]=0
+  packed[slot+10]=0
  var cursor:=3
- var gaps:=not b.gone.is_empty()
  var repelled:=first<b.repulse_first+b.repulse_offsets.size()
- for j in count:
-  var i:=count-1-j
-  var y:=b.enemy_y(i) if repelled else b.threats[b.head+i]
-  # Inline approach for this hot loop. Only the fort exit needs the helpers.
-  var remaining:=maxf(0,NEAR_Y-y)
-  var feet:=raider_feet(y) if y<205 else y+remaining*remaining*(COMPRESSION/RUNWAY)+8
-  var offset:=feet-480
-  var k:=ZOOM+offset*SLOPE
-  packed[cursor]=enemy_columns[first+i]*(wave_width(feet) if feet<OPEN_ROAD else WAVE_HALF)/74
-  packed[cursor+8]=offset/(DEPTH_SCALE*k)
-  var size:=0.0 if gaps and b.gone.has(first+i) else enemy_cell
-  packed[cursor+4]=0
-  packed[cursor-3]=size*CELL_WIDTH
-  packed[cursor+2]=size
-  packed[cursor+7]=size
+ var columns:=enemy_columns
+ var last_y:=INF
+ var width:=0.0
+ var depth:=0.0
+ for i in range(count-1,-1,-1):
+  var y:=b.enemy_y(i) if repelled else rows[head+i]
+  # Simultaneous spawns occupy the same row. Reuse its exact projection.
+  if y!=last_y:
+   var remaining:=maxf(0,NEAR_Y-y)
+   var feet:=raider_feet(y) if y<205 else y+remaining*remaining*(COMPRESSION/RUNWAY)+8
+   var offset:=feet-480
+   width=wave_width(feet) if feet<OPEN_ROAD else WAVE_HALF
+   depth=offset/(DEPTH_SCALE*(ZOOM+offset*SLOPE))
+   last_y=y
+  packed[cursor]=columns[first+i]*width/74
+  packed[cursor+8]=depth
   cursor+=12
  buffers[0]=packed
  swarm.buffer=packed

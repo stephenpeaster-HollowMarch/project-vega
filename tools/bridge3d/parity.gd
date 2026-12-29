@@ -496,9 +496,38 @@ func run():
  # Raiders grow at least fivefold from the gate to the line.
  assert(scene.depth_size(scene.ENTRY_FEET)*5<scene.depth_size(Battle.LINE+8))
  assert(scene.swarm.visible_instance_count==2048)
+ check_swarm_updates(scene)
  game.free()
  await create_timer(0.6).timeout
  quit()
+
+# Reuse the same batch through holes, shifts, empty frames and wave changes.
+func check_swarm_updates(scene):
+ var b=Battle.new(0,true)
+ for step in [[0,1000,0],[0,1000,3],[0,0,5],[0,999,7],[1,2048,9],[2,2048,12],[0,200,13]]:
+  b.stage=step[0]
+  var count:int=step[1]
+  b.head=step[2]
+  b.first_id=b.head+73
+  b.repulse_offsets.clear()
+  b.threats.resize(count+b.head)
+  for i in count: b.threats[b.head+i]=680.0-floorf(i/8.0)*2.2
+  if b.head==9: b.repel()
+  b.gone.clear()
+  if b.head in [0,3,9,12]:
+   for rank in [-1,5,50+b.head,count-1,count]: b.gone[b.first_id+rank]=true
+  scene.sync_swarm(b)
+  assert(scene.swarm.visible_instance_count==count)
+  var data=scene.buffers[0]
+  for rank in count:
+   var slot=(count-1-rank)*12
+   var id=b.first_id+rank
+   var y=scene.raider_feet(b.enemy_y(rank))
+   var expected=scene.world(270+(Battle.enemy_x(id,true)-270)*scene.column(y),y)
+   assert(is_equal_approx(data[slot+3],expected.x) and is_equal_approx(data[slot+11],expected.z))
+   var size=0.0 if b.gone.has(id) else scene.enemy_cell
+   assert(is_equal_approx(data[slot],size*scene.CELL_WIDTH))
+   assert(is_equal_approx(data[slot+5],size) and is_equal_approx(data[slot+10],size))
 
 # The skinned commander keeps a boot on the deck through a full sweep, turns
 # her hips into the run, holds her aim and freezes with battle time.

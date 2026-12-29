@@ -197,3 +197,7 @@ The optional fast split build defers both bosses until play. Browser recovery pa
 
 ### Web frame profile
 See [1,000-raider benchmark](../tools/bridge3d/WEB_PROFILE.md) for CPU, vertex and fill comparisons. Software WebGL points to crowd overdraw. Keep the current art and enemy count. Narrower sprite margins saved work but exceeded image tolerances. Next test depth rejection for fully covered pixels, measure frame gaps and verify the settled quality on phone hardware. Recheck on Claude's incoming Overdrive changes before generalizing.
+
+## Crowd update handoff
+
+The 3D bridge reuses the transform scale for each enemy slot and restores hidden slots before mapping new IDs. Equal-depth rows share projection math. Keep the reverse draw order and reset scale on allocation or form changes. See tools/bridge3d/WEB_PROFILE.md for the browser CPU comparison. Headless parity (including gaps and wave switches), input and 13,654-tick victory replay passed. Verify physical phone frame times before drawing conclusions about frame rate. Next expand gameplay regression tests while working on overdraw.
