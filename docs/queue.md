@@ -5,8 +5,8 @@ compressed or new conversation, and Codex can read it.
 
 Rules
 - A new request goes to the end of the list, in his words as closely as possible.
-- Finish the item in work, then take the next one. Items that depend on each
-  other may be done together. Only "front of the line" from Stephen jumps ahead.
+- Every comment goes in this queue. Finish the item in work, then go from oldest
+  to newest, or in groups when that is more efficient or items depend on each other. Only "front of the line" from Stephen jumps ahead.
 - Look here whenever an item is finished. Update this file in the same commit.
 - New art: several mockups or keyframes first, he chooses, then it is built.
 - Codex works on speed, memory and size only, never on how things look.
@@ -37,7 +37,7 @@ Rules
     - One that is too expensive is grayish, perhaps with a crossed circle or an X. The price floats in the power-up.
     - Ask him the open questions one at a time, then concept art options, then build.
 17. The camera shake on the death screen stops after a little while. It must not go on the whole time.
-18. When you choose to continue, Vega says "Yes, let's do it!" as she gets up. (Nyx gets a line of her own in her voice.)
+18. When you choose to continue, Vega says "Yes! Let's do it!" as she gets up. (Nyx gets a line of her own in her voice.)
 19. Vega's film on the ground, breathing: weird clipping and unpolished spots, probably from cutting her out. Check every frame, of all the continue films, both heroines.
 
 ## Later, he said so
