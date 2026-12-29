@@ -784,6 +784,7 @@ func _ready():
  nyx_spine=nyx_feet.spine
  nyx_tip=nyx_feet.tip()-alternate.global_position
  init_threats()
+ thresher=preload("res://stage/thresher.gd").new(self,BOSS_HEIGHT)
  var ring:=TorusMesh.new()
  ring.inner_radius=.51
  ring.outer_radius=.574
@@ -946,6 +947,7 @@ func strike_target(pilot:int)->Vector2:
  return cam.unproject_position(torso.global_position)
 
 func cannon_screen(side:int)->Vector2:
+ if thresher.root.visible: return cam.unproject_position(thresher.hand(side))
  return cam.unproject_position(queen.claw(side) if queen.body.visible else titan.cannon(side))
 
 var boss_reach:=0.0
@@ -1004,8 +1006,55 @@ func fell(b:Battle,time:float):
  if b.stage==0: breakup(time)
  else:
   var since:=b.time-b.cleared_at
-  breakup(since if since<.9 else -1.0)
-  if time>=0: queen.fall(time)
+  breakup(since if since<.9 and b.stage==1 else -1.0)
+  if b.stage==1:
+   if time>=0: queen.fall(time)
+  else:
+   queen.fall(since if since<.95 else -1.0)
+   if time>=0: thresher.fall(time)
+
+var thresher:RefCounted
+const DRUM_HOLD:=88.0
+
+# The drum waits at his feet, then crosses to her row exactly on the strike.
+func drum_row(b:Battle)->float:
+ var held:=minf(boss_row+DRUM_HOLD,640.0)
+ if b.strike_left<=0: return held
+ return lerpf(held,731,pow(1-minf(1,b.strike_left/Battle.ROLL_TIME),1.35))
+
+func pose_thresher(b:Battle):
+ var age:=b.time-b.boss_at
+ var rise:=smoothstep(0,.9,age)
+ var anchor:=lerpf(TRENCH_END-3,boss_target(b.boss_visual_y())+10,rise)
+ var size:=clampf(anchor-148,96,300)/(BOSS_HEIGHT*pixels(anchor))
+ var walk:=smoothstep(.6,1.1,age)*smoothstep(0,24,Battle.LINE-b.boss_motion_y())
+ var since:=b.time-b.last_strike
+ var wind:=0.0
+ var throw:=0.0
+ if b.strike_left>0:
+  if b.rolling(): throw=sin(PI*clampf((Battle.ROLL_TIME-b.strike_left)/.8,0,1))
+  else: wind=smoothstep(.55,1,1-(b.strike_left-Battle.ROLL_TIME)/(b.strike_time-Battle.ROLL_TIME))
+ var stagger:=0.0
+ if b.interrupted_strike>0 and b.boost>0: stagger=sin(PI*(1-b.boost/Battle.REPULSE_TIME))
+ boss_row=anchor
+ # He leans toward her side of the deck, so a dodge keeps him in view.
+ var place:=world(270,anchor)+Vector3(cam.position.x*.62,0,0)
+ thresher.pose(age,place,size,rise,walk,wind,throw,stagger)
+ boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
+ boss_focus=cam.unproject_position(thresher.focus())
+ var row:=drum_row(b)
+ var spin:=row*.06+b.time*(9.0*wind+2.4*walk)
+ var gap:float=(b.gap_x-270)*STRAFE
+ var half:=Battle.GAP_HALF*STRAFE+.55
+ var lift:=0.0
+ if since<.42 and b.last_strike>b.boss_at:
+  # The last drum rumbles on past the camera.
+  row=lerpf(731,1010,since/.42)
+  spin=row*.06
+  gap=(b.last_gap-270)*STRAFE
+ elif since<1.0 and b.last_strike>b.boss_at: lift=-4.6*(1-smoothstep(.42,1.0,since))
+ elif b.strike_left<=0: half=0.0
+ thresher.roll(world(270,row),spin,gap,half,lift-5.0*(1-rise))
 
 func prewarm():
  if warm_frames<0: return
@@ -1020,7 +1069,10 @@ func prewarm():
  for piece in debris:
   piece.visible=showing
   piece.transform=boss.transform
- for thing in [walkers[0].root,runners[0].root,gates[0],wall]:
+ if showing: thresher.roll(world(270,600),0,0,0,0)
+ else: thresher.hide()
+ thresher.drum_node.scale=Vector3.ONE*(.002 if showing else 1.0)
+ for thing in [thresher.root,walkers[0].root,runners[0].root,gates[0],wall]:
   thing.visible=showing
   thing.position=world(270,600)
   thing.scale=Vector3.ONE*(.002 if showing else 1.0)
@@ -1029,6 +1081,11 @@ func pose_boss(b:Battle):
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
  # trench later, but that must never replay the entrance or its impact.
  queen.body.visible=b.boss>0 and b.stage==1
+ if b.boss>0 and b.stage==2:
+  boss.visible=false
+  pose_thresher(b)
+  return
+ if warm_frames<0: thresher.hide()
  if queen.body.visible:
   boss.visible=false
   pose_queen(b)

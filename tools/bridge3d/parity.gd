@@ -446,6 +446,32 @@ func run():
  hive.boss=0
  scene.sync(hive,270,game.formation)
  assert(not scene.queen.body.visible)
+ # The Thresher and his drum. Its gap always sits over the safe strip, and it
+ # reaches her row exactly when the strike lands.
+ var mill:=Battle.new(0,true)
+ mill.stage=2
+ mill.boss_at=200
+ mill.boss=5000
+ mill.boss_y=Battle.LINE
+ mill.strike_time=Battle.THRESHER_STRIKE_TIME
+ mill.time=220
+ for stance in [76,270,464]:
+  mill.stand_x=stance
+  mill.choose_gap()
+  scene.follow(stance,1)
+  for left in [3.0,1.6,.9,.02]:
+   mill.strike_left=left
+   scene.sync(mill,stance,game.formation)
+   assert(scene.thresher.root.visible and scene.thresher.drum_node.visible and not scene.boss.visible and not scene.queen.body.visible)
+   assert(scene.boss_focus.x>90 and scene.boss_focus.x<450 and scene.boss_focus.y>110 and scene.boss_focus.y<560)
+   var gap_at:float=(mill.gap_x-270)*scene.STRAFE
+   for i in scene.thresher.drum.visible_instance_count:
+    assert(absf(scene.thresher.drum.get_instance_transform(i).origin.x-gap_at)>=Battle.GAP_HALF*scene.STRAFE)
+  assert(absf(scene.drum_row(mill)-731)<12)
+ scene.follow(270,1)
+ mill.boss=0
+ scene.sync(mill,270,game.formation)
+ assert(not scene.thresher.root.visible and not scene.thresher.drum_node.visible)
  var dense=Battle.new()
  dense.threats.resize(2048)
  dense.threats.fill(390.0)

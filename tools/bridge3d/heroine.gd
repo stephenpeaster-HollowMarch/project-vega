@@ -158,31 +158,78 @@ func feet_level()->float:
 func legs_only(bone:int)->float:
  return 1.0 if lower(bone) else 0.0
 
-# Aim with the torso while the hips and legs turn into the run.
+# Firing stances. Places are fractions of her height from the spot she holds:
+# x to her right, y up, z back toward the camera. Angles are in radians.
+const STANCES:=[
+ {"name":"HIP POP","hips":Vector3(-.045,-.012,0),"yaw":.12,"roll":-.20,"left":Vector3(-.055,0,.02),"right":Vector3(.115,0,-.075),"toes":[.15,-.55],"heel":.5,
+  "spine":Vector3(-.10,-.22,.20),"head":Vector3(.04,.10,.10),"rh":Vector3(.150,.735,-.235),"lh":null,"gun":Vector3(.03,-.04,0)},
+ {"name":"SIDE-ON","hips":Vector3(0,-.030,.02),"yaw":-1.05,"roll":0.0,"left":Vector3(-.03,0,-.135),"right":Vector3(.045,0,.150),"toes":[-.25,-1.25],"heel":0.0,
+  "spine":Vector3(-.16,.10,0.0),"head":Vector3(-.02,.72,-.04),"rh":Vector3(.085,.765,-.150),"lh":Vector3(.045,.775,-.330),"gun":Vector3(.02,0,0)},
+ {"name":"LOW LUNGE","hips":Vector3(-.030,-.060,.02),"yaw":-.30,"roll":.05,"left":Vector3(-.120,0,-.120),"right":Vector3(.130,0,.130),"toes":[.20,-.75],"heel":0.0,
+  "spine":Vector3(.20,.06,-.05),"head":Vector3(-.16,.22,0),"rh":Vector3(.170,.560,-.060),"lh":Vector3(.105,.610,-.235),"gun":Vector3(.0,.0,0)},
+ {"name":"GLANCE BACK","hips":Vector3(.030,-.010,0),"yaw":1.05,"roll":.13,"left":Vector3(-.045,0,.105),"right":Vector3(.030,0,-.045),"toes":[1.15,.75],"heel":0.0,
+  "spine":Vector3(-.10,.75,.05),"head":Vector3(-.02,2.05,.06),"rh":Vector3(.120,.770,-.300),"lh":null,"gun":Vector3(.04,-.03,0)}]
+var stance:=0
+var rest_turn:={}
+
+func at(spot:Vector3)->Vector3: return root.global_position+spot*HEIGHT
+
 func pose(move,seconds:float=0.0,kick:float=0.0,lean:float=0.0):
- model.position=Vector3.ZERO
- pose_clip(AIM,.24+.05*sin(seconds*2.1))
  var power:float=move.effort
- var aim:=skeleton.get_bone_global_pose(bones.Spine).basis.get_rotation_quaternion()
+ var s:Dictionary=STANCES[stance]
+ var hold:=1.0-power
+ var breath:=sin(seconds*2.2)
+ skeleton.reset_bone_poses()
+ model.position=Vector3.ZERO
+ if rest_turn.is_empty():
+  for name in ["LeftFoot","RightFoot","LeftToeBase","RightToeBase","Head","Hips"]: rest_turn[name]=world_turn(name)
+  rest_hips=place_of("Hips")-root.global_position
+ # Hips first: every other part hangs from them.
+ turn("Hips",Vector3.BACK,s.roll*hold+.012*breath*hold)
+ turn("Hips",Vector3.UP,s.yaw*hold)
+ var hip:Vector3=s.hips*hold
+ hip.y+=.0035*breath*hold
+ var ground:=root.global_position.y
+ model.position+=at(hip)+Vector3(rest_hips.x*0,rest_hips.y,0)-place_of("Hips")
+ for side in ["Left","Right"]:
+  var foot:Vector3=s[side.to_lower()]
+  var ankle:float=.043+(.035*s.heel if side=="Right" else 0.0)
+  var knee:=Vector3.FORWARD.rotated(Vector3.UP,s.toes[0 if side=="Left" else 1])
+  reach(side+"UpLeg",side+"Leg",side+"Foot",at(foot+Vector3(0,ankle,0)),knee)
+  face(side+"Foot",rest_turn[side+"Foot"],s.toes[0 if side=="Left" else 1],-.45*s.heel if side=="Right" else 0.0)
  if power>0:
   pose_clip(RUN,move.run_phase/TAU*lengths[RUN]*.5+lengths[RUN]*.1,power,legs_only)
-  var hips:int=bones.Hips
-  var facing:=Quaternion(up,-move.heading*TURN*power)
-  skeleton.set_bone_pose_rotation(hips,facing*skeleton.get_bone_pose_rotation(hips))
- var parent:=skeleton.get_bone_global_pose(bones.Hips).basis.get_rotation_quaternion()
- var bank:=Quaternion((skeleton.global_basis.inverse()*Vector3.BACK).normalized(),-lean*.13)
- var push:=Quaternion((skeleton.global_basis.inverse()*Vector3.RIGHT).normalized(),kick*.07+.012*sin(seconds*3.7))
- skeleton.set_bone_pose_rotation(bones.Spine,parent.inverse()*(push*bank*aim))
- # The lowest sole always rests on the deck.
- # The run clip travels, so pin the hips over the commander's position.
- var drift:=place_of("Hips")-root.global_position
- model.position=Vector3(-drift.x,sole-feet_level(),-drift.z)
+  turn("Hips",Vector3.UP,-move.heading*TURN*power)
+  # The run clip travels, so pin the hips over the commander's position.
+  var drift:=place_of("Hips")-at(hip)
+  model.position-=Vector3(drift.x,0,drift.z)
+  model.position.y+=(ground+sole-lowest())*power
+ # Bring the chest back toward the enemy from wherever the hips point.
+ var twist:float=-(s.yaw*hold-move.heading*TURN*power)
+ for part in ["Spine","Spine1","Spine2"]:
+  turn(part,Vector3.UP,(twist*.8+s.spine.y)/3)
+  turn(part,Vector3.RIGHT,(s.spine.x+.10*power-kick*.10+.016*sin(seconds*3.1))/3)
+  turn(part,Vector3.BACK,(s.spine.z*hold-lean*.13)/3)
+ face("Head",rest_turn.Head,s.head.y*hold,s.head.x)
+ turn("Head",Vector3.BACK,s.head.z*hold)
+ # Recoil runs up the arm that holds the gun.
+ var recoil:=Vector3(0,.012,.030)*kick
+ var chest:=(place_of("Spine2")-at(Vector3(0,.72,0)))/HEIGHT*.6
+ var right:Vector3=at(s.rh+chest+recoil)
+ reach("RightArm","RightForeArm","RightHand",right,Vector3(.75,-1,.35))
+ if s.lh!=null: reach("LeftArm","LeftForeArm","LeftHand",at(s.lh+chest+recoil),Vector3(-.75,-1,.1))
+ else:
+  # The free hand rests on her hip and lifts for balance as she runs.
+  var perch:=place_of("LeftUpLeg").lerp(place_of("Hips"),.15)+Vector3(-.052,.075,-.015)*HEIGHT
+  var swing_out:=place_of("LeftArm")+Vector3(-.13,-.17,.05+.05*sin(move.run_phase))*HEIGHT
+  reach("LeftArm","LeftForeArm","LeftHand",perch.lerp(swing_out,power),Vector3(-1,-.15,.9))
  for i in 2: legs[i].foot.global_position=place_of(["RightFoot","LeftFoot"][i])
  spine.global_position=place_of("Spine2")
- var right:=place_of("RightHand")
- gun.global_position=right.lerp(place_of("LeftHand"),.42)+Vector3(.34,-.30,-.62+kick*.22)
- gun.rotation=Vector3(.03+kick*.05,-.05,-lean*.1)
+ gun.rotation=s.gun+Vector3(kick*.10,0,-lean*.1)
+ gun.global_position=place_of("RightHand")-gun.global_basis*GRIP
  trail(seconds,kick)
+const GRIP:=Vector3(0,-.12,.03)
+var rest_hips:Vector3
 
 # Springs see the torso move through the world, not just the root.
 func trail(seconds:float,kick:float):
@@ -194,4 +241,4 @@ func trail(seconds:float,kick:float):
  if skirt: drape(seconds)
 
 func tip()->Vector3:
- return gun.global_transform*Vector3(0,.09,-.5)
+ return gun.global_transform*Vector3(0,.125,-.5)

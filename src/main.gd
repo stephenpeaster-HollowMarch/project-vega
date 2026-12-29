@@ -139,7 +139,7 @@ func choose_level(value:int):
  if not playing: b.set_level(level)
  queue_redraw()
 
-func record_path()->String: return "user://two-wave-times.json" if save_records else ""
+func record_path()->String: return "user://three-wave-times.json" if save_records else ""
 
 const PILOTS = Records.PILOTS
 const SKILLS = ["OVERDRIVE", "REPULSE"]
@@ -969,10 +969,43 @@ func draw_stage_banner():
  draw_rect(Rect2(0,344,540,126),Color(INK,.9*fade))
  for edge in [344,467]: draw_rect(Rect2(270-250*fade,edge,500*fade,3),Color("8ff04a",fade))
  label(270,388,"WAVE %d"%(b.stage+1),42,Color(Color.WHITE,fade))
- label(270,420,"%s IS COMING"%Battle.BOSS_NAMES[b.stage],21,Color("8ff04a",fade))
+ label(270,420,("THE " if b.stage==2 else "")+"%s IS COMING"%Battle.BOSS_NAMES[b.stage],21,Color("8ff04a",fade))
  label(270,450,"%d ALLIES CARRY OVER   /   %s"%[b.carried,"+%d HP"%b.healed if b.healed else "FULL HP"],17,Color(GOLD,fade))
 
+# Red deck with one green strip. The strip runs from the drum's gap to her row.
+func draw_roll():
+ var f:float=1-b.strike_left/b.strike_time
+ var pulse:=.5+.5*sin(b.time*16)
+ var center:float=(b.gap_x-270)*battlefield.STRAFE
+ var half:float=Battle.GAP_HALF*battlefield.STRAFE+.55
+ var far:float=battlefield.drum_row(b)
+ for band in [[-13.2,center-half,RED],[center+half,13.2,RED],[center-half,center+half,Color("5dffa0")]]:
+  if band[1]<=band[0]: continue
+  var quad:=PackedVector2Array()
+  for corner in [[band[0],far],[band[1],far],[band[1],866.0],[band[0],866.0]]:
+   var ground:Vector3=battlefield.world(270,corner[1])
+   ground.x=clampf(corner[0],-13.2,13.2)
+   quad.append(battlefield.cam.unproject_position(ground))
+  var safe:bool=band[2]!=RED
+  draw_colored_polygon(quad,Color(band[2],(.24+.14*pulse) if safe else .10+.16*f))
+  if safe:
+   draw_line(quad[0],quad[3],Color(band[2],.9),4,true)
+   draw_line(quad[1],quad[2],Color(band[2],.9),4,true)
+ var off:float=b.gap_x-x
+ var clear:=absf(off)<=Battle.GAP_HALF
+ var tint:=Color("7ee6a1") if clear else RED
+ bevel(Rect2(162,784,216,58),tint)
+ label(270,809,"HOLD HERE" if clear else "FIND THE GAP",22,tint)
+ label(270,831,"OPEN: +50% DAMAGE" if b.rolling() else ("LINED UP" if clear else ("MOVE RIGHT" if off>0 else "MOVE LEFT")),15)
+ draw_rect(Rect2(162,839,216*f,4),tint)
+ if not clear:
+  var side:=2 if off>0 else 0
+  for k in 2: direction_mark(270,828,side,72+k*11,tint)
+
 func draw_strike():
+ if in_3d() and b.stage==Battle.Boss.THRESHER:
+  if b.strike_left>0: draw_roll()
+  return
  if in_3d() and b.stage==1:
   if b.strike_left>0: draw_dive()
   return
@@ -1027,7 +1060,7 @@ func draw_stomp():
 # Each cannon volley lands among the allies: shockwave, fire, thrown armor.
 func draw_blasts():
  var age:float=b.time-b.last_strike
- if age<0 or age>=.7: return
+ if age<0 or age>=.7 or b.last_loss==0: return
  for i in 8:
   var t:=clampf((age-i*.028)/.5,0,1)
   if t<=0 or t>=1: continue
@@ -1083,8 +1116,8 @@ func draw_boss_status():
    label(270,116,"%s   %d HP"%[Battle.BOSS_NAMES[b.stage],int(b.boss)],16)
    bar=Rect2(145,123,250,9)
    if warning:
-    var cost:=("−1 HP" if b.struck() else "EVADE") + ("   −%d ALLIES"%b.strike_loss() if b.recruits else "")
-    label(197,153,("DIVE " if b.stage==1 else "STRIKE ")+clock,16,danger)
+    var cost:=("−1 HP" if b.struck() else "CLEAR" if b.strike_loss()==0 else "EVADE" if b.stage==1 else "CLIPPED") + ("   −%d ALLIES"%b.strike_loss() if b.strike_loss() else "")
+    label(197,153,["STRIKE ","DIVE ","DRUM "][b.stage]+clock,16,danger)
     label(327,153,cost,15)
     draw_rect(Rect2(139,159,249*(1-b.strike_left/b.strike_time),3),danger)
    else:
@@ -1262,7 +1295,7 @@ func _draw():
   var outcome = "Nyx fell" if selected==1 and b.result=="Vega fell" else b.result
   if b.result=="Boss broke through": outcome=PILOTS[selected]+" FELL"
   label(270,213,outcome if playing else "Choose your commander",25,accent)
-  label(270,250,(("%s   /   " % Battle.LEVELS[level] if battlefield else "")+"%d kills   /   %.2f s" % [b.kills,b.time]) if playing else "Hold the bridge. Defeat both bosses." if battlefield else "Hold the bridge. Defeat the boss.",18)
+  label(270,250,(("%s   /   " % Battle.LEVELS[level] if battlefield else "")+"%d kills   /   %.2f s" % [b.kills,b.time]) if playing else "Hold the bridge. Defeat all three bosses." if battlefield else "Hold the bridge. Defeat the boss.",18)
   if playing and b.result=="Bridge secured":
    label(270,283,records.comparison,17,BLUE)
   for i in 2:

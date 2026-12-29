@@ -39,7 +39,9 @@ void fragment() {
   vec3 violet = vec3(c.r * 0.46 + c.g * 0.7, c.g * 0.9 + c.r * 0.06, c.r * 0.80 + c.g * 0.6);
   // Amber visors turn acid green.
   float visor = clamp((c.g - 0.42) * 4.0, 0.0, 1.0) * clamp((c.r - c.b) * 2.2, 0.0, 1.0);
-  c.rgb = mix(mix(c.rgb, violet, red), vec3(0.62, 1.0, 0.24), visor);
+  vec3 plated = mix(violet, vec3(1.02, 0.66, 0.05) * (c.r * 1.05 + c.g * 0.4), step(1.5, swarm));
+  vec3 eyes = swarm > 1.5 ? vec3(1.0, 0.22, 0.10) : vec3(0.62, 1.0, 0.24);
+  c.rgb = mix(mix(c.rgb, plated, red), eyes, visor);
  }
  ALBEDO = mix(c.rgb * light, vec3(0.42, 0.63, 0.86), haze);
  ALPHA = c.a * shown;

@@ -3,7 +3,7 @@ extends RefCounted
 # Breakwater uses a fixed 60 Hz clock. Store whole ticks so adjacent finishes
 # are distinguishable even when a device renders slowly.
 const HZ:=60
-const MOST:=420
+const MOST:=600
 const PILOTS:=["VEGA","NYX"]
 const UNKNOWN:=Vector2i(-1,-1)
 var best:=[0,0]

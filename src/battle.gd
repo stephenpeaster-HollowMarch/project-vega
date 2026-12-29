@@ -140,10 +140,10 @@ var strike_time:=STRIKE_TIME
 
 # A run is a chain of stages. Each ends with its own boss, and survivors,
 # skill charge and rails carry into the next.
-enum Boss { DREADNOUGHT, HIVE_QUEEN }
+enum Boss { DREADNOUGHT, HIVE_QUEEN, THRESHER }
 const STAGE_REST:=4.5
 const RAILGUN:=1.2
-const BOSS_NAMES:=["DREADNOUGHT","HIVE QUEEN"]
+const BOSS_NAMES:=["DREADNOUGHT","HIVE QUEEN","THRESHER"]
 const STAGE_LENGTH:=52.0
 const STAGE_HEAL:=2
 const QUEEN_HP:=16000.0
@@ -152,6 +152,32 @@ const QUEEN_STRIKE_TIME:=1.9
 # She dives at the lane the commander held when the mark appeared.
 const DIVE_HIT:=.36
 const DIVE_MISS:=.08
+# The Thresher rolls a drum over the whole deck. Only its gap is safe, a
+# clipped shoulder costs less, and he is open to fire while it is rolling.
+const THRESHER_HP:=36000.0
+const THRESHER_SPEED:=58.0
+const THRESHER_STRIKE_TIME:=3.1
+const ROLL_TIME:=1.35
+const GAP_HALF:=40.0
+const GAP_NEAR:=78.0
+const ROLL_HIT:=.34
+const ROLL_CLIP:=.13
+const EXPOSED:=1.5
+const GAPS:=[92.0,182.0,270.0,358.0,448.0]
+var gap_x:=270.0
+var last_gap:=270.0
+var last_loss:=0
+var strikes_made:=0
+
+# Always a real move away from where she stands, never a full-deck sprint.
+func choose_gap():
+ var options:=[]
+ for spot in GAPS:
+  var away:=absf(spot-stand())
+  if away>70 and away<280: options.append(spot)
+ gap_x=options[absi(hash([strikes_made,roundi(cleared_at*60)]))%options.size()]
+
+func rolling()->bool: return stage==Boss.THRESHER and boss>0 and strike_left>0 and strike_left<=ROLL_TIME
 var stages:=1
 var stage:=0
 var stage_from:=0.0
@@ -186,10 +212,12 @@ func advance_stage():
  boss_push=0
  strike_left=0
  interrupted_strike=0
- boss_max=QUEEN_HP*tune.boss
- boss_speed=QUEEN_SPEED
- strike_time=QUEEN_STRIKE_TIME
- if hazards:
+ boss_max=[ASSAULT_BOSS_HP,QUEEN_HP,THRESHER_HP][stage]*tune.boss
+ boss_speed=[BOSS_SPEED,QUEEN_SPEED,THRESHER_SPEED][stage]
+ strike_time=[ASSAULT_STRIKE_TIME,QUEEN_STRIKE_TIME,THRESHER_STRIKE_TIME][stage]
+ foes=Foes.new()
+ # Squad killers and barrels belong to the second wave alone.
+ if hazards and stage==1:
   foes.begin(stage_from,tune.pace)
   belt.traps_from=stage_from
   belt.traps_until=boss_at-4
@@ -218,7 +246,7 @@ func set_level(value:int):
 
 func set_assault(on:bool):
  assault=on
- stages=2 if on else 1
+ stages=3 if on else 1
  hazards=on
  boss_max=ASSAULT_BOSS_HP if on else BOSS_HP
  strike_time=ASSAULT_STRIKE_TIME if on else STRIKE_TIME
@@ -227,7 +255,7 @@ func set_assault(on:bool):
 # Fire needed to drop one raider, rising to about 2.4 in the final wave.
 func toughness()->float:
  if not assault: return 1.0
- return 1+tune.tough*(time/TOUGH_SPAN if stage==0 else 1.3+maxf(0,time-stage_from)/TOUGH_SPAN)
+ return 1+tune.tough*(time/TOUGH_SPAN if stage==0 else 1.3+.8*(stage-1)+maxf(0,time-stage_from)/TOUGH_SPAN)
 
 const ENGAGE_Y:=420.0
 var engage_y:=0.0
@@ -598,7 +626,7 @@ func shoot():
   target = threats[head] if head < threats.size() and threats[head]>=engage_y else boss_y if boss > 0 else 115.0
   # Raiders are ordered front to back. Stop at the first one out of range.
   var hit := 0
-  var reach:=maxi(1,floori(damage*powers.reach_scale()/toughness()))
+  var reach:=maxi(1,floori(damage*powers.reach_scale()*(RAILGUN if stages>2 and hero==Hero.NYX else 1.0)/toughness()))
   var line:=beam_x()
   var wide:=Foes.BEAM*powers.beam_scale()
   var i:=head
@@ -637,6 +665,7 @@ func shoot():
    # Her railgun pierces boss armor, making up for a skill without damage.
    if stages>1 and hero==Hero.NYX: damage=roundi(damage*RAILGUN)
    if hazards: damage=roundi(damage*powers.boss_scale())
+   if rolling(): damage=roundi(damage*EXPOSED)
    boss_damage=mini(int(boss),damage)
    boss = maxf(0, boss - damage)
    if boss == 0:
@@ -663,7 +692,7 @@ func tick(dt: float):
   if stage==0: wave += dt * (3.0 + time * 1.2 + maxf(0, sin(time * 0.6)) * time) * (tune.spawn if assault else 1.0)
   elif time>=stage_from:
    var age:=time-stage_from
-   wave += dt * (24.0 + age * 1.5 + maxf(0, sin(age * 0.7)) * age) * tune.spawn
+   wave += dt * (24.0 + 12.0 * (stage - 1) + age * 1.5 + maxf(0, sin(age * 0.7)) * age) * tune.spawn
   while wave >= 1:
    threats.append(115)
    wave -= 1
@@ -714,10 +743,12 @@ func tick(dt: float):
   if strike_left<=0:
    strike_left=strike_time
    strike_lane=lane
+   if stage==Boss.THRESHER: choose_gap()
   else:
    strike_left-=dt
    if strike_left<=.000001:
     var loss:=strike_loss()
+    last_loss=loss
     recruits-=loss
     casualties+=loss
     rail_time=0
@@ -729,15 +760,24 @@ func tick(dt: float):
     dive_lane=strike_lane
     strike_lane=lane
     strike_left=strike_time
+    strikes_made+=1
+    if stage==Boss.THRESHER:
+     last_gap=gap_x
+     choose_gap()
     if health==0: result="Boss broke through"
 
  if belt and (casualties or wounds): sync_targets()
 
 # The Dreadnought blankets the deck. The Queen can be sidestepped.
 func struck()->bool:
+ if stage==Boss.THRESHER: return absf(stand()-gap_x)>GAP_NEAR
  return stage==0 or lane==strike_lane
 
 func strike_loss()->int:
+ if stage==Boss.THRESHER:
+  var off:=absf(stand()-gap_x)
+  if off<=GAP_HALF: return 0
+  return ceili(recruits*(ROLL_HIT if off>GAP_NEAR else ROLL_CLIP)*tune.strike*powers.loss_scale())
  if stage==1: return ceili(recruits*(DIVE_HIT if struck() else DIVE_MISS)*tune.strike*powers.loss_scale())
  return ceili(recruits*(ASSAULT_STRIKE_SHARE*tune.strike*powers.loss_scale() if assault else .25))
 

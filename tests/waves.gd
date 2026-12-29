@@ -24,7 +24,12 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
  var hits:=0
  var dodged:=0
  var entry:=0
- while b.result=="" and b.time<330:
+ var third:=0
+ var at:=270.0
+ var clean:=0
+ var clipped:=0
+ var crushed:=0
+ while b.result=="" and b.time<480:
   var bossy:bool=b.boss>0 or b.time>=b.boss_at-1
   if b.time-last>=delay:
    last=b.time
@@ -44,14 +49,26 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
    b.stand_x=270+110*sin(b.time*2.1)
    for foe in b.foes.active: b.stand_x=270+(foe.x-270)/72*132
   else: b.stand_x=INF
+  if b.stage==2:
+   # Runs at the commander's real speed toward the gap, after a late start.
+   var goal:float=[74.0,270.0,466.0][b.lane]
+   if dodges and b.boss>0 and b.strike_left>0 and b.strike_time-b.strike_left>delay: goal=b.gap_x
+   at=move_toward(at,goal,560.0/60)
+   b.stand_x=at
+   if b.boss>0: b.lane=0 if at<138 else 2 if at>402 else 1
   if b.charge>=1 and (b.strike_left>0 or (b.boss<=0 and b.seconds_to_line()<1.3)): b.activate()
   if b.powers.strikes>0 and (b.boss>0 or b.threats.size()-b.head>90): b.orbital()
   b.tick(1.0/60)
   if b.boss>0 and b.stage==1 and entry==0: entry=b.recruits
+  if b.boss>0 and b.stage==2 and third==0: third=b.recruits
+  if b.stage==2 and b.last_strike==b.time:
+   if b.last_dodge!=b.time: crushed+=1
+   elif b.last_loss: clipped+=1
+   else: clean+=1
   if b.stage==1 and b.last_strike==b.time:
    if b.last_dodge==b.time: dodged+=1
    else: hits+=1
- return {"won":b.result=="Bridge secured","stage":b.stage,"time":snappedf(b.time,.1),"hits":hits,"dodged":dodged,"entry":entry,"squad":b.recruits,"picked":b.picked}
+ return {"won":b.result=="Bridge secured","stage":b.stage,"time":snappedf(b.time,.1),"hits":hits,"dodged":dodged,"entry":entry,"third":third,"drums":[clean,clipped,crushed],"squad":b.recruits,"picked":b.picked}
 
 func _init():
  # Single-wave recordings predate the Nyx boss damage bonus.
@@ -99,6 +116,48 @@ func _init():
   b.tick(1.0/60)
  # Pickups may heal or recruit meanwhile, so read the strike itself.
  assert(b.wounds==1 and b.casualties>=floori(before*.33))
+ # The third wave: no squad killers or barrels, a second gate, then the drum.
+ b.boss=1
+ b.strike_left=0
+ b.volley=0
+ b.recruits=100
+ b.lane=1
+ while b.stage==1: b.tick(1.0/60)
+ assert(b.stage==2 and b.boss_max==Battle.THRESHER_HP and b.powers.offers.size()==3)
+ while b.time<b.boss_at-.1:
+  b.threats.clear()
+  b.head=0
+  b.gone.clear()
+  b.tick(1.0/60)
+  assert(b.foes.active.is_empty() and b.foes.shells.is_empty())
+  for side in [0,2]:
+   for item in b.belt.tracks[side]: assert(not item.trap or item.lap<=floori((354-145+110*10+b.stage_from*62)/1100.0))
+ var owned:=0
+ for n in b.powers.owned: owned+=n
+ assert(owned==2)
+ b.time=b.boss_at
+ b.threats.clear()
+ b.head=0
+ b.powers=Battle.Powers.new()
+ b.stand_x=270
+ b.tick(1.0/60)
+ b.boss=INF
+ b.boss_y=Battle.LINE
+ b.tick(1.0/60)
+ for trial in 24:
+  assert(absf(b.gap_x-b.stand())>70 and absf(b.gap_x-b.stand())<280)
+  b.recruits=100
+  b.health=5
+  var offset:float=[0.0,60.0,120.0][trial%3]
+  b.stand_x=b.gap_x+(offset if b.gap_x<270 else -offset)
+  hit_at=b.last_strike
+  while b.last_strike==hit_at:
+   b.recruits=100
+   b.tick(1.0/60)
+  match trial%3:
+   0: assert(b.last_loss==0 and b.wounds==0)
+   1: assert(b.last_loss==13 and b.wounds==0)
+   2: assert(b.last_loss==34 and b.wounds==1)
  # Difficulty scales the same rules in order.
  var spawned:=[]
  var bosses:=[]
@@ -112,11 +171,11 @@ func _init():
  assert(spawned[0]<spawned[1])
  var ready:=fight(1,.8,true)
  var stubborn:=fight(1,.8,false)
- var easy:=fight(0,.8,false)
+ var easy:=fight(0,.8,true)
  var hard:=fight(2,.8,true)
  var nyx:=fight(2,.35,true,1)
- for row in [["medium dodge",ready],["medium still",stubborn],["easy still",easy],["hard dodge",hard],["hard Nyx",nyx]]: print(row)
- assert(ready.won and ready.dodged>=3 and ready.hits<=2)
+ for row in [["medium dodge",ready],["medium still",stubborn],["easy dodge",easy],["hard dodge",hard],["hard Nyx",nyx]]: print(row)
+ assert(ready.won and ready.dodged>=3 and ready.hits<=2 and ready.drums[0]>=4 and ready.drums[2]==0)
  assert(not stubborn.won and stubborn.stage==1)
  assert(easy.won and hard.won)
  print("Passed carry-over, rest, lane marking, dodge and difficulty checks.")

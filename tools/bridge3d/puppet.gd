@@ -48,6 +48,37 @@ func lowest()->float:
  for name in ["LeftFoot","RightFoot","LeftToeBase","RightToeBase"]: y=minf(y,place_of(name).y)
  return y
 
+# Swing a bone so the direction from becomes to. Both are in world space.
+func swing(name:String,from:Vector3,to:Vector3):
+ var a:=from.normalized()
+ var b:=to.normalized()
+ var axis:=a.cross(b)
+ if axis.length_squared()<1e-9: return
+ turn(name,axis.normalized(),a.angle_to(b))
+
+# Two-bone reach: the elbow or knee bends toward pole.
+func reach(upper:String,lower:String,end:String,target:Vector3,pole:Vector3):
+ var start:=place_of(upper)
+ var a:=start.distance_to(place_of(lower))
+ var b:=place_of(lower).distance_to(place_of(end))
+ var line:=target-start
+ var d:=clampf(line.length(),absf(a-b)+.01,a+b-.004)
+ var dir:=line.normalized()
+ var along:=(a*a-b*b+d*d)/(2*d)
+ var side:=(pole-dir*pole.dot(dir)).normalized()
+ var joint:=start+dir*along+side*sqrt(maxf(0,a*a-along*along))
+ swing(upper,place_of(lower)-start,joint-start)
+ swing(lower,place_of(end)-place_of(lower),start+dir*d-place_of(lower))
+
+# Face a bone the way it faced at rest, turned by yaw around the vertical.
+func face(name:String,rest:Quaternion,yaw:float,pitch:float=0.0):
+ var bone:int=bones[name]
+ var parent:=(skeleton.global_transform*skeleton.get_bone_global_pose(skeleton.get_bone_parent(bone))).basis.get_rotation_quaternion()
+ skeleton.set_bone_pose_rotation(bone,parent.inverse()*(Quaternion(Vector3.UP,yaw)*Quaternion(Vector3.RIGHT,pitch)*rest))
+
+func world_turn(name:String)->Quaternion:
+ return (skeleton.global_transform*skeleton.get_bone_global_pose(bones[name])).basis.get_rotation_quaternion()
+
 # Turn a bone around an axis given in world space, keeping its children.
 func turn(name:String,axis:Vector3,angle:float):
  var bone:int=bones[name]
