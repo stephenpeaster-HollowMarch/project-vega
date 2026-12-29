@@ -1,8 +1,16 @@
 """Export an isolated cabinet benchmark from this checkout."""
 from pathlib import Path
+import argparse
 import shutil
 import subprocess
 import tempfile
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--lighting', type=Path, help='baseline cabinet shader for paired tests')
+parser.add_argument('--reverse', action='store_true', help='test the candidate first in lighting mode')
+args = parser.parse_args()
+if args.reverse and not args.lighting:
+    parser.error('--reverse requires --lighting')
 
 root = Path(__file__).resolve().parents[2]
 (root/'build').mkdir(exist_ok=True)
@@ -13,7 +21,14 @@ print(d, flush=True)
 for directory in ['assets', 'src']:
     shutil.copytree(root/directory, d/directory)
 shutil.copy(root/'export_presets.cfg', d)
-shutil.copy(Path(__file__).with_name('check.gd'), d)
+if args.lighting:
+    shutil.copy(args.lighting, d/'baseline.gdshader')
+    probe = Path(__file__).with_name('lighting.gd').read_text()
+    if args.reverse:
+        probe = probe.replace('ORDER=[0,1,1,0]', 'ORDER=[1,0,0,1]')
+    (d/'check.gd').write_text(probe)
+else:
+    shutil.copy(Path(__file__).with_name('check.gd'), d)
 (d/'project.godot').write_text((root/'project.godot').read_text().replace('res://src/main.tscn','res://check.tscn'))
 (d/'check.tscn').write_text('[gd_scene format=3]\n[ext_resource path="res://check.gd" type="Script" id="1"]\n[node name="Check" type="Node"]\nscript = ExtResource("1")\n')
 arcade = d/'src/arcade.gd'
