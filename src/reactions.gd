@@ -93,7 +93,6 @@ var hit_cursor:=0
 var rays:=PackedVector2Array()
 
 func remember_hits(b):
- if rays.is_empty(): rays.resize(10)
  # Sample a few distinct casualties even during a full-army Overdrive.
  # At 18 volleys/s the ring covers six volleys, including flight time.
  var count:=mini(b.impact_count,3)
@@ -103,32 +102,6 @@ func remember_hits(b):
   if hits.size()<HIT_LIMIT: hits.append(hit)
   else: hits[hit_cursor]=hit
   hit_cursor=(hit_cursor+1)%HIT_LIMIT
-
-func draw_hits(canvas,scene,now:float,hero:int):
- var tint:=VIOLET if hero==Battle.Hero.NYX else AMBER
- for hit in hits:
-  var t:float=(now-hit.z)/HIT_LIFE
-  if t<0 or t>=1: continue
-  var p:Vector2=scene.enemy_screen(hit.x,hit.y)
-  if p.x< -48 or p.x>588: continue
-  var scale_factor:=lerpf(.78,1.32,smoothstep(250,610,p.y))
-  var fade:=1.-t
-  var radius:=scale_factor*(6+25*(1.-fade*fade))
-  var flash:=maxf(0,1.-t*2.6)
-  if flash>0:
-   glow(canvas,p,Vector2.ONE*scale_factor*72,Color(tint,flash*.85))
-   canvas.draw_line(p-Vector2.RIGHT*radius,p+Vector2.RIGHT*radius,Color(Color.WHITE,flash),3)
-   canvas.draw_circle(p,scale_factor*7*flash,Color("fff7cc",flash))
-  # Stagger the directions by enemy identity. The same paused frame
-  # produces the same sparks without random state or particle nodes.
-  for i in 5:
-   var ray:=Vector2.from_angle(hit.w*2.4+i*TAU/5)
-   var tip:=p+ray*radius*(1.-.14*(i%3))+Vector2.DOWN*(t*t*29-t*14)*scale_factor
-   var tail:=tip-ray*(3.+9.*fade)*scale_factor
-   rays[i*2]=tail
-   rays[i*2+1]=tip
-  canvas.draw_multiline(rays,Color(INK,sqrt(fade)*.92),5*scale_factor)
-  canvas.draw_multiline(rays,Color(tint,fade),2.6*scale_factor)
 
 var shot_size:=.5
 var origins:=PackedVector2Array()
@@ -161,8 +134,6 @@ func capture(b,x:float,formation):
 
 func volley(canvas,b,scene):
  if scene:
-  draw_hits(canvas,scene,b.time,b.hero)
-  gunfire.paint(canvas,b,scene,glow)
   return
  if b.flash<=0 or origins.is_empty(): return
  var aim:=74+196*int(b.fired_lane)

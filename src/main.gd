@@ -108,6 +108,11 @@ var switched_at:=-10.0
 var switched_back:=false
 var tapped_at:=Vector2(270,400)
 var dark_world=preload("res://src/dark_world.gd").new()
+var storm=preload("res://src/storm.gd").new()
+var embers=preload("res://src/embers.gd").new()
+# The frame around the field. It is only drawn again when something on it changes.
+var hud:=Node2D.new()
+var hud_state:=[]
 var triumph=preload("res://src/triumph.gd").new()
 var knockout=preload("res://src/knockout.gd").new()
 # Where the boss stood when it fell, and how wide, on the screen.
@@ -209,6 +214,11 @@ func _ready():
  freeze_view.write=draw_lesson
  add_child(freeze_view)
  add_child(dark_world)
+ add_child(storm)
+ reactions.gunfire.embers=embers
+ add_child(embers)
+ hud.draw.connect(draw_hud)
+ add_child(hud)
  get_tree().physics_frame.connect(wake)
  RenderingServer.frame_post_draw.connect(note_work)
  if save_records and FileAccess.file_exists("user://muted.txt"): sound.set_muted(true)
@@ -391,6 +401,7 @@ func watch_for_lesson():
 
 func throw_soldiers():
  var before:int=b.recruits+b.casualties
+ knock.dodged=b.evaded_at==b.time or knock.dodged and b.time-knock.at<knock.MERGE
  var hit:Vector2=battlefield.cam.unproject_position(battlefield.actor_world(clampf(b.hit_x,40,500),745))
  knock.strike(b.casualties,b.casualties/float(maxi(1,before)),b.time,battlefield.ally_spots(before),hit,b.wounds>0)
  knock.hero_at=Vector2(battlefield.actor_x(x,formation.row),formation.row-171)
@@ -479,6 +490,7 @@ func steer(pos: Vector2, pressed: bool):
    formation=Formation.new()
    portrait = Portrait.new()
    reactions = Reactions.new()
+   reactions.gunfire.embers=embers
    defended_at=-1.0
    jolted_at=-10.0
    mark=0
@@ -660,8 +672,10 @@ func _input(e):
    KEY_LEFT, KEY_A: b.lane=maxi(0,b.lane-1)
    KEY_RIGHT, KEY_D: b.lane=mini(2,b.lane+1)
 
-func label(cx, y, text, size=20, color=Color.WHITE):
- draw_string(display_font if in_3d() and size>=17 else ThemeDB.fallback_font,Vector2(cx-260,y),str(text),HORIZONTAL_ALIGNMENT_CENTER,520,size,color)
+func label(cx, y, text, size=20, color=Color.WHITE): label_on(self,cx,y,text,size,color)
+
+func label_on(canvas:CanvasItem,cx, y, text, size=20, color=Color.WHITE):
+ canvas.draw_string(display_font if in_3d() and size>=17 else ThemeDB.fallback_font,Vector2(cx-260,y),str(text),HORIZONTAL_ALIGNMENT_CENTER,520,size,color)
 
 func dot(p, r, color):
  draw_circle(p+Vector2(0,3),r+1,INK)
@@ -747,8 +761,54 @@ func pickup_lane_at(pos:Vector2)->int:
   if absf(pos.x-point.x)<=30 and absf(pos.y-point.y)<=30: return lane
  return -1
 
+# Every pickup says what it holds the same way: a number that floats in the
+# light its lid throws up, and a bar at its foot that drains under fire.
+func draw_holograms(lane:int):
+ var shown:=[]
+ for item in b.belt.tracks[lane]:
+  if item.y>1000 or item.y<220: continue
+  var p:Vector2=battlefield.supply_target(lane,item.y)
+  if p.x<0 or p.x>540: continue
+  if b.boss>0 and absf(p.x-battlefield.boss_focus.x)<battlefield.boss_reach and item.y<battlefield.boss_row: continue
+  var tint:Color=battlefield.holo_tint(item,lane)
+  if item.hp<=0:
+   var age:float=b.time-item.broken_at
+   if age<.44 and not item.trap: pickup_burst(p,tint,age,lane)
+   continue
+  var opacity:float=smoothstep(220,240,item.y)*(1.0-smoothstep(600,672,item.y))*smoothstep(0,26,minf(p.x,540-p.x))
+  if opacity>0: shown.append([item,p,tint,opacity])
+ for row in shown:
+  var item=row[0]
+  if item.hp>=item.maximum and item!=b.belt.focus[lane]: continue
+  var k:float=battlefield.holo_unit(item.y)
+  var wide:=maxf(26,3.0*k)
+  var tall:=maxf(4,.36*k)
+  var bar:=Rect2(row[1].x-wide*.5,item.y+.35*k,wide,tall)
+  var left:float=float(item.hp)/item.maximum
+  var struck:float=clampf(1-(b.time-item.hit_at)/.12,0,1)
+  draw_rect(bar.grow(2),Color(INK,.92*row[3]))
+  draw_rect(Rect2(bar.position,Vector2(wide*left,tall)),Color(row[2].lerp(Color.WHITE,.6*struck),row[3]))
+ for row in shown:
+  var item=row[0]
+  var k:float=battlefield.holo_unit(item.y)
+  var text:String=item.caption()
+  var size:=clampi(roundi(2.0*k),15,36)
+  var width:=display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+  var room:=5.6*k
+  if width>room:
+   size=maxi(13,int(size*room/width))
+   width=display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+  var y:float=item.y-battlefield.good_height(item,lane,item.y)-battlefield.HOLO_AT*k+size*.36+1.5*sin(b.time*2.4+item.y*.02)
+  var px:float=clampf(row[1].x,width*.5+3,537-width*.5)
+  var spot:=Vector2(px-width*.5,y)
+  draw_string_outline(display_font,spot,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,maxi(5,int(size*.30)),Color(row[2].darkened(.78),row[3]))
+  draw_string(display_font,spot,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(row[2].lerp(Color.WHITE,.72),row[3]))
+
 func draw_pickups(lane:int):
  if not b.belt: return
+ if b.fierce:
+  draw_holograms(lane)
+  return
  for item in b.belt.tracks[lane]:
   if item.y>1000 or item.y<220: continue
   var p:Vector2=battlefield.supply_target(lane,item.y)
@@ -965,10 +1025,32 @@ func front_tap(pos:Vector2)->bool:
  if b.head<b.threats.size(): front=maxf(front,battlefield.enemy_screen(270,b.threats[b.head]).y+45)
  return pos.y>100 and pos.y<minf(front,640)
 
+# Raiders got past her. The edges of the screen burn and the count of lost
+# soldiers grows in the middle for as long as the line is open.
+func draw_line_alarm():
+ var age:float=b.time-b.breach_at
+ if b.breach_count==0 or age<0 or age>1.25: return
+ var fade:=1-smoothstep(.75,1.25,age)
+ var jolt:=1-clampf(age/.22,0,1)
+ draw_rect(Rect2(0,0,540,960),Color(RED,(.05+.13*jolt)*fade))
+ for edge in [[Vector2(-10,480),Vector2(230,1300)],[Vector2(550,480),Vector2(230,1300)]]:
+  reactions.glow(self,edge[0],edge[1],Color("ff1f2a",(.55+.35*jolt)*fade))
+ var text:="−%d"%b.breach_count
+ var size:=int(lerpf(96,150,clampf(b.breach_count/30.0,0,1)))
+ var wide:=display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+ draw_set_transform(Vector2(270,400),0,Vector2.ONE*(1+.22*jolt))
+ draw_string_outline(display_font,Vector2(-wide*.5,size*.36),text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,26,Color("3a0410",fade))
+ draw_string(display_font,Vector2(-wide*.5,size*.36),text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(Color("ff4a3e").lerp(Color.WHITE,jolt),fade))
+ var line:="SOLDIERS LOST" if b.recruits>0 else "YOU ARE HIT"
+ var long:=display_font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,26).x
+ draw_string_outline(display_font,Vector2(-long*.5,size*.36+38),line,HORIZONTAL_ALIGNMENT_LEFT,-1,26,10,Color("3a0410",fade))
+ draw_string(display_font,Vector2(-long*.5,size*.36+38),line,HORIZONTAL_ALIGNMENT_LEFT,-1,26,Color(Color("ffd9d2"),fade))
+ draw_set_transform(Vector2.ZERO)
+
 # Names the obstacle, says where to go, and grades how it went.
 func draw_obstacle():
  var h=b.obstacle
- for note in [[b.obstacle_passed,"CLEAN PASS  +%d"%Battle.PASS_POINTS,Color("7ee6a1")],[b.obstacle_hit,"CRUSHED",RED]]:
+ for note in [[b.obstacle_passed,"CLEAN PASS  +%d"%Battle.PASS_POINTS,Color("7ee6a1")],[b.obstacle_hit,"CRUSHED" if b.obstacle.train else "BURNED",RED]]:
   var since:float=b.time-note[0]
   if since<0 or since>1.2: continue
   var gone:=1-smoothstep(.9,1.2,since)
@@ -980,13 +1062,13 @@ func draw_obstacle():
  if not h.active(b.time) or h.struck or h.cleared: return
  var z:float=Battle.depth(formation.row)
  var goal:float=h.way(b.time,z)
- var room:=44.0 if h.kind==0 else 70.0
- var safe:bool=absf(x-goal)<room or h.kind==2 and (x<262 if h.side>0 else x>278)
+ var gate:int=h.next_gate(b.time,z)
+ var safe:bool=x<(262 if h.train else 190) if goal<270 else x>(278 if h.train else 350)
  var tint:=Color("7ee6a1") if safe else RED
- var eta:=maxf(0,(z-h.front(b.time))/h.PACE[h.kind]+maxf(0,h.born+h.WARN[h.kind]-b.time))
+ var eta:=maxf(0,(z-h.front(b.time)+h.gap*gate)/h.pace()+maxf(0,h.born+h.WARN-b.time))
  var pulse:=.5+.5*sin(b.time*14)
  bevel(Rect2(118,96,304,64),tint.lerp(Color.WHITE,.25*pulse if not safe else 0.0))
- label(270,119,h.NAMES[h.kind],20,Color.WHITE)
+ label(270,119,"WAR TRAIN" if h.train else "LASER GATES   %d / %d"%[gate+1,h.count],20,Color.WHITE)
  label(270,147,"HOLD THIS LINE" if safe else "MOVE LEFT" if goal<x else "MOVE RIGHT",22,tint)
  draw_rect(Rect2(126,152,288*clampf(eta/6.0,0,1),4),tint)
 
@@ -1663,30 +1745,44 @@ func draw_boss_status():
    else:
     reactions.badge(self,450,199,"+%.1f s"%(b.boss_push/b.boss_speed),VIOLET)
 
-func bevel(rect:Rect2,tint:Color):
+func bevel(rect:Rect2,tint:Color,canvas:CanvasItem=self):
  var p:=rect.position
  var q:=rect.end
  var outline:=PackedVector2Array([p+Vector2(13,0),Vector2(q.x,p.y),q-Vector2(13,0),Vector2(p.x,q.y),p+Vector2(13,0)])
- draw_colored_polygon(outline,INK)
- draw_polyline(outline,tint,2)
+ canvas.draw_colored_polygon(outline,INK)
+ canvas.draw_polyline(outline,tint,2)
+
+func sync_hud():
+ hud.visible=playing and b.result=="" and in_3d()
+ if not hud.visible: return
+ var ready:bool=b.charge>=1
+ var now:=[b.score(),int(b.time),b.recruits,int(b.charge*70),int(b.boost*10),b.health,portrait.expression(b),selected,int(b.time*12) if ready else 0,b.boss>0,ceili(10*b.push_distance()) if ready and selected==1 and b.boss>0 else 0]
+ if now==hud_state: return
+ hud_state=now
+ hud.queue_redraw()
+
+func draw_hud():
+ if not hud.visible: return
+ sunbreak_header()
+ sunbreak_controls()
 
 func sunbreak_header():
  # Keep the time centered and free up the horizon for the approaching boss.
  var rim:=PackedVector2Array([Vector2(0,53),Vector2(186,53),Vector2(202,69),Vector2(338,69),Vector2(354,53),Vector2(540,53)])
- draw_colored_polygon(PackedVector2Array([Vector2(0,0),Vector2(540,0),Vector2(540,53),Vector2(354,53),Vector2(338,69),Vector2(202,69),Vector2(186,53),Vector2(0,53)]),Color("09142bed"))
- draw_polyline(rim,Color("1162aa80"),7)
- draw_polyline(rim,BLUE,2)
- bevel(Rect2(6,5,94,42),BLUE)
+ hud.draw_colored_polygon(PackedVector2Array([Vector2(0,0),Vector2(540,0),Vector2(540,53),Vector2(354,53),Vector2(338,69),Vector2(202,69),Vector2(186,53),Vector2(0,53)]),Color("09142bed"))
+ hud.draw_polyline(rim,Color("1162aa80"),7)
+ hud.draw_polyline(rim,BLUE,2)
+ bevel(Rect2(6,5,94,42),BLUE,hud)
  for dx in [-8,8]:
   var p:=Vector2(42+dx,37)
-  draw_colored_polygon(PackedVector2Array([p,p+Vector2(5,-22),p+Vector2(14,-22),p+Vector2(9,0)]),Color.WHITE)
- label(143,19,"SCORE" if b.fierce else "KILLS",14,BLUE)
- label(143,43,b.score() if b.fierce else b.kills,23 if b.score()<100000 else 20)
- label(270,45,"%02d:%02d"%[int(b.time)/60,int(b.time)%60],34)
- label(374,19,"SQUAD",14,BLUE)
- label(374,43,b.recruits,23)
- bevel(Rect2(422,5,112,42),BLUE)
- label(478,32,"Comment",17,BLUE)
+  hud.draw_colored_polygon(PackedVector2Array([p,p+Vector2(5,-22),p+Vector2(14,-22),p+Vector2(9,0)]),Color.WHITE)
+ label_on(hud,143,19,"SCORE" if b.fierce else "KILLS",14,BLUE)
+ label_on(hud,143,43,b.score() if b.fierce else b.kills,23 if b.score()<100000 else 20)
+ label_on(hud,270,45,"%02d:%02d"%[int(b.time)/60,int(b.time)%60],34)
+ label_on(hud,374,19,"SQUAD",14,BLUE)
+ label_on(hud,374,43,b.recruits,23)
+ bevel(Rect2(422,5,112,42),BLUE,hud)
+ label_on(hud,478,32,"Comment",17,BLUE)
 
 func ability_icon(tint:Color,lit:bool):
  var ink:=Color.WHITE if lit else tint
@@ -1694,34 +1790,34 @@ func ability_icon(tint:Color,lit:bool):
   for i in [-1,0,1]:
    var p:=Vector2(338-i*5,901+i*14)
    var tip:=p+Vector2(14,-4)
-   draw_line(p-Vector2(17,-5),tip,tint,4)
-   draw_line(p,tip,ink,7)
-   draw_circle(tip,3.5,ink)
+   hud.draw_line(p-Vector2(17,-5),tip,tint,4)
+   hud.draw_line(p,tip,ink,7)
+   hud.draw_circle(tip,3.5,ink)
  else:
   # Twin shock fronts pushing away from a central core.
   var p:=Vector2(339,903)
-  draw_circle(p,6,ink)
+  hud.draw_circle(p,6,ink)
   for side in [-1,1]:
    for offset in [9,17]:
     var edge:=p+Vector2(side*offset,0)
-    draw_polyline(PackedVector2Array([edge+Vector2(0,-14),edge+Vector2(8*side,0),edge+Vector2(0,14)]),tint,3)
+    hud.draw_polyline(PackedVector2Array([edge+Vector2(0,-14),edge+Vector2(8*side,0),edge+Vector2(0,14)]),tint,3)
 
 func sunbreak_controls():
  var ready:bool=b.charge>=1
  var active:bool=b.boost>0
  var tint:Color=GOLD if selected==0 else VIOLET
  var frame:=PackedVector2Array([Vector2(5,862),Vector2(94,862),Vector2(119,888),Vector2(262,888),Vector2(280,906),Vector2(248,953),Vector2(5,953),Vector2(5,862)])
- draw_colored_polygon(frame,INK)
- draw_polyline(frame,BLUE,2)
- portrait.paint(self,Rect2(9,866,83,83),portrait.expression(b),selected==Battle.Hero.NYX)
+ hud.draw_colored_polygon(frame,INK)
+ hud.draw_polyline(frame,BLUE,2)
+ portrait.paint(hud,Rect2(9,866,83,83),portrait.expression(b),selected==Battle.Hero.NYX)
  for i in 5:
   var p:=Vector2(100+i*29,933)
-  draw_colored_polygon(PackedVector2Array([p,p+Vector2(8,-17),p+Vector2(32,-17),p+Vector2(24,0)]),tint if i<b.health else Color("3d455c"))
- label(180,909,PILOTS[selected],16,BLUE)
+  hud.draw_colored_polygon(PackedVector2Array([p,p+Vector2(8,-17),p+Vector2(32,-17),p+Vector2(24,0)]),tint if i<b.health else Color("3d455c"))
+ label_on(hud,180,909,PILOTS[selected],16,BLUE)
  var button:=PackedVector2Array([Vector2(312,865),Vector2(532,865),Vector2(532,929),Vector2(510,953),Vector2(267,953),Vector2(312,865)])
- if ready: draw_polyline(button,Color(tint,.32+.14*sin(b.time*5)),10)
- draw_colored_polygon(button,tint.darkened(.71) if ready or active else INK)
- draw_polyline(button,tint if ready or active else BLUE,3)
+ if ready: hud.draw_polyline(button,Color(tint,.32+.14*sin(b.time*5)),10)
+ hud.draw_colored_polygon(button,tint.darkened(.71) if ready or active else INK)
+ hud.draw_polyline(button,tint if ready or active else BLUE,3)
  var fill:float=b.boost/(Battle.OVERDRIVE_TIME if selected==0 else Battle.REPULSE_TIME) if active else b.charge
  var desc:="READY IN %d s"%maxi(1,ceili((1-b.charge)*Battle.CHARGE_TIME))
  if ready:
@@ -1734,12 +1830,13 @@ func sunbreak_controls():
     desc="MAX IN %.1f s"%(ceilf(10*(Battle.PUSH_LIMIT-distance)/b.boss_speed)/10)
  if active: desc="3× FIRE   %.1f s"%b.boost if selected==0 else "PUSHING BACK"
  ability_icon(tint if ready or active else BLUE,ready or active)
- label(446,897,SKILLS[selected],21,tint if ready or active else Color.WHITE)
- label(443,922,desc,15 if desc.length()>15 else 16)
- draw_rect(Rect2(310,934,194,6),Color("47516b"))
- draw_rect(Rect2(310,934,194*fill,6),tint if ready or active else BLUE)
+ label_on(hud,446,897,SKILLS[selected],21,tint if ready or active else Color.WHITE)
+ label_on(hud,443,922,desc,15 if desc.length()>15 else 16)
+ hud.draw_rect(Rect2(310,934,194,6),Color("47516b"))
+ hud.draw_rect(Rect2(310,934,194*fill,6),tint if ready or active else BLUE)
 
 func _draw():
+ sync_hud()
  var accent = [GOLD,VIOLET][selected]
  if in_3d():
   battlefield.shake(shake_at(b.time) if not paused else Vector2.ZERO)
@@ -1759,6 +1856,9 @@ func _draw():
    ko_wide=maxf(70,battlefield.boss_reach)
   var blazing:bool=playing and b.result=="" and b.hero==Battle.Hero.VEGA and b.boost>0
   dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4))
+  storm.show_at(Battle.OVERDRIVE_TIME-b.boost,clampf(b.boost/dark_world.LAST,0,1) if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)),dark_world.pulse(Battle.OVERDRIVE_TIME-b.boost))
+  embers.visible=playing and b.result==""
+  embers.tick(b.time)
   last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,formation.row),formation.row-(64 if selected==1 else 0)))
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
   battlefield.fell(b,finish_time if b.result=="Bridge secured" else -1.0)
@@ -1791,6 +1891,7 @@ func _draw():
   draw_threat_marks()
   if not choosing_gate(): draw_marks()
   draw_switch()
+  draw_line_alarm()
   if b.fierce: draw_obstacle()
  if not in_3d() or not choosing_gate():
   target_panel(0)
@@ -1804,15 +1905,13 @@ func _draw():
   label(x,721,PILOTS[selected].left(1),20,INK)
  if not (playing and b.result=="" and in_3d()): draw_rect(Rect2(0,0,540,95),INK)
  if playing and b.result=="" and in_3d():
-  if b.hero==Battle.Hero.VEGA and b.boost>0: dark_world.draw_over(self,reactions,Battle.OVERDRIVE_TIME-b.boost,b.boost,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)),display_font)
+  if b.hero==Battle.Hero.VEGA and b.boost>0: dark_world.draw_over(self,Battle.OVERDRIVE_TIME-b.boost,b.boost,display_font)
   knock.draw_light(self,b.time)
   if b.time-b.picked_at<triumph.TIME: triumph.draw_world(self,b.time-b.picked_at,Battle.Powers.LIST[b.picked].tint,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)),battlefield.ally_spots(b.recruits))
   knock.draw_bodies(self,b.time,battlefield.HIT_SHEET)
   knock.hero_at=Vector2(battlefield.actor_x(x,formation.row),formation.row-171)
   knock.draw_hero(self,b.time,display_font)
   battlefield.hurt_for=b.time-knock.at if knock.direct else -1.0
-  sunbreak_header()
-  sunbreak_controls()
   draw_buttons()
   draw_gates()
   slams.draw(self,b.time,b.time-marked_at<MARK_TIME)

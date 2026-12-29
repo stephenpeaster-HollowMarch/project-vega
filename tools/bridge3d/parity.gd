@@ -182,8 +182,8 @@ func run():
   var pos:=270.0
   scene.sync(test_battle,pos,runner)
   check_heroine(scene,test_battle,runner,commander)
- # One textured quad per soldier, whatever the size of the horde.
- for batch in [scene.swarm,scene.allies]: assert(batch.mesh.surface_get_array_index_len(0)==6)
+ # One textured quad per soldier and one for its shadow, whatever the size of the horde.
+ for batch in [scene.swarm,scene.allies]: assert(batch.mesh.surface_get_array_index_len(0)==12)
  # Trimming empty texture rows must preserve scale and every sampled UV.
  for batch in [scene.swarm,scene.allies]:
   var arrays=batch.mesh.surface_get_arrays(0)

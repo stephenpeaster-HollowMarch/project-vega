@@ -2,8 +2,8 @@ extends SceneTree
 const Battle=preload("res://src/battle.gd")
 const Hazards=preload("res://src/hazards.gd")
 
-# One obstacle per wave: it can always be passed, it always hurts when it
-# is not, and nothing can be shot through it.
+# Laser gates in every wave: the zigzag can always be run, standing in a beam
+# always hurts, and shots pass through.
 func _init():
  var h:=Hazards.new()
  var z:float=Battle.depth(731.0)
@@ -33,19 +33,16 @@ func _init():
  for i in 90:
   b.health=5
   b.tick(1.0/60)
- assert(b.obstacle_stage==0 and b.obstacle.kind==Hazards.Kind.WALL)
+ assert(b.obstacle_stage==0 and b.obstacle.count==2)
  var born:float=b.obstacle.born
  b.lane=1
- # Stand in front of solid wall.
- b.obstacle.open_x=Hazards.DOORS[0]
- var bounced:=0
+ # Standing still between the gates still means a beam, and firing goes on.
+ var shots:int=b.shot_number
  while b.obstacle.active(b.time):
   b.recruits=100
   b.health=5
   b.tick(1.0/60)
-  if b.blocked_at==b.time: bounced+=1
- assert(b.obstacle.struck and b.obstacle_hit>0)
- assert(bounced>10)
+ assert(b.obstacle.struck and b.obstacle_hit>0 and b.shot_number>shots+10)
  assert(b.obstacle.born==born)
  print("obstacles ok")
  quit()

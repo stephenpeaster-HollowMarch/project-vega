@@ -13,6 +13,8 @@ varying flat vec4 state; // kind, struck, damage, phase
 varying flat vec3 tint;
 varying flat float reach; // falls once it can no longer be shot
 varying vec2 local;
+varying float shade;
+const vec2 SUN = vec2(0.42, 0.53);
 void vertex() {
  state = INSTANCE_CUSTOM;
  kind = floor(state.x + 0.5);
@@ -29,7 +31,9 @@ void vertex() {
   UV = (vec2(mod(turn, 6.0), floor(turn / 6.0)) * 341.0 + vec2(0.0, 512.0) + UV * 341.0) / SIZE;
  }
  float h = VERTEX.y;
- VERTEX = vec3(VERTEX.x, h * cos(TILT), -h * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.35;
+ shade = UV2.x;
+ if (shade > 0.5) VERTEX = vec3(VERTEX.x + SUN.x * h * 0.8, 0.004, SUN.y * h * 0.8 - 0.09) + vec3(0.0, sin(TILT), cos(TILT)) * 0.8 / length(MODEL_MATRIX[1].xyz);
+ else VERTEX = vec3(VERTEX.x, h * cos(TILT), -h * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.35;
 }
 float star(vec2 p, vec2 at, float size, float blink) {
  vec2 d = abs(p - at) / size;
@@ -38,6 +42,11 @@ float star(vec2 p, vec2 at, float size, float blink) {
 }
 vec3 rainbow(float t) { return 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.0, 0.33, 0.67))); }
 void fragment() {
+ if (shade > 0.5) {
+  float soft = textureLod(sheet, UV, 3.0).a;
+  ALBEDO = vec3(0.02, 0.03, 0.08);
+  ALPHA = soft * mix(0.58, 0.88, smoothstep(0.55, 1.0, local.y)) * reach;
+ } else {
  vec4 c = texture(sheet, UV);
  float beat = 0.5 + 0.5 * sin(clock * 5.0 + state.w * 6.283);
  if (kind > 8.5) {
@@ -80,4 +89,5 @@ void fragment() {
  c.rgb = mix(vec3(dot(c.rgb, vec3(.3, .59, .11))) * vec3(.75, .85, 1.0), c.rgb, smoothstep(.1, 1.0, reach));
  ALBEDO = c.rgb;
  ALPHA = c.a * reach;
+ }
 }

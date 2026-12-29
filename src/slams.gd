@@ -46,7 +46,8 @@ func add(slam:Slam,amount:int,now:float):
 func tick(b):
  if b.gained>0: add(gain,b.gained,b.time)
  if b.scored>0: add(points,b.scored,b.time)
- if b.casualties>0:
+ # Raiders across the line have an alarm of their own.
+ if b.casualties>0 and b.breach_at!=b.time:
   if b.time-loss.at>=MERGE: soft=true
   if b.wounds>0: soft=false
   add(loss,b.casualties,b.time)

@@ -1,72 +1,68 @@
 extends RefCounted
 
-# Things that roll down the road and cannot be shot away: a siege wall with
-# one doorway, two laser gates with opposite openings, and a war train that
-# takes half the road. Bullets stop at them. Positions along the road are in
+# A run of laser gates rolls down the road before each boss. Each leaves a
+# third of the road open, on the other side from the one before, so the way
+# through is a zigzag. Shots pass freely. Positions along the road are in
 # metres, across it in the commander's own units.
-enum Kind { WALL, GATES, TRAIN }
-const NAMES:=["SIEGE WALL","LASER GATES","WAR TRAIN"]
-const WARN:=[1.7,1.7,2.1] # the marked path is shown this long before it moves
-const PACE:=[15.5,16.5,36.0]
-const FAR:=-88.0
-const DOOR:=62.0 # half of the doorway
-const BETWEEN:=27.0 # metres from one laser gate to the next
+# The last wave sends a war train down one half of the road instead.
+const WARN:=1.7 # the marked path is shown this long before they move
+const PACE:=16.5
+const TRAIN_PACE:=36.0
 const TRAIN_LONG:=27.0
-const DOORS:=[104.0,186.0,270.0,354.0,436.0]
-var kind:=Kind.WALL
+const FAR:=-88.0
+const BETWEEN:=[27.0,25.0,23.0] # metres from one gate to the next, by wave
+const DEEP:=.8
+const BODY:=9.0
 var born:=INF
-var open_x:=270.0
-var side:=1.0 # which side is blocked first, or where the train runs
+var count:=2
+var gap:=27.0
+var side:=1.0 # which side the first gate blocks, or the train takes
+var train:=false
 var struck:=false
 var cleared:=false
 
-func begin(what:int,now:float,pick:int):
- kind=what as Kind
+func begin(wave:int,now:float,pick:int):
  born=now
- open_x=DOORS[absi(pick)%DOORS.size()]
- side=1.0 if absi(pick/7)%2==0 else -1.0
+ train=wave==2
+ count=1 if train else 2+clampi(wave,0,2)
+ gap=BETWEEN[clampi(wave,0,2)]
+ side=1.0 if absi(pick)%2==0 else -1.0
  struck=false
  cleared=false
 
-func front(now:float)->float: return FAR+PACE[kind]*maxf(0,now-born-WARN[kind])
+func pace()->float: return TRAIN_PACE if train else PACE
 
-func length()->float: return 1.6 if kind==Kind.WALL else BETWEEN+.8 if kind==Kind.GATES else TRAIN_LONG
+func front(now:float)->float: return FAR+pace()*maxf(0,now-born-WARN)
+
+func deep()->float: return TRAIN_LONG if train else DEEP
+
+func length()->float: return gap*(count-1)+deep()
 
 func active(now:float)->bool: return now>=born and front(now)-length()<36
 
-# What is in the way: [metres behind the front, depth, from x, to x].
-func parts()->Array:
- match kind:
-  Kind.WALL: return [[0.0,1.6,-INF,open_x-DOOR],[0.0,1.6,open_x+DOOR,INF]]
-  Kind.GATES:
-   # The first gate leaves one third of the road, the second the opposite one.
-   var first:=[0.0,.8,190.0,INF] if side>0 else [0.0,.8,-INF,350.0]
-   var second:=[BETWEEN,.8,-INF,350.0] if side>0 else [BETWEEN,.8,190.0,INF]
-   return [first,second]
- return [[0.0,TRAIN_LONG,262.0,INF] if side>0 else [0.0,TRAIN_LONG,-INF,278.0]]
+func blocks_right(gate:int)->bool: return (side>0)==(gate%2==0)
 
-const BODY:=9.0
+# How far across the beams of a gate reach: [from x, to x].
+func span(gate:int)->Vector2:
+ if train: return Vector2(262,INF) if side>0 else Vector2(-INF,278)
+ return Vector2(190,INF) if blocks_right(gate) else Vector2(-INF,350)
+
+func open_x(gate:int)->float:
+ if train: return 150.0 if side>0 else 390.0
+ return 118.0 if blocks_right(gate) else 422.0
+
 func touches(now:float,x:float,z:float)->bool:
- if now<born+WARN[kind]: return false
- var lead:=front(now)
- for part in parts():
-  if z<=lead-part[0]+.7 and z>=lead-part[0]-part[1]-.7 and x>part[2]+BODY and x<part[3]-BODY: return true
+ if now<born+WARN: return false
+ for gate in count:
+  var at:=front(now)-gap*gate
+  var reach:=span(gate)
+  if z<=at+.7 and z>=at-deep()-.7 and x>reach.x+BODY and x<reach.y-BODY: return true
  return false
 
-# Where a shot straight up the road from x stops, or -INF when it is free.
-func stops(now:float,x:float,z:float)->float:
- if now<born+WARN[kind]: return -INF
- var best:=-INF
- for part in parts():
-  var at:float=front(now)-part[0]
-  if at<z and x>part[2] and x<part[3]: best=maxf(best,at)
- return best
+# The gate she has to pass next.
+func next_gate(now:float,z:float)->int:
+ for gate in count:
+  if front(now)-gap*gate-deep()<=z+1: return gate
+ return count-1
 
-# The middle of the way through that she needs next, for the marked path.
-func way(now:float,z:float)->float:
- match kind:
-  Kind.WALL: return open_x
-  Kind.GATES:
-   var past:=front(now)-.8>z+1
-   return (118.0 if side>0 else 422.0) if not past else (422.0 if side>0 else 118.0)
- return 150.0 if side>0 else 390.0
+func way(now:float,z:float)->float: return open_x(next_gate(now,z))

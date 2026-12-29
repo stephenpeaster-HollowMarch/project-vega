@@ -101,9 +101,8 @@ func listen(b):
  elif b.bonus!="": play("pickup",-8,.86)
  if b.obstacle.born!=seen.get("obstacle",INF):
   seen.obstacle=b.obstacle.born
-  play(["h_wall","h_laser","h_train"][b.obstacle.kind],-3)
+  play("h_train" if b.obstacle.train else "h_laser",-3)
   play("warning",-6,.8)
- if b.blocked_at==b.time: play("click",-15,1.9,.2)
  if b.obstacle_passed>=0 and b.time-b.obstacle_passed<.001: play("pickup",-3,1.5)
  if b.last_strike!=seen.strike:
   seen.strike=b.last_strike

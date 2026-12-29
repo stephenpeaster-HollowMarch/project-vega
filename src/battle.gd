@@ -57,7 +57,7 @@ var foes:=Foes.new()
 var aimed_foe:Foes.Foe
 var trap_hit:=-10.0
 const Powers=preload("res://src/powers.gd")
-# One indestructible obstacle rolls down the road in every wave.
+# Laser gates roll down the road once in every wave.
 const Hazards=preload("res://src/hazards.gd")
 const OBSTACLE_AT:=25.0 # seconds before the boss
 const PASS_POINTS:=500
@@ -65,17 +65,15 @@ var obstacle:=Hazards.new()
 var obstacle_stage:=-1
 var obstacle_hit:=-10.0
 var obstacle_passed:=-10.0
-var blocked_at:=-10.0
-var blocked_z:=0.0
 
 func tick_obstacle():
  if not fierce or not hazards: return
  if obstacle_stage<stage and boss<=0 and time>=boss_at-OBSTACLE_AT and time<boss_at-8:
   obstacle_stage=stage
-  obstacle.begin(mini(stage,2),time,hash([stage,kills,roundi(time*60)]))
+  obstacle.begin(stage,time,hash([stage,kills,roundi(time*60)]))
  if not obstacle.active(time): return
+ run_over()
  var z:=depth(stand_y)
- run_over(obstacle.front(time))
  if not obstacle.struck and obstacle.touches(time,stand(),z):
   obstacle.struck=true
   obstacle_hit=time
@@ -86,15 +84,16 @@ func tick_obstacle():
   obstacle_passed=time
   bonus_points+=PASS_POINTS
 
-# It cares for nobody: raiders in its way go down, those in the gap live.
-func run_over(lead:float):
- if time<obstacle.born+obstacle.WARN[obstacle.kind]: return
+# The train cares for nobody: raiders on its track go down.
+func run_over():
+ if not obstacle.train or time<obstacle.born+obstacle.WARN: return
+ var lead:=obstacle.front(time)
  var taken:=0
  for i in range(head,threats.size()):
   if gone.has(first_id+i-head): continue
   var at:=depth(threats[i])
   if at<lead-obstacle.length()-1: break
-  if at<=lead and obstacle.touches(time,enemy_x(first_id+i-head,true),at):
+  if obstacle.touches(time,enemy_x(first_id+i-head,true),at):
    gone[first_id+i-head]=true
    taken+=1
  kills+=taken
@@ -105,21 +104,8 @@ func obstacle_ahead()->bool: return fierce and hazards and obstacle.active(time)
 # The road empties a little so the obstacle can be read.
 func obstacle_calm()->float:
  var ahead:=boss_at-OBSTACLE_AT-time
- return .22 if fierce and hazards and ahead<4.0 and ahead>-5.0 else 1.0
+ return .22 if fierce and hazards and ahead<4.0 and ahead>-7.0 else 1.0
 
-# True when a shot up the middle hits the obstacle instead.
-func shot_blocked()->bool:
- if fired_lane!=1 or not obstacle.active(time): return false
- var stop:=obstacle.stops(time,stand(),depth(stand_y))
- if stop==-INF: return false
- var foe:=pick_foe()
- var far:float=boss_y if boss>0 else 115.0
- if foe: far=foe.y
- elif head<threats.size() and threats[head]>=engage_y: far=threats[head]
- if depth(far)>stop: return false
- blocked_at=time
- blocked_z=stop
- return true
 var powers:=Powers.new()
 # The gates roll down the deck after a boss falls. Her lane chooses.
 const GATE_REST:=6.6
@@ -284,6 +270,11 @@ var cleared_at:=-10.0
 var strike_lane:=1
 var dive_lane:=1
 var last_dodge:=-10.0
+# The last telegraphed attack she stepped out of.
+var evaded_at:=-10.0
+# Raiders across her line, counted together while they keep coming.
+var breach_at:=-10.0
+var breach_count:=0
 
 const BELT_CLEAR:=7.5
 # Plasma bolts pass through more of a dense horde than tracers do.
@@ -604,6 +595,7 @@ func tick_foes(dt:float):
   if time<shell.lands: continue
   foes.shells.erase(shell)
   var close:=on_spot(shell.x,shell.y,Foes.RADIUS)
+  if not close: evaded_at=time
   foes.burst(0,shell.x,shell.y,time,close)
   if fierce:
    # Shrapnel always finds someone. A direct hit also wounds the commander.
@@ -817,7 +809,6 @@ func shoot():
  boss_damage = 0
  target = 327
  if manual: damage=roundi(damage*Foes.STEADY)
- if shot_blocked(): return
  if belt and fired_lane!=1:
   hit_pickup(damage)
  elif fired_lane == 0:
@@ -957,6 +948,9 @@ func tick(dt: float):
   head += 1
   first_id+=1
   passed+=1
+  if time-breach_at>.9: breach_count=0
+  breach_count+=1
+  breach_at=time
   close_gaps()
   if recruits > 0:
    rail_time=0
@@ -999,7 +993,9 @@ func tick(dt: float):
     if struck():
      health-=1
      wounds+=1
-    else: last_dodge=time
+    else:
+     last_dodge=time
+     evaded_at=time
     last_strike=time
     dive_lane=strike_lane
     strike_lane=lane

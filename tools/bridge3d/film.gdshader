@@ -9,16 +9,31 @@ uniform float burn; // white-hot at the moment of a direct hit
 uniform vec3 heat : source_color;
 uniform vec4 surge : source_color;
 const float TILT = 0.2443461;
+const vec2 SUN = vec2(0.42, 0.53);
+varying float shade;
+varying float rise;
 void vertex() {
  vec2 p = box.xy + vec2(UV.x, 1.0 - UV.y) * box.zw;
  UV = rect.xy + UV * rect.zw;
+ shade = UV2.x;
+ rise = p.y;
+ if (shade > 0.5) {
+  float up = max(p.y + 0.12, 0.0);
+  VERTEX = vec3(p.x + SUN.x * up, 0.02, SUN.y * up) + vec3(0.0, sin(TILT), cos(TILT)) * 0.05;
+ } else
  VERTEX = vec3(p.x, p.y * cos(TILT), -p.y * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.10;
 }
 void fragment() {
+ if (shade > 0.5) {
+  float soft = textureLod(sheet, UV, 2.0 + 0.5 * clamp(rise, 0.0, 4.0)).a;
+  ALBEDO = vec3(0.055, 0.076, 0.16);
+  ALPHA = soft * mix(0.74, 0.40, smoothstep(0.0, 1.6, rise));
+ } else {
  vec4 c = texture(sheet, UV);
  // Muzzle light warms the side that faces it.
  ALBEDO = c.rgb + heat * glow * c.rgb * 0.8;
  ALBEDO = mix(ALBEDO, vec3(1.0, .86, .82), burn);
  ALBEDO += surge.rgb * surge.a * (0.25 + 0.7 * dot(c.rgb, vec3(0.3, 0.59, 0.11)));
  ALPHA = c.a;
+ }
 }

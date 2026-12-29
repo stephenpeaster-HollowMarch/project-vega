@@ -40,9 +40,11 @@ func _init(parent:Node3D,name_of:="vega"):
   for name in part.clips: clips[name]={"page":page,"frames":part.clips[name]}
  var st:=SurfaceTool.new()
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
- for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
-  st.set_uv(uv)
-  st.add_vertex(Vector3(uv.x-.5,1-uv.y,0))
+ for shade in [1.0,0.0]:
+  for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
+   st.set_uv(uv)
+   st.set_uv2(Vector2(shade,0))
+   st.add_vertex(Vector3(uv.x-.5,1-uv.y,0))
  quad.mesh=st.commit()
  quad.custom_aabb=AABB(Vector3(-6,-1,-4),Vector3(12,10,8))
  paint.shader=preload("res://stage/film.gdshader")

@@ -24,6 +24,8 @@ enum Take { ALARM, SHIELD, IMPACT }
 const TAKES:=["RED ALERT","SHIELD BREAK","SLOW-MO IMPACT"]
 var take:int=Take.IMPACT
 var direct:=false
+# Only a marked attack that she stepped out of counts as a dodge.
+var dodged:=true
 var hero_at:=Vector2(270,560)
 var center:=Vector2.ZERO
 
@@ -190,6 +192,7 @@ func draw_hero(canvas,now:float,font:Font):
  var age:=now-at
  if age<0 or age>=LIFE: return
  var chest:=hero_at
+ if not direct and not dodged: return
  if not direct:
   # The attack goes wide: a streak past her, and a word for the dodge.
   var t:=clampf(age/.55,0,1)

@@ -12,7 +12,10 @@ uniform float swarm;
 // A new power runs through the ranks as light.
 uniform vec4 surge : source_color;
 const float TILT = 0.2443461;
+const vec2 SUN = vec2(0.42, 0.53);
 varying float haze;
+varying float shade; // 1 for the silhouette that lies on the road
+varying float rise;
 varying float light;
 varying float shown;
 
@@ -25,8 +28,16 @@ void vertex() {
  UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) * 0.5 : UV.y);
  // Face the camera's fixed pitch. The sheets keep 9.4% below the soles.
  float h = VERTEX.y - 0.094;
+ shade = UV2.x;
+ rise = h;
  if (friendly) h -= recoil * 0.012 * (1.0 - row);
  VERTEX = vec3(VERTEX.x, h * cos(TILT), -h * sin(TILT));
+ if (shade > 0.5) {
+  // The same frame laid along the ground. Far ranks need none.
+  float up = max(h, 0.0) * step(-95.0, MODEL_MATRIX[3].z);
+  float squeeze = length(MODEL_MATRIX[1].xyz) / max(length(MODEL_MATRIX[0].xyz), 0.0001);
+  VERTEX = vec3(step(-95.0, MODEL_MATRIX[3].z) * (UV2.y + SUN.x * up * squeeze), 0.006, SUN.y * up);
+ }
  // Lift toward the lens so the road never cuts through a stride.
  VERTEX += vec3(0.0, sin(TILT), cos(TILT)) * 0.12;
  haze = friendly ? 0.0 : 0.34 * smoothstep(20.0, 130.0, -MODEL_MATRIX[3].z);
@@ -35,6 +46,11 @@ void vertex() {
 }
 
 void fragment() {
+ if (shade > 0.5) {
+  float soft = textureLod(sheet, UV, 2.2 + 1.6 * clamp(rise, 0.0, 1.0)).a;
+  ALBEDO = vec3(0.055, 0.076, 0.16);
+  ALPHA = soft * mix(0.74, 0.44, smoothstep(0.0, 0.5, rise)) * shown * (1.0 - haze * 2.4);
+ } else {
  vec4 c = texture(sheet, UV);
  if (swarm > 0.5) {
   float red = clamp((c.r - max(c.g, c.b)) * 2.6, 0.0, 1.0);
@@ -48,4 +64,5 @@ void fragment() {
  if (friendly) c.rgb += surge.rgb * surge.a * (0.35 + 0.9 * dot(c.rgb, vec3(0.3, 0.59, 0.11)));
  ALBEDO = mix(c.rgb * light, vec3(0.42, 0.63, 0.86), haze);
  ALPHA = c.a * shown;
+ }
 }

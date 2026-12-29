@@ -291,9 +291,11 @@ func init_goods():
  goods_paint.shader=preload("res://stage/goods.gdshader")
  goods_paint.set_shader_parameter("sheet",preload("res://stage/goods.png"))
  st.set_material(goods_paint)
- for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
-  st.set_uv(uv)
-  st.add_vertex(Vector3(uv.x-.5,1-uv.y,0))
+ for shade in [1.0,0.0]:
+  for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
+   st.set_uv(uv)
+   st.set_uv2(Vector2(shade,0))
+   st.add_vertex(Vector3(uv.x-.5,1-uv.y,0))
  goods.transform_format=MultiMesh.TRANSFORM_3D
  goods.use_colors=true
  goods.use_custom_data=true
@@ -332,6 +334,18 @@ static func good_kind(item:Battle.Conveyor.Pickup,lane:int)->int:
  return CAGE+(2 if item.effect==Battle.Conveyor.DOUBLE or item.effect>=20 else 1 if item.effect>=8 else 0)
 
 # Screen height of a pickup standing on this row.
+# Where the number floats: this many metres above the lid.
+const HOLO_AT:=2.65
+func holo_unit(row:float)->float: return SCALE*(ZOOM+(row-480)*SLOPE)
+
+func holo_tint(item:Battle.Conveyor.Pickup,lane:int)->Color:
+ if item.trap: return Color("ff4a3a")
+ if item.gem: return GEM_TINTS[item.tier()]
+ if item.effect==Battle.Conveyor.HEAL: return Color("ff6f86")
+ if item.effect==Battle.Conveyor.POWER: return Color("d98bff")
+ if item.effect==Battle.Conveyor.DOUBLE: return Color("c79bff")
+ return Color("38b8ff") if lane==0 else Color("ffb92e")
+
 func good_height(item:Battle.Conveyor.Pickup,lane:int,row:float)->float:
  return GOODS_TALL[good_kind(item,lane)]*.95*SCALE*(ZOOM+(row-480)*SLOPE)*.97
 
@@ -357,11 +371,10 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
  tint.a=lerpf(1,.13,smoothstep(OUT_OF_REACH-6,OUT_OF_REACH+22,item.y))
  goods.set_instance_color(slot,tint)
  goods.set_instance_custom_data(slot,Color(kind,struck,1-float(item.hp)/item.maximum,float((i*7+lane)%10)/10))
- if kind<CAGE: return
- # Blue light on the left belt, gold on the right, up onto the number.
+ # The lid throws light up onto the number, the same for every pickup.
  var n:=beams.visible_instance_count
- beams.set_instance_transform(n,Transform3D(Basis.IDENTITY.scaled(Vector3(3.1,3.9,1)),pos+Vector3(0,size*.93*cos(ANGLE),-size*.93*sin(ANGLE))))
- beams.set_instance_color(n,Color(Color("38b8ff") if lane==0 else Color("ffb92e"),tint.a*(1.05+.15*sin(seconds*4+i))))
+ beams.set_instance_transform(n,Transform3D(Basis.IDENTITY.scaled(Vector3(4.6,4.3,1)),pos+Vector3(0,size*.90*cos(ANGLE),-size*.90*sin(ANGLE))))
+ beams.set_instance_color(n,Color(holo_tint(item,lane),tint.a*(1.0+.10*sin(seconds*4+i))))
  beams.visible_instance_count=n+1
 
 # Score pickups: a cut golden gem over a lit pad.
@@ -980,29 +993,31 @@ func mark_dangers(b:Battle):
  danger.finish()
  barrier.sync(b.obstacle,b.time,Battle.depth(row))
 
-# The way through lights up green, and the train's track red.
+# The zigzag through the gates lights up green on the road.
 func mark_way(b:Battle):
  var h=b.obstacle
- var age:float=b.time-h.born
- var near:=world(270,900).z
- var here:=Battle.depth(row)
- var lead:float=h.front(b.time)
- if lead>here+2 and h.kind!=2: return
- var show:=clampf(age/.5,0,1)
- var from:=maxf(lead,-58.0)
- if h.kind==2:
-  var free:=(150.0-270)*STRAFE if h.side>0 else (390.0-270)*STRAFE
-  var busy:=-free*1.02+(.6 if h.side>0 else -.6)
-  if near-from>3: danger.add(Vector3(busy,0,(from+near)*.5),Vector2(5.0,(near-from)*.5),clampf(age/(h.WARN[2]+2.4),.05,1),true,b.time)
-  if near-from>3: danger.add(Vector3(free-1.4,0,(from+near)*.5),Vector2(4.6,(near-from)*.5),show,true,b.time,true)
+ var show:=clampf((b.time-h.born)/.5,0,1)
+ var near:=Battle.depth(row)+5
+ if h.train:
+  var head:=maxf(h.front(b.time),-58.0)
+  if near-head<3: return
+  var free:float=(h.way(b.time,0)-270)*STRAFE
+  danger.add(Vector3(-free,0,(head+near)*.5),Vector2(5.0,(near-head)*.5),clampf((b.time-h.born)/4.5,.05,1),true,b.time)
+  danger.add(Vector3(free,0,(head+near)*.5),Vector2(4.4,(near-head)*.5),show,true,b.time,true)
   return
- var wide:=2.7 if h.kind==0 else 3.9
- var at:float=(h.way(b.time,here)-270)*STRAFE
- if near-from>3: danger.add(Vector3(at,0,(from+near)*.5),Vector2(wide,(near-from)*.5),show,true,b.time,true)
+ for gate in h.count:
+  var at:float=h.front(b.time)-h.gap*gate
+  # From this gate down to the one before it, or to her feet.
+  var last:float=near if gate==0 else minf(near,at+h.gap)
+  var from:=maxf(at,-62.0)
+  if at>Battle.depth(row)+1 or last-from<2: continue
+  danger.add(Vector3((h.open_x(gate)-270)*STRAFE,0,(from+last)*.5),Vector2(3.4,(last-from)*.5),show,true,b.time,true)
+
 # Seconds since a direct hit, for her stagger. Negative is off.
 var hurt_for:=-1.0
 var nyx_spine:Node3D
 var nyx_tip:Vector3
+
 
 func _ready():
  # Draw the far boots first even within a staggered row.
@@ -1088,6 +1103,8 @@ func _ready():
  plane.material=shadow_mat
  shadow_mat.shader=preload("res://stage/ground.gdshader")
  shade_plane=place(plane,Vector3.ZERO)
+ # The film casts its own silhouette now.
+ shade_plane.hide()
  ground_actor(boss,Vector3(1.47,0,.87),Vector3(-.15,.035,.12))
 
 var shadow_mat:=ShaderMaterial.new()
@@ -1192,9 +1209,12 @@ func sync_allies(b:Battle,formation,t:float):
 # One camera-facing quad per soldier, textured from the baked sheets.
 func soldier_quad(top:float)->ArrayMesh:
  var st:=surface()
- for corner in [[-.5,0],[.5,0],[-.5,top],[-.5,top],[.5,0],[.5,top]]:
-  st.set_uv(Vector2(corner[0]+.5,1.0-corner[1]))
-  st.add_vertex(Vector3(corner[0],corner[1],0))
+ # The shadow comes first, so the soldier stands on it.
+ for shade in [1.0,0.0]:
+  for corner in [[-.5,0],[.5,0],[-.5,top],[-.5,top],[.5,0],[.5,top]]:
+   st.set_uv(Vector2(corner[0]+.5,1.0-corner[1]))
+   st.set_uv2(Vector2(shade,corner[0]))
+   st.add_vertex(Vector3(corner[0],corner[1],0))
  st.index()
  return st.commit()
 
@@ -1611,10 +1631,8 @@ func sync(b:Battle,x:float,formation):
  for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0
  alternate.visible=not hero.visible
- ground_commander(b.hero,rig)
  marker.position=hero.position+Vector3.UP*.042
  marker.visible=fallen_for<.4
- shade_plane.visible=fallen_for<1.6
 
 # Distances for the facade are specified in projected pixels at its base.
 func fort():
