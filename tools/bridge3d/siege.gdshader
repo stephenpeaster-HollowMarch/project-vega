@@ -5,9 +5,11 @@ render_mode unshaded, cull_disabled, depth_draw_never;
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 varying flat vec4 cut;  // where the picture sits in the sheet, or -1, shape, progress, seed
 varying flat vec4 tint;
+varying float foot;  // height over the road, or high for anything lying on it
 void vertex() {
  cut = INSTANCE_CUSTOM;
  tint = COLOR;
+ foot = abs(normalize(MODEL_MATRIX[2].xyz).y) > 0.9 ? 9.0 : (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void fragment() {
@@ -71,6 +73,7 @@ void fragment() {
  } else {
   vec4 c = texture(sheet, cut.xy + UV * cut.zw);
   ALBEDO = c.rgb * tint.rgb;
-  ALPHA = c.a * tint.a;
+  // Nothing ends in a straight line where it meets the road.
+  ALPHA = c.a * tint.a * smoothstep(0.02, 0.9, foot);
  }
 }

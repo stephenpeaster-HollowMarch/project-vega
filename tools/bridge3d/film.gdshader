@@ -8,6 +8,16 @@ uniform float glow;
 uniform float burn; // white-hot at the moment of a direct hit
 uniform vec3 heat : source_color;
 uniform vec4 surge : source_color;
+uniform vec4 fires[8]; // what burns nearby: x, z, reach, strength
+float firelight(vec3 at) {
+ float sum = 0.0;
+ for (int i = 0; i < 8; i++) {
+  vec2 way = (at.xz - fires[i].xy) / fires[i].z;
+  sum += fires[i].w * exp(-dot(way, way));
+ }
+ return min(sum, 1.7) * mix(1.0, 0.55, clamp(at.y / 5.5, 0.0, 1.0));
+}
+varying float warm;
 const float TILT = 0.2443461;
 const vec2 SUN = vec2(0.42, 0.53);
 varying float shade;
@@ -22,6 +32,7 @@ void vertex() {
   VERTEX = vec3(p.x + SUN.x * up, 0.02, SUN.y * up) + vec3(0.0, sin(TILT), cos(TILT)) * 0.05;
  } else
  VERTEX = vec3(p.x, p.y * cos(TILT), -p.y * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.10;
+ warm = firelight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
 void fragment() {
  if (shade > 0.5) {
@@ -34,6 +45,8 @@ void fragment() {
  ALBEDO = c.rgb + heat * glow * c.rgb * 0.8;
  ALBEDO = mix(ALBEDO, vec3(1.0, .86, .82), burn);
  ALBEDO += surge.rgb * surge.a * (0.25 + 0.7 * dot(c.rgb, vec3(0.3, 0.59, 0.11)));
+ float lum = dot(ALBEDO, vec3(0.3, 0.59, 0.11));
+ ALBEDO = mix(ALBEDO, ALBEDO * vec3(1.35, 0.92, 0.66), min(warm * 0.5, 0.6)) + vec3(1.0, 0.44, 0.12) * warm * (0.06 + 0.50 * lum);
  ALPHA = c.a;
  }
 }

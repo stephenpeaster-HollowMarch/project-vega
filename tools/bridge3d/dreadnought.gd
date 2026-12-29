@@ -17,6 +17,9 @@ func _init(boss:Node3D,height:float,skin:Material):
  attach(model,[WALK])
  var shape:MeshInstance3D=model.find_children("*","MeshInstance3D",true,false)[0]
  shape.material_override=skin
+ var shadow:=ShaderMaterial.new()
+ shadow.shader=preload("res://stage/cast.gdshader")
+ shape.material_overlay=shadow
  # Skinned bounds follow the rest pose. Keep him from being culled mid-stride.
  shape.extra_cull_margin=4
  var box:=shape.mesh.get_aabb()

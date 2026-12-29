@@ -1143,6 +1143,10 @@ func shade_boss(b:Battle):
  var at:=world(270,boss_row)
  big_shade.position=Vector3(x+wide*.35,.05,at.z+wide*.42)
  big_shade.scale=Vector3(wide*1.45,1,wide*1.05)
+ # He casts a true shadow of his own. Under him only the contact stays dark.
+ if b.stage==0:
+  big_shade.position=Vector3(x,.05,at.z+wide*.10)
+  big_shade.scale=Vector3(wide*1.0,1,wide*.42)
 
 var shadow_mat:=ShaderMaterial.new()
 var shade_plane:MeshInstance3D
@@ -1226,6 +1230,46 @@ func endangered(at:Vector3)->float:
    most=maxf(most,zone[3]*(1-smoothstep(.95,1.25,far)))
  return most
 
+# The squad sees shells coming. Whoever stands in a circle backs out of it to
+# the nearest edge, is thrown back by the blast, and closes ranks afterwards.
+var shoved:=PackedVector3Array()
+var hurry:=PackedFloat32Array()
+func brace_squad(t:float):
+ shoved.resize(ALLIES_SHOWN)
+ hurry.resize(ALLIES_SHOWN)
+ shoved.fill(Vector3.ZERO)
+ hurry.fill(0.0)
+ if siege.threats.is_empty() and siege.scars.is_empty(): return
+ for i in ALLIES_SHOWN:
+  var at:=ally_place(i)
+  var nerve:=fposmod(sin(i*12.9898)*43758.547,1.0)
+  var push:=Vector3.ZERO
+  for threat in siege.threats:
+   var dx:float=at.x-threat[0].x
+   if absf(dx)>=threat[1]*1.1: continue
+   var u:=smoothstep(.12+.30*nerve,.62+.30*nerve,threat[2])
+   push+=Vector3((1.0 if dx>=0 else -1.0)*(threat[1]*1.1-absf(dx))*u*.85,0,1.5*u)
+   if u>.02 and u<.98: hurry[i]=1.0
+  for scar in siege.scars:
+   var age:float=t-scar[1]
+   var dx:float=at.x-scar[0].x
+   var half:float=scar[2]*.5
+   var side:=1.0 if dx>=0 else -1.0
+   if age<0 or age>2.2: continue
+   if absf(dx)<half*1.1:
+    # Still out of the circle, then back into line.
+    var k:=1-smoothstep(1.05+.35*nerve,1.75+.35*nerve,age)
+    push+=Vector3(side*(half*1.1-absf(dx))*k*.85,0,1.5*k)
+    if k>.02 and k<.98: hurry[i]=1.0
+   var near:=1-smoothstep(half*.7,half*2.3,absf(dx))
+   if near>0:
+    var blow:=(1-exp(-age*18))*(1-smoothstep(.45,1.5,age))
+    push+=Vector3(side*.7*near*blow,near*1.15*maxf(0,sin(PI*clampf(age/.46,0,1))),2.3*near*blow)
+  # Two circles can push from both sides. Nobody leaves the bridge.
+  push.x=clampf(push.x,-2.2,2.2)
+  push.z=minf(push.z,4.2)
+  shoved[i]=push
+
 func sync_allies(b:Battle,formation,t:float):
  last_formation=formation
  var count:=mini(b.recruits,ALLIES_SHOWN)
@@ -1236,19 +1280,19 @@ func sync_allies(b:Battle,formation,t:float):
  for i in ally_order:
   if i>=count: continue
   var rank:=mini(i/6,3)
-  var pos:=ally_place(i)
+  var pos:=ally_place(i)+shoved[i]
   packed[base]=ALLY_CELL*CELL_WIDTH
   packed[base+5]=ALLY_CELL
   packed[base+10]=ALLY_CELL
   packed[base+3]=pos.x
-  packed[base+7]=0
+  packed[base+7]=pos.y
   packed[base+11]=pos.z
-  packed[base+12]=formation.jogging[rank]
-  packed[base+13]=fposmod(formation.stride[rank]+i*.37+t*.035*sin(i*7.31),1.0)
+  packed[base+12]=maxf(formation.jogging[rank],hurry[i])
+  packed[base+13]=fposmod(formation.stride[rank]+hurry[i]*t*1.7+i*.37+t*.035*sin(i*7.31),1.0)
   packed[base+14]=i
   # Allies may crowd the commander. Anyone in front of her turns see-through.
   packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero.position.x)))
-  packed[base+15]*=1-.42*endangered(pos)
+  packed[base+15]=minf(maxf(packed[base+15],.34),1-.42*endangered(pos))
   if fallen.has(i):
    var back:float=(t-fallen[i])/.25
    if back>=1 or back<-REFILL/.25-1: fallen.erase(i)
@@ -1712,6 +1756,8 @@ func sync(b:Battle,x:float,formation):
  pose_boss(b)
  shade_boss(b)
  if titan: siege.sync(b,actor_world,titan,boss.scale.x)
+ for paint in [march,support,film.paint,nyx_film.paint]: paint.set_shader_parameter("fires",siege.lights())
+ brace_squad(t)
  var hole:=world(270,b.WELL_ROW)
  march.set_shader_parameter("well",Vector4(hole.x,5.2,hole.z,preload("res://src/well.gd").opening(b)))
  march.set_shader_parameter("weak",1-smoothstep(b.WEAK_TIME-.6,b.WEAK_TIME,b.time-b.blast_at) if b.weak() else 0.0)

@@ -3,7 +3,7 @@ extends RefCounted
 # Draws the Dreadnought's artillery in one batch. Everything follows battle
 # time, so a paused or replayed tick always shows the same picture.
 const Battle=preload("res://src/battle.gd")
-const MOST:=220
+const MOST:=360
 const SHEET:=2048.0
 const MISSILE:=Rect2(2,1540,144,397)
 const POD:=Rect2(152,1540,294,385)
@@ -23,7 +23,8 @@ var batch:=MultiMesh.new()
 var paint:=ShaderMaterial.new()
 var node:=MultiMeshInstance3D.new()
 var used:=0
-# Rings and shadows show through the squad, or its rear ranks would hide them.
+# Rings and shadows lie on the road under everyone. Troops in the way turn
+# see-through instead.
 const RINGS:=16
 var rings:=MultiMesh.new()
 var ring_node:=MultiMeshInstance3D.new()
@@ -58,12 +59,10 @@ func _init(parent:Node3D):
  rings.mesh=batch.mesh
  rings.instance_count=RINGS
  rings.visible_instance_count=0
- var seen_through:=Shader.new()
- seen_through.code=paint.shader.code.replace("depth_draw_never","depth_draw_never, depth_test_disabled")
  var ink:=ShaderMaterial.new()
- ink.shader=seen_through
- ink.set_shader_parameter("sheet",paint.get_shader_parameter("sheet"))
- ink.render_priority=3
+ ink.shader=paint.shader
+ ink.set_shader_parameter("sheet",art)
+ ink.render_priority=-1
  ring_node.multimesh=rings
  ring_node.material_override=ink
  ring_node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -73,6 +72,8 @@ func _init(parent:Node3D):
 # Every mark on the road this frame: middle, half size, is it a strip, how
 # solid it is. Troops standing in one turn see-through.
 var covers:=[]
+# Shells on their way: middle, half width, seconds since the mark appeared.
+var threats:=[]
 func cover(at:Vector3,half:Vector2,strip:bool,strength:float): covers.append([at,half,strip,strength])
 
 # The marks flash, slowly at first and faster as the blow comes closer, but
@@ -84,7 +85,7 @@ static func beat(gone:float,total:float)->float:
 
 func mark(at:Vector3,wide:float,deep:float,cut:Color,tint:Color):
  if ringed>=RINGS or tint.a<=.01: return
- rings.set_instance_transform(ringed,Transform3D(Basis(Vector3(wide,0,0),Vector3(0,0,-deep),Vector3.UP),Vector3(at.x,.1,at.z)))
+ rings.set_instance_transform(ringed,Transform3D(Basis(Vector3(wide,0,0),Vector3(0,0,-deep),Vector3.UP),Vector3(at.x,.24,at.z)))
  rings.set_instance_color(ringed,tint)
  rings.set_instance_custom_data(ringed,cut)
  ringed+=1
@@ -134,10 +135,34 @@ func blast(at:Vector3,wide:float,age:float,mirror:bool):
  if k>=PACE.size(): return
  var cell:=Color((k%5)*384.0/SHEET,floorf(k/5.0)*384.0/SHEET,384.0/SHEET,384.0/SHEET)
  var grow:=lerpf(.74,1.0,smoothstep(0,.09,age))
- # The fire stands on the road at 84 hundredths of the frame.
+ # The fire stands on the road, its foot fades into the dust.
  var tall:=wide*grow
  # The smoke thins early, so the road can be read again.
- stand(at+UP*tall*.34,(-tall if mirror else tall),tall,0,cell,Color(1,1,1,1-.7*smoothstep(.55,1.05,age)))
+ stand(at+UP*tall*.38,(-tall if mirror else tall),tall,0,cell,Color(1,1,1,1-.7*smoothstep(.55,1.05,age)))
+
+# What burns this frame: place on the road, reach and strength. The squad, the
+# commander and the raiders are lit by it.
+const FIRES:=8
+var fires:=PackedVector4Array()
+func burn(at:Vector3,reach:float,strength:float):
+ if strength>.02 and fires.size()<FIRES: fires.append(Vector4(at.x,at.z,reach,strength))
+
+func lights()->PackedVector4Array:
+ var out:=fires.duplicate()
+ while out.size()<FIRES: out.append(Vector4(0,0,1,0))
+ return out
+
+# Rolls along the road from under the blast, and dark smoke over it.
+func dust(at:Vector3,wide:float,age:float,id:float,front:bool):
+ for j in 12:
+  var way:=Vector2.from_angle(TAU*(j+.35*sin(id*9+j*2.1))/12.0)
+  if (way.y>.05)!=front: continue
+  var out:float=wide*(.30+(.62+.22*sin(j*1.7+id))*(1-exp(-age*4.6)))
+  puff(at+Vector3(way.x*out,.35+.55*age,way.y*out*.9+(1.6 if front else .2)),wide*(.50 if front else .40),age/(1.15+.25*sin(j*2.7)),fposmod(id+j*.31,1),Color(.90,.82,.72))
+ if front: return
+ for j in 4:
+  var late:=age-.16-.07*j
+  if late>0: puff(at+UP*wide*(1.05+.55*late+.16*j)+Vector3(sin(j*2.4+id*5)*wide*.42,0,.6),wide*.66,late/1.25,fposmod(id+j*.43,1),Color(.25,.21,.21))
 
 func scar(at:Vector3,when:float,wide:float):
  if scars.size()>=24: scars.pop_front()
@@ -149,6 +174,8 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
  used=0
  ringed=0
  covers.clear()
+ fires.clear()
+ threats.clear()
  if b.time<seen: scars.clear()
  seen=b.time
  while not scars.is_empty() and b.time-scars[0][1]>SCAR: scars.pop_front()
@@ -156,7 +183,8 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
   var age:float=b.time-s[1]
   if age<0: continue
   lay(s[0],s[2]*1.02,s[2]*.86,picture(CRATER),Color(1,1,1,1-smoothstep(SCAR-.9,SCAR,age)),.05)
-  lay(s[0],s[2]*2.0,s[2]*1.9,Color(-1,3,0,0),Color(1,.45,.12,.75*(1-smoothstep(0,.55,age))),.07)
+  lay(s[0],s[2]*2.0,s[2]*1.9,Color(-1,3,0,0),Color(1,.50,.16,.95*(1-smoothstep(.05,.75,age))),.07)
+  burn(s[0],s[2]*1.5,1.7*exp(-age*3.0)*smoothstep(0,.03,age+.012))
  if b.boss>0 and b.special_on and b.stage==0:
   match b.special.kind:
    "missiles": rain(b,spot,[titan.pod(-1),titan.pod(1)],grown)
@@ -168,7 +196,11 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
   # The bite of the impact: a short warm glow on the spot, never the screen.
   var age:float=b.time-s[1]
   if age>=0 and age<.22: stand(s[0]+UP*s[2]*.5+Vector3(0,0,1),s[2]*3.4,s[2]*3.4,0,Color(-1,3,0,0),Color(1,.80,.46,1-age/.22))
- for s in scars: blast(s[0]+Vector3(0,0,1.2),s[2]*2.0,b.time-s[1],s[3])
+ for s in scars:
+  if b.time>=s[1]: dust(s[0],s[2],b.time-s[1],fposmod(s[0].x*.37,1.0),false)
+ for s in scars:
+  blast(s[0]+Vector3(0,0,1.2),s[2]*2.0,b.time-s[1],s[3])
+  if b.time>=s[1]: dust(s[0],s[2],b.time-s[1],fposmod(s[0].x*.37,1.0),true)
  batch.visible_instance_count=used
  node.visible=used>0
  rings.visible_instance_count=ringed
@@ -197,6 +229,7 @@ func rain(b:Battle,spot:Callable,pods:Array,grown:float):
    var bounce:=lerpf(1.35,1.0,pop)
    mark(land,wide*bounce,wide*.8*bounce,Color(-1,1,ready,beat(gone-fired,gone+left-fired)),Color(RED,pop))
    cover(land,Vector2(wide*.5,wide*.4),false,pop)
+   threats.append([land,wide*.5,gone-fired])
    mark(land,wide*.9,wide*.72,Color(-1,0,smoothstep(.35,1,ready),0),Color(1,1,1,pop))
   # Up out of the shoulder.
   var side:int=i%2
@@ -222,6 +255,7 @@ func rain(b:Battle,spot:Callable,pods:Array,grown:float):
    var u:=t-j*.075
    if u>0: puff(path.call(u)-Vector3(0,0,.4),1.3,clampf(j/7.0,0,1),fposmod(i*.29+j*.17,1))
   missile(path.call(t)-Vector3(0,0,.35),land-from,3.1,b.time,i*.13)
+  burn(land,5.0,.55*t*t)
 
 # A beam or a tracer between two points, turned so its flat side meets the lens.
 func beam(from:Vector3,to:Vector3,wide:float,clock:float,tint:Color):
@@ -264,6 +298,7 @@ func sweep(b:Battle,eye:Vector3,grown:float):
   lay(Vector3(at,0,middle.z),5,(low-top)*1.2,Color(-1,3,0,0),Color(1,.40,.10,.55*(1-smoothstep(.3,1.0,age))),.07)
   blast(Vector3(at,0,middle.z+.8),4.6+.8*sin(k*2.4),age*1.15,k%2==1)
  beam(eye,hit,1.15*grown,clock,RED)
+ burn(hit,7.0,1.3)
  stand(eye,grown*4.2,grown*4.2,0,Color(-1,3,0,0),Color(1,.16,.10,.9))
  stand(eye,grown*1.5,grown*1.5,0,Color(-1,3,0,0),Color(1,.92,.86,1))
  stand(hit+UP*.6,6.5,6.5,0,Color(-1,3,0,0),Color(1,.62,.25,.9))
@@ -289,6 +324,7 @@ func volley(b:Battle,spot:Callable,titan,grown:float):
   mark(land,wide*.8,wide*.64,Color(-1,0,smoothstep(.3,1,t),0),Color(1,1,1,pop))
   var mouth:Vector3=titan.cannon(shot.side)
   shell(mouth,land,age,t,grown,b.time,i)
+  burn(land,5.0,.5*smoothstep(.6,1,t))
 
 # Fired from the muzzle, up in a high arc and down on its mark.
 func shell(mouth:Vector3,land:Vector3,age:float,t:float,grown:float,clock:float,i:int):
