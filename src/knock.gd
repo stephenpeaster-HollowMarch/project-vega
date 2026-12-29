@@ -187,10 +187,13 @@ func launch(spot:Array,hit:Vector2,when:float,id:int,wild:bool)->Body:
  body.turns=(1.0 if noise(id*6.7)>.5 else -1.0)*[1.0,2.0,1.0,1.0][style]
  return body
 
-func draw_bodies(canvas,now:float,sheet:Texture2D):
+func draw_bodies(canvas:CanvasItem,now:float,sheet:Texture2D):
  while not bodies.is_empty() and bodies.all(func(b): return now-b.at>BODY_LIFE): bodies.clear()
  if bodies.is_empty(): return
  if not struck(now) and now-at>=0 and now-at<1.2 and direct: draw_blast(canvas,now-at)
+ var item:=canvas.get_canvas_item()
+ var siege=canvas.battlefield.siege if canvas.battlefield else null
+ var lit_scene:bool=siege!=null and not siege.fires.is_empty()
  for body in bodies:
   var t:float=now-body.at
   if t<0 or t>=BODY_LIFE: continue
@@ -199,6 +202,7 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
   # In the air arms and legs keep going round and round. The last poses are
   # kept for the landing.
   var frame:=1 if frozen else 2+int(t*24+body.id)%11 if fly<.86 else 13+mini(2,int((fly-.86)/.05))
+  var arc:=sin(PI*fly)
   var feet:Vector2=body.from.lerp(body.land,1-pow(1-fly,1.25))
   var lift:=body.high*4*fly*(1-fly)
   var after:=t-body.flight
@@ -213,13 +217,13 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
   var tall:float=body.tall*lerpf(1.0,body.grow,fly)
   # A lying body rests lower than a standing one.
   var rise:=lerpf(.5,.17,smoothstep(.72,1,fly))*tall
-  var size:=tall*BODY*(1+.12*sin(PI*fly))
+  var size:=tall*BODY*(1+.12*arc)
   var spot:=feet-Vector2(0,rise+lift)
   var fade:=1-smoothstep(BODY_LIFE-.30,BODY_LIFE-.03,t)
   if not frozen:
    # The shadow stays on the deck and tells how high each body is.
    canvas.draw_set_transform(feet,0,Vector2(1,.34))
-   canvas.draw_circle(Vector2.ZERO,tall*.30*(1-.45*sin(PI*fly)),Color(0,0,0,.34*fade),true,-1,true)
+   RenderingServer.canvas_item_add_circle(item,Vector2.ZERO,tall*.30*(1-.45*arc),Color(0,0,0,.34*fade),true)
    canvas.draw_set_transform(Vector2.ZERO)
    if fly<.4: canvas.reactions.glow(canvas,spot+Vector2(0,size*.25),Vector2.ONE*size*(1-fly),Color("ff7a2e",.5*(1-fly*2.5)))
    # A trail of dust on the way up, a puff where he comes down.
@@ -227,13 +231,13 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
     for n in 3:
      var back:=maxf(0,fly-.05*(n+1))
      var place:Vector2=body.from.lerp(body.land,1-pow(1-back,1.25))-Vector2(0,rise+body.high*4*back*(1-back))
-     canvas.draw_circle(place,tall*(.13-.03*n),Color(.80,.74,.68,.30*(1-fly*2)),true,-1,true)
+     RenderingServer.canvas_item_add_circle(item,place,tall*(.13-.03*n),Color(.80,.74,.68,.30*(1-fly*2)),true)
    var dust:=after/.36
    if dust>0 and dust<1:
-    for n in 5: canvas.draw_circle(feet+Vector2((n-2)*tall*(.12+.26*dust),-12*dust*(n%2+1)),tall*(.08+.12*dust),Color(.86,.80,.74,.50*(1-dust)),true,-1,true)
+    for n in 5: RenderingServer.canvas_item_add_circle(item,feet+Vector2((n-2)*tall*(.12+.26*dust),-12*dust*(n%2+1)),tall*(.08+.12*dust),Color(.86,.80,.74,.50*(1-dust)),true)
   var tint:=Color(7,7,7) if frozen else Color(.88,.88,.90,fade)
-  if not frozen and body.place.is_finite() and canvas.battlefield:
-   var lit:float=canvas.battlefield.siege.glow_at(body.place+Vector3(0,2.0+3.0*sin(PI*fly),0))
+  if lit_scene and not frozen and body.place.is_finite():
+   var lit:float=siege.glow_at(body.place+Vector3(0,2.0+3.0*arc,0))
    tint=Color(tint.r*(1+2.4*lit),tint.g*(1+.55*lit),tint.b*(1-.18*minf(lit,1.5)),tint.a)
   # A hot rim right after release sells the hit.
   if not frozen and t<.16: tint=tint.lerp(Color(2.9,1.6,1.1,fade),1-t/.16)
