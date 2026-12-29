@@ -23,6 +23,7 @@ var last_time:=0.0
 # A single shared falloff texture avoids full-viewport bloom on mobile.
 static var halo:GradientTexture2D
 func glow(canvas,point:Vector2,size:Vector2,tint:Color):
+ if tint.a<=0 or not Rect2(0,0,540,960).intersects(Rect2(point-size*.5,size)): return
  if not halo:
   halo=GradientTexture2D.new()
   halo.width=64

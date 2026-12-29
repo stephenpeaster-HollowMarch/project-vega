@@ -1056,6 +1056,14 @@ func soldier(friendly:bool,atlas:Texture2D,rows:int)->ArrayMesh:
  # Only single-row sheets can trim a global transparent margin.
  var trim:=0 if rows>1 else maxi(0,image.get_used_rect().position.y-16) & ~15
  var mesh:=soldier_quad(1.0-float(trim)/image.get_height())
+ # Discard transparent columns in geometry, before fragment shading.
+ # Store bounds once per frame. Leave a gutter for distant mip samples.
+ var spans:=PackedVector2Array()
+ spans.resize(24)
+ var cell:=Vector2i(image.get_width()/8,image.get_height()/rows)
+ for i in range(rows*8):
+  var box:=image.get_region(Rect2i(Vector2i(i%8,i/8)*cell,cell)).get_used_rect()
+  spans[i]=Vector2(maxi(0,box.position.x-16),mini(cell.x,box.end.x+16))/float(cell.x)
  image.generate_mipmaps()
  var material:=ShaderMaterial.new()
  material.shader=preload("res://stage/crowd.gdshader")
@@ -1063,6 +1071,7 @@ func soldier(friendly:bool,atlas:Texture2D,rows:int)->ArrayMesh:
  material.set_shader_parameter("friendly",friendly)
  material.render_priority=2 if friendly else 1
  material.set_shader_parameter("rows",float(rows))
+ material.set_shader_parameter("spans",spans)
  soldier_meshes[atlas]=mesh
  mesh.surface_set_material(0,material)
  return mesh

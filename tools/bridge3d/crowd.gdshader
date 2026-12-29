@@ -7,6 +7,7 @@ uniform float clock;
 uniform float newest;
 uniform bool friendly;
 uniform float recoil;
+uniform vec2 spans[24];
 uniform float rows = 1.0;
 const float TILT = 0.2443461;
 varying float haze;
@@ -19,6 +20,9 @@ void vertex() {
  float phase = friendly ? INSTANCE_CUSTOM.y : fract(seed + clock * 1.25);
  float frame = floor(fract(phase) * 8.0);
  float row = friendly ? INSTANCE_CUSTOM.x : mod(unit, rows);
+ vec2 span = spans[int(row * 8.0 + frame)];
+ UV.x = mix(span.x, span.y, UV.x);
+ VERTEX.x = UV.x - 0.5;
  UV = vec2((UV.x + frame) / 8.0, (UV.y + row) / rows);
  // Face the camera's fixed pitch. The sheets keep 9.4% below the soles.
  float h = VERTEX.y - 0.094;

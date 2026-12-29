@@ -156,3 +156,7 @@ Verified 27 card touches, seven projected gate clicks and three last-tick change
 ### Wave crowd renderer
 In tools/bridge3d/bridge.gd set ENEMY_FORMS entries to [texture, world height, body rows] and ALLY_FORMS to [texture, world height, fire tip, run tip]. Add new sheets to prepare.sh. All sheets use eight frames across. Enemy row is stable ID modulo row count (1–3), keeping one sorted batch. Ally tips are offsets from sole center in cell heights, positive right and up. Current entries reuse placeholder art. Verify final weapons in both poses.
 Run staged tests/crowd_check.gd and tests/parity.gd with the compatibility renderer for actual pixel and drum transform checks. Full-count fixture uses 2,048 raiders and 256 recruits. Hardware phone timings still needed.
+
+### Phone frame budget
+Run staged tests/hd_cost.gd with a compatibility display at least 1080 by 1920. One optional argument sets a screenshot prefix. The fixture keeps 2,048 enemies and 256 recruits (24 foreground allies). On llvmpipe, pre/post frame medians for one paired sample were 1173/1108 ms at 1080x1920 and 157/158 ms at 540x960. The 8-frame samples are noisy software regression checks. No phone FPS inference. Max pixel change 2/255. Current sheet geometry skips an average 13.8% of enemy columns and 39.6%/22.8% of firing/running ally columns. Keep the 16 px mip gutter.
+Synthetic timing tests at sustained 20 FPS now reduce quality after 45 frames instead of 135. Next verify browser canvas resizing and frame pacing on real hardware.
