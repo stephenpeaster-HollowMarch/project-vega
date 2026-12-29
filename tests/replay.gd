@@ -21,6 +21,7 @@ func _init():
   b.stages=int(record.state.get("stages",1))
   b.set_level(int(record.state.get("level",1)))
   b.hazards=record.state.get("hazards",false)
+  b.set_fierce(record.state.get("fierce",false))
  b.rails_enabled=record.state.has("rails")
  var reach:=float(record.state.get("reach",Formation.OLD_REACH))
  var x := 270.0
@@ -55,6 +56,7 @@ func _init():
  if b.hazards:
   state.foes=b.foes.snapshot()
   state.manual=b.manual
+  if record.state.has("powers"): state.powers=Array(b.powers.owned).map(func(value): return float(value))
   state.strikes=b.powers.strikes
   state.wall=b.powers.wall
  if b.last_stand_enabled: state.strike_left=b.strike_left

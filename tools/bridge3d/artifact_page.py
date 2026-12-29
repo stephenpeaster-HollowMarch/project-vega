@@ -23,20 +23,21 @@ s=s.replace('<script src="index.js"></script>','''<script>
    await db.doc('comments/' + id + '-shot' + i).set({ part: i, png: screenshot.slice(i * size, (i + 1) * size) });
   return new Response(JSON.stringify({ id: id % 100000 }), { status: 200, headers: { 'Content-Type': 'application/json' } });
  }
- // The engine is larger than one file may be here, so it ships in two parts.
+ // The engine and the game are larger than one file may be here, so each ships in two parts.
  window.fetch = async (input, init) => {
   const url = String(input && input.url || input);
   if (url.endsWith('/playtest')) {
    try { return await saveComment(init && init.body || await input.text()); }
    catch (error) { console.warn('Comment not saved', error); return new Response('{}', { status: 500 }); }
   }
-  if (url.endsWith('index.pck')) return real('game.bin', init);
-  if (!url.endsWith('index.wasm')) return real(input, init);
-  const parts = await Promise.all(['engine0.bin', 'engine1.bin'].map((p) => real(p).then((r) => {
+  const pack = url.endsWith('index.pck');
+  if (!pack && !url.endsWith('index.wasm')) return real(input, init);
+  const type = pack ? 'application/octet-stream' : 'application/wasm';
+  const parts = await Promise.all((pack ? ['game0.bin', 'game1.bin'] : ['engine0.bin', 'engine1.bin']).map((p) => real(p).then((r) => {
    if (!r.ok) throw new Error('Could not load ' + p);
    return r.arrayBuffer();
   })));
-  return new Response(new Blob(parts, { type: 'application/wasm' }), { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+  return new Response(new Blob(parts, { type }), { status: 200, headers: { 'Content-Type': type } });
  };
 }
 </script>

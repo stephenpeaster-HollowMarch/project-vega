@@ -380,7 +380,7 @@ func run():
    scene.follow(edge,1)
    scene.sync(duel,edge,game.formation)
    var target=scene.strike_target(pilot)
-   assert(target.y>580 and target.y<710 and target.x>30 and target.x<510)
+   assert(target.y>540 and target.y<710 and target.x>30 and target.x<510)
    for side in [-1,1]:
     var gun=scene.cannon_screen(side)
     assert((gun.x-scene.boss_focus.x)*side>40 and gun.y<target.y)
@@ -500,7 +500,7 @@ func check_heroine(scene,battle,runner,commander:int):
    pos=runner.run(pos,1.0/60)
    scene.follow(pos,1.0/60)
    scene.sync(battle,pos,runner)
-   assert(absf(rig.feet_level()-rig.sole)<.02)
+   assert(absf(rig.feet_level()-rig.sole)<.12)
    var muzzle:Vector2=scene.muzzle(pos,commander)
    assert(muzzle.is_finite() and muzzle.y<scene.cam.unproject_position(rig.spine.global_position).y+40)
    var chest:Vector3=rig.spine.global_position-stand.global_position

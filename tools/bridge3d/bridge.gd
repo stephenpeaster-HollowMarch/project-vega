@@ -34,7 +34,9 @@ const RUNWAY:=NEAR_Y-115.0
 # Raiders keep one height in the world. The lens alone makes them tiny at
 # the gate and nearly as tall as the commander at the line.
 const RAIDER_CELL:=4.9
-const ALLY_CELL:=4.4
+const ALLY_CELL:=4.88
+# Where the baked rifle ends: across the cell, and up from the soles.
+const ALLY_TIP:=[Vector2(.157,.851),Vector2(.23,.67)]
 const CELL_WIDTH:=.75
 # Raiders fan across this half-width, clear of both conveyors.
 const WAVE_HALF:=6.1
@@ -781,6 +783,7 @@ func _ready():
  alternate=Node3D.new()
  add_child(alternate)
  nyx_feet=preload("res://stage/heroine.gd").new(alternate,1)
+ nyx_feet.stance=1
  nyx_spine=nyx_feet.spine
  nyx_tip=nyx_feet.tip()-alternate.global_position
  init_threats()
@@ -842,8 +845,17 @@ func ally_place(i:int)->Vector3:
  pos.x=center+slot.x*minf(1,room/8.2)
  return pos
 
-func ally_muzzle(i:int)->Vector2:
- return cam.unproject_position(ally_place(i%ALLIES_SHOWN)+Vector3(.35,ALLY_CELL*.67,-.6))
+func ally_muzzle_world(i:int)->Vector3:
+ i%=ALLIES_SHOWN
+ var running:=0 if last_formation==null else int(last_formation.jogging[mini(i/6,3)])
+ var tip:Vector2=ALLY_TIP[running]*ALLY_CELL
+ # The same lean toward the lens that crowd.gdshader gives each quad.
+ return ally_place(i)+Vector3(tip.x,tip.y*cos(.2443461)+.03,-tip.y*sin(.2443461)+.116)
+
+func ally_muzzle(i:int)->Vector2: return cam.unproject_position(ally_muzzle_world(i))
+
+func muzzle_world(x:float,pilot:int)->Vector3:
+ return actor_world(x,731)+(nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle)
 
 var ally_order:=range(ALLIES_SHOWN)
 func sync_allies(b:Battle,formation,t:float):
@@ -996,6 +1008,7 @@ func pose_queen(b:Battle):
  var lane_x:=(b.dive_lane-1)*(ROAD_HALF+BELT_WIDTH*.5)
  # She drifts after the commander, so a dodge never leaves her off screen.
  var perch:=world(270,anchor)+Vector3(cam.position.x*.68,0,0)
+ queen.strike_at=world(270,690)+Vector3(lane_x,0,0)
  queen.pose(b,perch,size*lerpf(.5,1,rise),lane_x,3.4)
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
  boss_row=anchor

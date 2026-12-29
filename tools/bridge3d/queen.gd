@@ -6,6 +6,7 @@ const Battle=preload("res://src/battle.gd")
 var body:=MeshInstance3D.new()
 var paint:=ShaderMaterial.new()
 var focus:=Vector3.ZERO
+var strike_at:=Vector3.ZERO
 var last_pose:=Transform3D.IDENTITY
 
 func _init(parent:Node3D):
@@ -63,6 +64,8 @@ func pose(b:Battle,ground:Vector3,scale:float,lane_x:float,reach:float):
  var hover:=.62+.07*sin(t*2.3)+.10*wind-.16*lunge
  body.scale=Vector3.ONE*scale
  body.position=Vector3(lerpf(ground.x,lane_x,lunge*.62),ground.y,ground.z)+Vector3(sin(t*1.1)*.22*scale*(1-wind),hover*HEIGHT*scale,reach*lunge)
+ # From any distance, the lunge carries her all the way onto the squad.
+ if lunge>0: body.position=body.position.lerp(strike_at+Vector3(0,hover*HEIGHT*scale*.7,0),lunge*.8)
  body.rotation=Vector3(.10-.12*wind+.34*lunge,0,-signf(lane_x-ground.x)*lunge*.22+sin(t*1.7)*.035)
  last_pose=body.transform
  focus=body.position+Vector3(0,.14*HEIGHT*scale,.2*scale)

@@ -6,6 +6,7 @@ const Battle=preload("res://src/battle.gd")
 func run(pilot:int,delay:float,retreat:float,want:int,skilled:bool)->Dictionary:
  var b=Battle.new(pilot,true)
  b.stages=1
+ b.set_fierce(false)
  var last:=-delay*.5
  var strikes:=0
  var before:=0
@@ -28,6 +29,7 @@ func _init():
  assert(not old.assault and old.boss_max==Battle.BOSS_HP and old.toughness()==1)
  # Tougher raiders absorb more of each volley. One always falls.
  var b=Battle.new(0,true)
+ b.set_fierce(false)
  b.recruits=100
  b.time=50
  for i in 200: b.threats.append(500.0)

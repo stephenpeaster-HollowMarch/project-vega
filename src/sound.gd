@@ -1,0 +1,129 @@
+extends Node
+
+# Listens to the battle and plays what just happened. It never changes the
+# simulation, so a muted run and a loud run are the same run.
+const Battle=preload("res://src/battle.gd")
+const DIR:="res://assets/audio/"
+const VOICES:=16
+# Shortest gap between two plays of one sound, in seconds.
+const GAPS:={"crunch":.09,"squad":.075,"vega":.05,"pickup":.08,"boom":.10,"hurt":.25,"warning":.5}
+var streams:={}
+var voices:Array[AudioStreamPlayer]=[]
+var players:={}
+var track:=""
+var muted:=false
+var last_play:={}
+var clock:=0.0
+var seen:={}
+var duck:=0.0
+var rng:=RandomNumberGenerator.new()
+
+func _ready():
+ for i in VOICES:
+  var voice:=AudioStreamPlayer.new()
+  add_child(voice)
+  voices.append(voice)
+ for name in ["menu","battle","boss"]:
+  var player:=AudioStreamPlayer.new()
+  var tune=load(DIR+"m_"+name+".ogg")
+  if tune: tune.loop=true
+  player.stream=tune
+  player.volume_db=-60
+  add_child(player)
+  players[name]=player
+
+func sample(name:String)->AudioStream:
+ if not streams.has(name): streams[name]=load(DIR+name+".ogg")
+ return streams[name]
+
+func play(name:String,volume:=0.0,pitch:=1.0,wobble:=.0):
+ if muted or not is_inside_tree(): return
+ if clock-float(last_play.get(name,-10.0))<float(GAPS.get(name,.03)): return
+ last_play[name]=clock
+ var pick:AudioStreamPlayer=voices[0]
+ for voice in voices:
+  if not voice.playing:
+   pick=voice
+   break
+  if voice.get_playback_position()>pick.get_playback_position(): pick=voice
+ pick.stream=sample(name)
+ pick.volume_db=volume
+ pick.pitch_scale=maxf(.2,pitch+rng.randf_range(-wobble,wobble))
+ pick.play()
+
+func music(name:String):
+ if name==track: return
+ track=name
+ if name!="" and not players[name].playing: players[name].play()
+
+func set_muted(value:bool):
+ muted=value
+ AudioServer.set_bus_mute(0,muted)
+
+func _process(dt:float):
+ clock+=dt
+ duck=move_toward(duck,0,dt*9)
+ for name in players:
+  var player:AudioStreamPlayer=players[name]
+  if not player.playing: continue
+  var level:=(-13.0 if name=="menu" else -15.0)-duck if name==track else -60.0
+  player.volume_db=move_toward(player.volume_db,level,dt*(70 if level>player.volume_db else 45))
+  if name!=track and player.volume_db<=-59: player.stop()
+
+func reset(b):
+ seen={"shot":b.shot_number,"strike":b.last_strike,"left":0.0,"stage":b.stage,"boss":b.boss>0,"boost":0.0,"picked":b.picked_at,"orbital":b.orbital_at,"shells":0,"blast":-10.0,"result":""}
+
+# Called once per simulated tick.
+func listen(b):
+ if seen.is_empty(): reset(b)
+ if b.shot_number!=seen.shot:
+  seen.shot=b.shot_number
+  if b.hero==Battle.Hero.NYX: play("nyx",-11,1.0,.05)
+  else: play("vega",-15 if b.boost<=0 else -17,1.0,.07)
+  if b.firing_squad>0: play("squad",-26+9*sqrt(b.firing_squad/256.0),1.0,.09)
+  if b.impact_count>0: play("crunch",-21+minf(6,b.impact_count*.5),1.0,.16)
+ if b.gained>0 and not (b.powers.count(5)>0 and b.gained==1 and b.fired_lane==1): play("pickup",-9 if b.opened else -14,1.0 if b.opened else 1.18,.02)
+ elif b.bonus!="": play("pickup",-8,.86)
+ if b.last_strike!=seen.strike:
+  seen.strike=b.last_strike
+  play(["cannons","queen","drum"][b.stage],-3)
+  if b.wounds: play("boom",-5,.9)
+ # A clear cue as each boss strike winds up.
+ if b.strike_left>0 and (seen.left<=0 or b.strike_left>seen.left+.2): play("warning",-11,[.9,1.0,1.12][b.stage])
+ if b.stage==2 and seen.left>Battle.ROLL_TIME and b.strike_left<=Battle.ROLL_TIME and b.strike_left>0: play("drum",-4)
+ seen.left=b.strike_left
+ if b.boss>0 and not seen.boss:
+  play(["stomp","queen","stomp"][b.stage],0)
+  duck=8
+ seen.boss=b.boss>0
+ if b.stage!=seen.stage:
+  seen.stage=b.stage
+  play("boom",-1,.75)
+  play("milestone",-6,.94)
+ if b.boost>seen.boost+.01: play("repulse" if b.hero==Battle.Hero.NYX else "overdrive",-4)
+ seen.boost=b.boost
+ if b.picked_at!=seen.picked:
+  seen.picked=b.picked_at
+  play("gate",-3)
+ if b.orbital_at!=seen.orbital:
+  seen.orbital=b.orbital_at
+  play("orbital",-2)
+  duck=9
+ if b.foes.shells.size()>seen.shells: play("mortar",-9)
+ seen.shells=b.foes.shells.size()
+ for event in b.foes.blasts:
+  if event.at<=seen.blast: continue
+  seen.blast=event.at
+  play("boom",-3 if event.hurt else -8,1.0,.08)
+ if b.wounds: play("hurt",-5)
+ if b.result!="" and seen.result=="":
+  seen.result=b.result
+  if b.result=="Bridge secured":
+   play("boom",-1,.7)
+   play("milestone",-1)
+  else: play("defeat",-2)
+ music("" if b.result!="" and b.result!="Bridge secured" else "boss" if b.boss>0 or b.boss_countdown()>0 else "battle")
+
+func milestone(count:int):
+ play("milestone",0,1.0+.03*(count/50-2))
+ duck=10

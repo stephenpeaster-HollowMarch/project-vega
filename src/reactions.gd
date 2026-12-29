@@ -138,6 +138,8 @@ var shot_color:=CYAN
 
 # Record the muzzle positions once per shot. Steering, payouts and casualties
 # during the flash must not bend the tracers or create extra shooters.
+var gunfire:=preload("res://src/gunfire.gd").new()
+
 func capture(b,x:float,formation):
  if last_shot==b.shot_number: return
  last_shot=b.shot_number
@@ -158,7 +160,10 @@ func capture(b,x:float,formation):
  sparks.resize(origins.size()*2)
 
 func volley(canvas,b,scene):
- if scene: draw_hits(canvas,scene,b.time,b.hero)
+ if scene:
+  draw_hits(canvas,scene,b.time,b.hero)
+  gunfire.paint(canvas,b,scene,glow)
+  return
  if b.flash<=0 or origins.is_empty(): return
  var aim:=74+196*int(b.fired_lane)
  var age:float=Battle.FLASH_TIME-b.flash

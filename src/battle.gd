@@ -164,6 +164,17 @@ const ROLL_HIT:=.34
 const ROLL_CLIP:=.13
 const EXPOSED:=1.5
 const GAPS:=[92.0,182.0,270.0,358.0,448.0]
+# Fierce rules: a boss attacks from his entrance to his fall. Soldiers are lost
+# to every attack. Dodging only spares the commander and part of the squad.
+var fierce:=false
+const FIRST_STRIKE:=1.5
+const APPROACH_PACE:=1.3
+const FIERCE_TIME:=[2.3,2.1,3.1]
+const FIERCE_HIT:=[.20,.24,.28]
+const FIERCE_MISS:=[.075,.09,.07]
+const FIERCE_LEAST:=4
+const MARK_HALF:=88.0
+var mark_x:=270.0
 var gap_x:=270.0
 var last_gap:=270.0
 var last_loss:=0
@@ -215,6 +226,7 @@ func advance_stage():
  boss_max=[ASSAULT_BOSS_HP,QUEEN_HP,THRESHER_HP][stage]*tune.boss
  boss_speed=[BOSS_SPEED,QUEEN_SPEED,THRESHER_SPEED][stage]
  strike_time=[ASSAULT_STRIKE_TIME,QUEEN_STRIKE_TIME,THRESHER_STRIKE_TIME][stage]
+ if fierce: strike_time=FIERCE_TIME[stage]
  foes=Foes.new()
  # Squad killers and barrels belong to the second wave alone.
  if hazards and stage==1:
@@ -248,8 +260,9 @@ func set_assault(on:bool):
  assault=on
  stages=3 if on else 1
  hazards=on
+ fierce=on
  boss_max=ASSAULT_BOSS_HP if on else BOSS_HP
- strike_time=ASSAULT_STRIKE_TIME if on else STRIKE_TIME
+ strike_time=FIERCE_TIME[0] if on else STRIKE_TIME
  if belt: belt.scaled=on
 
 # Fire needed to drop one raider, rising to about 2.4 in the final wave.
@@ -397,6 +410,12 @@ func hurt(count:int):
   wounds+=1
   if health<=0: result="Vega fell"
 
+func wound():
+ if result!="" or wounds>0: return
+ health-=1
+ wounds+=1
+ if health<=0: result="Vega fell"
+
 func foe_value(share:float,extra:int)->int: return ceili((extra+recruits*share)*tune.strike)
 
 func tick_foes(dt:float):
@@ -431,13 +450,19 @@ func tick_foes(dt:float):
    if foe.y>=Foes.BURST_Y:
     foes.active.erase(foe)
     foes.burst(1,foe.x,foe.y,time,true)
+    var beside:=absf(270+(foe.x-270)*132.0/72-stand())<58
     hurt(foe_value(.12,3))
+    if fierce and beside and wounds==0: wound()
  for shell:Foes.Shell in foes.shells.duplicate():
   if time<shell.lands: continue
   foes.shells.erase(shell)
   var close:=absf(stand()-shell.x)<Foes.RADIUS
   foes.burst(0,shell.x,LINE,time,close)
-  if close: hurt(foe_value(.16,4))
+  if fierce:
+   # Shrapnel always finds someone. A direct hit also wounds the commander.
+   hurt(foe_value(.13 if close else .05,3))
+   if close and recruits+casualties>0: wound()
+  elif close: hurt(foe_value(.16,4))
 
 # Auto fire deals with the nearest danger. Aimed fire takes what is in the beam.
 func pick_foe()->Foes.Foe:
@@ -735,13 +760,15 @@ func tick(dt: float):
  elif head >= 256 and head*2 >= threats.size():
   threats = threats.slice(head)
   head = 0
- if boss_y >= LINE and boss > 0:
+ if boss>0 and (boss_y>=LINE or (fierce and time-boss_at>=FIRST_STRIKE)):
   if not last_stand_enabled:
    result = "Boss broke through"
    return
-  boss_y=LINE
+  boss_y=minf(boss_y,LINE)
   if strike_left<=0:
+   if fierce: strike_time=strike_pace()
    strike_left=strike_time
+   mark_x=stand()
    strike_lane=lane
    if stage==Boss.THRESHER: choose_gap()
   else:
@@ -759,6 +786,9 @@ func tick(dt: float):
     last_strike=time
     dive_lane=strike_lane
     strike_lane=lane
+    last_mark=mark_x
+    mark_x=stand()
+    if fierce: strike_time=strike_pace()
     strike_left=strike_time
     strikes_made+=1
     if stage==Boss.THRESHER:
@@ -769,11 +799,28 @@ func tick(dt: float):
  if belt and (casualties or wounds): sync_targets()
 
 # The Dreadnought blankets the deck. The Queen can be sidestepped.
+var last_mark:=270.0
+# Turns the fierce rules off for older recordings and single-rule tests.
+func set_fierce(on:bool):
+ fierce=on
+ strike_time=FIERCE_TIME[stage] if on else [ASSAULT_STRIKE_TIME,QUEEN_STRIKE_TIME,THRESHER_STRIKE_TIME][stage]
+
+func strike_pace()->float:
+ return FIERCE_TIME[stage]*(1.0 if boss_y>=LINE else APPROACH_PACE)*(1.15 if level==Level.EASY else 1.0)
+
+func fierce_loss()->int:
+ if recruits==0: return 0
+ var share:float=FIERCE_HIT[stage] if struck() else FIERCE_MISS[stage]
+ if stage==Boss.THRESHER and not struck() and absf(stand()-gap_x)>GAP_HALF: share=(FIERCE_HIT[stage]+FIERCE_MISS[stage])*.5
+ return mini(recruits,maxi(FIERCE_LEAST,ceili(recruits*share*tune.strike*powers.loss_scale())))
+
 func struck()->bool:
+ if fierce and stage==Boss.DREADNOUGHT: return absf(stand()-mark_x)<=MARK_HALF
  if stage==Boss.THRESHER: return absf(stand()-gap_x)>GAP_NEAR
  return stage==0 or lane==strike_lane
 
 func strike_loss()->int:
+ if fierce: return fierce_loss()
  if stage==Boss.THRESHER:
   var off:=absf(stand()-gap_x)
   if off<=GAP_HALF: return 0

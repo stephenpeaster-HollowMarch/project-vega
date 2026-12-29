@@ -3,6 +3,7 @@ const Battle=preload("res://src/battle.gd")
 
 func to_second_stage(level:=1)->Battle:
  var b:Battle=Battle.new(0,true)
+ b.set_fierce(false)
  b.set_level(level)
  b.recruits=120
  b.health=2
@@ -24,6 +25,8 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
  var hits:=0
  var dodged:=0
  var entry:=0
+ var killed:=[0,0,0]
+ var wounds:=0
  var third:=0
  var at:=270.0
  var clean:=0
@@ -41,6 +44,9 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
     if b.foes.active.any(func(foe): return foe.kind==1 and foe.y>330): b.lane=1
     for shell in b.foes.shells:
      if b.time-shell.fired>delay and absf(b.stand()-shell.x)<95: b.lane=0 if b.lane==1 else 1
+  if dodges and b.stage==0 and b.strike_left>0 and b.strike_time-b.strike_left>delay and b.struck():
+   # Two steps aside is enough, and the center lane keeps firing.
+   b.stand_x=b.mark_x+(120 if b.mark_x<270 else -120)
   if dodges and b.stage==1 and b.strike_left>0 and b.strike_time-b.strike_left>delay and b.lane==b.strike_lane:
    b.lane=0 if b.strike_lane!=0 else 1
    last=b.time
@@ -48,7 +54,7 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
    # Sweep the laser across the road, or hold it on a squad killer.
    b.stand_x=270+110*sin(b.time*2.1)
    for foe in b.foes.active: b.stand_x=270+(foe.x-270)/72*132
-  else: b.stand_x=INF
+  elif not (b.stage==0 and b.boss>0 and dodges): b.stand_x=INF
   if b.stage==2:
    # Runs at the commander's real speed toward the gap, after a late start.
    var goal:float=[74.0,270.0,466.0][b.lane]
@@ -58,7 +64,10 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
    if b.boss>0: b.lane=0 if at<138 else 2 if at>402 else 1
   if b.charge>=1 and (b.strike_left>0 or (b.boss<=0 and b.seconds_to_line()<1.3)): b.activate()
   if b.powers.strikes>0 and (b.boss>0 or b.threats.size()-b.head>90): b.orbital()
+  var act:=b.stage
   b.tick(1.0/60)
+  if b.boss>0: killed[act]+=b.casualties
+  wounds+=b.wounds
   if b.boss>0 and b.stage==1 and entry==0: entry=b.recruits
   if b.boss>0 and b.stage==2 and third==0: third=b.recruits
   if b.stage==2 and b.last_strike==b.time:
@@ -68,7 +77,7 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
   if b.stage==1 and b.last_strike==b.time:
    if b.last_dodge==b.time: dodged+=1
    else: hits+=1
- return {"won":b.result=="Bridge secured","stage":b.stage,"time":snappedf(b.time,.1),"hits":hits,"dodged":dodged,"entry":entry,"third":third,"drums":[clean,clipped,crushed],"squad":b.recruits,"picked":b.picked}
+ return {"won":b.result=="Bridge secured","stage":b.stage,"time":snappedf(b.time,.1),"hits":hits,"dodged":dodged,"killed":killed,"wounds":wounds,"hp":b.health,"entry":entry,"third":third,"drums":[clean,clipped,crushed],"squad":b.recruits,"picked":b.picked}
 
 func _init():
  # Single-wave recordings predate the Nyx boss damage bonus.
@@ -175,8 +184,39 @@ func _init():
  var hard:=fight(2,.8,true)
  var nyx:=fight(2,.35,true,1)
  for row in [["medium dodge",ready],["medium still",stubborn],["easy dodge",easy],["hard dodge",hard],["hard Nyx",nyx]]: print(row)
- assert(ready.won and ready.dodged>=3 and ready.hits<=2 and ready.drums[0]>=4 and ready.drums[2]==0)
- assert(not stubborn.won and stubborn.stage==1)
+ # Good play on Medium wins, yet every boss leaves a mark on the squad.
+ assert(ready.won and ready.wounds==0)
+ for n in ready.killed: assert(n>=60)
+ assert(not stubborn.won and stubborn.wounds>=5)
  assert(easy.won and hard.won)
+ # Bosses open fire on arrival. Dodging saves her life, never the whole squad.
+ for act in 3:
+  for dodge in [false,true]:
+   var f:Battle=Battle.new(0,true)
+   for n in act: f.advance_stage()
+   f.powers=Battle.Powers.new()
+   f.foes=Battle.Foes.new()
+   f.time=f.boss_at
+   f.recruits=100
+   f.stand_x=270
+   f.volley=INF
+   f.tick(1.0/60)
+   assert(f.boss>0 and f.boss_y<200)
+   while f.strike_left<=0: f.tick(1.0/60)
+   assert(f.time-f.boss_at<2 and f.boss_y<Battle.LINE-300)
+   if act==2: f.stand_x=f.gap_x if dodge else f.gap_x+(130 if f.gap_x<270 else -130)
+   elif dodge:
+    f.stand_x=466
+    f.lane=2
+   f.recruits=100
+   var life:=f.health
+   var lost:=0
+   var was:=f.last_strike
+   while f.last_strike==was:
+    f.volley=INF
+    f.tick(1.0/60)
+    lost=f.last_loss
+   assert(f.health==life-(0 if dodge else 1))
+   assert(lost>=7 and lost<=9 if dodge else lost>=20 and lost<=29)
  print("Passed carry-over, rest, lane marking, dodge and difficulty checks.")
  quit()

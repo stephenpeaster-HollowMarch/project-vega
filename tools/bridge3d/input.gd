@@ -67,6 +67,9 @@ func run():
  if not scene:
   quit(2)
   return
+ check_gates()
+ assert(game.shell_escape(76)=="MOVE RIGHT" and game.shell_escape(464)=="MOVE LEFT")
+ assert(game.shell_escape(270)=="MOVE")
  # A thumb always wobbles. Every visible pickup must keep the tap that chose it.
  var tapped:=0
  for stance in [76,270,464]:
@@ -174,3 +177,44 @@ func run():
  key(KEY_D,false)
  print("Passed ",tapped," pickup taps, thumb slides, ability touches, finger handoff, mouse and focus checks.")
  quit()
+
+func check_gates():
+ var scene=game.battlefield
+ var projected:=0
+ for stance in [76,270,464]:
+  fresh()
+  var b=game.b
+  b.time=90
+  b.recruits=256
+  b.advance_stage()
+  b.set_manual(true)
+  assert(not game.choosing_gate())
+  b.time=b.cleared_at+3.5
+  assert(game.choosing_gate())
+  scene.follow(stance,1)
+  for lane in 3:
+   var card:Rect2=game.gate_card(lane)
+   for point in [card.position+Vector2.ONE,card.end-Vector2.ONE,card.get_center()]:
+    touch(0,point,true)
+    drag(0,point+Vector2(3,2))
+    touch(0,point,false)
+    assert(b.lane==lane and game.formation.goal==76+194*lane)
+   var foot:Vector3=scene.world(270,scene.gate_row(b))
+   foot.x=(lane-1)*(scene.ROAD_HALF+scene.BELT_WIDTH*.5)
+   var point:Vector2=scene.cam.unproject_position(foot+Vector3.UP*5.4)
+   if Rect2(0,216,540,540).has_point(point):
+    click(point,true)
+    click(point,false)
+    assert(b.lane==lane and game.formation.goal==76+194*lane)
+    projected+=1
+  # A late change must win, even when the camera still faces the other belt.
+  var choice:int=2-[76,270,464].find(stance)
+  var expected:int=b.powers.offers[choice]
+  b.time=b.cleared_at+Game.Battle.GATE_AT-.01
+  var tap:Vector2=game.gate_card(choice).get_center()
+  touch(0,tap,true)
+  touch(0,tap,false)
+  step(1)
+  assert(b.picked==expected and not game.choosing_gate() and b.manual)
+ assert(projected>=5)
+ print("Verified 27 gate card taps and ",projected," projected gate clicks.")
