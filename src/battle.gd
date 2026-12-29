@@ -780,14 +780,16 @@ func tick_well(dt:float):
  # The line turns round and slides into the hole without changing its order.
  var pull:=1-exp(-dt*4.2)
  var limit:=INF
- var n:=threats.size()-head
- for k in n:
-  var i:=head+k
-  var y:=threats[i]
-  y=lerpf(y,WELL_ROW+26-52*minf(1,k/90.0),pull)
-  y=minf(y,limit)
-  threats[i]=y
-  limit=y
+ # At rank 90 the pull target saturates. Keep the same ordered clamp
+ # through the tail without recalculating the ramp for every soldier.
+ var end:=threats.size()
+ var split:=mini(head+90,end)
+ for i in range(head,split):
+  limit=minf(lerpf(threats[i],WELL_ROW+26-52*((i-head)/90.0),pull),limit)
+  threats[i]=limit
+ for i in range(split,end):
+  limit=minf(lerpf(threats[i],WELL_ROW-26,pull),limit)
+  threats[i]=limit
  for foe in foes.active:
   if foe.kind==Foes.Kind.RUNNER: foe.y=lerpf(foe.y,WELL_ROW,pull)
  if time+dt-well_at>=WELL_BLAST: burst_well()
