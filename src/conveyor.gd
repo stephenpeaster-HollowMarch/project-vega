@@ -113,6 +113,7 @@ var mixed:=false
 func set_maxed(on:bool):
  if maxed==on: return
  maxed=on
+ priced_squad=-1
  for lane in [0,2]:
   for i in ROWS:
    var item:Pickup=tracks[lane][i]
@@ -154,7 +155,17 @@ func _init():
 static func position_at(i:int,seconds:float)->float:
  return ENTRY+fposmod(START-ENTRY+PITCH*i+seconds*SPEED,ROWS*PITCH)
 
+# Only untouched slots follow the squad's damage. A lap change always
+# initializes the slot, even if the squad and tuning are unchanged.
+var priced_squad:=-1
+var priced_scale:=0.0
+var priced_traps:=0.0
+
 func advance(seconds:float,squad:int):
+ var reprice:=scaled and (priced_squad!=squad or priced_scale!=price_scale or priced_traps!=trap_scale)
+ priced_squad=squad if scaled else -1
+ priced_scale=price_scale
+ priced_traps=trap_scale
  for i in ROWS:
   var y:=position_at(i,seconds)
   var lap:=floori((START-ENTRY+PITCH*i+seconds*SPEED)/(ROWS*PITCH))
@@ -162,7 +173,7 @@ func advance(seconds:float,squad:int):
    var item:Pickup=tracks[lane][i]
    item.y=y
    if item.lap==lap:
-    if scaled and item.hp>0 and item.hp==item.maximum: price(item,lane,i,squad)
+    if reprice and item.hp>0 and item.hp==item.maximum: apply_price(item,lane,i,squad)
     continue
    item.lap=lap
    item.trap=is_trap(lap,i,lane,seconds)
@@ -181,10 +192,16 @@ func advance(seconds:float,squad:int):
    item.hit_at=-10
    item.broken_at=-10
    if empty: item.hp=0
-   if scaled and item.hp>0: price(item,lane,i,squad)
+   if scaled and item.hp>0: apply_price(item,lane,i,squad)
  for lane in [0,2]: select_target(lane)
 
 func price(item:Pickup,lane:int,i:int,squad:int):
+ # Full-squad conversions and developer overrides can price a single
+ # slot using a different squad from the last advance.
+ priced_squad=-1
+ apply_price(item,lane,i,squad)
+
+func apply_price(item:Pickup,lane:int,i:int,squad:int):
  if item.trap:
   # A brief stray burst is forgiven. Standing there is not.
   item.cost=roundi(trap_cost(squad,trap_scale)*(1.25 if item.deadly else 1.0))

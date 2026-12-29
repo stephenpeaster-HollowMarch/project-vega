@@ -12,7 +12,10 @@ void fragment(){
  vec2 near=clamp(UV,low,high);
  float far=length((UV-near)*SIZE);
  vec3 light=vec3(0.0);
- if(far<420.0){
+ float tube_lit=smoothstep(.34,.55,max(wood.r,max(wood.g,wood.b)));
+ // The transparent window, unlit frames and fully emissive pixels
+ // contribute no reflected light. Keep partial alpha edges intact.
+ if(far<420.0 && wood.a>0.0 && power>0.0 && tube_lit<1.0){
   // Close to the glass a spot sees only the picture beside it. Further away
   // it sees more and more of the whole screen.
   vec2 seen=(near-low)/pane.zw;
@@ -35,7 +38,6 @@ void fragment(){
  }
  // The screen is the one light in the room: the neon strips keep shining, but
  // the colour they once threw on the panels is taken out.
- float tube_lit=smoothstep(.34,.55,max(wood.r,max(wood.g,wood.b)));
  vec3 plain=vec3(dot(wood.rgb,vec3(.3,.6,.1)));
  // Only around the screen. The sign and the painted front keep theirs.
  float around=smoothstep(610.0,720.0,UV.y*SIZE.y)*(1.0-smoothstep(1560.0,1600.0,UV.y*SIZE.y));
