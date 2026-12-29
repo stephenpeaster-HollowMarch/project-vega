@@ -23,7 +23,7 @@ Rules
    - The change to phase 2 tricks the player. It looks as if you beat him: he takes a knee or falls over. No power-ups and no other enemies now, and the music gets quieter. You think you have won. Then he stands back up, the sword comes out slowly, and he says his line. Only then you know.
    - The pickups and the health for the second round come after he has stood up, so they do not give the trick away.
    - All melee attacks are filmed as videos from approved keyframes and cut into frames, like the heroines.
-   - When it starts he yells at you in a super dark, robotic villain voice, something like "Now you're in for it!" or "Now you'll get it!". Several lines and voices to choose from.
+   - When it starts he yells at you in a super dark, robotic villain voice, "This isn't over." (his words, December 29). Several voices to choose from.
 10. Anime cutscene when a boss dies, 10 seconds at most. The boss shouts something as he falls. Cel shaded like the game, strictly from the reference sheets, can be skipped. Storyboard first.
    - Stephen, December 29: it plays on his final, real defeat, after phase 2, and it is dramatic. One version for Vega and one for Nyx. Built only from the character sheets, the boss sheets and the other references, so every detail matches the game.
 11. Dreadnought's big moves: his approval in the real game. Hive Queen and Thresher boards.
