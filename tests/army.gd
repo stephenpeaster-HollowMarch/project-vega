@@ -15,11 +15,14 @@ func fight(stage:int,drawn:bool)->String:
  g.select(0)
  g.dev_choice("wave",stage)
  for i in 3: g.battlefield.sync(g.b,g.x,g.formation)
- g.dev_choice("spawn",1)
- g.dev_choice("spawn",2)
  var kinds:={}
- for i in 300:
+ for i in 360:
   g.b.health=5
+  # Called in by hand on a fixed lane, once the wave has begun.
+  if i==60:
+   g.b.dev_foes=true
+   g.b.foes.enlist(0,g.b.time,4000)
+   g.b.foes.enlist(1,g.b.time,4000,115.0,1)
   g._physics_process(1.0/60)
   if drawn and i%2==0: g.battlefield.sync(g.b,g.x,g.formation)
   for foe in g.b.foes.active: kinds[foe.kind]=true
