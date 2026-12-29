@@ -194,3 +194,6 @@ See tools/bridge3d/WAVE_PACKS.md for the accelerated Chromium test. Corrupt firs
 
 ### Wave loading budget
 The optional fast split build defers both bosses until play. Browser recovery passed from a cold menu through practice exit and reentry and two stale responses to the 13,654-tick win with 236 recruits. One accelerated software Chromium run measured Queen/Thresher activation of 17.6/7.1 ms with peak preparation steps of 4.2/19.1 ms. Earlier synchronous installs took 81/113 ms. These timers cover loader work only. Check total frame gaps on real devices and the extra 8.06 MB of deferred downloads. See tools/bridge3d/WAVE_PACKS.md for both build options.
+
+### Web frame profile
+See [1,000-raider benchmark](../tools/bridge3d/WEB_PROFILE.md) for CPU, vertex and fill comparisons. Software WebGL points to crowd overdraw. Keep the current art and enemy count. Narrower sprite margins saved work but exceeded image tolerances. Next test depth rejection for fully covered pixels, measure frame gaps and verify the settled quality on phone hardware. Recheck on Claude's incoming Overdrive changes before generalizing.
