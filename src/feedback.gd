@@ -152,6 +152,7 @@ func describe(game)->Dictionary:
   if b.practice_seed>=0: state.practice_seed=b.practice_seed
   state.hazards=b.hazards
   state.fierce=b.fierce
+  state.cheer_enabled=b.cheer_enabled
   state.manual=b.manual
   state.foes=b.foes.snapshot()
   state.powers=Array(b.powers.owned)

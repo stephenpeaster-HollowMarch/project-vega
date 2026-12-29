@@ -169,3 +169,8 @@ In the 3D build, tap Wave 2 Practice on the title for Vega or choose a commander
 
 ### Three-wave playtest
 Integrated Wave 2 practice, split downloads, timing adaptation, multitouch handoff, per-wave crowd support and replay checks on the three-wave branch. Skipping Wave 1 gives zero points and no grade. Both restart controls and the sound toggle have distinct hit areas. The final score screen numbers practice grades starting with Wave 2. Full and split exports remain separate. On the staged hull build the split packs measured 24,745,276 / 2,469,660 / 3,621,392 bytes, excluding the engine. Chromium at 405 by 720 reached practice and fetched both later bosses. Next measure on physical phones, especially the first boss asset mount. Existing Godot shutdown warnings about audio resources remain under investigation.
+
+### Vega motion review — Claude f41618b + three-wave practice
+- Video-derived sprite animation runs inside the 3D scene. Practice skips the victory delay and opens on the upgrade gates. Replays record whether the victory delay applies, preserving older recordings.
+- The Web export now owns the density hook for both normal and split pages. Chromium at emulated 405×720 DPR 3 switched from 1080×1920 to 540×960 on a forced quality change. Both deferred boss requests returned 200. Physical phone timings remain open.
+- Practice, results, input, quality, threats, waves and corrupt pack retries passed. Legacy 12,801 and new 12,843 tick wins replayed successfully. Investigate audio cleanup warnings on test shutdown and measure deferred boss mount time next.

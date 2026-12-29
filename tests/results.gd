@@ -128,9 +128,9 @@ func check():
   game.feedback.capturing=false
   assert(game.finish_time==0 and game.history.size()==1)
   if boss:
-   game._process(.4)
+   game._process(1.7 if game.in_3d() else .4)
    game._input(tap)
-  else: game._process(game.BREACH_TIME)
+  else: game._process(game.last_stand.TIME if game.in_3d() else game.BREACH_TIME)
   assert(game.finish_time<0 and game.history.size()==1)
   assert(game.records.best==[0,4921])
  print("Passed result tips, tap boundaries, commander switch and retry.")

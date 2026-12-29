@@ -49,6 +49,11 @@ var powers:=Powers.new()
 const GATE_REST:=6.6
 const GATE_FROM:=1.1
 const GATE_AT:=6.0
+# The deck waits while she celebrates, then the rewards roll in.
+const CHEER_REST:=2.3
+var cheer_enabled:=true
+func rest()->float: return CHEER_REST if fierce and cheer_enabled else 0.0
+func since_clear()->float: return time-cleared_at-rest()
 var picked:=-1
 var picked_at:=-10.0
 var orbital_at:=-10.0
@@ -56,7 +61,7 @@ const ORBITAL_TIME:=.55
 const ORBITAL_BOSS:=1500.0
 
 func gate_progress()->float:
- return clampf((time-cleared_at-GATE_FROM)/(GATE_AT-GATE_FROM),0,1)
+ return clampf((since_clear()-GATE_FROM)/(GATE_AT-GATE_FROM),0,1)
 
 func orbital():
  if result!="" or powers.strikes<=0 or time-orbital_at<1.2: return
@@ -84,7 +89,7 @@ func land_orbital():
 
 func tick_powers(dt:float):
  if not hazards: return
- if not powers.offers.is_empty() and time-cleared_at>=GATE_AT:
+ if not powers.offers.is_empty() and since_clear()>=GATE_AT:
   picked=powers.take(lane)
   picked_at=time
  if orbital_at>0 and time-orbital_at>=ORBITAL_TIME and time-dt-orbital_at<ORBITAL_TIME: land_orbital()
@@ -249,7 +254,7 @@ func start_practice(seed_value:int):
  practice_seed=seed_value
  recruits=120
  charge=1.0
- time=-GATE_FROM
+ time=-GATE_FROM-rest()
  advance_stage()
  # Practice skips the first boss, so it earns no Wave 1 grade or points.
  ranks.clear()
@@ -264,7 +269,7 @@ func advance_stage():
  close_wave()
  stage+=1
  cleared_at=time
- stage_from=time+(GATE_REST if hazards else STAGE_REST)
+ stage_from=time+(GATE_REST+rest() if hazards else STAGE_REST)
  if hazards: powers.draw(hash([kills,roundi(time*60),recruits]))
  boss_at=stage_from+STAGE_LENGTH
  first_id+=threats.size()-head

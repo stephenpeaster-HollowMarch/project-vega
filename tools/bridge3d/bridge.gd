@@ -845,6 +845,9 @@ var support:ShaderMaterial
 var feet:RefCounted
 var spine:Node3D
 var nyx_feet:RefCounted
+var film:RefCounted
+# Seconds since she fell, for the last stand. Negative is off.
+var fallen_for:=-1.0
 var nyx_spine:Node3D
 var nyx_tip:Vector3
 
@@ -900,7 +903,11 @@ func _ready():
  add_child(hero)
  feet=preload("res://stage/heroine.gd").new(hero)
  spine=feet.spine
- vega_muzzle=feet.tip()-hero.global_position
+ # The rig stays as the shadow caster's skeleton. The film is what shows.
+ feet.model.hide()
+ feet.gun.hide()
+ film=preload("res://stage/film.gd").new(hero)
+ vega_muzzle=film.tip
  var cel:=ShaderMaterial.new()
  cel.shader=preload("res://stage/cel.gdshader")
  alternate=Node3D.new()
@@ -1393,7 +1400,7 @@ func sync_threats(b:Battle):
    actor.pose(age/.62,1,flash,Color(1,.25,.05,.55*beat),0)
  for i in range(used[0],walkers.size()): walkers[i].root.hide()
  for i in range(used[1],runners.size()): runners[i].root.hide()
- var showing:=not b.powers.offers.is_empty() and b.time-b.cleared_at>=Battle.GATE_FROM
+ var showing:=not b.powers.offers.is_empty() and b.since_clear()>=Battle.GATE_FROM
  var row:=gate_row(b)
  for i in 3:
   gates[i].visible=showing
@@ -1428,8 +1435,9 @@ func sync(b:Battle,x:float,formation):
  rig.cheer=cheer
  rig.pose(formation,t,kick,lean)
  surf.set_shader_parameter("clock",t)
-
- vega_muzzle=feet.tip()-hero.global_position
+ if b.hero==Battle.Hero.VEGA:
+  film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for)
+  vega_muzzle=film.tip
  nyx_tip=nyx_feet.tip()-alternate.global_position
  sync_threats(b)
  pose_boss(b)
@@ -1444,8 +1452,14 @@ func sync(b:Battle,x:float,formation):
  for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0
  alternate.visible=not hero.visible
+ # Until Nyx has her own film she topples where she stands.
+ var drop:=ease(clampf((fallen_for-.5)/1.6,0,1),2.2) if fallen_for>=0 else 0.0
+ alternate.rotation.x=1.35*drop
+ alternate.position.y=.35*drop
  ground_commander(b.hero,rig)
  marker.position=hero.position+Vector3.UP*.042
+ marker.visible=fallen_for<.4
+ shade_plane.visible=fallen_for<1.6
 
 # Distances for the facade are specified in projected pixels at its base.
 func fort():

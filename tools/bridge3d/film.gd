@@ -1,0 +1,97 @@
+extends RefCounted
+
+# Plays the commander from frames cut out of video, so hair, cloth and weight
+# move the way they did in the clip. Everything follows battle time: a paused
+# or replayed tick always shows the same frame.
+const TALL:=5.15 # metres from sole to hair
+const PIXELS:=452.0 # the same distance in the clip
+const SHEETS:=[preload("res://stage/vega_play.png"),preload("res://stage/vega_scene.png")]
+const RATE:=24.0
+const STRIDE:=30.0
+# How long the pose after a boss takes, and the fall at the end of a run.
+const WIN_TIME:=2.2
+const FALL_TIME:=3.7
+var clips:Dictionary={}
+var sizes:=[Vector2.ONE,Vector2.ONE]
+var quad:=MeshInstance3D.new()
+var paint:=ShaderMaterial.new()
+var state:="idle"
+var since:=0.0
+var last:=-1.0
+var side:=1
+var tip:=Vector3(.62,4.55,-.4)
+
+func _init(parent:Node3D):
+ var data:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_film.json"))
+ for page in 2:
+  var part:Dictionary=data["play" if page==0 else "scene"]
+  sizes[page]=Vector2(part.size[0],part.size[1])
+  for name in part.clips: clips[name]={"page":page,"frames":part.clips[name]}
+ var st:=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
+  st.set_uv(uv)
+  st.add_vertex(Vector3(uv.x-.5,1-uv.y,0))
+ quad.mesh=st.commit()
+ quad.custom_aabb=AABB(Vector3(-6,-1,-4),Vector3(12,10,8))
+ paint.shader=preload("res://stage/film.gdshader")
+ paint.render_priority=1
+ quad.material_override=paint
+ quad.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ parent.add_child(quad)
+
+func show_frame(name:String,index:int,kick:=0.0):
+ var clip:Dictionary=clips[name]
+ var frame:Array=clip.frames[clampi(index,0,clip.frames.size()-1)]
+ var page:int=clip.page
+ var unit:float=TALL/PIXELS*frame[6]
+ var size:Vector2=sizes[page]
+ paint.set_shader_parameter("sheet",SHEETS[page])
+ paint.set_shader_parameter("rect",Vector4(frame[0]/size.x,frame[1]/size.y,frame[2]/size.x,frame[3]/size.y))
+ # Recoil presses her down and back a touch. The boots stay put.
+ paint.set_shader_parameter("box",Vector4(frame[4]*unit,-(frame[5]+frame[3])*unit,frame[2]*unit,frame[3]*unit*(1-.012*kick)))
+ paint.set_shader_parameter("glow",kick)
+
+func enter(next:String):
+ state=next
+ since=0.0
+
+# speed: sideways motion from -1 to 1. effort: 0 standing, 1 running.
+func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float):
+ var dt:=now-last
+ if dt<0 or dt>.5:
+  enter("idle")
+  dt=0
+ last=now
+ if fall>=0:
+  show_frame("fall",int(clampf(fall/FALL_TIME,0,1)*(clips.fall.frames.size()-1)))
+  return
+ if cheer>=0 and cheer<WIN_TIME:
+  show_frame("win",int(cheer/WIN_TIME*clips.win.frames.size()))
+  return
+ since+=dt
+ var going:=effort>.35
+ var way:=side
+ if absf(speed)>.12: way=1 if speed>0 else -1
+ var name:String="right" if way>0 else "left"
+ if going:
+  if way!=side or not state.begins_with(name) or state.ends_with("_out"):
+   side=way
+   enter(name+"_in")
+  elif state.ends_with("_in") and since*STRIDE>=clips[state].frames.size(): enter(name)
+ elif state!="idle":
+  if not state.ends_with("_out"): enter(("right" if side>0 else "left")+"_out")
+  elif since*STRIDE>=clips[state].frames.size(): enter("idle")
+ var frames:int=clips[state].frames.size()
+ var index:int
+ if state=="idle":
+  # Out and back, so the wind breathes without a seam.
+  var span:=2*frames-2
+  index=int(fposmod(now*RATE*.5,span))
+  if index>=frames: index=span-index
+ elif state=="right" or state=="left": index=int(fposmod(since*STRIDE,frames))
+ else: index=mini(frames-1,int(since*STRIDE))
+ show_frame(state,index,kick)
+ # The muzzle swings with the run.
+ var reach:=0.0 if state=="idle" else 1.0 if state in ["right","left"] else .5
+ tip=Vector3(lerpf(.60,2.05*side,reach),lerpf(4.62,4.35,reach),-.45)
