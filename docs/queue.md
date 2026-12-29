@@ -24,6 +24,7 @@ Rules
    - All melee attacks are filmed as videos from approved keyframes and cut into frames, like the heroines.
    - When it starts he yells at you in a super dark, robotic villain voice, something like "Now you're in for it!" or "Now you'll get it!". Several lines and voices to choose from.
 10. Anime cutscene when a boss dies, 10 seconds at most. The boss shouts something as he falls. Cel shaded like the game, strictly from the reference sheets, can be skipped. Storyboard first.
+   - Stephen, December 29: it plays on his final, real defeat, after phase 2, and it is dramatic. One version for Vega and one for Nyx. Built only from the character sheets, the boss sheets and the other references, so every detail matches the game.
 11. Dreadnought's big moves: his approval in the real game. Hive Queen and Thresher boards.
 12. Black strip at the top of the phone in fullscreen.
 13. New enemy species, army evolution. Weapon drops later.
