@@ -237,8 +237,8 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
   var tint:=Color(7,7,7) if frozen else Color(.88,.88,.90,fade)
   if not frozen and body.place.is_finite() and canvas.battlefield:
    var lit:float=canvas.battlefield.siege.glow_at(body.place+Vector3(0,2.0+3.0*sin(PI*fly),0))
-   if canvas.battlefield.siege.green>.5: tint=Color(tint.r*(1+.35*lit),tint.g*(1+.85*lit),tint.b*(1-.25*minf(lit,1.5)),tint.a)
-   else: tint=Color(tint.r*(1+2.4*lit),tint.g*(1+.55*lit),tint.b*(1-.18*minf(lit,1.5)),tint.a)
+   var hue:Color=canvas.battlefield.siege.hue_at
+   tint=Color(tint.r*(1+lit*(2.6*hue.r-.25)),tint.g*(1+lit*(2.6*hue.g-.25)),tint.b*(1+minf(lit,1.5)*(2.6*hue.b-.25)),tint.a)
   # A hot rim right after release sells the hit.
   if not frozen and t<.16: tint=tint.lerp(Color(1.5,2.1,1.4,fade) if canvas.battlefield and canvas.battlefield.siege.green>.5 else Color(2.9,1.6,1.1,fade),1-t/.16)
   var cell:=Vector2(frame%8,(body.id%2)*2+frame/8)*CELL

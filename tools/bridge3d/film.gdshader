@@ -10,6 +10,7 @@ uniform float burn; // white-hot at the moment of a direct hit
 uniform vec3 heat : source_color;
 uniform vec4 surge : source_color;
 varying vec3 lamp;
+varying vec3 hue;
 const float TILT = 0.2443461;
 varying float shade;
 varying float rise;
@@ -23,7 +24,9 @@ void vertex() {
   VERTEX = vec3(p.x + SUN.x * up, 0.02, SUN.y * up) + vec3(0.0, sin(TILT), cos(TILT)) * 0.05;
  } else
  VERTEX = vec3(p.x, p.y * cos(TILT), -p.y * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.10;
- lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+ vec3 cast;
+ lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);
+ hue = cast;
 }
 void fragment() {
  if (shade > 0.5) {
@@ -45,7 +48,7 @@ void fragment() {
  // Where the outline says nothing, she is as round as a column.
  n = clamp(n * 0.36 + vec2(((UV.x - rect.x) / rect.z * 2.0 - 1.0) * 0.5, 0.0), -1.0, 1.0);
  // Her own colours stay hers: half of what the armour around her takes.
- ALBEDO = lamplit(sunlit(ALBEDO, n), lamp * 0.45, n);
+ ALBEDO = lamplit(sunlit(ALBEDO, n), lamp * 0.45, hue, n);
  ALPHA = c.a;
  }
 }

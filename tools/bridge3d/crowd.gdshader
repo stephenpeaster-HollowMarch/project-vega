@@ -16,6 +16,7 @@ uniform vec4 well;
 // Whatever it leaves behind takes more damage and glows for it.
 uniform float weak;
 varying vec3 lamp;
+varying vec3 hue;
 varying float held;
 const float TILT = 0.2443461;
 varying float haze;
@@ -63,7 +64,9 @@ void vertex() {
  VERTEX += vec3(0.0, sin(TILT), cos(TILT)) * 0.12;
  haze = friendly ? 0.0 : 0.34 * smoothstep(20.0, 130.0, -MODEL_MATRIX[3].z);
  light = (friendly ? 0.86 : 1.06) + 0.2 * seed;
- lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+ vec3 cast;
+ lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);
+ hue = cast;
  shown = friendly ? INSTANCE_CUSTOM.w : 1.0;
 }
 
@@ -77,7 +80,7 @@ void fragment() {
  if (friendly) c.rgb += surge.rgb * surge.a * (0.35 + 0.9 * dot(c.rgb, vec3(0.3, 0.59, 0.11)));
  if (!friendly) c.rgb += vec3(0.46, 0.14, 0.85) * (weak * (0.22 + 0.16 * sin(clock * 9.0)) + held * 0.30) * (0.35 + dot(c.rgb, vec3(0.4)));
  vec2 n = clamp(across * vec2(2.3, 0.8), -1.0, 1.0);
- c.rgb = lamplit(sunlit(c.rgb, n), lamp, n);
+ c.rgb = lamplit(sunlit(c.rgb, n), lamp, hue, n);
  ALBEDO = mix(c.rgb * light, vec3(0.42, 0.63, 0.86), haze);
  ALPHA = c.a * shown;
  }

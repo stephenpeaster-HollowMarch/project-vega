@@ -148,33 +148,55 @@ const FIRES:=8
 var alarm:=0.0
 var beam_x:=INF
 var fires:=PackedVector4Array()
-var green:=0.0 # the colour of that light
-func burn(at:Vector3,reach:float,strength:float): shine(at+UP*1.2,at+UP*1.2,reach,strength)
+var green:=0.0 # the Queen's own colour
+var tints:=PackedVector3Array()
+const FLAME:=Color(1.0,.32,.10)
+const ACID:=Color(.26,.95,.12)
+func burn(at:Vector3,reach:float,strength:float,tint:=Color(0,0,0,0)): shine(at+UP*1.2,at+UP*1.2,reach,strength,tint)
 # A line of light from one end to the other, for the beams.
-func shine(from:Vector3,to:Vector3,reach:float,strength:float):
+func shine(from:Vector3,to:Vector3,reach:float,strength:float,tint:=Color(0,0,0,0)):
  if strength<=.02 or fires.size()>=FIRES*2: return
+ if tint.a<=0: tint=ACID if green>.5 else FLAME
+ tints.append(Vector3(tint.r,tint.g,tint.b))
  fires.append(Vector4(from.x,from.y,from.z,reach))
  fires.append(Vector4(to.x,to.y,to.z,strength))
 
 func light_up(paints:Array):
+ rings.visible_instance_count=ringed
+ ring_node.visible=ringed>0
  var out:=fires.duplicate()
  out.resize(FIRES*2)
+ var paint_box:=tints.duplicate()
+ paint_box.resize(FIRES)
  for ink in paints:
   ink.set_shader_parameter("lamps",out)
   ink.set_shader_parameter("lamp_count",fires.size()/2)
-  ink.set_shader_parameter("lamp_green",green)
+  ink.set_shader_parameter("lamp_tints",paint_box)
 
 # How brightly a spot in the picture is lit, for what is drawn over the scene.
+var hue_at:=FLAME # the colour of the last answer
 func glow_at(at:Vector3)->float:
  var sum:=0.0
+ var mixed:=Vector3.ZERO
  for i in range(0,fires.size(),2):
   var start:=fires[i]
   var end:=fires[i+1]
   var a:=Vector3(start.x,start.y,start.z)
   var b:=Vector3(end.x,end.y,end.z)
   var far:=at.distance_squared_to(Geometry3D.get_closest_point_to_segment(at,a,b))/(start.w*start.w)
-  sum+=end.w/(1+1.3*far+1.4*far*far)
+  var much:=end.w/(1+1.3*far+1.4*far*far)
+  sum+=much
+  mixed+=tints[i/2]*much
+ if sum>.0001: hue_at=Color(mixed.x/sum,mixed.y/sum,mixed.z/sum)
  return minf(sum,2.2)
+
+# A round pool of light on the road, under everybody's feet.
+func shed(at:Vector3,wide:float,tint:Color):
+ if ringed>=RINGS or tint.a<=.02: return
+ rings.set_instance_transform(ringed,Transform3D(Basis(Vector3(wide,0,0),Vector3(0,0,-wide*.92),Vector3.UP),Vector3(at.x,.19,at.z)))
+ rings.set_instance_color(ringed,tint)
+ rings.set_instance_custom_data(ringed,Color(-1,3,0,0))
+ ringed+=1
 
 # Light that falls on the road beside a beam: strongest right under it.
 func spill(from:Vector3,to:Vector3,wide:float,strength:float):
@@ -228,6 +250,7 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
  covers.clear()
  paths.clear()
  fires.clear()
+ tints.clear()
  threats.clear()
  green=1.0 if b.sky() else 0.0
  alarm=0.0

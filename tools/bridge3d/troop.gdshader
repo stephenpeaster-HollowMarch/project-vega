@@ -10,6 +10,7 @@ const float FOOT = 0.05;
 varying flat vec4 cut;
 varying flat vec4 glow;
 varying vec3 lamp;
+varying vec3 hue;
 varying float haze;
 varying float rise;
 varying vec2 across;
@@ -25,7 +26,9 @@ void vertex() {
   VERTEX = vec3(VERTEX.x + SUN.x * up * squeeze, 0.02, SUN.y * up);
  } else VERTEX = vec3(VERTEX.x, (h + cut.y) * cos(TILT), -(h + cut.y) * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.03;
  haze = 0.34 * smoothstep(20.0, 130.0, -MODEL_MATRIX[3].z);
- lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+ vec3 cast;
+ lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);
+ hue = cast;
 }
 void fragment() {
  float cell = floor(cut.x + 0.5);
@@ -36,7 +39,7 @@ void fragment() {
  } else {
   vec4 c = texture(sheet, at);
   vec2 n = clamp(across * vec2(1.8, 0.8), -1.0, 1.0);
-  c.rgb = lamplit(sunlit(c.rgb, n), lamp, n);
+  c.rgb = lamplit(sunlit(c.rgb, n), lamp, hue, n);
   c.rgb += glow.rgb * glow.a * (0.10 + 1.9 * c.rgb);
   c.rgb = mix(c.rgb, vec3(1.0), cut.w * 0.7);
   ALBEDO = mix(c.rgb, vec3(0.42, 0.63, 0.86), haze);

@@ -52,7 +52,7 @@ Rules
 18. Cabinet: after pressing, the green button turned into a smaller, static button. It must stay the same button and only go down, lit or not depending on what is going on (Stephen, December 29). DONE: assets/arcade/button.png, every step cut from the same painting.
 
 ## Later, he said so
-16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
+16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).
 
 ## Done lately
 - The Thresher's big set: two real saw blades roll down two lanes, the furnace sets half the deck on fire, and he charges down a lane, rams the road and walks back.

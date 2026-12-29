@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_prepass_alpha;
 #include "light.gdshaderinc"
 varying vec3 lamp;
+varying vec3 hue;
 // Every pickup is one quad that faces the lens. The first sheet has twelve turns
 // of a cut diamond and the broken capsule and vault. The second one has the six
 // machines filmed on a turntable, 36 pictures for a full turn.
@@ -73,7 +74,9 @@ void vertex() {
  shade = UV2.x;
  if (shade > 0.5) VERTEX = vec3(VERTEX.x + SUN.x * h * 0.8, 0.004, SUN.y * h * 0.8 - 0.09) + vec3(0.0, sin(TILT), cos(TILT)) * 0.8 / length(MODEL_MATRIX[1].xyz);
  else VERTEX = vec3(VERTEX.x, h * cos(TILT), -h * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.35;
- lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+ vec3 cast;
+ lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);
+ hue = cast;
 }
 float star(vec2 p, vec2 at, float size, float blink) {
  vec2 d = abs(p - at) / size;
@@ -143,7 +146,8 @@ void fragment() {
  c.rgb = mix(c.rgb, vec3(1.0), max(state.y, 0.0) * 0.8);
  c.rgb = mix(vec3(dot(c.rgb, vec3(.3, .59, .11))) * vec3(.75, .85, 1.0), c.rgb, smoothstep(.1, 1.0, reach));
  vec2 n = clamp(vec2(local.x * 2.0 - 1.0, 0.6 - 1.2 * local.y) * vec2(1.3, 0.8), -1.0, 1.0);
- ALBEDO = lamplit(sunlit(c.rgb, n), lamp, n);
+ // Less than the rest: gold stays gold, and nothing to pick up turns red.
+ ALBEDO = lamplit(sunlit(c.rgb, n), lamp * 0.42, hue, n);
  if (line > 0.0) {
   vec3 hot = mix(vec3(1.0, 0.86, 0.30), vec3(1.0), 0.35 + 0.35 * beat);
   ALBEDO = mix(ALBEDO, hot, line / max(line + c.a * (1.0 - line), 0.001));

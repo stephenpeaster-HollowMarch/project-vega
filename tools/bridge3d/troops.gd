@@ -11,6 +11,7 @@ const CAST:={
  "1:0":[0,15.0,0.0,9.0,.30,.74],"1:1":[1,8.4,.34,22.0,.84,1.32],
  "2:0":[2,15.5,0.0,8.0,.46,1.0],"2:1":[3,7.8,0.0,20.0,.46,.86]}
 const MARCHES:=[null,preload("res://stage/march2.png"),preload("res://stage/march3.png")]
+var inks:=[]
 var batch:=MultiMesh.new()
 var node:=MultiMeshInstance3D.new()
 # Their shadows lie under the crowd, not across its heads.
@@ -24,6 +25,7 @@ func _init(parent:Node3D,quad:Mesh):
   ink.shader=preload("res://stage/troop.gdshader")
   ink.set_shader_parameter("sheet",preload("res://stage/troops.png"))
   ink.render_priority=pair[2]
+  inks.append(ink)
   var many:MultiMesh=pair[0]
   many.transform_format=MultiMesh.TRANSFORM_3D
   many.use_colors=true

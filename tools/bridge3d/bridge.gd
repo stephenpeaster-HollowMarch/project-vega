@@ -894,6 +894,9 @@ var sword:RefCounted
 var queen:RefCounted
 var hive:RefCounted
 var troops:RefCounted
+var lamps:=preload("res://stage/lamps.gd").new()
+# Where her gun ends, in metres.
+func her_muzzle(b:Battle)->Vector3: return actor_world(b.stand(),b.stand_y)+Vector3(0,3.0,-2.2)
 var first_army:Texture2D
 var yard:RefCounted
 var parked:=0.0 # how far his drum has sunk out of the way
@@ -1944,7 +1947,8 @@ func sync(b:Battle,x:float,formation):
  shade_boss(b)
  siege.lights_clock(b.time)
  if titan: siege.sync(b,actor_world,titan,boss.scale.x)
- siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint])
+ lamps.sync(b,self,her_muzzle(b))
+ siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint,barrier.paint]+troops.inks+([sword.paint] if sword else []))
  brace_squad(b,t)
  var hole:=world(270,b.WELL_ROW)
  march.set_shader_parameter("well",Vector4(hole.x,5.2,hole.z,preload("res://src/well.gd").opening(b)))
