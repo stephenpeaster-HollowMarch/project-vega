@@ -40,7 +40,9 @@ func share(bone:int)->float:
  if name.contains("Arm") or name.contains("Hand") or name.contains("Shoulder"): return .16
  return 1.0 if lower(bone) else .55
 
-func pose(age:float,walk:float,brace:float,recoil:float,stagger:float):
+func pose(age:float,walk:float,brace:float,recoil:float,stagger:float,kneel:=0.0,aim:={}):
+ walk*=1-kneel
+ brace*=1-kneel
  skeleton.reset_bone_poses()
  model.position=Vector3(0,ground,0)
  if walk>0: pose_clip(WALK,age/CYCLE*lengths[WALK],walk,share)
@@ -65,6 +67,38 @@ func pose(age:float,walk:float,brace:float,recoil:float,stagger:float):
  var hips:=local(place_of("Hips"))
  model.position+=Vector3(rest_hips.x-hips.x,0,rest_hips.z-hips.z)
  model.position.y+=rest_low-lowest_local()
+ if kneel>0: drop(kneel)
+ if not aim.is_empty():
+  turn("Spine2",up,aim.yaw*.65)
+  turn("Spine2",side_axis,aim.bow*.35)
+  turn("Head",up,aim.yaw*.35)
+  turn("Head",side_axis,aim.bow*.65)
+  for i in 2:
+   var name:String=["Right","Left"][i]
+   turn(name+"Arm",side_axis,-.62*aim.lift[i]-.34*aim.kick[i])
+   if aim.kick[i]>0: turn("Spine2",up,(-.16 if i else .16)*aim.kick[i])
+
+# One knee and both cannons down to brace against the launch.
+func drop(kneel:float):
+ var right:=(parent.global_basis*Vector3.RIGHT).normalized()
+ var front:=parent.global_basis*Vector3.BACK
+ var feet:=[place_of("LeftFoot"),place_of("RightFoot")]
+ var leg:=place_of("LeftUpLeg").distance_to(place_of("LeftLeg"))+place_of("LeftLeg").distance_to(place_of("LeftFoot"))
+ model.global_position-=parent.global_basis.y.normalized()*leg*.40*kneel
+ var ahead:=front.normalized()
+ reach("LeftUpLeg","LeftLeg","LeftFoot",feet[0]+ahead*leg*.16*kneel,ahead)
+ reach("RightUpLeg","RightLeg","RightFoot",feet[1]-ahead*leg*.42*kneel,ahead)
+ turn("Spine",right,.34*kneel)
+ turn("Head",right,-.16*kneel)
+ for side in ["Left","Right"]:
+  turn(side+"Arm",right,.55*kneel)
+
+func eye()->Vector3: return place_of("Head")+parent.global_basis*Vector3(0,.10,.42)
+
+# Where a missile leaves his shoulder.
+func pod(side:int)->Vector3:
+ var name:="Left" if side>0 else "Right"
+ return place_of(name+"Arm")+parent.global_basis*Vector3(0,.42,-.1)
 
 func cannon(side:int)->Vector3:
  # The barrel runs from the elbow through the hand.

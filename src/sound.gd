@@ -33,6 +33,32 @@ func _ready():
   add_child(player)
   players[name]=player
 
+# His long-range moves announce themselves: launch, whistle, charge, shot.
+func artillery(b):
+ var cycle=b.special
+ var due:=[]
+ match cycle.kind:
+  "missiles": due=[["d_launch",35,-1],["d_fall",cycle.warned-62,-3]]
+  "laser": due=[["d_charge",cycle.warned-104,-2]]
+ var gone:int=cycle.warned-cycle.ticks_left
+ if cycle.phase==cycle.Phase.WARNING:
+  for cue in due:
+   var key:=[cycle.serial,cue[0]]
+   if gone>=cue[1] and gone<cue[1]+12 and seen.get(cue[0],[])!=key:
+    seen[cue[0]]=key
+    play(cue[0],cue[2])
+ if cycle.kind=="volley":
+  var landed:=0
+  for shot in cycle.shots: landed+=int(shot.blown>=0)
+  var count:=[cycle.serial,cycle.shots.size(),landed]
+  var old:Array=seen.get("volley",[0,0,0])
+  if count!=old:
+   seen.volley=count
+   if count[1]>(old[1] if old[0]==count[0] else 0): play("d_cannon",-2,1.0,.04)
+   if count[2]>(old[2] if old[0]==count[0] else 0):
+    play("d_blast",-4,1.12,.05)
+    buzz([45])
+
 func sample(name:String)->AudioStream:
  if not streams.has(name): streams[name]=load(DIR+name+".ogg")
  return streams[name]
@@ -121,9 +147,10 @@ func listen(b):
   if b.special.serial!=seen.get("special",-1):
    seen.special=b.special.serial
    play("warning",-8,[.9,1.0,1.12][b.stage])
+  artillery(b)
   if b.special_at!=seen.get("blow",-10.0) and b.special_at==b.time:
    seen.blow=b.special_at
-   for part in {"missiles":[["boom",-3,1.0],["boom",-6,1.25],["boom",-7,.8]],"laser":[["h_laser",-3,.8]],"pound":[["stomp",-1,.85]],"scythe":[["bars",-3,.7],["cannons",-12,1.7]],"acid":[["mortar",-7,.7]],"drones":[["boom",-5,1.4]],"saws":[["drum",-3,1.35]],"magnet":[["repulse",-4,.75]],"furnace":[["orbital",-5,.8]]}[b.special.kind]: play(part[0],part[1],part[2])
+   for part in {"missiles":[["d_blast",0,1.0]],"laser":[["d_beam",-1,1.0]],"volley":[],"pound":[["stomp",-1,.85]],"scythe":[["bars",-3,.7],["cannons",-12,1.7]],"acid":[["mortar",-7,.7]],"drones":[["boom",-5,1.4]],"saws":[["drum",-3,1.35]],"magnet":[["repulse",-4,.75]],"furnace":[["orbital",-5,.8]]}[b.special.kind]: play(part[0],part[1],part[2])
  if b.last_strike!=seen.strike:
   seen.strike=b.last_strike
   play(["cannons","queen","drum"][b.stage],-3 if b.wounds else -10)

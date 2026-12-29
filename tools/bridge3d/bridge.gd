@@ -260,6 +260,7 @@ func supply_tracks():
  init_gems()
  init_goods()
  danger=preload("res://stage/danger.gd").new(self)
+ siege=preload("res://stage/siege.gd").new(self)
  barrier=preload("res://stage/barrier.gd").new(self,STRAFE)
  scroll_supplies(0)
 
@@ -961,16 +962,17 @@ var row:=731.0
 # Seconds since she fell, for the last stand. Negative is off.
 var fallen_for:=-1.0
 var danger:RefCounted
+var siege:RefCounted
 # Every spot that is about to be hit, burned into the road.
 func mark_dangers(b:Battle):
  danger.begin()
- if b.result=="" and b.boss>0 and b.special_on: mark_special(b)
+ if b.result=="" and b.boss>0 and b.special_on and b.stage!=0: mark_special(b)
  if b.result=="":
   for shell in b.foes.shells:
    var f:float=clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1)
    var round:float=Battle.Foes.RADIUS*STRAFE
    danger.add(actor_world(shell.x,shell.y),Vector2(round,round*.8),f,false,b.time)
-  if b.boss>0 and b.strike_left>0 and b.fierce:
+  if b.boss>0 and b.strike_left>0 and b.fierce and not b.artillery():
    var f:float=1-b.strike_left/b.strike_time
    if b.stage==Battle.Boss.DREADNOUGHT:
     var round:float=Battle.MARK_HALF*STRAFE
@@ -1322,6 +1324,39 @@ func cannon_screen(side:int)->Vector2:
  if thresher.root.visible: return cam.unproject_position(thresher.hand(side))
  return cam.unproject_position(queen.claw(side) if queen.body.visible else titan.cannon(side))
 
+# What he aims at: how far he turns, how far the visor looks down, and the
+# lift and kick of each cannon.
+func aim_of(b:Battle)->Dictionary:
+ var out:={"yaw":0.0,"bow":0.0,"lift":[0.0,0.0],"kick":[0.0,0.0]}
+ if not b.special or b.special_stage!=0: return out
+ var cycle=b.special
+ var after:=1-smoothstep(0,.5,b.time-b.special_end) if not b.special_on else 1.0
+ if after<=0: return out
+ var spot:float=(b.stand()-270)*STRAFE
+ match cycle.kind:
+  "laser":
+   var ready:=1.0
+   var x:=-13.0
+   if cycle.phase==cycle.Phase.WARNING: ready=smoothstep(.1,.6,cycle.warning())
+   elif cycle.phase==cycle.Phase.ACTIVE: x=lerpf(-13.0,13.0,cycle.striking())
+   else: x=13.0
+   out.yaw=atan2(x,actor_world(270,row).z-boss.position.z)*1.5*ready*after
+   out.bow=.42*ready*after
+  "volley":
+   out.yaw=atan2(spot,actor_world(270,row).z-boss.position.z)*after
+   for i in 2: out.lift[i]=after*(smoothstep(0,.8,cycle.warning()) if cycle.phase==cycle.Phase.WARNING else 1.0)
+   for shot in cycle.shots:
+    var age:float=(cycle.beat-shot.fired)/60.0
+    if age>=0 and age<.5: out.kick[0 if shot.side<0 else 1]=smoothstep(0,.05,age)*(1-smoothstep(.08,.5,age))
+ return out
+
+# Down on one knee while the missiles are up, and back on his feet after.
+func kneel(b:Battle)->float:
+ if not b.kneeling():
+  return 1-smoothstep(0,.45,b.time-b.special_end) if b.special and b.special_stage==0 and b.special.kind=="missiles" and b.time>=b.special_end else 0.0
+ var cycle=b.special
+ return smoothstep(0,.42,(cycle.warned-cycle.ticks_left)/60.0) if cycle.phase==cycle.Phase.WARNING else 1.0
+
 var boss_reach:=0.0
 var boss_row:=0.0
 var boss_drive:=[0.0,0.0,0.0,0.0]
@@ -1502,7 +1537,7 @@ func pose_boss(b:Battle):
  boss.scale=Vector3.ONE*size
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
  boss_row=anchor
- titan.pose(age,boss_drive[0],boss_drive[1],boss_drive[2],boss_drive[3])
+ titan.pose(age,boss_drive[0],boss_drive[1],boss_drive[2],boss_drive[3],kneel(b),aim_of(b))
  # Track the visor until the chest clears the deck.
  boss_focus=cam.unproject_position(titan.place_of("Head") if rise<.5 else titan.chest())
 
@@ -1654,6 +1689,7 @@ func sync(b:Battle,x:float,formation):
  sync_threats(b)
  pose_boss(b)
  shade_boss(b)
+ if titan: siege.sync(b,actor_world,titan,boss.scale.x)
  var hole:=world(270,b.WELL_ROW)
  march.set_shader_parameter("well",Vector4(hole.x,5.2,hole.z,preload("res://src/well.gd").opening(b)))
  march.set_shader_parameter("weak",1-smoothstep(b.WEAK_TIME-.6,b.WEAK_TIME,b.time-b.blast_at) if b.weak() else 0.0)

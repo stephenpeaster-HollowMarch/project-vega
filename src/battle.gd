@@ -62,6 +62,9 @@ const Powers=preload("res://src/powers.gd")
 const AttackCycle=preload("res://src/attack_cycle.gd")
 # Bosses whose new attacks are finished and approved. The rest keep their own blow.
 const SPECIALS_READY:=[false,false,false]
+# The test menu shows unfinished moves before they are approved.
+var preview:=false
+var only_move:=-1 # the test menu can ask for one move again and again
 const SPECIAL_HIT:=[.17,.18,.20]
 const SPECIAL_MISS:=[.030,.035,.030]
 var special:AttackCycle
@@ -70,13 +73,19 @@ var special_on:=false
 var special_hit:=false
 var special_at:=-10.0 # when the last one began to strike
 var special_end:=-10.0
+# A breath between two attacks, so only one danger is ever on the road.
+const LULL:=1.2
+var lull:=0.0
+var coming:=false
 var drone_down:=-10.0
 
 func open_special():
  special_on=true
  if special_stage==stage: return
  special_stage=stage
- special=AttackCycle.new(hash([stage,kills,roundi(time*60)]),AttackCycle.SETS[stage].slice(1))
+ var list:Array=AttackCycle.ARTILLERY if stage==0 else AttackCycle.SETS[stage].slice(1)
+ if only_move>=0: list=[list[only_move]]
+ special=AttackCycle.new(hash([stage,kills,roundi(time*60)]),list)
  special.first=1
  special.mercy=[36,18,4][level]
 
@@ -87,9 +96,11 @@ func tick_special():
   special_at=time
   special_hit=false
  if hit:
+  # A volley can catch her more than once, but costs one life at most.
+  var again:=special_hit
   special_hit=true
-  land_special(SPECIAL_HIT[stage])
-  if recruits+casualties>0: wound()
+  land_special(SPECIAL_HIT[stage]*(.5 if special.kind=="volley" else 1.0))
+  if recruits+casualties>0 and not again: wound()
  if special.phase==AttackCycle.Phase.RECOVERY and phase==AttackCycle.Phase.ACTIVE:
   if not special_hit:
    evaded_at=time
@@ -97,6 +108,8 @@ func tick_special():
   special.ready()
   special_end=time
   special_on=false
+  lull=LULL
+  coming=preview and only_move>=0
 
 func land_special(share:float):
  hit_x=stand()
@@ -108,6 +121,12 @@ func pulled(row:float)->float:
  return special.pull_row(row,nearest_row()) if special_on and boss>0 else row
 
 func special_wind()->float: return special.warning() if special_on and special.phase==AttackCycle.Phase.WARNING else 0.0
+
+# His finished set of long-range moves is on.
+func artillery()->bool: return fierce and stage==0 and (SPECIALS_READY[0] or preview)
+
+# He stands his ground while the missiles are in the air.
+func kneeling()->bool: return special_on and stage==0 and special.kind=="missiles"
 
 func special_blow()->float: return 1-clampf((time-special_at)/.45,0,1) if special_at>boss_at and time>=special_at else 0.0
 
@@ -1072,7 +1091,7 @@ func tick(dt: float):
  for i in range(head,threats.size()):
   if not well_open() or time-well_at<WELL_LAND: threats[i] += dt * MARCH_SPEED
  if boss > 0:
-  if not well_open(): boss_y += dt * boss_speed
+  if not well_open() and not kneeling(): boss_y += dt * boss_speed
  tick_well(dt)
  tick_powers(dt)
  tick_foes(dt)
@@ -1118,7 +1137,13 @@ func tick(dt: float):
    result = "Boss broke through"
    return
   boss_y=minf(boss_y,LINE)
-  if fierce and special_on: tick_special()
+  if fierce and lull>0:
+   lull-=dt
+   if lull<=0 and coming:
+    coming=false
+    open_special()
+  elif fierce and special_on: tick_special()
+  elif fierce and preview and only_move>=0 and stage==0: open_special()
   elif strike_left<=0:
    if fierce: strike_time=strike_pace()
    strike_left=strike_time
@@ -1150,8 +1175,9 @@ func tick(dt: float):
     if fierce: strike_time=strike_pace()
     strike_left=strike_time
     strikes_made+=1
-    if fierce and boss>0 and SPECIALS_READY[stage]:
-     open_special()
+    if fierce and boss>0 and (SPECIALS_READY[stage] or preview and stage==0):
+     coming=true
+     lull=LULL
      strike_left=0
     if stage==Boss.THRESHER:
      last_gap=gap_x

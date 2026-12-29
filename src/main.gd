@@ -221,6 +221,10 @@ func dev_choice(what:String,value:int):
    b.charge=1
   "wave","boss": dev_jump(value,what=="boss")
   "spawn": dev_spawn(value)
+  "move":
+   dev_jump(0,true)
+   b.preview=true
+   b.only_move=value
  queue_redraw()
 
 func dev_jump(stage:int,to_boss:bool):

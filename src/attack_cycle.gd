@@ -10,6 +10,17 @@ const DREADNOUGHT=[
  {"kind":"laser","warn":54,"active":36,"rest":60},
  {"kind":"pound","warn":60,"active":42,"rest":60},
 ]
+# His long-range set, one after another: find the gap, step out of the band,
+# keep moving. Each has at least two seconds between the mark and the blow.
+const ARTILLERY=[
+ {"kind":"missiles","warn":132,"active":8,"rest":54},
+ {"kind":"laser","warn":126,"active":78,"rest":54},
+ {"kind":"volley","warn":48,"active":282,"rest":54},
+]
+const SHELLS:=4
+const SHELL_EVERY:=56 # ticks between two shots
+const SHELL_FLIGHT:=88 # ticks from the mark to the blow
+const SHELL_ROUND:=54.0
 const QUEEN=[
  {"kind":"dive","warn":48,"active":9,"rest":54},
  {"kind":"scythe","warn":48,"active":18,"rest":48},
@@ -42,6 +53,9 @@ var first:=2
 var mercy:=0
 var warned:=1
 var _hit:=false
+# The cannon volley: one mark after the other, each where she stands.
+var shots:=[]
+var beat:=0
 var _introduced:={}
 var _rng:=RandomNumberGenerator.new()
 var _target:=Vector2.ZERO
@@ -86,13 +100,23 @@ func _start(b):
  var slot:=_rng.randi_range(0,5)
  gap_x=LEFT+SLOT*(slot+.5)
  zones.clear()
+ shots=[]
+ beat=0
  match kind:
+  "volley": pass
   "stomp":
    zones.append({"center":_target,"radius":b.MARK_HALF})
   "missiles":
+   # The way out is one, two or three places from where she stands.
+   var here:=clampi(int((_target.x-LEFT)/SLOT),0,5)
+   var ways:=[]
+   for i in 6:
+    if i!=here and absi(i-here)<=3: ways.append(i)
+   slot=ways[_rng.randi_range(0,ways.size()-1)]
+   gap_x=LEFT+SLOT*(slot+.5)
    for i in 6:
     if i!=slot:
-     zones.append({"center":Vector2(LEFT+SLOT*(i+.5),_target.y),"radius":SLOT*.61})
+     zones.append({"center":Vector2(LEFT+SLOT*(i+.5),clampf(_target.y+(5 if i%2 else -5),TOP,TOP+HEIGHT)),"radius":SLOT*.56})
   "laser":
    band(b)
   "pound":
@@ -147,6 +171,16 @@ func striking()->float: return 1.0-float(ticks_left)/_list[index].active if phas
 func refuge(at:Vector2)->Vector2:
  match kind:
   "laser","scythe","magnet": return Vector2(at.x,safe_y)
+  "volley":
+   # The nearest spot on her row that no shell is about to hit.
+   for step in 60:
+    for way in [1,-1]:
+     var x:float=at.x+step*8*way
+     if x<LEFT or x>LEFT+WIDTH: continue
+     var free:=true
+     for shot in zones: free=free and absf(x-shot.center.x)>shot.radius*1.12
+     if free: return Vector2(x,at.y)
+   return at
   "acid","drones":
    var best:=Vector2(200,at.y)
    for x in [80.0,200.0 if kind=="acid" else 208.0,340.0 if kind=="acid" else 332.0,460.0]:
@@ -165,6 +199,21 @@ func covers(at:Vector2,b)->bool:
 
 # Start the next attack on the next step.
 func ready(): ticks_left=0
+
+# Fires, flies and lands the shells of a volley. True when one hits her.
+func fire(b)->bool:
+ beat+=1
+ if shots.size()<SHELLS and (beat-1)%SHELL_EVERY==0:
+  var shot:={"center":Vector2(b.stand(),b.stand_y),"radius":SHELL_ROUND,"fired":beat,"lands":beat+SHELL_FLIGHT+(20 if shots.is_empty() else 0),"side":1 if shots.size()%2 else -1,"blown":-1.0}
+  shots.append(shot)
+  zones.append(shot)
+ var struck:=false
+ for shot in shots:
+  if shot.blown<0 and beat>=shot.lands:
+   shot.blown=b.time
+   zones.erase(shot)
+   if b.on_spot(shot.center.x,shot.center.y,shot.radius): struck=true
+ return struck
 
 func step(b)->bool:
  if ticks_left==0:
@@ -190,6 +239,7 @@ func step(b)->bool:
     r.size.y=26
    zone.rect=r
  ticks_left-=1
+ if kind=="volley": return phase==Phase.ACTIVE and fire(b)
  if phase!=Phase.ACTIVE or _hit: return false
  var point:=Vector2(b.stand(),b.stand_y)
  for zone in zones:

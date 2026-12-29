@@ -48,7 +48,8 @@ func _init(parent:Node3D,name_of:="vega"):
  quad.mesh=st.commit()
  quad.custom_aabb=AABB(Vector3(-6,-1,-4),Vector3(12,10,8))
  paint.shader=preload("res://stage/film.gdshader")
- paint.render_priority=1
+ # After the squad and the marks on the road, so nothing is painted over her.
+ paint.render_priority=4
  quad.material_override=paint
  quad.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  parent.add_child(quad)
