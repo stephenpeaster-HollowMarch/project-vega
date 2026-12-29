@@ -172,37 +172,7 @@ func run():
   var test_battle=Battle.new(commander)
   var pos:=270.0
   scene.sync(test_battle,pos,runner)
-  if commander==0:
-   check_heroine(scene,test_battle,runner)
-   continue
-  var legs=(scene.feet if commander==0 else scene.nyx_feet).legs
-  var ground_y=legs[0].foot.global_position.y
-  for segment in [[76,42],[270,42],[464,42],[270,42],[76,7],[460,61]]:
-   runner.goal=segment[0]
-   var high:=[0.0,0.0]
-   for frame in segment[1]:
-    test_battle.time+=1.0/60
-    pos=runner.run(pos,1.0/60)
-    scene.follow(pos,1.0/60)
-    runner.follow(pos,24)
-    scene.sync(test_battle,pos,runner)
-    for i in 2:
-     var ankle=legs[i].foot.global_position
-     assert(ankle.is_finite() and ankle.y>=ground_y-.01)
-     high[i]=maxf(high[i],ankle.y-ground_y)
-    if commander==Battle.Hero.NYX:
-     var projected=scene.cam.unproject_position(scene.nyx_spine.to_global(scene.NYX_MUZZLE))
-     assert(projected.distance_to(scene.muzzle(pos,commander))<.01)
-     if frame==6:
-      var hair=scene.tails[0].global_transform
-      var boot=legs[1].foot.global_transform
-      scene.sync(test_battle,pos,runner)
-      assert(scene.tails[0].global_transform.is_equal_approx(hair))
-      assert(legs[1].foot.global_transform.is_equal_approx(boot))
-    assert(minf(legs[0].foot.global_position.y,legs[1].foot.global_position.y)<ground_y+.015)
-   if runner.effort==0:
-    assert(minf(high[0],high[1])>.3)
-    assert(absf(legs[0].foot.global_position.y-legs[1].foot.global_position.y)<.001)
+  check_heroine(scene,test_battle,runner,commander)
  # One textured quad per soldier, whatever the size of the horde.
  for batch in [scene.swarm,scene.allies]: assert(batch.mesh.surface_get_array_index_len(0)==6)
  # Allies flank the commander on both sides and stay on the bridge.
@@ -214,13 +184,6 @@ func run():
    assert(absf(spot.x)<scene.ROAD_HALF+scene.BELT_WIDTH-.5)
  scene.follow(270,1)
  for i in scene.ALLIES_SHOWN: assert(absf(scene.ally_place(i).x)>1.7)
- var nyx=scene.alternate.find_children("*","MeshInstance3D",true,false)
- assert(nyx.size()==12)
- var faces:=0
- for node in nyx:
-  faces+=node.mesh.get_faces().size()/3
-  for vertex in node.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]: assert(vertex.is_finite())
- assert(faces>3300 and faces<4000)
  for strategy in 3:
   var pilot:=1 if strategy==2 else 0
   game.select(pilot)
@@ -439,6 +402,32 @@ func run():
  duel.charge=1
  duel.activate()
  assert(duel.interrupted_strike==0)
+ # The Queen replaces the Dreadnought, stays in view and dives at her mark.
+ var hive:=Battle.new(0,true)
+ hive.stage=1
+ hive.boss_at=130
+ hive.boss=5000
+ scene.follow(270,1)
+ for row in [115,300,500,710]:
+  hive.time=134+row*.01
+  hive.boss_y=row
+  scene.sync(hive,270,game.formation)
+  assert(scene.queen.body.visible and not scene.boss.visible)
+  assert(scene.boss_focus.x>150 and scene.boss_focus.x<390 and scene.boss_focus.y>120 and scene.boss_focus.y<560)
+ # A dodge into either side lane keeps her on screen.
+ for x in [90,450]:
+  scene.follow(x,1)
+  scene.sync(hive,x,game.formation)
+  assert(scene.boss_focus.x>100 and scene.boss_focus.x<440)
+ scene.follow(270,1)
+ for lane in [0,2]:
+  hive.dive_lane=lane
+  hive.last_strike=hive.time-.1
+  scene.sync(hive,270,game.formation)
+  assert(scene.queen.body.position.x*(lane-1)>2)
+ hive.boss=0
+ scene.sync(hive,270,game.formation)
+ assert(not scene.queen.body.visible)
  var dense=Battle.new()
  dense.threats.resize(2048)
  dense.threats.fill(390.0)
@@ -456,8 +445,9 @@ func run():
 
 # The skinned commander keeps a boot on the deck through a full sweep, turns
 # her hips into the run, holds her aim and freezes with battle time.
-func check_heroine(scene,battle,runner):
- var rig=scene.feet
+func check_heroine(scene,battle,runner,commander:int):
+ var rig=scene.feet if commander==0 else scene.nyx_feet
+ var stand:Node3D=scene.hero if commander==0 else scene.alternate
  var pos:=270.0
  for segment in [[76,42],[464,60],[270,42],[76,7],[460,61]]:
   runner.goal=segment[0]
@@ -467,10 +457,26 @@ func check_heroine(scene,battle,runner):
    scene.follow(pos,1.0/60)
    scene.sync(battle,pos,runner)
    assert(absf(rig.feet_level()-rig.sole)<.02)
-   var muzzle:Vector2=scene.muzzle(pos,0)
-   assert(muzzle.is_finite() and muzzle.y<scene.cam.unproject_position(scene.spine.global_position).y+40)
-   var chest:Vector3=scene.spine.global_position-scene.hero.global_position
+   var muzzle:Vector2=scene.muzzle(pos,commander)
+   assert(muzzle.is_finite() and muzzle.y<scene.cam.unproject_position(rig.spine.global_position).y+40)
+   var chest:Vector3=rig.spine.global_position-stand.global_position
    assert(chest.y>2.7 and chest.y<4.2 and absf(chest.x)<.8 and absf(chest.z)<.9)
  var before:Transform3D=rig.skeleton.get_bone_global_pose(rig.bones.LeftFoot)
  scene.sync(battle,pos,runner)
  assert(rig.skeleton.get_bone_global_pose(rig.bones.LeftFoot).is_equal_approx(before))
+ # Springs trail a run, settle at rest and never move on a repeated frame.
+ var held:Vector3=rig.sway.hair.at
+ scene.sync(battle,pos,runner)
+ assert(rig.sway.hair.at==held and rig.sway.hair.at.length()<=rig.sway.hair.limit+.001)
+ runner.goal=80
+ for frame in 20:
+  battle.time+=1.0/60
+  pos=runner.run(pos,1.0/60)
+  scene.sync(battle,pos,runner)
+ assert(rig.sway.hair.at.x>.15 and rig.sway.cloth.at.x>.05)
+ for frame in 420:
+  battle.time+=1.0/60
+  pos=runner.run(pos,1.0/60)
+  scene.sync(battle,pos,runner)
+ assert(rig.sway.hair.at.length()<.12 and rig.sway.soft.at.length()<.03)
+ assert((rig.skirt!=null)==(commander==1))

@@ -166,6 +166,9 @@ func open(game):
   state.smart_targets=b.belt.smart_targets
   state.engage_y=b.engage_y
   state.assault=b.assault
+  state.stages=b.stages
+  state.level=b.level
+  state.stage=b.stage
  if game.battlefield: state.steering=Marshalls.raw_to_base64(game.run_goals)
  var hero:String=game.PILOTS[game.selected]
  report={"nonce":Crypto.new().generate_random_bytes(16).hex_encode(),"build":"breakwater-03",

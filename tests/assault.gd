@@ -5,6 +5,7 @@ const Battle=preload("res://src/battle.gd")
 # change that makes the run trivial again fails here.
 func run(pilot:int,delay:float,retreat:float,want:int,skilled:bool)->Dictionary:
  var b=Battle.new(pilot,true)
+ b.stages=1
  var last:=-delay*.5
  var strikes:=0
  var before:=0

@@ -1,0 +1,93 @@
+extends SceneTree
+const Battle=preload("res://src/battle.gd")
+
+func to_second_stage(level:=1)->Battle:
+ var b:Battle=Battle.new(0,true)
+ b.set_level(level)
+ b.recruits=120
+ b.health=2
+ b.time=Battle.BOSS_AT+5
+ b.boss=1
+ b.charge=.4
+ for i in 30: b.threats.append(300.0)
+ b.volley=0
+ b.tick(1.0/60)
+ return b
+
+# Scripted dodger: reacts late, steps aside, then returns to fire.
+func fight(level:int,delay:float,dodges:bool,pilot:=0)->Dictionary:
+ var b:Battle=Battle.new(pilot,true)
+ b.set_level(level)
+ var last:=-delay*.5
+ var hits:=0
+ var dodged:=0
+ while b.result=="" and b.time<330:
+  var bossy:bool=b.boss>0 or b.time>=b.boss_at-1
+  if b.time-last>=delay:
+   last=b.time
+   b.lane=1 if bossy or b.seconds_to_line()<1.9 or b.time<b.stage_from else (0 if b.recruits<8 else 2)
+   if b.recruits==256 and not bossy: b.lane=b.rail_lane if b.rail_lane>=0 else 1
+  if dodges and b.stage==1 and b.strike_left>0 and b.strike_time-b.strike_left>delay and b.lane==b.strike_lane:
+   b.lane=0 if b.strike_lane!=0 else 1
+   last=b.time
+  if b.charge>=1 and (b.strike_left>0 or (b.boss<=0 and b.seconds_to_line()<1.3)): b.activate()
+  b.tick(1.0/60)
+  if b.stage==1 and b.last_strike==b.time:
+   if b.last_dodge==b.time: dodged+=1
+   else: hits+=1
+ return {"won":b.result=="Bridge secured","stage":b.stage,"time":b.time,"hits":hits,"dodged":dodged,"squad":b.recruits}
+
+func _init():
+ # Survivors, charge and identities carry over. The fallen wave is counted.
+ var b:Battle=to_second_stage()
+ assert(b.stage==1 and b.result=="" and b.recruits==120 and b.health==4 and b.charge>.39)
+ assert(b.kills==30 and b.threats.size()==b.head and b.boss==0 and b.boss_max==Battle.QUEEN_HP)
+ var quiet:=b.stage_from
+ while b.time<quiet-.05: b.tick(1.0/60)
+ assert(b.threats.size()==b.head)
+ while b.time<quiet+2: b.tick(1.0/60)
+ assert(b.threats.size()>b.head)
+ # She marks the lane held when the timer starts. Leaving it saves health.
+ b.head=b.threats.size()
+ b.time=b.boss_at
+ b.tick(1.0/60)
+ assert(b.boss>0)
+ b.boss=INF
+ b.lane=1
+ b.boss_y=Battle.LINE
+ b.recruits=100
+ b.tick(1.0/60)
+ assert(b.strike_left>0 and b.strike_lane==1)
+ var health:=b.health
+ b.lane=2
+ while b.last_strike<b.boss_at: b.tick(1.0/60)
+ assert(b.health==health and b.last_dodge==b.last_strike and b.dive_lane==1 and b.strike_lane==2)
+ var before:=0
+ var hit_at:=b.last_strike
+ while b.last_strike==hit_at:
+  before=b.recruits
+  b.tick(1.0/60)
+ # Pickups may heal or recruit meanwhile, so read the strike itself.
+ assert(b.wounds==1 and b.casualties>=floori(before*.33))
+ # Difficulty scales the same rules in order.
+ var spawned:=[]
+ var bosses:=[]
+ for level in 3:
+  var run:Battle=Battle.new(0,true)
+  run.set_level(level)
+  bosses.append(run.boss_max)
+  while run.time<20 and run.result=="": run.tick(1.0/60)
+  spawned.append(run.kills+run.passed+run.threats.size()-run.head)
+ assert(bosses[0]<bosses[1] and bosses[1]<bosses[2])
+ assert(spawned[0]<spawned[1])
+ var ready:=fight(1,.8,true)
+ var stubborn:=fight(1,.8,false)
+ var easy:=fight(0,.8,false)
+ var hard:=fight(2,.8,true)
+ var nyx:=fight(2,.35,true,1)
+ for row in [["medium dodge",ready],["medium still",stubborn],["easy still",easy],["hard dodge",hard],["hard Nyx",nyx]]: print(row)
+ assert(ready.won and ready.dodged>=3 and ready.hits<=2)
+ assert(not stubborn.won and stubborn.stage==1)
+ assert(easy.won and hard.won)
+ print("Passed carry-over, rest, lane marking, dodge and difficulty checks.")
+ quit()

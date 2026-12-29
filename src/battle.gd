@@ -54,15 +54,82 @@ var assault:=false
 var boss_max:=BOSS_HP
 var strike_time:=STRIKE_TIME
 
+# A run is a chain of stages. Each ends with its own boss, and survivors,
+# skill charge and rails carry into the next.
+enum Boss { DREADNOUGHT, HIVE_QUEEN }
+const STAGE_REST:=4.5
+const RAILGUN:=1.2
+const BOSS_NAMES:=["DREADNOUGHT","HIVE QUEEN"]
+const STAGE_LENGTH:=52.0
+const STAGE_HEAL:=2
+const QUEEN_HP:=16000.0
+const QUEEN_SPEED:=46.0
+const QUEEN_STRIKE_TIME:=1.9
+# She dives at the lane the commander held when the mark appeared.
+const DIVE_HIT:=.36
+const DIVE_MISS:=.08
+var stages:=1
+var stage:=0
+var stage_from:=0.0
+var boss_at:=BOSS_AT
+var boss_speed:=BOSS_SPEED
+var cleared_at:=-10.0
+var strike_lane:=1
+var dive_lane:=1
+var last_dodge:=-10.0
+
+func advance_stage():
+ stage+=1
+ cleared_at=time
+ stage_from=time+STAGE_REST
+ boss_at=stage_from+STAGE_LENGTH
+ # The last of the wave falls with its boss.
+ kills+=threats.size()-head
+ threats.clear()
+ head=0
+ repulse_offsets.clear()
+ wave=0
+ health=mini(5,health+STAGE_HEAL)
+ boss=0
+ boss_y=BOSS_START
+ boss_push=0
+ strike_left=0
+ interrupted_strike=0
+ boss_max=QUEEN_HP*tune.boss
+ boss_speed=QUEEN_SPEED
+ strike_time=QUEEN_STRIKE_TIME
+
+# Medium is the reference tuning. The others scale the same rules.
+enum Level { EASY, MEDIUM, HARD }
+const LEVELS:=["EASY","MEDIUM","HARD"]
+const TUNING:=[
+ {"spawn":.72,"tough":.55,"boss":.5,"strike":.6,"price":.78},
+ {"spawn":1.0,"tough":1.0,"boss":1.0,"strike":1.0,"price":1.0},
+ {"spawn":1.05,"tough":1.1,"boss":1.04,"strike":1.2,"price":1.06}]
+var level:=Level.MEDIUM
+var tune:Dictionary=TUNING[Level.MEDIUM]
+
+# Call before the first tick.
+func set_level(value:int):
+ level=clampi(value,0,2) as Level
+ tune=TUNING[level]
+ if not assault: return
+ boss_max=ASSAULT_BOSS_HP*tune.boss
+ belt.price_scale=tune.price
+ belt.advance(time,recruits)
+ sync_targets()
+
 func set_assault(on:bool):
  assault=on
+ stages=2 if on else 1
  boss_max=ASSAULT_BOSS_HP if on else BOSS_HP
  strike_time=ASSAULT_STRIKE_TIME if on else STRIKE_TIME
  if belt: belt.scaled=on
 
 # Fire needed to drop one raider, rising to about 2.4 in the final wave.
 func toughness()->float:
- return 1+time/TOUGH_SPAN if assault else 1.0
+ if not assault: return 1.0
+ return 1+tune.tough*(time/TOUGH_SPAN if stage==0 else 1.3+maxf(0,time-stage_from)/TOUGH_SPAN)
 
 const ENGAGE_Y:=420.0
 var engage_y:=0.0
@@ -309,10 +376,13 @@ func shoot():
   damage = maxi(0,damage-ceili(hit*toughness())) if assault else damage-hit
   if boss > 0:
    damage+=roundi(damage*rails*RAIL_PERCENT/100.0)
+   # Her railgun pierces boss armor, making up for a skill without damage.
+   if assault and hero==Hero.NYX: damage=roundi(damage*RAILGUN)
    boss_damage=mini(int(boss),damage)
    boss = maxf(0, boss - damage)
    if boss == 0:
-    result = "Bridge secured"
+    if stage+1<stages: advance_stage()
+    else: result = "Bridge secured"
 
 func tick(dt: float):
  if result != "":
@@ -330,8 +400,11 @@ func tick(dt: float):
  charge_rail(dt)
  flash -= dt
  boost = maxf(0, boost - dt)
- if time < BOSS_AT:
-  wave += dt * (3.0 + time * 1.2 + maxf(0, sin(time * 0.6)) * time)
+ if time < boss_at:
+  if stage==0: wave += dt * (3.0 + time * 1.2 + maxf(0, sin(time * 0.6)) * time) * (tune.spawn if assault else 1.0)
+  elif time>=stage_from:
+   var age:=time-stage_from
+   wave += dt * (24.0 + age * 1.5 + maxf(0, sin(age * 0.7)) * age) * tune.spawn
   while wave >= 1:
    threats.append(115)
    wave -= 1
@@ -341,7 +414,7 @@ func tick(dt: float):
  for i in range(head,threats.size()):
   threats[i] += dt * MARCH_SPEED
  if boss > 0:
-  boss_y += dt * BOSS_SPEED
+  boss_y += dt * boss_speed
  volley -= dt
  if volley <= 0:
   if has_target():
@@ -376,6 +449,7 @@ func tick(dt: float):
   boss_y=LINE
   if strike_left<=0:
    strike_left=strike_time
+   strike_lane=lane
   else:
    strike_left-=dt
    if strike_left<=.000001:
@@ -383,22 +457,31 @@ func tick(dt: float):
     recruits-=loss
     casualties+=loss
     rail_time=0
-    health-=1
-    wounds+=1
+    if struck():
+     health-=1
+     wounds+=1
+    else: last_dodge=time
     last_strike=time
+    dive_lane=strike_lane
+    strike_lane=lane
     strike_left=strike_time
     if health==0: result="Boss broke through"
 
  if belt and (casualties or wounds): sync_targets()
 
+# The Dreadnought blankets the deck. The Queen can be sidestepped.
+func struck()->bool:
+ return stage==0 or lane==strike_lane
+
 func strike_loss()->int:
- return ceili(recruits*(ASSAULT_STRIKE_SHARE if assault else .25))
+ if stage==1: return ceili(recruits*(DIVE_HIT if struck() else DIVE_MISS)*tune.strike)
+ return ceili(recruits*(ASSAULT_STRIKE_SHARE*tune.strike if assault else .25))
 
 func boss_eta() -> float:
- return maxf(0.0,(LINE-boss_y)/BOSS_SPEED) if boss>0 else INF
+ return maxf(0.0,(LINE-boss_y)/boss_speed) if boss>0 else INF
 
 func boss_countdown() -> int:
- return ceili(BOSS_AT-time) if time>=BOSS_AT-5 and time<BOSS_AT else 0
+ return ceili(boss_at-time) if time>=boss_at-5 and time<boss_at else 0
 
 func seconds_to_line() -> float:
  var crowd_time := (LINE-threats[head])/MARCH_SPEED if head<threats.size() else INF

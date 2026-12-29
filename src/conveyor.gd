@@ -47,6 +47,7 @@ var smart_targets:=true
 # shot, so a snowballing squad never finds rewards at beginner prices. The
 # first hit locks the durability shown to the player.
 var scaled:=false
+var price_scale:=1.0
 static func armor_scale(squad:int,pad:bool)->float:
  var damage:=1+mini(squad,4)+maxi(0,squad-4)/4
  return .3+damage*(.21 if pad else .14)
@@ -92,7 +93,7 @@ func advance(seconds:float,squad:int):
  for lane in [0,2]: select_target(lane)
 
 func price(item:Pickup,lane:int,i:int,squad:int):
- item.maximum=maxi(1,roundi((1+item.effect*2 if lane==0 else ARMOR[i])*armor_scale(squad,lane==0)))
+ item.maximum=maxi(1,roundi((1+item.effect*2 if lane==0 else ARMOR[i])*armor_scale(squad,lane==0)*price_scale))
  item.hp=item.maximum
 
 func select_target(lane:int):

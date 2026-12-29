@@ -17,6 +17,9 @@ func _init():
  b.last_stand_enabled=record.state.has("strike_left")
  b.engage_y=float(record.state.get("engage_y",0))
  if b.belt: b.set_assault(record.state.get("assault",false))
+ if b.assault:
+  b.stages=int(record.state.get("stages",1))
+  b.set_level(int(record.state.get("level",1)))
  b.rails_enabled=record.state.has("rails")
  var reach:=float(record.state.get("reach",Formation.OLD_REACH))
  var x := 270.0

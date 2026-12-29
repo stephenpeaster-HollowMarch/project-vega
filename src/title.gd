@@ -2,6 +2,9 @@ extends Node2D
 
 signal deploy
 signal commanders
+signal leveled(value:int)
+var level:=1
+static func chip(i:int)->Rect2: return Rect2(52+148*i,842,140,46)
 const ART = preload("res://assets/vega-menu.png")
 const TYPE = preload("res://assets/barlow/BarlowCondensed-BlackItalic.ttf")
 const DARK = Color("0a101e")
@@ -25,7 +28,10 @@ func handle(e):
  elif (e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT)) and e.pressed:
   if START.has_point(e.position): deploy.emit()
   elif CHOOSE.has_point(e.position): commanders.emit()
-  elif Rect2(40,851,460,90).has_point(e.position): change(-1 if e.position.x<270 else 1)
+  elif e.position.y>=842 and e.position.y<888:
+   for i in 3:
+    if chip(i).has_point(e.position): leveled.emit(i)
+  elif Rect2(40,894,460,56).has_point(e.position): change(-1 if e.position.x<270 else 1)
 
 func caption(y:int, text:String, size:int, color:Color):
  draw_string(TYPE,Vector2(0,y),text,HORIZONTAL_ALIGNMENT_CENTER,540,size,color)
@@ -45,7 +51,14 @@ func _draw():
  draw_rect(CHOOSE,Color("101827ed"))
  draw_rect(CHOOSE,Color("adbbca"),false,2)
  caption(806,"CHOOSE COMMANDER",27,Color.WHITE)
- caption(902,"ART  0%d    /    %s" % [theme_index+1,THEMES[theme_index]],21,Color("dce5f1"))
+
+ for i in 3:
+  var box:=chip(i)
+  var tint:Color=[Color("7ee6a1"),WARM,Color("ff5366")][i]
+  draw_rect(box,tint if i==level else Color("101827ed"))
+  draw_rect(box,tint,false,2)
+  draw_string(TYPE,Vector2(box.position.x,box.position.y+33),["EASY","MEDIUM","HARD"][i],HORIZONTAL_ALIGNMENT_CENTER,box.size.x,26,DARK if i==level else tint)
+ caption(930,"ART  0%d    /    %s" % [theme_index+1,THEMES[theme_index]],21,Color("dce5f1"))
  for side in [-1,1]:
-  var p := Vector2(270+side*138,895)
+  var p := Vector2(270+side*138,923)
   draw_polyline(PackedVector2Array([p+Vector2(-side*8,-9),p,p+Vector2(-side*8,9)]),WARM,3,true)

@@ -20,7 +20,6 @@ var alternate:Node3D
 var lit:MeshInstance3D
 var marker:MeshInstance3D
 var vega_muzzle:Vector3
-const NYX_MUZZLE:=Vector3(-1.48,6.99-5.48,5.78)
 
 # Inverse perspective keeps the simulation's breach time and HUD line exact.
 func world(px:float,py:float)->Vector3:
@@ -545,6 +544,7 @@ func dreadnought()->ArrayMesh:
 
 var joints:Array[MeshInstance3D]=[]
 var titan:RefCounted
+var queen:RefCounted
 var debris:Array[MeshInstance3D]=[]
 var pivots:=PackedVector3Array()
 
@@ -670,8 +670,6 @@ var feet:RefCounted
 var spine:Node3D
 var nyx_feet:RefCounted
 var nyx_spine:Node3D
-var tails:Array[Node3D]=[]
-var coat:Array[Node3D]=[]
 var nyx_tip:Vector3
 
 func _ready():
@@ -717,6 +715,7 @@ func _ready():
   joint.position=pivots[i]
   boss.add_child(joint)
   joints.append(joint)
+ queen=preload("res://stage/queen.gd").new(self)
  titan=preload("res://stage/dreadnought.gd").new(boss,BOSS_HEIGHT,debris[0].mesh.surface_get_material(0))
  hero=Node3D.new()
  add_child(hero)
@@ -725,17 +724,11 @@ func _ready():
  vega_muzzle=feet.tip()-hero.global_position
  var cel:=ShaderMaterial.new()
  cel.shader=preload("res://stage/cel.gdshader")
- alternate=preload("res://stage/nyx.glb").instantiate()
- alternate.scale*=1.97
+ alternate=Node3D.new()
  add_child(alternate)
- nyx_feet=preload("res://stage/footwork.gd").new(alternate)
- nyx_spine=alternate.find_child("Spine",true,false)
- for side in ["R","L"]:
-  tails.append(nyx_spine.find_child("Tail"+side,true,false))
-  coat.append(nyx_feet.hips.find_child("Coat"+side,true,false))
- nyx_tip=nyx_spine.to_global(NYX_MUZZLE)-alternate.global_position
- for part in alternate.find_children("*","MeshInstance3D",true,false):
-  part.material_override=cel
+ nyx_feet=preload("res://stage/heroine.gd").new(alternate,1)
+ nyx_spine=nyx_feet.spine
+ nyx_tip=nyx_feet.tip()-alternate.global_position
  var ring:=TorusMesh.new()
  ring.inner_radius=.51
  ring.outer_radius=.574
@@ -895,7 +888,7 @@ func strike_target(pilot:int)->Vector2:
  return cam.unproject_position(torso.global_position)
 
 func cannon_screen(side:int)->Vector2:
- return cam.unproject_position(titan.cannon(side))
+ return cam.unproject_position(queen.claw(side) if queen.body.visible else titan.cannon(side))
 
 var boss_reach:=0.0
 var boss_row:=0.0
@@ -935,10 +928,34 @@ func march_boss(b:Battle,age:float):
 # Draw the boss and his pieces as specks behind the menu for a few frames, so
 # phones build those shaders before the fight instead of at his entrance.
 var warm_frames:=4
+func pose_queen(b:Battle):
+ var age:=b.time-b.boss_at
+ var rise:=smoothstep(0,1.1,age)
+ var anchor:=lerpf(TRENCH_END-3,boss_target(b.boss_visual_y())+24,rise)
+ var size:=clampf(anchor-150,96,300)/(BOSS_HEIGHT*pixels(anchor))
+ var lane_x:=(b.dive_lane-1)*(ROAD_HALF+BELT_WIDTH*.5)
+ # She drifts after the commander, so a dodge never leaves her off screen.
+ var perch:=world(270,anchor)+Vector3(cam.position.x*.68,0,0)
+ queen.pose(b,perch,size*lerpf(.5,1,rise),lane_x,3.4)
+ boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
+ boss_row=anchor
+ boss_focus=cam.unproject_position(queen.focus)
+
+# Each boss leaves in its own way: armor flies apart, the Queen spirals down.
+func fell(b:Battle,time:float):
+ if b.stage==0: breakup(time)
+ else:
+  var since:=b.time-b.cleared_at
+  breakup(since if since<.9 else -1.0)
+  if time>=0: queen.fall(time)
+
 func prewarm():
  if warm_frames<0: return
  warm_frames-=1
  var showing:=warm_frames>=0
+ queen.body.visible=showing
+ queen.body.position=world(270,600)
+ queen.body.scale=Vector3.ONE*.002
  boss.visible=showing
  boss.position=world(270,600)
  boss.scale=Vector3.ONE*.002
@@ -949,11 +966,16 @@ func prewarm():
 func pose_boss(b:Battle):
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
  # trench later, but that must never replay the entrance or its impact.
+ queen.body.visible=b.boss>0 and b.stage==1
+ if queen.body.visible:
+  boss.visible=false
+  pose_queen(b)
+  return
  boss.visible=b.boss>0
  if not boss.visible:
   prewarm()
   return
- var age:=b.time-Battle.BOSS_AT
+ var age:=b.time-b.boss_at
  var entering:=age>=0 and age<STOMP_TIME
  var rise:=smoothstep(0,.54,age) if entering else 1.0
  var advance:=smoothstep(.16,STOMP_TIME,age) if entering else 1.0
@@ -985,22 +1007,15 @@ func sync(b:Battle,x:float,formation):
  hero.position=actor_world(x,731)
  alternate.position=hero.position
  var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
- if rig==feet: feet.pose(formation,t,kick,lean)
- else: rig.pose(formation)
- var breath:=sin(t*3.7)
+ rig.pose(formation,t,kick,lean)
  march.set_shader_parameter("newest",b.kills+b.passed+b.threats.size()-b.head-1)
  surf.set_shader_parameter("clock",t)
+ march.set_shader_parameter("swarm",float(b.stage))
  march.set_shader_parameter("clock",t)
  support.set_shader_parameter("clock",t)
  support.set_shader_parameter("recoil",kick)
  vega_muzzle=feet.tip()-hero.global_position
- if b.hero==Battle.Hero.NYX:
-  nyx_spine.rotation=Vector3(.03*breath-.09*kick,0,lean*.19+.023*breath)
-  for i in 2:
-   var wave:=sin(t*4.4+i*.7)
-   tails[i].rotation=Vector3(.055*wave,0,-lean*.33+.11*wave)
-   coat[i].rotation=Vector3(.055+.22*absf(lean),0,-.19*lean+.045*wave)
-  nyx_tip=nyx_spine.to_global(NYX_MUZZLE)-alternate.global_position
+ nyx_tip=nyx_feet.tip()-alternate.global_position
  pose_boss(b)
  sync_swarm(b)
  sync_allies(b,formation,t)

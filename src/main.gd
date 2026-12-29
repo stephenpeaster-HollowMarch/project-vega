@@ -89,13 +89,16 @@ func _ready():
  display_font.base_font=ThemeDB.fallback_font
  display_font.variation_embolden=.65
  display_font.variation_transform=Transform2D(Vector2.RIGHT,Vector2(.14,1),Vector2.ZERO)
- records=Records.new("user://breakwater-times.json" if save_records else "")
+ if save_records and FileAccess.file_exists("user://level.txt"): level=clampi(int(FileAccess.get_file_as_string("user://level.txt")),0,2)
+ records=Records.new(record_path(),level)
+ menu.level=level
  if ProjectSettings.get_setting("bullet_belles/bridge_3d",false):
   battlefield = load("res://stage/bridge.gd").new()
   add_child(battlefield)
 
  add_child(menu)
  menu.deploy.connect(func(): menu.hide(); select(0); steer(Vector2(270,700),true))
+ menu.leveled.connect(choose_level)
  menu.commanders.connect(func(): menu.hide(); select(0))
  add_child(feedback)
 
@@ -113,6 +116,23 @@ func _process(_dt):
   feedback.frame()
 
 var selected := 0
+var level:int=Battle.Level.MEDIUM
+const LEVEL_TINT:=[Color("7ee6a1"),GOLD,RED]
+static func level_chip(i:int,top:float)->Rect2: return Rect2(31+162*i,top,154,46)
+
+func choose_level(value:int):
+ level=clampi(value,0,2)
+ menu.level=level
+ menu.queue_redraw()
+ records=Records.new(record_path(),level)
+ if save_records:
+  var file:=FileAccess.open("user://level.txt",FileAccess.WRITE)
+  if file: file.store_string(str(level))
+ if not playing: b.set_level(level)
+ queue_redraw()
+
+func record_path()->String: return "user://two-wave-times.json" if save_records else ""
+
 const PILOTS = Records.PILOTS
 const SKILLS = ["OVERDRIVE", "REPULSE"]
 const VIOLET = Color("d6acff")
@@ -121,6 +141,7 @@ func select(index: int):
  finish_time=-1
  selected = index
  b = Battle.new(selected,battlefield!=null)
+ b.set_level(level)
  playing = false
  x = 270
  queue_redraw()
@@ -175,11 +196,13 @@ func _physics_process(dt):
 # the boss are heavy, a breach is a jolt, Overdrive only hums.
 func shake_at(seconds:float)->Vector2:
  var trauma:=0.0
- for hit in [[b.last_strike,.55,1.0],[Battle.BOSS_AT+.72 if b.boss>0 else -10.0,.6,.85],[jolted_at,.28,.42]]:
+ for hit in [[b.last_strike,.55,1.0],[b.boss_at+.72 if b.boss>0 else -10.0,.6,.85],[jolted_at,.28,.42]]:
   var age:float=seconds-hit[0]
   if age>=0 and age<hit[1]: trauma=maxf(trauma,hit[2]*(1-age/hit[1]))
  if finish_time>=0 and b.result=="Bridge secured": trauma=maxf(trauma,1-finish_time/.8)
  if b.hero==Battle.Hero.VEGA and b.boost>0: trauma=maxf(trauma,.24)
+ var cleared:float=seconds-b.cleared_at
+ if cleared>=0 and cleared<.9: trauma=maxf(trauma,1-cleared/.9)
  var clock:=seconds+maxf(0,finish_time)
  return Vector2(sin(clock*71)+.5*sin(clock*113+1),cos(clock*83)+.5*sin(clock*127))*8*trauma*trauma
 
@@ -192,7 +215,7 @@ const DEPLOY=Rect2(31,662,478,76)
 const BOSS_GOAL:=200
 
 func loss_detail()->String:
- if b.result=="Boss broke through": return "Dreadnought   %d HP left"%int(b.boss)
+ if b.result=="Boss broke through": return "%s   %d HP left"%[Battle.BOSS_NAMES[b.stage].capitalize(),int(b.boss)]
  return "%d drones crossed   /   0 HP left"%b.passed
 
 func run_tip()->String:
@@ -203,7 +226,7 @@ func run_tip()->String:
  if b.result=="Boss broke through" and b.aim_lane()!=1:
   return "Hold center to fire at the boss."
  if b.result=="Boss broke through" and b.hero==Battle.Hero.NYX:
-  if b.charge>=1 or (b.push_time>=Battle.BOSS_AT and b.boss_push<Battle.PUSH_LIMIT):
+  if b.charge>=1 or (b.push_time>=b.boss_at and b.boss_push<Battle.PUSH_LIMIT):
    return "Tap Repulse at MAX for the longest delay."
  if b.result=="Boss broke through" and b.cache_number>=2 and b.recruits<BOSS_GOAL:
   return "Aim for %d recruits before the boss."%BOSS_GOAL
@@ -221,12 +244,18 @@ func run_tip()->String:
 func steer(pos: Vector2, pressed: bool):
  if not playing or b.result != "":
   if pressed:
+   if battlefield and not playing:
+    for i in 3:
+     if level_chip(i,752).has_point(pos):
+      choose_level(i)
+      return
    if not DEPLOY.has_point(pos):
     for i in 2:
      if Rect2(31+248*i,305,230,345).has_point(pos): select(i)
     return
    finish_time=-1
    b = Battle.new(selected,battlefield!=null)
+   b.set_level(level)
    if battlefield: battlefield.follow(270,10)
    x = 270
    formation=Formation.new()
@@ -524,9 +553,9 @@ func target_panel(i:int):
    draw_rect(Rect2(cx-68,381,136,32),INK)
    label(cx,403,cache_caption(),16,GOLD if total else RED)
   if b.belt: return
-  if total and not learned_double and b.cache_number==1 and not guiding and b.time<Battle.BOSS_AT-5 and b.time>=reactions.injury_until:
+  if total and not learned_double and b.cache_number==1 and not guiding and b.time<b.boss_at-5 and b.time>=reactions.injury_until:
    draw_cache_tip(458)
-  elif b.cache_number>=2 and b.time<Battle.BOSS_AT-5 and b.time>=reactions.injury_until:
+  elif b.cache_number>=2 and b.time<b.boss_at-5 and b.time>=reactions.injury_until:
    draw_boss_goal()
 
 func draw_boss_goal():
@@ -652,7 +681,43 @@ func draw_front():
 func boss_screen_y()->float:
  return battlefield.boss_focus.y if in_3d() else b.boss_visual_y()
 
+# Light the marked lane on the deck. It fills until she dives.
+func draw_dive():
+ var f:float=1-b.strike_left/b.strike_time
+ var edges:Array=[-13.2,-7.35,7.35,13.2]
+ var far:=430.0
+ var near:=866.0
+ var quad:=PackedVector2Array()
+ for corner in [[0,far],[1,far],[1,near],[0,near]]:
+  var ground:Vector3=battlefield.world(270,corner[1])
+  ground.x=edges[b.strike_lane+corner[0]]
+  quad.append(battlefield.cam.unproject_position(ground))
+ var pulse:=.5+.5*sin(b.time*18)
+ draw_colored_polygon(quad,Color(RED,.13+.20*f+.07*pulse))
+ var outline:=quad.duplicate()
+ outline.append(quad[0])
+ draw_polyline(outline,Color(RED,.6+.4*pulse),3+3*f,true)
+ var here:bool=b.lane==b.strike_lane
+ bevel(Rect2(162,784,216,58),RED if here else Color("7ee6a1"))
+ label(270,809,"MOVE!" if here else "CLEAR",24,RED if here else Color("7ee6a1"))
+ label(270,831,"−1 HP  /  −%d SQUAD"%b.strike_loss() if here else "−%d SQUAD"%b.strike_loss(),15)
+ draw_rect(Rect2(162,839,216*f,4),RED)
+
+# A breather between stages: what was saved, what is coming.
+func draw_stage_banner():
+ var age:float=b.time-b.cleared_at
+ if b.stage==0 or age<.7 or age>=Battle.STAGE_REST+.6: return
+ var fade:=smoothstep(.7,1.0,age)*(1-smoothstep(Battle.STAGE_REST,Battle.STAGE_REST+.6,age))
+ draw_rect(Rect2(0,344,540,126),Color(INK,.9*fade))
+ for edge in [344,467]: draw_rect(Rect2(270-250*fade,edge,500*fade,3),Color("8ff04a",fade))
+ label(270,388,"WAVE %d"%(b.stage+1),42,Color(Color.WHITE,fade))
+ label(270,420,"%s IS COMING"%Battle.BOSS_NAMES[b.stage],21,Color("8ff04a",fade))
+ label(270,450,"%d ALLIES CARRY OVER   /   +%d HP"%[b.recruits,Battle.STAGE_HEAL],17,Color(GOLD,fade))
+
 func draw_strike():
+ if in_3d() and b.stage==1:
+  if b.strike_left>0: draw_dive()
+  return
  var f:float=1-b.strike_left/b.strike_time
  var player:Vector2=battlefield.strike_target(b.hero) if in_3d() else Vector2(x,710)
  var source:=Vector2(270,boss_screen_y())
@@ -682,7 +747,7 @@ func draw_strike():
  draw_rect(Rect2(163,325,214*f,5),RED)
 
 func draw_stomp():
- var elapsed:float=b.time-Battle.BOSS_AT-battlefield.STOMP_TIME
+ var elapsed:float=b.time-b.boss_at-battlefield.STOMP_TIME
  if elapsed<0 or elapsed>=.42: return
  var t:=elapsed/.42
  var fade:=1-t
@@ -741,7 +806,7 @@ func draw_boss_status():
   var hit:=reactions.hit_strength(1,b.time)
   if hit>0 and in_3d(): reactions.glow(self,Vector2(boss_x,boss_screen_y()),Vector2.ONE*(120+60*(1-hit)),Color("ffb04a",.55*hit))
   elif hit>0: draw_arc(Vector2(boss_x,boss_screen_y()),58+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
-  var entrance:=clampf((b.time-Battle.BOSS_AT)/1.6,0,1)
+  var entrance:=clampf((b.time-b.boss_at)/1.6,0,1)
   if entrance<1:
    var color:=Color(GOLD,1-entrance*entrance)
    var target:=Vector2(boss_x,boss_screen_y()+22)
@@ -755,14 +820,14 @@ func draw_boss_status():
   if in_3d():
    # Keep the two coastal arches and the boss silhouette visible.
    bevel(Rect2(69,96,402,43),BLUE.lerp(GOLD,hit))
-   label(192,116,"DREADNOUGHT   %d HP"%int(b.boss),16)
+   label(192,116,"%s   %d HP"%[Battle.BOSS_NAMES[b.stage],int(b.boss)],16)
    label(382,116,phase+"  "+clock,16,tint)
    bar=Rect2(85,122,370,9)
   else:
    for cx in [90,450]:
     draw_rect(Rect2(cx-78,106,156,84),INK)
    if hit>0: draw_rect(Rect2(12,106,156,84),Color(GOLD,hit),false,3)
-   label(90,130,"DREADNOUGHT",16,RED)
+   label(90,130,Battle.BOSS_NAMES[b.stage],16,RED)
    label(90,157,"%d HP"%int(b.boss),22)
    label(450,133,"STRIKE IN" if b.strike_left>0 else "BOSS TO LINE",18,tint)
    label(450,170,clock,27,tint)
@@ -858,7 +923,7 @@ func _draw():
   battlefield.shake(shake_at(b.time) if not paused else Vector2.ZERO)
   battlefield.sync(b,x,formation)
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
-  battlefield.breakup(finish_time if b.result=="Bridge secured" else -1)
+  battlefield.fell(b,finish_time if b.result=="Bridge secured" else -1.0)
  else:
   flat_bridge()
  if finish_time>=0:
@@ -873,7 +938,7 @@ func _draw():
   blues.allies(self,b.recruits,formation)
  if b.boss>0:
   if in_3d():
-   draw_stomp()
+   if b.stage==0: draw_stomp()
    draw_blasts()
   else: dot(Vector2(270,boss_screen_y()),45,RED)
   if not in_3d(): label(270,boss_screen_y()+6,"BOSS",20,INK)
@@ -883,6 +948,7 @@ func _draw():
   reactions.volley(self,b,battlefield if in_3d() else null)
  target_panel(0)
  target_panel(2)
+ if in_3d() and playing and b.result=="": draw_stage_banner()
  draw_front()
  if playing and b.result=="": reactions.paint(self,b)
  if not in_3d():
@@ -918,7 +984,7 @@ func _draw():
   var outcome = "Nyx fell" if selected==1 and b.result=="Vega fell" else b.result
   if b.result=="Boss broke through": outcome=PILOTS[selected]+" FELL"
   label(270,213,outcome if playing else "Choose your commander",25,accent)
-  label(270,250,("%d kills   /   %.2f s" % [b.kills,b.time]) if playing else "Hold the bridge. Defeat the boss.",18)
+  label(270,250,(("%s   /   " % Battle.LEVELS[level] if battlefield else "")+"%d kills   /   %.2f s" % [b.kills,b.time]) if playing else "Hold the bridge. Defeat both bosses." if battlefield else "Hold the bridge. Defeat the boss.",18)
   if playing and b.result=="Bridge secured":
    label(270,283,records.comparison,17,BLUE)
   for i in 2:
@@ -941,9 +1007,16 @@ func _draw():
    var won:bool=b.result=="Bridge secured"
    draw_summary(won,accent)
   else:
-   label(270,800,"Drag or use A / D to switch lanes",20)
-   label(270,836,"Sides recruit. Center defends.",20)
-   label(270,872,"Tap the ability bar or press Space",18,BLUE)
+   if battlefield:
+    for i in 3:
+     var chip:=level_chip(i,752)
+     var on:=i==level
+     draw_rect(chip,LEVEL_TINT[i] if on else Color("1f3149"))
+     draw_rect(chip,LEVEL_TINT[i],false,2)
+     label(chip.get_center().x,chip.position.y+31,Battle.LEVELS[i],20,INK if on else LEVEL_TINT[i])
+   label(270,832 if battlefield else 800,"Drag or use A / D to switch lanes",18 if battlefield else 20)
+   label(270,860 if battlefield else 836,"Sides recruit. Center defends.",18 if battlefield else 20)
+   label(270,888 if battlefield else 872,"Tap the ability bar or press Space",18,BLUE)
 
  if playing and (not in_3d() or b.result!=""):
   if in_3d(): bevel(COMMENT,BLUE)
@@ -989,7 +1062,7 @@ func draw_victory(accent:Color):
    draw_rect(Rect2(270-178*fade,banner_y-13+side*40,356*fade,2),Color(accent,fade))
   label(270,banner_y,"%s   /   VICTORY"%PILOTS[selected],32,Color(accent,fade))
  if not (playing and b.result=="" and in_3d()): draw_rect(Rect2(0,0,540,95),INK)
- label(172,56,"DREADNOUGHT DOWN",22,GOLD)
+ label(172,56,"%s DOWN"%Battle.BOSS_NAMES[b.stage],22,GOLD)
  draw_rect(COMMENT,Color("23445d"))
  label(454,35,"Comment",20,BLUE)
  draw_rect(Rect2(0,859,540,101),INK)

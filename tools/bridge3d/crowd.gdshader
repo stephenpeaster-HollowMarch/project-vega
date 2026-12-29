@@ -7,6 +7,8 @@ uniform float clock;
 uniform float newest;
 uniform bool friendly;
 uniform float recoil;
+// The second wave marches in the Queen's colors.
+uniform float swarm;
 const float TILT = 0.2443461;
 varying float haze;
 varying float light;
@@ -32,6 +34,13 @@ void vertex() {
 
 void fragment() {
  vec4 c = texture(sheet, UV);
+ if (swarm > 0.5) {
+  float red = clamp((c.r - max(c.g, c.b)) * 2.6, 0.0, 1.0);
+  vec3 violet = vec3(c.r * 0.46 + c.g * 0.7, c.g * 0.9 + c.r * 0.06, c.r * 0.80 + c.g * 0.6);
+  // Amber visors turn acid green.
+  float visor = clamp((c.g - 0.42) * 4.0, 0.0, 1.0) * clamp((c.r - c.b) * 2.2, 0.0, 1.0);
+  c.rgb = mix(mix(c.rgb, violet, red), vec3(0.62, 1.0, 0.24), visor);
+ }
  ALBEDO = mix(c.rgb * light, vec3(0.42, 0.63, 0.86), haze);
  ALPHA = c.a * shown;
 }
