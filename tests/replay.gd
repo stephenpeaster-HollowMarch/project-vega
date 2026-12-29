@@ -32,6 +32,7 @@ func _init():
   quit(2)
   return
  var offset:=0
+ var taps:=Marshalls.base64_to_raw(record.state.taps) if record.state.has("taps") else PackedByteArray()
  var aims:=Marshalls.base64_to_raw(record.state.aims) if record.state.has("aims") else PackedByteArray()
  for code in record.inputs.to_ascii_buffer():
   # One character per tick: lane, then skill, aim switch and orbital flags.
@@ -41,6 +42,9 @@ func _init():
   if (keys/3)&2: b.set_manual(not b.manual)
   if (keys/3)&4: b.orbital()
   if b.hazards: b.stand_x=x
+  if not taps.is_empty():
+   b.goal_x=clampf(steering.decode_u16(offset),Formation.MIN_X,Formation.MAX_X)
+   if taps[offset/2]>0: b.mark(taps[offset/2]-1)
   if not aims.is_empty():
    var row:int=aims[offset/2]
    b.goal_x=clampf(steering.decode_u16(offset),Formation.MIN_X,Formation.MAX_X)

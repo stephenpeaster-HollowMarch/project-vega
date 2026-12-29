@@ -32,11 +32,15 @@ func run():
    var spot:float=[70,225+tick%90,470][lane]
    if b.stage==2 and b.boss>0 and b.strike_left>0: spot=b.gap_x
    game.steer(Vector2(spot,700),true)
-  if tick%1300==700:
-   var was:bool=b.manual
-   press(game,game.AIM_BUTTON.get_center())
+  # Walkers fall only to a tap. The first one also answers the lesson.
+  var walker=null
+  for foe in b.foes.active:
+   if b.hangs_back(foe) and foe.y>=230: walker=foe
+  if walker and b.marked<0 and (game.lesson.phase==game.lesson.FROZEN or game.lesson.done) and b.seconds_to_line()>1.6:
+   press(game,game.battlefield.foe_screen(walker))
+   while game.lesson.skips(): game._physics_process(1.0/60)
    game._physics_process(1.0/60)
-   assert(b.manual!=was)
+   assert(b.marked==walker.id and b.aim_lane()==1)
    switched+=1
    continue
   if b.powers.strikes>0 and b.boss>0 and b.time-b.orbital_at>3:
@@ -47,7 +51,7 @@ func run():
    continue
   if b.charge>=1: press(game,Vector2(440,905))
   game._physics_process(1.0/60)
- assert(game.b.stage==2 and switched>=4 and game.b.picked>=0)
+ assert(game.b.stage==2 and switched>=2 and game.lesson.done and game.b.picked>=0)
  var file:=FileAccess.open(OS.get_cmdline_user_args()[0],FileAccess.WRITE)
  file.store_string(JSON.stringify({"build":"breakwater-03","hero":"VEGA","state":game.feedback.describe(game),"tick":game.history.size(),"inputs":game.history.get_string_from_ascii()},"",true,true))
  file.close()

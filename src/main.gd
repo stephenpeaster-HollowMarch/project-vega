@@ -25,7 +25,6 @@ var defended_at:=-1.0
 var feedback = preload("res://src/feedback.gd").new()
 var history := PackedByteArray()
 var pending_skill := false
-var pending_aim:=false
 var pending_orbital:=false
 var quality=preload("res://src/quality.gd").new()
 var sound=preload("res://src/sound.gd").new()
@@ -100,9 +99,10 @@ func draw_milestone():
   if mark==256 and b.boss<=0:
    draw_rect(Rect2(270-150*strap,526,300*strap,30),Color(INK,.92*strap))
    label(270,547,"LANES NOW PAY SCORE",18,Color(GOLD,strap))
-# The chosen aim mode carries into the next run.
-var aim_manual:=false
-const AIM_BUTTON:=Rect2(402,806,132,48)
+var lesson=preload("res://src/lesson.gd").new()
+var freeze_view=preload("res://src/freeze_view.gd").new()
+var pending_mark:=-1
+var taps:=PackedByteArray()
 const ORBITAL_BUTTON:=Rect2(6,806,132,48)
 const COMMENT = Rect2(377,4,154,49)
 
@@ -114,6 +114,8 @@ const GRAPHICS=Rect2(224,2,132,55)
 var steering_touch := -1
 # Every finger that began on the playfield, newest last, at its latest position.
 var fingers:Dictionary={}
+# Words say tap or click to match the way it is being played.
+var touch_seen:=DisplayServer.is_touchscreen_available()
 var mouse_steering:=false
 # After a pickup tap, or when an older finger regains control, ignore
 # movement around this point. A resting thumb must not cancel the choice.
@@ -121,7 +123,6 @@ const WOBBLE:=16.0
 var hold_point:=Vector2.INF
 var steer_keys:Dictionary={}
 var run_goals:=PackedByteArray()
-var aim_rows:=PackedByteArray()
 var paused := false
 const PAUSE = Rect2(8,3,102,51)
 const RESUME = Rect2(68,448,404,72)
@@ -186,8 +187,11 @@ func _ready():
  menu.commanders.connect(func(): menu.hide(); select(0))
  add_child(feedback)
  add_child(sound)
+ lesson.ready_to_run(save_records)
  last_stand.font=display_font
  add_child(last_stand)
+ freeze_view.write=draw_lesson
+ add_child(freeze_view)
  if save_records and FileAccess.file_exists("user://muted.txt"): sound.set_muted(true)
  sound.music("menu")
 
@@ -253,7 +257,11 @@ var x := 270.0
 
 func _physics_process(dt):
  if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
-  # Hit-stop. No battle tick passes, so recordings are unaffected.
+  # The lesson and hit-stop skip battle ticks, so recordings are unaffected.
+  if lesson.skips():
+   if lesson.advance(dt): sound.play("blip",-9,1.0,.04)
+   queue_redraw()
+   return
   if knock.hold>0:
    knock.hold-=1
    queue_redraw()
@@ -266,23 +274,28 @@ func _physics_process(dt):
    var goal:=roundi(formation.goal)
    run_goals.append(goal&255)
    run_goals.append(goal>>8)
-  history.append(48+b.lane+(3 if pending_skill else 0)+(6 if pending_aim else 0)+(12 if pending_orbital else 0))
+  history.append(48+b.lane+(3 if pending_skill else 0)+(12 if pending_orbital else 0))
   if pending_skill: b.activate()
-  if pending_aim: b.set_manual(not b.manual)
   if pending_orbital: b.orbital()
   pending_skill=false
-  pending_aim=false
   pending_orbital=false
   if b.hazards: b.stand_x=x
   if battlefield:
    b.goal_x=clampf(formation.goal,Formation.MIN_X,Formation.MAX_X)
-   b.aim_row=aim_row if b.manual else -1.0
-   if b.belt: b.belt.prefer_y=clampf(aim_row,300,560) if b.manual else 450.0
-   aim_rows.append(int(aim_row/4) if b.manual else 0)
+   # A tap is stored as the place in the line of active enemies, from one.
+   var place:=0
+   for k in b.foes.active.size():
+    if b.foes.active[k].id==pending_mark: place=k+1
+   pending_mark=-1
+   taps.append(place)
+   if place>0:
+    b.mark(place-1)
+    sound.play("lock" if b.marked>=0 else "click",-4)
   var old_health = b.health
   var old_cache = b.cache_number
   b.tick(dt)
   sound.listen(b)
+  if in_3d() and b.fierce and not lesson.done and lesson.phase==lesson.OFF: watch_for_lesson()
   check_milestone()
   if in_3d(): check_max()
   if in_3d():
@@ -307,7 +320,6 @@ func _physics_process(dt):
   reactions.tick(b)
   x = formation.run(x,dt) if battlefield else Formation.advance(x,b.lane,dt)
   if battlefield:
-   battlefield.holding=reticle_drag and b.manual and (steering_touch>=0 or mouse_steering)
    battlefield.follow(x,dt)
   if b.recruits<Formation.CAPACITY:
    formation.belt_stop=-1
@@ -317,6 +329,20 @@ func _physics_process(dt):
   reactions.capture(b,x,formation)
   if battlefield: reactions.gunfire.capture(b,x,battlefield)
   queue_redraw()
+
+# The lesson waits for the first shell to land while its walker still stands.
+func watch_for_lesson():
+ if b.boss>0: return
+ var landed:=false
+ for event in b.foes.blasts:
+  # Let the hit and its numbers play out first.
+  if event.kind==0 and b.time-event.at>1.05: landed=true
+ if not landed: return
+ for foe in b.foes.active:
+  if Battle.hangs_back(foe) and foe.y>=200:
+   lesson.begin(foe.id,touch_seen)
+   sound.freeze()
+   return
 
 func throw_soldiers():
  var before:int=b.recruits+b.casualties
@@ -382,32 +408,6 @@ func run_tip()->String:
   return "Build a squad on the left, then shoot the cache."
  return "Switch to center at the two-second warning."
 
-# Dragging starts on the road and moves the reticle. Below it, a thumb still
-# steers and the reticle slides along with her.
-const RETICLE_FLOOR:=612.0
-var reticle_drag:=false
-var reticle_moved:=false
-var aim_row:=472.0
-
-func move_reticle(pos:Vector2):
- # Find the row whose raiders stand under the finger, then the column.
- var near:=Battle.RETICLE_NEAR
- var far:=Battle.RETICLE_FAR
- for i in 14:
-  var middle:=(near+far)*.5
-  if battlefield.enemy_screen(270,middle).y>pos.y: near=middle
-  else: far=middle
- aim_row=roundf((near+far)*.5/4)*4
- var feet:float=battlefield.raider_feet(aim_row)
- var offset:float=(pos.x-battlefield.screen_x(270,feet))/battlefield.column(feet)
- if absf(offset)>86: formation.goal=Formation.MIN_X if offset<0 else Formation.MAX_X
- else: formation.goal=roundf(270+clampf(offset,-72,72)*132.0/72)
- b.lane=0 if formation.goal<138 else 2 if formation.goal>402 else 1
-
-func toggle_aim():
- aim_manual=not aim_manual
- pending_aim=not pending_aim
-
 func steer(pos: Vector2, pressed: bool):
  if not playing or b.result != "":
   if pressed:
@@ -444,20 +444,29 @@ func steer(pos: Vector2, pressed: bool):
    playing = true
    history.clear()
    run_goals.clear()
-   aim_rows.clear()
-   aim_row=472.0
-   reticle_drag=false
+   taps.clear()
+   pending_mark=-1
+   lesson.cancel()
    steer_keys.clear()
    feedback.reset_samples()
    pending_skill=false
    pending_orbital=false
-   pending_aim=aim_manual and battlefield!=null
    queue_redraw()
   return
  # The ability strip only reacts to a press. A drag that began on the
  # playfield keeps steering when the thumb slides over it.
- if pressed and in_3d() and AIM_BUTTON.has_point(pos):
-  toggle_aim()
+ if in_3d() and pressed:
+  var foe=walker_at(pos)
+  if foe:
+   pending_mark=foe.id
+   hold_point=pos
+   if lesson.phase!=lesson.OFF:
+    lesson.finish(save_records)
+    sound.thaw()
+   return
+ # While time is frozen, only the answer to the lesson counts.
+ if lesson.phase==lesson.FROZEN:
+  if pressed and lesson.typed<lesson.letters: lesson.clock=1e3
   return
  if pressed and in_3d() and b.powers.strikes>0 and ORBITAL_BUTTON.has_point(pos):
   pending_orbital=true
@@ -471,12 +480,6 @@ func steer(pos: Vector2, pressed: bool):
   hold_point=Vector2.INF
  if battlefield:
   steer_keys.clear()
-  if in_3d() and b.manual and not choosing_gate():
-   if pressed: reticle_drag=pos.y<RETICLE_FLOOR
-   if reticle_drag:
-    reticle_moved=true
-    move_reticle(pos)
-    return
   var aim_x:float=pos.x
   # The lower screen is a fixed steering surface even as the camera travels.
   formation.goal=roundf(clampf(aim_x,Formation.MIN_X,Formation.MAX_X))
@@ -500,6 +503,7 @@ func steer(pos: Vector2, pressed: bool):
 func _input(e):
  if e is InputEventKey and not e.pressed:
   steer_keys.erase(e.keycode)
+ if e is InputEventScreenTouch: touch_seen=true
  if e is InputEventScreenTouch and not e.pressed: lift_finger(e.index)
  if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and not e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION:
   mouse_steering=false
@@ -559,7 +563,7 @@ func _input(e):
  if e is InputEventScreenTouch:
   if e.pressed:
    if playing and b.result=="" and e.position.y<95: return
-   var on_button:bool=in_3d() and playing and b.result=="" and (AIM_BUTTON.has_point(e.position) or (b.powers.strikes>0 and ORBITAL_BUTTON.has_point(e.position)))
+   var on_button:bool=in_3d() and playing and b.result=="" and b.powers.strikes>0 and ORBITAL_BUTTON.has_point(e.position)
    if e.position.y<866 and not on_button:
     fingers.erase(e.index)
     fingers[e.index]=e.position
@@ -570,7 +574,7 @@ func _input(e):
   if e.index==steering_touch: steer(e.position,false)
  elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
   if playing and b.result=="" and e.position.y<95: return
-  mouse_steering=e.position.y<866 and not (in_3d() and (AIM_BUTTON.has_point(e.position) or (b.powers.strikes>0 and ORBITAL_BUTTON.has_point(e.position))))
+  mouse_steering=e.position.y<866 and not (in_3d() and b.powers.strikes>0 and ORBITAL_BUTTON.has_point(e.position))
   steer(e.position,true)
  elif e is InputEventMouseMotion and mouse_steering:
   steer(e.position,false)
@@ -585,7 +589,6 @@ func _input(e):
    return
   match e.keycode:
    KEY_SPACE: pending_skill=true
-   KEY_T: if in_3d(): toggle_aim()
    KEY_F: pending_orbital=b.powers.strikes>0
    KEY_LEFT, KEY_A: b.lane=maxi(0,b.lane-1)
    KEY_RIGHT, KEY_D: b.lane=mini(2,b.lane+1)
@@ -621,6 +624,7 @@ func reward_panel(item,point:Vector2)->Rect2:
  var width:=110 if item.effect==Battle.Conveyor.POWER or item.gem else 94 if item.blocked else 70
  var px:=clampf(point.x,width*.5+3,537-width*.5)
  var top:float=item.y-81+24*(1-battlefield.supply_scale(item.y))
+ if b.fierce: top=item.y-battlefield.good_height(item,0 if point.x<battlefield.screen_x(270,item.y) else 2,item.y)-30
  return Rect2(px-width*.5,top,width,25)
 
 func behind_boss(px:float,row:float)->bool:
@@ -637,6 +641,23 @@ func rail_panel(cx:int)->Rect2:
 func pickup_lane_at(pos:Vector2)->int:
  if pos.y<95 or pos.y>680: return -1
  var lane:=0 if pos.x<battlefield.screen_x(270,pos.y) else 2
+ if b.fierce and b.belt:
+  # A tap on a label or on the pickup itself, whichever is nearest.
+  var found:=-1
+  var best:=INF
+  for side in [0,2]:
+   for item in b.belt.tracks[side]:
+    if item.hp<=0 or item.y<220 or item.y>=672: continue
+    var spot:Vector2=battlefield.supply_target(side,item.y)
+    if spot.x<0 or spot.x>540: continue
+    var tall:float=battlefield.good_height(item,side,item.y)
+    var body:=Rect2(spot.x-maxf(26,tall*.34),item.y-tall-6,2*maxf(26,tall*.34),tall+30)
+    if not body.has_point(pos) and not reward_panel(item,spot).grow(5).has_point(pos): continue
+    var away:=pos.distance_to(Vector2(spot.x,item.y-tall*.5))
+    if away<best:
+     best=away
+     found=side
+  return found
  if b.full():
   for side in [0,2]:
    if rail_panel(74+196*side).has_point(pos): return side
@@ -678,7 +699,7 @@ func draw_pickups(lane:int):
   if item.hp<=0:
    if age<.44: pickup_burst(p,tint,age,lane)
    continue
-  if item.gem: tint=GOLD
+  if item.gem: tint=battlefield.GEM_TINTS[item.tier()]
   var selected_item:bool=item==b.belt.focus[lane] and not b.full()
   var aimed:bool=selected_item and lane==b.aim_lane()
   var light:=.5+.5*sin(b.time*5+item.y*.017)
@@ -711,6 +732,7 @@ func draw_pickups(lane:int):
   if not selected_item:
    var font_size:=16 if item.effect==Battle.Conveyor.POWER or item.gem else 20
    var baseline:float=p.y+4-(40*battlefield.supply_scale(item.y)*(battlefield.ZOOM+(item.y-480)*battlefield.SLOPE)+6 if item.trap else 0)
+   if b.fierce: baseline=item.y-battlefield.good_height(item,lane,item.y)-5
    var font=display_font
    draw_string_outline(font,Vector2(px-260,baseline),item.caption(),HORIZONTAL_ALIGNMENT_CENTER,520,font_size,6,Color(INK,opacity))
    draw_string(font,Vector2(px-260,baseline),item.caption(),HORIZONTAL_ALIGNMENT_CENTER,520,font_size,Color(Color.WHITE if not item.blocked else tint,opacity))
@@ -762,19 +784,26 @@ func shell_escape(target:float)->String:
  return "MOVE"
 
 func draw_threat_marks():
- for shell in b.foes.shells:
-  var f:=clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1)
-  var pulse:=.5+.5*sin(b.time*16)
-  for ring in [1.0,maxf(.06,1-f)]:
-   var line:=PackedVector2Array()
-   for k in 41:
-    var turn:=k*TAU/40
-    line.append(battlefield.cam.unproject_position(battlefield.actor_world(shell.x,752)+Vector3(cos(turn),0,sin(turn)*.8)*Battle.Foes.RADIUS*battlefield.STRAFE*ring))
-   if ring==1.0: draw_colored_polygon(line.slice(0,40),Color(RED,.14+.16*f+.07*pulse))
-   draw_polyline(line,Color(RED,.65+.35*pulse),4 if ring==1.0 else 3,true)
-  var center:=deck_point(shell.x,752)
-  for side in [Vector2.RIGHT,Vector2.DOWN*.5]:
-   draw_line(center-side*16,center+side*16,Color(RED,.9),3,true)
+ # The decals live on the road. Up here a beam points each one out.
+ for shell in b.foes.shells: draw_beam(shell.x,752,clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1))
+
+func draw_beam(at_x:float,row:float,f:float):
+ var foot:=deck_point(at_x,row)
+ var pulse:=.5+.5*sin(b.time*18)
+ var tall:=lerpf(620,520,f)
+ var steps:=6
+ for k in steps:
+  var low:=foot.y-tall*k/steps
+  var high:=foot.y-tall*(k+1)/steps
+  var fade:=1-(k+.5)/steps
+  draw_line(Vector2(foot.x,low),Vector2(foot.x,high),Color("ff4a2a",fade*(.10+.22*f)),13+5*pulse,true)
+  draw_line(Vector2(foot.x,low),Vector2(foot.x,high),Color("ffd9a0",fade*(.25+.5*f)),2.4,true)
+ reactions.glow(self,foot,Vector2(190,80)*(.7+.5*f),Color("ff7a2e",.30+.35*f))
+ # Embers climb out of the cracks.
+ for k in 12:
+  var life:=fposmod(b.time*(.8+.05*(k%5))+k*.37,1.0)
+  var spot:=foot+Vector2(sin(k*2.4)*78+10*sin(b.time*3+k),cos(k*1.9)*24-120*life)
+  draw_circle(spot,2.6*(1-life)+.6,Color("ffb35a",(1-life)*(.35+.6*f)),true,-1,true)
 
 func draw_shell_warning():
  var imminent=null
@@ -796,7 +825,7 @@ func draw_threats():
   if runner:
    var beat:=.5+.5*sin(b.time*18)
    reactions.glow(self,top,Vector2.ONE*(56+foe.y*.12),Color("ff6a1e",.35+.35*beat))
-  var head:Vector2=battlefield.cam.unproject_position(battlefield.foe_world(foe.x,foe.y)+Vector3.UP*(9.1 if not runner else 6.0))
+  var head:Vector2=battlefield.cam.unproject_position(battlefield.foe_world(foe.x,foe.y)+Vector3.UP*(battlefield.WALKER_TALL*1.05 if not runner else 6.0))
   if b.time-foe.born<.4: continue
   var bar:=Rect2(head.x-24,head.y-8,48,6)
   draw_rect(bar.grow(1.5),INK)
@@ -839,42 +868,91 @@ func draw_threats():
     draw_rect(Rect2(ground.x-wide*.2,0,wide*.4,ground.y+20),Color(Color.WHITE,.95*fade))
     boom(ground,hit,.6,190,Color("ff4de6"),Color("d23344"),30,3)
 
-# The reticle rests on the road where it was put. The beam reaches it from
-# her barrel, and she runs until the two line up.
-func draw_laser():
- if not b.manual or b.aim_lane()!=1: return
- var from:Vector2=battlefield.muzzle(x,b.hero)
- var to:Vector2=battlefield.enemy_screen(b.beam_x(),aim_row)
- var foe=b.pick_foe()
- var live:bool=foe!=null or b.boss>0 or b.first_marked()>=0
- var tint:=Color("ff4f5e") if live else Color("4fe9ff")
- draw_line(from,to,Color(tint,.18),12,true)
- draw_line(from,to,Color(tint,.70),3,true)
- draw_line(from,to,Color(Color.WHITE,.75),1.2,true)
- var grabbed:=reticle_drag and (steering_touch>=0 or mouse_steering)
- var size:=(1.18 if grabbed else 1.0)*lerpf(.8,1.15,smoothstep(300,640,aim_row))
- var r:=30.0*size
- reactions.glow(self,to,Vector2.ONE*r*3.4,Color(tint,.40))
+# Who a tap means: the nearest enemy that hangs back, with room for a thumb.
+func walker_at(pos:Vector2):
+ var found=null
+ var best:=58.0
+ for foe in b.foes.active:
+  if not Battle.hangs_back(foe) or foe.y<Battle.MARK_FROM: continue
+  var away:=pos.distance_to(battlefield.foe_screen(foe))
+  if away<best:
+   best=away
+   found=foe
+ return found
+
+# Back-line enemies wear a target ring. Marked ones wear a lock.
+func draw_marks():
+ for foe in b.foes.active:
+  if not Battle.hangs_back(foe) or foe.y<Battle.MARK_FROM: continue
+  var at:Vector2=battlefield.foe_screen(foe)
+  var locked:bool=foe.id==b.marked
+  var beat:float=.5+.5*sin(b.time*(12 if locked else 5))
+  var tint:=Color("ff4f3e") if locked else Color("ffd23e")
+  var r:float=34.0+(3*beat if locked else 5*beat)
+  reactions.glow(self,at,Vector2.ONE*r*3.2,Color(tint,.30+.2*beat))
+  for pass_id in 2:
+   var ink:=Color(INK,.8) if pass_id==0 else tint
+   var wide:=8.0 if pass_id==0 else 4.0
+   for k in 4:
+    var turn:float=k*PI/2+b.time*(2.4 if locked else .7)
+    draw_arc(at,r,turn-.42,turn+.42,10,ink,wide,true)
+    if locked: draw_line(at+Vector2.from_angle(k*PI/2)*r*.55,at+Vector2.from_angle(k*PI/2)*r*1.25,ink,wide*.8,true)
+  if locked:
+   # A thin beam from her barrel shows where everyone is firing.
+   var from:Vector2=battlefield.muzzle(x,b.hero)
+   draw_line(from,at,Color(tint,.16),11,true)
+   draw_line(from,at,Color(tint,.55),2.5,true)
+  elif foe.y>200: label(at.x,at.y-r-9,"TAP" if touch_seen else "CLICK",15,tint)
+
+# Time stands still and the words type themselves in, left to right.
+# The grade and the words sit on their own layer above everything else.
+func show_lesson():
+ var foe=null
+ for one in b.foes.active:
+  if one.id==lesson.foe_id: foe=one
+ battlefield.lit_foe=lesson.foe_id if lesson.strength()>0 else -1
+ battlefield.lit_power=lesson.strength()*(.6+.4*sin(lesson.clock*5))
+ freeze_view.show_at(lesson.strength(),battlefield.foe_screen(foe) if foe else Vector2(270,240),lesson.clock)
+
+func draw_ring(canvas,at:Vector2,r:float,tint:Color,wide:float): canvas.draw_arc(at,r,0,TAU,56,tint,wide,true)
+
+func draw_lesson(canvas):
+ var power:float=lesson.strength()
+ if power<=0: return
+ var foe=null
+ for one in b.foes.active:
+  if one.id==lesson.foe_id: foe=one
+ var at:Vector2=battlefield.foe_screen(foe) if foe else Vector2(270,240)
+ # The walker keeps its colour and glows. A ring closes in on it.
+ var beat:float=.5+.5*sin((lesson.clock+lesson.frames*.02)*5)
+ reactions.glow(canvas,at,Vector2.ONE*(190+40*beat),Color("ffb03a",.55*power))
+ for k in 2: draw_ring(canvas,at,lerpf(210,56,power)+k*14+6*beat,Color("ffd23e" if k==0 else "ff7a2e",power*(1-.45*k)),6-2*k)
+ for k in 26:
+  var spot:=Vector2(fposmod(k*173.0,540),fposmod(k*97.0,960))
+  var size:=1.5+2.5*absf(sin(k*3.1))
+  for n in 3: canvas.draw_line(spot-Vector2.from_angle(n*PI/3)*size,spot+Vector2.from_angle(n*PI/3)*size,Color(.8,.95,1,.55*power),1.2,true)
+ if lesson.phase!=lesson.FROZEN: return
+ var open:float=smoothstep(0,.22,lesson.clock)
+ var panel:=Rect2(270-236*open,404,472*open,190)
+ canvas.draw_rect(panel,Color(INK,.95))
+ for edge in [panel.position.y,panel.end.y-3]: canvas.draw_rect(Rect2(panel.position.x,edge,panel.size.x,3),Color("9fe8ff"))
+ var lines:PackedStringArray=lesson.shown()
+ var rows:=[446,484,528,564]
+ var sizes:=[30,19,23,19]
+ var tints:=[Color("ff7a4a"),Color.WHITE,Color("ffd23e"),Color("bcd6ea")]
+ for i in lines.size():
+  # Set from the full line, so letters never shift as they appear.
+  var wide:=display_font.get_string_size(lesson.lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,sizes[i]).x
+  canvas.draw_string(display_font,Vector2(270-wide*.5,rows[i]),lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,sizes[i],tints[i])
+ # A hand shows where, once the words are out.
+ var bounce:float=8*absf(sin(lesson.clock*4))
+ var tip:=at+Vector2(10,30+bounce)
  for pass_id in 2:
-  var ink:=Color(INK,.75) if pass_id==0 else tint
-  var width:=8.0 if pass_id==0 else 4.0
-  for k in 4:
-   var turn:float=k*PI/2+PI/4+b.time*(.9 if live else .35)
-   draw_arc(to,r,turn-.52,turn+.52,12,ink,width,true)
-   var ray:=Vector2.from_angle(k*PI/2)
-   draw_line(to+ray*r*.42,to+ray*r*1.24,ink,width*.8,true)
- draw_circle(to,4,Color.WHITE,true,-1,true)
- if foe:
-  var spot:Vector2=battlefield.foe_screen(foe)
-  draw_arc(spot,34,0,TAU,32,Color("ffcf2e"),3,true)
- # A nudge for the first seconds: the reticle is a handle.
- if not reticle_moved:
-  var shift:float=7*sin(b.time*5)
-  for side in [-1,1]:
-   var tip:=to+Vector2(side*(r*1.7+shift),0)
-   draw_polyline(PackedVector2Array([tip-Vector2(side*9,10),tip,tip-Vector2(side*9,-10)]),Color.WHITE,4,true)
-  bevel(Rect2(to.x-78,to.y+r*1.5,156,30),tint)
-  label(to.x,to.y+r*1.5+21,"DRAG TO AIM",16)
+  var ink:=INK if pass_id==0 else Color.WHITE
+  var grow:=5.0 if pass_id==0 else 0.0
+  canvas.draw_line(tip,tip+Vector2(7,30),ink,13+grow,true)
+  canvas.draw_circle(tip,6.5+grow*.5,ink,true,-1,true)
+  canvas.draw_circle(tip+Vector2(12,42),17+grow*.5,ink,true,-1,true)
 
 func power_icon(power:int,center:Vector2,size:float,tint:=Color.WHITE):
  draw_texture_rect_region(battlefield.icons,Rect2(center-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(128*power,0,128,128),tint)
@@ -945,13 +1023,6 @@ func draw_gates():
   label(box.get_center().x,199,info.hint,15,Color.WHITE if chosen else Color(1,1,1,.75))
 
 func draw_buttons():
- var tint:=Color("4fe9ff") if b.manual else Color("b9c8da")
- bevel(AIM_BUTTON,tint)
- var p:=AIM_BUTTON.position+Vector2(25,24)
- draw_arc(p,9,0,TAU,24,tint,2.5,true)
- for k in 4: draw_line(p+Vector2.from_angle(k*PI/2)*6,p+Vector2.from_angle(k*PI/2)*13,tint,2.5,true)
- label(AIM_BUTTON.get_center().x+15,AIM_BUTTON.position.y+20,"AIM",13,Color("b9c8da"))
- label(AIM_BUTTON.get_center().x+15,AIM_BUTTON.position.y+40,"MANUAL" if b.manual else "AUTO",16 if b.manual else 19,tint)
  if b.powers.strikes>0:
   var pink:=Color("ff6df0")
   bevel(ORBITAL_BUTTON,pink)
@@ -1177,10 +1248,10 @@ func draw_dive():
   ground.x=edges[b.strike_lane+corner[0]]
   quad.append(battlefield.cam.unproject_position(ground))
  var pulse:=.5+.5*sin(b.time*18)
- draw_colored_polygon(quad,Color(RED,.13+.20*f+.07*pulse))
+ if not b.fierce: draw_colored_polygon(quad,Color(RED,.13+.20*f+.07*pulse))
  var outline:=quad.duplicate()
  outline.append(quad[0])
- draw_polyline(outline,Color(RED,.6+.4*pulse),3+3*f,true)
+ if not b.fierce: draw_polyline(outline,Color(RED,.6+.4*pulse),3+3*f,true)
  var here:bool=b.lane==b.strike_lane
  bevel(Rect2(162,784,216,58),RED if here else Color("7ee6a1"))
  label(270,809,"SWITCH LANES" if here else "LANE CLEAR",22,RED if here else Color("7ee6a1"))
@@ -1233,18 +1304,19 @@ func draw_roll():
  var center:float=(b.gap_x-270)*battlefield.STRAFE
  var half:float=Battle.GAP_HALF*battlefield.STRAFE+.55
  var far:float=battlefield.drum_row(b)
- for band in [[-13.2,center-half,RED],[center+half,13.2,RED],[center-half,center+half,Color("5dffa0")]]:
-  if band[1]<=band[0]: continue
-  var quad:=PackedVector2Array()
-  for corner in [[band[0],far],[band[1],far],[band[1],866.0],[band[0],866.0]]:
-   var ground:Vector3=battlefield.world(270,corner[1])
-   ground.x=clampf(corner[0],-13.2,13.2)
-   quad.append(battlefield.cam.unproject_position(ground))
-  var safe:bool=band[2]!=RED
-  draw_colored_polygon(quad,Color(band[2],(.24+.14*pulse) if safe else .10+.16*f))
-  if safe:
-   draw_line(quad[0],quad[3],Color(band[2],.9),4,true)
-   draw_line(quad[1],quad[2],Color(band[2],.9),4,true)
+ if not b.fierce:
+  for band in [[-13.2,center-half,RED],[center+half,13.2,RED],[center-half,center+half,Color("5dffa0")]]:
+   if band[1]<=band[0]: continue
+   var quad:=PackedVector2Array()
+   for corner in [[band[0],far],[band[1],far],[band[1],866.0],[band[0],866.0]]:
+    var ground:Vector3=battlefield.world(270,corner[1])
+    ground.x=clampf(corner[0],-13.2,13.2)
+    quad.append(battlefield.cam.unproject_position(ground))
+   var safe:bool=band[2]!=RED
+   draw_colored_polygon(quad,Color(band[2],(.24+.14*pulse) if safe else .10+.16*f))
+   if safe:
+    draw_line(quad[0],quad[3],Color(band[2],.9),4,true)
+    draw_line(quad[1],quad[2],Color(band[2],.9),4,true)
  var off:float=b.gap_x-x
  var clear:=absf(off)<=Battle.GAP_HALF
  var tint:=Color("7ee6a1") if clear else RED
@@ -1273,7 +1345,7 @@ func draw_barrage():
  var flash:float=maxf(0,1-(b.time-b.last_strike)/.23)
  var spot:Vector2=battlefield.cam.unproject_position(battlefield.actor_world(b.mark_x,745))
  var last:Vector2=battlefield.cam.unproject_position(battlefield.actor_world(b.last_mark,745))
- if b.strike_left>0: draw_mark(b.mark_x,f,Battle.MARK_HALF)
+ if b.strike_left>0: draw_beam(b.mark_x,745,f)
  for side in [-1,1]:
   var muzzle:Vector2=battlefield.cannon_screen(side)
   var energy:=smoothstep(.35,.98,f)
@@ -1548,7 +1620,7 @@ func _draw():
   reactions.volley(self,b,battlefield if in_3d() else null)
  if playing and b.result=="" and in_3d():
   draw_threat_marks()
-  if not choosing_gate(): draw_laser()
+  if not choosing_gate(): draw_marks()
  if not in_3d() or not choosing_gate():
   target_panel(0)
   target_panel(2)
@@ -1573,6 +1645,7 @@ func _draw():
   slams.draw(self,b.time,b.time-marked_at<MARK_TIME)
   draw_milestone()
   draw_rank()
+  show_lesson()
   draw_shell_warning()
  else:
   if playing and b.result=="":

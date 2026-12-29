@@ -66,6 +66,9 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
    if b.boss>0: b.lane=0 if at<138 else 2 if at>402 else 1
   if b.charge>=1 and (b.strike_left>0 or (b.boss<=0 and b.seconds_to_line()<1.3)): b.activate()
   if b.powers.strikes>0 and (b.boss>0 or b.threats.size()-b.head>90): b.orbital()
+  if dodges and b.marked<0 and b.seconds_to_line()>2.2:
+   for k in b.foes.active.size():
+    if b.hangs_back(b.foes.active[k]) and b.foes.active[k].y>=200: b.mark(k)
   var act:=b.stage
   b.tick(1.0/60)
   if b.boss>0: killed[act]+=b.casualties
@@ -179,12 +182,12 @@ func _init():
   bosses.append(run.boss_max)
   while run.time<20 and run.result=="": run.tick(1.0/60)
   spawned.append(run.kills+run.passed+run.threats.size()-run.head)
- assert(bosses[0]<bosses[1] and bosses[1]<bosses[2])
+ assert(bosses[0]<bosses[1] and bosses[1]<=bosses[2])
  assert(spawned[0]<spawned[1])
  var ready:=fight(1,.8,true)
  var stubborn:=fight(1,.8,false)
  var easy:=fight(0,.8,true)
- var hard:=fight(2,.8,true)
+ var hard:=fight(2,.55,true)
  var nyx:=fight(2,.35,true,1)
  for row in [["medium dodge",ready],["medium still",stubborn],["easy dodge",easy],["hard dodge",hard],["hard Nyx",nyx]]: print(row)
  # Good play on Medium wins, yet every boss leaves a mark on the squad.

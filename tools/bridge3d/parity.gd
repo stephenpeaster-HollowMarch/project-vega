@@ -26,6 +26,7 @@ func run():
  var game=Game.new()
  # The reference battle has no hit-stop, so the shown one must not pause.
  game.knock.stops=false
+ game.lesson.done=true
  root.add_child(game)
  var scene=game.battlefield
  if not scene:

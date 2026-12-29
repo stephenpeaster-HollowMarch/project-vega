@@ -157,9 +157,29 @@ func describe(game)->Dictionary:
   state.strikes=b.powers.strikes
   if b.fierce: state.score=b.score()
   state.wall=b.powers.wall
- if game.battlefield and b.hazards: state.aims=Marshalls.raw_to_base64(game.aim_rows)
+ if game.battlefield and b.hazards: state.taps=Marshalls.raw_to_base64(game.taps)
  if game.battlefield: state.steering=Marshalls.raw_to_base64(game.run_goals)
  return state
+
+# On the web the page has its own form for notes. Typing there never waits
+# for the engine, which rests until the form closes.
+var page_done:JavaScriptObject
+func hand_to_page(frame:Image)->bool:
+ if not OS.has_feature("web"): return false
+ var form=JavaScriptBridge.get_interface("belleNotes")
+ if form==null or not form.ready: return false
+ page_done=JavaScriptBridge.create_callback(_page_closed)
+ modal.modulate.a=0
+ modal.show()
+ OS.low_processor_usage_mode=true
+ form.open(Marshalls.raw_to_base64(frame.save_jpg_to_buffer(.86)),JSON.stringify(report),page_done)
+ return true
+
+func _page_closed(_arguments):
+ OS.low_processor_usage_mode=false
+ modal.hide()
+ modal.modulate.a=1
+ last=0
 
 func open(game):
  capturing=true
@@ -193,6 +213,7 @@ func open(game):
   "quality":game.quality.step,"frames":{"recent_us":ordered,"fps":fps,"max_ms":peak}}
  summary.text="%s   /   %.1fs   /   %d enemies   /   %d allies\n%d FPS recent   ·   %d ms slowest frame" % [hero,b.time,state.enemies,b.recruits,fps,peak]
  if game.battlefield: report["renderer"]="bridge-3d" if game.in_3d() else "bridge-2d"
+ if hand_to_page(frame): return
  sent=false
  note.clear()
  note.editable=true

@@ -45,6 +45,8 @@ func _init():
  calm.time=Battle.BOSS_AT-Battle.BELT_CLEAR
  calm.boss=1e9
  var helpers:=0
+ var aid:=0
+ var seen:=0
  for i in 60*20:
   calm.health=5
   calm.recruits=60
@@ -54,9 +56,12 @@ func _init():
   for lane in [0,2]:
    for item in calm.belt.tracks[lane]:
     if item.hp<=0 or item.y>560: continue
-    assert(lane==2 and (item.effect==Conveyor.HEAL or item.effect==Conveyor.POWER))
-    helpers+=1
- assert(helpers>0)
+    if lane==0 or item.effect>0 or item.effect==Conveyor.DOUBLE: aid+=1
+    else: helpers+=1
+    seen+=1
+ # A few soldiers still slip through on Medium, far fewer than usual.
+ assert(helpers>0 and aid>0 and aid<calm.belt.tracks[0].size()*60*12*.6)
+ assert(Battle.TUNING[0].aid<Battle.TUNING[1].aid and Battle.TUNING[1].aid<Battle.TUNING[2].aid)
  calm.belt.set_closed(false)
  for i in 60*6: calm.belt.advance(calm.time+i/60.0,60)
  assert(calm.belt.tracks[0].any(func(item): return item.hp>0))
@@ -130,6 +135,31 @@ func _init():
   if Battle.enemy_x(id,true)>315: right+=1
   if Battle.enemy_x(id,true)<225: left+=1
  assert(right>left)
+ # Auto fire leaves a mortar walker alone. A tap turns everyone on it, from
+ # any lane, the horde walks on meanwhile, and a second tap lets it go.
+ b=wave_two()
+ alone(b)
+ b.foes.enlist(Foes.Kind.WALKER,b.time,99999)
+ for i in 60*3: b.tick(1.0/60)
+ var walker:Foes.Foe=b.foes.active[0]
+ assert(walker.hp==99999 and b.marked<0)
+ for i in 60: b.threats.append(500.0-i*2)
+ b.mark(0)
+ b.lane=2
+ var crowd:=b.alive()
+ for i in 40: b.tick(1.0/60)
+ assert(b.marked==walker.id and b.aim_lane()==1 and walker.hp<99999 and b.alive()==crowd)
+ b.mark(0)
+ assert(b.marked<0)
+ b.lane=1
+ var held:=walker.hp
+ for i in 60: b.tick(1.0/60)
+ assert(walker.hp==held and b.alive()<crowd)
+ # Once it falls, fire returns to the front by itself.
+ walker.hp=1
+ b.mark(0)
+ for i in 40: b.tick(1.0/60)
+ assert(b.foes.active.is_empty() and b.marked<0 and b.pick_foe()==null)
  # Every power does its job.
  for power in Powers.LIST.size():
   b=wave_two(80)

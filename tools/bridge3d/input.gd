@@ -190,7 +190,6 @@ func check_gates():
   b.time=90
   b.recruits=256
   b.advance_stage()
-  b.set_manual(true)
   assert(not game.choosing_gate())
   b.time=b.cleared_at+b.rest()+3.5
   assert(game.choosing_gate())
@@ -218,6 +217,6 @@ func check_gates():
   touch(0,tap,true)
   touch(0,tap,false)
   step(1)
-  assert(b.picked==expected and not game.choosing_gate() and b.manual)
+  assert(b.picked==expected and not game.choosing_gate())
  assert(projected>=5)
  print("Verified 27 gate card taps and ",projected," projected gate clicks.")

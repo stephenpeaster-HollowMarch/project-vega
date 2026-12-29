@@ -284,9 +284,9 @@ func advance_stage():
 enum Level { EASY, MEDIUM, HARD }
 const LEVELS:=["EASY","MEDIUM","HARD"]
 const TUNING:=[
- {"spawn":.72,"tough":.55,"boss":.5,"strike":.6,"price":.78,"pace":1.35,"traps":7},
- {"spawn":1.0,"tough":1.0,"boss":1.0,"strike":1.0,"price":1.0,"pace":1.0,"traps":5},
- {"spawn":1.05,"tough":1.1,"boss":1.04,"strike":1.2,"price":1.06,"pace":.88,"traps":4}]
+ {"spawn":.72,"tough":.55,"boss":.5,"strike":.6,"price":.78,"pace":1.35,"traps":7,"aid":3},
+ {"spawn":1.0,"tough":1.0,"boss":1.0,"strike":1.0,"price":1.0,"pace":1.0,"traps":5,"aid":5},
+ {"spawn":1.0,"tough":1.08,"boss":1.0,"strike":1.2,"price":1.06,"pace":.88,"traps":4,"aid":11}]
 var level:=Level.MEDIUM
 var tune:Dictionary=TUNING[Level.MEDIUM]
 
@@ -493,7 +493,7 @@ func tick_foes(dt:float):
   var rate:=shot_damage()/shot_interval()
   if time>=foes.next_walker:
    foes.next_walker+=Foes.WALKER_GAP*killer_pace()
-   foes.enlist(Foes.Kind.WALKER,time,roundi(rate*1.5))
+   foes.enlist(Foes.Kind.WALKER,time,roundi(rate*(1.9 if fierce else 1.5)))
   if time>=foes.next_runner:
    foes.next_runner+=Foes.RUNNER_GAP*killer_pace()
    foes.enlist(Foes.Kind.RUNNER,time,roundi(rate*.34),threats[head] if head<threats.size() else 330.0)
@@ -528,10 +528,31 @@ func tick_foes(dt:float):
   elif close: hurt(foe_value(.16,4),shell.x)
 
 # Auto fire deals with the nearest danger. Aimed fire takes what is in the beam.
+# Enemies that hang back are out of auto fire's reach. A tap marks one, and
+# everyone fires on it until it falls or a second tap lets it go.
+var marked:=-1
+static func hangs_back(foe:Foes.Foe)->bool: return foe.kind==Foes.Kind.WALKER
+
+func mark(index:int):
+ if index<0 or index>=foes.active.size(): return
+ var foe:Foes.Foe=foes.active[index]
+ if not hangs_back(foe) or foe.y<MARK_FROM: return
+ marked=-1 if marked==foe.id else foe.id
+
+const MARK_FROM:=175.0
+func marked_foe()->Foes.Foe:
+ if marked<0: return null
+ for foe:Foes.Foe in foes.active:
+  if foe.id==marked: return foe
+ marked=-1
+ return null
+
 func pick_foe()->Foes.Foe:
+ if fierce and marked_foe(): return marked_foe()
  if foes.active.is_empty() or aim_lane()!=1: return null
  var best:Foes.Foe=null
  for foe:Foes.Foe in foes.active:
+  if fierce and hangs_back(foe): continue
   if manual:
    if absf(foe.x-beam_x())>Foes.BEAM+4: continue
   elif foe.kind==Foes.Kind.WALKER and head<threats.size() and threats[head]>LINE-190: continue
@@ -625,6 +646,7 @@ func cache_total()->int:
 func full()->bool: return recruits==256 and not fierce
 
 func aim_lane() -> int:
+ if fierce and marked>=0 and marked_foe(): return 1
  return 1 if full() or (belt and lane!=1 and not belt.focus[lane]) else lane
 
 func charge_rail(dt:float):
@@ -671,6 +693,7 @@ func cache_window()->CacheWindow:
 
 # The Dreadnought towers over the raiders, so it can be hit at any distance.
 func has_target()->bool:
+ if fierce and marked_foe(): return true
  if reticle() and aim_lane()==1 and first_marked()>=0: return true
  if aim_lane()==1 and pick_foe(): return true
  if aim_lane()!=1 or boss>0 or engage_y<=0: return true
@@ -802,6 +825,7 @@ func tick(dt: float):
  if belt:
   # Closed early enough that the last soldiers roll past before he arrives.
   if fierce:
+   belt.aid=tune.aid
    belt.set_closed(time>=boss_at-BELT_CLEAR)
    belt.set_maxed(recruits==256)
   belt.advance(time,recruits)

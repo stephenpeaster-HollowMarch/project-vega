@@ -6,7 +6,7 @@ extends RefCounted
 enum Kind { WALKER, RUNNER }
 const SHELL_TIME:=2.1
 const RADIUS:=92.0
-const HOLD_Y:=300.0
+const HOLD_Y:=252.0
 const RUN_SPEED:=128.0
 const BURST_Y:=660.0
 const FIRST_WALKER:=9.0

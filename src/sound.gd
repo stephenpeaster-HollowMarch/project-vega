@@ -67,6 +67,8 @@ func _process(dt:float):
   var player:AudioStreamPlayer=players[name]
   if not player.playing: continue
   var level:=(-13.0 if name=="menu" else -15.0)-duck if name==track else -60.0
+  player.pitch_scale=move_toward(player.pitch_scale,.34 if icy else 1.0,dt*(1.1 if icy else 2.4))
+  if icy: level-=9
   player.volume_db=move_toward(player.volume_db,level,dt*(70 if level>player.volume_db else 45))
   if name!=track and player.volume_db<=-59: player.stop()
 
@@ -128,6 +130,15 @@ func listen(b):
    play("vega_fall",-1,1.0 if b.hero==Battle.Hero.VEGA else 1.12)
    play("heartbeat",-3)
  music("" if b.result!="" and b.result!="Bridge secured" else "boss" if b.boss>0 or b.boss_countdown()>0 else "battle")
+
+# The world winds down with the music, and winds up again.
+var icy:=false
+func freeze():
+ icy=true
+ play("freeze",0)
+func thaw():
+ icy=false
+ play("lock",-2,1.25)
 
 func milestone(count:int):
  play("milestone",0,1.0+.03*(count/50-2))

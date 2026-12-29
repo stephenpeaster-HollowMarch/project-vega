@@ -51,5 +51,9 @@ s=s.replace('<script src="index.js"></script>','''<script>
 }
 </script>
 		<script src="index.js"></script>''')
+import pathlib
+notes=pathlib.Path(__file__).with_name('notes.html').read_text()
+assert s.count('</body>')==1
+s=s.replace('</body>',notes+'\n\t</body>')
 s=s.replace('PIECES',str(['game%d.bin'%i for i in range(pieces)]))
 open(p,'w').write(s)
