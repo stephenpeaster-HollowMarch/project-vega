@@ -70,6 +70,13 @@ func _ready():
  request.request_completed.connect(completed)
  place(modal,self,Rect2(0,0,540,960),18)
  modal.color = Color("020914aa")
+ for edge in [Rect2(0,-400,540,400),Rect2(0,960,540,400)]:
+  var strip:=ColorRect.new()
+  strip.color=modal.color
+  strip.position=edge.position
+  strip.size=edge.size
+  strip.mouse_filter=Control.MOUSE_FILTER_IGNORE
+  modal.add_child(strip)
  modal.hide()
  var panel := Panel.new()
  place(panel,modal,Rect2(22,76,496,806),18)

@@ -24,8 +24,8 @@ func show_at(power:float,spot:Vector2,seconds:float):
  var view:=get_viewport()
  var stretch:=view.get_final_transform()
  var glass:=Vector2((view as Window).size) if view is Window else Vector2(view.get_visible_rect().size)
- var corner:=stretch*Vector2.ZERO/glass
- var far:=stretch*Vector2(540,960)/glass
+ var corner:=stretch*Vector2(0,preload("res://src/tall.gd").spare)/glass
+ var far:=stretch*Vector2(540,960+preload("res://src/tall.gd").spare)/glass
  paint.set_shader_parameter("frame",Vector4(corner.x,corner.y,far.x-corner.x,far.y-corner.y))
  paint.set_shader_parameter("focus",Vector2(spot.x/540,spot.y/960))
  paint.set_shader_parameter("power",power)

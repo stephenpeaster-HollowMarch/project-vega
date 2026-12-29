@@ -56,7 +56,7 @@ func draw_world(canvas,since:float,tint:Color,feet:Vector2,spots:Array):
 func draw_card(canvas,since:float,tint:Color,font:Font,name:String,hint:String,slot:Vector2,icon:Callable):
  if since<0 or since>=TIME: return
  var flash:=maxf(0,1-since/.28)
- if flash>0: canvas.draw_rect(Rect2(0,0,540,960),Color(tint.lerp(Color.WHITE,.5),.62*flash*flash))
+ if flash>0: canvas.draw_rect(preload("res://src/tall.gd").whole(),Color(tint.lerp(Color.WHITE,.5),.62*flash*flash))
  var inside:=smoothstep(.04,.16,since)*(1-smoothstep(FLY-.05,FLY+.12,since))
  if inside>0:
   var band:=PackedVector2Array([Vector2(-10,392),Vector2(550,372),Vector2(550,482),Vector2(-10,502)])

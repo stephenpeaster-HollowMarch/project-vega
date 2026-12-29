@@ -36,7 +36,7 @@ func draw_world(canvas,reactions,since:float,at:Vector2,wide:float,tint:Color):
  # The last blow: a white star through the chest.
  if since<.22:
   var f:=1-since/.22
-  canvas.draw_rect(Rect2(-60,-60,660,1080),Color(1,1,1,.75*f*f))
+  canvas.draw_rect(preload("res://src/tall.gd").whole(),Color(1,1,1,.75*f*f))
   for k in 10:
    var way:=Vector2.from_angle(k*TAU/10+.3)
    canvas.draw_line(at-way*30,at+way*(260+340*f),Color(Color.WHITE,f),16*f+1,true)
@@ -65,7 +65,7 @@ func draw_world(canvas,reactions,since:float,at:Vector2,wide:float,tint:Color):
  if late<0: return
  # The burst: a flash, two shock rings, a wheel of fire and long smoke trails.
  var flash:=maxf(0,1-late/.30)
- if flash>0: canvas.draw_rect(Rect2(-60,-60,660,1080),Color(1,.95,.82,flash))
+ if flash>0: canvas.draw_rect(preload("res://src/tall.gd").whole(),Color(1,.95,.82,flash))
  for k in 3:
   var t:=(late-k*.10)/.85
   if t<=0 or t>=1: continue

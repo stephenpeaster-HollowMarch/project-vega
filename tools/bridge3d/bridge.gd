@@ -72,6 +72,10 @@ const STRAFE:=(ROAD_HALF+1.86)/194.0
 func pixels(row:float)->float:
  return SCALE*(ZOOM+(row-480)*SLOPE)
 
+const Tall:=preload("res://src/tall.gd")
+# A place in the world on the 540 by 960 layout, whatever the screen.
+func on_glass(at:Vector3)->Vector2: return cam.unproject_position(at)-Vector2(0,Tall.spare)
+
 func half_width(y:float)->float:
  return ROAD_HALF*pixels(y)
 
@@ -387,8 +391,8 @@ func goods_boxes(b:Battle)->PackedVector4Array:
 func marks_from()->float:
  var top:=2000.0
  for zone in siege.covers+danger.covers:
-  top=minf(top,cam.unproject_position(Vector3(0,.2,zone[0].z-zone[1].y)).y)
- if danger.haven.visible: top=minf(top,cam.unproject_position(Vector3(0,.2,danger.room.position.y)).y)
+  top=minf(top,on_glass(Vector3(0,.2,zone[0].z-zone[1].y)).y)
+ if danger.haven.visible: top=minf(top,on_glass(Vector3(0,.2,danger.room.position.y)).y)
  return top
 
 func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,seconds:float):
@@ -466,7 +470,7 @@ func init_slats():
  st.set_material(paint)
  slat_speed=(world(270,600).z-world(270,400).z)/200.0*Battle.Conveyor.SPEED
  var wide:=2.52
- var many:=int((world(270,960).z-far)/SLAT)+SLAT_REPEAT*2
+ var many:=int((world(270,1160).z-far)/SLAT)+SLAT_REPEAT*2
  for side in [-1,1]:
   var lamp:=Color("35d6ff") if side<0 else Color("ffab2e")
   var mid:float=side*10.30
@@ -653,7 +657,7 @@ func deck():
   mat.vertex_color_is_srgb=true
   mat.roughness=1
   layer.set_material(mat)
- for i in range(DECK_TOP/20,48):
+ for i in range(DECK_TOP/20,58): # past the layout, for tall screens
   var y:=float(i*20)
   var end:=y+20
   var a:=half_width(y)
@@ -1086,7 +1090,9 @@ func _ready():
  # Draw the far boots first even within a staggered row.
  ally_order.sort_custom(func(a,b): return ally_slot(a).y<ally_slot(b).y)
  add_child(cam)
- cam.fov=FOV
+ # The width decides the scale, so a taller screen simply sees more.
+ cam.keep_aspect=Camera3D.KEEP_WIDTH
+ cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(FOV)*.5)*540.0/960.0))
  cam.near=2.0
  cam.position=Vector3(0,sin(ANGLE),cos(ANGLE))*FOCAL/(ZOOM*SCALE)
  cam.rotation.x=-ANGLE
@@ -1247,9 +1253,9 @@ func ally_spots(squad:int)->Array:
  var spots:=[]
  for i in mini(squad,ALLIES_SHOWN):
   var place:=ally_place(i)
-  var feet:=cam.unproject_position(place)
+  var feet:=on_glass(place)
   if feet.x<-20 or feet.x>560: continue
-  spots.append([i,feet,feet.y-cam.unproject_position(place+Vector3.UP*ALLY_CELL*.97).y])
+  spots.append([i,feet,feet.y-on_glass(place+Vector3.UP*ALLY_CELL*.97).y])
  return spots
 
 func ally_muzzle_world(i:int)->Vector3:
@@ -1259,7 +1265,7 @@ func ally_muzzle_world(i:int)->Vector3:
  # The same lean toward the lens that crowd.gdshader gives each quad.
  return ally_place(i)+Vector3(tip.x,tip.y*cos(.2443461)+.03,-tip.y*sin(.2443461)+.116)
 
-func ally_muzzle(i:int)->Vector2: return cam.unproject_position(ally_muzzle_world(i))
+func ally_muzzle(i:int)->Vector2: return on_glass(ally_muzzle_world(i))
 
 func muzzle_world(x:float,pilot:int)->Vector3:
  return actor_world(x,row)+(nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle)
@@ -1440,11 +1446,11 @@ var boss_focus:=Vector2.ZERO
 
 func strike_target(pilot:int)->Vector2:
  var torso:=nyx_spine if pilot==Battle.Hero.NYX else spine
- return cam.unproject_position(torso.global_position)
+ return on_glass(torso.global_position)
 
 func cannon_screen(side:int)->Vector2:
- if thresher.root.visible: return cam.unproject_position(thresher.hand(side))
- return cam.unproject_position(queen.claw(side) if queen.body.visible else titan.cannon(side))
+ if thresher.root.visible: return on_glass(thresher.hand(side))
+ return on_glass(queen.claw(side) if queen.body.visible else titan.cannon(side))
 
 # What he aims at: how far he turns, how far the visor looks down, and the
 # lift and kick of each cannon.
@@ -1534,7 +1540,7 @@ func pose_queen(b:Battle):
  queen.pose(b,perch,size*lerpf(.5,1,rise),lane_x,3.4)
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
  boss_row=anchor
- boss_focus=cam.unproject_position(queen.focus)
+ boss_focus=on_glass(queen.focus)
 
 # Each boss leaves in its own way: armor flies apart, the Queen spirals down.
 func fell(b:Battle,time:float):
@@ -1594,7 +1600,7 @@ func pose_thresher(b:Battle):
  var place:=world(270,anchor)+Vector3(cam.position.x*.62,0,0)
  thresher.pose(age,place,size,rise,walk,wind,throw,stagger)
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
- boss_focus=cam.unproject_position(thresher.focus())
+ boss_focus=on_glass(thresher.focus())
  var row:=drum_row(b)
  var spin:=row*.06+b.time*(9.0*wind+2.4*walk)
  var gap:float=(b.gap_x-270)*STRAFE
@@ -1666,7 +1672,7 @@ func pose_boss(b:Battle):
  boss_row=anchor
  titan.pose(age,boss_drive[0],boss_drive[1],boss_drive[2],boss_drive[3],kneel(b),aim_of(b))
  # Track the visor until the chest clears the deck.
- boss_focus=cam.unproject_position(titan.place_of("Head") if rise<.5 else titan.chest())
+ boss_focus=on_glass(titan.place_of("Head") if rise<.5 else titan.chest())
 
 # Squad killers, gates and the barricade.
 const Stalker=preload("res://stage/stalker.gd")
@@ -1728,7 +1734,7 @@ func foe_world(x:float,y:float)->Vector3:
  return spot
 
 func foe_screen(foe)->Vector2:
- return cam.unproject_position(foe_world(foe.x,foe.y)+Vector3.UP*(WALKER_TALL*.66 if foe.kind==Foes.Kind.WALKER else 2.9))
+ return on_glass(foe_world(foe.x,foe.y)+Vector3.UP*(WALKER_TALL*.66 if foe.kind==Foes.Kind.WALKER else 2.9))
 
 var lit_foe:=-1
 var lit_power:=0.0
@@ -1779,7 +1785,7 @@ func gate_row(b:Battle)->float: return lerpf(262,742,pow(b.gate_progress(),1.7))
 
 func muzzle(x:float,pilot:int)->Vector2:
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle
- return cam.unproject_position(actor_world(x,row)+tip)
+ return on_glass(actor_world(x,row)+tip)
 
 # Seconds since a troop milestone, for her little jump. Negative is off.
 var hop:=-1.0

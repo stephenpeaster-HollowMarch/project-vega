@@ -52,7 +52,7 @@ const VIOLET:=Color("a06bff")
 func show_for(b,scene,playing:bool):
  used=0
  if playing and b.boss>0 and b.special and b.special_stage==b.stage:
-  var spot:=func(x:float,y:float)->Vector2: return scene.cam.unproject_position(scene.actor_world(x,y))
+  var spot:=func(x:float,y:float)->Vector2: return scene.on_glass(scene.actor_world(x,y))
   # The Dreadnought's set is painted in the stage, by siege.gd.
   if b.special_on and b.special.serial>0 and b.stage!=0: call(b.special.kind,b,scene,spot,b.special.warning() if b.special.phase==0 else -1.0,b.special.striking(),b.time-b.special_at)
  if b.time<seen or not playing: scars.clear()
@@ -135,7 +135,7 @@ func wave(b,spot:Callable,strike:float,tint:Color,tall:float):
   put(Shape.FLAMES,(a+c)*.5-Vector2(0,high*.8),Vector2((c.x-a.x)*.5,0),high,strike,zone.rect.position.x*.01,tint)
 
 func pound(b,scene,spot:Callable,warn:float,strike:float,age:float):
- var feet:Vector2=scene.cam.unproject_position(scene.world(270,scene.boss_row))
+ var feet:Vector2=scene.on_glass(scene.world(270,scene.boss_row))
  if warn>=0:
   put(Shape.RING,feet,Vector2(60+140*fposmod(warn*3,1),0),(60+140*fposmod(warn*3,1))*.34,0,0,Color(RED,.7*warn))
   return
@@ -223,7 +223,7 @@ func furnace(b,scene,spot:Callable,warn:float,strike:float,age:float):
   return
  var reach:=smoothstep(0,.18,age)
  var tip:=chest.lerp(end,reach)
- var wide:float=scene.cam.unproject_position(scene.actor_world(270,790)).distance_to(scene.cam.unproject_position(scene.actor_world(270+side*175,790)))
+ var wide:float=scene.on_glass(scene.actor_world(270,790)).distance_to(scene.on_glass(scene.actor_world(270+side*175,790)))
  put(Shape.JET,(chest+tip)*.5,(tip-chest)*.5,wide*reach,strike,.2,FIRE)
  put(Shape.GLOW,chest,Vector2(120,0),120,0,0,Color(FIRE,.9))
 

@@ -40,7 +40,7 @@ func draw_over(canvas,since:float,left:float,font:Font):
  # The name lands with the shockwave.
  if since<1.15:
   var hit:=maxf(0,1-since/.22)
-  if hit>0: canvas.draw_rect(Rect2(0,0,540,960),Color(1,.93,.7,.85*hit*hit))
+  if hit>0: canvas.draw_rect(preload("res://src/tall.gd").whole(),Color(1,.93,.7,.85*hit*hit))
   var out:=1-smoothstep(.85,1.15,since)
   var grow:=lerpf(2.6,1.0,smoothstep(0,.16,since))+.35*(1-out)
   var text:="OVERDRIVE"

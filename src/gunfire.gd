@@ -40,7 +40,7 @@ func capture(b,x:float,scene):
 
 func add(b,scene,muzzle:Vector3,delay:float,plasma:bool,lead:bool):
  serial+=1
- var from:Vector2=scene.cam.unproject_position(muzzle)
+ var from:Vector2=scene.on_glass(muzzle)
  if from.x<-80 or from.x>620: return
  var style:int=Embers.Style.LEAD_PLASMA if plasma and lead else Embers.Style.PLASMA if plasma else Embers.Style.LEAD if lead else Embers.Style.SQUAD
  var tint:=(Color("c77dff") if plasma else Color("ffc93c")) if lead else (Color("6fd8ff") if plasma else Color("ffd77a"))

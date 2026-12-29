@@ -73,7 +73,7 @@ func draw_milestone():
  if fall>=1:
   var hit:=1-land
   if hit>0:
-   draw_rect(Rect2(0,0,540,960),Color(1,.86,.5,.42*pow(hit,3)))
+   draw_rect(Tall.whole(),Color(1,.86,.5,.42*pow(hit,3)))
    reactions.glow(self,center,Vector2(760,430)*(.5+.6*land),Color("ff9a2e",.8*hit))
    for k in 2: draw_arc(center+Vector2(0,34),60+(300+110*k)*sqrt(land),0,TAU,56,Color("ffd76a" if k==0 else "ff7a2e",hit),(13-5*k)*hit+1,true)
    for k in 26:
@@ -108,6 +108,7 @@ var pending_release:=false
 var switched_at:=-10.0
 var switched_back:=false
 var tapped_at:=Vector2(270,400)
+const Tall:=preload("res://src/tall.gd")
 var arcade=preload("res://src/arcade.gd").new()
 var dark_world=preload("res://src/dark_world.gd").new()
 var storm=preload("res://src/storm.gd").new()
@@ -332,7 +333,18 @@ func toggle_graphics():
 
 const VIEW_BUTTON=Rect2(68,620,404,64)
 var display_font:=FontVariation.new()
+# Follows the window: how much taller it is than the layout.
+func fit_screen():
+ Tall.measure(get_viewport())
+ position.y=Tall.spare
+ for layer in [arcade,feedback]: layer.offset.y=Tall.spare
+ for part in [freeze_view.words,last_stand.words]: part.position.y=Tall.spare
+ queue_redraw()
+ hud.queue_redraw()
+
 func _ready():
+ get_window().content_scale_aspect=Window.CONTENT_SCALE_ASPECT_KEEP_WIDTH
+ get_viewport().size_changed.connect(fit_screen)
  display_font.base_font=ThemeDB.fallback_font
  display_font.variation_embolden=.65
  display_font.variation_transform=Transform2D(Vector2.RIGHT,Vector2(.14,1),Vector2.ZERO)
@@ -373,6 +385,10 @@ func _ready():
  arcade.sound=func(n,v:=0.0,p:=1.0): sound.play(n,v,p)
  arcade.again.connect(play_again)
  arcade.leveled.connect(choose_level)
+ # A phone hides its own bars as well. The browser allows it only on a tap.
+ if OS.has_feature("web"):
+  var page=JavaScriptBridge.get_interface("belleScreen")
+  if page: arcade.slapped.connect(func(): page.full())
  arcade.leave.connect(go_to_menu)
  arcade.comment.connect(func(): feedback.open(self))
  add_child(arcade)
@@ -380,6 +396,7 @@ func _ready():
  cabinet_menu=battlefield!=null and save_records
  if cabinet_menu: arcade.open_menu(0,level)
  sound.music("menu")
+ fit_screen()
 
 func play_again():
  menu.hide()
@@ -598,7 +615,7 @@ func watch_for_lesson():
 func fling_soldiers():
  var blasts:=[]
  var each:=3
- var spot:=func(x:float,y:float,reach:float,wait:=0.0): blasts.append([battlefield.cam.unproject_position(battlefield.actor_world(x,y)),reach,wait])
+ var spot:=func(x:float,y:float,reach:float,wait:=0.0): blasts.append([battlefield.on_glass(battlefield.actor_world(x,y)),reach,wait])
  if b.special and b.special_on:
   for shot in b.special.shots:
    if shot.blown==b.time:
@@ -642,7 +659,7 @@ func hide_thrown():
 func throw_soldiers():
  var before:int=b.recruits+b.casualties
  knock.dodged=b.evaded_at==b.time or knock.dodged and b.time-knock.at<knock.MERGE
- var hit:Vector2=battlefield.cam.unproject_position(battlefield.actor_world(clampf(b.hit_x,40,500),745))
+ var hit:Vector2=battlefield.on_glass(battlefield.actor_world(clampf(b.hit_x,40,500),745))
  knock.strike(b.casualties,b.casualties/float(maxi(1,before)),b.time,battlefield.ally_spots(before),hit,b.wounds>0)
  knock.hero_at=Vector2(battlefield.actor_x(x,formation.row),formation.row-171)
  hide_thrown()
@@ -796,6 +813,10 @@ func steer(pos: Vector2, pressed: bool):
  else: b.lane = 0 if pos.x<140 else 2 if pos.x>400 else 1
 
 func _input(e):
+ if Tall.spare>0 and not e is InputEventKey: e=e.xformed_by(Transform2D(0,Vector2(0,-Tall.spare)))
+ take(e)
+
+func take(e):
  if e is InputEventKey and not e.pressed:
   steer_keys.erase(e.keycode)
  if e is InputEventScreenTouch: touch_seen=true
@@ -823,6 +844,8 @@ func _input(e):
   if click and e.pressed: sound.play("ui_move",-4)
   menu.handle(e)
   return
+ # The bars sit at the real edges of the screen while she fights.
+ if Tall.spare>0 and playing and b.result=="" and not paused and not dev.visible and (click or e is InputEventScreenTouch): e.position=Tall.fit(e.position)
  var pause_key=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_P]
  if paused:
   if pause_key or (click and e.pressed and RESUME.has_point(e.position)):
@@ -907,7 +930,7 @@ func dot(p, r, color):
  draw_circle(p-Vector2(r*.25,r*.35),r*.45,color.lightened(.35))
 
 func flat_bridge():
- draw_rect(Rect2(0,0,540,960),INK)
+ draw_rect(Tall.whole(),INK)
  for i in 3:
   var left:int=[0,140,400][i]
   var width:=260 if i==1 else 140
@@ -1142,7 +1165,7 @@ func boom(point:Vector2,age:float,life:float,reach:float,hot:Color,chunks:Color,
   draw_line(spot-dir*(5+13*fade),spot,Color(chunks if k%2 else Color("ffd27a"),fade),4*fade+1,true)
 
 func deck_point(px:float,row:float,up:=0.0)->Vector2:
- return battlefield.cam.unproject_position(battlefield.actor_world(px,row)+Vector3.UP*up)
+ return battlefield.on_glass(battlefield.actor_world(px,row)+Vector3.UP*up)
 
 # Markers under the crowd's feet and in the lanes, before anything stands on them.
 func shell_escape(target:float)->String:
@@ -1157,7 +1180,7 @@ func draw_threat_marks():
   var f:float=1-b.strike_left/b.strike_time
   var mark_at:=deck_point(b.mark_x,b.mark_y,.2)
   for side in [-1,1]:
-   var from:Vector2=battlefield.cam.unproject_position(battlefield.titan.cannon(side))
+   var from:Vector2=battlefield.on_glass(battlefield.titan.cannon(side))
    var aim:Vector2=mark_at+Vector2(side*lerpf(150,0,smoothstep(0,.45,f)),0)
    draw_line(from,aim,Color("ff1f38",.22+.2*f),10+4*sin(b.time*30),true)
    draw_line(from,aim,Color("ffb0b6",.7+.3*f),2.2,true)
@@ -1199,7 +1222,7 @@ func draw_threats():
   if runner:
    var beat:=.5+.5*sin(b.time*18)
    reactions.glow(self,top,Vector2.ONE*(56+foe.y*.12),Color("ff6a1e",.35+.35*beat))
-  var head:Vector2=battlefield.cam.unproject_position(battlefield.foe_world(foe.x,foe.y)+Vector3.UP*(battlefield.WALKER_TALL*1.05 if not runner else 6.0))
+  var head:Vector2=battlefield.on_glass(battlefield.foe_world(foe.x,foe.y)+Vector3.UP*(battlefield.WALKER_TALL*1.05 if not runner else 6.0))
   if b.time-foe.born<.4: continue
   var bar:=Rect2(head.x-24,head.y-8,48,6)
   draw_rect(bar.grow(1.5),INK)
@@ -1212,22 +1235,22 @@ func draw_threats():
   for k in 9:
    var u:=f-k*.022
    if u<0: break
-   var spot:Vector2=battlefield.cam.unproject_position(from.lerp(to,u)+Vector3.UP*sin(u*PI)*13.0)
+   var spot:Vector2=battlefield.on_glass(from.lerp(to,u)+Vector3.UP*sin(u*PI)*13.0)
    if last.is_finite(): draw_line(last,spot,Color("ff9a3c",.75*(1-k/9.0)),8-.7*k,true)
    last=spot
-  var tip:Vector2=battlefield.cam.unproject_position(from.lerp(to,f)+Vector3.UP*sin(f*PI)*13.0)
+  var tip:Vector2=battlefield.on_glass(from.lerp(to,f)+Vector3.UP*sin(f*PI)*13.0)
   reactions.glow(self,tip,Vector2.ONE*(48+40*f),Color("ff7a1e",.9))
   draw_circle(tip,5+5*f,Color("fff3c4"),true,-1,true)
  for event in b.foes.blasts:
   var age:float=b.time-event.at
   match event.kind:
    0: boom(deck_point(event.x,event.y,1.5),age,.65,88,Color("ff6a1e"),Color("3f7bff") if event.hurt else Color("8c93a8"),30,event.at*10)
-   1: boom(battlefield.cam.unproject_position(battlefield.foe_world(event.x,event.y)+Vector3.UP*2),age,.65,96,Color("ff5a1e"),Color("3f7bff"),34,event.at*10)
-   2,3: boom(battlefield.cam.unproject_position(battlefield.foe_world(event.x,event.y)+Vector3.UP*2.5),age,.6,74 if event.kind==2 else 60,Color("ff7a1e"),Color("d23344"),26,event.at*10)
+   1: boom(battlefield.on_glass(battlefield.foe_world(event.x,event.y)+Vector3.UP*2),age,.65,96,Color("ff5a1e"),Color("3f7bff"),34,event.at*10)
+   2,3: boom(battlefield.on_glass(battlefield.foe_world(event.x,event.y)+Vector3.UP*2.5),age,.6,74 if event.kind==2 else 60,Color("ff7a1e"),Color("d23344"),26,event.at*10)
    4: boom(battlefield.supply_target(0 if event.x<200 else 2,event.y),age,.75,150,Color("ff5a1e"),Color("3f7bff"),36,event.at*10)
    5:
     var core:Vector2=battlefield.supply_target(0 if event.x<200 else 2,event.y)
-    if age<.16: draw_rect(Rect2(0,0,540,960),Color(1,.35,.2,.5*(1-age/.16)))
+    if age<.16: draw_rect(Tall.whole(),Color(1,.35,.2,.5*(1-age/.16)))
     boom(core,age,.95,235,Color("ff3a12"),Color("3f7bff"),40,event.at*10)
     boom(core+Vector2(0,-60),age-.10,.8,150,Color("ffb02e"),Color("e0202c"),70,event.at*7)
  var since:float=b.time-b.orbital_at
@@ -1273,7 +1296,7 @@ func draw_furnace():
  var shape:=PackedVector2Array()
  for point in b.special.zones[0].polygon:
   # Down past the feet of the last row.
-  shape.append(battlefield.cam.unproject_position(battlefield.actor_world(point.x,point.y+(24 if point.y>700 else -60))))
+  shape.append(battlefield.on_glass(battlefield.actor_world(point.x,point.y+(24 if point.y>700 else -60))))
  draw_colored_polygon(shape,Color(1,.12,.14,.22+.20*f+.06*sin(b.time*18)))
  shape.append(shape[0])
  draw_polyline(shape,Color("ff8f86"),4,true)
@@ -1466,7 +1489,7 @@ func draw_gates():
  for i in 3:
   var info:Dictionary=Battle.Powers.LIST[b.powers.offers[i]]
   var foot:=Vector3((i-1)*(battlefield.ROAD_HALF+battlefield.BELT_WIDTH*.5),0,battlefield.world(270,row).z)
-  var middle:Vector2=battlefield.cam.unproject_position(foot+Vector3.UP*5.4)
+  var middle:Vector2=battlefield.on_glass(foot+Vector3.UP*5.4)
   if middle.x<-90 or middle.x>630: continue
   var chosen:bool=i==b.lane
   var size:=clampf(spread*(6.4 if i==1 else 5.2),44,150)
@@ -1724,7 +1747,7 @@ func draw_dive():
  for corner in [[0,far],[1,far],[1,near],[0,near]]:
   var ground:Vector3=battlefield.world(270,corner[1])
   ground.x=edges[b.strike_lane+corner[0]]
-  quad.append(battlefield.cam.unproject_position(ground))
+  quad.append(battlefield.on_glass(ground))
  var pulse:=.5+.5*sin(b.time*18)
  if not b.fierce: draw_colored_polygon(quad,Color(RED,.13+.20*f+.07*pulse))
  var outline:=quad.duplicate()
@@ -1792,7 +1815,7 @@ func draw_roll():
    for corner in [[band[0],far],[band[1],far],[band[1],866.0],[band[0],866.0]]:
     var ground:Vector3=battlefield.world(270,corner[1])
     ground.x=clampf(corner[0],-13.2,13.2)
-    quad.append(battlefield.cam.unproject_position(ground))
+    quad.append(battlefield.on_glass(ground))
    var safe:bool=band[2]!=RED
    draw_colored_polygon(quad,Color(band[2],(.24+.14*pulse) if safe else .10+.16*f))
    if safe:
@@ -1818,15 +1841,15 @@ func draw_mark(target:float,f:float,half:float):
   var line:=PackedVector2Array()
   for k in 41:
    var turn:=k*TAU/40
-   line.append(battlefield.cam.unproject_position(battlefield.actor_world(target,745)+Vector3(cos(turn),0,sin(turn)*.8)*half*battlefield.STRAFE*ring))
+   line.append(battlefield.on_glass(battlefield.actor_world(target,745)+Vector3(cos(turn),0,sin(turn)*.8)*half*battlefield.STRAFE*ring))
   if ring==1.0: draw_colored_polygon(line.slice(0,40),Color(RED,.12+.20*f+.07*pulse))
   draw_polyline(line,Color(RED,.65+.35*pulse),4 if ring==1.0 else 3,true)
 
 func draw_barrage():
  var f:float=1-b.strike_left/b.strike_time
  var flash:float=maxf(0,1-(b.time-b.last_strike)/.23)
- var spot:Vector2=battlefield.cam.unproject_position(battlefield.actor_world(b.mark_x,745))
- var last:Vector2=battlefield.cam.unproject_position(battlefield.actor_world(b.last_mark,745))
+ var spot:Vector2=battlefield.on_glass(battlefield.actor_world(b.mark_x,745))
+ var last:Vector2=battlefield.on_glass(battlefield.actor_world(b.last_mark,745))
  if b.strike_left>0: draw_beam(b.mark_x,745,f)
  for side in [-1,1]:
   var muzzle:Vector2=battlefield.cannon_screen(side)
@@ -1890,7 +1913,7 @@ func draw_stomp():
  if elapsed<0 or elapsed>=.42: return
  var t:=elapsed/.42
  var fade:=1-t
- var center:Vector2=battlefield.cam.unproject_position(battlefield.boss.position)
+ var center:Vector2=battlefield.on_glass(battlefield.boss.position)
  # Two low expanding arcs throw sparks away from the boots.
  for side in [-1,1]:
   var foot:=center+Vector2(side*24,9)
@@ -1912,14 +1935,14 @@ func draw_blasts():
   # The long-range set brings its own blasts.
   if b.artillery() or age>1.4: return
   for i in 5:
-   var foot:Vector2=battlefield.cam.unproject_position(battlefield.ally_place((i*5)%battlefield.ALLIES_SHOWN))
+   var foot:Vector2=battlefield.on_glass(battlefield.ally_place((i*5)%battlefield.ALLIES_SHOWN))
    if foot.x>-80 and foot.x<620 and age>i*.05: fire(foot,190+20*(i%3),age-i*.05,i%2==1)
   return
  if age>=.7: return
  for i in 8:
   var t:=clampf((age-i*.028)/.5,0,1)
   if t<=0 or t>=1: continue
-  var point:Vector2=battlefield.cam.unproject_position(battlefield.ally_place((i*5)%battlefield.ALLIES_SHOWN)+Vector3.UP*1.9)
+  var point:Vector2=battlefield.on_glass(battlefield.ally_place((i*5)%battlefield.ALLIES_SHOWN)+Vector3.UP*1.9)
   if point.x<-60 or point.x>600: continue
   var fade:=1-t
   var reach:=30+92*sqrt(t)
@@ -2029,6 +2052,9 @@ func draw_hud():
  sunbreak_controls()
 
 func sunbreak_header():
+ # The bar moves up to the edge. What is left above it takes its colour.
+ hud.draw_set_transform(Vector2(0,-Tall.lift()))
+ if Tall.spare>0: hud.draw_rect(Rect2(0,-40,540,40),Color("09142bed"))
  # Keep the time centered and free up the horizon for the approaching boss.
  var rim:=PackedVector2Array([Vector2(0,53),Vector2(186,53),Vector2(202,69),Vector2(338,69),Vector2(354,53),Vector2(540,53)])
  hud.draw_colored_polygon(PackedVector2Array([Vector2(0,0),Vector2(540,0),Vector2(540,53),Vector2(354,53),Vector2(338,69),Vector2(202,69),Vector2(186,53),Vector2(0,53)]),Color("09142bed"))
@@ -2065,6 +2091,7 @@ func ability_icon(tint:Color,lit:bool):
     hud.draw_polyline(PackedVector2Array([edge+Vector2(0,-14),edge+Vector2(8*side,0),edge+Vector2(0,14)]),tint,3)
 
 func sunbreak_controls():
+ hud.draw_set_transform(Vector2(0,Tall.lift()))
  var ready:bool=b.charge>=1
  var active:bool=b.boost>0 or b.well_open() or b.weak()
  var tint:Color=GOLD if selected==0 else VIOLET
@@ -2099,6 +2126,7 @@ func sunbreak_controls():
  label_on(hud,443,922,desc,15 if desc.length()>15 else 16)
  hud.draw_rect(Rect2(310,934,194,6),Color("47516b"))
  hud.draw_rect(Rect2(310,934,194*fill,6),tint if ready or active else BLUE)
+ hud.draw_set_transform(Vector2.ZERO)
 
 func _draw():
  sync_hud()
@@ -2120,11 +2148,11 @@ func _draw():
    ko_at=battlefield.boss_focus
    ko_wide=maxf(70,battlefield.boss_reach)
   var blazing:bool=playing and b.result=="" and b.hero==Battle.Hero.VEGA and b.boost>0
-  dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4),battlefield.goods_boxes(b) if blazing else PackedVector4Array(),battlefield.marks_from() if blazing else 2000.0)
-  storm.show_at(Battle.OVERDRIVE_TIME-b.boost,clampf(b.boost/dark_world.LAST,0,1) if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)),dark_world.pulse(Battle.OVERDRIVE_TIME-b.boost))
+  dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4),battlefield.goods_boxes(b) if blazing else PackedVector4Array(),battlefield.marks_from() if blazing else 2000.0)
+  storm.show_at(Battle.OVERDRIVE_TIME-b.boost,clampf(b.boost/dark_world.LAST,0,1) if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)),dark_world.pulse(Battle.OVERDRIVE_TIME-b.boost))
   embers.visible=playing and b.result==""
   embers.tick(b.time)
-  well.show_for(b,battlefield,battlefield.cam.unproject_position(battlefield.muzzle_world(x,b.hero)),playing and b.result=="")
+  well.show_for(b,battlefield,battlefield.on_glass(battlefield.muzzle_world(x,b.hero)),playing and b.result=="")
   attacks.show_for(b,battlefield,playing and b.result=="")
   last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,formation.row),formation.row-(64 if selected==1 else 0)))
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
@@ -2175,7 +2203,7 @@ func _draw():
  if playing and b.result=="" and in_3d():
   if b.hero==Battle.Hero.VEGA and b.boost>0: dark_world.draw_over(self,Battle.OVERDRIVE_TIME-b.boost,b.boost,display_font)
   knock.draw_light(self,b.time)
-  if b.time-b.picked_at<triumph.TIME: triumph.draw_world(self,b.time-b.picked_at,Battle.Powers.LIST[b.picked].tint,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)),battlefield.ally_spots(b.recruits))
+  if b.time-b.picked_at<triumph.TIME: triumph.draw_world(self,b.time-b.picked_at,Battle.Powers.LIST[b.picked].tint,battlefield.on_glass(battlefield.actor_world(x,formation.row)),battlefield.ally_spots(b.recruits))
   knock.draw_bodies(self,b.time,battlefield.HIT_SHEET)
   knock.hero_at=Vector2(battlefield.actor_x(x,formation.row),formation.row-171)
   knock.draw_hero(self,b.time,display_font)
@@ -2205,7 +2233,7 @@ func _draw():
    portrait.paint(self,Rect2(12,866,86,86),portrait.expression(b),selected==Battle.Hero.NYX)
    reactions.skill_bar(self,b,bar,SKILLS[selected])
  if not playing or b.result!="":
-  draw_rect(Rect2(0,0,540,960),Color("0a1424f9"))
+  draw_rect(Tall.whole(),Color("0a1424f9"))
   draw_rect(HOME,Color("23445d"))
   label(74,35,"‹ Menu",20,BLUE)
   label(270,95,"01   /   OPERATION BREAKWATER",17,BLUE)
@@ -2253,7 +2281,7 @@ func _draw():
   label(454,35,"Comment",20,BLUE)
 
  if paused:
-  draw_rect(Rect2(0,0,540,960),Color("060f20e8"))
+  draw_rect(Tall.whole(),Color("060f20e8"))
   label(270,338,"BREAKWATER   /   %02ds" % int(b.time),19,BLUE)
   label(270,401,"Paused",44)
   draw_rect(RESUME,BLUE)

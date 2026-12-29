@@ -3,6 +3,7 @@ extends RefCounted
 # Soldiers who fall are thrown, not deleted. The ones nearest the impact flash
 # white, the world holds its breath, and then they are blown off their feet.
 # Every body plays a baked tumble, so limbs whip and the landing is a crash.
+const Tall:=preload("res://src/tall.gd")
 const LIFE:=1.45
 const FLIGHT:=.80
 const MERGE:=.12
@@ -114,7 +115,7 @@ func draw_light(canvas,now:float):
  var power:=heavy()
  if struck(now):
   if not direct: return
-  canvas.draw_rect(Rect2(0,0,540,960),Color(Color("4a0008"),.62*power))
+  canvas.draw_rect(Tall.whole(),Color(Color("4a0008"),.62*power))
   vignette(canvas,1,240)
   return
  var fade:=1-clampf(age/.6,0,1)
@@ -122,7 +123,7 @@ func draw_light(canvas,now:float):
   # Dodged: amber light at the edges, and it is over.
   vignette(canvas,.22*fade*fade,48,Color("ffb02e"))
   return
- canvas.draw_rect(Rect2(0,0,540,960),Color(1,.22,.18,.36*fade*fade))
+ canvas.draw_rect(Tall.whole(),Color(1,.22,.18,.36*fade*fade))
  match take:
   Take.ALARM:
    # Red light pulses three times, like an alarm.
@@ -134,8 +135,10 @@ func vignette(canvas,strength:float,width:float,hue:=RED):
  if strength<=0: return
  var edge:=Color(hue,minf(1,strength))
  var none:=Color(hue,0)
- var o:=PackedVector2Array([Vector2(0,0),Vector2(540,0),Vector2(540,960),Vector2(0,960)])
- var n:=PackedVector2Array([Vector2(width*.7,width),Vector2(540-width*.7,width),Vector2(540-width*.7,960-width),Vector2(width*.7,960-width)])
+ var top:=-Tall.spare
+ var low:=960+Tall.spare
+ var o:=PackedVector2Array([Vector2(0,top),Vector2(540,top),Vector2(540,low),Vector2(0,low)])
+ var n:=PackedVector2Array([Vector2(width*.7,top+width),Vector2(540-width*.7,top+width),Vector2(540-width*.7,low-width),Vector2(width*.7,low-width)])
  for k in 4:
   var j:=(k+1)%4
   canvas.draw_polygon(PackedVector2Array([o[k],o[j],n[j],n[k]]),PackedColorArray([edge,edge,none,none]))

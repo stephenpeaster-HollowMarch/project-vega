@@ -35,8 +35,8 @@ func show_at(at:float,who:String,spot:Vector2):
  # The road keeps its shape in any window, so find where it sits.
  var stretch:=view.get_final_transform()
  var glass:=Vector2((view as Window).size) if view is Window else whole
- var corner:=stretch*Vector2.ZERO/glass
- var far:=stretch*Vector2(540,960)/glass
+ var corner:=stretch*Vector2(0,preload("res://src/tall.gd").spare)/glass
+ var far:=stretch*Vector2(540,960+preload("res://src/tall.gd").spare)/glass
  paint.set_shader_parameter("frame",Vector4(corner.x,corner.y,far.x-corner.x,far.y-corner.y))
  paint.set_shader_parameter("focus",Vector2(clampf(spot.x/540,.2,.8),(spot.y-62)/960))
  paint.set_shader_parameter("drain",smoothstep(0,1.1,at))
@@ -49,8 +49,9 @@ func write():
  if age<0 or font==null: return
  # Cinema bars close in.
  var bar:=70*smoothstep(0,.5,age)
- words.draw_rect(Rect2(0,0,540,bar),Color.BLACK)
- words.draw_rect(Rect2(0,960-bar,540,bar),Color.BLACK)
+ var more:float=preload("res://src/tall.gd").spare
+ words.draw_rect(Rect2(0,-more,540,bar+more*minf(1,age*2)),Color.BLACK)
+ words.draw_rect(Rect2(0,960-bar+more*(1-minf(1,age*2)),540,bar+more),Color.BLACK)
  var fade:=smoothstep(NAME_AT,NAME_AT+.7,age)
  if fade<=0: return
  var size:=int(lerpf(56,50,fade))
