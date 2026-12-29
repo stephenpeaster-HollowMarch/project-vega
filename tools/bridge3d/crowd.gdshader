@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
+#include "light.gdshaderinc"
 // Every soldier is one quad showing a baked frame of the rigged model.
 // Instances are written far to near, so blending needs no sorting.
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
@@ -15,26 +16,18 @@ uniform vec4 surge : source_color;
 uniform vec4 well;
 // Whatever it leaves behind takes more damage and glows for it.
 uniform float weak;
-uniform vec4 fires[8]; // what burns nearby: x, z, reach, strength
-float firelight(vec3 at) {
- float sum = 0.0;
- for (int i = 0; i < 8; i++) {
-  vec2 way = (at.xz - fires[i].xy) / fires[i].z;
-  sum += fires[i].w * exp(-dot(way, way));
- }
- return min(sum, 1.7) * mix(1.0, 0.55, clamp(at.y / 5.5, 0.0, 1.0));
-}
-varying float warm;
+varying vec3 lamp;
 varying float held;
 const float TILT = 0.2443461;
-const vec2 SUN = vec2(0.42, 0.53);
 varying float haze;
 varying float shade; // 1 for the silhouette that lies on the road
 varying float rise;
 varying float light;
 varying float shown;
+varying vec2 across; // where on the body, from its middle
 
 void vertex() {
+ across = vec2(UV.x * 2.0 - 1.0, 0.9 - 1.8 * UV.y);
  float unit = friendly ? INSTANCE_CUSTOM.z : newest - float(INSTANCE_ID);
  float seed = fract(sin(unit * 12.9898) * 43758.547);
  float phase = friendly ? INSTANCE_CUSTOM.y : fract(seed + clock * 1.25);
@@ -71,7 +64,7 @@ void vertex() {
  VERTEX += vec3(0.0, sin(TILT), cos(TILT)) * 0.12;
  haze = friendly ? 0.0 : 0.34 * smoothstep(20.0, 130.0, -MODEL_MATRIX[3].z);
  light = (friendly ? 0.86 : 1.06) + 0.2 * seed;
- warm = firelight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+ lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
  shown = friendly ? INSTANCE_CUSTOM.w : 1.0;
 }
 
@@ -93,9 +86,8 @@ void fragment() {
  }
  if (friendly) c.rgb += surge.rgb * surge.a * (0.35 + 0.9 * dot(c.rgb, vec3(0.3, 0.59, 0.11)));
  if (!friendly) c.rgb += vec3(0.46, 0.14, 0.85) * (weak * (0.22 + 0.16 * sin(clock * 9.0)) + held * 0.30) * (0.35 + dot(c.rgb, vec3(0.4)));
- // Firelight: the armour nearest the blast glows and its highlights catch it.
- float lum = dot(c.rgb, vec3(0.3, 0.59, 0.11));
- c.rgb = mix(c.rgb, c.rgb * vec3(1.5, 0.85, 0.55), min(warm * 0.6, 0.75)) + vec3(1.0, 0.44, 0.12) * warm * (0.10 + 0.85 * lum);
+ vec2 n = clamp(across * vec2(2.3, 0.8), -1.0, 1.0);
+ c.rgb = lamplit(sunlit(c.rgb, n), lamp, n);
  ALBEDO = mix(c.rgb * light, vec3(0.42, 0.63, 0.86), haze);
  ALPHA = c.a * shown;
  }

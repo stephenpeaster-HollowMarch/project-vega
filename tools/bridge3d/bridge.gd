@@ -1069,7 +1069,9 @@ func _ready():
  cam.position=Vector3(0,sin(ANGLE),cos(ANGLE))*FOCAL/(ZOOM*SCALE)
  cam.rotation.x=-ANGLE
  var light:=DirectionalLight3D.new()
- light.rotation_degrees=Vector3(-48,-38,0)
+ # Up on the left, where everybody else gets their sun from.
+ light.rotation_degrees=Vector3(-44,-60,0)
+ light.light_color=Color("fff1dc")
  light.light_energy=1.24
  add_child(light)
  var env:=Environment.new()
@@ -1802,7 +1804,7 @@ func sync(b:Battle,x:float,formation):
  shade_boss(b)
  siege.lights_clock(b.time)
  if titan: siege.sync(b,actor_world,titan,boss.scale.x)
- for paint in [march,support,film.paint,nyx_film.paint]: paint.set_shader_parameter("fires",siege.lights())
+ siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint])
  brace_squad(b,t)
  var hole:=world(270,b.WELL_ROW)
  march.set_shader_parameter("well",Vector4(hole.x,5.2,hole.z,preload("res://src/well.gd").opening(b)))

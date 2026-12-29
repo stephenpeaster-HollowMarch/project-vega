@@ -592,7 +592,9 @@ func fling_soldiers():
  if knock.bodies.size()!=old: hide_thrown()
 
 func hide_thrown():
- for body in knock.bodies: battlefield.fallen[body.slot]=body.at+battlefield.REFILL+.75
+ for body in knock.bodies:
+  battlefield.fallen[body.slot]=body.at+battlefield.REFILL+.75
+  if not body.place.is_finite(): body.place=battlefield.ally_place(body.slot)
 
 func throw_soldiers():
  var before:int=b.recruits+b.casualties

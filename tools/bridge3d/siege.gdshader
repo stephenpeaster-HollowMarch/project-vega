@@ -72,6 +72,13 @@ void fragment() {
    float sheath = smoothstep(0.62, 0.34, x);
    ALBEDO = mix(tint.rgb, vec3(1.0, 0.96, 0.90), core);
    ALPHA = max(sheath, pow(max(0.0, 1.0 - x), 2.0) * 0.7) * tint.a;
+  } else if (cut.y > 11.5) {
+   // Light beside a beam, spilling over the road and fading with distance.
+   float x = abs(p.x);
+   float ends = smoothstep(0.0, cut.z * 0.5, min(UV.y, 1.0 - UV.y));
+   float fall = pow(max(0.0, 1.0 - x), 2.2) * ends;
+   ALBEDO = mix(tint.rgb, vec3(1.0, 0.72, 0.42), fall * fall);
+   ALPHA = fall * tint.a;
   } else if (cut.y > 10.5) {
    // The road under a beam: red, with arrows running down towards the bite.
    float edge = smoothstep(0.80, 0.86, abs(p.x));

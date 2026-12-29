@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_prepass_alpha;
+#include "light.gdshaderinc"
+varying vec3 lamp;
 // Every pickup is one quad that faces the lens, all from one sheet: four
 // machines in the top row, twelve turns of a cut diamond, then the glass capsule
 // of the left belt and the golden vault of the right one, whole and broken.
@@ -15,7 +17,6 @@ varying flat vec3 tint;
 varying flat float reach; // falls once it can no longer be shot
 varying vec2 local;
 varying float shade;
-const vec2 SUN = vec2(0.42, 0.53);
 void vertex() {
  state = INSTANCE_CUSTOM;
  kind = floor(state.x + 0.5);
@@ -36,6 +37,7 @@ void vertex() {
  shade = UV2.x;
  if (shade > 0.5) VERTEX = vec3(VERTEX.x + SUN.x * h * 0.8, 0.004, SUN.y * h * 0.8 - 0.09) + vec3(0.0, sin(TILT), cos(TILT)) * 0.8 / length(MODEL_MATRIX[1].xyz);
  else VERTEX = vec3(VERTEX.x, h * cos(TILT), -h * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.35;
+ lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
 float star(vec2 p, vec2 at, float size, float blink) {
  vec2 d = abs(p - at) / size;
@@ -92,7 +94,8 @@ void fragment() {
  if (kind < 11.5) c.rgb += heat * state.z * (0.10 + 0.22 * beat);
  c.rgb = mix(c.rgb, vec3(1.0), state.y * 0.8);
  c.rgb = mix(vec3(dot(c.rgb, vec3(.3, .59, .11))) * vec3(.75, .85, 1.0), c.rgb, smoothstep(.1, 1.0, reach));
- ALBEDO = c.rgb;
+ vec2 n = clamp(vec2(local.x * 2.0 - 1.0, 0.6 - 1.2 * local.y) * vec2(1.3, 0.8), -1.0, 1.0);
+ ALBEDO = lamplit(sunlit(c.rgb, n), lamp, n);
  ALPHA = c.a * reach;
  }
 }

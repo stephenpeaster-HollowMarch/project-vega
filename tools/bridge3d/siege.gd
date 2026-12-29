@@ -148,13 +148,44 @@ const FIRES:=8
 var alarm:=0.0
 var beam_x:=INF
 var fires:=PackedVector4Array()
-func burn(at:Vector3,reach:float,strength:float):
- if strength>.02 and fires.size()<FIRES: fires.append(Vector4(at.x,at.z,reach,strength))
+func burn(at:Vector3,reach:float,strength:float): shine(at+UP*1.2,at+UP*1.2,reach,strength)
+# A line of light from one end to the other, for the beams.
+func shine(from:Vector3,to:Vector3,reach:float,strength:float):
+ if strength<=.02 or fires.size()>=FIRES*2: return
+ fires.append(Vector4(from.x,from.y,from.z,reach))
+ fires.append(Vector4(to.x,to.y,to.z,strength))
 
-func lights()->PackedVector4Array:
+func light_up(paints:Array):
  var out:=fires.duplicate()
- while out.size()<FIRES: out.append(Vector4(0,0,1,0))
- return out
+ out.resize(FIRES*2)
+ for ink in paints:
+  ink.set_shader_parameter("lamps",out)
+  ink.set_shader_parameter("lamp_count",fires.size()/2)
+
+# How brightly a spot in the picture is lit, for what is drawn over the scene.
+func glow_at(at:Vector3)->float:
+ var sum:=0.0
+ for i in range(0,fires.size(),2):
+  var a:=Vector3(fires[i].x,fires[i].y,fires[i].z)
+  var b:=Vector3(fires[i+1].x,fires[i+1].y,fires[i+1].z)
+  var far:=at.distance_squared_to(Geometry3D.get_closest_point_to_segment(at,a,b))/(fires[i].w*fires[i].w)
+  sum+=fires[i+1].w/(1+1.3*far+1.4*far*far)
+ return minf(sum,2.2)
+
+# Light that falls on the road beside a beam: strongest right under it.
+func spill(from:Vector3,to:Vector3,wide:float,strength:float):
+ if ringed>=RINGS or strength<=.01: return
+ var a:=Vector3(from.x,0,from.z)
+ var b:=Vector3(to.x,0,to.z)
+ var along:=b-a
+ var out:=along.normalized()*wide*.5
+ a-=out
+ b+=out
+ var side:=Vector3(-along.z,0,along.x).normalized()
+ rings.set_instance_transform(ringed,Transform3D(Basis(side*wide,b-a,Vector3.UP),Vector3((a.x+b.x)*.5,.20,(a.z+b.z)*.5)))
+ rings.set_instance_color(ringed,Color(1,.34,.10,minf(strength,1)))
+ rings.set_instance_custom_data(ringed,Color(-1,12,wide/(b-a).length(),0))
+ ringed+=1
 
 # Rolls along the road from under the blast, and dark smoke over it.
 func dust(at:Vector3,wide:float,age:float,id:float,front:bool):
@@ -326,8 +357,9 @@ func sweep(b:Battle,eye:Vector3,grown:float):
  var shake:=1.0+.10*sin(b.time*61)+.06*sin(b.time*97)
  var wide:=grown*2.3*surge*shake
  place_beam(eye,hit+Vector3(0,0,1.2),wide*1.05,Color(1,1,1,1))
- burn(hit,10.0,2.1)
- burn(Vector3(eye.x*.5,0,eye.z+4),9.0,.9)
+ shine(eye,hit,11.0,2.6*minf(surge,1.5))
+ burn(hit,7.0,1.6)
+ spill(eye.lerp(hit,.30),hit,24,.80*minf(surge,1.3))
  # His whole visor flares, with a long streak of light across it.
  var flare:=grown*(2.9+3.6*exp(-since*7.0))
  stand(eye,flare,flare,0,Color(-1,7,0,0),Color.WHITE)
@@ -453,7 +485,9 @@ func twins(b:Battle,spot:Callable,titan,grown:float):
    var life:=fposmod(b.time*2.6+k*.37+i*.2,1.0)
    var way:=sin(k*12.9+i*5)*4.4
    needle(land+Vector3(way*life,.4+7*life*(1-life),.8),Vector2(way,7*(1-2*life)).normalized(),.18,1.2*(1-life)+.3,Color(1,.72,.30,1-life*.6))
-  burn(land,6.0,1.3*ending)
+  shine(arm,land,5.0,1.7*ending)
+  burn(land,4.0,1.1*ending)
+  spill(arm.lerp(land,.5),land,10,.62*ending)
 # The deadly road under a beam: from the bite up to where she could walk below.
 var paths:=[] # from, to, half width, strength
 const PATH_HALF:=1.0

@@ -40,6 +40,7 @@ class Body:
  var flight:=.80
  var grow:=1.0
  var turns:=0.0
+ var place:=Vector3.INF # where he stood, for the light that falls on him
 var bodies:Array[Body]=[]
 
 func reset():
@@ -231,6 +232,9 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
    if dust>0 and dust<1:
     for n in 5: canvas.draw_circle(feet+Vector2((n-2)*tall*(.12+.26*dust),-12*dust*(n%2+1)),tall*(.08+.12*dust),Color(.86,.80,.74,.50*(1-dust)),true,-1,true)
   var tint:=Color(7,7,7) if frozen else Color(.88,.88,.90,fade)
+  if not frozen and body.place.is_finite() and canvas.battlefield:
+   var lit:float=canvas.battlefield.siege.glow_at(body.place+Vector3(0,2.0+3.0*sin(PI*fly),0))
+   tint=Color(tint.r*(1+2.4*lit),tint.g*(1+.55*lit),tint.b*(1-.18*minf(lit,1.5)),tint.a)
   # A hot rim right after release sells the hit.
   if not frozen and t<.16: tint=tint.lerp(Color(2.9,1.6,1.1,fade),1-t/.16)
   var cell:=Vector2(frame%8,(body.id%2)*2+frame/8)*CELL
