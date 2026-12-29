@@ -60,6 +60,8 @@ const Powers=preload("res://src/powers.gd")
 # Each boss alternates its own blow with attacks from a list that grows as
 # it weakens: one more at full health, two below two thirds, three below one.
 const AttackCycle=preload("res://src/attack_cycle.gd")
+# Bosses whose new attacks are finished and approved. The rest keep their own blow.
+const SPECIALS_READY:=[false,false,false]
 const SPECIAL_HIT:=[.17,.18,.20]
 const SPECIAL_MISS:=[.030,.035,.030]
 var special:AttackCycle
@@ -291,9 +293,9 @@ const SQUAD_MOST:=300
 func cap()->int: return SQUAD_MOST if fierce else 256
 const FIRST_STRIKE:=1.5
 const APPROACH_PACE:=1.3
-const FIERCE_TIME:=[2.3,2.1,3.1]
-const FIERCE_HIT:=[.20,.24,.28]
-const FIERCE_MISS:=[.075,.09,.07]
+const FIERCE_TIME:=[3.6,2.6,3.4]
+const FIERCE_HIT:=[.14,.20,.24]
+const FIERCE_MISS:=[.04,.07,.06]
 const FIERCE_LEAST:=4
 const MARK_HALF:=88.0
 var mark_x:=270.0
@@ -1148,7 +1150,7 @@ func tick(dt: float):
     if fierce: strike_time=strike_pace()
     strike_left=strike_time
     strikes_made+=1
-    if fierce and boss>0 and strikes_made>0:
+    if fierce and boss>0 and SPECIALS_READY[stage]:
      open_special()
      strike_left=0
     if stage==Boss.THRESHER:

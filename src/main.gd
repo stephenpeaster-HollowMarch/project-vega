@@ -1181,22 +1181,9 @@ func draw_obstacle():
   draw_string_outline(display_font,Vector2(-wide*.5,12),note[1],HORIZONTAL_ALIGNMENT_LEFT,-1,34,13,Color(INK,gone))
   draw_string(display_font,Vector2(-wide*.5,12),note[1],HORIZONTAL_ALIGNMENT_LEFT,-1,34,Color(note[2],gone))
   draw_set_transform(Vector2.ZERO)
- if not h.active(b.time) or h.struck or h.cleared: return
- var z:float=Battle.depth(formation.row)
- var goal:float=h.way(b.time,z)
- var gate:int=h.next_gate(b.time,z)
- var safe:bool=x<(262 if h.train else 190) if goal<270 else x>(278 if h.train else 350)
- var tint:=Color("7ee6a1") if safe else RED
- var eta:=maxf(0,(z-h.front(b.time)+h.gap*gate)/h.pace()+maxf(0,h.born+h.WARN-b.time))
- var pulse:=.5+.5*sin(b.time*14)
- bevel(Rect2(118,96,304,64),tint.lerp(Color.WHITE,.25*pulse if not safe else 0.0))
- label(270,119,"WAR TRAIN" if h.train else "LASER GATES   %d / %d"%[gate+1,h.count],20,Color.WHITE)
- label(270,147,"HOLD THIS LINE" if safe else "MOVE LEFT" if goal<x else "MOVE RIGHT",22,tint)
- draw_rect(Rect2(126,152,288*clampf(eta/6.0,0,1),4),tint)
 
 # Tells the player that a tap was heard and where everyone fires now.
 const SWITCH_TIME:=1.05
-const SPECIALS:={"missiles":"MISSILE RAIN","laser":"LASER SWEEP","pound":"GROUND POUND","scythe":"SCYTHE SWEEP","acid":"ACID POOLS","drones":"DRONE SWARM","saws":"SAW THROW","magnet":"MAGNET PULL","furnace":"FURNACE BREATH"}
 func draw_switch():
  var age:float=b.time-switched_at
  if age<0 or age>=SWITCH_TIME: return
@@ -1837,20 +1824,12 @@ func draw_boss_status():
   var clock:="%.1f s"%(ceilf(eta*10)/10)
   var phase:="STRIKE IN" if b.strike_left>0 else "TO LINE"
   var bar:=Rect2(24,168,132,11)
-  if in_3d() and b.special_on and b.special.serial>0:
-   # The name of the attack and the way out of it.
-   var at:=Vector2(x,formation.row)
-   var under:bool=b.special.covers(at,b)
-   var way:Vector2=b.special.refuge(at)-at
-   var call_out:="STAY HERE"
-   if under: call_out=("STEP BACK" if way.y>0 else "STEP FORWARD") if absf(way.y)>absf(way.x) else "MOVE LEFT" if way.x<0 else "MOVE RIGHT"
-   var danger:=RED if under else Color("7ee6a1")
-   bevel(Rect2(126,96,288,66),danger)
-   label(270,116,"%s   %d HP"%[Battle.BOSS_NAMES[b.stage],int(b.boss)],16)
-   bar=Rect2(145,123,250,9)
-   label(200,153,SPECIALS[b.special.kind],16,Color.WHITE)
-   label(344,153,call_out,16,danger)
-   if b.special.phase==b.special.Phase.WARNING: draw_rect(Rect2(139,159,249*b.special.warning(),3),danger)
+  if in_3d() and b.fierce:
+   # A name and its health. He shows the rest himself.
+   bevel(Rect2(69,96,402,43),BLUE.lerp(GOLD,hit))
+   label(192,116,Battle.BOSS_NAMES[b.stage],17)
+   label(382,116,"%d HP"%int(b.boss),17,tint)
+   bar=Rect2(85,122,370,9)
   elif in_3d() and (b.recruits>=b.cap() or b.strike_left>0):
    var warning:bool=b.strike_left>0
    var danger:=RED if b.struck() else Color("7ee6a1")

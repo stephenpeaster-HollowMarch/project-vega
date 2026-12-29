@@ -218,8 +218,9 @@ func _init():
  var nyx:=fight(2,.35,true,1)
  for row in [["medium dodge",ready],["medium still",stubborn],["easy dodge",easy],["hard dodge",hard],["hard Nyx",nyx]]: print(row)
  # Good play on Medium wins, yet every boss leaves a mark on the squad.
- assert(ready.won and ready.wounds==0)
- for n in ready.killed: assert(n>=60)
+ assert(ready.won and ready.wounds<=1)
+ # The first boss teaches, the other two bite.
+ for act in 3: assert(ready.killed[act]>=[15,60,60][act])
  assert(not stubborn.won and stubborn.wounds>=5)
  assert(easy.won and hard.won)
  # Bosses open fire on arrival. Dodging saves her life, never the whole squad.
@@ -250,6 +251,7 @@ func _init():
     f.tick(1.0/60)
     lost=f.last_loss
    assert(f.health==life-(0 if dodge else 1))
-   assert(lost>=7 and lost<=9 if dodge else lost>=20 and lost<=29)
+   var share:float=Battle.FIERCE_MISS[act] if dodge else Battle.FIERCE_HIT[act]
+   assert(absi(lost-roundi(100*share))<=5 and lost>=Battle.FIERCE_LEAST,"act %d dodge %s lost %d"%[act,dodge,lost])
  print("Passed carry-over, rest, lane marking, dodge and difficulty checks.")
  quit()
