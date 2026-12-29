@@ -251,6 +251,10 @@ func start_practice(seed_value:int):
  charge=1.0
  time=-GATE_FROM
  advance_stage()
+ # Practice skips the first boss, so it earns no Wave 1 grade or points.
+ ranks.clear()
+ banked=0
+ wave_score=0
  time=0
  powers.draw(practice_seed)
  sync_targets()

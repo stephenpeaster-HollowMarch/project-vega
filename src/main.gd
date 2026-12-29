@@ -31,7 +31,7 @@ var quality=preload("res://src/quality.gd").new()
 var sound=preload("res://src/sound.gd").new()
 var slams=preload("res://src/slams.gd").new()
 var knock=preload("res://src/knock.gd").new()
-const SOUND_BUTTON:=Rect2(68,704,404,58)
+const SOUND_BUTTON:=Rect2(68,870,404,58)
 # Every fifty soldiers the count slams onto the road once per run.
 const MARK_STEP:=50
 const MARK_FIRST:=100
@@ -1721,7 +1721,7 @@ func _draw():
    bevel(VIEW_BUTTON,BLUE)
    label(270,661,"Switch to 2D" if in_3d() else "Switch to 3D",20,BLUE)
   bevel(SOUND_BUTTON,BLUE)
-  label(270,741,"Sound: Off" if sound.muted else "Sound: On",20,BLUE)
+  label(270,907,"Sound: Off" if sound.muted else "Sound: On",20,BLUE)
 
 # The fight is over. Advance only the presentation clock until results open.
 func draw_victory(accent:Color):
@@ -1797,7 +1797,7 @@ func draw_summary(won:bool,accent:Color):
  if won and b.rails: report+="   /   Boss damage +%d%%"%(b.rails*Battle.RAIL_PERCENT)
  if b.fierce:
   var marks:=""
-  for i in b.ranks.size(): marks+="   W%d %s"%[i+1,Battle.GRADES[b.ranks[i]]]
+  for i in b.ranks.size(): marks+="   W%d %s"%[i+(2 if b.practice_seed>=0 else 1),Battle.GRADES[b.ranks[i]]]
   report="SCORE %d%s"%[b.score(),marks]
  label(270,782,report,19,accent)
  if compare:

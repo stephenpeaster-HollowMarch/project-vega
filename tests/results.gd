@@ -74,7 +74,7 @@ func check():
  game.steer(game.DEPLOY.get_center(),true)
  assert(game.playing and game.b.hero==1 and game.b.result=="")
  game.menu.hide()
- if game.b.stages>1: game.b.advance_stage()
+ while game.b.stage+1<game.b.stages: game.b.advance_stage()
  game.b.time=game.b.boss_at+8
  game.b.boss=1
  game.b.boss_y=375
@@ -99,7 +99,7 @@ func check():
  assert(game.finish_time<0 and game.b.result=="Bridge secured")
  game._input(tap)
  assert(game.history.is_empty() and game.b.result=="")
- if game.b.stages>1: game.b.advance_stage()
+ while game.b.stage+1<game.b.stages: game.b.advance_stage()
  game.b.time=game.b.boss_at+8
  game.b.boss=1
  game._physics_process(1.0/60)

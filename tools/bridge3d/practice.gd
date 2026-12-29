@@ -17,6 +17,7 @@ func check_start(pilot:int):
  assert(game.b.recruits==120 and game.b.charge==1 and game.b.health==5)
  assert(game.b.practice_seed>=0 and game.choosing_gate() and game.history.is_empty())
  assert(game.b.powers.offers.size()==3 and game.b.time==0)
+ assert(game.b.ranks.is_empty() and game.b.score()==0)
 
 func run():
  game=Game.new()
@@ -36,6 +37,11 @@ func run():
  tap(Vector2(390,400))
  tap(game.PRACTICE_BUTTON.get_center())
  check_start(1)
+ tap(game.PAUSE.get_center())
+ var muted:bool=game.sound.muted
+ tap(game.SOUND_BUTTON.get_center())
+ assert(game.paused and game.sound.muted!=muted)
+ tap(game.RESUME.get_center())
  var original_seed:int=game.b.practice_seed
  var original_cards=game.b.powers.offers.duplicate()
  var choice:int=game.b.powers.offers[1]
@@ -59,6 +65,8 @@ func run():
  check_start(1)
  # Force a record-eligible victory. Practice can't update personal bests.
  game.history.resize(4800)
+ game.b.advance_stage()
+ assert(game.b.stage==2 and game.b.ranks.size()==1)
  game.b.time=game.b.boss_at+1
  game.b.boss=1
  game.b.volley=0
