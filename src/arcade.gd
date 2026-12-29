@@ -531,13 +531,22 @@ func scene_front(t:float):
  if since<DROP: draw_coin(clampf(since/DROP,0,1))
  draw_button(since)
 
+# Barlow Black Italic advances at 300 px, verified in tests/arcade.gd.
+# Shaping a single digit at logical size can allocate an extra 4 MiB atlas
+# alongside the scaled viewport glyphs. Draw the same glyph directly.
+const DIGIT_WIDTHS:=[134,88,135,132,154,134,134,127,131,133]
+
 func digit(n:String,at:Vector2,bright:float,grow:float):
  var size:=300
- var wide:=TYPE.get_string_size(n,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+ var wide:=float(DIGIT_WIDTHS[int(n)])
+ var server:=TextServerManager.get_primary_interface()
+ var rid:RID=TYPE.get_rids()[0]
+ var glyph:=server.font_get_glyph_index(rid,size,n.unicode_at(0),0)
+ var canvas:=pen.get_canvas_item()
  pen.draw_set_transform_matrix(view*Transform2D(0,Vector2.ONE*grow,0,at))
  for ring in [[44,Color(1,.05,.2,.10)],[30,Color(1,.08,.24,.18)],[18,Color(1,.15,.3,.85)],[8,Color("ffd0d8")]]:
-  pen.draw_string_outline(TYPE,Vector2(-wide*.5,100),n,HORIZONTAL_ALIGNMENT_LEFT,-1,size,ring[0],Color(ring[1],ring[1].a*bright))
- pen.draw_string(TYPE,Vector2(-wide*.5,100),n,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color("1c0826"))
+  server.font_draw_glyph_outline(rid,canvas,size,ring[0],Vector2(-wide*.5,100),glyph,Color(ring[1],ring[1].a*bright))
+ server.font_draw_glyph(rid,canvas,size,Vector2(-wide*.5,100),glyph,Color("1c0826"))
  pen.draw_set_transform_matrix(view)
 
 func draw_coin(go:float): spin_coin(COIN+Vector2(0,go*go*150),74*(1-.62*go),go)

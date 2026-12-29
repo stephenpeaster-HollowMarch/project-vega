@@ -25,6 +25,8 @@ func fresh(path:=""):
 
 func _init(): call_deferred("run")
 func run():
+ for i in 10:
+  assert(Arcade.DIGIT_WIDTHS[i]==Arcade.TYPE.get_string_size(str(i),HORIZONTAL_ALIGNMENT_LEFT,-1,300).x)
  var file:="user://arcade-test.json"
  if FileAccess.file_exists(file): DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
  # The button does nothing before the coin. After it, one slap starts again.
