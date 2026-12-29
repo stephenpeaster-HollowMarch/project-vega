@@ -1087,7 +1087,8 @@ func tick(dt: float):
    var age:=time-stage_from
    wave += dt * (24.0 + 12.0 * (stage - 1) + age * 1.5 + maxf(0, sin(age * 0.7)) * age) * tune.spawn*obstacle_calm()
   while wave >= 1:
-   threats.append(115)
+   # Behind a barricade the queue can reach back past the gate. Join its end.
+   threats.append(minf(115,threats[-1]) if fierce and head<threats.size() else 115.0)
    wave -= 1
  elif boss == 0:
   boss = boss_max
