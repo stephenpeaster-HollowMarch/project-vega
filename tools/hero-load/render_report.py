@@ -21,7 +21,17 @@ for name in sys.argv[1:]:
         raise SystemExit(f"{name}: missing selection or deploy frames")
     print(name, f"pilot={pilot} first={first:.1f} menu_total={sum(menu):.1f} menu_max={max(menu):.1f} coin_first={coin[0]:.1f} coin_max={max(coin):.1f} "
           f"select_max={max(selected):.1f} first_two={sum(f['ms'] for f in active[:2]):.1f} ms")
-    for f in active[:2]:
+    opening = [r for r in intervals if r[0] == "start"][-1:] + [r for r in intervals if r[0] == "unarmed"][:1]
+    if len(opening) != 2:
+        raise SystemExit(f"{name}: no first physics interval")
+    for f, row in zip(active[:2], opening):
+        if "timing" in f:
+            parts = f["timing"]
+            if not parts or min(parts) < 0 or abs(sum(parts)-f["ms"]) > 0.1 or abs(row[3]-f["time"]) > 0.001:
+                raise SystemExit(f"{name}: unpaired animation callbacks or inconsistent timings")
+            tail, outside, lead, submit, draw = parts
+            print(f"  callback tail={tail:.1f} outside={outside:.1f} lead={lead:.1f} "
+                  f"submit={submit:.1f} draw={draw:.1f} (overlapping physics={row[-2]/1000:.1f})")
         stats = dict(f["stats"])
         def cost(*names):
             return sum(stats.get(key, (0, 0))[1] for key in names)

@@ -161,3 +161,18 @@ but 2035 to 2125 ms across both frames. Keep these experiments out of
 production. The early menu can regress and a large gap before the next
 frame remains unattributed. Capture animation-frame scheduling and
 main-thread work separately before changing the loading order again.
+
+### Resolving the post-draw gap
+
+For runs using the callback probe, the five disjoint times cover the tail
+of the prior animation callback, time outside both callbacks, entry to
+first tracked GL call, first tracked call to pre-draw, then drawing.
+Physics is an overlapping measurement from the paired simulation trace.
+Outside time can include browser scheduling, other work and GPU backpressure.
+The reporter rejects missing callbacks and mismatched simulation times.
+
+On cfffd97 Chromium software rendering, the first unarmed interval included
+432–497 ms outside callbacks and 382–684 ms of physics across three launches
+(Nyx, Vega, Nyx). Physics accounted for almost the entire callback before
+the first tracked GL call. Treat this separately from shader waits during
+draw. This probe does not attribute physics to individual methods.
