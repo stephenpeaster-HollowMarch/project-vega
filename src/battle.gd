@@ -164,6 +164,20 @@ var strike_lane:=1
 var dive_lane:=1
 var last_dodge:=-10.0
 
+var practice_seed:=-1
+
+# Enter at the first selectable gate frame. Anchor the wave timers to
+# the practice clock so the simulation and feedback both start at zero.
+func start_practice(seed_value:int):
+ practice_seed=seed_value
+ recruits=120
+ charge=1.0
+ time=-GATE_FROM
+ advance_stage()
+ time=0
+ powers.draw(practice_seed)
+ sync_targets()
+
 func advance_stage():
  stage+=1
  cleared_at=time

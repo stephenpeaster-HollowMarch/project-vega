@@ -89,6 +89,8 @@ func toggle_graphics():
  battlefield.visible=not battlefield.visible
  queue_redraw()
 
+const PRACTICE_BUTTON=Rect2(31,815,478,64)
+const PAUSE_PRACTICE=Rect2(68,704,404,64)
 const VIEW_BUTTON=Rect2(68,620,404,64)
 var display_font:=FontVariation.new()
 func _ready():
@@ -102,6 +104,8 @@ func _ready():
   battlefield = load("res://stage/bridge.gd").new()
   add_child(battlefield)
 
+ menu.practice_enabled=battlefield!=null
+ menu.practice.connect(func(): start_practice(0))
  add_child(menu)
  menu.deploy.connect(func(): menu.hide(); select(0); steer(Vector2(270,700),true))
  menu.leveled.connect(choose_level)
@@ -181,7 +185,7 @@ func _physics_process(dt):
   b.tick(dt)
   if b.casualties or b.wounds: jolted_at=b.time
   if b.result!="":
-   if b.result=="Bridge secured": records.record(selected,history.size(),b.boss_entry)
+   if b.result=="Bridge secured" and b.practice_seed<0: records.record(selected,history.size(),b.boss_entry)
    finish_time=0
    release_steering()
   if b.opened and (b.belt.last_hit.effect==Battle.Conveyor.DOUBLE if b.belt else old_cache==1) and b.gained>0 and not learned_double:
@@ -263,10 +267,20 @@ func toggle_aim():
  aim_manual=not aim_manual
  pending_aim=not pending_aim
 
-func steer(pos: Vector2, pressed: bool):
+func start_practice(pilot:int):
+ set_break(false)
+ menu.hide()
+ select(pilot)
+ battlefield.show()
+ steer(DEPLOY.get_center(),true,true)
+
+func steer(pos: Vector2, pressed: bool, practice:=false):
  if not playing or b.result != "":
   if pressed:
    if battlefield and not playing:
+    if PRACTICE_BUTTON.has_point(pos):
+     start_practice(selected)
+     return
     for i in 3:
      if level_chip(i,752).has_point(pos):
       choose_level(i)
@@ -275,9 +289,13 @@ func steer(pos: Vector2, pressed: bool):
     for i in 2:
      if Rect2(31+248*i,305,230,345).has_point(pos): select(i)
     return
+   practice=practice or b.practice_seed>=0
    finish_time=-1
    b = Battle.new(selected,battlefield!=null)
    b.set_level(level)
+   if practice:
+    battlefield.show()
+    b.start_practice(randi())
    if battlefield: battlefield.follow(270,10)
    x = 270
    formation=Formation.new()
@@ -286,8 +304,8 @@ func steer(pos: Vector2, pressed: bool):
    defended_at=-1.0
    jolted_at=-10.0
    returning_from_double=false
-   guiding=first_deploy
-   first_deploy=false
+   guiding=first_deploy and not practice
+   if not practice: first_deploy=false
    playing = true
    history.clear()
    run_goals.clear()
@@ -358,6 +376,8 @@ func _input(e):
  if paused:
   if pause_key or (click and e.pressed and RESUME.has_point(e.position)):
    set_break(false)
+  elif battlefield and click and e.pressed and PAUSE_PRACTICE.has_point(e.position):
+   start_practice(selected)
   elif battlefield and click and e.pressed and VIEW_BUTTON.has_point(e.position):
    toggle_graphics()
   elif click and e.pressed and EXIT_RUN.has_point(e.position):
@@ -1183,6 +1203,7 @@ func sunbreak_header():
  label(148,19,"KILLS",14,BLUE)
  label(148,43,b.kills,23)
  label(270,45,"%02d:%02d"%[int(b.time)/60,int(b.time)%60],34)
+ if b.practice_seed>=0: label(270,63,"PRACTICE",13,GOLD)
  label(374,19,"SQUAD",14,BLUE)
  label(374,43,b.recruits,23)
  bevel(Rect2(422,5,112,42),BLUE)
@@ -1316,7 +1337,7 @@ func _draw():
   label(270,213,outcome if playing else "Choose your commander",25,accent)
   label(270,250,(("%s   /   " % Battle.LEVELS[level] if battlefield else "")+"%d kills   /   %.2f s" % [b.kills,b.time]) if playing else "Hold the bridge. Defeat both bosses." if battlefield else "Hold the bridge. Defeat the boss.",18)
   if playing and b.result=="Bridge secured":
-   label(270,283,records.comparison,17,BLUE)
+   label(270,283,"PRACTICE   /   UNRANKED" if b.practice_seed>=0 else records.comparison,17,BLUE)
   for i in 2:
    var cx := 146+i*248
    var c := GOLD if i==0 else VIOLET
@@ -1332,7 +1353,7 @@ func _draw():
    draw_rect(Rect2(cx-115,616,230,34),INK)
    label(cx,639,records.caption(i),17,c if records.best[i] else Color("a4b6cc"))
   draw_rect(DEPLOY,accent)
-  label(270,711,("RETRY" if playing else "DEPLOY")+"   /   "+PILOTS[selected],25,INK)
+  label(270,711,("RETRY WAVE 2" if b.practice_seed>=0 else "RETRY" if playing else "DEPLOY")+"   /   "+PILOTS[selected],25,INK)
   if playing:
    var won:bool=b.result=="Bridge secured"
    draw_summary(won,accent)
@@ -1344,9 +1365,14 @@ func _draw():
      draw_rect(chip,LEVEL_TINT[i] if on else Color("1f3149"))
      draw_rect(chip,LEVEL_TINT[i],false,2)
      label(chip.get_center().x,chip.position.y+31,Battle.LEVELS[i],20,INK if on else LEVEL_TINT[i])
-   label(270,832 if battlefield else 800,"Drag or use A / D to switch lanes",18 if battlefield else 20)
-   label(270,860 if battlefield else 836,"Sides recruit. Center defends.",18 if battlefield else 20)
-   label(270,888 if battlefield else 872,"Tap the ability bar or press Space",18,BLUE)
+    bevel(PRACTICE_BUTTON,BLUE)
+    label(270,855,"WAVE 2 PRACTICE   /   "+PILOTS[selected],21,BLUE)
+    label(270,910,"120 allies   /   Skill ready   /   Unranked",17)
+    label(270,940,"Drag to steer   /   Tap your skill to activate",16,BLUE)
+   else:
+    label(270,800,"Drag or use A / D to switch lanes",20)
+    label(270,836,"Sides recruit. Center defends.",20)
+    label(270,872,"Tap the ability bar or press Space",18,BLUE)
 
  if playing and (not in_3d() or b.result!=""):
   if in_3d(): bevel(COMMENT,BLUE)
@@ -1362,6 +1388,8 @@ func _draw():
   draw_rect(EXIT_RUN,INK)
   label(270,578,"End run and return to menu",20)
   if battlefield:
+   bevel(PAUSE_PRACTICE,GOLD)
+   label(270,744,"Restart Wave 2" if b.practice_seed>=0 else "End run and practice Wave 2",20,GOLD)
    bevel(VIEW_BUTTON,BLUE)
    label(270,661,"Switch to 2D" if in_3d() else "Switch to 3D",20,BLUE)
 
@@ -1433,7 +1461,7 @@ func draw_breach():
 
 func draw_summary(won:bool,accent:Color):
  var reference:Vector2i=records.previous_entry if won else records.entries[selected]
- var compare:bool=b.boss_entry!=Records.UNKNOWN and reference!=Records.UNKNOWN
+ var compare:bool=b.practice_seed<0 and b.boss_entry!=Records.UNKNOWN and reference!=Records.UNKNOWN
  draw_rect(Rect2(31,753,478,185),INK)
  var report:="Squad remaining   %d"%b.recruits if won else loss_detail()
  if won and b.rails: report+="   /   Boss damage +%d%%"%(b.rails*Battle.RAIL_PERCENT)

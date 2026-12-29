@@ -149,6 +149,7 @@ func describe(game)->Dictionary:
   state.stages=b.stages
   state.level=b.level
   state.stage=b.stage
+  if b.practice_seed>=0: state.practice_seed=b.practice_seed
   state.hazards=b.hazards
   state.manual=b.manual
   state.foes=b.foes.snapshot()

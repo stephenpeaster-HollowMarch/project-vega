@@ -152,3 +152,6 @@ Checks covered threats, input, waves, formation, reactions and 448 parity checkp
 The three fixed power cards and the projected gate faces select lanes directly until the countdown expires. Steering still overrides a prior choice. Rail prompts and the aim reticle clear during selection. Shell warnings count down and point inward if a single blast reaches a deck edge. No changes to combat timing, enemy count or replay format.
 
 Verified 27 card touches, seven projected gate clicks and three last-tick changes with the camera offset, plus input, threats, waves, parity and an 8,928-tick replay. Inspected native portrait captures from both belts and center. Next check choice feedback with powers on a physical phone and the visibility of traps behind the gates.
+
+### Wave 2 practice
+In the 3D build, tap Wave 2 Practice on the title for Vega or choose a commander and use the practice button below difficulty. Pause can switch an active run to practice or restart at the gates. Retry stays in practice. Each attempt gets 120 allies, full charge and a fresh gate draw. Best times are excluded. Feedback stores practice_seed to replay the draw. Run tests/practice.gd in the prepared bridge project and tests/results.gd in both projects.
