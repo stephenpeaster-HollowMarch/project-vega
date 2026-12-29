@@ -36,6 +36,9 @@ Rules
     - When the next wave starts the power gates cost coins. Two to three rounds of them. After the first boss there is usually enough for only one, unless she did exceptionally well.
     - One that is too expensive is grayish, perhaps with a crossed circle or an X. The price floats in the power-up.
     - Ask him the open questions one at a time, then concept art options, then build.
+17. The camera shake on the death screen stops after a little while. It must not go on the whole time.
+18. When you choose to continue, Vega says "Yes, let's do it!" as she gets up. (Nyx gets a line of her own in her voice.)
+19. Vega's film on the ground, breathing: weird clipping and unpolished spots, probably from cutting her out. Check every frame, of all the continue films, both heroines.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
