@@ -123,8 +123,22 @@ func reset_samples():
  last=0
  index=0
 
-func frame():
+# How the run felt, by situation: frames, seconds, and frames that were late.
+var pace:={}
+func tally(b,dt:float):
+ if dt>.25: return
+ var where:="overdrive" if b.hero==0 and b.boost>0 else "black hole" if b.well_open() else "boss" if b.boss>0 else "wave"
+ var row:Array=pace.get(where,[0,0.0,0])
+ pace[where]=[row[0]+1,row[1]+dt,row[2]+int(dt>.022)]
+
+func paces()->Dictionary:
+ var out:={}
+ for where in pace: out[where]={"fps":roundi(pace[where][0]/maxf(.001,pace[where][1])),"late":snappedf(100.0*pace[where][2]/pace[where][0],.1),"seconds":roundi(pace[where][1])}
+ return out
+
+func frame(b=null):
  var now:=Time.get_ticks_usec()
+ if last and b!=null: tally(b,(now-last)/1e6)
  if last:
   if samples.size()<180:
    samples.append(now-last)
@@ -212,7 +226,7 @@ func open(game):
  report={"nonce":Crypto.new().generate_random_bytes(16).hex_encode(),"build":"breakwater-03",
   "hero":hero,"state":state,"tick":game.history.size(),"inputs":game.history.get_string_from_ascii(),
   "platform":OS.get_name(),"viewport":str(get_viewport().size),
-  "quality":game.quality.step,"busy_us":game.busy_us,"frames":{"recent_us":ordered,"fps":fps,"max_ms":peak}}
+  "quality":game.quality.step,"busy_us":game.busy_us,"frames":{"recent_us":ordered,"fps":fps,"max_ms":peak},"pace":paces()}
  summary.text="%s   /   %.1fs   /   %d enemies   /   %d allies\n%d FPS recent   ·   %d ms slowest frame" % [hero,b.time,state.enemies,b.recruits,fps,peak]
  if game.battlefield: report["renderer"]="bridge-3d" if game.in_3d() else "bridge-2d"
  if hand_to_page(frame): return

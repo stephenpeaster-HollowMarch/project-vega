@@ -154,6 +154,7 @@ const EXIT_RUN = Rect2(68,538,404,64)
 
 # Everything a fresh run needs, for the deploy button and the test menu.
 func begin_run():
+ feedback.pace.clear()
  dev_used=false
  dev_raiders=0
  finish_time=-1
@@ -400,7 +401,7 @@ func _process(_dt):
   if finish_time>=duration: finish_time=-1
   queue_redraw()
  if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
-  feedback.frame()
+  feedback.frame(b)
   if in_3d() and quality.frame(_dt,busy_us/1e6):
    quality.apply(get_viewport())
    reactions.gunfire.density=quality.sparks()
@@ -1016,10 +1017,26 @@ func skull(p:Vector2,opacity:float):
  for side in [-1,1]: draw_circle(p+Vector2(side*4.4,1),3.2,Color(INK,opacity),true,-1,true)
  for k in [-2,2]: draw_line(p+Vector2(k,9),p+Vector2(k,15),Color(INK,opacity),1.6)
 
+# The painted explosion, one picture per call, standing on the given spot.
+func fire(ground:Vector2,size:float,age:float,mirrored:=false,tint:=Color.WHITE)->bool:
+ if not in_3d() or not b.fierce: return false
+ var k:int=battlefield.siege.frame_at(age)
+ if k>=20: return true
+ var full:=size*lerpf(.74,1,smoothstep(0,.09,age))
+ if age<.16: reactions.glow(self,ground-Vector2(0,full*.3),Vector2.ONE*full*1.5,Color(1,.74,.40,.8*(1-age/.16)))
+ var box:=Rect2(ground-Vector2(full*.5,full*.84),Vector2(full,full))
+ if mirrored: box=Rect2(box.position+Vector2(full,0),Vector2(-full,full))
+ # The smoke thins early, so the road can be read again.
+ tint.a*=1-.75*smoothstep(.45,1.0,age)
+ draw_texture_rect_region(battlefield.siege.art,box,Rect2((k%5)*384,(k/5)*384,384,384),tint)
+ return true
+
 # One explosion: fire, a shock ring on the deck and thrown armor.
 func boom(point:Vector2,age:float,life:float,reach:float,hot:Color,chunks:Color,drop:float,seed_id:int):
+ if age<0 or point.x<-120 or point.x>660: return
+ if fire(point+Vector2(0,drop),minf(reach*2.9,410),age,seed_id%2==1,Color(1.25,.72,1.2) if hot.b>.7 else Color.WHITE): return
  var t:=age/life
- if t<0 or t>=1 or point.x<-120 or point.x>660: return
+ if t>=1: return
  var fade:=1-t
  var r:=reach*(.3+.9*sqrt(t))
  reactions.glow(self,point,Vector2.ONE*r*3.2,Color(hot,fade))
@@ -1798,7 +1815,15 @@ func draw_stomp():
 # Each cannon volley lands among the allies: shockwave, fire, thrown armor.
 func draw_blasts():
  var age:float=b.time-b.last_strike
- if age<0 or age>=.7 or b.last_loss==0: return
+ if age<0 or b.last_loss==0: return
+ if in_3d() and b.fierce:
+  # The long-range set brings its own blasts.
+  if b.artillery() or age>1.4: return
+  for i in 5:
+   var foot:Vector2=battlefield.cam.unproject_position(battlefield.ally_place((i*5)%battlefield.ALLIES_SHOWN))
+   if foot.x>-80 and foot.x<620 and age>i*.05: fire(foot,190+20*(i%3),age-i*.05,i%2==1)
+  return
+ if age>=.7: return
  for i in 8:
   var t:=clampf((age-i*.028)/.5,0,1)
   if t<=0 or t>=1: continue

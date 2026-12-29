@@ -18,6 +18,7 @@ const BURN:=1.25 # seconds a blast takes to burn out
 const SCAR:=3.2 # seconds a crater stays
 # How long each of the twenty painted blast frames is held.
 const PACE:=[.012,.012,.016,.02,.025,.04,.05,.05,.05,.05,.06,.06,.07,.08,.09,.09,.10,.10,.12,.12]
+var art:Texture2D=preload("res://stage/siege.png")
 var batch:=MultiMesh.new()
 var paint:=ShaderMaterial.new()
 var node:=MultiMeshInstance3D.new()
@@ -44,7 +45,7 @@ func _init(parent:Node3D):
  batch.instance_count=MOST
  batch.visible_instance_count=0
  paint.shader=preload("res://stage/siege.gdshader")
- paint.set_shader_parameter("sheet",preload("res://stage/siege.png"))
+ paint.set_shader_parameter("sheet",art)
  paint.render_priority=2
  node.multimesh=batch
  node.material_override=paint
@@ -123,7 +124,8 @@ func blast(at:Vector3,wide:float,age:float,mirror:bool):
  var grow:=lerpf(.74,1.0,smoothstep(0,.09,age))
  # The fire stands on the road at 84 hundredths of the frame.
  var tall:=wide*grow
- stand(at+UP*tall*.34,(-tall if mirror else tall),tall,0,cell,Color.WHITE)
+ # The smoke thins early, so the road can be read again.
+ stand(at+UP*tall*.34,(-tall if mirror else tall),tall,0,cell,Color(1,1,1,1-.7*smoothstep(.55,1.05,age)))
 
 func scar(at:Vector3,when:float,wide:float):
  if scars.size()>=24: scars.pop_front()

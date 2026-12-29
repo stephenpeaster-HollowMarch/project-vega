@@ -17,6 +17,8 @@ func to_second_stage(level:=1)->Battle:
 
 # Scripted player: reacts late, avoids barrels, steps out from under shells
 # and dives when dodging, and takes the gate it prefers.
+# Balance runs can hand out one power every time, to compare them.
+var forced:=-1
 func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Dictionary:
  var b:=Battle.new(pilot,true)
  b.set_level(level)
@@ -43,6 +45,7 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
    b.lane=1 if bossy or b.seconds_to_line()<1.9 or b.time<b.stage_from else (0 if b.recruits<8 else 2)
    # Score only while the horde is thin.
    if b.recruits>=b.cap() and not bossy: b.lane=int(b.time/2)%2*2 if b.seconds_to_line()>=2.4 and b.alive()<150 else 1
+   if forced>=0 and not b.powers.offers.is_empty(): b.powers.offers=PackedInt32Array([forced,forced,forced])
    if not b.powers.offers.is_empty(): b.lane=gate
    if dodges:
     if b.lane!=1 and b.belt.focus[b.lane] and b.belt.focus[b.lane].trap: b.lane=1

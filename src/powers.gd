@@ -15,7 +15,7 @@ const STRIKES:=3
 const WALL_Y:=585.0
 const WALL_HP:=190.0
 const WALL_RETURN:=16.0
-const JOIN_TIME:=1.4
+const JOIN_TIME:=.7
 
 var owned:=PackedInt32Array()
 var offers:=PackedInt32Array()
@@ -47,7 +47,8 @@ func take(lane:int)->int:
  return power
 
 func loss_scale()->float: return pow(.62,owned[ARMOR])
-func boss_scale()->float: return 1+.25*owned[BREAKER]
+# A wide volley also lands more rounds on something as big as a boss.
+func boss_scale()->float: return 1+.25*owned[BREAKER]+.12*owned[SPREAD]
 func charge_scale()->float: return 1+.7*owned[OVERCHARGE]
-func reach_scale()->float: return 1+.35*owned[SPREAD]
+func reach_scale()->float: return 1+.60*owned[SPREAD]
 func beam_scale()->float: return 1+.9*owned[SPREAD]

@@ -143,7 +143,7 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
  var age:=now-at
  if age<0 or age>=LIFE or bodies.is_empty(): return
  var frozen:=struck(now)
- if not frozen and age<.42 and direct: draw_blast(canvas,age/.42)
+ if not frozen and age<1.2 and direct: draw_blast(canvas,age)
  for body in bodies:
   # The nearest go first. The rest follow within a blink.
   var t:=maxf(0,age-.03-.05*noise(body.id*2.3))
@@ -176,7 +176,10 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
   var cell:=Vector2(frame%8,(body.id%2)*2+frame/8)*CELL
   canvas.draw_texture_rect_region(sheet,Rect2(spot-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(cell,Vector2.ONE*CELL),tint)
 
-func draw_blast(canvas,t:float):
+func draw_blast(canvas,age:float):
+ if canvas.b.artillery() or canvas.fire(center+Vector2(0,24),330*heavy(),age): return
+ var t:=age/.42
+ if t>=1: return
  var fade:=1-t
  canvas.reactions.glow(canvas,center-Vector2(0,40),Vector2(420,300)*(.5+.6*t)*heavy(),Color("ff8a3a",.9*fade))
  canvas.draw_set_transform(center,0,Vector2(1,.40))
