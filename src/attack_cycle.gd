@@ -10,6 +10,20 @@ const DREADNOUGHT=[
  {"kind":"laser","warn":54,"active":36,"rest":60},
  {"kind":"pound","warn":60,"active":42,"rest":60},
 ]
+const QUEEN=[
+ {"kind":"dive","warn":48,"active":9,"rest":54},
+ {"kind":"scythe","warn":48,"active":18,"rest":48},
+ {"kind":"acid","warn":60,"active":120,"rest":42},
+ {"kind":"drones","warn":84,"active":12,"rest":54},
+]
+const THRESHER=[
+ {"kind":"roll","warn":60,"active":36,"rest":54},
+ {"kind":"saws","warn":48,"active":24,"rest":48},
+ {"kind":"magnet","warn":54,"active":90,"rest":60},
+ {"kind":"furnace","warn":60,"active":48,"rest":60},
+]
+const VERSION:=1
+const SETS:=[DREADNOUGHT,QUEEN,THRESHER]
 const LEFT:=Formation.MIN_X
 const WIDTH:=Formation.MAX_X-LEFT
 const TOP:=Formation.ROW_TOP
@@ -31,6 +45,25 @@ var _list:Array
 func _init(seed_value:int,patterns:Array=DREADNOUGHT):
  _rng.seed=seed_value
  _list=patterns
+
+# Missing or unknown versions must never opt old recordings into new damage.
+static func for_wave(version:int,stage:int,seed_value:int):
+ if version!=VERSION or stage<0 or stage>=SETS.size(): return null
+ return new(seed_value,SETS[stage])
+
+# Apply before the next live movement step. Replays already contain final rows.
+func pull_row(row:float,nearest:float)->float:
+ if kind!="magnet" or phase!=Phase.ACTIVE: return row
+ return move_toward(row,clampf(nearest,TOP,TOP+HEIGHT),3.0)
+
+# The gun can intercept drones during the warning. Resolve ties left to right.
+func intercept(x:float)->bool:
+ if kind!="drones" or phase!=Phase.WARNING: return false
+ for i in zones.size():
+  if absf(x-zones[i].center.x)<=zones[i].radius:
+   zones.remove_at(i)
+   return true
+ return false
 
 func _start(b):
  var available:=mini(_list.size(),2+int(b.boss*3<=b.boss_max*2)+int(b.boss*3<=b.boss_max))
@@ -60,6 +93,31 @@ func _start(b):
    var cut:=gap_x-SLOT*.5
    if slot>0: zones.append({"rect":Rect2(LEFT,TOP,cut-LEFT,HEIGHT)})
    if slot<5: zones.append({"rect":Rect2(cut+SLOT,TOP,WIDTH-cut-LEFT-SLOT,HEIGHT)})
+  "dive":
+   var lane:=clampi(roundi((_target.x-74)/196),0,2)
+   var edges:=[LEFT,172.0,368.0,LEFT+WIDTH]
+   zones.append({"rect":Rect2(edges[lane],TOP,edges[lane+1]-edges[lane],HEIGHT)})
+  "scythe":
+   zones.append({"rect":Rect2(LEFT,TOP,WIDTH,82)})
+  "acid","drones":
+   var radius:=52.0 if kind=="acid" else 38.0
+   for dx in [-124,0,124]:
+    zones.append({"center":Vector2(270+dx,_target.y),"radius":radius})
+  "roll","saws":
+   gap_x=b.GAPS[_rng.randi_range(1,3)] if kind=="roll" else 270.0
+   var half:float=b.GAP_NEAR if kind=="roll" else 68.0
+   zones.append({"rect":Rect2(LEFT,TOP,gap_x-half-LEFT,HEIGHT)})
+   zones.append({"rect":Rect2(gap_x+half,TOP,LEFT+WIDTH-gap_x-half,HEIGHT)})
+  "magnet":
+   var edge:=clampf(b.nearest_row()+16,TOP+68,TOP+HEIGHT-28)
+   zones.append({"rect":Rect2(LEFT,TOP,WIDTH,edge-TOP)})
+  "furnace":
+   # One continuous escape strip along the edge opposite the flame.
+   var side:=1 if _target.x>=270 else -1
+   gap_x=270-side*(WIDTH*.5-30)
+   zones.append({"polygon":PackedVector2Array([
+    Vector2(270-side*12,TOP),Vector2(270+side*194,TOP),
+    Vector2(270+side*194,TOP+HEIGHT),Vector2(270-side*128,TOP+HEIGHT)])})
   _: assert(false,"Unknown boss attack")
 
 func step(b)->bool:
@@ -73,7 +131,7 @@ func step(b)->bool:
     phase=Phase.RECOVERY
     ticks_left=_list[index].rest
     zones.clear()
- if phase==Phase.ACTIVE and kind in ["laser","pound"]:
+ if phase==Phase.ACTIVE and kind in ["laser","pound","roll","saws"]:
   var duration:int=_list[index].active
   var progress:=float(duration-ticks_left)/maxi(1,duration-1)
   for zone in zones:
@@ -93,6 +151,8 @@ func step(b)->bool:
    # Inclusive endpoints cover the outermost reachable row and column.
    var r:Rect2=zone.rect
    if point.x<r.position.x or point.x>r.end.x or point.y<r.position.y or point.y>r.end.y: continue
+  elif zone.has("polygon"):
+   if not Geometry2D.is_point_in_polygon(point,zone.polygon): continue
   elif not b.on_spot(zone.center.x,zone.center.y,zone.radius): continue
   _hit=true
   return true
