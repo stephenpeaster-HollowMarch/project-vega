@@ -11,14 +11,17 @@ const STEPS:=[
  {"msaa":Viewport.MSAA_2X,"sharp":1.6,"sparks":.85},
  {"msaa":Viewport.MSAA_2X,"sharp":1.25,"sparks":.7},
  {"msaa":Viewport.MSAA_DISABLED,"sharp":1.0,"sparks":.55}]
-const WINDOW:=75 # frames per verdict
+const WINDOW:=75
+const MIN_SAMPLES:=16
+const SAMPLE_SECONDS:=1.25
 const SLOW:=1.0/50
 const HOPELESS:=1.0/36
 var step:=0
 var count:=0
 var slow:=0
 var awful:=0
-var settle:=60
+var settle:=1.0
+var elapsed:=0.0
 
 func sparks()->float: return STEPS[step].sparks
 
@@ -35,19 +38,23 @@ func apply(viewport:Viewport):
 func frame(dt:float)->bool:
  if dt>.25: return false # a paused tab or a loading stall
  if settle>0:
-  settle-=1
+  settle-=minf(dt,.08)
   return false
+ elapsed+=minf(dt,.08)
  count+=1
  if dt>SLOW: slow+=1
  if dt>HOPELESS: awful+=1
- if count<WINDOW: return false
+ # Cap the time spent struggling on the heaviest setting. At 20 FPS a
+ # fixed 135-frame startup window used to take almost seven seconds.
+ if count<MIN_SAMPLES or (count<WINDOW and elapsed<SAMPLE_SECONDS): return false
  var change:=0
- if awful>WINDOW*.5: change=2
- elif slow>WINDOW*.5: change=1
+ if awful>count*.5: change=2
+ elif slow>count*.5: change=1
+ elapsed=0.0
  count=0
  slow=0
  awful=0
  if change==0 or step==STEPS.size()-1: return false
  step=mini(step+change,STEPS.size()-1)
- settle=45
+ settle=.75
  return true
