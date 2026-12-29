@@ -77,6 +77,7 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
    for foe in b.foes.active:
     if foe.kind==1 and b.time-foe.born>delay+.6 and foe.y<600 and (rush==null or foe.y>rush.y): rush=foe
    if rush:
+    if b.marked!=rush.id: b.mark(b.foes.active.find(rush))
     if chase==INF: chase=b.stand()
     chase=move_toward(chase,b.Foes.lane_at(rush.x),560.0/60)
     b.stand_x=chase
@@ -86,7 +87,7 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
     if b.stage!=2: b.stand_x=INF
   if b.charge>=1 and (b.strike_left>0 or (b.boss<=0 and b.seconds_to_line()<1.3)): b.activate()
   if b.powers.strikes>0 and (b.boss>0 or b.threats.size()-b.head>90): b.orbital()
-  if dodges and b.marked<0 and b.seconds_to_line()>2.2:
+  if dodges and b.marked<0 and b.marked_foe()==null and b.seconds_to_line()>2.2:
    for k in b.foes.active.size():
     if b.hangs_back(b.foes.active[k]) and b.foes.active[k].y>=200: b.mark(k)
   if dodges and b.obstacle_ahead() and b.time-b.obstacle.born>delay:

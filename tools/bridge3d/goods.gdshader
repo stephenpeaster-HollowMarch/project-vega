@@ -89,6 +89,7 @@ void fragment() {
  } else {
  vec4 c = film.y > 0.5 ? turning(local) : texture(sheet, UV);
  float beat = 0.5 + 0.5 * sin(clock * 5.0 + state.w * 6.283);
+ if (state.y < -0.5) c.rgb = vec3(dot(c.rgb, vec3(0.3, 0.5, 0.2))) * vec3(1.02, 1.05, 1.12) + 0.04;
  if (kind > 8.5) {
   // The light inside breathes, and gutters as the shell gives way.
   float lit = smoothstep(0.45, 0.90, max(c.b, c.r)) * (1.0 - smoothstep(0.0, 0.10, abs(local.x - 0.5) - 0.30));
@@ -128,7 +129,7 @@ void fragment() {
  // Damage shows as heat, a hit as a white flash.
  vec3 heat = kind > 8.5 ? mix(vec3(0.45, 0.85, 1.0), vec3(1.0, 0.62, 0.15), east) : vec3(0.9, 0.22, 0.05);
  if (kind < 11.5) c.rgb += heat * state.z * (0.10 + 0.22 * beat);
- c.rgb = mix(c.rgb, vec3(1.0), state.y * 0.8);
+ c.rgb = mix(c.rgb, vec3(1.0), max(state.y, 0.0) * 0.8);
  c.rgb = mix(vec3(dot(c.rgb, vec3(.3, .59, .11))) * vec3(.75, .85, 1.0), c.rgb, smoothstep(.1, 1.0, reach));
  vec2 n = clamp(vec2(local.x * 2.0 - 1.0, 0.6 - 1.2 * local.y) * vec2(1.3, 0.8), -1.0, 1.0);
  ALBEDO = lamplit(sunlit(c.rgb, n), lamp, n);

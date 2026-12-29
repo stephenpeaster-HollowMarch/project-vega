@@ -100,11 +100,35 @@ func _init():
  b.volley=0
  b.tick(1.0/60)
  assert(b.foes.active.size()==1)
+ # Standing there is not enough either: he has to be tapped.
+ b.stand_x=Foes.lane_at(b.foes.active[0].x)
+ b.volley=0
+ b.tick(1.0/60)
+ assert(b.foes.active.size()==1)
+ # Tapped from beside his lane he lives on, until she has run over.
+ b.stand_x+=Foes.LINED_UP+8
+ b.mark(0)
+ b.volley=0
+ b.tick(1.0/60)
+ assert(b.marked==b.foes.active[0].id and b.foes.active.size()==1)
  b.stand_x=Foes.lane_at(b.foes.active[0].x)
  var before:=b.alive()
  b.volley=0
  b.tick(1.0/60)
  assert(b.foes.active.is_empty() and before-b.alive()>=5)
+ # A runner cuts in while she shells a mortar: afterwards she goes back to it.
+ b=wave_two()
+ alone(b)
+ b.foes.enlist(Foes.Kind.WALKER,b.time,999999)
+ b.foes.active[0].y=240.0
+ b.mark(0)
+ var mortar:int=b.marked
+ b.foes.enlist(Foes.Kind.RUNNER,b.time,1,300.0)
+ b.stand_x=Foes.lane_at(b.foes.active[1].x)
+ b.mark(1)
+ assert(b.marked==b.foes.active[1].id)
+ for i in 30: b.tick(1.0/60)
+ assert(b.foes.active.size()==1 and b.marked==mortar)
  # Barrels: nothing happens when ignored, allies fall when shot open.
  b=wave_two()
  alone(b)

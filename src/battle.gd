@@ -748,13 +748,25 @@ func tick_foes(dt:float):
 # Enemies that hang back are out of auto fire's reach. A tap marks one, and
 # everyone fires on it until it falls or a second tap lets it go.
 var marked:=-1
+var waiting_mark:=-1 # the one she was on before a runner cut in
 static func hangs_back(foe:Foes.Foe)->bool: return foe.kind==Foes.Kind.WALKER
+# Everyone who kills soldiers on his own has to be tapped. A runner also needs
+# her on his lane: the tap sends her there.
+static func special_foe(foe:Foes.Foe)->bool: return foe.kind in [Foes.Kind.WALKER,Foes.Kind.RUNNER]
+static func can_mark(foe:Foes.Foe)->bool: return special_foe(foe) and foe.y>=(MARK_FROM if hangs_back(foe) else RUNNER_FROM)
 
 func mark(index:int):
- if index==RELEASE: marked=-1
+ if index==RELEASE:
+  marked=-1
+  waiting_mark=-1
  if index<0 or index>=foes.active.size(): return
  var foe:Foes.Foe=foes.active[index]
- if not hangs_back(foe) or foe.y<MARK_FROM: return
+ if not can_mark(foe): return
+ if not hangs_back(foe):
+  # Only a mortar is worth going back to.
+  var now:=marked_foe()
+  if now and hangs_back(now): waiting_mark=marked
+ else: waiting_mark=-1
  marked=foe.id
 
 var rushes:=0
@@ -762,6 +774,7 @@ var rush_lane:=1
 # A runner only falls to someone standing on its lane.
 func lined_up(foe:Foes.Foe)->bool: return absf(stand()-Foes.lane_at(foe.x))<=Foes.LINED_UP
 const MARK_FROM:=175.0
+const RUNNER_FROM:=118.0
 # Stored in a recording when a tap on the front line calls everyone back.
 const RELEASE:=254
 func marked_foe()->Foes.Foe:
@@ -769,15 +782,20 @@ func marked_foe()->Foes.Foe:
  for foe:Foes.Foe in foes.active:
   if foe.id==marked: return foe
  marked=-1
+ if waiting_mark>=0:
+  marked=waiting_mark
+  waiting_mark=-1
+  return marked_foe()
  return null
 
 func pick_foe()->Foes.Foe:
- if fierce and marked_foe(): return marked_foe()
+ if fierce:
+  var chosen:=marked_foe()
+  if chosen and (hangs_back(chosen) or lined_up(chosen)): return chosen
  if foes.active.is_empty() or aim_lane()!=1: return null
  var best:Foes.Foe=null
  for foe:Foes.Foe in foes.active:
-  if fierce and hangs_back(foe): continue
-  if fierce and foe.kind==Foes.Kind.RUNNER and not lined_up(foe): continue
+  if fierce and special_foe(foe): continue
   if manual:
    if absf(foe.x-beam_x())>Foes.BEAM+4: continue
   elif foe.kind==Foes.Kind.WALKER and head<threats.size() and threats[head]>LINE-190: continue

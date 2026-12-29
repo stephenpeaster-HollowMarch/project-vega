@@ -6,6 +6,10 @@ Read [AGENTS.md](AGENTS.md) first. This rule is repeated here so it is never mis
 
 **Questions to Stephen always use the pop-up with ready answers** (AskUserQuestion), one at a time, the recommended answer first, and the picture it is about sent again right before it, never "the one from before". Never put a question in the text of a message, not even at the end. He has had to repeat this many times.
 
+## The queue
+
+Everything Stephen asks for is kept in [the queue](docs/queue.md), so nothing is lost when a conversation is compressed. New requests go to the end. Finish the item in work, then look there for the next one. Only "front of the line" from Stephen jumps ahead. Update the file in the same commit as the work. Codex may read it to plan ahead, and takes only the speed, memory and size work it is given.
+
 ## Character art: always start from the sheet
 
 Stephen's rule, December 29, 2026. No exceptions, for stills, video, mockups and UI art.

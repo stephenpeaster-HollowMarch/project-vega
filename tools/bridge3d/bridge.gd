@@ -346,7 +346,7 @@ func holo_unit(row:float)->float: return SCALE*(ZOOM+(row-480)*SLOPE)
 func holo_tint(item:Battle.Conveyor.Pickup,lane:int)->Color:
  if item.trap: return Color("ff4a3a")
  if item.gem: return GEM_TINTS[item.tier()]
- if item.effect==Battle.Conveyor.HEAL: return Color("5dff9c")
+ if item.effect==Battle.Conveyor.HEAL: return Color("8b919c") if item.blocked else Color("5dff9c")
  if item.effect==Battle.Conveyor.POWER: return Color("d98bff")
  if item.effect==Battle.Conveyor.DOUBLE: return Color("c79bff")
  return Color("38b8ff") if lane==0 else Color("ffb92e")
@@ -401,7 +401,7 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
  var tint:=Color.WHITE
  if item.gem: tint=GEM_TINTS[item.tier()]
  if item.blocked: tint=Color("7d8794")
- var struck:=clampf(1-(seconds-item.hit_at)/.10,0,1)
+ var struck:float=clampf(1-(seconds-item.hit_at)/.10,0,1)
  var size:float=GOODS_TALL[kind]*(1+.05*struck)
  # Hovering machines bob. Pods stand on the belt.
  var bob:=0.0 if kind>=CAGE else .10*sin(seconds*2.6+i*1.7)
@@ -418,6 +418,8 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
  # Past the last row a shot can reach, a pickup turns into a faint ghost.
  tint.a=lerpf(1,.13,smoothstep(OUT_OF_REACH-6,OUT_OF_REACH+22,item.y))
  goods.set_instance_color(slot,tint)
+ # A heart nobody needs loses its colour: struck below zero.
+ if kind==2 and item.blocked: struck=-1.0
  goods.set_instance_custom_data(slot,Color(kind,struck,1-float(item.hp)/item.maximum,float((i*7+lane)%10)/10))
  # The lid throws light up onto the number, the same for every pickup.
  var n:=beams.visible_instance_count
@@ -1169,6 +1171,7 @@ func _ready():
  haze.gradient.offsets=PackedFloat32Array([0,.4,1])
  haze.gradient.colors=PackedColorArray([Color.WHITE,Color(1,1,1,.45),Color(1,1,1,0)])
  drop=preload("res://stage/drop.gd").new(self,haze)
+ runway=preload("res://stage/runway.gd").new(self)
  init_threats()
  wrecks=preload("res://stage/wreck.gd").new(self,march.get_shader_parameter("sheet"))
  thresher=preload("res://stage/thresher.gd").new(self,BOSS_HEIGHT)
@@ -1803,6 +1806,7 @@ var hop:=-1.0
 # Light of a new power on her and the squad.
 var surge:=Color(0,0,0,0)
 # Seconds since the last boss fell, for the victory spin. Negative is off.
+var runway:RefCounted
 var drop
 var row_was:=0.0
 var cheer:=-1.0
@@ -1835,6 +1839,7 @@ func sync(b:Battle,x:float,formation):
  for each in [film,nyx_film]:
   each.bare=b.bare()
   each.stride=climbing
+ runway.sync(b,self)
  drop.sync(b,actor_world(Battle.WEAPON_SPOT.x,Battle.WEAPON_SPOT.y),hero.position+Vector3.UP*3.2)
  film.paint.set_shader_parameter("surge",surge)
  film.hop=hop

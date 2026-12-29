@@ -23,7 +23,9 @@ if mode == 'request':
         out.update({'additionalContext': why + ' For video: the first picture must have passed the art check and have his approval.'} if video else {'permissionDecision': 'deny', 'permissionDecisionReason': why})
         print(json.dumps({'hookSpecificOutput': out}))
 elif mode == 'session':
-    for f in ('docs/art-check.md', 'art/characters/LOCKS.md'): print(open(os.path.join(ROOT, f)).read())
+    for f in ('docs/queue.md', 'docs/art-check.md', 'art/characters/LOCKS.md'): print(open(os.path.join(ROOT, f)).read())
 elif mode == 'remind':
+    work = open(os.path.join(ROOT, 'docs/queue.md')).read().split('## In work')[-1].split('## ')[0]
+    print('Queue (docs/queue.md): a new request goes to the end of the list in that file, finish what is in work first, look there for the next item. Only "front of the line" jumps ahead. In work now: ' + ' '.join(work.split())[:300])
     print('Questions to Stephen: ALWAYS the pop-up with ready answers, one at a time, recommended first, with its picture or video sent in the step DIRECTLY before it and nothing in between, every time, also when it was shown before. The answers go in the pop-up, not in the picture. NEVER a question in the text of a message, not even at the end. ')
     print('Bullet Belles character art: attach the sheet, paste the lock, weapon held naturally and pointing where she faces (facing us = toward the viewer; at rest muzzle up, never on the ground), compare enlarged with the sheet, second look, then Stephen approves. docs/art-check.md')

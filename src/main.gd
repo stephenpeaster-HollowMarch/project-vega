@@ -554,8 +554,10 @@ func _physics_process(dt):
    taps.append(place)
    if place>0:
     b.mark(place-1)
-    switched_at=b.time
+    var chosen=b.marked_foe()
     switched_back=b.marked<0
+    # Runners come often: no big words for them.
+    if chosen==null or Battle.hangs_back(chosen): switched_at=b.time
     if switched_back:
      sound.play("lock",-1,.72)
      sound.play("gate",-13,1.5)
@@ -768,6 +770,12 @@ func steer(pos: Vector2, pressed: bool):
    pending_mark=foe.id
    tapped_at=battlefield.foe_screen(foe)
    hold_point=pos
+   # She runs onto his lane by herself.
+   if not Battle.hangs_back(foe):
+    steer_keys.clear()
+    formation.goal=roundf(clampf(Battle.Foes.lane_at(foe.x),Formation.MIN_X,Formation.MAX_X))
+    b.lane=1
+    drag_live=false
    if lesson.phase!=lesson.OFF:
     lesson.finish(save_records)
     sound.thaw()
@@ -1223,6 +1231,24 @@ func draw_shell_warning():
   label(345,776,"%.1f s"%(ceilf(10*left)/10),19,tint)
   draw_rect(Rect2(157,785,226*left/Battle.Foes.SHELL_TIME,3),tint)
 
+# A signal flare over the gate for every runner that sets out.
+func flare(x:float,age:float):
+ if age>3.4: return
+ var up:=clampf(age/.5,0,1)
+ var gate:Vector2=battlefield.on_glass(battlefield.foe_world(x,115))
+ var sky:=gate-Vector2(0,150*(1-pow(1-up,2)))+Vector2(sin(age*2.1)*3,maxf(0,age-.6)*13)
+ var fade:=1-smoothstep(1.9,3.4,age)
+ for i in 9: reactions.glow(self,gate.lerp(sky,i/9.0),Vector2.ONE*(9+i*1.3),Color(1,.5,.25,.5*fade*(i/9.0)*(1-smoothstep(.5,1.6,age))))
+ var pop:=clampf((age-.45)/.18,0,1)
+ var burn:=.85+.15*sin(age*47)
+ reactions.glow(self,sky,Vector2.ONE*(36+190*pop*burn),Color(1,.26,.12,.8*fade*maxf(.3,pop)))
+ draw_circle(sky,(3+8*pop)*burn,Color(1,.20,.10,.9*fade),true,-1,true)
+ draw_circle(sky,(1.5+4.5*pop)*burn,Color(1,.96,.86,fade),true,-1,true)
+ reactions.glow(self,sky,Vector2.ONE*(18+30*pop*burn),Color(1,.95,.82,fade))
+ for i in 7:
+  var fall:=fmod(age*1.3+i*.37,1.0)
+  if pop>=1: draw_circle(sky+Vector2(sin(i*2.4+age)*9*fall,64*fall),1.7*(1-fall),Color(1,.75,.4,fade*(1-fall)))
+
 func draw_threats():
  for foe in b.foes.active:
   var top:Vector2=battlefield.foe_screen(foe)
@@ -1230,8 +1256,11 @@ func draw_threats():
   if runner:
    var beat:=.5+.5*sin(b.time*18)
    reactions.glow(self,top,Vector2.ONE*(56+foe.y*.12),Color("ff6a1e",.35+.35*beat))
+   if b.fierce: flare(foe.x,b.time-foe.born)
   var head:Vector2=battlefield.on_glass(battlefield.foe_world(foe.x,foe.y)+Vector3.UP*(battlefield.WALKER_TALL*1.05 if not runner else 6.0))
   if b.time-foe.born<.4: continue
+  # Until he is tapped the word TAP stands here.
+  if b.fierce and runner and foe.id!=b.marked: continue
   var bar:=Rect2(head.x-24,head.y-8,48,6)
   draw_rect(bar.grow(1.5),INK)
   draw_rect(Rect2(bar.position,Vector2(48.0*foe.hp/foe.maximum,6)),RED if not runner else Color("ffcf2e"))
@@ -1281,10 +1310,13 @@ func draw_threats():
 # Who a tap means: the nearest enemy that hangs back, with room for a thumb.
 func walker_at(pos:Vector2):
  var found=null
- var best:=58.0
+ var best:=1.0
  for foe in b.foes.active:
-  if not Battle.hangs_back(foe) or foe.y<Battle.MARK_FROM: continue
-  var away:=pos.distance_to(battlefield.foe_screen(foe))
+  if not Battle.can_mark(foe): continue
+  # He is fast, so he is easier to hit, and most of all just ahead of him.
+  var fast:=not Battle.hangs_back(foe)
+  var from:Vector2=battlefield.foe_screen(foe)+(Vector2(0,14) if fast else Vector2.ZERO)
+  var away:=pos.distance_to(from)/(82.0 if fast else 58.0)
   if away<best:
    best=away
    found=foe
@@ -1385,12 +1417,13 @@ func draw_switch():
 # Back-line enemies wear a target ring. Marked ones wear a lock.
 func draw_marks():
  for foe in b.foes.active:
-  if not Battle.hangs_back(foe) or foe.y<Battle.MARK_FROM: continue
+  if not Battle.can_mark(foe): continue
+  var fast:=not Battle.hangs_back(foe)
   var at:Vector2=battlefield.foe_screen(foe)
   var locked:bool=foe.id==b.marked
   var beat:float=.5+.5*sin(b.time*(12 if locked else 5))
   var tint:=Color("ff4f3e") if locked else Color("ffd23e")
-  var r:float=34.0+(3*beat if locked else 5*beat)
+  var r:float=(34.0 if not fast else lerpf(24,54,clampf((foe.y-115)/545.0,0,1)))+(3*beat if locked else 5*beat)
   reactions.glow(self,at,Vector2.ONE*r*3.2,Color(tint,.30+.2*beat))
   for pass_id in 2:
    var ink:=Color(INK,.8) if pass_id==0 else tint
@@ -1404,10 +1437,10 @@ func draw_marks():
    var from:Vector2=battlefield.muzzle(x,b.hero)
    draw_line(from,at,Color(tint,.16),11,true)
    draw_line(from,at,Color(tint,.55),2.5,true)
-  if locked:
+  if locked and not fast:
    var row:float=clampf(battlefield.enemy_screen(270,b.threats[b.head]).y if b.head<b.threats.size() else 380.0,300,430)
    label(270,row,"TAP FRONT LINE TO SWITCH BACK" if touch_seen else "CLICK FRONT LINE TO SWITCH BACK",15,Color("9fe8ff",.75+.25*beat))
-  elif foe.y>200: label(at.x,at.y-r-9,"TAP" if touch_seen else "CLICK",15,tint)
+  elif not locked and foe.y>(200 if not fast else 130): label(at.x,at.y-r-9,"TAP" if touch_seen else "CLICK",15,tint)
 
 # Time stands still and the words type themselves in, left to right.
 # The grade and the words sit on their own layer above everything else.

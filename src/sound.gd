@@ -147,7 +147,7 @@ func _process(dt:float):
   if name!=track and player.volume_db<=-59: player.stop()
 
 func reset(b):
- seen={"shot":b.shot_number,"strike":b.last_strike,"left":0.0,"stage":b.stage,"boss":b.boss>0,"boost":0.0,"picked":b.picked_at,"orbital":b.orbital_at,"shells":0,"blast":-10.0,"result":""}
+ seen={"shot":b.shot_number,"strike":b.last_strike,"left":0.0,"stage":b.stage,"boss":b.boss>0,"boost":0.0,"picked":b.picked_at,"orbital":b.orbital_at,"shells":0,"blast":-10.0,"runner":-10.0,"result":""}
 
 # A muted phone still tells her what matters. Browsers without a motor ignore it.
 var shaker
@@ -274,6 +274,11 @@ func listen(b):
   duck=9
  if b.foes.shells.size()>seen.shells: play("mortar",-9)
  seen.shells=b.foes.shells.size()
+ # A runner sets out: three bells, lower for the left lane, higher for the right.
+ for foe in b.foes.active:
+  if foe.kind!=b.Foes.Kind.RUNNER or not b.fierce or foe.born<=seen.runner: continue
+  seen.runner=foe.born
+  play("runner",-5,1.0+(foe.x-270)/54.0*.122)
  for event in b.foes.blasts:
   if event.at<=seen.blast: continue
   seen.blast=event.at
