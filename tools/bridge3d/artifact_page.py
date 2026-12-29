@@ -1,4 +1,6 @@
 import sys
+gzip_engine = "--gzip-engine" in sys.argv[1:]
+if gzip_engine: sys.argv.remove("--gzip-engine")
 p=sys.argv[1]; s=open(p).read()
 pieces=int(sys.argv[2]) if len(sys.argv)>2 else 2 # how many files the game was split into
 s=s.replace('"ensureCrossOriginIsolationHeaders":true','"ensureCrossOriginIsolationHeaders":false')
@@ -62,4 +64,24 @@ s=s.replace('initial-scale=1.0">','initial-scale=1.0, viewport-fit=cover">')
 assert s.count('</body>')==1
 s=s.replace('</body>',notes+'\n\t</body>')
 s=s.replace('PIECES',str(['game%d.bin'%i for i in range(pieces)]))
+if gzip_engine:
+ import gzip
+ folder=pathlib.Path(p).parent
+ marker="  const parts = await Promise.all("
+ if s.count(marker)!=1: raise ValueError("Unknown artifact template")
+ raw=(folder/"index.wasm").read_bytes()
+ if raw[:4]!=b"\0asm": raise ValueError("Missing WASM header")
+ compressed=gzip.compress(raw,compresslevel=9,mtime=0)
+ if gzip.decompress(compressed)!=raw: raise ValueError("Engine round trip failed")
+ (folder/"engine-gzip.bin").write_bytes(compressed)
+ s=s.replace(marker,"""  if (!pack && typeof DecompressionStream === 'function') {
+   try {
+    const decoder = new DecompressionStream('gzip');
+    const response = await real('engine-gzip.bin');
+    if (response.ok && response.body) {
+     return new Response(response.body.pipeThrough(decoder), { headers: { 'Content-Type': type } });
+    }
+   } catch (error) { console.warn('Using split engine files', error); }
+  }
+"""+marker)
 open(p,'w').write(s)
