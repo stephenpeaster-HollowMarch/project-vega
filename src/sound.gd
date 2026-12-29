@@ -6,7 +6,7 @@ const Battle=preload("res://src/battle.gd")
 const DIR:="res://assets/audio/"
 const VOICES:=16
 # Shortest gap between two plays of one sound, in seconds.
-const GAPS:={"crunch":.09,"squad":.075,"vega":.05,"pickup":.08,"boom":.10,"hurt":.25,"warning":.5}
+const GAPS:={"pop":.12,"trap":.3,"crunch":.09,"squad":.075,"vega":.05,"pickup":.08,"boom":.10,"hurt":.25,"warning":.5}
 var streams:={}
 var voices:Array[AudioStreamPlayer]=[]
 var players:={}
@@ -100,6 +100,9 @@ func sample(name:String)->AudioStream:
  if not streams.has(name): streams[name]=load(DIR+name+".ogg")
  return streams[name]
 
+# Some recordings are much hotter than others. This brings them level, measured
+# against the music: pickups a little above it, wins more, danger clearly.
+const TRIM:={"od_start":-11,"od_end":-11,"hurt":-6,"vega_ready":-7,"nyx_ready":-7,"h_laser":-6,"h_train":-6,"freed":-6,"warning":-3,"vega_win1":-6,"vega_win2":-6,"vega_win3":-6,"nyx_win1":-6,"nyx_win2":-6,"nyx_win3":-6,"cheer_vega":-5,"cheer_nyx":-5,"trap":-3,"well_in":-5,"well_storm":-5,"well_shot":-5,"well_out":-4,"orbital":-4,"d_beam":-4,"d_blast":-3}
 func play(name:String,volume:=0.0,pitch:=1.0,wobble:=.0):
  if muted or not is_inside_tree(): return
  if clock-float(last_play.get(name,-10.0))<float(GAPS.get(name,.03)): return
@@ -111,7 +114,7 @@ func play(name:String,volume:=0.0,pitch:=1.0,wobble:=.0):
    break
   if voice.get_playback_position()>pick.get_playback_position(): pick=voice
  pick.stream=sample(name)
- pick.volume_db=volume
+ pick.volume_db=volume+TRIM.get(name,0)
  pick.pitch_scale=maxf(.2,pitch+rng.randf_range(-wobble,wobble))
  pick.play()
 
@@ -133,14 +136,14 @@ func _process(dt:float):
   ending+=dt
   for beat in [[.35,-8,1.1],[.62,-7,.95],[.85,-6,1.05],[1.03,-5,.9],[1.25,1,.62],[1.42,-3,.8]]:
    if was<beat[0] and ending>=beat[0]: play("boom",beat[1],beat[2])
-  if was<2.6 and ending>=2.6: play("stage_clear",-3)
+  if was<1.55 and ending>=1.55: play("win",-1)
   if was<3.15 and ending>=3.15: win_line(seen.get("hero",0),2)
   if ending>3.4: ending=-1.0
  duck=move_toward(duck,0,dt*9)
  for name in players:
   var player:AudioStreamPlayer=players[name]
   if not player.playing: continue
-  var level:=(-13.0 if name=="menu" else -14.5 if name=="overdrive" else -15.0)-duck if name==track else -60.0
+  var level:=(-13.0 if name=="menu" else -20.0 if name=="overdrive" else -15.0)-duck if name==track else -60.0
   player.pitch_scale=move_toward(player.pitch_scale,.34 if icy else 1.0,dt*(1.1 if icy else 2.4))
   if icy: level-=9
   player.volume_db=move_toward(player.volume_db,level,dt*(70 if level>player.volume_db else 45))
@@ -159,6 +162,18 @@ func buzz(pattern:Array,rank:=0.0):
  if shaker: shaker.play(",".join(pattern.map(func(n): return str(n))))
 
 # Called once per simulated tick.
+# Pickups in a row climb a ladder of notes, like a win building up on a slot
+# machine. Every note is at home in the music, a step lower under a boss.
+const LADDER:=8
+const ROW_FOR:=4.5 # seconds until the ladder starts again
+var rung:=0
+var rung_at:=-10.0
+func tuned()->float: return .891 if track=="boss" else 1.0
+func climb(volume:=-5.0):
+ rung=0 if clock-rung_at>ROW_FOR else mini(rung+1,LADDER-1)
+ rung_at=clock
+ play("step%d"%(rung+1),volume,tuned())
+
 func listen(b):
  if seen.is_empty(): reset(b)
  seen.hero=b.hero
@@ -179,21 +194,29 @@ func listen(b):
   play("drum",-6,.9)
  if b.shot_number!=seen.shot:
   seen.shot=b.shot_number
-  if b.hero==Battle.Hero.NYX: play("nyx",-11,1.0,.05)
-  else: play("vega",-15,1.0 if b.boost<=0 else .80,.07)
-  if b.firing_squad>0: play("squad",-26+9*sqrt(minf(300,b.firing_squad)/300.0),1.0,.09)
-  if b.impact_count>0: play("crunch",-21+minf(6,b.impact_count*.5),1.0,.16)
+  if b.hero==Battle.Hero.NYX: play("nyx",-15,1.0,.05)
+  else: play("vega",-19,1.0 if b.boost<=0 else .80,.07)
+  if b.firing_squad>0: play("squad",-30+9*sqrt(minf(300,b.firing_squad)/300.0),1.0,.09)
+  if b.impact_count>0: play("pop",-19+minf(5,b.impact_count*.4),1.0,.16)
  if b.belt and b.fierce and b.gained>1 and b.belt.last_hit and b.belt.last_hit.effect>0 or b.gained>0 and b.belt and b.fierce and b.belt.last_hit and b.belt.last_hit.effect==-1:
-  play("bars",-3,1.12 if b.gained<8 else .95)
-  play("freed",-15+minf(7,b.gained*.25),1.0,.05)
- elif b.gained>0 and not (b.powers.count(5)>0 and b.gained==1 and b.fired_lane==1): play("pickup",-9 if b.opened else -14,1.0 if b.opened else 1.18,.02)
- elif b.scored>0: play("pickup",-8,1.32)
- elif b.bonus!="": play("pickup",-8,.86)
+  if b.belt.last_hit.effect==-1:
+   play("double",-3,tuned())
+   duck=maxf(duck,7)
+   rung_at=clock
+  else: climb()
+  play("freed",-22+minf(6,b.gained*.2),1.0,.05)
+ elif b.gained>0 and not (b.powers.count(5)>0 and b.gained==1 and b.fired_lane==1): climb(-6 if b.opened else -10)
+ elif b.scored>0:
+  play("gem",-7,tuned())
+  climb(-10)
+ elif b.bonus!="":
+  play("heart" if "HP" in b.bonus else "gem",-4,tuned())
+  rung_at=clock
  if b.obstacle.born!=seen.get("obstacle",INF):
   seen.obstacle=b.obstacle.born
   play("h_train" if b.obstacle.train else "h_laser",-3)
   play("warning",-6,.8)
- if b.obstacle_passed>=0 and b.time-b.obstacle_passed<.001: play("pickup",-3,1.5)
+ if b.obstacle_passed>=0 and b.time-b.obstacle_passed<.001: play("gem",-4,tuned()*1.12)
  if b.special and b.special_on:
   if b.special.serial!=seen.get("special",-1):
    seen.special=b.special.serial
@@ -224,8 +247,7 @@ func listen(b):
   var gone:float=b.time-knocked_at
   for beat in [[.35,-8,1.1],[.62,-7,.95],[.85,-6,1.05],[1.03,-5,.9],[1.25,1,.62],[1.42,-3,.8]]:
    if gone>=beat[0] and knocked_at+beat[0]>heard: play("boom",beat[1],beat[2])
-  if gone>=1.4 and knocked_at+1.4>heard: play("defeated",0)
-  if gone>=2.6 and knocked_at+2.6>heard: play("stage_clear",-4)
+  if gone>=1.4 and knocked_at+1.4>heard: play("win",-1)
   if gone>=3.15 and knocked_at+3.15>heard: win_line(b.hero,b.stage-1)
   heard=b.time
   if gone<2.4: duck=maxf(duck,16)
@@ -233,7 +255,7 @@ func listen(b):
  var full:bool=b.charge>=1
  if full and not seen.get("full",false) and b.fierce:
   play(["vega_ready","nyx_ready"][b.hero],1)
-  play("powerup",-7)
+  play("gem",-6,.75)
   duck=maxf(duck,10)
  seen.full=full
  if b.boost>seen.boost+.01:
@@ -272,7 +294,7 @@ func listen(b):
  if b.picked_at!=seen.picked:
   seen.picked=b.picked_at
   play("gate",-7)
-  play("powerup",-3)
+  play("double",-4,tuned())
   duck=13
  if b.orbital_at!=seen.orbital:
   seen.orbital=b.orbital_at
@@ -288,8 +310,12 @@ func listen(b):
  for event in b.foes.blasts:
   if event.at<=seen.blast: continue
   seen.blast=event.at
-  play("boom",-3 if event.hurt and b.wounds>0 else -11,1.0,.08)
- if b.wounds: play("hurt",-5)
+  play("boom",-6 if event.hurt and b.wounds>0 else -16,1.0,.08)
+  # Something on the belt that should have been left alone.
+  if event.kind in [4,5] and event.hurt:
+   play("trap",-3)
+   rung_at=-10.0
+ if b.wounds: play("hurt",-2)
  if b.result!="" and seen.result=="":
   seen.result=b.result
   if b.result=="Bridge secured":
@@ -313,16 +339,13 @@ func thaw():
  play("lock",-2,1.25)
 
 # What she shouts as she turns round after a boss. One fixed voice for each
-# hero, see docs/voices.md. Nyx has hers still to come.
+# hero, see docs/voices.md.
 func win_line(hero:int,boss:int):
- if hero!=0:
-  play("cheer_nyx",2)
-  return
- play(["vega_win1","vega_win2","vega_win3"][clampi(boss,0,2)],4)
+ play("%s_win%d"%[["vega","nyx"][hero],clampi(boss,0,2)+1],4)
  duck=14
 
 func milestone(count:int,hero:=0):
  # She cheers as she leaves the ground.
  play("cheer_nyx" if hero==1 else "cheer_vega",1,1.0,.03)
- play("milestone",0,1.0+.03*(count/50-2))
+ play("hundred",-3,tuned())
  duck=10

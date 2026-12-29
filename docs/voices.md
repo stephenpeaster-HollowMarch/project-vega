@@ -16,7 +16,8 @@ it's done!", vega_win3 "We did it! Woohoo!", cheer_vega "Yes!", vega_ready
 
 vega_back "Yeah! I'm back!", vega_nofair "Hmph! No fair!".
 
-Nyx's lines so far: nyx_back "Heh! Miss me?", nyx_nofair "Tch! No fair!", nyx_ready "Black hole, ready!".
-nyx.ogg and cheer_nyx.ogg are older sounds in another voice.
+Nyx's lines so far: nyx_back "Heh! Miss me?", nyx_nofair "Tch! No fair!", nyx_ready "Black hole, ready!",
+nyx_win1 "Ha! Too easy!", nyx_win2 "Woohoo! Boom, baby!", nyx_win3 "Yes! We did it! Who's next?", cheer_nyx "Yes!".
+nyx.ogg is her gun, not a voice.
 
 Announcer lines so far: a_continue "Continue?", a_9 to a_0, a_over "Game over!".
