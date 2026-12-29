@@ -89,15 +89,40 @@ func draw_world(canvas,reactions,since:float,at:Vector2,wide:float,tint:Color):
   var gone:=clampf(1-late/1.3,0,1)
   canvas.draw_line(tip-way*(16+60*gone),tip,Color(tint if k%2 else Color("ffd98a"),gone),(3+5*rnd(k,9))*gone+.5,true)
 
-# Letters over the middle of the burst.
-func draw_word(canvas,since:float,font:Font):
+# His name and one word, on a band across the middle of the burst.
+const LETTERS:=preload("res://assets/arcade/letters.png")
+static func pixels(canvas,at:Vector2,words:String,size:float,top:Color,low:Color,side:Color):
+ var order:=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?!.-^v:+><"
+ var step:=size*.80
+ for pass_no in [0,1,2]:
+  var x:=at.x-words.length()*step*.5
+  for c in words:
+   var k:=order.find(c)
+   if k>0:
+    var cell:=Rect2((k%16)*64,(k/16)*64,64,64)
+    var box:=Rect2(x-size*.10,at.y,size,size)
+    if pass_no==0:
+     # A thick edge towards the lower right makes the letters solid.
+     for n in range(4,0,-1): canvas.draw_texture_rect_region(LETTERS,Rect2(box.position+Vector2(.5,1)*n*size*.022,box.size),cell,Color(side*(1.0 if n<4 else .3),side.a))
+    elif pass_no==1: canvas.draw_texture_rect_region(LETTERS,box,cell,top)
+    else: canvas.draw_texture_rect_region(LETTERS,Rect2(box.position+Vector2(0,size*.5),Vector2(size,size*.5)),Rect2(cell.position+Vector2(0,32),Vector2(64,32)),low)
+   x+=step
+
+func draw_word(canvas,since:float,_font:Font,who:="BOSS"):
  var age:=since-BURST-.12
- if age<0 or age>1.25: return
- var out:=1-smoothstep(1.0,1.25,age)
- var grow:=lerpf(4.2,1.0,pow(minf(1,age/.13),2))+.05*sin(clampf((age-.13)/.3,0,1)*TAU)
- var text:="K.O."
- var wide:=font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,170).x
- canvas.draw_set_transform(Vector2(270,360),-.06,Vector2.ONE*grow)
- for step in [[40,Color("0a1020",out)],[22,Color("ff3a1e",out)]]: canvas.draw_string_outline(font,Vector2(-wide*.5,58),text,HORIZONTAL_ALIGNMENT_LEFT,-1,170,step[0],step[1])
- canvas.draw_string(font,Vector2(-wide*.5,58),text,HORIZONTAL_ALIGNMENT_LEFT,-1,170,Color("fff4c8",out))
+ if age<0 or age>1.75: return
+ var out:=1-smoothstep(1.5,1.75,age)
+ var slam:=pow(1-clampf(age/.14,0,1),2)
+ var open:=smoothstep(0,.10,age)
+ canvas.draw_set_transform(Vector2(270,352),-.05,Vector2.ONE)
+ canvas.draw_rect(Rect2(-400,-92*open,800,196*open),Color(.04,.024,.09,.90*out))
+ for y in [-100.0,104.0]: canvas.draw_rect(Rect2(-400,y*open,800,8),Color(Color("ffd23a"),out))
+ canvas.draw_set_transform(Vector2(270,352),-.05,Vector2.ONE*(1+2.6*slam))
+ var fit:=minf(64,520.0/(who.length()*.80))
+ pixels(canvas,Vector2(0,-74),who,fit,Color(1,1,1,out),Color(1,.60,.50,out),Color(.63,.06,.19,out))
+ if age>.22:
+  var second:=pow(1-clampf((age-.22)/.14,0,1),2)
+  var blink:=1.0 if fmod(age,.18)<.12 or age>1.0 else .72
+  canvas.draw_set_transform(Vector2(270,352),-.05,Vector2.ONE*(1+2.6*second))
+  pixels(canvas,Vector2(0,8),"DEFEATED",78,Color(1,.96,.52,out*blink),Color(1,.64,.10,out*blink),Color(.75,.19,.03,out))
  canvas.draw_set_transform(Vector2.ZERO)

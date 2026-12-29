@@ -16,7 +16,7 @@ const PAGES:={
   ["Raider horde",RED,"spawn",0],["Mortar walker",RED,"spawn",1],["Bomb runner",RED,"spawn",2],["Laser gates",RED,"spawn",3],["War train",RED,"spawn",4],
   ["Hazard barrel",RED,"spawn",5],["Bursting reactor",RED,"spawn",6],["Soldier cage",GOLD,"spawn",7],["Double cage",GOLD,"spawn",8],["Heart",GREEN,"spawn",9],
   ["Skill orb",VIOLET,"spawn",10],["Gem",BLUE,"spawn",11],["Power gates",VIOLET,"spawn",12]]],
- "wave":["JUMP TO A WAVE",[["Wave 1",GREEN,"wave",0],["Wave 2",GREEN,"wave",1],["Wave 3",GREEN,"wave",2]]],
+ "wave":["JUMP TO A WAVE",[["Wave 1",GREEN,"wave",0],["Wave 2",GREEN,"wave",1],["Wave 3",GREEN,"wave",2],["She goes down",RED,"fall",0]]],
  "boss":["JUMP TO A BOSS",[["Dreadnought",RED,"boss",0],["Hive Queen",VIOLET,"boss",1],["Thresher",GOLD,"boss",2],["NEW: Missile rain",GREEN,"move",0],["NEW: Twin lasers",GREEN,"move",3],["NEW: Visor laser",GREEN,"move",1],["NEW: Cannon volley",GREEN,"move",2],["NEW: All three",GREEN,"move",-1]]]}
 var page:="home"
 var font:Font

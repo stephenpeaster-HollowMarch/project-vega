@@ -194,6 +194,7 @@ func listen(b):
   var gone:float=b.time-knocked_at
   for beat in [[.35,-8,1.1],[.62,-7,.95],[.85,-6,1.05],[1.03,-5,.9],[1.25,1,.62],[1.42,-3,.8]]:
    if gone>=beat[0] and knocked_at+beat[0]>heard: play("boom",beat[1],beat[2])
+  if gone>=1.4 and knocked_at+1.4>heard: play("defeated",0)
   if gone>=2.6 and knocked_at+2.6>heard: play("stage_clear",-1)
   heard=b.time
   if gone<2.4: duck=maxf(duck,16)

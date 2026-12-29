@@ -108,6 +108,7 @@ var pending_release:=false
 var switched_at:=-10.0
 var switched_back:=false
 var tapped_at:=Vector2(270,400)
+var arcade=preload("res://src/arcade.gd").new()
 var dark_world=preload("res://src/dark_world.gd").new()
 var storm=preload("res://src/storm.gd").new()
 var embers=preload("res://src/embers.gd").new()
@@ -154,6 +155,7 @@ const EXIT_RUN = Rect2(68,538,404,64)
 
 # Everything a fresh run needs, for the deploy button and the test menu.
 func begin_run():
+ cabinet_shown=false
  feedback.pace.clear()
  dev_used=false
  dev_raiders=0
@@ -222,6 +224,11 @@ func dev_choice(what:String,value:int):
    b.health=5
    b.charge=1
   "wave","boss": dev_jump(value,what=="boss")
+  "fall":
+   # Straight to the end of a losing run, to look at the screens after it.
+   b.health=0
+   b.result="Vega fell"
+   finish_time=0
   "spawn": dev_spawn(value)
   "move":
    dev_jump(0,true)
@@ -362,7 +369,30 @@ func _ready():
  RenderingServer.frame_post_draw.connect(note_work)
  if save_records and FileAccess.file_exists("user://muted.txt"): sound.set_muted(true)
  if save_records and FileAccess.file_exists("user://shake.txt"): shake_step=clampi(int(FileAccess.get_file_as_string("user://shake.txt")),0,2)
+ arcade.table=arcade.Scores.new("user://scores.json" if save_records else "")
+ arcade.sound=func(n,v:=0.0,p:=1.0): sound.play(n,v,p)
+ arcade.again.connect(play_again)
+ arcade.leave.connect(go_to_menu)
+ arcade.comment.connect(func(): feedback.open(self))
+ add_child(arcade)
+ move_child(feedback,-1)
  sound.music("menu")
+
+func play_again():
+ select(selected)
+ steer(Vector2(270,700),true)
+
+func go_to_menu():
+ select(0)
+ menu.show()
+ sound.music("menu")
+
+# Out of coins, or the bridge is won: over to the cabinet, once for each run.
+var cabinet_shown:=true
+func show_cabinet():
+ if cabinet_shown or not in_3d() or not b.fierce or not playing or b.result=="" or finish_time>=0: return
+ cabinet_shown=true
+ arcade.open(selected,b.score(),b.result=="Bridge secured",not dev_used)
 
 # How strongly the picture shakes: full, low or not at all.
 var shake_step:=0
@@ -400,6 +430,7 @@ func _process(_dt):
   var duration:float=VICTORY_TIME if b.result=="Bridge secured" else (last_stand.TIME if in_3d() else BREACH_TIME)
   if finish_time>=duration: finish_time=-1
   queue_redraw()
+ show_cabinet()
  if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   feedback.frame(b)
   if in_3d() and quality.frame(_dt,busy_us/1e6):
@@ -773,6 +804,9 @@ func _input(e):
  # Godot mirrors the first finger as a mouse. Drop its motion as well as its
  # clicks, or a finger resting on the ability button also steers.
  if (click or e is InputEventMouseMotion) and e.device==InputEvent.DEVICE_ID_EMULATION: return
+ if arcade.handle(e):
+  get_viewport().set_input_as_handled()
+  return
  if menu.visible:
   if click and e.pressed: sound.play("click",-10)
   menu.handle(e)
@@ -2165,8 +2199,8 @@ func _draw():
   label(74,35,"‹ Menu",20,BLUE)
   label(270,95,"01   /   OPERATION BREAKWATER",17,BLUE)
   label(270,164,"BULLET BELLES",51)
-  var outcome = "Nyx fell" if selected==1 and b.result=="Vega fell" else b.result
-  if b.result=="Boss broke through": outcome=PILOTS[selected]+" FELL"
+  var outcome = PILOTS[selected]+" IS DOWN" if b.result=="Vega fell" else b.result
+  if b.result=="Boss broke through": outcome=PILOTS[selected]+" IS DOWN"
   label(270,213,outcome if playing else "Choose your commander",25,accent)
   label(270,250,(("%s   /   " % Battle.LEVELS[level] if battlefield else "")+"%d kills   /   %.2f s" % [b.kills,b.time]) if playing else "Hold the bridge. Defeat all three bosses." if battlefield else "Hold the bridge. Defeat the boss.",18)
   if playing and b.result=="Bridge secured":
@@ -2228,7 +2262,7 @@ func draw_knockout(since:float):
  var fallen:int=b.stage if b.result!="" else b.stage-1
  var tint:Color=[Color("ff3a34"),Color("a04dff"),Color("ffb21e")][clampi(fallen,0,2)]
  knockout.draw_world(self,reactions,since,ko_at,ko_wide,tint)
- knockout.draw_word(self,since,display_font)
+ knockout.draw_word(self,since,display_font,Battle.BOSS_NAMES[b.stage if b.result=="Bridge secured" else maxi(0,b.stage-1)])
 
 func draw_victory(accent:Color):
  if not in_3d():
@@ -2293,7 +2327,7 @@ func draw_breach():
  label(454,35,"Comment",20,BLUE)
  draw_rect(Rect2(0,859,540,101),INK)
  portrait.paint(self,Rect2(12,866,86,86),Portrait.Face.WARNING,selected==Battle.Hero.NYX)
- label(318,902,PILOTS[selected]+" FELL" if boss else "DRONE BREAKTHROUGH",23,RED)
+ label(318,902,PILOTS[selected]+" IS DOWN" if boss else "DRONE BREAKTHROUGH",23,RED)
  label(318,933,loss_detail(),18)
 
 func draw_summary(won:bool,accent:Color):

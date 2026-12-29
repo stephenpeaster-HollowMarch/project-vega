@@ -29,7 +29,7 @@ func show_at(at:float,who:String,spot:Vector2):
  age=at
  visible=at>=0
  if at<0: return
- title=who+" HAS FALLEN"
+ title=who+" IS DOWN"
  var view:=get_viewport()
  var whole:=Vector2(view.get_visible_rect().size)
  # The road keeps its shape in any window, so find where it sits.

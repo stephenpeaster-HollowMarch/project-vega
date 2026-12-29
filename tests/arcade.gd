@@ -1,0 +1,82 @@
+extends SceneTree
+const Arcade=preload("res://src/arcade.gd")
+const Scores=preload("res://src/scores.gd")
+var heard:=[]
+var calls:={"again":0,"leave":0}
+
+func tap(a,at:Vector2):
+ var e:=InputEventScreenTouch.new()
+ e.pressed=true
+ e.position=at
+ assert(a.handle(e))
+
+func wait(a,seconds:float):
+ for i in ceili(seconds*60): a._process(1.0/60)
+
+func fresh(path:=""):
+ var a=Arcade.new()
+ a.table=Scores.new(path)
+ a.sound=func(n,_v:=0.0,_p:=1.0): heard.append(n)
+ a.again.connect(func(): calls.again+=1)
+ a.leave.connect(func(): calls.leave+=1)
+ root.add_child(a)
+ a.set_process(false)
+ return a
+
+func _init(): call_deferred("run")
+func run():
+ var file:="user://arcade-test.json"
+ if FileAccess.file_exists(file): DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+ # The button does nothing before the coin. After it, one slap starts again.
+ var a=fresh(file)
+ a.open(0,21350,false)
+ wait(a,1)
+ tap(a,Vector2(270,800))
+ wait(a,1)
+ assert(calls.again==0 and a.show==a.Show.CONTINUE)
+ tap(a,a.COIN)
+ assert(heard.has("coin"))
+ tap(a,Vector2(270,800))
+ wait(a,.2)
+ assert(calls.again==0) # the coin is still falling
+ wait(a,14) # and the clock has stopped
+ assert(a.show==a.Show.CONTINUE)
+ tap(a,Vector2(270,800))
+ wait(a,.5)
+ assert(calls.again==1 and a.show==a.Show.OFF and heard.has("slap"))
+ assert(not a.handle(InputEventScreenTouch.new()))
+ # No coin: ten seconds, then the cabinet asks for three letters.
+ a.open(0,21350,false)
+ wait(a,a.COUNT+.1)
+ assert(a.show==a.Show.BOARD and a.row==2 and a.typing)
+ wait(a,2)
+ tap(a,a.arrow(0,-1).get_center())
+ tap(a,a.arrow(2,1).get_center())
+ tap(a,a.done_box().get_center())
+ var name_now:String=a.table.rows[2][0]
+ assert(a.table.rows[2][1]==21350 and a.table.rows[2][2] and not a.typing and name_now.length()==3 and name_now!="AAA")
+ assert(a.table.rows.size()==10 and heard.has("jingle"))
+ # It dives back in, and the running game already gets the taps.
+ tap(a,a.CAB_BUTTON.get_center())
+ wait(a,.4)
+ assert(calls.again==2 and a.show==a.Show.DIVE and not a.handle(InputEventScreenTouch.new()))
+ wait(a,1.2)
+ assert(a.show==a.Show.OFF)
+ # The table survives, remembers the letters, and refuses nonsense.
+ var again:=Scores.new(file)
+ assert(again.rows[2][0]==name_now and again.rows[2][1]==21350 and again.initials==name_now)
+ assert(again.rank_of(0)==-1 and again.rank_of(30000)==1 and again.rank_of(1)==-1 and again.rank_of(99999)==0)
+ assert(Scores.clean("a!b")=="ABA" and Scores.clean("")=="AAA" and Scores.clean("vega")=="VEG")
+ FileAccess.open(file,FileAccess.WRITE).store_string("{\"rows\":[[1,2,3]],\"initials\":5}")
+ assert(Scores.new(file).rows.size()==10)
+ DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+ # A win goes straight to the cabinet. Test runs never enter the table.
+ a.open(1,99999,true)
+ assert(a.show==a.Show.BOARD and a.row==0)
+ a.open(1,99999,true,false)
+ assert(a.row==-1 and not a.typing)
+ wait(a,2)
+ tap(a,Vector2(60,30))
+ assert(calls.leave==1 and a.show==a.Show.OFF)
+ print("Passed coin, button, countdown, initials, table and dive checks.")
+ quit()
