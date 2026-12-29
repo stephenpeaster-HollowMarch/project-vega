@@ -19,6 +19,8 @@ var duck:=0.0
 var ending:=-1.0
 var rng:=RandomNumberGenerator.new()
 
+# The opening is heard once. After the end the music goes on from here.
+const AGAIN:={"battle":58.9787,"boss":68.8239}
 func _ready():
  for i in VOICES:
   var voice:=AudioStreamPlayer.new()
@@ -27,7 +29,9 @@ func _ready():
  for name in ["menu","battle","boss","overdrive","well"]:
   var player:=AudioStreamPlayer.new()
   var tune=load(DIR+"m_"+name+".ogg")
-  if tune: tune.loop=true
+  if tune:
+   tune.loop=true
+   tune.loop_offset=AGAIN.get(name,0.0)
   player.stream=tune
   player.volume_db=-60
   add_child(player)
@@ -163,16 +167,16 @@ func buzz(pattern:Array,rank:=0.0):
 
 # Called once per simulated tick.
 # Pickups in a row climb a ladder of notes, like a win building up on a slot
-# machine. Every note is at home in the music, a step lower under a boss.
+# machine. Every note is at home in the music: all tracks
+# and all bells share F sharp minor.
 const LADDER:=8
 const ROW_FOR:=4.5 # seconds until the ladder starts again
 var rung:=0
 var rung_at:=-10.0
-func tuned()->float: return .891 if track=="boss" else 1.0
 func climb(volume:=-5.0):
  rung=0 if clock-rung_at>ROW_FOR else mini(rung+1,LADDER-1)
  rung_at=clock
- play("step%d"%(rung+1),volume,tuned())
+ play("step%d"%(rung+1),volume)
 
 func listen(b):
  if seen.is_empty(): reset(b)
@@ -200,23 +204,23 @@ func listen(b):
   if b.impact_count>0: play("pop",-19+minf(5,b.impact_count*.4),1.0,.16)
  if b.belt and b.fierce and b.gained>1 and b.belt.last_hit and b.belt.last_hit.effect>0 or b.gained>0 and b.belt and b.fierce and b.belt.last_hit and b.belt.last_hit.effect==-1:
   if b.belt.last_hit.effect==-1:
-   play("double",-3,tuned())
+   play("double",-3)
    duck=maxf(duck,7)
    rung_at=clock
   else: climb()
   play("freed",-22+minf(6,b.gained*.2),1.0,.05)
  elif b.gained>0 and not (b.powers.count(5)>0 and b.gained==1 and b.fired_lane==1): climb(-6 if b.opened else -10)
  elif b.scored>0:
-  play("gem",-7,tuned())
+  play("gem",-7)
   climb(-10)
  elif b.bonus!="":
-  play("heart" if "HP" in b.bonus else "gem",-4,tuned())
+  play("heart" if "HP" in b.bonus else "gem",-4)
   rung_at=clock
  if b.obstacle.born!=seen.get("obstacle",INF):
   seen.obstacle=b.obstacle.born
   play("h_train" if b.obstacle.train else "h_laser",-3)
   play("warning",-6,.8)
- if b.obstacle_passed>=0 and b.time-b.obstacle_passed<.001: play("gem",-4,tuned()*1.12)
+ if b.obstacle_passed>=0 and b.time-b.obstacle_passed<.001: play("gem",-4,1.12)
  if b.special and b.special_on:
   if b.special.serial!=seen.get("special",-1):
    seen.special=b.special.serial
@@ -294,7 +298,7 @@ func listen(b):
  if b.picked_at!=seen.picked:
   seen.picked=b.picked_at
   play("gate",-7)
-  play("double",-4,tuned())
+  play("double",-4)
   duck=13
  if b.orbital_at!=seen.orbital:
   seen.orbital=b.orbital_at
@@ -347,5 +351,5 @@ func win_line(hero:int,boss:int):
 func milestone(count:int,hero:=0):
  # She cheers as she leaves the ground.
  play("cheer_nyx" if hero==1 else "cheer_vega",1,1.0,.03)
- play("hundred",-3,tuned())
+ play("hundred",-3)
  duck=10

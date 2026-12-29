@@ -12,10 +12,9 @@ Rules
 - Codex works on speed, memory and size only, never on how things look.
 
 ## In work
-1. Arcade sounds and music, together: sound effects like a slot machine (one key, bells that climb with each pickup in a row, coin pours and jackpots for big wins, traps and hits low and short, guns and blasts quieter), three sets to listen to. Then music options. Cues for coin, select and start stay separate.
+1. Nyx title pictures redrawn from her sheets.
 
 ## Next, oldest first
-7. Nyx title pictures redrawn from her sheets. Win lines in her chosen voice.
 8. Dreadnought reference sheet, whole and damaged. Then sheets for the other bosses, enemies and weapons.
 9. Dreadnought phase 2: after his guns are beaten he is visibly damaged, parts broken off, and fights with an energy sword and melee: charge, chops, swipes, soldiers fly. Between the phases several pickups come through to win soldiers back, and always a health pickup. Storyboard first.
 10. Anime cutscene when a boss dies, 10 seconds at most. The boss shouts something as he falls. Cel shaded like the game, strictly from the reference sheets, can be skipped. Storyboard first.
@@ -34,6 +33,7 @@ Rules
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- Sound: 8 bit slot machine set (chosen), levelled against the music. Chiptune battle music (track 2, chosen) and boss music. Nyx has her own win lines.
 - All menus on the monitor: pixel letters on the frozen game, an arrow for touch, mouse and keys. Pause, DEV and the notes box (chosen style A).
 - Overdrive ready: cut-in banner, she calls it out, and the UNLEASH button hovers just above the panel without covering it. Nyx has her own: BLACK HOLE READY.
 - Tap a power-up: she runs to its lane, everyone fires at it, and it wears a bright outline. The automatically shot one has the same outline.
