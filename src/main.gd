@@ -48,7 +48,7 @@ func check_max():
   was_full=true
   mark=b.cap()
   marked_at=b.time
-  sound.milestone(300)
+  sound.milestone(300,selected)
  elif b.recruits<b.cap()-20: was_full=false
 
 func check_milestone():
@@ -56,7 +56,7 @@ func check_milestone():
  if reached<MARK_FIRST or reached<=mark: return
  mark=reached
  marked_at=b.time
- sound.milestone(reached)
+ sound.milestone(reached,selected)
 
 func draw_milestone():
  var age:float=b.time-marked_at
@@ -1046,17 +1046,18 @@ func draw_line_alarm():
  var age:float=b.time-b.breach_at
  if b.breach_count==0 or age<0 or age>1.25: return
  var fade:=1-smoothstep(.75,1.25,age)
- var jolt:=1-clampf(age/.22,0,1)
- draw_rect(Rect2(0,0,540,960),Color(RED,(.05+.13*jolt)*fade))
+ # It lights up once and then holds steady for as long as they keep coming.
+ # Starting over with each raider would strobe the whole screen in red.
+ var jolt:=1-clampf((b.time-b.breach_from)/.22,0,1)
  for edge in [[Vector2(-10,480),Vector2(230,1300)],[Vector2(550,480),Vector2(230,1300)]]:
-  reactions.glow(self,edge[0],edge[1],Color("ff1f2a",(.55+.35*jolt)*fade))
+  reactions.glow(self,edge[0],edge[1],Color("e0303a",(.60+.25*jolt)*fade))
  var text:="−%d"%b.breach_count
  var size:=int(lerpf(96,150,clampf(b.breach_count/30.0,0,1)))
  var wide:=display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
  draw_set_transform(Vector2(270,400),0,Vector2.ONE*(1+.22*jolt))
  draw_string_outline(display_font,Vector2(-wide*.5,size*.36),text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,26,Color("3a0410",fade))
  draw_string(display_font,Vector2(-wide*.5,size*.36),text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(Color("ff4a3e").lerp(Color.WHITE,jolt),fade))
- var line:="SOLDIERS LOST" if b.recruits>0 else "YOU ARE HIT"
+ var line:="TROOPS LOST" if b.recruits>0 else "YOU ARE HIT"
  var long:=display_font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,26).x
  draw_string_outline(display_font,Vector2(-long*.5,size*.36+38),line,HORIZONTAL_ALIGNMENT_LEFT,-1,26,10,Color("3a0410",fade))
  draw_string(display_font,Vector2(-long*.5,size*.36+38),line,HORIZONTAL_ALIGNMENT_LEFT,-1,26,Color(Color("ffd9d2"),fade))
@@ -1425,6 +1426,8 @@ func draw_cache_tip(cx:int):
 
 # Contextual help once per session. Leave the center and breach warning clear.
 func guide_lane()->int:
+ # Nobody needs to be told to walk any more.
+ if b.fierce: return -1
  if returning_from_double and playing and b.result=="" and b.lane!=1: return 1
  if not guiding or not playing or b.result!="" or b.time>=16: return -1
  # A threatened line always takes priority over a reward.
@@ -1607,6 +1610,8 @@ func draw_barrage():
   if flash>0:
    draw_line(muzzle,last,Color("ff7a2e",flash),24*flash,true)
    draw_line(muzzle,last,Color.WHITE,9*flash,true)
+ # The panel at the top already says it. Down here a thumb covers it.
+ if b.fierce: return
  var here:bool=b.struck()
  var tint:=RED if here else Color("7ee6a1")
  bevel(Rect2(162,784,216,58),tint)
@@ -1809,8 +1814,8 @@ func sunbreak_header():
  label_on(hud,143,19,"SCORE" if b.fierce else "KILLS",14,BLUE)
  label_on(hud,143,43,b.score() if b.fierce else b.kills,23 if b.score()<100000 else 20)
  label_on(hud,270,45,"%02d:%02d"%[int(b.time)/60,int(b.time)%60],34)
- label_on(hud,374,19,"SQUAD",14,BLUE)
- label_on(hud,374,43,b.recruits,23)
+ label_on(hud,374,17,"SQUAD",14,BLUE)
+ label_on(hud,374,46,b.recruits,27)
  bevel(Rect2(422,5,112,42),BLUE,hud)
  label_on(hud,478,32,"Comment",17,BLUE)
 

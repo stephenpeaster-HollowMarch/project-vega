@@ -987,9 +987,8 @@ func mark_dangers(b:Battle):
     else:
      var gap:float=(b.gap_x-270)*STRAFE
      var open:=Battle.GAP_HALF*STRAFE+.55
-     for band in [[-13.2,gap-open,false],[gap+open,13.2,false],[gap-open,gap+open,true]]:
-      if band[1]-band[0]<.3: continue
-      danger.add(Vector3((band[0]+band[1])*.5,0,far+half),Vector2((band[1]-band[0])*.5,half),f,true,b.time,band[2])
+     for band in [[-13.2,gap-open],[gap+open,13.2]]:
+      if band[1]-band[0]>.3: danger.add(Vector3((band[0]+band[1])*.5,0,far+half),Vector2((band[1]-band[0])*.5,half),f,true,b.time)
  if b.result=="" and b.fierce and b.obstacle.active(b.time): mark_way(b)
  danger.finish()
  barrier.sync(b.obstacle,b.time,Battle.depth(row))
@@ -1011,36 +1010,23 @@ func mark_special(b:Battle):
    var top:=Battle.depth(r.position.y-(0 if ahead else 40))
    var low:=Battle.depth(r.end.y+(24 if ahead else 0))
    danger.add(Vector3(0,0,(top+low)*.5),Vector2(13.2,(low-top)*.5),f,true,b.time)
-   var from:=Battle.depth(590) if ahead else low+.3
-   var to:=top-.3 if ahead else near
-   danger.add(Vector3(0,0,(from+to)*.5),Vector2(13.2,(to-from)*.5),1,true,b.time,true)
   "pound","saws":
    var far:=world(270,430).z
    var half:=(near+4-far)*.5
    var gap:float=(cycle.gap_x-270)*STRAFE
    var open:float=(68.0 if cycle.kind=="saws" else cycle.SLOT*.5)*STRAFE
-   for band in [[-13.2,gap-open,false],[gap+open,13.2,false],[gap-open,gap+open,true]]:
-    if band[1]-band[0]>.4: danger.add(Vector3((band[0]+band[1])*.5,0,far+half),Vector2((band[1]-band[0])*.5,half),f,true,b.time,band[2])
+   for band in [[-13.2,gap-open],[gap+open,13.2]]:
+    if band[1]-band[0]>.4: danger.add(Vector3((band[0]+band[1])*.5,0,far+half),Vector2((band[1]-band[0])*.5,half),f,true,b.time)
 
-# The zigzag through the gates lights up green on the road.
+# The track the train is about to take. The laser gates speak for themselves.
 func mark_way(b:Battle):
  var h=b.obstacle
- var show:=clampf((b.time-h.born)/.5,0,1)
+ if not h.train: return
  var near:=Battle.depth(row)+5
- if h.train:
-  var head:=maxf(h.front(b.time),-58.0)
-  if near-head<3: return
-  var free:float=(h.way(b.time,0)-270)*STRAFE
-  danger.add(Vector3(-free,0,(head+near)*.5),Vector2(5.0,(near-head)*.5),clampf((b.time-h.born)/4.5,.05,1),true,b.time)
-  danger.add(Vector3(free,0,(head+near)*.5),Vector2(4.4,(near-head)*.5),show,true,b.time,true)
-  return
- for gate in h.count:
-  var at:float=h.front(b.time)-h.gap*gate
-  # From this gate down to the one before it, or to her feet.
-  var last:float=near if gate==0 else minf(near,at+h.gap)
-  var from:=maxf(at,-62.0)
-  if at>Battle.depth(row)+1 or last-from<2: continue
-  danger.add(Vector3((h.open_x(gate)-270)*STRAFE,0,(from+last)*.5),Vector2(3.4,(last-from)*.5),show,true,b.time,true)
+ var head:=maxf(h.front(b.time),-58.0)
+ if near-head<3: return
+ var busy:float=-(h.way(b.time,0)-270)*STRAFE
+ danger.add(Vector3(busy,0,(head+near)*.5),Vector2(5.0,(near-head)*.5),clampf((b.time-h.born)/4.5,.05,1),true,b.time)
 
 # Seconds since a direct hit, for her stagger. Negative is off.
 var hurt_for:=-1.0
@@ -1686,6 +1672,8 @@ func sync(b:Battle,x:float,formation):
  alternate.visible=not hero.visible
  marker.position=hero.position+Vector3.UP*.042
  marker.visible=fallen_for<.4
+ # Each commander stands in a ring of her own colour.
+ marker.mesh.material.albedo_color=Color("b98cff") if b.hero==Battle.Hero.NYX else Color("ffba45")
 
 # Distances for the facade are specified in projected pixels at its base.
 func fort():

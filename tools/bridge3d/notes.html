@@ -90,6 +90,10 @@
     if (go_on) go_on();
   };
   // Called by the game: its picture as base64, and what was going on.
+  // Short buzzes on phones that have a motor. Some browsers refuse. That is fine.
+  window.belleBuzz = { play: function (pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(String(pattern).split(",").map(Number)); } catch (e) {}
+  } };
   window.belleNotes = {
     ready: false,
     open(picture, json, done) {

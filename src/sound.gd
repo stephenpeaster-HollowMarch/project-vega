@@ -84,9 +84,22 @@ func _process(dt:float):
 func reset(b):
  seen={"shot":b.shot_number,"strike":b.last_strike,"left":0.0,"stage":b.stage,"boss":b.boss>0,"boost":0.0,"picked":b.picked_at,"orbital":b.orbital_at,"shells":0,"blast":-10.0,"result":""}
 
+# A muted phone still tells her what matters. Browsers without a motor ignore it.
+var shaker
+var buzzed:=-10.0
+func buzz(pattern:Array,rank:=0.0):
+ if not OS.has_feature("web") or clock-buzzed<.09+rank: return
+ buzzed=clock
+ if shaker==null: shaker=JavaScriptBridge.get_interface("belleBuzz")
+ if shaker: shaker.play(",".join(pattern.map(func(n): return str(n))))
+
 # Called once per simulated tick.
 func listen(b):
  if seen.is_empty(): reset(b)
+ if b.wounds>0: buzz([90,40,60])
+ elif b.time==b.breach_at: buzz([22],.16)
+ elif b.casualties>3: buzz([35])
+ if b.special_on and b.special.serial!=seen.get("special",-1) or b.obstacle.born!=seen.get("obstacle",INF): buzz([16,50,16])
  if b.shot_number!=seen.shot:
   seen.shot=b.shot_number
   if b.hero==Battle.Hero.NYX: play("nyx",-11,1.0,.05)
@@ -182,6 +195,8 @@ func thaw():
  icy=false
  play("lock",-2,1.25)
 
-func milestone(count:int):
+func milestone(count:int,hero:=0):
+ # She cheers as she leaves the ground.
+ play("cheer_nyx" if hero==1 else "cheer_vega",1,1.0,.03)
  play("milestone",0,1.0+.03*(count/50-2))
  duck=10

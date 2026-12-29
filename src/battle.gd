@@ -327,6 +327,7 @@ var evaded_at:=-10.0
 # Raiders across her line, counted together while they keep coming.
 var breach_at:=-10.0
 var breach_count:=0
+var breach_from:=-10.0
 
 const BELT_CLEAR:=7.5
 # Plasma bolts pass through more of a dense horde than tracers do.
@@ -1003,7 +1004,9 @@ func tick(dt: float):
   head += 1
   first_id+=1
   passed+=1
-  if time-breach_at>.9: breach_count=0
+  if time-breach_at>.9:
+   breach_count=0
+   breach_from=time
   breach_count+=1
   breach_at=time
   close_gaps()
