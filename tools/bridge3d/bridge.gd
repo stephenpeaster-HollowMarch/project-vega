@@ -319,6 +319,8 @@ func init_goods():
  supplies.add_child(glow)
  joiners=preload("res://stage/joiners.gd").new(self,soldier_quad(1.0))
 
+# Past here a raider got through. It did not fall.
+const LAST_ROW:=706.0
 const OUT_OF_REACH:=600.0
 static func good_kind(item:Battle.Conveyor.Pickup,lane:int)->int:
  if item.gem: return 4+item.tier()
@@ -946,6 +948,10 @@ var feet:RefCounted
 var spine:Node3D
 var nyx_feet:RefCounted
 var film:RefCounted
+var nyx_film:RefCounted
+var wrecks:RefCounted
+# How far up the road she stands.
+var row:=731.0
 # Seconds since she fell, for the last stand. Negative is off.
 var fallen_for:=-1.0
 var danger:RefCounted
@@ -956,12 +962,12 @@ func mark_dangers(b:Battle):
   for shell in b.foes.shells:
    var f:float=clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1)
    var round:float=Battle.Foes.RADIUS*STRAFE
-   danger.add(actor_world(shell.x,752),Vector2(round,round*.8),f,false,b.time)
+   danger.add(actor_world(shell.x,shell.y),Vector2(round,round*.8),f,false,b.time)
   if b.boss>0 and b.strike_left>0 and b.fierce:
    var f:float=1-b.strike_left/b.strike_time
    if b.stage==Battle.Boss.DREADNOUGHT:
     var round:float=Battle.MARK_HALF*STRAFE
-    danger.add(actor_world(b.mark_x,745),Vector2(round,round*.8),f,false,b.time)
+    danger.add(actor_world(b.mark_x,b.mark_y),Vector2(round,round*.8),f,false,b.time)
    else:
     var far:=world(270,430.0 if b.stage==Battle.Boss.HIVE_QUEEN else maxf(300,drum_row(b))).z
     var near:=world(270,900).z
@@ -1046,8 +1052,12 @@ func _ready():
  nyx_feet=preload("res://stage/heroine.gd").new(alternate,1)
  nyx_feet.stance=1
  nyx_spine=nyx_feet.spine
- nyx_tip=nyx_feet.tip()-alternate.global_position
+ nyx_feet.model.hide()
+ nyx_feet.gun.hide()
+ nyx_film=preload("res://stage/film.gd").new(alternate,"nyx")
+ nyx_tip=nyx_film.tip
  init_threats()
+ wrecks=preload("res://stage/wreck.gd").new(self,march.get_shader_parameter("sheet"))
  thresher=preload("res://stage/thresher.gd").new(self,BOSS_HEIGHT)
  var ring:=TorusMesh.new()
  ring.inner_radius=.51
@@ -1130,7 +1140,7 @@ func ally_muzzle_world(i:int)->Vector3:
 func ally_muzzle(i:int)->Vector2: return cam.unproject_position(ally_muzzle_world(i))
 
 func muzzle_world(x:float,pilot:int)->Vector3:
- return actor_world(x,731)+(nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle)
+ return actor_world(x,row)+(nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle)
 
 var ally_order:=range(ALLIES_SHOWN)
 func sync_allies(b:Battle,formation,t:float):
@@ -1518,7 +1528,7 @@ func gate_row(b:Battle)->float: return lerpf(262,742,pow(b.gate_progress(),1.7))
 
 func muzzle(x:float,pilot:int)->Vector2:
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle
- return cam.unproject_position(actor_world(x,731)+tip)
+ return cam.unproject_position(actor_world(x,row)+tip)
 
 # Seconds since a troop milestone, for her little jump. Negative is off.
 var hop:=-1.0
@@ -1530,7 +1540,8 @@ func sync(b:Battle,x:float,formation):
  # Sample simulation time so pausing and opening Comment freeze every pose.
  var t:=float(b.time)
  var rig:=feet if b.hero==Battle.Hero.VEGA else nyx_feet
- hero.position=actor_world(x,731)
+ row=formation.row
+ hero.position=actor_world(x,row)
  alternate.position=hero.position
  var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
  rig.cheer=cheer
@@ -1544,12 +1555,17 @@ func sync(b:Battle,x:float,formation):
  support.set_shader_parameter("surge",surge)
  film.paint.set_shader_parameter("surge",surge)
  film.hop=hop
+ nyx_film.paint.set_shader_parameter("surge",surge)
+ nyx_film.hop=hop
  if b.hero==Battle.Hero.VEGA:
   film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
   vega_muzzle=film.tip
- nyx_tip=nyx_feet.tip()-alternate.global_position
+ else:
+  nyx_film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
+  nyx_tip=nyx_film.tip
  sync_threats(b)
  pose_boss(b)
+ wrecks.scan(b,buffers[0],world(270,LAST_ROW).z)
  sync_swarm(b)
  sync_allies(b,formation,t)
  var drain:=0.0
@@ -1562,10 +1578,6 @@ func sync(b:Battle,x:float,formation):
  for lane in lanes: lane.visible=lane==lit
  hero.visible=b.hero==0
  alternate.visible=not hero.visible
- # Until Nyx has her own film she topples where she stands.
- var drop:=ease(clampf((fallen_for-.5)/1.6,0,1),2.2) if fallen_for>=0 else 0.0
- alternate.rotation.x=1.35*drop
- alternate.position.y=.35*drop+(1.35*sin(PI*clampf((hop/.80-.14)/.66,0,1)) if hop>=0 and hop<.80 else 0.0)
  ground_commander(b.hero,rig)
  marker.position=hero.position+Vector3.UP*.042
  marker.visible=fallen_for<.4

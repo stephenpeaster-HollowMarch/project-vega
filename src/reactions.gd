@@ -224,7 +224,7 @@ func ability(canvas,b,x:float,scene):
  if b.boost<=0: return
  if b.hero==Battle.Hero.VEGA:
   if b.fierce: return # the whole screen shows it instead
-  if scene: x=scene.actor_x(x,731)
+  if scene: x=scene.actor_x(x,scene.row)
   var angle:float=b.time*4
   for side in [0,PI]:
    canvas.draw_arc(Vector2(x,710),36,angle+side,angle+side+2.2,18,AMBER,3)

@@ -33,6 +33,7 @@ func _init():
   return
  var offset:=0
  var taps:=Marshalls.base64_to_raw(record.state.taps) if record.state.has("taps") else PackedByteArray()
+ var rows:=Marshalls.base64_to_raw(record.state.rows) if record.state.has("rows") else PackedByteArray()
  var aims:=Marshalls.base64_to_raw(record.state.aims) if record.state.has("aims") else PackedByteArray()
  for code in record.inputs.to_ascii_buffer():
   # One character per tick: lane, then skill, aim switch and orbital flags.
@@ -42,6 +43,7 @@ func _init():
   if (keys/3)&2: b.set_manual(not b.manual)
   if (keys/3)&4: b.orbital()
   if b.hazards: b.stand_x=x
+  if not rows.is_empty(): b.stand_y=formation.row
   if not taps.is_empty():
    b.goal_x=clampf(steering.decode_u16(offset),Formation.MIN_X,Formation.MAX_X)
    if taps[offset/2]>0: b.mark(taps[offset/2]-1)
@@ -55,6 +57,9 @@ func _init():
    formation.goal=steering.decode_u16(offset)
    offset+=2
    x=formation.run(x,1.0/60)
+   if not rows.is_empty():
+    formation.goal_row=600.0+rows[offset/2-1]
+    formation.step(1.0/60,b.nearest_row())
   else: x=formation.bound(x,b.lane,1.0/60) if record.state.get("bound",false) else Formation.advance(x,b.lane,1.0/60,reach)
  var state={"rails":b.rails,"rail_lane":b.rail_lane,"rail_time":b.rail_time,"x":x,"seconds":b.time,"squad":b.recruits,"hp":b.health,"kills":b.kills,
   "enemies":b.alive(),"front":b.threats[b.head] if b.head<b.threats.size() else null,

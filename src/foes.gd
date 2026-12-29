@@ -32,6 +32,7 @@ class Foe:
 class Shell:
  var from:=Vector2.ZERO
  var x:=270.0
+ var y:=731.0
  var fired:=0.0
  var lands:=0.0
 

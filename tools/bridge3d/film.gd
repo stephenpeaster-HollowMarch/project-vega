@@ -5,7 +5,10 @@ extends RefCounted
 # or replayed tick always shows the same frame.
 const TALL:=5.15 # metres from sole to hair
 const PIXELS:=452.0 # the same distance in the clip
-const SHEETS:=[preload("res://stage/vega_play.png"),preload("res://stage/vega_scene.png")]
+# Where the muzzle is while standing and while running, for each commander.
+const TIPS:={"vega":[Vector3(.60,4.62,-.45),Vector2(2.05,4.35)],"nyx":[Vector3(.80,4.85,-.45),Vector2(1.50,4.68)]}
+# How far into the fall a direct hit bends her.
+const BUCKLE:={"vega":6.4,"nyx":9.0}
 const RATE:=24.0
 const STRIDE:=30.0
 # How long the pose after a boss takes, and the fall at the end of a run.
@@ -23,10 +26,14 @@ var state:="idle"
 var since:=0.0
 var last:=-1.0
 var side:=1
+var who:="vega"
+var sheets:Array[Texture2D]=[]
 var tip:=Vector3(.62,4.55,-.4)
 
-func _init(parent:Node3D):
- var data:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_film.json"))
+func _init(parent:Node3D,name_of:="vega"):
+ who=name_of
+ tip=TIPS[who][0]
+ var data:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://stage/%s_film.json"%who))
  for page in 2:
   var part:Dictionary=data["play" if page==0 else "scene"]
   sizes[page]=Vector2(part.size[0],part.size[1])
@@ -50,7 +57,9 @@ func show_frame(name:String,index:int,kick:=0.0):
  var page:int=clip.page
  var unit:float=TALL/PIXELS*frame[6]
  var size:Vector2=sizes[page]
- paint.set_shader_parameter("sheet",SHEETS[page])
+ # Only the commander on the field takes up texture memory.
+ if sheets.is_empty(): sheets=[load("res://stage/%s_play.png"%who),load("res://stage/%s_scene.png"%who)]
+ paint.set_shader_parameter("sheet",sheets[page])
  paint.set_shader_parameter("rect",Vector4(frame[0]/size.x,frame[1]/size.y,frame[2]/size.x,frame[3]/size.y))
  # Recoil presses her down and back a touch. The boots stay put.
  paint.set_shader_parameter("box",Vector4(frame[4]*unit,-(frame[5]+frame[3])*unit,frame[2]*unit,frame[3]*unit*(1-.012*kick)))
@@ -78,7 +87,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   # She buckles under a direct hit and catches herself.
   var bend:=sin(PI*clampf(hurt/.62,0,1))
   paint.set_shader_parameter("burn",1.0 if hurt<.03 else maxf(0,.75-hurt*2.2))
-  show_frame("fall",int(bend*6.4))
+  show_frame("fall",int(bend*BUCKLE[who]))
   return
  if hop>=0 and hop<HOP_TIME:
   var h:=hop/HOP_TIME
@@ -88,7 +97,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   var squash:=1-.10*sin(PI*clampf(h/.16,0,1))-.08*sin(PI*clampf((h-.80)/.20,0,1))
   var low:Vector4=paint.get_shader_parameter("box")
   paint.set_shader_parameter("box",Vector4(low.x,low.y*squash+HOP_HIGH*sin(PI*air),low.z,low.w*squash))
-  tip=Vector3(.60,4.62+HOP_HIGH*sin(PI*air),-.45)
+  tip=TIPS[who][0]+Vector3(0,HOP_HIGH*sin(PI*air),0)
   enter("idle")
   return
  since+=dt
@@ -116,4 +125,6 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  show_frame(state,index,kick)
  # The muzzle swings with the run.
  var reach:=0.0 if state=="idle" else 1.0 if state in ["right","left"] else .5
- tip=Vector3(lerpf(.60,2.05*side,reach),lerpf(4.62,4.35,reach),-.45)
+ var stand:Vector3=TIPS[who][0]
+ var run_at:Vector2=TIPS[who][1]
+ tip=Vector3(lerpf(stand.x,run_at.x*side,reach),lerpf(stand.y,run_at.y,reach),stand.z)

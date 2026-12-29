@@ -38,6 +38,19 @@ var gone:={}
 var manual:=false
 # Where the commander stands. The game sets it; scripts fall back to the lane.
 var stand_x:=INF
+var stand_y:=731.0
+# Metres from the lens' ground line to a row, and across for one unit of x.
+static func depth(y:float)->float: return (y-480)/(10.886*(.56+(y-480)*.0017957))
+const ACROSS:=.047474
+# Is she inside a round danger zone? The zones are a fifth shorter than wide.
+func on_spot(x:float,y:float,wide:float)->bool:
+ var dx:=(stand()-x)/wide
+ var dz:=(depth(stand_y)-depth(y))/(wide*ACROSS*.8)
+ return dx*dx+dz*dz<=1
+# The horde keeps her from walking into it.
+func nearest_row()->float:
+ return threats[head]+34 if head<threats.size() else 0.0
+var mark_y:=731.0
 var hazards:=false
 const Foes=preload("res://src/foes.gd")
 var foes:=Foes.new()
@@ -508,6 +521,7 @@ func tick_foes(dt:float):
     var shell:=Foes.Shell.new()
     shell.from=Vector2(foe.x,foe.y)
     shell.x=stand()
+    shell.y=stand_y
     shell.fired=time
     shell.lands=time+Foes.SHELL_TIME
     foes.shells.append(shell)
@@ -522,8 +536,8 @@ func tick_foes(dt:float):
  for shell:Foes.Shell in foes.shells.duplicate():
   if time<shell.lands: continue
   foes.shells.erase(shell)
-  var close:=absf(stand()-shell.x)<Foes.RADIUS
-  foes.burst(0,shell.x,LINE,time,close)
+  var close:=on_spot(shell.x,shell.y,Foes.RADIUS)
+  foes.burst(0,shell.x,shell.y,time,close)
   if fierce:
    # Shrapnel always finds someone. A direct hit also wounds the commander.
    hurt(foe_value(.13 if close else .05,3),shell.x)
@@ -897,6 +911,7 @@ func tick(dt: float):
    if fierce: strike_time=strike_pace()
    strike_left=strike_time
    mark_x=stand()
+   mark_y=stand_y
    strike_lane=lane
    if stage==Boss.THRESHER: choose_gap()
   else:
@@ -917,6 +932,7 @@ func tick(dt: float):
     strike_lane=lane
     last_mark=mark_x
     mark_x=stand()
+    mark_y=stand_y
     if fierce: strike_time=strike_pace()
     strike_left=strike_time
     strikes_made+=1
@@ -945,7 +961,7 @@ func fierce_loss()->int:
  return mini(recruits,maxi(FIERCE_LEAST,ceili(recruits*share*tune.strike*powers.loss_scale())))
 
 func struck()->bool:
- if fierce and stage==Boss.DREADNOUGHT: return absf(stand()-mark_x)<=MARK_HALF
+ if fierce and stage==Boss.DREADNOUGHT: return on_spot(mark_x,mark_y,MARK_HALF)
  if stage==Boss.THRESHER: return absf(stand()-gap_x)>GAP_NEAR
  return stage==0 or lane==strike_lane
 

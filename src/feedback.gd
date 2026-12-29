@@ -159,6 +159,7 @@ func describe(game)->Dictionary:
   state.wall=b.powers.wall
  if game.battlefield and b.hazards: state.taps=Marshalls.raw_to_base64(game.taps)
  if game.battlefield: state.steering=Marshalls.raw_to_base64(game.run_goals)
+ if game.battlefield: state.rows=Marshalls.raw_to_base64(game.row_goals)
  return state
 
 # On the web the page has its own form for notes. Typing there never waits

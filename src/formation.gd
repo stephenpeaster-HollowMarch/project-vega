@@ -131,6 +131,20 @@ const RUN_SPEED:=560.0
 const MIN_X:=270.0-REACH
 const MAX_X:=270.0+REACH
 var goal:=270.0
+# She also steps up and down the road, a little slower than she runs across.
+const HOME:=731.0
+const ROW_TOP:=628.0
+const ROW_LOW:=790.0
+const STEP_SPEED:=330.0
+var row:=HOME
+var goal_row:=HOME
+
+# nearest: the closest to the horde she may stand right now.
+func step(dt:float,nearest:=0.0):
+ var next:=move_toward(row,clampf(maxf(goal_row,nearest),ROW_TOP,ROW_LOW),dt*STEP_SPEED)
+ if next!=row and effort<.75: effort=move_toward(effort,.75,dt*25)
+ row=next
+
 var run_phase:=0.0
 var effort:=0.0
 var heading:=0.0

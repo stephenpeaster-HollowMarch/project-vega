@@ -126,6 +126,11 @@ const WOBBLE:=16.0
 var hold_point:=Vector2.INF
 var steer_keys:Dictionary={}
 var run_goals:=PackedByteArray()
+var row_goals:=PackedByteArray()
+var drag_live:=false
+var drag_from:=0.0
+var drag_row:=731.0
+const DRAG_SLACK:=14.0
 var paused := false
 const PAUSE = Rect2(8,3,102,51)
 const RESUME = Rect2(68,448,404,72)
@@ -272,18 +277,23 @@ func _physics_process(dt):
    return
   if battlefield:
    if not steer_keys.is_empty():
+    var climb:=int(steer_keys.has(KEY_DOWN) or steer_keys.has(KEY_S))-int(steer_keys.has(KEY_UP) or steer_keys.has(KEY_W))
+    if climb!=0: formation.goal_row=clampf(formation.row+climb*12,Formation.ROW_TOP,Formation.ROW_LOW)
+    elif not drag_live: formation.goal_row=formation.row
     var direction:=int(steer_keys.has(KEY_RIGHT) or steer_keys.has(KEY_D))-int(steer_keys.has(KEY_LEFT) or steer_keys.has(KEY_A))
     formation.goal=roundf(clampf(x+direction*Formation.RUN_SPEED*dt,Formation.MIN_X,Formation.MAX_X))
     b.lane=0 if formation.goal<138 else 2 if formation.goal>402 else 1
    var goal:=roundi(formation.goal)
    run_goals.append(goal&255)
    run_goals.append(goal>>8)
+   row_goals.append(roundi(formation.goal_row)-600)
   history.append(48+b.lane+(3 if pending_skill else 0)+(12 if pending_orbital else 0))
   if pending_skill: b.activate()
   if pending_orbital: b.orbital()
   pending_skill=false
   pending_orbital=false
   if b.hazards: b.stand_x=x
+  if battlefield: b.stand_y=formation.row
   if battlefield:
    b.goal_x=clampf(formation.goal,Formation.MIN_X,Formation.MAX_X)
    # A tap is stored as the place in the line of active enemies, from one.
@@ -326,6 +336,9 @@ func _physics_process(dt):
   reactions.tick(b)
   x = formation.run(x,dt) if battlefield else Formation.advance(x,b.lane,dt)
   if battlefield:
+   formation.goal_row=roundf(formation.goal_row)
+   formation.step(dt,b.nearest_row())
+  if battlefield:
    battlefield.follow(x,dt)
   if b.recruits<b.cap():
    formation.belt_stop=-1
@@ -354,7 +367,7 @@ func throw_soldiers():
  var before:int=b.recruits+b.casualties
  var hit:Vector2=battlefield.cam.unproject_position(battlefield.actor_world(clampf(b.hit_x,40,500),745))
  knock.strike(b.casualties,b.casualties/float(maxi(1,before)),b.time,battlefield.ally_spots(before),hit,b.wounds>0)
- knock.hero_at=Vector2(battlefield.actor_x(x,731),560)
+ knock.hero_at=Vector2(battlefield.actor_x(x,formation.row),formation.row-171)
  for body in knock.bodies: battlefield.fallen[body.slot]=knock.at+battlefield.REFILL
 
 # Trauma-style shake: squared falloff from the hits that matter. Strikes and
@@ -417,6 +430,9 @@ func run_tip()->String:
  return "Switch to center at the two-second warning."
 
 func steer(pos: Vector2, pressed: bool):
+ if pressed:
+  drag_from=pos.y
+  drag_row=formation.goal_row
  if not playing or b.result != "":
   if pressed:
    if battlefield and not playing:
@@ -452,6 +468,9 @@ func steer(pos: Vector2, pressed: bool):
    playing = true
    history.clear()
    run_goals.clear()
+   row_goals.clear()
+   formation.row=Formation.HOME
+   formation.goal_row=Formation.HOME
    taps.clear()
    pending_mark=-1
    lesson.cancel()
@@ -492,6 +511,11 @@ func steer(pos: Vector2, pressed: bool):
   hold_point=Vector2.INF
  if battlefield:
   steer_keys.clear()
+  # Up and down follows the drag itself, so any resting height works.
+  drag_live=not pressed
+  if not pressed and b.fierce:
+   var pull:=pos.y-drag_from
+   formation.goal_row=roundf(clampf(drag_row+signf(pull)*maxf(0,absf(pull)-DRAG_SLACK),Formation.ROW_TOP,Formation.ROW_LOW))
   var aim_x:float=pos.x
   # The lower screen is a fixed steering surface even as the camera travels.
   formation.goal=roundf(clampf(aim_x,Formation.MIN_X,Formation.MAX_X))
@@ -596,7 +620,7 @@ func _input(e):
    elif e.keycode in [KEY_RIGHT,KEY_D,KEY_2]: select(1)
    elif e.keycode in [KEY_ENTER,KEY_SPACE]: steer(Vector2(270,680),true)
    return
-  if battlefield and e.keycode in [KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D]:
+  if battlefield and e.keycode in [KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D,KEY_UP,KEY_W,KEY_DOWN,KEY_S]:
    steer_keys[e.keycode]=true
    return
   match e.keycode:
@@ -800,7 +824,7 @@ func draw_threat_marks():
  if b.boss>0 and b.stage==Battle.Boss.DREADNOUGHT and b.strike_left>0 and b.fierce:
   # Both cannons sight on the mark before they fire.
   var f:float=1-b.strike_left/b.strike_time
-  var mark_at:=deck_point(b.mark_x,745,.2)
+  var mark_at:=deck_point(b.mark_x,b.mark_y,.2)
   for side in [-1,1]:
    var from:Vector2=battlefield.cam.unproject_position(battlefield.titan.cannon(side))
    var aim:Vector2=mark_at+Vector2(side*lerpf(150,0,smoothstep(0,.45,f)),0)
@@ -808,7 +832,7 @@ func draw_threat_marks():
    draw_line(from,aim,Color("ffb0b6",.7+.3*f),2.2,true)
    reactions.glow(self,from,Vector2.ONE*(46+50*f),Color("ff2a3c",.8))
    reactions.glow(self,aim,Vector2(80,40),Color("ff4a58",.8))
- for shell in b.foes.shells: draw_beam(shell.x,752,clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1))
+ for shell in b.foes.shells: draw_beam(shell.x,shell.y,clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1))
 
 func draw_beam(at_x:float,row:float,f:float):
  var foot:=deck_point(at_x,row)
@@ -826,7 +850,7 @@ func draw_beam(at_x:float,row:float,f:float):
 func draw_shell_warning():
  var imminent=null
  for shell in b.foes.shells:
-  if absf(x-shell.x)<Battle.Foes.RADIUS and (imminent==null or shell.lands<imminent.lands): imminent=shell
+  if b.on_spot(shell.x,shell.y,Battle.Foes.RADIUS) and (imminent==null or shell.lands<imminent.lands): imminent=shell
  if imminent!=null:
   var left:=maxf(0,imminent.lands-b.time)
   var tint:=GOLD if left>.8 else RED
@@ -851,7 +875,7 @@ func draw_threats():
  for shell in b.foes.shells:
   var f:=clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1)
   var from:Vector3=battlefield.foe_world(shell.from.x,shell.from.y)+Vector3.UP*8.4
-  var to:Vector3=battlefield.actor_world(shell.x,752)
+  var to:Vector3=battlefield.actor_world(shell.x,shell.y)
   var last:=Vector2.INF
   for k in 9:
    var u:=f-k*.022
@@ -865,7 +889,7 @@ func draw_threats():
  for event in b.foes.blasts:
   var age:float=b.time-event.at
   match event.kind:
-   0: boom(deck_point(event.x,752,1.5),age,.65,88,Color("ff6a1e"),Color("3f7bff") if event.hurt else Color("8c93a8"),30,event.at*10)
+   0: boom(deck_point(event.x,event.y,1.5),age,.65,88,Color("ff6a1e"),Color("3f7bff") if event.hurt else Color("8c93a8"),30,event.at*10)
    1: boom(battlefield.cam.unproject_position(battlefield.foe_world(event.x,event.y)+Vector3.UP*2),age,.65,96,Color("ff5a1e"),Color("3f7bff"),34,event.at*10)
    2,3: boom(battlefield.cam.unproject_position(battlefield.foe_world(event.x,event.y)+Vector3.UP*2.5),age,.6,74 if event.kind==2 else 60,Color("ff7a1e"),Color("d23344"),26,event.at*10)
    4: boom(battlefield.supply_target(0 if event.x<200 else 2,event.y),age,.65,92,Color("ff3a1e"),Color("e0202c"),36,event.at*10)
@@ -1625,8 +1649,8 @@ func _draw():
   battlefield.surge=Color(Battle.Powers.LIST[b.picked].tint,lifted*.9)
   battlefield.sync(b,x,formation)
   var blazing:bool=playing and b.result=="" and b.hero==Battle.Hero.VEGA and b.boost>0
-  dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,731)+Vector3.UP*2.4))
-  last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,731),731))
+  dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4))
+  last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,formation.row),formation.row))
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
   battlefield.fell(b,finish_time if b.result=="Bridge secured" else -1.0)
  else:
@@ -1666,11 +1690,11 @@ func _draw():
   label(x,721,PILOTS[selected].left(1),20,INK)
  if not (playing and b.result=="" and in_3d()): draw_rect(Rect2(0,0,540,95),INK)
  if playing and b.result=="" and in_3d():
-  if b.hero==Battle.Hero.VEGA and b.boost>0: dark_world.draw_over(self,reactions,Battle.OVERDRIVE_TIME-b.boost,b.boost,battlefield.cam.unproject_position(battlefield.actor_world(x,731)),display_font)
+  if b.hero==Battle.Hero.VEGA and b.boost>0: dark_world.draw_over(self,reactions,Battle.OVERDRIVE_TIME-b.boost,b.boost,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)),display_font)
   knock.draw_light(self,b.time)
-  if b.time-b.picked_at<triumph.TIME: triumph.draw_world(self,b.time-b.picked_at,Battle.Powers.LIST[b.picked].tint,battlefield.cam.unproject_position(battlefield.actor_world(x,731)),battlefield.ally_spots(b.recruits))
+  if b.time-b.picked_at<triumph.TIME: triumph.draw_world(self,b.time-b.picked_at,Battle.Powers.LIST[b.picked].tint,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)),battlefield.ally_spots(b.recruits))
   knock.draw_bodies(self,b.time,battlefield.HIT_SHEET)
-  knock.hero_at=Vector2(battlefield.actor_x(x,731),560)
+  knock.hero_at=Vector2(battlefield.actor_x(x,formation.row),formation.row-171)
   knock.draw_hero(self,b.time,display_font)
   battlefield.hurt_for=b.time-knock.at if knock.direct else -1.0
   sunbreak_header()
@@ -1807,7 +1831,7 @@ func draw_breach():
  # The last drone has already left the active queue. Its ID survives compaction.
  var impact:=Vector2(270,Battle.LINE)
  if boss:
-  impact.x=battlefield.actor_x(x,731) if in_3d() else x
+  impact.x=battlefield.actor_x(x,formation.row) if in_3d() else x
  else:
   impact.x=Battle.enemy_x(b.first_id-1,in_3d())
   if in_3d(): impact=battlefield.enemy_screen(impact.x,Battle.LINE)
