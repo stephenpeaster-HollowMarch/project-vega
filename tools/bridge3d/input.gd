@@ -130,6 +130,25 @@ func run():
  assert(game.formation.goal==160 and game.b.lane==1)
  touch(0,Vector2(160,700),false)
  assert(game.fingers.is_empty() and game.steering_touch==-1)
+ # Docked controls must stay tappable above the old pickup cutoff.
+ fresh()
+ game.b.recruits=256
+ game.b.boss=game.b.boss_max
+ game.b.time=game.Battle.BOSS_AT+15
+ game.b.boss_y=game.Battle.LINE
+ game.b.strike_left=.4
+ scene.sync(game.b,game.x,game.formation)
+ for side in [0,2]:
+  var panel:Rect2=game.rail_panel(74+196*side)
+  for gun in [-1,1]:
+   assert(not panel.grow(36).has_point(scene.cannon_screen(gun)))
+  for p in [panel.position+Vector2.ONE,panel.get_center(),panel.end-Vector2.ONE]:
+   touch(0,p,true)
+   assert(game.b.lane==side and game.hold_point.is_finite())
+   assert(not game.paused and not game.feedback.modal.visible)
+   touch(0,p,false)
+ game.b.boss=0
+ assert(game.rail_panel(74).position.y==273)
  # Mouse follows the same ownership rule.
  fresh()
  click(Vector2(450,900),true)

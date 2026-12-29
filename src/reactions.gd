@@ -246,12 +246,12 @@ func ready_hint(b)->String:
  if b.hero==Battle.Hero.VEGA: return "TAP OR SPACE   /   3× FIRE FOR 5 s"
  if b.boss<=0: return "TAP OR SPACE   /   PUSH BACK"
  var distance:float=b.push_distance()
- var gain:=distance/Battle.BOSS_SPEED
+ var gain:float=distance/b.boss_speed
  if distance>=Battle.PUSH_LIMIT:
   return "TAP OR SPACE   /   MAX DELAY %.1f s"%gain
  # A drone can cross while waiting for the boss to advance.
  if b.head<b.threats.size(): return "TAP OR SPACE   /   PUSH BACK"
- var wait:=ceilf(10*(Battle.PUSH_LIMIT-distance)/Battle.BOSS_SPEED)/10
+ var wait:=ceilf(10*(Battle.PUSH_LIMIT-distance)/b.boss_speed)/10
  return "DELAY %.1f s   /   MAX PUSH IN %.1f s"%[gain,wait]
 
 func skill_bar(canvas,b,bar:Rect2,skill:String):

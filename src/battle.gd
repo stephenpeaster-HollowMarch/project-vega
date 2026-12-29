@@ -73,6 +73,8 @@ var stage:=0
 var stage_from:=0.0
 var boss_at:=BOSS_AT
 var boss_speed:=BOSS_SPEED
+var healed:=0
+var carried:=0
 var cleared_at:=-10.0
 var strike_lane:=1
 var dive_lane:=1
@@ -89,7 +91,9 @@ func advance_stage():
  head=0
  repulse_offsets.clear()
  wave=0
- health=mini(5,health+STAGE_HEAL)
+ carried=recruits
+ healed=mini(5-health,STAGE_HEAL)
+ health+=healed
  boss=0
  boss_y=BOSS_START
  boss_push=0
@@ -377,7 +381,7 @@ func shoot():
   if boss > 0:
    damage+=roundi(damage*rails*RAIL_PERCENT/100.0)
    # Her railgun pierces boss armor, making up for a skill without damage.
-   if assault and hero==Hero.NYX: damage=roundi(damage*RAILGUN)
+   if assault and stages>1 and hero==Hero.NYX: damage=roundi(damage*RAILGUN)
    boss_damage=mini(int(boss),damage)
    boss = maxf(0, boss - damage)
    if boss == 0:

@@ -4,6 +4,7 @@ const http = require('node:http')
 const fs = require('node:fs')
 const path = require('node:path')
 const root = process.argv[2]
+const mode=process.argv[3] || 'hits'
 const mime = {'.wasm':'application/wasm','.js':'text/javascript','.html':'text/html','.png':'image/png'}
 const server = http.createServer((req,res)=>{
   const name = req.url === '/' ? 'index.html' : req.url.slice(1)
@@ -21,6 +22,8 @@ async function run(){
   try {
     const page=await browser.newPage({viewport:{width:405,height:720},hasTouch:true})
     const times=[[],[]]
+    const ticks=[[],[]]
+    const samples=['msaa','trim'].includes(mode)?8:24
     let blocks=0
     const done=new Promise((resolve,reject)=>{
       page.on('pageerror',reject)
@@ -29,19 +32,36 @@ async function run(){
         if (/BENCH_ERROR|SCRIPT ERROR|Shader compilation failed/.test(text)) return reject(Error(text))
         if (!text.startsWith('BENCH ')) return
         const row=JSON.parse(text.slice(6))
-        if (row.block!==blocks || row.hits!==[true,false,false,true][blocks] ||
-            row.peak!==(row.hits?18:0) || row.us.length!==24 || !row.us.every(x=>x>0))
+        if (mode==='entrance' || mode==='queen') {
+          if(row.queen!==(mode==='queen') || row.trial!==blocks || row.us.length!==36 || !row.us.every(x=>x>0))
+            return reject(Error('Invalid entrance trace '+text))
+          const baseline=row.us.slice(7,15).sort((a,b)=>a-b)
+          const peak=Math.max(...row.us.slice(15))
+          console.log(text)
+          console.log({browser:browser.version(),trial:blocks,baseline_ms:baseline[3]/1000,
+            first_ms:row.us[15]/1000,peak_ms:peak/1000,peak_offset:row.us.indexOf(peak,15)-15})
+          if(++blocks===2) resolve()
+          return
+        }
+        const enabled=[true,false,false,true][blocks]
+        if (row.height!==((mode==='trim' && !enabled)?1:0.8125) || row.recruits!==256 || row.ally_instances!==24 || row.block!==blocks ||
+            row.msaa!==((mode==='msaa' && !enabled)?0:2) ||
+            row.hits!==(mode!=='hits'||enabled) || row.crowd!==(mode!=='crowd'||enabled) ||
+            row.ticks.length!==samples || !row.ticks.every(Number.isInteger) ||
+            row.peak!==(row.hits?18:0) || row.us.length!==samples || !row.us.every(x=>x>0))
           return reject(Error('Unexpected benchmark state '+text))
-        times[Number(row.hits)].push(...row.us)
+        ticks[Number(enabled)].push(...row.ticks)
+        times[Number(enabled)].push(...row.us)
         console.log(text)
         if (++blocks===4) resolve()
       })
     })
     await Promise.all([page.goto('http://127.0.0.1:'+server.address().port+'/'),done])
-    for (const [hits,t] of times.entries()){
+    if(mode==='entrance' || mode==='queen') return
+    for (const [enabled,t] of times.entries()){
       t.sort((a,b)=>a-b)
       const ms=p=>t[Math.ceil(t.length*p)-1]/1000
-      console.log({browser:browser.version(),hits:Boolean(hits),samples:t.length,median_ms:ms(.5),p95_ms:ms(.95)})
+      console.log({browser:browser.version(),[mode]:Boolean(enabled),ticks_per_frame:ticks[enabled].reduce((a,b)=>a+b,0)/t.length,samples:t.length,median_ms:ms(.5),p95_ms:ms(.95)})
     }
   } finally { await browser.close() }
 }

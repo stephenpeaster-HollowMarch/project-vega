@@ -43,6 +43,8 @@ func _init():
   "enemies":b.threats.size()-b.head,"front":b.threats[b.head] if b.head<b.threats.size() else null,
   "boss_hp":b.boss,"boss_y":b.boss_y,"charge":b.charge,"boost":b.boost,
   "cache_hp":b.cache_hp,"cache_number":b.cache_number,"small_hp":b.small_hp,"result":b.result}
+ if record.state.has("stage"): state.stage=b.stage
+ if record.state.has("level"): state.level=b.level
  if b.belt: state.conveyor=b.belt.snapshot()
  if b.last_stand_enabled: state.strike_left=b.strike_left
  if not b.rails_enabled:

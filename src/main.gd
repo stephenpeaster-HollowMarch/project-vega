@@ -419,13 +419,19 @@ func reward_panel(item,point:Vector2)->Rect2:
  var top:float=item.y-81+24*(1-battlefield.supply_scale(item.y))
  return Rect2(px-width*.5,top,width,25)
 
+func behind_boss(px:float,row:float)->bool:
+ return b.boss>0 and row<battlefield.boss_row and absf(px-battlefield.boss_focus.x)<battlefield.boss_reach+18
+
 func rail_panel(cx:int)->Rect2:
+ # Dock bonus controls beside the boss bar, above the cannon wind-up.
+ if in_3d() and b.boss>0:
+  return Rect2(6 if cx<270 else 420,96,114,66)
  return Rect2(cx-56,273,112,88)
 
 # A reward floats above the row where the lane is drawn. At the mouth of
 # the funnel that vertical difference can put its label over the center.
 func pickup_lane_at(pos:Vector2)->int:
- if pos.y<150 or pos.y>680: return -1
+ if pos.y<95 or pos.y>680: return -1
  var lane:=0 if pos.x<battlefield.screen_x(270,pos.y) else 2
  if b.recruits==Formation.CAPACITY:
   for side in [0,2]:
@@ -433,9 +439,9 @@ func pickup_lane_at(pos:Vector2)->int:
   for row in battlefield.belt_rows:
    if row<230 or absf(pos.y-row-5)>19: continue
    var arrow_x:float=battlefield.screen_x(battlefield.supply_x(lane,row),row)
-   if absf(pos.x-arrow_x)<24: return lane
+   if not behind_boss(arrow_x,row) and absf(pos.x-arrow_x)<24: return lane
   return -1
- if not b.belt: return -1
+ if pos.y<150 or not b.belt: return -1
  for item in b.belt.tracks[lane]:
   if item.hp<=0 or item.y<220 or item.y>=672 or pos.y<item.y-87 or pos.y>item.y+30: continue
   var point:Vector2=battlefield.supply_target(lane,item.y)
@@ -569,6 +575,22 @@ func draw_boss_goal():
  draw_rect(Rect2(413,462,106,6),Color("334961"))
  draw_rect(Rect2(413,462,106*minf(1,float(b.recruits)/BOSS_GOAL),6),tint)
 
+func draw_boss_bonus(panel:Rect2,side:int,active:bool,tint:Color,pulse:float):
+ var cx:=panel.get_center().x
+ bevel(panel,tint)
+ if active:
+  var holding:bool=b.lane==side
+  label(cx,116,"HOLD" if holding else ("LEFT" if side==0 else "RIGHT"),17,GOLD)
+  if not holding: direction_mark(cx,110,side,38,GOLD)
+  label(cx,141,"+%d%% DMG"%Battle.RAIL_PERCENT,18)
+  draw_rect(Rect2(cx-43,148,86,6),Color("34445a"))
+  draw_rect(Rect2(cx-43,148,86*b.rail_time/Battle.RAIL_TIME,6),GOLD)
+ else:
+  label(cx,116,"MAX DMG" if b.rails==Battle.MAX_RAILS else "BOSS DMG",15,BLUE)
+  label(cx,141,"+%d%%"%(b.rails*Battle.RAIL_PERCENT),21,Color.WHITE.lerp(GOLD,pulse))
+  for i in Battle.MAX_RAILS:
+   draw_rect(Rect2(cx-43+i*14,148,12,6),BLUE if i<b.rails else Color("34445a"))
+
 func draw_full_squad(cx:int,left:bool):
  var side:=0 if left else 2
  var active:bool=b.rail_lane==side and b.rails<Battle.MAX_RAILS
@@ -578,6 +600,7 @@ func draw_full_squad(cx:int,left:bool):
   for y in battlefield.belt_rows:
    if y<230: continue
    var px:float=battlefield.screen_x(battlefield.supply_x(side,y),y)
+   if behind_boss(px,y): continue
    var power:float=smoothstep(230,245,y)*(1.0 if y<600 else .45)
    for dy in [0,10]:
     var p:=Vector2(px,y+dy)
@@ -585,6 +608,9 @@ func draw_full_squad(cx:int,left:bool):
     draw_polyline(arrow,Color(tint,power*(.95 if active else .38)),4,true)
  var pulse:=reactions.full_strength(b.time)
  var panel:=rail_panel(cx)
+ if in_3d() and b.boss>0:
+  draw_boss_bonus(panel,side,active,tint,pulse)
+  return
  draw_rect(panel,INK)
  draw_rect(panel,Color(tint,.28*pulse))
  draw_rect(panel,tint,false,2)
@@ -642,6 +668,12 @@ func guide_lane()->int:
  if b.time<4 and b.lane==1 and not b.recruits: return 0
  return -1
 
+# The Web export's embedded font lacks the Unicode arrows.
+func direction_mark(cx:float,cy:float,side:int,offset:float,tint:Color):
+ var dx:=side-1
+ var tip:=Vector2(cx+dx*offset,cy)
+ draw_polyline(PackedVector2Array([tip-Vector2(dx*6,7),tip,tip-Vector2(dx*6,-7)]),tint,3,true)
+
 func draw_guide():
  var lane:=guide_lane()
  if lane<0: return
@@ -650,7 +682,8 @@ func draw_guide():
  if in_3d():
   # Keep the instruction off the moving items.
   bevel(Rect2(180,464,180,38),tint)
-  label(270,489,["← MOVE LEFT","GO CENTER","MOVE RIGHT →"][lane],18,tint)
+  label(270,489,["MOVE LEFT","GO CENTER","MOVE RIGHT"][lane],18,tint)
+  if lane!=1: direction_mark(270,483,lane,72,tint)
   return
  bevel(Rect2(cx-76,484,152,64),tint)
  label(cx,510,["MOVE LEFT","GO CENTER","MOVE RIGHT"][lane],17,tint)
@@ -701,9 +734,9 @@ func draw_dive():
  draw_polyline(outline,Color(RED,.6+.4*pulse),3+3*f,true)
  var here:bool=b.lane==b.strike_lane
  bevel(Rect2(162,784,216,58),RED if here else Color("7ee6a1"))
- label(270,809,"MOVE!" if here else "CLEAR",24,RED if here else Color("7ee6a1"))
- label(270,831,"−1 HP  /  −%d SQUAD"%b.strike_loss() if here else "−%d SQUAD"%b.strike_loss(),15)
- draw_rect(Rect2(162,839,216*f,4),RED)
+ label(270,809,"SWITCH LANES" if here else "LANE CLEAR",22,RED if here else Color("7ee6a1"))
+ label(270,831,"%s LANE MARKED"%["LEFT","CENTER","RIGHT"][b.strike_lane],15)
+ draw_rect(Rect2(162,839,216*f,4),RED if here else Color("7ee6a1"))
 
 # A breather between stages: what was saved, what is coming.
 func draw_stage_banner():
@@ -714,7 +747,7 @@ func draw_stage_banner():
  for edge in [344,467]: draw_rect(Rect2(270-250*fade,edge,500*fade,3),Color("8ff04a",fade))
  label(270,388,"WAVE %d"%(b.stage+1),42,Color(Color.WHITE,fade))
  label(270,420,"%s IS COMING"%Battle.BOSS_NAMES[b.stage],21,Color("8ff04a",fade))
- label(270,450,"%d ALLIES CARRY OVER   /   +%d HP"%[b.recruits,Battle.STAGE_HEAL],17,Color(GOLD,fade))
+ label(270,450,"%d ALLIES CARRY OVER   /   %s"%[b.carried,"+%d HP"%b.healed if b.healed else "FULL HP"],17,Color(GOLD,fade))
 
 func draw_strike():
  if in_3d() and b.stage==1:
@@ -743,6 +776,7 @@ func draw_strike():
    draw_line(muzzle,player,Color.WHITE,6*flash)
  if in_3d(): draw_arc(player,34+34*(1-f),0,TAU,36,Color(INK,.65),7,true)
  draw_arc(player,34+34*(1-f),0,TAU,36,RED,3,true)
+ if in_3d(): return # Strike cost and timer share the top bar.
  draw_rect(Rect2(163,265,214,60),INK)
  label(270,289,"LAST STAND",20,RED)
  label(270,313,"−1 HP  /  −%d SQUAD"%b.strike_loss() if b.recruits else "−1 HP",16)
@@ -796,7 +830,7 @@ func draw_boss_status():
   label(90,134,"BOSS IN",18,GOLD)
   label(90,163,"%d s"%b.boss_countdown(),26)
   draw_rect(Rect2(372,108,156,67),INK)
-  label(450,134,"FINAL WAVE",17,GOLD)
+  label(450,134,"WAVE %d / %d"%[b.stage+1,b.stages],17,GOLD)
   label(450,161,"Auto center" if b.recruits==256 else "Hold center",19)
   # A shrinking five-step bar counts down even with sound muted.
   for i in 5:
@@ -819,7 +853,20 @@ func draw_boss_status():
   var clock:="%.1f s"%(ceilf(eta*10)/10)
   var phase:="STRIKE IN" if b.strike_left>0 else "TO LINE"
   var bar:=Rect2(24,168,132,11)
-  if in_3d():
+  if in_3d() and (b.recruits==Formation.CAPACITY or b.strike_left>0):
+   var warning:bool=b.strike_left>0
+   var danger:=RED if b.struck() else Color("7ee6a1")
+   bevel(Rect2(126,96,288,66),danger if warning else BLUE.lerp(GOLD,hit))
+   label(270,116,"%s   %d HP"%[Battle.BOSS_NAMES[b.stage],int(b.boss)],16)
+   bar=Rect2(145,123,250,9)
+   if warning:
+    var cost:=("−1 HP" if b.struck() else "EVADE") + ("   −%d ALLIES"%b.strike_loss() if b.recruits else "")
+    label(197,153,("DIVE " if b.stage==1 else "STRIKE ")+clock,16,danger)
+    label(327,153,cost,15)
+    draw_rect(Rect2(139,159,249*(1-b.strike_left/b.strike_time),3),danger)
+   else:
+    label(270,153,phase+"  "+clock,18,tint)
+  elif in_3d():
    # Keep the two coastal arches and the boss silhouette visible.
    bevel(Rect2(69,96,402,43),BLUE.lerp(GOLD,hit))
    label(192,116,"%s   %d HP"%[Battle.BOSS_NAMES[b.stage],int(b.boss)],16)
@@ -838,10 +885,10 @@ func draw_boss_status():
   draw_rect(Rect2(bar.position,Vector2(maxf(1,bar.size.x*b.boss/b.boss_max),bar.size.y)),RED)
   if b.hero==Battle.Hero.NYX and b.time-b.push_time<1.4 and b.boss_push>3.3 and b.time>=reactions.right_until:
    if b.interrupted_strike>0:
-    bevel(Rect2(143,154,254,36),VIOLET)
-    label(270,179,"INTERRUPT  +%.1f s"%(b.boss_push/Battle.BOSS_SPEED),19,VIOLET)
+    bevel(Rect2(143,168,254,36),VIOLET)
+    label(270,193,"INTERRUPT  +%.1f s"%(b.boss_push/b.boss_speed),19,VIOLET)
    else:
-    reactions.badge(self,450,199,"+%.1f s"%(b.boss_push/Battle.BOSS_SPEED),VIOLET)
+    reactions.badge(self,450,199,"+%.1f s"%(b.boss_push/b.boss_speed),VIOLET)
 
 func bevel(rect:Rect2,tint:Color):
  var p:=rect.position
@@ -908,10 +955,10 @@ func sunbreak_controls():
   desc="TAP  /  SPACE"
   if selected==1 and b.boss>0:
    var distance:float=b.push_distance()
-   if distance>=Battle.PUSH_LIMIT: desc="MAX DELAY  %.1f s"%(distance/Battle.BOSS_SPEED)
+   if distance>=Battle.PUSH_LIMIT: desc="MAX DELAY  %.1f s"%(distance/b.boss_speed)
    elif b.head==b.threats.size():
     fill=distance/Battle.PUSH_LIMIT
-    desc="MAX IN %.1f s"%(ceilf(10*(Battle.PUSH_LIMIT-distance)/Battle.BOSS_SPEED)/10)
+    desc="MAX IN %.1f s"%(ceilf(10*(Battle.PUSH_LIMIT-distance)/b.boss_speed)/10)
  if active: desc="3× FIRE   %.1f s"%b.boost if selected==0 else "PUSHING BACK"
  ability_icon(tint if ready or active else BLUE,ready or active)
  label(446,897,SKILLS[selected],21,tint if ready or active else Color.WHITE)

@@ -39,10 +39,19 @@ const CELL_WIDTH:=.75
 # Raiders fan across this half-width, clear of both conveyors.
 const WAVE_HALF:=6.1
 const DECK_TOP:=220
-# The first visible helmet is already targetable above the launch trench.
+# Keep the boss hatch independent from the infantry entrance.
 const TRENCH_END:=260.0
-const ENTRY_FEET:=115.0+(NEAR_Y-115.0)*COMPRESSION+8
-const ENTRY_DROP:=.245
+const ENTRY_FEET:=224.0
+const ENTRY_WIDTH:=2.85
+const OPEN_ROAD:=310.0
+
+# Leave the fort at deck height. Rejoin the normal projection before combat.
+func raider_feet(y:float)->float:
+ var row:=approach(y)+8
+ return row-(115+RUNWAY*COMPRESSION+8-ENTRY_FEET)*(1-smoothstep(115,205,y))
+
+func wave_width(row:float)->float:
+ return lerpf(ENTRY_WIDTH,WAVE_HALF,smoothstep(ENTRY_FEET,OPEN_ROAD,row)) if row<OPEN_ROAD else WAVE_HALF
 
 func approach(y:float)->float:
  var remaining:=maxf(0,NEAR_Y-y)
@@ -88,13 +97,13 @@ func ally_world(x:float,y:float)->Vector3:
  return pos
 
 func column(y:float)->float:
- return WAVE_HALF*pixels(y)/74
+ return wave_width(y)*pixels(y)/74
 
 func screen_x(px:float,y:float)->float:
  return px-cam.position.x*SCALE*(ZOOM+(y-480)*SLOPE)
 
 func enemy_screen(px:float,y:float)->Vector2:
- var feet:=approach(y)+8
+ var feet:=raider_feet(y)
  return Vector2(screen_x(270+(px-270)*column(feet),feet),feet-.46*SCALE*depth_size(feet))
 
 var lean:=0.0
@@ -467,7 +476,7 @@ func scatter(hits:PackedVector4Array,now:float):
  for hit in hits:
   var t:float=(now-hit.z)/Reactions.HIT_LIFE
   if t<0 or t>=1: continue
-  var row:=approach(hit.y)+8
+  var row:=raider_feet(hit.y)
   var origin:=world(270+(hit.x-270)*column(row),row)
   var unit:=RAIDER_CELL*.52
   var size:=unit*(1.-smoothstep(.56,1.,t))
@@ -860,18 +869,13 @@ func sync_swarm(b:Battle):
  for j in count:
   var i:=count-1-j
   var y:=b.enemy_y(i) if repelled else b.threats[b.head+i]
-  # Inline approach, column and depth_size in the per-raider loop.
-  # Parity checks all three against the projection used by the tracers.
-  var remaining:=maxf(0,NEAR_Y-y)
-  var feet:=y+remaining*remaining*(COMPRESSION/RUNWAY)+8
+  var feet:=raider_feet(y)
   var offset:=feet-480
   var k:=ZOOM+offset*SLOPE
-  packed[cursor]=enemy_columns[first+i]*WAVE_HALF/74
+  packed[cursor]=enemy_columns[first+i]*wave_width(feet)/74
   packed[cursor+8]=offset/(DEPTH_SCALE*k)
   var size:=RAIDER_CELL
-  # Clear the trench before the boots reach the front lip.
-  # Always reset reused slots, including after a Repulse.
-  packed[cursor+4]=-size*ENTRY_DROP*(1.0-smoothstep(ENTRY_FEET,TRENCH_END-3,feet)) if offset<TRENCH_END-480 else 0.0
+  packed[cursor+4]=0
   packed[cursor-3]=size*CELL_WIDTH
   packed[cursor+2]=size
   packed[cursor+7]=size
