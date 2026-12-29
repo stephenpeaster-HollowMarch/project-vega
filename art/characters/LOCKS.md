@@ -29,3 +29,11 @@ Weapon lock: about as long as her torso and head together. Back to front: rear h
 After a lost fight: `nyx/battle-worn.jpg` (approved December 29). Same costume with realistic rips: bodysuit torn at the upper chest with a little cleavage and open at the stomach so the belly button shows, jacket and skirt hem torn, bandaged arm, scraped knees, soot.
 
 Never: shorts under the skirt, brown gloves, plain boots, a black skirt, the cannon on her shoulder in the game.
+
+## The blue soldiers of her squad
+
+Sheet: `soldier/sheet.jpg` (front, running toward us, running away, aiming seen from behind)
+
+> Armored robot soldier, cel shaded with ink lines, a little taller and much broader than Vega. Bright royal blue plates over a dark grey body, big round shoulder plates with a screw, blue helmet with two short pointed horns and a glowing YELLOW V shaped visor, small round grey hatch on the forehead. Dark grey hands with fingers, blue boots with dark soles. Weapon: a blocky dark grey rifle with a long thin barrel, a square muzzle and bright CYAN light strips. All soldiers look the same.
+
+Hold: both hands on the rifle, right hand on the grip, left hand under the barrel, muzzle at the enemy, or across the chest at rest. Never: a human face, red parts, capes, wings, a second weapon, different sizes.
