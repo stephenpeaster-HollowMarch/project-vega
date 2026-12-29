@@ -1114,7 +1114,7 @@ func _ready():
  titan=preload("res://stage/dreadnought.gd").new(boss,BOSS_HEIGHT,debris[0].mesh.surface_get_material(0))
  hero=Node3D.new()
  add_child(hero)
- feet=preload("res://stage/heroine.gd").new(hero)
+ feet=preload("res://stage/heroine.gd").new(hero,0,true)
  spine=feet.spine
  # The rig stays as the shadow caster's skeleton. The film is what shows.
  feet.model.hide()
@@ -1125,7 +1125,7 @@ func _ready():
  cel.shader=preload("res://stage/cel.gdshader")
  alternate=Node3D.new()
  add_child(alternate)
- nyx_feet=preload("res://stage/heroine.gd").new(alternate,1)
+ nyx_feet=preload("res://stage/heroine.gd").new(alternate,1,true)
  nyx_feet.stance=1
  nyx_spine=nyx_feet.spine
  nyx_feet.model.hide()

@@ -26,7 +26,7 @@ var up:Vector3
 var sole:=INF
 var travel:=0.0
 
-func _init(parent:Node3D,who:int=0):
+func _init(parent:Node3D,who:int=0,rig_only:=false):
  root=parent
  look=LOOKS[who]
  model=look.model.instantiate()
@@ -34,7 +34,8 @@ func _init(parent:Node3D,who:int=0):
  model.scale=Vector3.ONE*HEIGHT
  model.rotation.y=PI/2
  attach(model,[AIM,RUN])
- dress(model.find_children("*","MeshInstance3D",true,false)[0])
+ # Film playback uses the bones but never displays this mesh.
+ if not rig_only: dress(model.find_children("*","MeshInstance3D",true,false)[0])
  gun=Node3D.new()
  root.add_child(gun)
  var weapon:Node3D=preload("res://stage/cannon.glb").instantiate()
