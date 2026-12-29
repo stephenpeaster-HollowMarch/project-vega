@@ -54,7 +54,7 @@ func show_for(b,scene,playing:bool):
  if playing and b.boss>0 and b.special and b.special_stage==b.stage:
   var spot:=func(x:float,y:float)->Vector2: return scene.on_glass(scene.actor_world(x,y))
   # The Dreadnought's set is painted in the stage, by siege.gd.
-  if b.special_on and b.special.serial>0 and b.stage!=0 and not b.sky(): call(b.special.kind,b,scene,spot,b.special.warning() if b.special.phase==0 else -1.0,b.special.striking(),b.time-b.special_at)
+  if b.special_on and b.special.serial>0 and b.stage!=0 and not b.grown(): call(b.special.kind,b,scene,spot,b.special.warning() if b.special.phase==0 else -1.0,b.special.striking(),b.time-b.special_at)
  if b.time<seen or not playing: scars.clear()
  seen=b.time
  # Fires that are still burning out.

@@ -35,7 +35,7 @@ var seen:=-10.0
 func _init(parent:Node3D,effects,boss):
  siege=effects
  queen=boss
- siege.guest=perform
+ siege.guests.append(perform)
  var ink:=ShaderMaterial.new()
  ink.shader=preload("res://stage/hive.gdshader")
  ink.set_shader_parameter("sheet",preload("res://stage/hive.png"))

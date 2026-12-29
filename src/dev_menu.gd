@@ -17,7 +17,10 @@ const PAGES:={
   ["Hazard barrel",RED,"spawn",5],["Bursting reactor",RED,"spawn",6],["Soldier cage",GOLD,"spawn",7],["Double cage",GOLD,"spawn",8],["Heart",GREEN,"spawn",9],
   ["Skill orb",VIOLET,"spawn",10],["Gem",BLUE,"spawn",11],["Power gates",VIOLET,"spawn",12]]],
  "wave":["WAVES",[["Wave 1",GREEN,"wave",0],["Wave 2",GREEN,"wave",1],["Wave 3",GREEN,"wave",2],["She goes down",RED,"fall",0]]],
- "boss":["BOSSES",[["Dreadnought",RED,"boss",0],["NEW: Sword phase",GREEN,"sword",0],["Hive Queen",VIOLET,"boss",1],["NEW: Sky dive",GREEN,"hive",0],["NEW: Acid rain",GREEN,"hive",1],["NEW: Laser drones",GREEN,"hive",2],["Thresher",GOLD,"boss",2],["NEW: Missile rain",GREEN,"move",0],["NEW: Twin lasers",GREEN,"move",3],["NEW: Visor laser",GREEN,"move",1],["NEW: Cannon volley",GREEN,"move",2],["NEW: All three",GREEN,"move",-1]]]}
+ "boss":["BOSSES",[["Dreadnought",RED,"page:dread",0],["Hive Queen",VIOLET,"page:queen",0],["Thresher",GOLD,"page:thresher",0]]],
+ "dread":["DREADNOUGHT",[["Whole fight",RED,"boss",0],["Sword phase",GREEN,"sword",0],["NEW: Final blow",GOLD,"film",0],["Twin lasers",GREEN,"move",3],["NEW: Missile rain",GOLD,"move",0],["NEW: Visor laser",GOLD,"move",1],["NEW: Cannon volley",GOLD,"move",2],["NEW: All three",GOLD,"move",-1]]],
+ "queen":["HIVE QUEEN",[["Whole fight",VIOLET,"boss",1],["Sky dive",GREEN,"hive",0],["Acid rain",GREEN,"hive",1],["Laser drones",GREEN,"hive",2]]],
+ "thresher":["THRESHER",[["Whole fight",GOLD,"boss",2],["Twin saws",GREEN,"yard",0],["Furnace blast",GREEN,"yard",1],["Bull charge",GREEN,"yard",2]]]}
 var page:="home"
 var font:Font
 var picked:=0

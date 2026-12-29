@@ -67,6 +67,10 @@ var preview:=false
 # The Queen has her big set: sky dive, acid rain, laser drones. Off for older recordings.
 var hive:=false
 func sky()->bool: return hive and fierce and stage==1
+# The same for the Thresher: twin saws, furnace blast, bull charge.
+var yard:=false
+func works()->bool: return yard and fierce and stage==2
+func grown()->bool: return sky() or works()
 var only_move:=-1 # the test menu can ask for one move again and again
 const SPECIAL_HIT:=[.17,.18,.20]
 const SPECIAL_MISS:=[.030,.035,.030]
@@ -99,12 +103,12 @@ func open_special(light:=false):
   special.mercy=[36,18,4][level]
   cycles[key]=special
   return
- var list:Array=AttackCycle.ARTILLERY if stage==0 else AttackCycle.SKY if sky() else AttackCycle.SETS[stage].slice(1)
+ var list:Array=AttackCycle.ARTILLERY if stage==0 else AttackCycle.SKY if sky() else AttackCycle.YARD if works() else AttackCycle.SETS[stage].slice(1)
  if only_move>=0: list=[list[only_move]]
  special=AttackCycle.new(hash([stage,kills,roundi(time*60)]),list)
  cycles[key]=special
  special.first=1
- if stage==0 or sky():
+ if stage==0 or grown():
   # The whole set from the start, beginning with a different move each run.
   special.first=list.size()
   special.index=absi(hash([kills,roundi(time*60),7]))%list.size()
@@ -1338,7 +1342,7 @@ func tick(dt: float):
     coming=false
     open_special(only_move==3 and stage==0)
   elif fierce and special_on: tick_special()
-  elif fierce and preview and only_move>=0 and (stage==0 or sky()): open_special(only_move==3 and stage==0)
+  elif fierce and preview and only_move>=0 and (stage==0 or grown()): open_special(only_move==3 and stage==0)
   elif fierce and swords(): open_melee()
   elif fierce and stage==0: open_special(true)
   elif strike_left<=0:
@@ -1372,7 +1376,7 @@ func tick(dt: float):
     if fierce: strike_time=strike_pace()
     strike_left=strike_time
     strikes_made+=1
-    if fierce and boss>0 and (SPECIALS_READY[stage] or preview and stage==0 or sky()):
+    if fierce and boss>0 and (SPECIALS_READY[stage] or preview and stage==0 or grown()):
      coming=true
      lull=LULL
      strike_left=0

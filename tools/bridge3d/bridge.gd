@@ -893,6 +893,8 @@ var titan:RefCounted
 var sword:RefCounted
 var queen:RefCounted
 var hive:RefCounted
+var yard:RefCounted
+var parked:=0.0 # how far his drum has sunk out of the way
 var debris:Array[MeshInstance3D]=[]
 var pivots:=PackedVector3Array()
 
@@ -1076,6 +1078,11 @@ func mark_special(b:Battle):
    var r:Rect2=cycle.zones[0].rect
    var top:=world(270,maxf(430.0,boss_row-20)).z
    danger.add(Vector3((r.get_center().x-270)*STRAFE,0,(top+near+4)*.5),Vector2(r.size.x*.5*STRAFE,(near+4-top)*.5),f,true,b.time)
+  "blades","blast","ram":
+   var top:=world(270,maxf(440.0,boss_row-10)).z
+   for zone in cycle.zones:
+    var r:Rect2=zone.rect
+    danger.add(Vector3((r.get_center().x-270)*STRAFE,0,(top+near+4)*.5),Vector2(r.size.x*.5*STRAFE,(near+4-top)*.5),f,true,b.time)
   "laser","scythe","magnet","sweep":
    var r:Rect2=cycle.zones[0].rect
    var ahead:bool=cycle.safe_y<r.position.y
@@ -1194,6 +1201,7 @@ func _ready():
  init_threats()
  wrecks=preload("res://stage/wreck.gd").new(self,march.get_shader_parameter("sheet"))
  thresher=preload("res://stage/thresher.gd").new(self,BOSS_HEIGHT)
+ yard=preload("res://stage/yard.gd").new(self,siege,thresher)
  var ring:=TorusMesh.new()
  ring.inner_radius=.51
  ring.outer_radius=.574
@@ -1633,7 +1641,12 @@ func pose_thresher(b:Battle):
  boss_row=anchor
  # He leans toward her side of the deck, so a dodge keeps him in view.
  var place:=world(270,anchor)+Vector3(cam.position.x*.62,0,0)
- thresher.pose(age,place,size,rise,walk,wind,throw,stagger)
+ var way:Dictionary=yard.path(b,place,actor_world)
+ if way.has("throw"): throw=maxf(throw,way.throw)
+ if b.works() and b.special_on: wind=0.0
+ if way.has("run"): walk=1.0
+ thresher.pose(age*absf(way.get("run",1.0)),way.get("at",place),size*way.get("size",1.0),rise,walk,wind,throw,stagger)
+ if way.has("act"): thresher.act(way.act,way.u,way.get("scrape",0.0))
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
  boss_focus=on_glass(thresher.focus())
  var row:=drum_row(b)
@@ -1648,6 +1661,8 @@ func pose_thresher(b:Battle):
   gap=(b.last_gap-270)*STRAFE
  elif since<1.0 and b.last_strike>b.boss_at: lift=-4.6*(1-smoothstep(.42,1.0,since))
  elif b.strike_left<=0: half=0.0
+ # Between two throws of the drum he needs both hands and a clear road.
+ if b.works() and (b.special_on or not way.is_empty()): lift=-5.5
  thresher.roll(world(270,row),spin,gap,half,lift-5.0*(1-rise))
 
 func prewarm():

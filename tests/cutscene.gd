@@ -35,11 +35,12 @@ func fell(film:bool):
 func run():
  # Without a film nothing changes.
  var plain=fell(false)
- assert(not plain.film_due)
+ for i in 60: plain._physics_process(1.0/60)
+ assert(not plain.cutscene.on() and not plain.knockout.filmed)
  plain.queue_free()
  for skip in [true,false]:
   var g=fell(true)
-  assert(g.film_due and not g.cutscene.on())
+  assert(g.film_due and g.cutscene.has(0) and not g.cutscene.on())
   var guard:=0
   while not g.cutscene.on() and guard<120:
    g._physics_process(1.0/60)
@@ -77,6 +78,7 @@ func run():
   for i in 60: g._physics_process(1.0/60)
   assert(g.b.time>at and g.b.result=="")
   assert(g.knockout.body_time(.5)>5 and g.knockout.shake(.5)==0)
+  assert(not g.knockout.told and not g.get_viewport().disable_3d)
   # A new run starts clean.
   g.begin_run()
   assert(not g.knockout.filmed and not g.film_due)

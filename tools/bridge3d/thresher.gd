@@ -110,6 +110,34 @@ func pose(age:float,place:Vector3,size:float,rise:float,walk:float,wind:float,th
  model.position.y-=low-.05*height+height*1.1*(1-rise)
  died=root.transform
 
+# The big moves bend the walking pose further. u runs from 0 to 1.
+func act(kind:String,u:float,scraped:=0.0):
+ if u<=0: return
+ var side_axis:=(root.global_basis*Vector3.RIGHT).normalized()
+ match kind:
+  "spread","open":
+   var wide:=kind=="spread"
+   turn("Spine",side_axis,(-.06 if wide else -.24)*u)
+   for side in [-1,1]:
+    var n:="Left" if side>0 else "Right"
+    var arm:=place_of(n+"ForeArm")-place_of(n+"Arm")
+    swing(n+"Arm",arm,arm.normalized().lerp(Vector3(side,-.12 if wide else -.35,.30 if wide else -.25).normalized(),u))
+    var fore:=place_of(n+"Hand")-place_of(n+"ForeArm")
+    swing(n+"ForeArm",fore,fore.normalized().lerp(Vector3(side,.02,.35).normalized() if wide else Vector3(side*.35,.75,.55).normalized(),u))
+  "lower","slam":
+   var low:=kind=="slam"
+   root.rotation.x+=(.34 if low else .20)*u
+   turn("Spine",side_axis,(.62 if low else .52)*u)
+   turn("Head",side_axis,-(.50 if low else .62)*u)
+   for side in [-1,1]:
+    var n:="Left" if side>0 else "Right"
+    var arm:=place_of(n+"ForeArm")-place_of(n+"Arm")
+    swing(n+"Arm",arm,arm.normalized().lerp(Vector3(side*.55,-.85,.75 if low else -.45).normalized(),u))
+    var fore:=place_of(n+"Hand")-place_of(n+"ForeArm")
+    swing(n+"ForeArm",fore,fore.normalized().lerp(Vector3(side*.10,-1,.45).normalized() if low else Vector3(side*.45,-.65,.55).normalized(),u))
+   if scraped>0: turn("RightUpLeg",side_axis,.42*maxf(0,sin(scraped*6.3))*u)
+ died=root.transform
+
 # Where the drum has a slice, across the deck.
 var slots:=PackedFloat32Array()
 func roll(at:Vector3,turned:float,gap:float,half_gap:float,lift:float):

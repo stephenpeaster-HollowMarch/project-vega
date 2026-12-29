@@ -13,6 +13,7 @@ const SLOW:=.34
 
 # A film showed how he fell, so the body is gone and only the word is left.
 static var filmed:=false
+static var told:=false # and the film said the word as well
 
 # How far the death animation has run, for a boss that fell this long ago.
 static func body_time(since:float)->float:
@@ -114,7 +115,7 @@ static func pixels(canvas,at:Vector2,words:String,size:float,top:Color,low:Color
 
 func draw_word(canvas,since:float,_font:Font,who:="BOSS"):
  var age:=since-BURST-.12
- if age<0 or age>1.75: return
+ if age<0 or age>1.75 or filmed and told: return
  var out:=1-smoothstep(1.5,1.75,age)
  var slam:=pow(1-clampf(age/.14,0,1),2)
  var open:=smoothstep(0,.10,age)

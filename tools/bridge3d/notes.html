@@ -199,6 +199,46 @@
     full.style.cssText = 'display:block;width:' + s + 'px;height:' + s + 'px;left:' + (left + wide - s - 8 * k) + 'px;top:' + (top + 62 * k) + 'px';
     $('path', full).setAttribute('d', isFull() ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
   };
+  // The film of a boss's end. The browser plays it, far cheaper than the game
+  // could. It lies over the canvas and lets every touch through to it.
+  const films = {}, stage = d.createElement('div');
+  stage.style.cssText = 'position:fixed;top:0;display:none;overflow:hidden;background:#000;pointer-events:none;z-index:5'; d.body.appendChild(stage);
+  let shown = null, over = false, wish = false, told = null;
+  const say2 = (css, words) => { const e = d.createElement('div'); e.textContent = words; e.style.cssText = 'position:absolute;left:0;right:0;text-align:center;white-space:nowrap;font-family:BellesPixel,monospace;line-height:1;' + css; stage.appendChild(e); return e; };
+  const lay = () => { const w = wideNow(); stage.style.width = w + 'px'; stage.style.height = innerHeight + 'px'; stage.style.left = (innerWidth - w) / 2 + 'px'; };
+  const FILM = { dread_vega: { word: ['DREADNOUGHT', 'DEFEATED'], from: 8, to: 10.35 } };
+  const names = () => {
+    const f = shown && FILM[shown.name]; if (!f || !f.word) return;
+    const on = shown.v.currentTime >= f.from && shown.v.currentTime < f.to;
+    if (on && !told) {
+      const w = wideNow(); told = d.createElement('div');
+      told.style.cssText = 'position:absolute;left:-8%;width:116%;top:30%;padding:' + w * .03 + 'px 0;background:rgba(10,6,23,.9);border-top:' + w * .013 + 'px solid #ffd23a;border-bottom:' + w * .013 + 'px solid #ffd23a;transform:rotate(-3deg)';
+      stage.appendChild(told);
+      f.word.forEach((t, i) => { const e = say2('position:relative;font-size:' + w * (i ? .150 : .105) + 'px;color:' + (i ? '#ffe36a' : '#fff') + ';text-shadow:0 ' + w * .008 + 'px 0 ' + (i ? '#c03008' : '#a1102f'), t); told.appendChild(e); e.animate([{ transform: 'scale(3.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 170, delay: i * 210, easing: 'ease-in', fill: 'both' }); });
+      told.animate([{ clipPath: 'inset(50% 0)' }, { clipPath: 'inset(0)' }], { duration: 110 });
+    } else if (!on && told) { told.remove(); told = null; }
+  };
+  window.belleFilm = {
+    load(n) { if (n in films) return; films[n] = null; fetch('film_' + n + '.bin').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => {
+      const v = d.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.disableRemotePlayback = true; v.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
+      v.addEventListener('canplaythrough', () => { films[n] = v; }, { once: true }); v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); v.load();
+    }).catch(() => {}); },
+    ready: (n) => !!films[n],
+    long: () => (shown && shown.v.duration) || 0, time: () => (shown ? shown.v.currentTime : 0),
+    done: () => over || !shown || shown.v.ended,
+    play(n, mute) {
+      const v = films[n]; stage.textContent = ''; told = null; over = false; wish = true; shown = { name: n, v }; lay(); stage.appendChild(v); stage.style.display = 'block';
+      v.muted = !!mute; v.currentTime = 0;
+      const go = () => v.play(); go().catch(() => { v.muted = true; return go(); }).catch(() => { over = true; });
+      const beat = () => { if (shown && shown.v === v) { names(); requestAnimationFrame(beat); } }; beat();
+    },
+    hold(stop) { if (!shown) return; wish = !stop; stage.style.display = stop ? 'none' : 'block'; if (stop) shown.v.pause(); else shown.v.play().catch(() => { over = true; }); },
+    ask() { const e = say2('bottom:7%;font-size:' + wideNow() * .046 + 'px;color:#fff;text-shadow:2px 2px 0 #000', 'TAP AGAIN TO SKIP'); e.animate([{ opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 2600, fill: 'both' }).onfinish = () => e.remove(); },
+    stop() { if (shown) { shown.v.pause(); shown.v.remove(); } shown = null; told = null; stage.style.display = 'none'; stage.textContent = ''; },
+  };
+  // A tab in the background stops the film, coming back goes on with it.
+  d.addEventListener('visibilitychange', () => { if (!shown) return; if (d.hidden) shown.v.pause(); else if (wish) shown.v.play().catch(() => { over = true; }); });
+  addEventListener('resize', lay);
   addEventListener('resize', place); d.addEventListener('fullscreenchange', place); d.addEventListener('webkitfullscreenchange', place); place();
 })();
 </script>

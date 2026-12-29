@@ -218,7 +218,7 @@ func scar(at:Vector3,when:float,wide:float,half:=-1.0,cold:=false):
 # spot turns a battle place into metres. titan: his body. grown: how large he
 # stands.
 var ring_ink:ShaderMaterial
-var guest:=Callable() # the Queen adds her marks here
+var guests:=[] # the other two bosses add their marks here
 func lights_clock(now:float):
  for ink in [ring_ink,paint]: ink.set_shader_parameter("clock",fposmod(now,300.0))
 
@@ -242,7 +242,7 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
   var age:float=b.time-s[1]
   if age<0: continue
   lay(s[0],s[2]*1.02,s[2]*.86,picture(CRATER),Color(1,1,1,1-smoothstep(SCAR-.9,SCAR,age)),.05)
-  lay(s[0],s[2]*2.0,s[2]*1.9,Color(-1,3,0,0),Color(.35,1,.14,.95*(1-smoothstep(.10,1.1,age))) if s[5] else Color(1,.50,.16,.95*(1-smoothstep(.05,.75,age))),.07)
+  lay(s[0],s[2]*2.0,s[2]*1.9,Color(-1,3,0,0),(Color(.35,1,.14,.95*(1-smoothstep(.10,1.1,age))) if green>.5 else Color(1,.86,.62,.55*(1-smoothstep(.02,.35,age)))) if s[5] else Color(1,.50,.16,.95*(1-smoothstep(.05,.75,age))),.07)
   burn(s[0],s[2]*1.5,1.7*exp(-age*3.0)*smoothstep(0,.03,age+.012))
  if b.boss>0 and b.special_on and b.stage==0:
   match b.special.kind:
@@ -251,14 +251,14 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
    "volley": volley(b,spot,titan,grown)
    "twins": twins(b,spot,titan,grown)
  if b.artillery(): single(b,spot,titan,grown)
- if guest.is_valid(): guest.call(b,spot)
+ for guest in guests: guest.call(b,spot)
  scorch(b)
  cinders(b)
  # Far blasts first, so the near ones cover them.
  for s in scars:
   # The bite of the impact: a short warm glow on the spot, never the screen.
   var age:float=b.time-s[1]
-  if age>=0 and age<.22: stand(s[0]+UP*s[2]*.5+Vector3(0,0,1),s[2]*3.4,s[2]*3.4,0,Color(-1,3,0,0),Color(.75,1,.50,1-age/.22) if s[5] else Color(1,.80,.46,1-age/.22))
+  if age>=0 and age<.22: stand(s[0]+UP*s[2]*.5+Vector3(0,0,1),s[2]*3.4,s[2]*3.4,0,Color(-1,3,0,0),(Color(.75,1,.50,1-age/.22) if green>.5 else Color(1,.93,.80,.8*(1-age/.22))) if s[5] else Color(1,.80,.46,1-age/.22))
  for s in scars:
   if b.time>=s[1]: dust(s[0],s[2],b.time-s[1],fposmod(s[0].x*.37,1.0),false,s[5])
  for s in scars:

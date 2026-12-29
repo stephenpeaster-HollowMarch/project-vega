@@ -20,6 +20,8 @@ Rules
    - Stephen, December 29: Muse makes the cutscenes, it saves money against RFab. No RFab filming for cutscenes.
    - December 29, passed on by Muse: Stephen likes the finishing move clip ("This is really good"). Changes: no wings on Vega, her blue army behind her, and at the end she turns to the soldiers, thumbs up and a wink while they cheer. It may be longer than 10 seconds.
    - Built: `src/cutscene.gd` plays the film, two taps skip it, the battle waits. Codex measured that our own video player stutters on slow phones, so on the web the browser itself should play the film (MP4 beside the game, not in the pack). Three dying shouts for the Dreadnought are recorded, he still has to pick one.
+   - December 29: Vega's film is done (15 s, made with Muse, from Stephen). It is in: the browser plays `tools/bridge3d/films/film_dread_vega.bin`, the game adds the dying shout and the word DREADNOUGHT DEFEATED while he lies there. DEV, Bosses, Dreadnought, Final blow.
+   - Nyx's film: Stephen makes it himself with Kling. Her story: she jumps up, charges in the air, shoots the black hole, it sucks him in and crushes him, she lands, jumps and cheers, looks back at her troops, wink and thumbs up. It must be an ACTION ANIME scene: extreme angles, bodies in motion, things flying at the lens. No stiff standing poses. When it arrives: same path, `film_dread_nyx.bin`.
 8. Dreadnought reference sheet, whole and damaged. Then sheets for the other bosses, enemies and weapons.
    - Stephen, December 29: the sword version looked too different. In phase 2 he changes only a little and just looks battle damaged, not like a new character. Nothing goes in the game before he approves the art.
    - His idea: a plasma sword comes straight out of the busted end of his broken arm, no hand. It looks a little broken itself, with lightning and electric sparks flying out of the arm while he uses it.
@@ -28,7 +30,7 @@ Rules
    - Done: sheets and locks for the Hive Queen, the Thresher, the red soldier and the runner, taken from the real game models. The art guard asks for them. New species get theirs with item 13.
 
 ## Next, oldest first
-11. Dreadnought's three big moves (missile rain, visor laser, volley) are only in the DEV menu until he approves them there. Thresher board: ask him.
+11. Dreadnought's three big moves (missile rain, visor laser, volley) are only in the DEV menu until he approves them there. Thresher: twin saws, furnace blast and bull charge APPROVED and built December 29.
     - Hive Queen: sky dive, acid rain and laser drones APPROVED and built (December 29), on in the normal game. DEV, Bosses, has each one alone.
 13. New enemy species, army evolution. Weapon drops later.
 15. Coins and a shop after a boss. His idea, December 29:
@@ -42,6 +44,7 @@ Rules
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- The Thresher's big set: two real saw blades roll down two lanes, the furnace sets half the deck on fire, and he charges down a lane, rams the road and walks back.
 - Hive Queen's big set: she dives on her own shadow, rains acid that stays on the road, and sends laser drones that can be shot down. Filmed effects, green light on everybody near them.
 - Curved glass edge around the screen during play, medium (chosen).
 - Menu music: "Quiet evening", soft 8 bit with almost no drums (chosen), quieter than the battle music.

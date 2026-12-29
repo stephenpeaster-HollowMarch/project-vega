@@ -230,7 +230,7 @@ func listen(b):
   artillery(b)
   if b.special_at!=seen.get("blow",-10.0) and b.special_at==b.time:
    seen.blow=b.special_at
-   for part in {"missiles":[["d_blast",0,1.0]],"laser":[["d_beam",2,.92],["orbital",-5,.72],["boom",-3,.62]],"volley":[],"twins":[["d_beam",-3,1.35],["h_laser",-5,1.2]],"chop":[["d_blast",-1,.86],["h_laser",-6,1.25],["stomp",-3,.8]],"sweep":[["d_beam",-4,1.25],["h_laser",-4,.85]],"charge":[["stomp",1,.78],["d_blast",-3,.8],["boom",-5,.7]],"pound":[["stomp",-1,.85]],"plunge":[["stomp",3,.6],["boom",0,.6],["d_blast",-3,.8],["queen",-4,.7]],"rain":[["mortar",-5,.6],["pop",-2,.5],["pop",-6,.7]],"stings":[["d_beam",-2,1.6],["h_laser",-3,1.5]],"scythe":[["bars",-3,.7],["cannons",-12,1.7]],"acid":[["mortar",-7,.7]],"drones":[["boom",-5,1.4]],"saws":[["drum",-3,1.35]],"magnet":[["repulse",-4,.75]],"furnace":[["orbital",-5,.8]]}[b.special.kind]: play(part[0],part[1],part[2])
+   for part in {"missiles":[["d_blast",0,1.0]],"laser":[["d_beam",2,.92],["orbital",-5,.72],["boom",-3,.62]],"volley":[],"twins":[["d_beam",-3,1.35],["h_laser",-5,1.2]],"chop":[["d_blast",-1,.86],["h_laser",-6,1.25],["stomp",-3,.8]],"sweep":[["d_beam",-4,1.25],["h_laser",-4,.85]],"charge":[["stomp",1,.78],["d_blast",-3,.8],["boom",-5,.7]],"pound":[["stomp",-1,.85]],"plunge":[["stomp",3,.6],["boom",0,.6],["d_blast",-3,.8],["queen",-4,.7]],"rain":[["mortar",-5,.6],["pop",-2,.5],["pop",-6,.7]],"stings":[["d_beam",-2,1.6],["h_laser",-3,1.5]],"blades":[["drum",1,1.35],["h_laser",-4,.7],["d_beam",-7,1.9]],"blast":[["orbital",1,.7],["d_blast",-1,.7],["boom",-2,.7]],"ram":[["stomp",3,.62],["boom",1,.7],["d_blast",-3,.75]],"scythe":[["bars",-3,.7],["cannons",-12,1.7]],"acid":[["mortar",-7,.7]],"drones":[["boom",-5,1.4]],"saws":[["drum",-3,1.35]],"magnet":[["repulse",-4,.75]],"furnace":[["orbital",-5,.8]]}[b.special.kind]: play(part[0],part[1],part[2])
  if b.last_strike!=seen.strike:
   seen.strike=b.last_strike
   play(["cannons","queen","drum"][b.stage],-3 if b.wounds else -10)
@@ -254,7 +254,7 @@ func listen(b):
   var gone:float=b.time-knocked_at
   for beat in [[.35,-8,1.1],[.62,-7,.95],[.85,-6,1.05],[1.03,-5,.9],[1.25,1,.62],[1.42,-3,.8]]:
    if not preload("res://src/knockout.gd").filmed and gone>=beat[0] and knocked_at+beat[0]>heard: play("boom",beat[1],beat[2])
-  if gone>=1.4 and knocked_at+1.4>heard: play("win",-1)
+  if gone>=1.4 and knocked_at+1.4>heard and not (preload("res://src/knockout.gd").filmed and preload("res://src/knockout.gd").told): play("win",-1)
   if gone>=3.15 and knocked_at+3.15>heard: win_line(b.hero,b.stage-1)
   heard=b.time
   if gone<2.4: duck=maxf(duck,16)

@@ -40,6 +40,7 @@ const Crt:=preload("res://src/crt.gd")
 const Edge:=preload("res://src/edge.gd")
 var cutscene:=preload("res://src/cutscene.gd").new()
 var film_due:=false
+var dev_finish:=false # the test menu wants to see him fall
 var glass_edge:=Edge.new()
 var pause_row:=0
 # Every fifty soldiers the count slams onto the road once per run.
@@ -169,7 +170,9 @@ const EXIT_RUN = Rect2(0,PAUSE_TOP+PAUSE_ROW,540,PAUSE_ROW)
 func begin_run():
  cabinet_shown=false
  film_due=false
+ dev_finish=false
  knockout.filmed=false
+ knockout.told=false
  feedback.pace.clear()
  dev_used=false
  dev_raiders=0
@@ -178,6 +181,7 @@ func begin_run():
  b.set_level(level)
  b.second_wind=b.fierce
  b.hive=b.fierce
+ b.yard=b.fierce
  if battlefield: battlefield.follow(270,10)
  x = 270
  formation=Formation.new()
@@ -247,12 +251,16 @@ func dev_choice(what:String,value:int):
    b.result="Vega fell"
    finish_time=0
   "spawn": dev_spawn(value)
+  "film":
+   dev_jump(0,true)
+   b.second_wind=false
+   dev_finish=true
   "sword":
    dev_jump(0,true)
    b.boss_at=b.time+.02
    b.go_soon=true
-  "hive":
-   dev_jump(1,true)
+  "hive","yard":
+   dev_jump(1 if what=="hive" else 2,true)
    b.preview=true
    b.only_move=value
   "move":
@@ -542,6 +550,7 @@ func select(index: int):
  b.set_level(level)
  b.second_wind=b.fierce
  b.hive=b.fierce
+ b.yard=b.fierce
  playing = false
  x = 270
  queue_redraw()
@@ -563,11 +572,14 @@ func _physics_process(dt):
    return
   # The last blow has landed, now the film. It is presentation only: the
   # battle just waits, so recordings are unaffected.
+  if b.fierce and b.stage==0 and b.boss>0: cutscene.fetch(selected)
+  if dev_finish and b.boss>0: b.boss=1
   if film_due and b.time-b.cleared_at>=.15:
    film_due=false
-   knockout.filmed=true
-   release_steering()
-   cutscene.start(selected)
+   if cutscene.has(selected):
+    knockout.filmed=true
+    release_steering()
+    cutscene.start(selected)
   if cutscene.holds(): return
   if battlefield:
    if not steer_keys.is_empty():
@@ -630,7 +642,8 @@ func _physics_process(dt):
   if in_3d() and b.fierce and knock.stops and b.stage>0 and b.time-b.cleared_at<.001:
    knock.hold=knockout.HOLD
    knockout.filmed=false
-   film_due=b.stage==1 and cutscene.has(selected)
+   film_due=b.stage==1
+   dev_finish=false
   if b.time-b.cleared_at>=4.14 and b.time-b.cleared_at<4.16 and b.stage>0: jolted_at=b.time
   if b.result!="":
    if b.result=="Bridge secured" and not dev_used: records.record(selected,history.size(),b.boss_entry)
@@ -705,6 +718,15 @@ func fling_soldiers():
      # He mows them from one side to the other.
      each=1
      for k in 14: spot.call(lerpf(24,516,(k+.5)/14),735,170.0,k*.022)
+    elif b.special.kind=="blades":
+     each=2
+     for k in 4: spot.call(zone.rect.get_center().x,660+k*42.0,150.0,k*.14)
+    elif b.special.kind=="blast":
+     each=2
+     for k in 8: spot.call(zone.rect.position.x+zone.rect.size.x*(k%4+.5)/4,690+40*(k/4),160.0,k*.04)
+    elif b.special.kind=="ram":
+     each=6
+     for k in 3: spot.call(zone.rect.get_center().x+(k-1)*60,725,240.0,absf(k-1)*.04)
     elif b.special.kind in ["chop","charge"]:
      each=1 if b.special.kind=="charge" else 2
      for k in 3: spot.call(zone.rect.get_center().x,700+k*36.0,200.0,k*.03)
@@ -761,6 +783,12 @@ func shake_at(seconds:float)->Vector2:
   if b.special.kind=="plunge" and hit>=0 and hit<1.1: trauma=maxf(trauma,1-hit/1.1)
   if b.special.kind=="rain" and hit>=0 and hit<.5: trauma=maxf(trauma,.5*(1-hit/.5))
   if b.special.kind=="stings" and b.special_on and b.special.phase==1: trauma=maxf(trauma,.36)
+ if b.special and b.works():
+  # The saws rattle, the furnace roars, his ram shakes everything.
+  var hit:float=seconds-b.special_at
+  if b.special.kind=="blades" and hit>=-.3 and hit<1.1: trauma=maxf(trauma,.45*(1-maxf(0,hit)/1.1))
+  if b.special.kind=="blast" and b.special_on and b.special.phase==1: trauma=maxf(trauma,maxf(.34,.8*(1-hit/.5)))
+  if b.special.kind=="ram" and hit>=0 and hit<1.0: trauma=maxf(trauma,1-hit)
  if b.special and b.fierce and b.stage==0:
   # His shells jolt the bridge as they land, the beam makes it tremble.
   var since:float=seconds-b.special_at

@@ -67,6 +67,17 @@ const STINGS:=4
 const STING_ROUND:=38.0
 const STING_LIFE:=11 # rounds it takes to down a drone
 const STING_OUT:=48 # ticks until the drones are in place
+# The Thresher's big set: two saws roll down two lanes, the furnace sets half
+# the deck on fire, and he lowers his head and runs down whoever is ahead.
+const YARD=[
+ {"kind":"blades","warn":138,"active":42,"rest":54},
+ {"kind":"blast","warn":138,"active":96,"rest":54},
+ {"kind":"ram","warn":138,"active":14,"rest":72},
+]
+const BLADE_HALF:=38.0
+const RAM_HALF:=74.0
+const RAM_LOCK:=54 # ticks before the blow in which his path stands still
+const RAM_CHASE:=260.0
 const CHOP_HALF:=58.0
 const CHARGE_HALF:=72.0
 const VERSION:=1
@@ -159,6 +170,18 @@ func _start(b):
   "rain":
    zones.append({"center":_target,"radius":BLOB_ROUND})
    scatter(b,BLOBS,BLOB_ROUND)
+  "blades":
+   # One comes at her, the other takes a second lane. The middle, one side or
+   # the space between them stays free.
+   var one:=clampf(_target.x,LEFT+BLADE_HALF-22,LEFT+WIDTH-BLADE_HALF+22)
+   var two:float=one+(160 if one<LEFT+WIDTH*.5 else -160)+_rng.randf_range(-22,22)
+   for x in [one,two]: zones.append({"rect":Rect2(x-BLADE_HALF,TOP,BLADE_HALF*2,HEIGHT)})
+  "blast":
+   # The half she stands on.
+   var side:=1 if _target.x>=270 else -1
+   gap_x=270-side*WIDTH*.27
+   zones.append({"rect":Rect2(LEFT if side<0 else 270.0-14,TOP,WIDTH*.5+14,HEIGHT)})
+  "ram": zones.append({"rect":ram_lane(_target.x)})
   "stings":
    # One over her, the others spread over the rest of the deck.
    zones.append({"center":_target,"radius":STING_ROUND,"life":STING_LIFE,"stung":-10.0})
@@ -230,6 +253,23 @@ func _start(b):
 # Where the Queen aims: at her, but never so far out that she lands beside the road.
 func hunted(b)->Vector2: return Vector2(clampf(b.stand(),LEFT+76,LEFT+WIDTH-76),b.stand_y)
 
+func ram_lane(x:float)->Rect2:
+ var middle:=clampf(x,LEFT+RAM_HALF-20,LEFT+WIDTH-RAM_HALF+20)
+ return Rect2(middle-RAM_HALF,TOP,RAM_HALF*2,HEIGHT)
+
+# The nearest column that no lane covers.
+func beside(at:Vector2)->Vector2:
+ var best:=at
+ var least:=INF
+ for k in 41:
+  var x:=LEFT+WIDTH*k/40.0
+  var free:=true
+  for zone in zones: free=free and (x<zone.rect.position.x-10 or x>zone.rect.end.x+10)
+  if free and absf(x-at.x)<least:
+   least=absf(x-at.x)
+   best=Vector2(x,at.y)
+ return best
+
 # More of the same circles, spread so that they never touch each other.
 func scatter(b,most:int,wide:float):
  for turn in 60:
@@ -277,6 +317,7 @@ func refuge(at:Vector2)->Vector2:
  match kind:
   "laser","scythe","magnet","sweep": return Vector2(at.x,safe_y)
   "twins": return dodge_twins(at,_fight.get_ref())
+  "blades","blast","ram": return beside(at)
   "plunge","rain","stings": return way_out(at,_fight.get_ref())
   "volley":
    # The nearest spot on her row that no shell is about to hit.
@@ -407,7 +448,7 @@ func step(b)->bool:
     phase=Phase.RECOVERY
     ticks_left=_list[index].rest
     zones.clear()
- if phase==Phase.ACTIVE and kind in ["laser","pound","roll","saws"]:
+ if phase==Phase.ACTIVE and kind in ["laser","pound","roll","saws","blades"]:
   var duration:int=_list[index].active
   var progress:=float(duration-ticks_left)/maxi(1,duration-1)
   for zone in zones:
@@ -420,6 +461,8 @@ func step(b)->bool:
     r.size.y=26
    zone.rect=r
  if kind=="twins" and phase==Phase.ACTIVE: wander(b)
+ if kind=="ram" and phase==Phase.WARNING and ticks_left>RAM_LOCK:
+  zones[0].rect=ram_lane(move_toward(zones[0].rect.get_center().x,b.stand(),RAM_CHASE/60.0))
  if kind=="plunge" and phase==Phase.WARNING and ticks_left>PLUNGE_LOCK:
   # Her shadow follows, then it lies still.
   zones[0].center=zones[0].center.move_toward(hunted(b),PLUNGE_CHASE/60.0)
