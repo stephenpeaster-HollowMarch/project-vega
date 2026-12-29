@@ -7,6 +7,7 @@ extends CanvasLayer
 signal again
 signal leave
 signal comment
+signal leveled(value:int)
 const Scores=preload("res://src/scores.gd")
 const LETTERS:=preload("res://assets/arcade/letters.png")
 const PIECES:=preload("res://assets/arcade/pieces.png")
@@ -15,7 +16,7 @@ const DOWN:=preload("res://assets/arcade/down.png")
 const PANT:=preload("res://assets/arcade/pant.png")
 const TYPE:=preload("res://assets/barlow/BarlowCondensed-BlackItalic.ttf")
 const ORDER:=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?!.-^v:+><"
-enum Show { OFF, CONTINUE, BOARD, DIVE }
+enum Show { OFF, CONTINUE, BOARD, DIVE, MENU }
 const COUNT:=10.0
 const DROP:=.42 # the coin on its way into the slot
 const PULL:=1.25 # seconds to step back from the glass
@@ -87,6 +88,26 @@ func open(who:int,points:int,victory:bool,ranked:=true):
  if victory: board()
  else: turn(Show.CONTINUE)
 
+# The cabinet waiting for a player. Art and high scores take turns on it.
+const TITLES:=preload("res://assets/vega-menu.png")
+const FACES:=preload("res://assets/nyx-faces.png")
+const ATTRACT:=9.0 # seconds of art, then the scores for a while
+const SCORES_FOR:=5.0
+var level:=1
+var from_afar:=true
+func open_menu(who:int,hardness:int,pull:=false):
+ hero=who
+ level=hardness
+ row=-1
+ typing=false
+ won=true
+ from_afar=not pull
+ visible=true
+ turn(Show.MENU)
+ if pull: sound.call("zoom_out",-4)
+
+func attract()->bool: return fmod(age,ATTRACT+SCORES_FOR)<ATTRACT
+
 func turn(to:int):
  show=to
  age=0
@@ -119,13 +140,14 @@ func _process(dt):
    var left:=ceili(COUNT-age)
    if coin_at<0 and left<beeped and left>0:
     beeped=left
-    sound.call("blip",-6,1.0+.04*(10-left))
+    sound.call("tick",-2,1.0+.035*(10-left))
    if coin_at<0 and age>=COUNT: board()
    if press_at>=0 and age-press_at>.34:
     close()
     again.emit()
-  Show.BOARD:
+  Show.BOARD,Show.MENU:
    if press_at>=0 and age-press_at>.30:
+    to_menu=show==Show.MENU and attract()
     turn(Show.DIVE)
     sound.call("zoom_in",-3)
     again.emit()
@@ -140,6 +162,7 @@ func handle(e:InputEvent)->bool:
  if (e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT) and e.pressed: at=e.position
  var go:bool=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_SPACE]
  if show==Show.CONTINUE: tap_continue(at,go)
+ elif show==Show.MENU: tap_menu(at,go,e)
  else: tap_board(at,go,e)
  return true
 
@@ -149,7 +172,7 @@ func tap_continue(at:Vector2,go:bool):
   if go or at.distance_to(COIN)<118:
    coin_at=age
    sound.call("coin",2)
-  elif START.has_point(at): sound.call("click",-8,.7)
+  elif START.has_point(at): sound.call("ui_back",-4,.8)
   elif Rect2(0,0,140,60).has_point(at): board()
  elif age-coin_at>DROP and (go or START.has_point(at)): press()
 
@@ -166,7 +189,7 @@ func tap_board(at:Vector2,go:bool,e:InputEvent):
     typed[0]=typed[1]
     typed[1]=typed[2]
     typed[2]=ABC.find(c)
-    sound.call("blip",-6,1.3)
+    sound.call("ui_move",-3,1.1)
    elif go: enter()
    return
   if at.x<0: return
@@ -174,15 +197,50 @@ func tap_board(at:Vector2,go:bool,e:InputEvent):
    for way in [-1,1]:
     if arrow(i,way).has_point(at):
      typed[i]=posmod(typed[i]-way,ABC.length())
-     sound.call("blip",-6,1.2)
+     sound.call("ui_move",-3,1.0+.04*typed[i]/12.0)
      return
   if CAB_BUTTON.has_point(at) or done_box().has_point(at): enter()
   return
  if Rect2(0,0,150,66).has_point(at):
+  sound.call("ui_back",-2)
   close()
   leave.emit()
  elif Rect2(390,0,150,66).has_point(at): comment.emit()
  elif go or CAB_BUTTON.has_point(at) or Rect2(90,600,360,110).has_point(at): press()
+
+# Boxes on the glass, in the monitor's own layout.
+func level_box(i:int)->Rect2: return Rect2(28+i*124,424,112,42)
+func hero_box()->Rect2: return Rect2(60,366,296,50)
+func tap_menu(at:Vector2,go:bool,e:InputEvent):
+ if press_at>=0 or age<.3: return
+ if e is InputEventKey and e.pressed and not e.echo:
+  match e.keycode:
+   KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D,KEY_TAB: swap()
+   KEY_1,KEY_2,KEY_3: harden(e.keycode-KEY_1)
+ if go or CAB_BUTTON.has_point(at) or Rect2(90,652,360,60).has_point(at):
+  press()
+  return
+ if at.x<0: return
+ var on_glass:=(at-place())/zoom()-GLASS.position
+ if not attract():
+  if GLASS.has_point(on_glass+GLASS.position):
+   age=.3
+   sound.call("ui_move",-3)
+  return
+ for i in 3:
+  if level_box(i).grow(5).has_point(on_glass):
+   harden(i)
+   return
+ if hero_box().has_point(on_glass): swap()
+
+func harden(value:int):
+ level=value
+ sound.call("ui_pick",-3,.9+.12*value)
+ leveled.emit(value)
+func swap():
+ hero=1-hero
+ sound.call("ui_move",-1)
+ sound.call("ui_pick",-9,1.2)
 
 func arrow(i:int,way:int)->Rect2: return Rect2(108+i*110,342 if way<0 else 508,104,84)
 func done_box()->Rect2: return Rect2(170,612,200,74)
@@ -225,6 +283,9 @@ func aim_view():
    far=1-pow(1-clampf(age/PULL,0,1),3)
    clear=0
    shrinking=age<PULL*.55 and not won
+  Show.MENU:
+   far=1.0 if from_afar else 1-pow(1-clampf(age/PULL,0,1),3)
+   clear=0
   Show.DIVE:
    far=1-pow(clampf(age/PLUNGE,0,1),2.2)
    clear=clampf(age/PLUNGE*1.6,0,1)
@@ -261,7 +322,9 @@ func paint_front():
   scene_front(COUNT-.01)
   # It gives way to the scores.
   pen.draw_rect(Rect2(-400,-200,1340,1400),Color(.01,.01,.03,smoothstep(PULL*.2,PULL*.55,age)))
- elif clear<1: draw_scores(1-clear)
+ elif clear<1:
+  if show==Show.MENU and attract() or show==Show.DIVE and to_menu: draw_title(1-clear)
+  else: draw_scores(1-clear)
  draw_cabinet()
 
 func draw_cabinet():
@@ -276,14 +339,14 @@ func draw_cabinet():
  pen.draw_rect(Rect2(sheet.end.x,-1500,900,4000),Color("080c12"))
  pen.draw_texture_rect_region(CABINET,Rect2(sheet.position.x,sheet.position.y-900,sheet.size.x,901),Rect2(0,0,1024,3))
  pen.draw_texture_rect_region(CABINET,Rect2(sheet.position.x,sheet.end.y-1,sheet.size.x,900),Rect2(0,1021,1024,3))
- if show==Show.BOARD and far>.9:
+ if show in [Show.BOARD,Show.MENU] and far>.9:
   # The button on the panel begs to be hit.
   var hit:=corner+Vector2(512,858)*size
   var beat:=.5+.5*sin(clock*6)
   glow(hit,Vector2(90,56)*(1+.08*beat),Color(.25,1,.25,.55+.35*beat))
   var part:=2 if press_at>=0 else 1
   pen.draw_texture_rect_region(PIECES,Rect2(hit-Vector2(58,54),Vector2(116,102)),Rect2(part*341,0,341,300))
-  if not typing:
+  if not typing and show==Show.BOARD:
    chip(Rect2(10,10,122,44),"MENU")
    chip(Rect2(408,10,122,44),"NOTE")
 
@@ -291,6 +354,31 @@ func chip(r:Rect2,word:String):
  pen.draw_rect(r,Color(.03,.02,.08,.82))
  pen.draw_rect(r,Color("ff5ad0"),false,2)
  text(Vector2(r.get_center().x,r.position.y+9),word,26,Color("ffd2f2"))
+
+var to_menu:=false
+func solid(at:Vector2,words:String,size:float,top:Color,low:Color,side:Color): preload("res://src/knockout.gd").pixels(pen,at,words,size,top,low,side)
+
+func draw_title(alpha:float):
+ # The painting for the commander, tuned in like a picture on an old tube.
+ var fade:=Color(1,1,1,alpha)
+ var which:=int(clock/ATTRACT)%3
+ if hero==0: pen.draw_texture_rect_region(TITLES,Rect2(0,0,416,372),Rect2(14+which*557,70,529,473),fade)
+ else: pen.draw_texture_rect_region(FACES,Rect2(0,-22,416,416),Rect2(4+[0,512,0][which],[4,516,516][which],504,504),fade)
+ for i in 24: pen.draw_rect(Rect2(0,212+i*7,416,8),Color(.012,.010,.030,alpha*smoothstep(0,20,i)))
+ pen.draw_rect(Rect2(0,380,416,190),Color(.012,.010,.030,alpha))
+ var roll:=fmod(clock*60,640)-60
+ pen.draw_rect(Rect2(0,roll,416,46),Color(1,1,1,.035*alpha))
+ solid(Vector2(208,222),"BULLET",72,Color(1,1,1,alpha),Color(.72,.94,1,alpha),Color(.85,.10,.55,alpha))
+ solid(Vector2(208,294),"BELLES",72,Color(1,.96,.52,alpha),Color(1,.64,.10,alpha),Color(.75,.19,.03,alpha))
+ text(Vector2(208,374),"< "+["VEGA","NYX"][hero]+" >",34,Color(["ffb92e","d6a0ff"][hero],alpha))
+ for i in 3:
+  var r:=level_box(i)
+  var tint:Color=[Color("7ee6a1"),Color("ffc64a"),Color("ff5a5a")][i]
+  tint.a=alpha
+  if i==level: pen.draw_rect(r,Color(tint,.26*alpha))
+  pen.draw_rect(r,tint if i==level else Color(tint,.45*alpha),false,2)
+  text(Vector2(r.get_center().x,r.position.y+9),["EASY","MEDIUM","HARD"][i],21,tint if i==level else Color(tint,.65*alpha))
+ if fmod(clock,1.0)<.62: text(Vector2(208,492),"PRESS START",36,Color("8ffcff",alpha))
 
 const RAINBOW:=[Color("ff5a4a"),Color("ff8a3a"),Color("ffc23a"),Color("e8ff4a"),Color("6cff4a"),Color("4affc8"),Color("4ac8ff"),Color("6a8aff"),Color("b46aff"),Color("ff5ad8")]
 func draw_scores(alpha:float):
@@ -328,7 +416,7 @@ func draw_scores(alpha:float):
   text(Vector2(388,y),str(table.rows[i][1]),30,tint,2)
   if mine:
    text(Vector2(14,y),">",30,tint,0)
- if row<0: text(Vector2(208,464),"YOU "+str(score),30,Color("ffd2f2",alpha))
+ if row<0 and show!=Show.MENU and not won: text(Vector2(208,464),"YOU "+str(score),30,Color("ffd2f2",alpha))
  if fmod(clock,1.0)<.62: text(Vector2(208,500),"PRESS START",32,Color("8ffcff",alpha))
 
 # The countdown. t: seconds on this screen.

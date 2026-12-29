@@ -177,7 +177,7 @@ func begin_run():
  was_full=false
  sound.reset(b)
  reactions.gunfire.density=quality.sparks()
- sound.play("click",-8)
+ sound.play("ui_move",-4)
  returning_from_double=false
  guiding=first_deploy
  first_deploy=false
@@ -210,7 +210,7 @@ func open_dev():
  queue_redraw()
 
 func dev_choice(what:String,value:int):
- sound.play("click",-8)
+ sound.play("ui_move",-4)
  dev.hide()
  feedback.last=0
  if what=="comment":
@@ -372,20 +372,29 @@ func _ready():
  arcade.table=arcade.Scores.new("user://scores.json" if save_records else "")
  arcade.sound=func(n,v:=0.0,p:=1.0): sound.play(n,v,p)
  arcade.again.connect(play_again)
+ arcade.leveled.connect(choose_level)
  arcade.leave.connect(go_to_menu)
  arcade.comment.connect(func(): feedback.open(self))
  add_child(arcade)
  move_child(feedback,-1)
+ cabinet_menu=battlefield!=null and save_records
+ if cabinet_menu: arcade.open_menu(0,level)
  sound.music("menu")
 
 func play_again():
- select(selected)
+ menu.hide()
+ select(arcade.hero)
  steer(Vector2(270,700),true)
 
 func go_to_menu():
+ var who:=selected
  select(0)
  menu.show()
  sound.music("menu")
+ if cabinet_menu: arcade.open_menu(who,level,true)
+
+# The game starts on the cabinet. Without the 3D stage the old menu stays.
+var cabinet_menu:=false
 
 # Out of coins, or the bridge is won: over to the cabinet, once for each run.
 var cabinet_shown:=true
@@ -397,11 +406,13 @@ func show_cabinet():
 # How strongly the picture shakes: full, low or not at all.
 var shake_step:=0
 func next_shake():
+ sound.play("ui_move",-3)
  shake_step=(shake_step+1)%3
  if save_records: FileAccess.open("user://shake.txt",FileAccess.WRITE).store_string(str(shake_step))
  queue_redraw()
 
 func toggle_sound():
+ sound.play("ui_move",-3)
  sound.set_muted(not sound.muted)
  if save_records:
   if sound.muted: FileAccess.open("user://muted.txt",FileAccess.WRITE).store_string("1")
@@ -431,6 +442,7 @@ func _process(_dt):
   if finish_time>=duration: finish_time=-1
   queue_redraw()
  show_cabinet()
+ sound.hall=arcade.show in [arcade.Show.MENU,arcade.Show.BOARD]
  if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   feedback.frame(b)
   if in_3d() and quality.frame(_dt,busy_us/1e6):
@@ -808,24 +820,25 @@ func _input(e):
   get_viewport().set_input_as_handled()
   return
  if menu.visible:
-  if click and e.pressed: sound.play("click",-10)
+  if click and e.pressed: sound.play("ui_move",-4)
   menu.handle(e)
   return
  var pause_key=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_P]
  if paused:
   if pause_key or (click and e.pressed and RESUME.has_point(e.position)):
+   sound.play("ui_pick",-4)
    set_break(false)
   elif battlefield and click and e.pressed and VIEW_BUTTON.has_point(e.position):
    toggle_graphics()
   elif click and e.pressed and SOUND_BUTTON.has_point(e.position): toggle_sound()
   elif click and e.pressed and SHAKE_BUTTON.has_point(e.position): next_shake()
   elif click and e.pressed and EXIT_RUN.has_point(e.position):
-   sound.music("menu")
+   sound.play("ui_back",-3)
    set_break(false)
-   select(0)
-   menu.show()
+   go_to_menu()
   return
  if playing and b.result=="" and (pause_key or (click and e.pressed and PAUSE.has_point(e.position))):
+  sound.play("ui_back",-4,1.2)
   set_break(true)
   return
  if finish_time>=0:
@@ -837,9 +850,7 @@ func _input(e):
   get_viewport().set_input_as_handled()
   return
  if (not playing or b.result!="") and ((click and e.pressed and HOME.has_point(e.position)) or (e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE)):
-  select(0)
-  menu.show()
-  sound.music("menu")
+  go_to_menu()
   return
  if playing and b.result=="" and battlefield and ((click and e.pressed and not in_3d() and GRAPHICS.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_G)):
   toggle_graphics()

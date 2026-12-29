@@ -33,6 +33,22 @@ func _ready():
   add_child(player)
   players[name]=player
 
+# The arcade around the cabinet, heard whenever she steps back from the glass.
+var hall:=false
+var room:AudioStreamPlayer
+func hum(dt:float):
+ if room==null:
+  if not hall: return
+  room=AudioStreamPlayer.new()
+  var tune=load(DIR+"hall.ogg")
+  tune.loop=true
+  room.stream=tune
+  room.volume_db=-60
+  add_child(room)
+ if hall and not room.playing: room.play()
+ room.volume_db=move_toward(room.volume_db,-15.0 if hall else -60.0,dt*(60 if hall else 40))
+ if not hall and room.volume_db<=-59 and room.playing: room.stop()
+
 # His long-range moves announce themselves: launch, whistle, charge, shot.
 func artillery(b):
  var cycle=b.special
@@ -110,14 +126,16 @@ func set_muted(value:bool):
 
 func _process(dt:float):
  clock+=dt
+ hum(dt)
  if ending>=0:
   # After the final boss the battle no longer ticks, so this keeps the time.
   var was:=ending
   ending+=dt
   for beat in [[.35,-8,1.1],[.62,-7,.95],[.85,-6,1.05],[1.03,-5,.9],[1.25,1,.62],[1.42,-3,.8]]:
    if was<beat[0] and ending>=beat[0]: play("boom",beat[1],beat[2])
-  if was<2.6 and ending>=2.6: play("stage_clear",0)
-  if ending>3: ending=-1.0
+  if was<2.6 and ending>=2.6: play("stage_clear",-3)
+  if was<3.15 and ending>=3.15: win_line(seen.get("hero",0),2)
+  if ending>3.4: ending=-1.0
  duck=move_toward(duck,0,dt*9)
  for name in players:
   var player:AudioStreamPlayer=players[name]
@@ -143,6 +161,7 @@ func buzz(pattern:Array,rank:=0.0):
 # Called once per simulated tick.
 func listen(b):
  if seen.is_empty(): reset(b)
+ seen.hero=b.hero
  if b.wounds>0: buzz([90,40,60])
  elif b.time==b.breach_at: buzz([22],.16)
  elif b.casualties>3: buzz([35])
@@ -195,10 +214,11 @@ func listen(b):
   for beat in [[.35,-8,1.1],[.62,-7,.95],[.85,-6,1.05],[1.03,-5,.9],[1.25,1,.62],[1.42,-3,.8]]:
    if gone>=beat[0] and knocked_at+beat[0]>heard: play("boom",beat[1],beat[2])
   if gone>=1.4 and knocked_at+1.4>heard: play("defeated",0)
-  if gone>=2.6 and knocked_at+2.6>heard: play("stage_clear",-1)
+  if gone>=2.6 and knocked_at+2.6>heard: play("stage_clear",-4)
+  if gone>=3.15 and knocked_at+3.15>heard: win_line(b.hero,b.stage-1)
   heard=b.time
   if gone<2.4: duck=maxf(duck,16)
-  if gone>3: knocked_at=-1.0
+  if gone>3.4: knocked_at=-1.0
  if b.boost>seen.boost+.01:
   if b.hero==Battle.Hero.NYX:
    if not b.fierce: play("repulse",-4)
@@ -261,6 +281,15 @@ func freeze():
 func thaw():
  icy=false
  play("lock",-2,1.25)
+
+# What she shouts as she turns round after a boss. One fixed voice for each
+# hero, see docs/voices.md. Nyx has hers still to come.
+func win_line(hero:int,boss:int):
+ if hero!=0:
+  play("cheer_nyx",2)
+  return
+ play(["vega_win1","vega_win2","vega_win3"][clampi(boss,0,2)],4)
+ duck=14
 
 func milestone(count:int,hero:=0):
  # She cheers as she leaves the ground.

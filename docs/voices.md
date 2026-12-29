@@ -6,7 +6,9 @@ and start the direction with the same character sentence, then add the mood.
 
 | Character | Voice id | Character sentence | State |
 |---|---|---|---|
-| Vega | waiting for approval (candidates: gem-leda, gem-autonoe, gem-zephyr, gem-laomedeia, gem-kore) | Young adult anime action heroine, bright, loud, quick | candidates sent 2026-12-29 |
+| Vega | **gem-zephyr** | Young adult anime action heroine, confident and cheeky, bright, loud, quick | chosen by Stephen 2026-12-29 |
 | Nyx | not chosen yet | | |
 
-Candidate lines: 1 to 4 "Woohoo! We did it!", 5 "Yeah! That's how it's done!".
+Vega's lines so far: vega_win1 "Woohoo! We did it!", vega_win2 "Yeah! That's how
+it's done!", vega_win3 "We did it! Woohoo!", cheer_vega "Yes!", vega_ready
+"Overdrive, ready!" (waiting for the Overdrive button).
