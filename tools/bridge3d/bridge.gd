@@ -964,6 +964,7 @@ var danger:RefCounted
 # Every spot that is about to be hit, burned into the road.
 func mark_dangers(b:Battle):
  danger.begin()
+ if b.result=="" and b.boss>0 and b.special_on: mark_special(b)
  if b.result=="":
   for shell in b.foes.shells:
    var f:float=clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1)
@@ -992,6 +993,34 @@ func mark_dangers(b:Battle):
  if b.result=="" and b.fierce and b.obstacle.active(b.time): mark_way(b)
  danger.finish()
  barrier.sync(b.obstacle,b.time,Battle.depth(row))
+
+# Where the next blow falls, and the safe place beside it.
+func mark_special(b:Battle):
+ var cycle=b.special
+ var f:float=cycle.warning()
+ for zone in cycle.zones:
+  if zone.has("center"):
+   var round:float=zone.radius*STRAFE
+   danger.add(actor_world(zone.center.x,zone.center.y),Vector2(round,round*.8),f,false,b.time)
+ if cycle.phase!=cycle.Phase.WARNING: return
+ var near:=Battle.depth(812)
+ match cycle.kind:
+  "laser","scythe","magnet":
+   var r:Rect2=cycle.zones[0].rect
+   var ahead:bool=cycle.safe_y<r.position.y
+   var top:=Battle.depth(r.position.y-(0 if ahead else 40))
+   var low:=Battle.depth(r.end.y+(24 if ahead else 0))
+   danger.add(Vector3(0,0,(top+low)*.5),Vector2(13.2,(low-top)*.5),f,true,b.time)
+   var from:=Battle.depth(590) if ahead else low+.3
+   var to:=top-.3 if ahead else near
+   danger.add(Vector3(0,0,(from+to)*.5),Vector2(13.2,(to-from)*.5),1,true,b.time,true)
+  "pound","saws":
+   var far:=world(270,430).z
+   var half:=(near+4-far)*.5
+   var gap:float=(cycle.gap_x-270)*STRAFE
+   var open:float=(68.0 if cycle.kind=="saws" else cycle.SLOT*.5)*STRAFE
+   for band in [[-13.2,gap-open,false],[gap+open,13.2,false],[gap-open,gap+open,true]]:
+    if band[1]-band[0]>.4: danger.add(Vector3((band[0]+band[1])*.5,0,far+half),Vector2((band[1]-band[0])*.5,half),f,true,b.time,band[2])
 
 # The zigzag through the gates lights up green on the road.
 func mark_way(b:Battle):
@@ -1105,7 +1134,27 @@ func _ready():
  shade_plane=place(plane,Vector3.ZERO)
  # The film casts its own silhouette now.
  shade_plane.hide()
- ground_actor(boss,Vector3(1.47,0,.87),Vector3(-.15,.035,.12))
+ # A soft pool under his boots and a longer one the way the sun throws it.
+ boss_shade=PlaneMesh.new()
+ boss_shade.size=Vector2(2,2)
+ var pool:=ShaderMaterial.new()
+ pool.shader=preload("res://stage/pool.gdshader")
+ boss_shade.material=pool
+ pool.render_priority=-1
+ big_shade=place(boss_shade,Vector3.ZERO)
+ big_shade.hide()
+
+var boss_shade:PlaneMesh
+var big_shade:MeshInstance3D
+# Every boss stands on the same soft shadow, sized to him.
+func shade_boss(b:Battle):
+ big_shade.visible=b.boss>0 and boss_reach>0
+ if not big_shade.visible: return
+ var wide:=boss_reach/pixels(boss_row)
+ var x:float=queen.body.position.x if b.stage==1 else thresher.root.position.x if b.stage==2 else boss.position.x
+ var at:=world(270,boss_row)
+ big_shade.position=Vector3(x+wide*.35,.05,at.z+wide*.42)
+ big_shade.scale=Vector3(wide*1.45,1,wide*1.05)
 
 var shadow_mat:=ShaderMaterial.new()
 var shade_plane:MeshInstance3D
@@ -1295,8 +1344,8 @@ func march_boss(b:Battle,age:float):
  var walk:=smoothstep(STOMP_TIME,STOMP_TIME+.42,age)*smoothstep(0,24,Battle.LINE-b.boss_motion_y())
  var phase:=(age-STOMP_TIME)*TAU/1.16
  var sway:=sin(phase)*walk
- var load:=smoothstep(0,.8,1-b.strike_left/b.strike_time) if b.strike_left>0 else 0.0
- var elapsed:=b.time-b.last_strike
+ var load:=smoothstep(0,.8,1-b.strike_left/b.strike_time) if b.strike_left>0 else smoothstep(0,.8,b.special_wind())
+ var elapsed:=b.time-maxf(b.last_strike,b.special_at)
  var release:=1.0-smoothstep(0,.28,elapsed)
  var recoil:=smoothstep(0,.065,elapsed)*(1.0-smoothstep(.065,.34,elapsed))
  # Carry the interrupted windup into the first frame of Repulse.
@@ -1387,6 +1436,9 @@ func pose_thresher(b:Battle):
  if b.strike_left>0:
   if b.rolling(): throw=sin(PI*clampf((Battle.ROLL_TIME-b.strike_left)/.8,0,1))
   else: wind=smoothstep(.55,1,1-(b.strike_left-Battle.ROLL_TIME)/(b.strike_time-Battle.ROLL_TIME))
+ elif b.special_on:
+  wind=smoothstep(.2,.9,b.special_wind())
+  throw=sin(PI*(1-b.special_blow()))*b.special_blow()
  var stagger:=0.0
  if b.interrupted_strike>0 and b.boost>0: stagger=sin(PI*(1-b.boost/Battle.REPULSE_TIME))
  boss_row=anchor
@@ -1616,6 +1668,7 @@ func sync(b:Battle,x:float,formation):
   nyx_tip=nyx_film.tip
  sync_threats(b)
  pose_boss(b)
+ shade_boss(b)
  wrecks.scan(b,buffers[0],world(270,LAST_ROW).z)
  # The battle clock stops when she falls. The wreckage still settles.
  if fallen_for>0: wrecks.paint.set_shader_parameter("clock",t+fallen_for)

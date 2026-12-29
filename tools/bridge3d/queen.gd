@@ -54,10 +54,12 @@ func pose(b:Battle,ground:Vector3,scale:float,lane_x:float,reach:float):
  var since:float=t-b.last_strike
  var wind:=0.0
  if b.strike_left>0: wind=smoothstep(.15,.9,1-b.strike_left/b.strike_time)
+ elif b.special_on: wind=smoothstep(.1,.9,b.special_wind())
  elif b.interrupted_strike>0 and b.boost>0: wind=.6*b.boost/Battle.REPULSE_TIME
  var lunge:=0.0
  if since<.62 and b.boss>0: lunge=smoothstep(0,.09,since)*(1-smoothstep(.12,.62,since))
  var slash:=smoothstep(0,.07,since)*(1-smoothstep(.1,.5,since)) if since<.5 else 0.0
+ if b.special and b.special.kind=="scythe" and t-b.special_at<.5: slash=maxf(slash,b.special_blow())
  paint.set_shader_parameter("clock",t)
  paint.set_shader_parameter("raise",-1.05*wind*(1-slash)+1.0*slash)
  paint.set_shader_parameter("sting",lunge+.3*wind)

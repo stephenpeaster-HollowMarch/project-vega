@@ -34,6 +34,8 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
  var crushed:=0
  var scores:=[]
  var aside:=false
+ var read:=-1
+ var read_at:=0.0
  while b.result=="" and b.time<480:
   var bossy:bool=b.boss>0 or b.time>=b.boss_at-1
   if b.time-last>=delay:
@@ -58,7 +60,7 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
    b.stand_x=270+110*sin(b.time*2.1)
    for foe in b.foes.active: b.stand_x=270+(foe.x-270)/72*132
   elif not (b.stage==0 and b.boss>0 and dodges): b.stand_x=INF
-  if b.stage==2:
+  if b.stage==2 and not (dodges and b.boss>0 and b.special_on):
    # Runs at the commander's real speed toward the gap, after a late start.
    var goal:float=[74.0,270.0,466.0][b.lane]
    if dodges and b.boss>0 and b.strike_left>0 and b.strike_time-b.strike_left>delay: goal=b.gap_x
@@ -76,9 +78,24 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
    aside=true
    at=move_toward(at,clampf(b.obstacle.way(b.time,b.depth(b.stand_y)),76,464),560.0/60)
    b.stand_x=at
-  elif aside:
+  elif aside and not b.special_on:
    aside=false
    b.stand_x=INF
+  if dodges and b.boss>0 and b.special_on:
+   if b.special.serial!=read: 
+    read=b.special.serial
+    read_at=b.time
+   if b.special.serial>0 and b.time-read_at>delay*.5:
+    var here:=Vector2(b.stand(),b.stand_y)
+    var way:Vector2=b.special.refuge(here) if b.special.covers(here,b) else here
+    if not aside: at=here.x
+    aside=true
+    b.lane=1
+    at=move_toward(at,way.x,560.0/60)
+    b.stand_x=at
+    b.stand_y=move_toward(b.stand_y,maxf(way.y,b.nearest_row()),330.0/60)
+  else: b.stand_y=move_toward(b.stand_y,731.0,330.0/60)
+  b.stand_y=b.pulled(b.stand_y)
   var act:=b.stage
   b.tick(1.0/60)
   if b.boss>0: killed[act]+=b.casualties

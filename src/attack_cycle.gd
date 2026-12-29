@@ -35,7 +35,12 @@ var index:=-1
 var kind:=""
 var zones:Array[Dictionary]=[]
 var gap_x:=0.0
+var safe_y:=731.0
 var serial:=0
+# How many attacks are open at full health, and extra warning in ticks.
+var first:=2
+var mercy:=0
+var warned:=1
 var _hit:=false
 var _introduced:={}
 var _rng:=RandomNumberGenerator.new()
@@ -66,13 +71,14 @@ func intercept(x:float)->bool:
  return false
 
 func _start(b):
- var available:=mini(_list.size(),2+int(b.boss*3<=b.boss_max*2)+int(b.boss*3<=b.boss_max))
+ var available:=mini(_list.size(),first+int(b.boss*3<=b.boss_max*2)+int(b.boss*3<=b.boss_max))
  index=(index+1)%available
  var entry:Dictionary=_list[index]
  kind=entry.kind
  serial+=1
  phase=Phase.WARNING
- ticks_left=entry.warn+(24 if not _introduced.has(kind) else 0)
+ ticks_left=entry.warn+mercy+(24 if not _introduced.has(kind) else 0)
+ warned=ticks_left
  _introduced[kind]=true
  _hit=false
  _target=Vector2(b.stand(),b.stand_y)
@@ -88,20 +94,21 @@ func _start(b):
     if i!=slot:
      zones.append({"center":Vector2(LEFT+SLOT*(i+.5),_target.y),"radius":SLOT*.61})
   "laser":
-   zones.append({"rect":Rect2(LEFT,TOP,WIDTH,94)})
+   band(b)
   "pound":
    var cut:=gap_x-SLOT*.5
    if slot>0: zones.append({"rect":Rect2(LEFT,TOP,cut-LEFT,HEIGHT)})
-   if slot<5: zones.append({"rect":Rect2(cut+SLOT,TOP,WIDTH-cut-LEFT-SLOT,HEIGHT)})
+   if slot<5: zones.append({"rect":Rect2(cut+SLOT,TOP,LEFT+WIDTH-cut-SLOT,HEIGHT)})
   "dive":
    var lane:=clampi(roundi((_target.x-74)/196),0,2)
    var edges:=[LEFT,172.0,368.0,LEFT+WIDTH]
    zones.append({"rect":Rect2(edges[lane],TOP,edges[lane+1]-edges[lane],HEIGHT)})
   "scythe":
-   zones.append({"rect":Rect2(LEFT,TOP,WIDTH,82)})
+   band(b)
   "acid","drones":
-   var radius:=52.0 if kind=="acid" else 38.0
-   for dx in [-124,0,124]:
+   var radius:=42.0 if kind=="acid" else 38.0
+   var apart:=140 if kind=="acid" else 124
+   for dx in [-apart,0,apart]:
     zones.append({"center":Vector2(270+dx,_target.y),"radius":radius})
   "roll","saws":
    gap_x=b.GAPS[_rng.randi_range(1,3)] if kind=="roll" else 270.0
@@ -109,8 +116,7 @@ func _start(b):
    zones.append({"rect":Rect2(LEFT,TOP,gap_x-half-LEFT,HEIGHT)})
    zones.append({"rect":Rect2(gap_x+half,TOP,LEFT+WIDTH-gap_x-half,HEIGHT)})
   "magnet":
-   var edge:=clampf(b.nearest_row()+16,TOP+68,TOP+HEIGHT-28)
-   zones.append({"rect":Rect2(LEFT,TOP,WIDTH,edge-TOP)})
+   band(b)
   "furnace":
    # One continuous escape strip along the edge opposite the flame.
    var side:=1 if _target.x>=270 else -1
@@ -119,6 +125,46 @@ func _start(b):
     Vector2(270-side*12,TOP),Vector2(270+side*194,TOP),
     Vector2(270+side*194,TOP+HEIGHT),Vector2(270-side*128,TOP+HEIGHT)])})
   _: assert(false,"Unknown boss attack")
+
+# A band across the whole road, over the row she stands on. She steps back
+# out of it, or forward when she already has her back to the edge.
+func band(b):
+ if _target.y>752 and b.nearest_row()<TOP+20:
+  var edge:=clampf(_target.y-34,TOP+60,TOP+HEIGHT-50)
+  zones.append({"rect":Rect2(LEFT,edge,WIDTH,TOP+HEIGHT-edge)})
+  safe_y=edge-22
+ else:
+  var edge:=clampf(_target.y+24,TOP+94,TOP+HEIGHT-28)
+  zones.append({"rect":Rect2(LEFT,TOP,WIDTH,edge-TOP)})
+  safe_y=minf(edge+22,TOP+HEIGHT)
+
+# From 0 to 1 while the warning runs, then while the blow lasts.
+func warning()->float: return 1.0-float(ticks_left)/warned if phase==Phase.WARNING else 1.0
+
+func striking()->float: return 1.0-float(ticks_left)/_list[index].active if phase==Phase.ACTIVE else 0.0
+
+# The nearest place that is safe from the attack that is coming.
+func refuge(at:Vector2)->Vector2:
+ match kind:
+  "laser","scythe","magnet": return Vector2(at.x,safe_y)
+  "acid","drones":
+   var best:=Vector2(200,at.y)
+   for x in [80.0,200.0 if kind=="acid" else 208.0,340.0 if kind=="acid" else 332.0,460.0]:
+    if absf(x-at.x)<absf(best.x-at.x): best.x=x
+   return best
+ return Vector2(gap_x,at.y)
+
+func covers(at:Vector2,b)->bool:
+ for zone in zones:
+  if zone.has("rect"):
+   if zone.rect.grow(9).has_point(at): return true
+  elif zone.has("polygon"):
+   if Geometry2D.is_point_in_polygon(at,zone.polygon): return true
+  elif b.on_spot(zone.center.x,zone.center.y,zone.radius): return true
+ return false
+
+# Start the next attack on the next step.
+func ready(): ticks_left=0
 
 func step(b)->bool:
  if ticks_left==0:

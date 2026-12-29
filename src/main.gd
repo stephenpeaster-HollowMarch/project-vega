@@ -110,6 +110,7 @@ var tapped_at:=Vector2(270,400)
 var dark_world=preload("res://src/dark_world.gd").new()
 var storm=preload("res://src/storm.gd").new()
 var embers=preload("res://src/embers.gd").new()
+var attacks=preload("res://src/attacks.gd").new()
 # The frame around the field. It is only drawn again when something on it changes.
 var hud:=Node2D.new()
 var hud_state:=[]
@@ -214,6 +215,7 @@ func _ready():
  freeze_view.write=draw_lesson
  add_child(freeze_view)
  add_child(dark_world)
+ add_child(attacks)
  add_child(storm)
  reactions.gunfire.embers=embers
  add_child(embers)
@@ -374,6 +376,7 @@ func _physics_process(dt):
   if battlefield:
    formation.goal_row=roundf(formation.goal_row)
    formation.step(dt,b.nearest_row())
+   formation.row=b.pulled(formation.row)
   if battlefield:
    battlefield.follow(x,dt)
   if b.recruits<b.cap():
@@ -792,13 +795,13 @@ func draw_holograms(lane:int):
   var item=row[0]
   var k:float=battlefield.holo_unit(item.y)
   var text:String=item.caption()
-  var size:=clampi(roundi(2.0*k),15,36)
+  var size:=clampi(roundi(2.25*k),17,42)
   var width:=display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
-  var room:=5.6*k
+  var room:=6.0*k
   if width>room:
    size=maxi(13,int(size*room/width))
    width=display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
-  var y:float=item.y-battlefield.good_height(item,lane,item.y)-battlefield.HOLO_AT*k+size*.36+1.5*sin(b.time*2.4+item.y*.02)
+  var y:float=item.y-battlefield.good_height(item,lane,item.y)-battlefield.HOLO_AT*k+size*.36
   var px:float=clampf(row[1].x,width*.5+3,537-width*.5)
   var spot:=Vector2(px-width*.5,y)
   draw_string_outline(display_font,spot,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,maxi(5,int(size*.30)),Color(row[2].darkened(.78),row[3]))
@@ -1025,6 +1028,18 @@ func front_tap(pos:Vector2)->bool:
  if b.head<b.threats.size(): front=maxf(front,battlefield.enemy_screen(270,b.threats[b.head]).y+45)
  return pos.y>100 and pos.y<minf(front,640)
 
+# The furnace covers a slanted piece of the road that no strip can show.
+func draw_furnace():
+ if b.boss<=0 or not b.special_on or b.special.kind!="furnace" or b.special.phase!=b.special.Phase.WARNING: return
+ var f:float=b.special.warning()
+ var shape:=PackedVector2Array()
+ for point in b.special.zones[0].polygon:
+  # Down past the feet of the last row.
+  shape.append(battlefield.cam.unproject_position(battlefield.actor_world(point.x,point.y+(24 if point.y>700 else -60))))
+ draw_colored_polygon(shape,Color(1,.12,.14,.22+.20*f+.06*sin(b.time*18)))
+ shape.append(shape[0])
+ draw_polyline(shape,Color("ff8f86"),4,true)
+
 # Raiders got past her. The edges of the screen burn and the count of lost
 # soldiers grows in the middle for as long as the line is open.
 func draw_line_alarm():
@@ -1074,6 +1089,7 @@ func draw_obstacle():
 
 # Tells the player that a tap was heard and where everyone fires now.
 const SWITCH_TIME:=1.05
+const SPECIALS:={"missiles":"MISSILE RAIN","laser":"LASER SWEEP","pound":"GROUND POUND","scythe":"SCYTHE SWEEP","acid":"ACID POOLS","drones":"DRONE SWARM","saws":"SAW THROW","magnet":"MAGNET PULL","furnace":"FURNACE BREATH"}
 func draw_switch():
  var age:float=b.time-switched_at
  if age<0 or age>=SWITCH_TIME: return
@@ -1456,7 +1472,7 @@ func draw_front():
   draw_line(Vector2(5,y),Vector2(535,y),tint if eta<=2.0 else RED,4 if urgent else 2)
  if b.strike_left>0:
   draw_strike()
- elif eta<=2.0:
+ elif eta<=2.0 and not (b.fierce and b.boss>0 and eta==b.boss_eta()):
   # Flank indicators leave the leading row visible, including during dense waves.
   for side in [-1,1]:
    var pos:=Vector2(270+side*146,y-35)
@@ -1708,7 +1724,21 @@ func draw_boss_status():
   var clock:="%.1f s"%(ceilf(eta*10)/10)
   var phase:="STRIKE IN" if b.strike_left>0 else "TO LINE"
   var bar:=Rect2(24,168,132,11)
-  if in_3d() and (b.recruits>=b.cap() or b.strike_left>0):
+  if in_3d() and b.special_on and b.special.serial>0:
+   # The name of the attack and the way out of it.
+   var at:=Vector2(x,formation.row)
+   var under:bool=b.special.covers(at,b)
+   var way:Vector2=b.special.refuge(at)-at
+   var call_out:="STAY HERE"
+   if under: call_out=("STEP BACK" if way.y>0 else "STEP FORWARD") if absf(way.y)>absf(way.x) else "MOVE LEFT" if way.x<0 else "MOVE RIGHT"
+   var danger:=RED if under else Color("7ee6a1")
+   bevel(Rect2(126,96,288,66),danger)
+   label(270,116,"%s   %d HP"%[Battle.BOSS_NAMES[b.stage],int(b.boss)],16)
+   bar=Rect2(145,123,250,9)
+   label(200,153,SPECIALS[b.special.kind],16,Color.WHITE)
+   label(344,153,call_out,16,danger)
+   if b.special.phase==b.special.Phase.WARNING: draw_rect(Rect2(139,159,249*b.special.warning(),3),danger)
+  elif in_3d() and (b.recruits>=b.cap() or b.strike_left>0):
    var warning:bool=b.strike_left>0
    var danger:=RED if b.struck() else Color("7ee6a1")
    bevel(Rect2(126,96,288,66),danger if warning else BLUE.lerp(GOLD,hit))
@@ -1859,6 +1889,7 @@ func _draw():
   storm.show_at(Battle.OVERDRIVE_TIME-b.boost,clampf(b.boost/dark_world.LAST,0,1) if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)),dark_world.pulse(Battle.OVERDRIVE_TIME-b.boost))
   embers.visible=playing and b.result==""
   embers.tick(b.time)
+  attacks.show_for(b,battlefield,playing and b.result=="")
   last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,formation.row),formation.row-(64 if selected==1 else 0)))
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
   battlefield.fell(b,finish_time if b.result=="Bridge secured" else -1.0)
@@ -1892,6 +1923,7 @@ func _draw():
   if not choosing_gate(): draw_marks()
   draw_switch()
   draw_line_alarm()
+  draw_furnace()
   if b.fierce: draw_obstacle()
  if not in_3d() or not choosing_gate():
   target_panel(0)

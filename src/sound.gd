@@ -104,6 +104,13 @@ func listen(b):
   play("h_train" if b.obstacle.train else "h_laser",-3)
   play("warning",-6,.8)
  if b.obstacle_passed>=0 and b.time-b.obstacle_passed<.001: play("pickup",-3,1.5)
+ if b.special and b.special_on:
+  if b.special.serial!=seen.get("special",-1):
+   seen.special=b.special.serial
+   play("warning",-8,[.9,1.0,1.12][b.stage])
+  if b.special_at!=seen.get("blow",-10.0) and b.special_at==b.time:
+   seen.blow=b.special_at
+   for part in {"missiles":[["boom",-3,1.0],["boom",-6,1.25],["boom",-7,.8]],"laser":[["h_laser",-3,.8]],"pound":[["stomp",-1,.85]],"scythe":[["bars",-3,.7],["cannons",-12,1.7]],"acid":[["mortar",-7,.7]],"drones":[["boom",-5,1.4]],"saws":[["drum",-3,1.35]],"magnet":[["repulse",-4,.75]],"furnace":[["orbital",-5,.8]]}[b.special.kind]: play(part[0],part[1],part[2])
  if b.last_strike!=seen.strike:
   seen.strike=b.last_strike
   play(["cannons","queen","drum"][b.stage],-3 if b.wounds else -10)

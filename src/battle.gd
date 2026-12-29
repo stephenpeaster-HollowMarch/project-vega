@@ -57,6 +57,58 @@ var foes:=Foes.new()
 var aimed_foe:Foes.Foe
 var trap_hit:=-10.0
 const Powers=preload("res://src/powers.gd")
+# Each boss alternates its own blow with attacks from a list that grows as
+# it weakens: one more at full health, two below two thirds, three below one.
+const AttackCycle=preload("res://src/attack_cycle.gd")
+const SPECIAL_HIT:=[.17,.18,.20]
+const SPECIAL_MISS:=[.030,.035,.030]
+var special:AttackCycle
+var special_stage:=-1
+var special_on:=false
+var special_hit:=false
+var special_at:=-10.0 # when the last one began to strike
+var special_end:=-10.0
+var drone_down:=-10.0
+
+func open_special():
+ special_on=true
+ if special_stage==stage: return
+ special_stage=stage
+ special=AttackCycle.new(hash([stage,kills,roundi(time*60)]),AttackCycle.SETS[stage].slice(1))
+ special.first=1
+ special.mercy=[36,18,4][level]
+
+func tick_special():
+ var phase:=special.phase
+ var hit:=special.step(self)
+ if special.phase==AttackCycle.Phase.ACTIVE and phase!=special.phase:
+  special_at=time
+  special_hit=false
+ if hit:
+  special_hit=true
+  land_special(SPECIAL_HIT[stage])
+  if recruits+casualties>0: wound()
+ if special.phase==AttackCycle.Phase.RECOVERY and phase==AttackCycle.Phase.ACTIVE:
+  if not special_hit:
+   evaded_at=time
+   land_special(SPECIAL_MISS[stage])
+  special.ready()
+  special_end=time
+  special_on=false
+
+func land_special(share:float):
+ hit_x=stand()
+ if recruits>0: hurt(maxi(FIERCE_LEAST,ceili(recruits*share*tune.strike)),stand())
+ elif special_hit: hurt(1,stand())
+
+# The magnet drags her up the road for as long as it runs.
+func pulled(row:float)->float:
+ return special.pull_row(row,nearest_row()) if special_on and boss>0 else row
+
+func special_wind()->float: return special.warning() if special_on and special.phase==AttackCycle.Phase.WARNING else 0.0
+
+func special_blow()->float: return 1-clampf((time-special_at)/.45,0,1) if special_at>boss_at and time>=special_at else 0.0
+
 # Laser gates roll down the road once in every wave.
 const Hazards=preload("res://src/hazards.gd")
 const OBSTACLE_AT:=25.0 # seconds before the boss
@@ -321,6 +373,7 @@ func advance_stage():
  close_wave()
  stage+=1
  cleared_at=time
+ special_on=false
  stage_from=time+(GATE_REST+rest() if hazards else STAGE_REST)
  if hazards: powers.draw(hash([kills,roundi(time*60),recruits]))
  boss_at=stage_from+STAGE_LENGTH
@@ -800,6 +853,8 @@ func in_beam()->int:
 
 func shoot():
  aimed_foe=null
+ # A round straight up the road also takes a drone out of the air.
+ if special_on and special.intercept(stand()): drone_down=time
  var damage:=shot_damage()
  shot_number += 1
  firing_squad = recruits
@@ -974,7 +1029,8 @@ func tick(dt: float):
    result = "Boss broke through"
    return
   boss_y=minf(boss_y,LINE)
-  if strike_left<=0:
+  if fierce and special_on: tick_special()
+  elif strike_left<=0:
    if fierce: strike_time=strike_pace()
    strike_left=strike_time
    mark_x=stand()
@@ -1005,6 +1061,9 @@ func tick(dt: float):
     if fierce: strike_time=strike_pace()
     strike_left=strike_time
     strikes_made+=1
+    if fierce and boss>0 and strikes_made>0:
+     open_special()
+     strike_left=0
     if stage==Boss.THRESHER:
      last_gap=gap_x
      choose_gap()

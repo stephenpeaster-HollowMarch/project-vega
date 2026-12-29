@@ -60,6 +60,7 @@ func _init():
    if not rows.is_empty():
     formation.goal_row=600.0+rows[offset/2-1]
     formation.step(1.0/60,b.nearest_row())
+    formation.row=b.pulled(formation.row)
   else: x=formation.bound(x,b.lane,1.0/60) if record.state.get("bound",false) else Formation.advance(x,b.lane,1.0/60,reach)
  var state={"rails":b.rails,"rail_lane":b.rail_lane,"rail_time":b.rail_time,"x":x,"seconds":b.time,"squad":b.recruits,"hp":b.health,"kills":b.kills,
   "enemies":b.alive(),"front":b.threats[b.head] if b.head<b.threats.size() else null,

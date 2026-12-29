@@ -54,5 +54,14 @@ func _init():
    cycle.step(b)
    seen[cycle.kind]=true
   assert(seen.size()==5-hp/100)
+ # The shock wave leaves one slot open and covers everything else.
+ for n in 40:
+  var pounding=Cycle.new(n,[Cycle.DREADNOUGHT[3]])
+  pounding.step(b)
+  var covered:=0.0
+  for zone in pounding.zones:
+   assert(zone.rect.size.x>0)
+   covered+=zone.rect.size.x
+  assert(absf(covered+Cycle.SLOT-Cycle.WIDTH)<.01)
  print("Four attacks matched across 24 input replays, gap escapes, single hits and health thresholds.")
  quit()
