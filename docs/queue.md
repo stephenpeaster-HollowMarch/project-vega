@@ -40,6 +40,7 @@ Rules
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- Tested staged 3D warmup behind the cabinet. Both schedules delayed input feedback. Keep the normal draw order.
 - Title screen: Vega and Nyx take turns, two new Nyx pictures drawn from her sheet.
 - Sound: 8 bit slot machine set (chosen), levelled against the music. Chiptune battle music (track 2, chosen) and boss music. Nyx has her own win lines.
 - All menus on the monitor: pixel letters on the frozen game, an arrow for touch, mouse and keys. Pause, DEV and the notes box (chosen style A).
