@@ -112,3 +112,60 @@ bytes combined. All 46 remaining texture entries matched the pre-cannon
 reference. The two pilots matched across 600 samples of gun, muzzle,
 film, spine and foot state. This measures payload and transform parity.
 Phone timing and browser rendering still need verification.
+
+### Browser check of both commanders
+
+Use two disposable compressed stages from the same source revision. These
+probe exports replace the local Web output. Never distribute them. From
+the repo root with Playwright and Chromium installed:
+
+```bash
+set -eu
+mkdir -p build
+base=$(BELLES_FILM_RIGS=0 bash tools/bridge3d/prepare.sh)
+lean=$(BELLES_FILM_RIGS=1 bash tools/bridge3d/prepare.sh)
+for dir in "$base" "$lean"; do
+  godot --headless --path "$dir" --import
+  bash tools/bridge3d/compress.sh "$dir"
+  godot --headless --path "$dir" --import
+  bash tools/pack-audit/rig_web.sh "$dir"
+done
+export CHROMIUM=/usr/bin/chromium
+for rate in 1 4; do
+  export CPU_RATE=$rate
+  order=("$lean" "$base" "$base" "$lean")
+  if [[ $rate == 4 ]]; then order=("$base" "$lean" "$lean" "$base"); fi
+  logs=()
+  for i in 0 1 2 3; do
+    log="${order[i]}/rig-$rate-$i.log"
+    node tools/airborne-cost/run.cjs "${order[i]}/build/web" >"$log"
+    logs+=("$log")
+  done
+  python3 tools/pack-audit/compare_rigs.py "$base/build/web/index.pck" \
+    "$lean/build/web/index.pck" "${logs[@]}"
+done
+```
+
+The probe times synchronous bridge load plus instantiation, then scene
+attachment including rig setup. First draw is cumulative from before load
+through the first 20 simulated ticks and the post-draw signal, before
+pixel readback. It excludes network, engine boot and menu time. It does
+not measure input latency or sustained FPS. The test compares 160 hashes
+of pose and film state and eight viewport hashes per launch. It checks
+matching texture, movie, audio, shader and JSON payloads by entry name.
+
+Godot 4.7.2, Chromium SwiftShader at 270×480, a8fa145. Deltas below are
+film-only minus stock in milliseconds. Negative means faster.
+
+| CPU throttle | Run order | Load | Setup | First draw |
+|---|---|---:|---:|---:|
+| 1× | lean then stock | +3.9 | −58.2 | +65.9 |
+| 1× | stock then lean | −45.5 | −155.1 | −664.2 |
+| 4× | stock then lean | +980.3 | −37.9 | +152.4 |
+| 4× | lean then stock | +362.4 | −398.8 | −1080.4 |
+
+All eight launches matched the sampled frames and poses. The probe pack
+shrank by 1,180,384 bytes with 203 identical media, shader and data entries.
+Setup was faster throughout, while load was slower in both throttled pairs.
+First draw improved in only two pairs. Keep the import optional for
+size savings until a device test establishes its startup impact.
