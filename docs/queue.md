@@ -42,6 +42,7 @@ Rules
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- Airborne squad performance. Read each beam endpoint once per light query while preserving lighting and every effect.
 - Death screen: the shake calms down, Vega says "Yes! Let's do it!" when you continue, Nyx "Ha! Round two, baby!", both breathing films shot again without cut-out faults.
 - Title screen: Vega and Nyx take turns, two new Nyx pictures drawn from her sheet.
 - Sound: 8 bit slot machine set (chosen), levelled against the music. Chiptune battle music (track 2, chosen) and boss music. Nyx has her own win lines.

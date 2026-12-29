@@ -166,10 +166,12 @@ func light_up(paints:Array):
 func glow_at(at:Vector3)->float:
  var sum:=0.0
  for i in range(0,fires.size(),2):
-  var a:=Vector3(fires[i].x,fires[i].y,fires[i].z)
-  var b:=Vector3(fires[i+1].x,fires[i+1].y,fires[i+1].z)
-  var far:=at.distance_squared_to(Geometry3D.get_closest_point_to_segment(at,a,b))/(fires[i].w*fires[i].w)
-  sum+=fires[i+1].w/(1+1.3*far+1.4*far*far)
+  var start:=fires[i]
+  var end:=fires[i+1]
+  var a:=Vector3(start.x,start.y,start.z)
+  var b:=Vector3(end.x,end.y,end.z)
+  var far:=at.distance_squared_to(Geometry3D.get_closest_point_to_segment(at,a,b))/(start.w*start.w)
+  sum+=end.w/(1+1.3*far+1.4*far*far)
  return minf(sum,2.2)
 
 # Light that falls on the road beside a beam: strongest right under it.
