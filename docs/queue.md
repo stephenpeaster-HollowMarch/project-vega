@@ -43,6 +43,8 @@ Rules
     - When the next wave starts the power gates cost coins. Two to three rounds of them. After the first boss there is usually enough for only one, unless she did exceptionally well.
     - One that is too expensive is grayish, perhaps with a crossed circle or an X. The price floats in the power-up.
     - Ask him the open questions one at a time, then concept art options, then build.
+    - Stephen, December 29: the prices should float ABOVE the gates. Asked for generated pictures of that (mockups/shop-01).
+    - CHOSEN December 29: number 3 (mockups/shop-01/above.jpg). Huge 3D gold numbers above each gate with small coins circling them. Too expensive: gray stone number, gray coins, gray gate with a red X.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
