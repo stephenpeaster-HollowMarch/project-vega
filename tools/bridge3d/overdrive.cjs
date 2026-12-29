@@ -21,6 +21,26 @@ async function run(){
     args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
   try {
     const page=await browser.newPage({viewport:{width:405,height:720},hasTouch:true})
+    if (mode==='opening') {
+      const pilot=Number(process.argv[4]||0)
+      if (![0,1].includes(pilot)) throw Error('Expected pilot 0 or 1')
+      await page.addInitScript(id=>{window.openingPilot=id;window.belleScreen={full(){}};window.belleBuzz={play(){}}},pilot)
+      const trace=new Promise((resolve,reject)=>{
+        page.on('pageerror',reject)
+        page.on('console',msg=>{
+          const text=msg.text()
+          if (/OPEN_FAIL|SCRIPT ERROR|Shader compilation failed|^ERROR:/.test(text)) reject(Error(text))
+          if (text.startsWith('OPEN_TRACE ')) resolve(text.slice(11))
+        })
+      })
+      const [,data]=await Promise.all([page.goto('http://127.0.0.1:'+server.address().port+'/'),trace])
+      const [requested,hero,armed,prologue,taken,frames,sections,battleStartUs]=JSON.parse(data)
+      if (!(battleStartUs>=0) || sections.length!==10 || pilot!==requested || hero!==pilot || !(armed>0 && prologue>armed && taken>=1) ||
+          !frames.some(r=>r[6]>0) || !frames.every(r=>r[1]>0 && r.length===10 && r[9]>=0 && r[9]<=r[1]))
+        throw Error('Invalid opening state '+JSON.stringify({requested,hero,armed,prologue,taken}))
+      console.log(JSON.stringify({browser:browser.version(),pilot,armed,prologue,taken,frames,sections,battleStartUs}))
+      return
+    }
     const times=[[],[]]
     const ticks=[[],[]]
     const samples=['msaa','trim'].includes(mode)?8:24

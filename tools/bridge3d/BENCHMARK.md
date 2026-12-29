@@ -98,3 +98,60 @@ Chromium 156.0.8078.79, Godot 4.7.2, one trial per build, 48 samples per mode. T
 | Sparks and 3D armor | 433.8 / 482.7 | 431.8 / 510.4 |
 
 Both modes were very slow. Disabling the impact visuals alone did not restore responsiveness. The armor trial showed similar medians and a slower tail with hits. Next separate the cost of crowd geometry, simulation catch-up and software rasterization in isolated fixtures before changing game quality.
+
+### Live Web opening through first enemy arrival
+
+Run `bash tools/bridge3d/opening_web.sh` with the bridge LFS assets,
+Godot 4.7.2 and Web templates, Node with Playwright, Chromium and Python 3.
+Set CHROME if Chromium is outside /usr/bin. The printed temporary directory
+contains open-0.json and open-1.json. Never publish this instrumented export.
+Recheck with `python3 tools/bridge3d/opening_report.py "$d"/open-{0,1}.json`.
+
+Each 405 × 720 SwiftShader browser starts with fresh storage. The fixture
+uses the normal menu and game clocks. It invokes the coin, pilot and start
+actions directly, steers onto the weapon then to the left belt, and waits
+until at least 3.5 simulated seconds after the calm period. The game
+controls enemy counts and adaptive quality. Fullscreen and vibration are
+stubbed. No frame capture, pixel hashing or console logging occurs during
+the timed path. This measures a scripted run, not physical input latency.
+
+Frames are labeled by the phase at the start of each interval. Each row
+records phase, time between post-draw callbacks (µs), existing busy_us,
+physics ticks, simulation seconds, recruits, live enemies, quality step,
+time inside the main physics handler (µs summed over those ticks), and
+time between rendering server pre/post draw signals (µs). The latter can
+include rendering waits and is not a GPU timestamp. The original busy_us
+also spans draw work and may be stale on frames with no physics ticks.
+Report medians include stalls. For fewer than 20 samples nearest-rank
+p95 is simply the peak. Neither synthetic slowdown nor software rendering
+establishes physical phone performance.
+
+The runner instruments the temporary copies of main.gd and sound.gd. It times
+the first eight active gameplay ticks. The sections array sums µs per
+call group in code order. Movement includes camera follow. Events includes
+milestones, lesson checks, damage and result handling. This sample covers
+the first eight ticks even when a faster browser spreads them across
+several frames. Leave these probes out of shipped exports.
+The nested battleStartUs timer surrounds the existing battle player's
+first play() call. It is included in sound time. Timings include any
+synchronous engine and browser work during that call. They do not measure
+time until audible output. Headless Chromium has no user activation here.
+
+#### 59cd572 opening trace
+
+Chromium 156.0.8078.79 on SwiftShader, one fully instrumented run per
+pilot. Both armed at 1.32 s, collected three pickups, faced live enemies
+and stayed on quality step 0. Each first playing interval held eight ticks.
+
+| Pilot | First playing interval | Main physics | Battle play() | Render span | First wave median interval |
+|---|---:|---:|---:|---:|---:|
+| Vega | 825.9 ms | 355.1 ms | 351.8 ms | 457.6 ms | 212.6 ms |
+| Nyx | 1314.7 ms | 389.0 ms | 386.0 ms | 899.8 ms | 202.55 ms |
+
+Battle simulation itself took 1.4 ms across those eight ticks for each
+pilot. The audio resource was assigned during setup, yet the initial
+play() call accounted for nearly all first-frame physics time. A previous
+pair without the inner timer also spent 403.9 / 378.0 ms in sound.listen.
+Next isolate Web sample registration from ordinary playback. Check total
+launch time, menu responsiveness and audible continuity before changing
+the audio path. Rendering remains a separate substantial cost.
