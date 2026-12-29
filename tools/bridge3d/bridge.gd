@@ -893,6 +893,8 @@ var titan:RefCounted
 var sword:RefCounted
 var queen:RefCounted
 var hive:RefCounted
+var troops:RefCounted
+var first_army:Texture2D
 var yard:RefCounted
 var parked:=0.0 # how far his drum has sunk out of the way
 var debris:Array[MeshInstance3D]=[]
@@ -1199,7 +1201,9 @@ func _ready():
  drop=preload("res://stage/drop.gd").new(self,haze)
  runway=preload("res://stage/runway.gd").new(self)
  init_threats()
- wrecks=preload("res://stage/wreck.gd").new(self,march.get_shader_parameter("sheet"))
+ first_army=march.get_shader_parameter("sheet")
+ wrecks=preload("res://stage/wreck.gd").new(self,first_army)
+ troops=preload("res://stage/troops.gd").new(self,siege.batch.mesh)
  thresher=preload("res://stage/thresher.gd").new(self,BOSS_HEIGHT)
  yard=preload("res://stage/yard.gd").new(self,siege,thresher)
  var ring:=TorusMesh.new()
@@ -1824,13 +1828,21 @@ func foe_world(x:float,y:float)->Vector3:
  return spot
 
 func foe_screen(foe)->Vector2:
- return on_glass(foe_world(foe.x,foe.y)+Vector3.UP*(WALKER_TALL*.66 if foe.kind==Foes.Kind.WALKER else 2.9))
+ return on_glass(foe_world(foe.x,foe.y)+Vector3.UP*foe_height(foe,false))
+
+# Metres above the road: the middle of the body for a target ring, or the head.
+func foe_height(foe,head:bool)->float:
+ if troops.plays(troops.dressed): return troops.height(foe.kind,head)
+ if foe.kind==Foes.Kind.WALKER: return WALKER_TALL*(1.05 if head else .66)
+ return 6.0 if head else 2.9
 
 var lit_foe:=-1
 var lit_power:=0.0
 func sync_threats(b:Battle):
  var used:=[0,0]
- for foe in b.foes.active:
+ troops.dress(b.stage,march,wrecks.paint,first_army)
+ troops.sync(b,foe_world,func(foe)->Color: return Color(1,.72,.22,.34*lit_power) if foe.id==lit_foe else Color(1,.22,.10,.20+.12*sin(b.time*12)) if foe.id==b.marked else Color(0,0,0,0))
+ for foe in ([] if troops.plays(b.stage) else b.foes.active):
   var pool:Array[Stalker]=walkers if foe.kind==Foes.Kind.WALKER else runners
   if used[foe.kind]>=pool.size(): continue
   var actor:Stalker=pool[used[foe.kind]]
@@ -1905,7 +1917,6 @@ func sync(b:Battle,x:float,formation):
   rig.pose(formation,t,kick,lean)
  march.set_shader_parameter("newest",b.first_id+b.threats.size()-b.head-1)
  surf.set_shader_parameter("clock",t)
- march.set_shader_parameter("swarm",float(b.stage))
  march.set_shader_parameter("clock",t)
  support.set_shader_parameter("clock",t)
  support.set_shader_parameter("recoil",kick)

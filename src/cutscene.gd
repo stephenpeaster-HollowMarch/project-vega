@@ -83,6 +83,7 @@ func wait(value:bool):
  held=value
  if on_page: page.hold(value)
  else: reel.paused=value
+ if on_page: RenderingServer.render_loop_enabled=true # the pause menu must show
  visible=not value
 
 func tap():
@@ -93,6 +94,7 @@ func tap():
   if on_page: page.ask()
 
 func stop():
+ if on_page: RenderingServer.render_loop_enabled=true
  Knockout.told=age>TOLD
  if on_page: page.stop()
  else:
@@ -112,6 +114,8 @@ func advance(dt:float):
   front.queue_redraw()
   return
  if held: return
+ # Drawing the hidden game would only steal time from the film.
+ if on_page and age>.4: RenderingServer.render_loop_enabled=false
  var was:=age
  age=maxf(age,float(page.time())) if on_page else age+dt
  flash=maxf(0,flash-dt*6)

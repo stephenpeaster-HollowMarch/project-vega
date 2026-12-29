@@ -1394,9 +1394,9 @@ func draw_threats():
   var runner:bool=foe.kind==Battle.Foes.Kind.RUNNER
   if runner:
    var beat:=.5+.5*sin(b.time*18)
-   reactions.glow(self,top,Vector2.ONE*(56+foe.y*.12),Color("ff6a1e",.35+.35*beat))
+   reactions.glow(self,top,Vector2.ONE*(56+foe.y*.12),Color("ff6a1e" if b.stage!=1 else "9dff3c",(.35+.35*beat)*(1.0 if b.stage==0 else .6)))
    if b.fierce: flare(foe.x,b.time-foe.born)
-  var head:Vector2=battlefield.on_glass(battlefield.foe_world(foe.x,foe.y)+Vector3.UP*(battlefield.WALKER_TALL*1.05 if not runner else 6.0))
+  var head:Vector2=battlefield.on_glass(battlefield.foe_world(foe.x,foe.y)+Vector3.UP*battlefield.foe_height(foe,true))
   if b.time-foe.born<.4: continue
   # Until he is tapped the word TAP stands here.
   if b.fierce and runner and foe.id!=b.marked: continue

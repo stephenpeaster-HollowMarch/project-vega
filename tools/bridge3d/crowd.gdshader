@@ -9,7 +9,6 @@ uniform float newest;
 uniform bool friendly;
 uniform float recoil;
 // The second wave marches in the Queen's colors.
-uniform float swarm;
 // A new power runs through the ranks as light.
 uniform vec4 surge : source_color;
 // Nyx's black hole: where it floats, and how hard it holds them.
@@ -75,15 +74,6 @@ void fragment() {
   ALPHA = soft * mix(0.74, 0.44, smoothstep(0.0, 0.5, rise)) * shown * (1.0 - haze * 2.4) * (1.0 - held);
  } else {
  vec4 c = texture(sheet, UV);
- if (swarm > 0.5) {
-  float red = clamp((c.r - max(c.g, c.b)) * 2.6, 0.0, 1.0);
-  vec3 violet = vec3(c.r * 0.46 + c.g * 0.7, c.g * 0.9 + c.r * 0.06, c.r * 0.80 + c.g * 0.6);
-  // Amber visors turn acid green.
-  float visor = clamp((c.g - 0.42) * 4.0, 0.0, 1.0) * clamp((c.r - c.b) * 2.2, 0.0, 1.0);
-  vec3 plated = mix(violet, vec3(1.02, 0.66, 0.05) * (c.r * 1.05 + c.g * 0.4), step(1.5, swarm));
-  vec3 eyes = swarm > 1.5 ? vec3(1.0, 0.22, 0.10) : vec3(0.62, 1.0, 0.24);
-  c.rgb = mix(mix(c.rgb, plated, red), eyes, visor);
- }
  if (friendly) c.rgb += surge.rgb * surge.a * (0.35 + 0.9 * dot(c.rgb, vec3(0.3, 0.59, 0.11)));
  if (!friendly) c.rgb += vec3(0.46, 0.14, 0.85) * (weak * (0.22 + 0.16 * sin(clock * 9.0)) + held * 0.30) * (0.35 + dot(c.rgb, vec3(0.4)));
  vec2 n = clamp(across * vec2(2.3, 0.8), -1.0, 1.0);
