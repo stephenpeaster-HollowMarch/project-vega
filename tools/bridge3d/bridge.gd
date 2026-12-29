@@ -1061,6 +1061,11 @@ var nyx_tip:Vector3
 
 
 func _ready():
+ # Only the horizontal center changes as a formation follows the hero.
+ for i in ALLIES_SHOWN:
+  var slot:=ally_slot(i)
+  ally_offsets.append(Vector2(slot.x,world(270,slot.y).z))
+  ally_jitter.append(sin(i*7.31))
  # Draw the far boots first even within a staggered row.
  ally_order.sort_custom(func(a,b): return ally_slot(a).y<ally_slot(b).y)
  add_child(cam)
@@ -1205,14 +1210,15 @@ func ally_center(i:int)->float:
  var middle:float=last_x if last_formation==null else last_formation.centers[mini(i/6,3)]
  return (middle-270)*STRAFE
 
+var ally_offsets:=PackedVector2Array()
+var ally_jitter:=PackedFloat64Array()
+
 func ally_place(i:int)->Vector3:
- var slot:=ally_slot(i)
+ var slot:=ally_offsets[i]
  var center:=ally_center(i)
  # Close ranks beside the rail instead of walking over it.
  var room:=ROAD_HALF+BELT_WIDTH-1.1-center*signf(slot.x)
- var pos:=world(270,slot.y)
- pos.x=center+slot.x*minf(1,room/8.2)
- return pos
+ return Vector3(center+slot.x*minf(1,room/8.2),0,slot.y)
 
 # Where each soldier on show stands on the screen, and how tall.
 const HIT_SHEET:=preload("res://stage/allies_hit.png")
@@ -1312,6 +1318,10 @@ func sync_allies(b:Battle,formation,t:float):
  if count==0: return
  var packed:PackedFloat32Array=buffers[1]
  var base:=0
+ var marked:bool=not siege.covers.is_empty() or not danger.covers.is_empty()
+ var hero_x:=hero.position.x
+ var jogging:PackedByteArray=formation.jogging
+ var stride:PackedFloat32Array=formation.stride
  for i in ally_order:
   if i>=count: continue
   var rank:=mini(i/6,3)
@@ -1322,12 +1332,13 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+3]=pos.x
   packed[base+7]=pos.y
   packed[base+11]=pos.z
-  packed[base+12]=maxf(formation.jogging[rank],hurry[i])
-  packed[base+13]=fposmod(formation.stride[rank]+hurry[i]*t*1.7+i*.37+t*.035*sin(i*7.31),1.0)
+  packed[base+12]=maxf(jogging[rank],hurry[i])
+  packed[base+13]=fposmod(stride[rank]+hurry[i]*t*1.7+i*.37+t*.035*ally_jitter[i],1.0)
   packed[base+14]=i
   # Allies may crowd the commander. Anyone in front of her turns see-through.
-  packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero.position.x)))
-  packed[base+15]=minf(maxf(packed[base+15],.34),1-.42*endangered(pos))
+  packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero_x)))
+  packed[base+15]=maxf(packed[base+15],.34)
+  if marked: packed[base+15]=minf(packed[base+15],1-.42*endangered(pos))
   if fallen.has(i):
    var back:float=(t-fallen[i])/.25
    # Still on his feet until it reaches him, gone while he is in the air.
