@@ -21,7 +21,7 @@ async function run(){
     args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
   try {
     const page=await browser.newPage({viewport:{width:405,height:720},hasTouch:true})
-    const times=[[],[]]
+    const times=Array.from({length:mode==='nyx'?4:2},()=>[])
     const ticks=[[],[]]
     const samples=['msaa','trim'].includes(mode)?8:24
     let blocks=0
@@ -32,6 +32,15 @@ async function run(){
         if (/BENCH_ERROR|SCRIPT ERROR|Shader compilation failed/.test(text)) return reject(Error(text))
         if (!text.startsWith('BENCH ')) return
         const row=JSON.parse(text.slice(6))
+        if (mode==='nyx') {
+          const variant=[0,1,3,2,2,3,1,0][blocks]
+          if(row.block!==blocks || row.stage!==Math.floor(variant/2) || row.cloth!==(variant%2===0) ||
+             row.us.length!==8 || !row.us.every(x=>x>0)) return reject(Error('Invalid Nyx trial '+text))
+          times[variant].push(...row.us)
+          console.log(text)
+          if(++blocks===8) resolve()
+          return
+        }
         if (mode==='entrance' || mode==='queen') {
           if(row.queen!==(mode==='queen') || row.trial!==blocks || row.us.length!==36 || !row.us.every(x=>x>0))
             return reject(Error('Invalid entrance trace '+text))
@@ -61,6 +70,11 @@ async function run(){
     for (const [enabled,t] of times.entries()){
       t.sort((a,b)=>a-b)
       const ms=p=>t[Math.ceil(t.length*p)-1]/1000
+      if(mode==='nyx'){
+        console.log(JSON.stringify({browser:browser.version(),wave:1+Math.floor(enabled/2),skirt:enabled%2===0,
+          samples:t.length,median_ms:(ms(.5)+t[t.length/2]/1000)/2,p95_ms:ms(.95)}))
+        continue
+      }
       console.log({browser:browser.version(),[mode]:Boolean(enabled),ticks_per_frame:ticks[enabled].reduce((a,b)=>a+b,0)/t.length,samples:t.length,median_ms:ms(.5),p95_ms:ms(.95)})
     }
   } finally { await browser.close() }

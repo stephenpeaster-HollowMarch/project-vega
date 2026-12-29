@@ -98,3 +98,18 @@ Chromium 156.0.8078.79, Godot 4.7.2, one trial per build, 48 samples per mode. T
 | Sparks and 3D armor | 433.8 / 482.7 | 431.8 / 510.4 |
 
 Both modes were very slow. Disabling the impact visuals alone did not restore responsiveness. The armor trial showed similar medians and a slower tail with hits. Next separate the cost of crowd geometry, simulation catch-up and software rasterization in isolated fixtures before changing game quality.
+
+### Nyx on a full road
+
+Run `bash tools/bridge3d/overdrive.sh nyx`. The isolated fixture uses four simulation ticks per draw, 2,048 replenished raiders, 256 recruits, 24 rendered allies, and normal Nyx firing. Each combination runs twice in mirrored order with four settling frames and eight measured frames per block. Hiding the skirt only removes its draw. Drape updates still run. Both stages start at the same elapsed time without bosses.
+
+Chromium 156 SwiftShader at 405 × 720. Median and p95 frame intervals in ms, 16 samples per row.
+
+| Wave | Skirt | Median | p95 |
+| --- | --- | ---: | ---: |
+| 1 | visible | 1323.4 | 2030.9 |
+| 1 | hidden | 1227.2 | 1349.1 |
+| 2 | visible | 1117.5 | 1166.4 |
+| 2 | hidden | 1169.5 | 1247.5 |
+
+The apparent skirt cost changes sign. The final wave-one block overlapped a Godot import, and its slowest frame is also the small sample's p95. Neither a consistent skirt penalty nor a wave-two slowdown is established. Keep both visual features. Repeat on a physical phone with no concurrent imports before making a rendering budget decision.
