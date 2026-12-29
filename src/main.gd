@@ -502,6 +502,7 @@ func _physics_process(dt):
   if in_3d():
    slams.tick(b)
    if b.casualties>0 or b.wounds>0: throw_soldiers()
+   if in_3d() and b.fierce and b.boss>0: fling_soldiers()
   if b.wounds: jolted_at=b.time
   if in_3d() and b.fierce and knock.stops and b.stage>0 and b.time-b.cleared_at<.001: knock.hold=knockout.HOLD
   if b.time-b.cleared_at>=4.14 and b.time-b.cleared_at<4.16 and b.stage>0: jolted_at=b.time
@@ -550,13 +551,52 @@ func watch_for_lesson():
    sound.freeze()
    return
 
+# The instant a boss blow lands, whoever stands there goes flying.
+func fling_soldiers():
+ var blasts:=[]
+ var each:=3
+ var spot:=func(x:float,y:float,reach:float,wait:=0.0): blasts.append([battlefield.cam.unproject_position(battlefield.actor_world(x,y)),reach,wait])
+ if b.special and b.special_on:
+  for shot in b.special.shots:
+   if shot.blown==b.time:
+    each=7
+    spot.call(shot.center.x,shot.center.y,230.0)
+  if b.special_at==b.time and b.special.kind!="volley":
+   for zone in b.special.zones:
+    if zone.has("center"): spot.call(zone.center.x,zone.center.y,150.0)
+    elif b.special.kind=="laser":
+     # They go up one after another as the beam runs by.
+     each=1
+     for k in 16: spot.call(lerpf(20,520,(k+.5)/16),770,210.0,(k+.5)/16*b.special.ticks_left/60.0)
+    elif zone.has("rect"): spot.call(zone.rect.get_center().x,745,240.0)
+ elif b.last_strike==b.time:
+  match b.stage:
+   Battle.Boss.DREADNOUGHT:
+    each=9
+    spot.call(b.last_mark,b.mark_y,250.0)
+   Battle.Boss.HIVE_QUEEN:
+    each=4
+    for k in 3: spot.call([92.0,270.0,448.0][b.strike_lane]+(k-1)*70,745,190.0,k*.05)
+   Battle.Boss.THRESHER:
+    each=2
+    for k in 9:
+     var x:=30+k*60.0
+     if absf(x-b.gap_x)>b.GAP_HALF+20: spot.call(x,745,150.0,absf(x-b.gap_x)*.0006)
+ if blasts.is_empty(): return
+ var old:int=knock.bodies.size()
+ knock.fling(blasts,b.time,battlefield.ally_spots(b.recruits),each)
+ if knock.bodies.size()!=old: hide_thrown()
+
+func hide_thrown():
+ for body in knock.bodies: battlefield.fallen[body.slot]=body.at+battlefield.REFILL+.75
+
 func throw_soldiers():
  var before:int=b.recruits+b.casualties
  knock.dodged=b.evaded_at==b.time or knock.dodged and b.time-knock.at<knock.MERGE
  var hit:Vector2=battlefield.cam.unproject_position(battlefield.actor_world(clampf(b.hit_x,40,500),745))
  knock.strike(b.casualties,b.casualties/float(maxi(1,before)),b.time,battlefield.ally_spots(before),hit,b.wounds>0)
  knock.hero_at=Vector2(battlefield.actor_x(x,formation.row),formation.row-171)
- for body in knock.bodies: battlefield.fallen[body.slot]=knock.at+battlefield.REFILL
+ hide_thrown()
 
 # Trauma-style shake: squared falloff from the hits that matter. Strikes and
 # the boss are heavy, a breach is a jolt, Overdrive only hums.
@@ -576,11 +616,11 @@ func shake_at(seconds:float)->Vector2:
  if b.special and b.artillery():
   # His shells jolt the bridge as they land, the beam makes it tremble.
   var since:float=seconds-b.special_at
-  if b.special.kind=="missiles" and since>=0 and since<.6: trauma=maxf(trauma,.85*(1-since/.6))
-  if b.special.kind=="laser" and b.special_on and b.special.phase==1: trauma=maxf(trauma,.34)
+  if b.special.kind=="missiles" and since>=0 and since<.8: trauma=maxf(trauma,.95*(1-since/.8))
+  if b.special.kind=="laser" and b.special_on and b.special.phase==1: trauma=maxf(trauma,maxf(.42,.95*(1-since/.5)))
   for shot in b.special.shots:
    var ago:float=seconds-shot.blown
-   if shot.blown>0 and ago>=0 and ago<.45: trauma=maxf(trauma,.70*(1-ago/.45))
+   if shot.blown>0 and ago>=0 and ago<.55: trauma=maxf(trauma,.80*(1-ago/.55))
  var crossed:float=b.time-b.picked_at
  if crossed>=0 and crossed<.5: trauma=maxf(trauma,.8*(1-crossed/.5))
  if finish_time>=0 and b.result=="Bridge secured": trauma=maxf(trauma,knockout.shake(finish_time) if b.fierce else 1-finish_time/.8)

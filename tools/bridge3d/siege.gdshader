@@ -13,6 +13,11 @@ void vertex() {
  foot = abs(normalize(MODEL_MATRIX[2].xyz).y) > 0.9 ? 9.0 : (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float mist(vec2 p) {
+ vec2 i = floor(p), f = fract(p);
+ f = f * f * (3.0 - 2.0 * f);
+ return mix(mix(rnd(i), rnd(i + vec2(1.0, 0.0)), f.x), mix(rnd(i + vec2(0.0, 1.0)), rnd(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 void fragment() {
  if (cut.x < 0.0) {
   vec2 p = UV * 2.0 - 1.0;
@@ -67,6 +72,52 @@ void fragment() {
    float sheath = smoothstep(0.62, 0.34, x);
    ALBEDO = mix(tint.rgb, vec3(1.0, 0.96, 0.90), core);
    ALPHA = max(sheath, pow(max(0.0, 1.0 - x), 2.0) * 0.7) * tint.a;
+  } else if (cut.y > 8.5) {
+   // The great beam: plasma racing down a column, white inside, ragged red outside.
+   float run = clock * 9.0;
+   float wave = mist(vec2(p.x * 2.5 + 3.0, UV.y * 9.0 + run)) - 0.5;
+   float fine = mist(vec2(p.x * 6.0, UV.y * 26.0 + run * 2.4)) - 0.5;
+   // Narrow at the visor, broad where it bites.
+   p.x /= mix(0.42, 1.0, UV.y);
+   float x = abs(p.x + wave * 0.16) + fine * 0.10;
+   float body = smoothstep(0.74, 0.62, x);
+   float hot = smoothstep(0.56, 0.40, x);
+   float core = smoothstep(0.34, 0.22, x);
+   float coil = smoothstep(0.10, 0.0, abs(p.x - 0.52 * sin(UV.y * 16.0 + clock * 26.0)));
+   coil = max(coil, smoothstep(0.10, 0.0, abs(p.x + 0.52 * sin(UV.y * 16.0 + clock * 26.0))));
+   ALBEDO = mix(mix(mix(vec3(0.90, 0.03, 0.03), vec3(1.0, 0.45, 0.08), hot), vec3(1.0, 0.97, 0.88), core), vec3(1.0, 0.80, 0.55), coil * (1.0 - core) * 0.9);
+   ALPHA = max(max(body, coil * 0.9), pow(max(0.0, 1.0 - abs(p.x)), 1.8) * 0.45) * tint.a * smoothstep(1.0, 0.94, UV.y + p.x * p.x * 0.05);
+  } else if (cut.y > 7.5) {
+   // A needle of light, thick at the head.
+   float w = 0.9 * pow(1.0 - UV.y, 0.8) * smoothstep(0.0, 0.10, UV.y);
+   float x = abs(p.x);
+   ALBEDO = mix(tint.rgb, vec3(1.0, 0.96, 0.88), smoothstep(w * 0.6, w * 0.25, x));
+   ALPHA = smoothstep(w, w * 0.65, x) * tint.a;
+  } else if (cut.y > 6.5) {
+   // A ball of gathered power: white heart, crackling skin, turning filaments.
+   float a = atan(p.y, p.x);
+   float skin = mist(vec2(a * 3.2 + clock * 3.0, d * 5.0 - clock * 6.0)) - 0.5;
+   float rays = pow(mist(vec2(a * 5.0 - clock * 4.0, clock * 2.0)), 3.0);
+   float heart = smoothstep(0.34, 0.20, d + skin * 0.10);
+   float ball = smoothstep(0.52, 0.44, d + skin * 0.16);
+   float hair = smoothstep(0.07, 0.0, abs(d - 0.50 - skin * 0.42)) * step(0.3, mist(vec2(a * 2.0, clock * 5.0)));
+   float beam_out = rays * smoothstep(1.0, 0.45, d) * 1.4;
+   ALBEDO = mix(mix(vec3(1.0, 0.10, 0.05), vec3(1.0, 0.50, 0.16), ball), vec3(1.0, 0.97, 0.90), max(heart, hair));
+   ALPHA = clamp(max(max(ball, hair), beam_out + pow(max(0.0, 1.0 - d), 2.5) * 0.45), 0.0, 1.0) * tint.a;
+  } else if (cut.y > 5.5) {
+   // Where the beam ran: charred road with glowing cracks that cool slowly.
+   float since = (cut.z - UV.x) * 1.3 + cut.w;
+   vec2 q = vec2(UV.x * 26.0, p.y * 2.6);
+   float n = mist(q * 1.3) * 0.6 + mist(q * 3.1) * 0.4;
+   float reach = abs(p.y) + (n - 0.5) * 0.75;
+   float burnt = smoothstep(0.92, 0.55, reach) * step(UV.x, cut.z);
+   float vein = 1.0 - smoothstep(0.0, 0.085, abs(mist(q * 0.9 + 7.0) - 0.5));
+   vein = max(vein, 1.0 - smoothstep(0.0, 0.16, abs(p.y + (mist(vec2(UV.x * 18.0, 2.0)) - 0.5) * 0.5)));
+   float heat = exp(-since * 0.85) * (0.75 + 0.25 * sin(clock * 7.0 + UV.x * 30.0));
+   float glow = clamp(vein * (0.25 + 1.2 * heat) * smoothstep(3.6, 1.6, cut.w) + exp(-since * 3.2) * (1.0 - reach), 0.0, 1.0);
+   vec3 molten = mix(vec3(0.85, 0.12, 0.02), vec3(1.0, 0.86, 0.45), clamp(heat * vein * 1.3, 0.0, 1.0));
+   ALBEDO = mix(vec3(0.060, 0.045, 0.045), molten, glow);
+   ALPHA = burnt * mix(0.80, 1.0, glow) * (1.0 - smoothstep(3.1, 4.2, cut.w)) * tint.a;
   } else {
    // The band the beam will cut: thin edges, arrows running with the sweep
    // and a fill that follows them as the countdown.

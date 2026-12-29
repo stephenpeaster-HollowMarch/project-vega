@@ -25,7 +25,7 @@ var node:=MultiMeshInstance3D.new()
 var used:=0
 # Rings and shadows lie on the road under everyone. Troops in the way turn
 # see-through instead.
-const RINGS:=16
+const RINGS:=18
 var rings:=MultiMesh.new()
 var ring_node:=MultiMeshInstance3D.new()
 var ringed:=0
@@ -176,7 +176,8 @@ func scar(at:Vector3,when:float,wide:float,half:=-1.0):
 # spot turns a battle place into metres. titan: his body. grown: how large he
 # stands.
 var ring_ink:ShaderMaterial
-func lights_clock(now:float): ring_ink.set_shader_parameter("clock",now)
+func lights_clock(now:float):
+ for ink in [ring_ink,paint]: ink.set_shader_parameter("clock",fposmod(now,300.0))
 
 func sync(b:Battle,spot:Callable,titan,grown:float):
  used=0
@@ -186,7 +187,9 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
  threats.clear()
  alarm=0.0
  beam_x=INF
- if b.time<seen: scars.clear()
+ if b.time<seen:
+  scars.clear()
+  sear.clear()
  seen=b.time
  while not scars.is_empty() and b.time-scars[0][1]>SCAR: scars.pop_front()
  for s in scars:
@@ -201,6 +204,7 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
    "laser": sweep(b,titan.eye(),grown)
    "volley": volley(b,spot,titan,grown)
  if b.artillery(): single(b,spot,titan,grown)
+ scorch(b)
  # Far blasts first, so the near ones cover them.
  for s in scars:
   # The bite of the impact: a short warm glow on the spot, never the screen.
@@ -294,33 +298,97 @@ func sweep(b:Battle,eye:Vector3,grown:float):
   mark(middle,EDGE*2,low-top,Color(-1,5,f,clock),Color(RED,smoothstep(0,.12,f)*lerpf(.62,1,beat(gone,cycle.warned/60.0))))
   cover(middle,Vector2(EDGE,(low-top)*.5),true,smoothstep(0,.12,f))
   alarm=gone
-  # The visor gathers light until it is almost white.
-  var glow:=grown*lerpf(.3,3.2,f*f)*(1+.10*sin(b.time*38))
-  stand(eye,glow*1.5,glow*1.5,0,Color(-1,3,0,0),Color(1,.10,.06,.35+.6*f))
-  stand(eye,glow*.55,glow*.55,0,Color(-1,3,0,0),Color(1,.86,.78,f))
+  gather(b,eye,grown,f,gone,cycle.ticks_left/60.0)
   return
  var go:float=cycle.striking()
+ var since:float=b.time-b.special_at
  var x:=lerpf(-EDGE,EDGE,go)
  var hit:=Vector3(x,.1,middle.z)
  mark(middle,EDGE*2,low-top,Color(-1,5,1,clock),Color(RED,.55*(1-go)))
  cover(middle,Vector2(EDGE,(low-top)*.5),true,1-go)
  alarm=9.0
  beam_x=x
- # The road burns where it has been.
+ sear=[middle,low-top,go,b.time]
+ # The road bursts open where it has just been.
  var seconds:float=1.3
  for k in 13:
   var at:=-EDGE+EDGE*2*(k+.5)/13
   var age:=(go-(k+.5)/13)*seconds
   if age<0: continue
-  lay(Vector3(at,0,middle.z),2.8,(low-top)*.55,Color(-1,0,1,0),Color(1,1,1,.8),.05)
   lay(Vector3(at,0,middle.z),5,(low-top)*1.2,Color(-1,3,0,0),Color(1,.40,.10,.55*(1-smoothstep(.3,1.0,age))),.07)
-  blast(Vector3(at,0,middle.z+.8),4.6+.8*sin(k*2.4),age*1.15,k%2==1)
- beam(eye,hit,1.15*grown,clock,RED)
- burn(hit,7.0,1.3)
- stand(eye,grown*4.2,grown*4.2,0,Color(-1,3,0,0),Color(1,.16,.10,.9))
- stand(eye,grown*1.5,grown*1.5,0,Color(-1,3,0,0),Color(1,.92,.86,1))
- stand(hit+UP*.6,6.5,6.5,0,Color(-1,3,0,0),Color(1,.62,.25,.9))
- stand(hit+UP*.5,2.6,2.6,0,Color(-1,3,0,0),Color(1,.97,.86,1))
+  blast(Vector3(at,0,middle.z+.8),5.6+1.0*sin(k*2.4),age*1.15,k%2==1)
+ # The unleash: far too wide for a moment, then a thick shaking column.
+ var surge:=1.0+.9*exp(-since*8.0)
+ var shake:=1.0+.10*sin(b.time*61)+.06*sin(b.time*97)
+ var wide:=grown*2.3*surge*shake
+ place_beam(eye,hit+Vector3(0,0,1.2),wide*1.05,Color(1,1,1,1))
+ burn(hit,10.0,2.1)
+ burn(Vector3(eye.x*.5,0,eye.z+4),9.0,.9)
+ # His whole visor flares, with a long streak of light across it.
+ var flare:=grown*(2.9+3.6*exp(-since*7.0))
+ stand(eye,flare,flare,0,Color(-1,7,0,0),Color.WHITE)
+ stand(eye,flare*.20,flare*3.4,PI*.5,Color(-1,3,0,0),Color(1,.80,.70,1))
+ # One ring of pressure leaves him as it fires.
+ if since<.4:
+  var out:=since/.4
+  for k in 20:
+   var way:=Vector2.from_angle(k*TAU/20)
+   needle(eye+Vector3(way.x,way.y*.8,.3)*grown*(1.5+10*sqrt(out)),way,grown*.5,grown*3.2,Color(1,.40,.20,1-out))
+ stand(hit+UP*.9,10,10,0,Color(-1,3,0,0),Color(1,.50,.18,.95))
+ stand(hit+UP*.6,4.4,4.4,0,Color(-1,3,0,0),Color(1,.97,.86,1))
+ # White-hot splinters spray out of the cut.
+ for k in 18:
+  var life:=fposmod(b.time*2.3+k*.0556*7,1.0)
+  var way:=sin(k*12.9)*7.5
+  var up:=(5.0+4.0*absf(sin(k*4.7)))*4*life*(1-life)*.45
+  needle(hit+Vector3(way*life,up+.3,1.2),Vector2(way,(5.0+4.0*absf(sin(k*4.7)))*1.8*(1-2*life)).normalized(),.26,1.7*(1-life)+.4,Color(1,.72,.30,1-life*.6))
+
+# He breathes in light: motes stream to the visor from all sides, faster and
+# faster, then for a blink it all goes dark.
+func gather(b:Battle,eye:Vector3,grown:float,f:float,gone:float,left:float):
+ var hush:=1-smoothstep(.10,.20,left) # the held breath before the blow
+ var full:=f*f*(1-.75*hush)
+ var throb:=1+.14*sin(gone*lerpf(9,46,f))
+ for k in 34:
+  var pace:=lerpf(.7,2.1,f)
+  var life:=fposmod(gone*pace+k*.61803,1.0)
+  var way:=Vector2.from_angle(k*2.39996)
+  var far:=grown*(8.5+4.0*absf(sin(k*7.3)))*pow(1-life,1.6)
+  var at:=eye+Vector3(way.x*far,way.y*far*.75,.4)
+  var strong:=smoothstep(.0,.25,life)*smoothstep(0,.18,f)*(1-hush)
+  # Drawn out along the way in, like a streak.
+  needle(at,-way,grown*.34,grown*lerpf(1.0,3.0,1-life),Color(1,lerpf(.25,.62,life),lerpf(.12,.30,life),strong))
+ # Rings close in on the visor, one for each pulse of the sound.
+ for beat in PULSES:
+  var age:float=beat-left
+  if age<0 or age>.30: continue
+  var r:=grown*lerpf(7.0,1.2,age/.30)
+  for k in 16:
+   var way:=Vector2.from_angle(k*TAU/16+beat)
+   needle(eye+Vector3(way.x*r,way.y*r*.8,.3),Vector2(-way.y,way.x),grown*.30,r*.40,Color(1,.42,.22,age/.30))
+ var glow:=grown*lerpf(.7,3.5,full)*throb
+ stand(eye,glow*.10,glow*2.6*(1-hush),PI*.5,Color(-1,3,0,0),Color(1,.75,.65,f))
+ stand(eye,glow,glow,0,Color(-1,7,0,0),Color(1,1,1,smoothstep(0,.12,f)))
+ burn(Vector3(eye.x,0,eye.z+5),6+6*f,.9*full)
+
+# Seconds before the blow at which the charge pulses, closer and closer.
+const PULSES:=[1.95,1.55,1.2,.92,.70,.52,.38]
+# A thin bright dart, its head leading the way it flies in the picture.
+func needle(at:Vector3,way:Vector2,wide:float,long:float,tint:Color):
+ stand(at,wide,long,way.angle()-PI*.5,Color(-1,8,0,0),tint)
+func place_beam(from:Vector3,to:Vector3,wide:float,tint:Color):
+ var along:=from-to
+ place(Basis(along.cross(LENS).normalized()*wide,along,LENS),(from+to)*.5,Color(-1,9,0,0),tint)
+# The strip the last beam cut: middle, depth, how far it got, when.
+var sear:=[]
+const COOL:=4.2
+func scorch(b:Battle):
+ if sear.is_empty(): return
+ var age:float=b.time-sear[3]
+ if age<0 or age>COOL:
+  sear.clear()
+  return
+ mark(sear[0],EDGE*2,sear[1]*1.12,Color(-1,6,sear[2] if age<.05 else 1.0,age),Color.WHITE)
 
 func volley(b:Battle,spot:Callable,titan,grown:float):
  var cycle=b.special

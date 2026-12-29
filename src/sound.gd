@@ -39,7 +39,9 @@ func artillery(b):
  var due:=[]
  match cycle.kind:
   "missiles": due=[["d_launch",35,-1],["d_fall",cycle.warned-62,-3]]
-  "laser": due=[["d_charge",cycle.warned-104,-2]]
+  "laser":
+   due=[["d_charge",cycle.warned-104,1]]
+   if cycle.phase==cycle.Phase.WARNING: charge(cycle)
  var gone:int=cycle.warned-cycle.ticks_left
  if cycle.phase==cycle.Phase.WARNING:
   for cue in due:
@@ -58,6 +60,22 @@ func artillery(b):
    if count[2]>(old[2] if old[0]==count[0] else 0):
     play("d_blast",-4,1.12,.05)
     buzz([45])
+
+# The visor draws breath: a deep pull, then pulses that come closer together
+# and climb, and the music steps back for the blow.
+const PULSES:=[1.95,1.55,1.2,.92,.70,.52,.38] # seconds before the blow
+func charge(cycle):
+ var left:float=cycle.ticks_left/60.0
+ if cycle.serial!=seen.get("breath",-1):
+  seen.breath=cycle.serial
+  seen.pulse=0
+  play("well_in",-5,.62)
+ var next:int=seen.get("pulse",0)
+ if next<PULSES.size() and left<=PULSES[next]:
+  seen.pulse=next+1
+  play("lock",-9+next,.55+.11*next)
+  buzz([10+next*4])
+ if left<1.1: duck=maxf(duck,14)
 
 func sample(name:String)->AudioStream:
  if not streams.has(name): streams[name]=load(DIR+name+".ogg")
@@ -150,7 +168,7 @@ func listen(b):
   artillery(b)
   if b.special_at!=seen.get("blow",-10.0) and b.special_at==b.time:
    seen.blow=b.special_at
-   for part in {"missiles":[["d_blast",0,1.0]],"laser":[["d_beam",-1,1.0]],"volley":[],"pound":[["stomp",-1,.85]],"scythe":[["bars",-3,.7],["cannons",-12,1.7]],"acid":[["mortar",-7,.7]],"drones":[["boom",-5,1.4]],"saws":[["drum",-3,1.35]],"magnet":[["repulse",-4,.75]],"furnace":[["orbital",-5,.8]]}[b.special.kind]: play(part[0],part[1],part[2])
+   for part in {"missiles":[["d_blast",0,1.0]],"laser":[["d_beam",2,.92],["orbital",-5,.72],["boom",-3,.62]],"volley":[],"pound":[["stomp",-1,.85]],"scythe":[["bars",-3,.7],["cannons",-12,1.7]],"acid":[["mortar",-7,.7]],"drones":[["boom",-5,1.4]],"saws":[["drum",-3,1.35]],"magnet":[["repulse",-4,.75]],"furnace":[["orbital",-5,.8]]}[b.special.kind]: play(part[0],part[1],part[2])
  if b.last_strike!=seen.strike:
   seen.strike=b.last_strike
   play(["cannons","queen","drum"][b.stage],-3 if b.wounds else -10)

@@ -1330,8 +1330,9 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+15]=minf(maxf(packed[base+15],.34),1-.42*endangered(pos))
   if fallen.has(i):
    var back:float=(t-fallen[i])/.25
-   if back>=1 or back<-REFILL/.25-1: fallen.erase(i)
-   else: packed[base+15]*=clampf(back,0,1)
+   # Still on his feet until it reaches him, gone while he is in the air.
+   if back>=1 or back<-20: fallen.erase(i)
+   elif back>-(REFILL+.75)/.25: packed[base+15]*=clampf(back,0,1)
   base+=16
  buffers[1]=packed
  allies.buffer=packed

@@ -36,6 +36,10 @@ class Body:
  var tall:=100.0
  var high:=100.0
  var id:=0
+ var at:=0.0
+ var flight:=.80
+ var grow:=1.0
+ var turns:=0.0
 var bodies:Array[Body]=[]
 
 func reset():
@@ -64,10 +68,15 @@ func strike(lost:int,share:float,now:float,spots:Array,hit:Vector2,wounded:=true
    direct=true
    if stops: hold=FREEZE
   return
+ # Those already in the air keep flying.
+ if now<at: bodies.clear()
+ bodies=bodies.filter(func(b): return now-b.at<BODY_LIFE)
+ # A dodged blow has already thrown its people when it landed.
+ var busy:=not wounded and bodies.size()>3
  at=now
  amount=lost
  direct=wounded
- bodies.clear()
+ if busy: return
  var seed_id:=int(now*60)%97
  var many:=clampi(ceili(spots.size()*share*2),4 if wounded else 1,MOST if wounded else 2)
  many=mini(many,spots.size())
@@ -76,19 +85,10 @@ func strike(lost:int,share:float,now:float,spots:Array,hit:Vector2,wounded:=true
  center=Vector2.ZERO
  for k in many:
   var spot:Array=spots[k]
-  var body:=Body.new()
-  body.slot=spot[0]
-  body.from=spot[1]
-  body.tall=spot[2]*.81 # the cell keeps room above the helmet
-  body.id=k+seed_id
-  center+=body.from
-  bodies.append(body)
+  center+=spot[1]
+  if bodies.any(func(b): return b.slot==spot[0]): continue
+  bodies.append(launch(spot,hit,now,k+seed_id,wounded))
  center/=many
- for body in bodies:
-  var away:=body.from.x-hit.x
-  var side:=signf(away) if absf(away)>8 else (1.0 if body.id%2==0 else -1.0)
-  body.land=body.from+Vector2(side*lerpf(70,250,noise(body.id*1.7)),lerpf(-60,70,noise(body.id*4.3)))
-  body.high=body.tall*(lerpf(1.1,2.5,noise(body.id*3.1+5)) if wounded else .55)
  # Far to near, so bodies overlap the right way.
  bodies.sort_custom(func(a,b): return a.from.y<b.from.y)
  if stops and wounded: hold=FREEZE+(10 if take==Take.IMPACT else 0)
@@ -139,42 +139,105 @@ func vignette(canvas,strength:float,width:float,hue:=RED):
   var j:=(k+1)%4
   canvas.draw_polygon(PackedVector2Array([o[k],o[j],n[j],n[k]]),PackedColorArray([edge,edge,none,none]))
 
-func draw_bodies(canvas,now:float,sheet:Texture2D):
- var age:=now-at
- if age<0 or age>=LIFE or bodies.is_empty(): return
- var frozen:=struck(now)
- if not frozen and age<1.2 and direct: draw_blast(canvas,age)
+# Troops where a blow lands go up at that instant, whether she dodged or not.
+# blasts: screen spot, reach in pixels, seconds until it gets there.
+func fling(blasts:Array,now:float,spots:Array,each:int):
+ var taken:={}
  for body in bodies:
-  # The nearest go first. The rest follow within a blink.
-  var t:=maxf(0,age-.03-.05*noise(body.id*2.3))
-  var fly:=clampf(t/FLIGHT,0,1)
-  var frame:=1 if frozen else mini(TAKE-1,int(fly*TAKE))
-  var feet:=body.from.lerp(body.land,1-pow(1-fly,1.35))
+  if now-body.at<1.6: taken[body.slot]=true
+ for blast in blasts:
+  var near:=[]
+  for spot in spots:
+   if taken.has(spot[0]): continue
+   # The road is seen at a slant: a step up or down counts for more.
+   var off:Vector2=(spot[1]-blast[0])*Vector2(1,2.2)
+   if off.length()<=blast[1]: near.append([off.length(),spot])
+  near.sort_custom(func(a,b): return a[0]<b[0])
+  for n in mini(each,near.size()):
+   if bodies.size()>=CROWD: break
+   var spot:Array=near[n][1]
+   taken[spot[0]]=true
+   bodies.append(launch(spot,blast[0],now+blast[2]+.05*n,int(now*60)%97+spot[0]*7,true))
+ bodies.sort_custom(func(a,b): return a.from.y<b.from.y)
+
+const CROWD:=26
+const BODY_LIFE:=1.9
+# Four ways to go: sky high, sideways, at the lens, or away up the road.
+func launch(spot:Array,hit:Vector2,when:float,id:int,wild:bool)->Body:
+ var body:=Body.new()
+ body.slot=spot[0]
+ body.from=spot[1]
+ body.tall=spot[2]*.81 # the cell keeps room above the helmet
+ body.id=id
+ body.at=when
+ var away:=body.from.x-hit.x
+ var side:=signf(away) if absf(away)>8 else (1.0 if id%2==0 else -1.0)
+ if not wild:
+  body.land=body.from+Vector2(side*lerpf(70,250,noise(id*1.7)),lerpf(-60,70,noise(id*4.3)))
+  body.high=body.tall*.55
+  return body
+ var style:=int(noise(id*2.9+3)*4)
+ var out:float=[lerpf(20,110,noise(id*1.7)),lerpf(190,360,noise(id*1.7)),lerpf(20,150,noise(id*1.7)),lerpf(60,200,noise(id*1.7))][style]
+ var deep:float=[lerpf(-20,40,noise(id*4.3)),lerpf(-40,60,noise(id*4.3)),lerpf(110,190,noise(id*4.3)),lerpf(-150,-90,noise(id*4.3))][style]
+ body.land=body.from+Vector2(side*out,deep)
+ body.high=body.tall*[lerpf(2.6,3.9,noise(id*3.1)),lerpf(.9,1.5,noise(id*3.1)),lerpf(1.7,2.4,noise(id*3.1)),lerpf(1.6,2.6,noise(id*3.1))][style]
+ body.grow=[1.0,1.0,1.55,.72][style]
+ body.flight=[1.12,.78,.98,.95][style]+.12*noise(id*5.1)
+ body.turns=(1.0 if noise(id*6.7)>.5 else -1.0)*[1.0,2.0,1.0,1.0][style]
+ return body
+
+func draw_bodies(canvas,now:float,sheet:Texture2D):
+ while not bodies.is_empty() and bodies.all(func(b): return now-b.at>BODY_LIFE): bodies.clear()
+ if bodies.is_empty(): return
+ if not struck(now) and now-at>=0 and now-at<1.2 and direct: draw_blast(canvas,now-at)
+ for body in bodies:
+  var t:float=now-body.at
+  if t<0 or t>=BODY_LIFE: continue
+  var frozen:=hold>0 and t<.05
+  var fly:=clampf(t/body.flight,0,1)
+  # In the air arms and legs keep going round and round. The last poses are
+  # kept for the landing.
+  var frame:=1 if frozen else 2+int(t*24+body.id)%11 if fly<.86 else 13+mini(2,int((fly-.86)/.05))
+  var feet:Vector2=body.from.lerp(body.land,1-pow(1-fly,1.25))
   var lift:=body.high*4*fly*(1-fly)
-  if fly>=1:
-   # One low bounce and a short skid.
-   var after:=clampf((t-FLIGHT)/.22,0,1)
-   lift=body.tall*.16*sin(after*PI)
-   feet.x+=signf(body.land.x-body.from.x)*26*(1-pow(1-after,2))
+  var after:=t-body.flight
+  if after>0:
+   # Two bounces and a skid, legs still kicking in the air.
+   var one:=clampf(after/.26,0,1)
+   var two:=clampf((after-.26)/.16,0,1)
+   lift=body.tall*(.34*sin(one*PI)+.12*sin(two*PI))
+   feet.x+=signf(body.land.x-body.from.x)*46*(1-pow(1-clampf(after/.45,0,1),2))
+   if one<1: frame=11+int(t*24)%4
+   else: frame=TAKE-1
+  var tall:float=body.tall*lerpf(1.0,body.grow,fly)
   # A lying body rests lower than a standing one.
-  var rise:=lerpf(.5,.17,smoothstep(.72,1,fly))*body.tall
-  var size:=body.tall*BODY*(1+.16*sin(PI*fly))
+  var rise:=lerpf(.5,.17,smoothstep(.72,1,fly))*tall
+  var size:=tall*BODY*(1+.12*sin(PI*fly))
   var spot:=feet-Vector2(0,rise+lift)
-  var fade:=1-smoothstep(LIFE-.32,LIFE-.05,age)
+  var fade:=1-smoothstep(BODY_LIFE-.30,BODY_LIFE-.03,t)
   if not frozen:
    # The shadow stays on the deck and tells how high each body is.
    canvas.draw_set_transform(feet,0,Vector2(1,.34))
-   canvas.draw_circle(Vector2.ZERO,body.tall*.30*(1-.35*sin(PI*fly)),Color(0,0,0,.34*fade),true,-1,true)
+   canvas.draw_circle(Vector2.ZERO,tall*.30*(1-.45*sin(PI*fly)),Color(0,0,0,.34*fade),true,-1,true)
    canvas.draw_set_transform(Vector2.ZERO)
-   if fly<.5: canvas.reactions.glow(canvas,spot+Vector2(0,size*.25),Vector2.ONE*size*(1-fly),Color("ff7a2e",.5*(1-fly*2)))
-   var dust:=(t-FLIGHT)/.34
+   if fly<.4: canvas.reactions.glow(canvas,spot+Vector2(0,size*.25),Vector2.ONE*size*(1-fly),Color("ff7a2e",.5*(1-fly*2.5)))
+   # A trail of dust on the way up, a puff where he comes down.
+   if fly<.5:
+    for n in 3:
+     var back:=maxf(0,fly-.05*(n+1))
+     var place:Vector2=body.from.lerp(body.land,1-pow(1-back,1.25))-Vector2(0,rise+body.high*4*back*(1-back))
+     canvas.draw_circle(place,tall*(.13-.03*n),Color(.80,.74,.68,.30*(1-fly*2)),true,-1,true)
+   var dust:=after/.36
    if dust>0 and dust<1:
-    for k in 5: canvas.draw_circle(feet+Vector2((k-2)*body.tall*(.12+.20*dust),-10*dust*(k%2+1)),body.tall*(.07+.10*dust),Color(.86,.80,.74,.45*(1-dust)),true,-1,true)
+    for n in 5: canvas.draw_circle(feet+Vector2((n-2)*tall*(.12+.26*dust),-12*dust*(n%2+1)),tall*(.08+.12*dust),Color(.86,.80,.74,.50*(1-dust)),true,-1,true)
   var tint:=Color(7,7,7) if frozen else Color(.88,.88,.90,fade)
   # A hot rim right after release sells the hit.
-  if not frozen and t<.12: tint=tint.lerp(Color(2.6,1.5,1.2,fade),1-t/.12)
+  if not frozen and t<.16: tint=tint.lerp(Color(2.9,1.6,1.1,fade),1-t/.16)
   var cell:=Vector2(frame%8,(body.id%2)*2+frame/8)*CELL
-  canvas.draw_texture_rect_region(sheet,Rect2(spot-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(cell,Vector2.ONE*CELL),tint)
+  var spin:float=0.0 if frozen else body.turns*TAU*smoothstep(0,1,fly)
+  canvas.draw_set_transform(spot,spin)
+  canvas.draw_texture_rect_region(sheet,Rect2(-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(cell,Vector2.ONE*CELL),tint)
+ canvas.draw_set_transform(Vector2.ZERO)
 
 func draw_blast(canvas,age:float):
  if canvas.b.artillery() or canvas.fire(center+Vector2(0,24),330*heavy(),age): return
