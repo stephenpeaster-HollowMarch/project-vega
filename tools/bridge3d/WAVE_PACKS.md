@@ -36,3 +36,19 @@ The offline splitter checks all file payloads against the exported pack. The iso
 2. Ship core as index.pck using the correct byte count in the Web shell. Request the next pack during the preceding wave, using a build-specific URL and local filename. Load via ProjectSettings.load_resource_pack on the main thread after a successful download. A Wave 2 practice start needs the second pack immediately.
 3. At a missing pack boundary, hold the simulation before entering the gates. Show progress, retry and return to menu. Keep input history and replay ticks frozen. Test offline, interrupted transfers, stale caches and practice retries before switching builds.
 4. Check actual mobile network transfer, peak memory and frame time during mount. Count the new species atlases once available. A separate download alone does not release GPU memory.
+
+## Runtime pilot on Wave 3
+
+The earlier table predates early walkers and runners. Both must now ship with core for Wave 1. Only the Queen and Thresher are deferred. A full uncompressed comparison export with both hull maps retained measured 33,359,548 bytes. The split gave 27,268,664 / 2,469,660 / 3,621,392 bytes. Engine files are unchanged.
+
+The ordinary Web and desktop builds remain self-contained. To create a separate split Web variant, run this on a fresh index.html export before any HTML inlining. Use a new output directory. Serve the whole directory together on the same origin.
+
+```bash
+python3 -B tools/bridge3d/split_web.py "$d/build/web" "$d/build/split"
+mkdir -p "$d/build/check"
+echo config_version=5 > "$d/build/check/project.godot"
+cp tools/bridge3d/split_check.gd "$d/build/check/"
+godot --headless --path "$d/build/check" -s split_check.gd -- "$d/build/split"
+```
+
+The shell supplies content hashes. Wave 1 prefetches the Queen and Wave 2 prefetches the Thresher. During a slow or failed transition the simulation and replay stop together. Retry downloads the missing pack. The menu remains available. The isolated test supplies a corrupt body before each valid download. Mounting and constructing the actors still run on the main thread. Profile these costs on phones before enabling this variant by default. Single-file distribution should keep the original complete export.

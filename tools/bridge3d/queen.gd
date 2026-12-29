@@ -10,7 +10,7 @@ var strike_at:=Vector3.ZERO
 var last_pose:=Transform3D.IDENTITY
 
 func _init(parent:Node3D):
- var source:Node3D=preload("res://stage/queen.glb").instantiate()
+ var source:Node3D=load("res://stage/queen.glb").instantiate()
  var shape:MeshInstance3D=source.find_children("*","MeshInstance3D",true,false)[0]
  var arrays:=shape.mesh.surface_get_arrays(0)
  var points:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]

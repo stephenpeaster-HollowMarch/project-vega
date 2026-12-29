@@ -894,7 +894,7 @@ func _ready():
   joint.position=pivots[i]
   boss.add_child(joint)
   joints.append(joint)
- queen=preload("res://stage/queen.gd").new(self)
+
  titan=preload("res://stage/dreadnought.gd").new(boss,BOSS_HEIGHT,debris[0].mesh.surface_get_material(0))
  hero=Node3D.new()
  add_child(hero)
@@ -910,7 +910,7 @@ func _ready():
  nyx_spine=nyx_feet.spine
  nyx_tip=nyx_feet.tip()-alternate.global_position
  init_threats()
- thresher=preload("res://stage/thresher.gd").new(self,BOSS_HEIGHT)
+ install_waves()
  var ring:=TorusMesh.new()
  ring.inner_radius=.51
  ring.outer_radius=.574
@@ -1127,8 +1127,8 @@ func strike_target(pilot:int)->Vector2:
  return cam.unproject_position(torso.global_position)
 
 func cannon_screen(side:int)->Vector2:
- if thresher.root.visible: return cam.unproject_position(thresher.hand(side))
- return cam.unproject_position(queen.claw(side) if queen.body.visible else titan.cannon(side))
+ if thresher and thresher.root.visible: return cam.unproject_position(thresher.hand(side))
+ return cam.unproject_position(queen.claw(side) if queen and queen.body.visible else titan.cannon(side))
 
 var boss_reach:=0.0
 var boss_row:=0.0
@@ -1241,19 +1241,24 @@ func prewarm():
  if warm_frames<0: return
  warm_frames-=1
  var showing:=warm_frames>=0
- queen.body.visible=showing
- queen.body.position=world(270,600)
- queen.body.scale=Vector3.ONE*.002
+ if queen:
+  queen.body.visible=showing
+  queen.body.position=world(270,600)
+  queen.body.scale=Vector3.ONE*.002
  boss.visible=showing
  boss.position=world(270,600)
  boss.scale=Vector3.ONE*.002
  for piece in debris:
   piece.visible=showing
   piece.transform=boss.transform
- if showing: thresher.roll(world(270,600),0,0,0,0)
- else: thresher.hide()
- thresher.drum_node.scale=Vector3.ONE*(.002 if showing else 1.0)
- for thing in [thresher.root,walkers[0].root,runners[0].root,gates[0],wall]:
+ var props:=[gates[0],wall]
+ if thresher:
+  if showing: thresher.roll(world(270,600),0,0,0,0)
+  else: thresher.hide()
+  thresher.drum_node.scale=Vector3.ONE*(.002 if showing else 1.0)
+  props.append(thresher.root)
+ props.append_array([walkers[0].root,runners[0].root])
+ for thing in props:
   thing.visible=showing
   thing.position=world(270,600)
   thing.scale=Vector3.ONE*(.002 if showing else 1.0)
@@ -1261,13 +1266,13 @@ func prewarm():
 func pose_boss(b:Battle):
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
  # trench later, but that must never replay the entrance or its impact.
- queen.body.visible=b.boss>0 and b.stage==1
+ if queen: queen.body.visible=b.boss>0 and b.stage==1
  if b.boss>0 and b.stage==2:
   boss.visible=false
   pose_thresher(b)
   return
- if warm_frames<0: thresher.hide()
- if queen.body.visible:
+ if thresher and warm_frames<0: thresher.hide()
+ if queen and queen.body.visible:
   boss.visible=false
   pose_queen(b)
   return
@@ -1317,7 +1322,17 @@ func panel(size:Vector2,paint:ShaderMaterial)->MeshInstance3D:
  return node
 
 const GATE_HIGH:=9.0
+# Keep the complete export eager. Split builds call this again after a mount.
+func install_waves():
+ if not queen and ResourceLoader.exists("res://stage/queen.glb"):
+  queen=preload("res://stage/queen.gd").new(self)
+  queen.body.hide()
+ if not thresher and ResourceLoader.exists("res://stage/thresher.glb"):
+  thresher=preload("res://stage/thresher.gd").new(self,BOSS_HEIGHT)
+  thresher.hide()
+
 func init_threats():
+ # Fierce mode can introduce both threats twelve seconds into Wave 1.
  for i in 3: walkers.append(Stalker.new(self,preload("res://stage/walker.glb"),"walk",8.6))
  for i in 4: runners.append(Stalker.new(self,preload("res://stage/runner.glb"),"run",5.2))
  var widths:=[BELT_WIDTH,ROAD_HALF*2,BELT_WIDTH]

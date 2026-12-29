@@ -9,7 +9,7 @@ func _init():
    return
   for model in ["dreadnought_parts","queen","walker","runner","thresher"]:
    var path:String="res://stage/"+model+".glb"
-   var expected:bool=model=="dreadnought_parts" or part=="wave3" or (part=="wave2" and model!="thresher")
+   var expected:bool=model in ["dreadnought_parts","walker","runner"] or part=="wave3" or (part=="wave2" and model!="thresher")
    if ResourceLoader.exists(path)!=expected:
     push_error("Unexpected availability of "+model+" after "+part)
     quit(1)

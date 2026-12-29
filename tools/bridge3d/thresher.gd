@@ -19,7 +19,7 @@ var died:=Transform3D.IDENTITY
 func _init(parent:Node3D,size:float):
  height=size
  parent.add_child(root)
- model=preload("res://stage/thresher.glb").instantiate()
+ model=load("res://stage/thresher.glb").instantiate()
  root.add_child(model)
  attach(model,[WALK])
  var shape:MeshInstance3D=model.find_children("*","MeshInstance3D",true,false)[0]

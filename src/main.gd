@@ -109,6 +109,10 @@ var menu = preload("res://src/title.gd").new()
 const HOME = Rect2(9,4,130,49)
 
 var battlefield
+var wave_loader=preload("res://src/wave_loader.gd").new()
+
+func waiting_for_wave()->bool:
+ return playing and battlefield!=null and wave_loader.mounted<b.stage
 const GRAPHICS=Rect2(224,2,132,55)
 var steering_touch := -1
 # Every finger that began on the playfield, newest last, at its latest position.
@@ -184,8 +188,11 @@ func _ready():
  if ProjectSettings.get_setting("bullet_belles/bridge_3d",false):
   battlefield = load("res://stage/bridge.gd").new()
   add_child(battlefield)
+  add_child(wave_loader)
+  wave_loader.setup(battlefield)
   quality.apply(get_viewport())
 
+ if not battlefield: wave_loader.free()
  add_child(menu)
  menu.deploy.connect(func(): menu.hide(); select(0); steer(Vector2(270,700),true))
  menu.leveled.connect(choose_level)
@@ -207,6 +214,9 @@ const BREACH_TIME:=1.1
 var finish_time:=-1.0
 
 func _process(_dt):
+ if waiting_for_wave():
+  queue_redraw()
+  return
  # The menu redraws its own canvas. Advance the hidden 3D warmup too.
  if menu.visible and battlefield and battlefield.warm_frames>=0: queue_redraw()
  if finish_time>=0 and not feedback.modal.visible and not feedback.capturing:
@@ -257,6 +267,10 @@ var x := 270.0
 
 func _physics_process(dt):
  if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
+  if battlefield and wave_loader.need(b.stage):
+   release_steering()
+   feedback.last=0
+   return
   # Hit-stop. No battle tick passes, so recordings are unaffected.
   if knock.hold>0:
    knock.hold-=1
@@ -520,6 +534,15 @@ func _input(e):
  if menu.visible:
   if click and e.pressed: sound.play("click",-10)
   menu.handle(e)
+  return
+ if waiting_for_wave():
+  if click and e.pressed and EXIT_RUN.has_point(e.position):
+   sound.music("menu")
+   set_break(false)
+   select(0)
+   menu.show()
+  elif click and e.pressed and RESUME.has_point(e.position):
+   wave_loader.failed=false
   return
  var pause_key=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_P]
  if paused:
@@ -1521,6 +1544,16 @@ func sunbreak_controls():
  draw_rect(Rect2(310,934,194*fill,6),tint if ready or active else BLUE)
 
 func _draw():
+ if waiting_for_wave():
+  draw_rect(Rect2(0,0,540,960),INK)
+  label(270,360,"WAVE %d"%(b.stage+1),40,GOLD)
+  label(270,408,"Download interrupted" if wave_loader.failed else "Loading reinforcements…",22)
+  if wave_loader.failed:
+   bevel(RESUME,BLUE)
+   label(270,492,"Retry download",22,BLUE)
+  bevel(EXIT_RUN,BLUE)
+  label(270,578,"Return to menu",20,BLUE)
+  return
  var accent = [GOLD,VIOLET][selected]
  if in_3d():
   battlefield.shake(shake_at(b.time) if not paused else Vector2.ZERO)
