@@ -37,6 +37,7 @@ Rules
 13. New enemy species, army evolution. Weapon drops later.
     - CHOSEN December 29: all three designs of each sheet, mixed (mockups/enemies-01 w2.jpg and w3.jpg). Wave 2: A mantis = the crowd, B crawler = slow tank, C wasp soldier = the fast one, flying. Wave 3: A saw worker = the crowd, B furnace brute = tank, C drill racer = the fast one. Filmed running, sheets and locks in art/enemies.
     - December 29: built. Each wave marches with its own army, same rules and same difficulty. Left: weapon drops.
+    - Weapon drops CHOSEN December 29 (mockups/drops-01/choice.jpg): all three. When a big robot falls it leaves a floating core, running over it changes her shots for about 10 seconds: fire (burns the front rows), lightning (jumps through the crowd), rockets (blow holes). Each big robot drops a different one. Her own gun stays as designed. In work.
 15. Coins and a shop after a boss. His idea, December 29:
     - After (or during) the celebration the total score flashes with the rank and turns into coins. Not one for one: the amount follows the rank.
     - The coins explode out of the score, land on the ground, then fly into the hero, like a jackpot. She does a small celebration: a hop and a "Woohoo!".
