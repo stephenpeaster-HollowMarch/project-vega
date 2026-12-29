@@ -1,31 +1,39 @@
 <style>
 #bbFull{position:fixed;z-index:20;display:none;width:38px;height:38px;border:1.5px solid rgba(89,222,253,.8);border-radius:9px;background:rgba(9,20,43,.72);padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #bbFull svg{width:20px;height:20px;stroke:#dff6ff;stroke-width:2.4;fill:none;display:block;margin:auto}
-#bbBack{display:none;position:fixed;inset:0;z-index:40;background:rgba(4,8,18,.72)}
+@font-face{font-family:BellesPixel;src:url(data:font/woff;base64,PIXELFONT) format("woff")}
+#bbBack{display:none;position:fixed;inset:0;z-index:40;background:repeating-linear-gradient(0deg,rgba(0,0,0,.42) 0 1px,rgba(0,0,0,.16) 1px 2px,transparent 2px 3px),radial-gradient(ellipse at center,rgba(11,5,31,.87) 55%,rgba(3,1,10,.97) 100%)}
 #bbBack.on{display:block}
-#bbToast{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:42;padding:11px 18px;max-width:88vw;background:rgba(9,20,43,.96);border:1.5px solid #59defd;border-radius:10px;color:#eaf7ff;font:600 15px/1.35 system-ui,sans-serif;text-align:center}
+#bbToast{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:42;padding:11px 16px;max-width:88vw;background:rgba(11,5,31,.92);color:#ffe14a;font:14px/1.5 BellesPixel,ui-monospace,monospace;text-align:center}
 #bbToast.on{display:block}
-#bbToast.ok{border-color:#7ee6a1;color:#c9ffdc}
-#bbNote{display:none;position:fixed;z-index:41;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(720px,96vw);max-height:96vh;overflow-y:auto;padding:14px;background:#0a1527;border:1.5px solid #59defd;border-radius:14px;color:#eaf7ff;font:15px/1.4 system-ui,sans-serif}
+#bbToast.ok{color:#7dff9a}
+#bbNote{display:none;position:fixed;z-index:41;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(720px,96vw);max-height:96vh;overflow-y:auto;padding:10px;color:#7ff6ff;font:14px/1.5 BellesPixel,ui-monospace,monospace}
 #bbNote.on{display:block}
-#bbNote .hd{font-weight:700;font-size:18px;margin:0 0 10px}
-#bbNote .cols{display:flex;gap:12px;align-items:flex-start}
+#bbNote .hd{font-size:min(30px,7.4vw);white-space:nowrap;line-height:1.2;margin:0 0 16px;text-align:center;color:#ffe14a;text-shadow:1px 2px 0 rgba(255,107,20,.8),0 0 18px rgba(255,122,26,.7)}
+#bbNote .cols{display:flex;gap:14px;align-items:flex-start}
 #bbNote .pic{flex:0 0 auto;width:min(38vw,250px);position:relative}
 #bbNote .side{flex:1 1 0;min-width:0}
-#bbNote canvas{display:block;width:100%;aspect-ratio:9/16;border-radius:8px;border:1px solid #2f4a6b;background:#050b16;touch-action:none;cursor:crosshair}
-#bbNote .dtip{position:absolute;left:6px;right:6px;top:8px;text-align:center;font-size:13px;font-weight:600;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none}
-#bbNote textarea{width:100%;box-sizing:border-box;height:118px;resize:vertical;background:#13233b;color:#fff;border:1px solid #35557c;border-radius:8px;padding:10px;font:16px/1.4 system-ui,sans-serif}
-#bbNote textarea:focus{outline:2px solid #59defd}
-#bbNote .live{min-height:18px;color:#9fc3dd;font-size:13px;margin:6px 0}
-#bbNote .set{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
-#bbNote button{min-height:42px;padding:6px 8px;border-radius:8px;border:1px solid #35557c;background:#15273f;color:#eaf7ff;font:600 14px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
-#bbNote button.sel{border-color:#ff4f7a;background:#3b1426;color:#ffd6e0}
-#bbNote .acts{display:flex;gap:8px;margin-top:10px}
-#bbNote .acts button{flex:1;min-height:48px}
-#bbNote .go{background:#59defd;border-color:#59defd;color:#05202b}
-#bbNote .talk{display:none}
+#bbNote canvas{display:block;width:100%;aspect-ratio:9/16;outline:2px solid #7ff6ff;background:#050b16;touch-action:none;cursor:crosshair}
+#bbNote .dtip{position:absolute;left:4px;right:4px;top:8px;text-align:center;font-size:11px;color:#ffe14a;text-shadow:0 0 4px #000,0 0 4px #000,0 0 4px #000;pointer-events:none}
+#bbNote textarea{width:100%;box-sizing:border-box;height:124px;resize:vertical;background:rgba(127,246,255,.10);color:#fff;border:0;border-bottom:3px solid #7ff6ff;border-radius:0;padding:10px;font:16px/1.45 ui-monospace,Menlo,Consolas,monospace;caret-color:#ffe14a}
+#bbNote textarea::placeholder{color:#8fb4c8}
+#bbNote textarea:focus{outline:0;border-bottom-color:#ffe14a;background:rgba(255,225,74,.10)}
+#bbNote .live{min-height:16px;color:#ffe14a;font-size:11px;margin:6px 0}
+#bbNote .set{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 4px;margin-top:6px}
+#bbNote button{min-height:44px;padding:4px 2px 4px 20px;border:0;border-radius:0;background:none;color:#7ff6ff;text-align:left;font:14px/1.2 BellesPixel,ui-monospace,monospace;cursor:pointer;touch-action:manipulation;position:relative;-webkit-tap-highlight-color:transparent}
+#bbNote button.sel,#bbNote button:active,#bbNote button:focus-visible{color:#fff;background:rgba(255,225,74,.16);outline:0}
+#bbNote button.sel::before,#bbNote button:active::before,#bbNote button:focus-visible::before,#bbNote .go::before{content:"\25B6";position:absolute;left:3px;color:#ffe14a}
+#bbNote .tools button{font-size:12px;padding-left:17px}
+#bbNote .acts{display:flex;flex-direction:column;gap:2px;margin-top:12px}
+#bbNote .acts button{min-height:52px;font-size:21px;padding-left:28px}
+#bbNote .acts .go{color:#7dff9a;order:-1}
+#bbNote .acts .no{color:#ff6f7d}
+#bbNote .talk{display:none;color:#d79bff}
 #bbNote .talk.on{display:block}
-#bbNote .talk.rec{background:#7a2420;border-color:#ff7a5e}
+#bbNote .talk.rec{color:#fff;background:rgba(255,111,125,.35)}
+#bbNote .go::before{animation:bbNudge .9s infinite}
+@keyframes bbNudge{50%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){#bbNote .go::before{animation:none}}
 </style>
 <button id="bbFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <div id="bbBack"></div><div id="bbToast" role="status"></div>

@@ -1,8 +1,20 @@
 extends CanvasLayer
 
 const ENDPOINT = "https://vega-relay-hm.petitejelly6.chatgpt.site/playtest"
-const CYAN = Color("66dfff")
-const DARK = Color("101c2d")
+const CYAN = Color("7ff6ff")
+const DARK = Color("0b051f")
+const YELLOW = Color("ffe14a")
+const PIXEL:=preload("res://assets/arcade/pixel.ttf")
+# Pixel letters are wide and square: smaller sizes than an ordinary font.
+func skin(control:Control,size:int):
+ control.add_theme_font_override("font",PIXEL)
+ control.add_theme_font_size_override("font_size",roundi(size*.74))
+ if control is Button:
+  for state in ["normal","hover","pressed","focus","disabled"]:
+   var flat:=StyleBoxFlat.new()
+   flat.bg_color=Color(YELLOW,.16) if state in ["hover","pressed","focus"] else Color(YELLOW,0)
+   control.add_theme_stylebox_override(state,flat)
+  control.add_theme_color_override("font_color",CYAN)
 var modal := ColorRect.new()
 var summary := Label.new()
 var note := TextEdit.new()
@@ -29,8 +41,8 @@ func tool(parent,button,caption,rect,action):
 
 func choose(use_box: bool):
  markup.boxes=use_box
- arrow.text="✓ Arrow" if not use_box else "Arrow"
- box.text="✓ Box" if use_box else "Box"
+ arrow.text="▶Arrow" if not use_box else "Arrow"
+ box.text="▶Box" if use_box else "Box"
  arrow.modulate=Color.WHITE if use_box else CYAN
  box.modulate=CYAN if use_box else Color.WHITE
 
@@ -53,7 +65,8 @@ func place(control: Control, parent: Node, rect: Rect2, size:int):
  parent.add_child(control)
  control.position = rect.position
  control.size = rect.size
- control.add_theme_font_size_override("font_size",size)
+ if control is TextEdit: control.add_theme_font_size_override("font_size",size)
+ else: skin(control,size)
 
 func title(parent, rect, text, size, tint):
  var label := Label.new()
@@ -69,7 +82,7 @@ func _ready():
  request.max_redirects = 0
  request.request_completed.connect(completed)
  place(modal,self,Rect2(0,0,540,960),18)
- modal.color = Color("020914aa")
+ modal.color = Color("0b051fd0")
  for edge in [Rect2(0,-400,540,400),Rect2(0,960,540,400)]:
   var strip:=ColorRect.new()
   strip.color=modal.color
@@ -81,16 +94,17 @@ func _ready():
  var panel := Panel.new()
  place(panel,modal,Rect2(22,76,496,806),18)
  var style := StyleBoxFlat.new()
- style.bg_color = DARK
- style.set_corner_radius_all(18)
+ style.bg_color = Color(DARK,.55)
  panel.add_theme_stylebox_override("panel",style)
- title(panel,Rect2(26,23,446,34),"PAUSED   /   PLAYTEST NOTE",20,CYAN)
+ title(panel,Rect2(26,23,446,34),"NOTE",44,YELLOW)
  place(summary,panel,Rect2(26,70,446,64),20)
  place(note,panel,Rect2(26,336,444,166),21)
  note.placeholder_text="What happened here?"
  note.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
  var edit_style:=style.duplicate()
- edit_style.bg_color=Color("21344b")
+ edit_style.bg_color=Color(CYAN,.12)
+ edit_style.border_width_bottom=3
+ edit_style.border_color=CYAN
  edit_style.set_content_margin_all(12)
  note.add_theme_stylebox_override("normal",edit_style)
  title(panel,Rect2(26,522,448,75),"Sends the marked frame, note, game state,\ninput replay and frame times.",17,Color("bfd1e4"))
@@ -101,11 +115,9 @@ func _ready():
  resume.text="Cancel"
  resume.pressed.connect(close)
  place(send,panel,Rect2(220,706,250,66),20)
- send.text="Send comment"
- var fill := style.duplicate()
- fill.bg_color=CYAN
- send.add_theme_stylebox_override("normal",fill)
- send.add_theme_color_override("font_color",DARK)
+ send.text="Send"
+ send.add_theme_color_override("font_color",Color("7dff9a"))
+ resume.add_theme_color_override("font_color",Color("ff6f7d"))
  send.pressed.connect(submit)
  place(markup.preview,panel,Rect2(26,143,99,176),16)
  markup.preview.expand_mode=TextureRect.EXPAND_IGNORE_SIZE

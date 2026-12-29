@@ -31,8 +31,13 @@ var sound=preload("res://src/sound.gd").new()
 var slams=preload("res://src/slams.gd").new()
 var last_stand=preload("res://src/last_stand.gd").new()
 var knock=preload("res://src/knock.gd").new()
-const SOUND_BUTTON:=Rect2(68,704,404,58)
-const SHAKE_BUTTON:=Rect2(68,784,404,58)
+# The pause list, from the top.
+const PAUSE_TOP:=404.0
+const PAUSE_ROW:=76.0
+const SOUND_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*3,540,PAUSE_ROW)
+const SHAKE_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*4,540,PAUSE_ROW)
+const Crt:=preload("res://src/crt.gd")
+var pause_row:=0
 # Every fifty soldiers the count slams onto the road once per run.
 const MARK_STEP:=50
 const MARK_FIRST:=100
@@ -153,8 +158,8 @@ var drag_row:=731.0
 const DRAG_SLACK:=14.0
 var paused := false
 const PAUSE = Rect2(8,3,102,51)
-const RESUME = Rect2(68,448,404,72)
-const EXIT_RUN = Rect2(68,538,404,64)
+const RESUME = Rect2(0,PAUSE_TOP,540,PAUSE_ROW)
+const EXIT_RUN = Rect2(0,PAUSE_TOP+PAUSE_ROW,540,PAUSE_ROW)
 
 # Everything a fresh run needs, for the deploy button and the test menu.
 func begin_run():
@@ -297,6 +302,9 @@ func dev_pickup(what:int):
 
 func set_break(value:bool):
  paused=value
+ pause_row=0
+ still.visible=value
+ still.queue_redraw()
  release_steering()
  feedback.last=0
  queue_redraw()
@@ -334,7 +342,7 @@ func toggle_graphics():
  battlefield.visible=not battlefield.visible
  queue_redraw()
 
-const VIEW_BUTTON=Rect2(68,620,404,64)
+const VIEW_BUTTON=Rect2(0,PAUSE_TOP+PAUSE_ROW*2,540,PAUSE_ROW)
 var display_font:=FontVariation.new()
 # Follows the window: how much taller it is than the layout.
 func fit_screen():
@@ -383,6 +391,10 @@ func _ready():
  hud.draw.connect(draw_hud)
  add_child(hud)
  add_child(call_out)
+ still.draw.connect(draw_pause)
+ still.hide()
+ add_child(still)
+ move_child(dev,-1)
  get_tree().physics_frame.connect(wake)
  RenderingServer.frame_post_draw.connect(note_work)
  if save_records and FileAccess.file_exists("user://muted.txt"): sound.set_muted(true)
@@ -463,6 +475,7 @@ func wake():
 func note_work(): busy_us=Time.get_ticks_usec()-woke_us if woke_us>0 else 0
 
 func _process(_dt):
+ if paused: still.queue_redraw()
  # The menu redraws its own canvas. Advance the hidden 3D warmup too.
  if menu.visible and battlefield and battlefield.warm_frames>=0: queue_redraw()
  if finish_time>=0 and not dev.visible and not feedback.modal.visible and not feedback.capturing:
@@ -879,6 +892,26 @@ func take(e):
  if Tall.spare>0 and playing and b.result=="" and not paused and not dev.visible and (click or e is InputEventScreenTouch): e.position=Tall.fit(e.position)
  var pause_key=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_P]
  if paused:
+  # Up and down move the arrow, Enter takes the row it points at.
+  if e is InputEventKey and e.pressed and not e.echo:
+   var way:=int(e.keycode in [KEY_DOWN,KEY_S])-int(e.keycode in [KEY_UP,KEY_W])
+   if way!=0:
+    pause_row=posmod(pause_row+way,5)
+    sound.play("ui_move",-3)
+    queue_redraw()
+    return
+   if e.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+    click=true
+    var press:=InputEventMouseButton.new()
+    press.button_index=MOUSE_BUTTON_LEFT
+    press.pressed=true
+    press.position=[RESUME,EXIT_RUN,VIEW_BUTTON,SOUND_BUTTON,SHAKE_BUTTON][pause_row].get_center()
+    e=press
+  if (click and e.pressed or e is InputEventMouseMotion) and e.position.y>=PAUSE_TOP:
+   var over:=int((e.position.y-PAUSE_TOP)/PAUSE_ROW)
+   if over<5 and over!=pause_row:
+    pause_row=over
+    queue_redraw()
   if pause_key or (click and e.pressed and RESUME.has_point(e.position)):
    sound.play("ui_pick",-4)
    set_break(false)
@@ -2344,21 +2377,15 @@ func _draw():
   else: draw_rect(COMMENT,Color("23445d"))
   label(454,35,"Comment",20,BLUE)
 
- if paused:
-  draw_rect(Tall.whole(),Color("060f20e8"))
-  label(270,338,"BREAKWATER   /   %02ds" % int(b.time-b.prologue),19,BLUE)
-  label(270,401,"Paused",44)
-  draw_rect(RESUME,BLUE)
-  label(270,493,"Resume",25,INK)
-  draw_rect(EXIT_RUN,INK)
-  label(270,578,"End run and return to menu",20)
-  if battlefield:
-   bevel(VIEW_BUTTON,BLUE)
-   label(270,661,"Switch to 2D" if in_3d() else "Switch to 3D",20,BLUE)
-  bevel(SOUND_BUTTON,BLUE)
-  label(270,741,"Sound: Off" if sound.muted else "Sound: On",20,BLUE)
-  bevel(SHAKE_BUTTON,BLUE)
-  label(270,821,"Screen shake: "+["Full","Low","Off"][shake_step],20,BLUE)
+# Over everything else in the run, the panels included.
+var still:=Node2D.new()
+func draw_pause():
+ if not paused: return
+ Crt.veil(still)
+ Crt.title(still,"PAUSED",256)
+ var clock:=Time.get_ticks_msec()*.001
+ var rows:=[["RESUME","",Crt.GREEN],["END RUN","",Crt.RED],["VIEW","3D" if in_3d() else "2D",Crt.CYAN],["SOUND","OFF" if sound.muted else "ON",Crt.CYAN],["SHAKE",["FULL","LOW","OFF"][shake_step],Crt.CYAN]]
+ for i in rows.size(): Crt.item(still,Crt.row(PAUSE_TOP,PAUSE_ROW,i),rows[i][0],rows[i][1],rows[i][2],38,i==pause_row,clock)
 
 # The fight is over. Advance only the presentation clock until results open.
 func draw_knockout(since:float):

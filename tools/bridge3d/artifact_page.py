@@ -53,6 +53,9 @@ s=s.replace('<script src="index.js"></script>','''<script>
 		<script src="index.js"></script>''')
 import pathlib
 notes=pathlib.Path(__file__).with_name('notes.html').read_text()
+import base64
+assert notes.count('PIXELFONT')==1
+notes=notes.replace('PIXELFONT',base64.b64encode(pathlib.Path(__file__).with_name('pixel.woff').read_bytes()).decode())
 assert s.count('</body>')==1
 s=s.replace('</body>',notes+'\n\t</body>')
 s=s.replace('PIECES',str(['game%d.bin'%i for i in range(pieces)]))

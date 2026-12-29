@@ -12,11 +12,9 @@ Rules
 - Codex works on speed, memory and size only, never on how things look.
 
 ## In work
-1. Every menu in the arcade look: pause, DEV, notes box, dialogs. Mockups first.
+1. Arcade sounds and music, together: sound effects like a slot machine (one key, bells that climb with each pickup in a row, coin pours and jackpots for big wins, traps and hits low and short, guns and blasts quieter), three sets to listen to. Then music options. Cues for coin, select and start stay separate.
 
 ## Next, oldest first
-5. Arcade sounds and music, music options to choose from. Cues for coin, select and start stay separate.
-6. Sound effects like a slot machine: one key, bells that climb with each pickup in a row, coin pours and jackpots for big wins, traps and hits low and short, guns and blasts quieter. Three sets to listen to. (Do together with 5.)
 7. Nyx title pictures redrawn from her sheets. Win lines in her chosen voice.
 8. Dreadnought reference sheet, whole and damaged. Then sheets for the other bosses, enemies and weapons.
 9. Dreadnought phase 2: after his guns are beaten he is visibly damaged, parts broken off, and fights with an energy sword and melee: charge, chops, swipes, soldiers fly. Between the phases several pickups come through to win soldiers back, and always a health pickup. Storyboard first.
@@ -30,6 +28,7 @@ Rules
 15. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- All menus on the monitor: pixel letters on the frozen game, an arrow for touch, mouse and keys. Pause, DEV and the notes box (chosen style A).
 - Overdrive ready: cut-in banner, she calls it out, and the UNLEASH button hovers just above the panel without covering it. Nyx has her own: BLACK HOLE READY.
 - Tap a power-up: she runs to its lane, everyone fires at it, and it wears a bright outline. The automatically shot one has the same outline.
 - Runners: flare, lit lane, bells. Tap him and she runs into his lane. Every special enemy that kills soldiers has to be tapped.

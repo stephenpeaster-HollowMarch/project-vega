@@ -3,24 +3,25 @@ extends Control
 # Shortcuts for testing: leave a comment, spawn anything, jump to a wave or a
 # boss, fill the squad. The battle stands still while it is open.
 signal chosen(what:String,value:int)
-const INK:=Color("0b1424")
-const BLUE:=Color("6fd3ff")
-const GOLD:=Color("ffc64a")
-const RED:=Color("ff6a5e")
-const GREEN:=Color("7ee6a1")
-const VIOLET:=Color("d6acff")
+const Crt:=preload("res://src/crt.gd")
+const BLUE:=Color("7ff6ff")
+const GOLD:=Color("ffb84a")
+const RED:=Color("ff6f7d")
+const GREEN:=Color("7dff9a")
+const VIOLET:=Color("d79bff")
 # Page: title, then rows of [text, tint, action, value].
 const PAGES:={
- "home":["DEVELOPMENT",[["Comment",BLUE,"comment",0],["Spawn",GOLD,"page:spawn",0],["Waves",GREEN,"page:wave",0],["Bosses",RED,"page:boss",0],["Fill all",VIOLET,"fill",0],["Back to the game",Color.WHITE,"close",0]]],
+ "home":["DEV MENU",[["Comment",BLUE,"comment",0],["Spawn",GOLD,"page:spawn",0],["Waves",GREEN,"page:wave",0],["Bosses",RED,"page:boss",0],["Fill all",VIOLET,"fill",0],["Back",Color.WHITE,"close",0]]],
  "spawn":["SPAWN",[
   ["Raider horde",RED,"spawn",0],["Mortar walker",RED,"spawn",1],["Bomb runner",RED,"spawn",2],["Laser gates",RED,"spawn",3],["War train",RED,"spawn",4],
   ["Hazard barrel",RED,"spawn",5],["Bursting reactor",RED,"spawn",6],["Soldier cage",GOLD,"spawn",7],["Double cage",GOLD,"spawn",8],["Heart",GREEN,"spawn",9],
   ["Skill orb",VIOLET,"spawn",10],["Gem",BLUE,"spawn",11],["Power gates",VIOLET,"spawn",12]]],
- "wave":["JUMP TO A WAVE",[["Wave 1",GREEN,"wave",0],["Wave 2",GREEN,"wave",1],["Wave 3",GREEN,"wave",2],["She goes down",RED,"fall",0]]],
- "boss":["JUMP TO A BOSS",[["Dreadnought",RED,"boss",0],["Hive Queen",VIOLET,"boss",1],["Thresher",GOLD,"boss",2],["NEW: Missile rain",GREEN,"move",0],["NEW: Twin lasers",GREEN,"move",3],["NEW: Visor laser",GREEN,"move",1],["NEW: Cannon volley",GREEN,"move",2],["NEW: All three",GREEN,"move",-1]]]}
+ "wave":["WAVES",[["Wave 1",GREEN,"wave",0],["Wave 2",GREEN,"wave",1],["Wave 3",GREEN,"wave",2],["She goes down",RED,"fall",0]]],
+ "boss":["BOSSES",[["Dreadnought",RED,"boss",0],["Hive Queen",VIOLET,"boss",1],["Thresher",GOLD,"boss",2],["NEW: Missile rain",GREEN,"move",0],["NEW: Twin lasers",GREEN,"move",3],["NEW: Visor laser",GREEN,"move",1],["NEW: Cannon volley",GREEN,"move",2],["NEW: All three",GREEN,"move",-1]]]}
 var page:="home"
 var font:Font
-var pressed_row:=-1
+var picked:=0
+var clock:=0.0
 
 func _init():
  mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -29,53 +30,64 @@ func _init():
 
 func open():
  page="home"
+ picked=0
  show()
  queue_redraw()
 
 func rows()->Array: return PAGES[page][1]
 
-# Long lists use two columns.
-func cell(i:int)->Rect2:
- var n:=rows().size()
- if n<=6: return Rect2(70,250+i*88,400,72)
- return Rect2(34+(i%2)*240,232+(i/2)*78,232,64)
+# One list, tighter when it is long. The way back is its last row.
+func pitch()->float: return 76.0 if rows().size()<=6 else 54.0
+func top()->float: return 330.0 if rows().size()<=6 else 150.0
+func cell(i:int)->Rect2: return Crt.row(top(),pitch(),i)
+func back()->Rect2: return cell(rows().size())
+func count()->int: return rows().size()+int(page!="home")
 
-const BACK:=Rect2(70,780,400,60)
+func _process(dt):
+ if not visible: return
+ clock+=dt
+ queue_redraw()
+
 func handle(e:InputEvent)->bool:
- if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
-  if page=="home": chosen.emit("close",0)
-  else: turn("home")
+ if e is InputEventKey and e.pressed:
+  if e.keycode==KEY_ESCAPE:
+   if page=="home": chosen.emit("close",0)
+   else: turn("home")
+  elif e.keycode in [KEY_DOWN,KEY_S]: picked=posmod(picked+1,count())
+  elif e.keycode in [KEY_UP,KEY_W]: picked=posmod(picked-1,count())
+  elif e.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] and not e.echo: take(picked)
+  return true
+ if e is InputEventMouseMotion:
+  for i in count():
+   if cell(i).has_point(e.position): picked=i
   return true
  var click:bool=e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT
  if not click or not e.pressed: return false
- if page!="home" and BACK.has_point(e.position):
-  turn("home")
-  return true
- for i in rows().size():
+ for i in count():
   if not cell(i).has_point(e.position): continue
-  var row:Array=rows()[i]
-  if row[2].begins_with("page:"): turn(row[2].substr(5))
-  else: chosen.emit(row[2],row[3])
+  picked=i
+  take(i)
   return true
  return false
 
+func take(i:int):
+ if i>=rows().size():
+  turn("home")
+  return
+ var row:Array=rows()[i]
+ if row[2].begins_with("page:"): turn(row[2].substr(5))
+ else: chosen.emit(row[2],row[3])
+
 func turn(to:String):
  page=to
+ picked=0
  queue_redraw()
 
-func button(box:Rect2,text:String,tint:Color,big:int):
- var p:=box.position
- var q:=box.end
- var edge:=PackedVector2Array([p+Vector2(14,0),Vector2(q.x,p.y),q-Vector2(14,0),Vector2(p.x,q.y),p+Vector2(14,0)])
- draw_colored_polygon(edge,Color(tint.darkened(.78),.96))
- draw_polyline(edge,tint,3)
- draw_string(font,Vector2(p.x,p.y+box.size.y*.5+big*.36),text,HORIZONTAL_ALIGNMENT_CENTER,box.size.x,big,Color.WHITE.lerp(tint,.25))
-
 func _draw():
- if font==null: return
- draw_rect(Rect2(-200,-600,940,2200),Color(INK,.86))
- draw_string(font,Vector2(0,190),PAGES[page][0],HORIZONTAL_ALIGNMENT_CENTER,540,40,Color.WHITE)
- for i in rows().size():
+ Crt.veil(self)
+ var n:=rows().size()
+ Crt.title(self,PAGES[page][0],(200.0 if n<=6 else 70.0)-preload("res://src/tall.gd").spare*.4,64 if n<=6 else 50)
+ for i in n:
   var row:Array=rows()[i]
-  button(cell(i),row[0],row[1],26 if rows().size()<=6 else 20)
- if page!="home": button(BACK,"Back",BLUE,24)
+  Crt.item(self,cell(i),row[0],">" if row[2].begins_with("page:") else "",row[1],38 if n<=6 else 25,i==picked,clock)
+ if page!="home": Crt.item(self,back(),"Back","",Color.WHITE,38 if n<=6 else 25,picked==n,clock)
