@@ -27,8 +27,9 @@ func block(label:String,count:int):
   previous=end
  print("CPU DATA ",JSON.stringify([label,syncs,gaps,scene.sword.shown]))
 
-func _ready():
- add_child(scene)
+func start_boss():
+ b=Battle.new(0,true)
+ squad=preload("res://src/formation.gd").new()
  b.opening=Battle.Opening.NONE
  b.time=b.boss_at-.05
  b.belt.advance(b.time,120)
@@ -40,6 +41,43 @@ func _ready():
   return
  squad.follow(270,120)
  scene.follow(270,1)
+
+func compare_rises(trace):
+ for attempt in 2:
+  start_boss()
+  b.second_wind=true
+  await block("guns"+str(attempt),14)
+  var sword=scene.sword
+  if sword.players.size()!=5 or sword.shown!="":
+   print("CPU FAIL initial players")
+   return
+  b.go_down()
+  trace.take()
+  var previous:=now()
+  for i in 8:
+   b.time+=.05
+   var start:=now()
+   scene.sync(b,270,squad)
+   var synced:=now()
+   await RenderingServer.frame_pre_draw
+   var drawing:=now()
+   await RenderingServer.frame_post_draw
+   var end:=now()
+   if sword.shown!="rise" or not sword.quad.visible:
+    print("CPU FAIL missing rise")
+    return
+   print("CPU RISE ",JSON.stringify([attempt,i,start-previous,synced-start,drawing-synced,end-drawing])," ",trace.take())
+   previous=end
+  sword.drop()
+  for i in 8: await RenderingServer.frame_post_draw
+ print("CPU DONE")
+
+func _ready():
+ add_child(scene)
+ if JavaScriptBridge.eval("typeof window.riseTrace === 'object'"):
+  await compare_rises(JavaScriptBridge.get_interface("riseTrace"))
+  return
+ start_boss()
  await block("warm",8)
  await block("guns",10)
  memory("before")

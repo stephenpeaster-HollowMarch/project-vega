@@ -18,6 +18,8 @@ server.listen(0,'127.0.0.1',async()=>{
   try {
     browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']})
     const page=await browser.newPage({viewport:{width:360,height:640},deviceScaleFactor:Number(process.argv[3]||1)})
+    const rise=process.env.RISE==='1'
+    if(rise) await page.addInitScript({path:path.join(__dirname,'trace.js')})
     const errors=[]
     const system=await browser.newBrowserCDPSession()
     const samples=[]
@@ -44,7 +46,7 @@ server.listen(0,'127.0.0.1',async()=>{
     const done=page.waitForEvent('console',{predicate:m=>/CPU (DONE|FAIL)|SCRIPT ERROR/.test(m.text()),timeout:230000})
     await Promise.all([done,page.goto('http://127.0.0.1:'+server.address().port+'/')])
     await Promise.all(samples)
-    assert.equal(samples.length,5)
+    assert.equal(samples.length,rise?0:5)
     assert.deepEqual(errors,[])
   } catch(e) {
     console.error(e)

@@ -47,3 +47,50 @@ texture usage to the original 99,609,508 bytes. The early RSS increase was
 about 6 MiB in both launches and later RSS fell well below the starting value.
 This is a texture lifetime result, not a measured reduction in process RSS.
 The initial rise hitch remains a separate investigation.
+
+## First rise versus repeat
+
+After exporting the same probe as above, run each profile in a fresh browser:
+
+```bash
+set -eo pipefail
+for rate in 4 1; do
+  RISE=1 CPU_RATE=$rate CHROMIUM=/usr/bin/chromium \
+    node tools/sword-cost/run.cjs "$d/build/web" >"$d/rise$rate.log"
+  python3 tools/sword-cost/rise.py "$d/rise$rate.log"
+done
+```
+
+The optional mode starts a new battle and formation twice on the same bridge.
+Both passes load all five players over 14 gun-phase draws, then enter the
+rise at the same battle time. Between passes the probe drops the players
+and waits eight draws. The WebGL context, scene and compiled programs survive.
+This isolates repeat use of a warmed scene. Caches beyond shader programs
+may also be warm. A full normal playthrough may have warmed some of these
+programs before this encounter.
+
+Each row records the attempt and draw index, previous reporting overhead,
+scene sync, time from sync to pre-draw and time from pre-draw to post-draw
+in ms. The sum excludes reporting overhead. The pre-draw wait includes
+engine and browser scheduling. Timed WebGL calls are a subset of these
+intervals. The hook adds no explicit GPU synchronization. It counts program
+links using sampler names in the generated GLSL. The sword shader uniquely
+uses both film and plain. The sheet label can cover several materials.
+
+Chromium 156 SwiftShader, 360×640 DPR 1, one paired run per profile.
+Each entry below is a duration in ms.
+
+| CPU | Rise | Draw 1 total | Draw 1 pre-to-post | Draw 2 total | Draw 2 wait for pre-draw | Median total draws 3–8 |
+|---|---|---:|---:|---:|---:|---:|
+| Normal | First |551.0|330.1|662.8|658.2|149.6|
+| Normal | Repeat |190.5|2.0|129.1|125.8|134.5|
+| 4× throttle | First |927.9|668.6|889.9|878.5|185.6|
+| 4× throttle | Repeat |271.5|7.6|249.9|238.5|168.3|
+
+Both first draws linked six sword and five sheet programs. Both repeats
+linked zero. At 4×, shader and program status queries took 217.5 + 86.1 ms
+during the first draw. Upload calls took 2.2 ms there. The second interval
+was mostly before pre-draw and cannot be attributed to decoding or GPU work
+from this trace alone. A useful next test is a controlled shader warmup
+with total time charged to both the warmup and the encounter. Avoid adding
+a startup stall just to move these costs. No physical phone measurement.
