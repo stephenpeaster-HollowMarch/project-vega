@@ -36,6 +36,8 @@ func run():
  tap(Vector2(390,400))
  tap(game.PRACTICE_BUTTON.get_center())
  check_start(1)
+ var original_seed:int=game.b.practice_seed
+ var original_cards=game.b.powers.offers.duplicate()
  var choice:int=game.b.powers.offers[1]
  for i in 620: game._physics_process(1.0/60)
  assert(game.b.picked==choice and game.b.alive()>0)
@@ -44,6 +46,14 @@ func run():
   var file:=FileAccess.open(args[0],FileAccess.WRITE)
   file.store_string(JSON.stringify({"build":"breakwater-03","hero":"NYX","state":game.feedback.describe(game),"tick":game.history.size(),"inputs":game.history.get_string_from_ascii()},"",true,true))
   file.close()
+ tap(game.PAUSE.get_center())
+ tap(game.REPEAT_GATES.get_center())
+ check_start(1)
+ assert(game.b.practice_seed==original_seed and game.b.powers.offers==original_cards)
+ assert(game.b.powers.count(choice)==0)
+ tap(game.gate_card(0).get_center())
+ for i in 620: game._physics_process(1.0/60)
+ assert(game.b.picked==original_cards[0] and game.b.powers.count(choice)==0)
  tap(game.PAUSE.get_center())
  tap(game.PAUSE_PRACTICE.get_center())
  check_start(1)
