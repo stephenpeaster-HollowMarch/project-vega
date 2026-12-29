@@ -211,6 +211,7 @@ func check_gates():
     projected+=1
   # A late change must win, even when the camera still faces the other belt.
   var choice:int=2-[76,270,464].find(stance)
+  b.coins=999
   var expected:int=b.powers.offers[choice]
   b.time=b.cleared_at+b.rest()+Game.Battle.GATE_AT-.01
   var tap:Vector2=game.gate_card(choice).get_center()

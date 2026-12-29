@@ -3,6 +3,7 @@ extends Node
 # Listens to the battle and plays what just happened. It never changes the
 # simulation, so a muted run and a loud run are the same run.
 const Battle=preload("res://src/battle.gd")
+const Jackpot=preload("res://src/jackpot.gd")
 const DIR:="res://assets/audio/"
 const VOICES:=16
 # Shortest gap between two plays of one sound, in seconds.
@@ -109,6 +110,22 @@ func sample(name:String)->AudioStream:
 # Some recordings are much hotter than others. This brings them level, measured
 # against the music: pickups a little above it, wins more, danger clearly.
 const TRIM:={"od_start":-11,"od_end":-11,"hurt":-6,"vega_ready":-7,"nyx_ready":-7,"h_laser":-6,"h_train":-6,"freed":-6,"warning":-3,"vega_win1":-6,"vega_win2":-6,"vega_win3":-6,"nyx_win1":-6,"nyx_win2":-6,"nyx_win3":-6,"cheer_vega":-5,"cheer_nyx":-5,"trap":-3,"well_in":-5,"well_storm":-5,"well_shot":-5,"well_out":-4,"orbital":-4,"d_beam":-4,"d_blast":-3}
+# Coins burst, clatter down, then ring into her purse, higher and higher.
+var paid_until:=-1.0
+func jackpot(b):
+ var age:float=b.time-b.cleared_at
+ if age<Jackpot.BURST or age>Jackpot.HOP+1:
+  paid_until=0
+  return
+ for beat in [[Jackpot.BURST,"gem",0,1.0],[Jackpot.BURST+.02,"boom",-14,1.5],[Jackpot.BURST+.45,"coin",-8,.8],[Jackpot.BURST+.6,"coin",-7,.95],[Jackpot.BURST+.75,"coin",-9,.86],[Jackpot.HOP,["vega_woohoo","nyx_woohoo"][b.hero],3,1.0]]:
+  if paid_until<beat[0] and age>=beat[0]: play(beat[1],beat[2],beat[3])
+ var ring:=age-Jackpot.CALL-Jackpot.FLIGHT
+ if ring>0 and age<Jackpot.HOP and age-last_ring>=.055 or last_ring>age:
+  last_ring=age
+  if ring>0: play("coin",-9,1.0+ring*1.5)
+ paid_until=age
+var last_ring:=0.0
+
 func play(name:String,volume:=0.0,pitch:=1.0,wobble:=.0):
  if muted or not is_inside_tree(): return
  if clock-float(last_play.get(name,-10.0))<float(GAPS.get(name,.03)): return
@@ -259,6 +276,7 @@ func listen(b):
   heard=b.time
   if gone<2.4: duck=maxf(duck,16)
   if gone>3.4: knocked_at=-1.0
+ if b.shop and b.stage>0: jackpot(b)
  var full:bool=b.charge>=1
  if full and not seen.get("full",false) and b.fierce:
   play(["vega_ready","nyx_ready"][b.hero],1)

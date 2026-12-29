@@ -39,6 +39,7 @@ const SHAKE_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*4,540,PAUSE_ROW)
 const Crt:=preload("res://src/crt.gd")
 const Edge:=preload("res://src/edge.gd")
 var cutscene:=preload("res://src/cutscene.gd").new()
+var jackpot:=preload("res://src/jackpot.gd").new()
 var film_due:=false
 var dev_finish:=false # the test menu wants to see him fall
 var glass_edge:=Edge.new()
@@ -182,6 +183,7 @@ func begin_run():
  b.second_wind=b.fierce
  b.hive=b.fierce
  b.yard=b.fierce
+ b.shop=b.fierce
  if battlefield: battlefield.follow(270,10)
  x = 270
  formation=Formation.new()
@@ -299,7 +301,7 @@ func dev_spawn(what:int):
    b.foes.enlist(b.Foes.Kind.WALKER if what==1 else b.Foes.Kind.RUNNER,now,roundi(rate*(1.9 if what==1 else .30)),115.0,-1 if what==1 else randi()%3)
   3,4:
    b.obstacle.begin(2 if what==4 else mini(b.stage,1),now,randi())
-  12: b.powers.draw(randi()); b.cleared_at=now-b.rest(); b.stage_from=now+b.GATE_REST; b.boss_at=maxf(b.boss_at,b.stage_from+10)
+  12: b.coins=maxi(b.coins,90); b.gate_no=0; b.powers.draw(randi()); b.powers.fair(b.coins,b.stage); b.cleared_at=now-b.rest(); b.stage_from=now+b.GATE_REST; b.boss_at=maxf(b.boss_at,b.stage_from+10)
   _: dev_pickup(what)
 
 func dev_pickup(what:int):
@@ -551,6 +553,7 @@ func select(index: int):
  b.second_wind=b.fierce
  b.hive=b.fierce
  b.yard=b.fierce
+ b.shop=b.fierce
  playing = false
  x = 270
  queue_redraw()
@@ -1631,11 +1634,11 @@ func draw_lesson(canvas):
   canvas.draw_circle(tip,6.5+grow*.5,ink,true,-1,true)
   canvas.draw_circle(tip+Vector2(12,42),17+grow*.5,ink,true,-1,true)
 
-func power_icon(power:int,center:Vector2,size:float,tint:=Color.WHITE):
- draw_texture_rect_region(battlefield.icons,Rect2(center-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(128*power,0,128,128),tint)
+func power_icon(power:int,center:Vector2,size:float,tint:=Color.WHITE,gray:=false):
+ draw_texture_rect_region(battlefield.icons if not gray else jackpot.gray_of(battlefield.icons),Rect2(center-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(128*power,0,128,128),tint)
 
 func choosing_gate()->bool:
- return not b.powers.offers.is_empty() and b.since_clear()>=Battle.GATE_FROM
+ return not b.powers.offers.is_empty() and b.since_row()>=Battle.GATE_FROM
 
 static func gate_card(index:int)->Rect2:
  return Rect2(4+179*index,144,174,68)
@@ -1673,7 +1676,17 @@ func draw_gates():
   if middle.x<-90 or middle.x>630: continue
   var chosen:bool=i==b.lane
   var size:=clampf(spread*(6.4 if i==1 else 5.2),44,150)
+  if b.shop:
+   var pays:bool=b.can_pay(i)
+   power_icon(b.powers.offers[i],middle,size*(1.08+.05*sin(b.time*7) if chosen and pays else 1.0),Color(1,1,1,1.0 if chosen else .8),not pays)
+   if chosen: label(middle.x,middle.y+size*.5+18,info.name,int(clampf(spread*.8,13,20)),info.tint.lerp(Color.WHITE,.35) if pays else Color("b9bcc6"))
+   # The price floats above the gate and never leaves the screen.
+   var top:Vector2=battlefield.on_glass(foot+Vector3.UP*(battlefield.GATE_HIGH+2.3))
+   var at:=Vector2(clampf(top.x,70,470) if i!=1 else top.x,maxf(top.y,176))
+   jackpot.price(self,at,b.price(i),clampf(spread*3.3,38,74)*(1.12 if chosen else 1.0),pays,b.time+i*.7)
+   continue
   power_icon(b.powers.offers[i],middle,size*(1.08+.05*sin(b.time*7) if chosen else 1.0),Color(1,1,1,1.0 if chosen else .72))
+ if b.shop: return
  # Names sit in one fixed strip, so they stay readable while the gates move.
  draw_rect(Rect2(0,104,540,112),Color(INK,.96))
  var left:=maxf(0,Battle.GATE_AT-b.since_clear())
@@ -1947,7 +1960,9 @@ func draw_rank():
  if not b.fierce or b.stage==0 or age<0 or age>2.4 or b.ranks.is_empty(): return
  var fall:=clampf(age/.14,0,1)
  var hit:=1-clampf((age-.14)/.4,0,1) if fall>=1 else 0.0
- var fade:=1-smoothstep(2.1,2.4,age)
+ # In the shop version the plate bursts into coins.
+ var last:float=jackpot.BURST-4.0 if b.shop else 2.4
+ var fade:=1-smoothstep(last-(.05 if b.shop else .3),last,age)
  var rank:int=b.ranks[-1]
  var tint:Color=[Color("ffcf2e"),Color("7ee6a1"),BLUE,Color("c3cad6")][rank]
  # Above her, so nothing covers her while she celebrates.
@@ -1960,7 +1975,9 @@ func draw_rank():
  label(150,424+up,"WAVE %d"%b.stage,26,Color(Color.WHITE,fade*fall))
  label(150,458+up,"RANK",26,Color(tint,fade*fall))
  label(398,424+up,"SCORE",20,Color(Color.WHITE,fade*fall))
- label(398,458+up,b.wave_score,30,Color(tint,fade*fall))
+ # It flashes, faster and faster, just before it becomes coins.
+ var blink:float=.5+.5*sin(pow(maxf(0,age-.75),1.6)*46) if b.shop and age>.75 else 0.0
+ label(398,458+up,b.wave_score,30+int(6*blink),Color(tint.lerp(Color.WHITE,blink),fade*fall))
  var size:=150
  var letter:String=Battle.GRADES[rank]
  var width:=display_font.get_string_size(letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
@@ -1971,7 +1988,7 @@ func draw_rank():
 
 func draw_stage_banner():
  # The gates come first, then the warning for the wave behind them.
- var age:float=b.since_clear()-(6.9 if b.hazards else 0.0)
+ var age:float=b.since_clear()-(6.9 if b.hazards else 0.0)-(b.rows()-1)*Battle.ROW_TIME
  var rest:=2.0 if b.hazards else Battle.STAGE_REST
  if b.stage==0 or age<.7 or age>=rest+.6: return
  var fade:=smoothstep(.7,1.0,age)*(1-smoothstep(rest,rest+.6,age))
@@ -2334,6 +2351,7 @@ func _draw():
   battlefield.fallen_for=falling
   var hopping:float=b.time-marked_at-MARK_FALL
   battlefield.hop=hopping if mark%100==0 and mark>0 else -1.0
+  if b.shop and jackpot.hopping(b)>=0: battlefield.hop=jackpot.hopping(b)
   var lifted:float=triumph.surge(b.time-b.picked_at)
   battlefield.surge=Color(Battle.Powers.LIST[b.picked].tint,lifted*.9)
   battlefield.sync(b,x,formation)
@@ -2408,6 +2426,7 @@ func _draw():
   slams.draw(self,b.time,b.time-marked_at<MARK_TIME)
   draw_milestone()
   draw_rank()
+  if b.shop: jackpot.draw(self,b,battlefield.on_glass(battlefield.actor_world(x,battlefield.row)+Vector3.UP*2.9) if in_3d() else Vector2(270,560),choosing_gate())
   show_lesson()
   draw_shell_warning()
  else:

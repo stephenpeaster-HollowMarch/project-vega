@@ -277,7 +277,25 @@ const GATE_AT:=6.0
 # First the knockout, then a slow celebration.
 const CHEER_REST:=6.6
 const REFILL:=2.5 # the belts fill again just before the next wave
-func rest()->float: return CHEER_REST if fierce else 0.0
+func rest()->float: return (CHEER_REST if fierce else 0.0)+(SHOP_REST if shop else 0.0)
+# The coin shop. A fallen boss pays by rank, then the power gates cost coins,
+# two rows of them after the first boss and three after the second.
+var shop:=false
+var coins:=0
+var coins_won:=0
+var gate_no:=0 # which row of gates is coming
+var missed_at:=-10.0 # she ran through one she could not pay
+const SHOP_REST:=1.4 # the coins need a moment
+const ROWS:=[1,2,3]
+const ROW_TIME:=6.0
+const PURSE:=[160,110,80,50] # for S, A, B and C
+func rows()->int: return ROWS[mini(stage,2)] if shop else 1
+func since_row()->float: return since_clear()-gate_no*ROW_TIME
+func price(at:int)->int: return powers.price(powers.offers[at],stage) if shop else 0
+func can_pay(at:int)->bool: return price(at)<=coins
+func new_row():
+ powers.draw(hash([kills,roundi(time*60),recruits,gate_no]))
+ powers.fair(coins,stage)
 func since_clear()->float: return time-cleared_at-rest()
 var picked:=-1
 var picked_at:=-10.0
@@ -286,7 +304,7 @@ const ORBITAL_TIME:=.55
 const ORBITAL_BOSS:=1500.0
 
 func gate_progress()->float:
- return clampf((since_clear()-GATE_FROM)/(GATE_AT-GATE_FROM),0,1)
+ return clampf((since_row()-GATE_FROM)/(GATE_AT-GATE_FROM),0,1)
 
 func orbital():
  if result!="" or powers.strikes<=0 or time-orbital_at<1.2: return
@@ -314,9 +332,17 @@ func land_orbital():
 
 func tick_powers(dt:float):
  if not hazards: return
- if not powers.offers.is_empty() and since_clear()>=GATE_AT:
-  picked=powers.take(lane)
-  picked_at=time
+ if not powers.offers.is_empty() and since_row()>=GATE_AT:
+  if can_pay(lane):
+   coins-=price(lane)
+   picked=powers.take(lane)
+   picked_at=time
+  else:
+   missed_at=time
+   powers.offers.clear()
+  if gate_no+1<rows():
+   gate_no+=1
+   new_row()
  if orbital_at>0 and time-orbital_at>=ORBITAL_TIME and time-dt-orbital_at<ORBITAL_TIME: land_orbital()
  if powers.count(Powers.REINFORCE) and recruits<cap():
   powers.join_in-=dt*powers.count(Powers.REINFORCE)
@@ -489,8 +515,13 @@ func advance_stage():
  cleared_at=time
  bout=Bout.GUNS
  special_on=false
- stage_from=time+(GATE_REST+rest() if hazards else STAGE_REST)
- if hazards: powers.draw(hash([kills,roundi(time*60),recruits]))
+ stage_from=time+(GATE_REST+rest()+(rows()-1)*ROW_TIME if hazards else STAGE_REST)
+ gate_no=0
+ if hazards and shop:
+  coins_won=roundi(PURSE[ranks[-1]]*(1.0+.25*(stage-1))/5.0)*5
+  coins+=coins_won
+  new_row()
+ elif hazards: powers.draw(hash([kills,roundi(time*60),recruits]))
  boss_at=stage_from+STAGE_LENGTH
  first_id+=threats.size()-head
  gone.clear()

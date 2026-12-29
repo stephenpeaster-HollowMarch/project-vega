@@ -44,7 +44,8 @@ Rules
     - One that is too expensive is grayish, perhaps with a crossed circle or an X. The price floats in the power-up.
     - Ask him the open questions one at a time, then concept art options, then build.
     - Stephen, December 29: the prices should float ABOVE the gates. Asked for generated pictures of that (mockups/shop-01).
-    - CHOSEN December 29: number 3 (mockups/shop-01/above.jpg). Huge 3D gold numbers above each gate with small coins circling them. Too expensive: gray stone number, gray coins, gray gate with a red X.
+    - CHOSEN December 29: number 3 (mockups/shop-01/above.jpg). Huge 3D gold numbers above each gate with small coins circling them. Too expensive: gray stone number, gray coins, gray gate. NO red X (his correction, December 29).
+    - December 29: built (src/jackpot.gd, shop rules in src/battle.gd). Purse by rank S 160, A 110, B 80, C 50, a quarter more after the second boss. Two rows of gates after the first boss, three after the second. Prices 45 to 120, a second one of the same kind costs half as much again. Coins left over come along to the next shop. Running through a gray gate buys nothing.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.

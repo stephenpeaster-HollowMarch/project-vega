@@ -1866,16 +1866,16 @@ func sync_threats(b:Battle):
    actor.pose(age/.62,1,flash,Color(1,.25,.05,.55*beat),0)
  for i in range(used[0],walkers.size()): walkers[i].root.hide()
  for i in range(used[1],runners.size()): runners[i].root.hide()
- var showing:=not b.powers.offers.is_empty() and b.since_clear()>=Battle.GATE_FROM
+ var showing:=not b.powers.offers.is_empty() and b.since_row()>=Battle.GATE_FROM
  var row:=gate_row(b)
  for i in 3:
   gates[i].visible=showing
   if not showing: continue
   gates[i].position=world(270,row)
   gates[i].position.x=(i-1)*(ROAD_HALF+BELT_WIDTH*.5)
-  gate_paints[i].set_shader_parameter("tint",Battle.Powers.LIST[b.powers.offers[i]].tint)
+  gate_paints[i].set_shader_parameter("tint",Battle.Powers.LIST[b.powers.offers[i]].tint if b.can_pay(i) else Color("9599a6"))
   gate_paints[i].set_shader_parameter("clock",b.time)
-  gate_paints[i].set_shader_parameter("strength",1.25 if i==b.lane else .62)
+  gate_paints[i].set_shader_parameter("strength",.34 if not b.can_pay(i) else 1.25 if i==b.lane else .62)
  wall.visible=b.powers.wall>0
  if wall.visible:
   var left:float=b.powers.wall/(Battle.Powers.WALL_HP*b.powers.count(Battle.Powers.BARRICADE))

@@ -11,6 +11,7 @@ const LIST:=[
  {"name":"BOSS BREAKER","hint":"+25% boss damage","tint":Color("ff8a3c")},
  {"name":"REINFORCE","hint":"Allies keep joining","tint":Color("6affa0")},
  {"name":"OVERCHARGE","hint":"Skill charges faster","tint":Color("c08bff")}]
+const PRICES:=[75,90,120,60,60,45,45]
 const STRIKES:=3
 const WALL_Y:=585.0
 const WALL_HP:=190.0
@@ -37,6 +38,19 @@ func draw(seed_value:int):
  var pool:=range(LIST.size())
  offers.clear()
  for i in 3: offers.append(pool.pop_at(rng.randi_range(0,pool.size()-1)))
+
+# What it costs right now. A second one of the same kind is dearer.
+func price(power:int,wave:int)->int:
+ return roundi(PRICES[power]*(1+.5*owned[power])*(1.0+.25*maxi(0,wave-1))/5.0)*5
+
+# At least one of the three must be within reach, if anything at all is.
+func fair(coins:int,wave:int):
+ var best:=-1
+ for power in LIST.size():
+  if best<0 or price(power,wave)<price(best,wave): best=power
+ for power in offers:
+  if price(power,wave)<=coins: return
+ if not offers.has(best): offers[0]=best
 
 func take(lane:int)->int:
  var power:=offers[lane]
