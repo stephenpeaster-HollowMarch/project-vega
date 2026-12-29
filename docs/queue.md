@@ -13,7 +13,7 @@ Rules
 - RED IS ONLY FOR THINGS THAT HURT YOU (Stephen, December 29). Nothing good, nothing to pick up, is ever red.
 
 ## In work
-10. Anime cutscene when a boss dies, 10 seconds at most. The boss shouts something as he falls. Cel shaded like the game, strictly from the reference sheets, can be skipped. Storyboard first.
+10. DONE. Anime cutscene when a boss dies, 10 seconds at most. The boss shouts something as he falls. Cel shaded like the game, strictly from the reference sheets, can be skipped. Storyboard first.
    - Stephen, December 29: it plays on his final, real defeat, after phase 2, and it is dramatic. One version for Vega and one for Nyx. Built only from the character sheets, the boss sheets and the other references, so every detail matches the game.
    - APPROVED December 29: the storyboard, both versions.
    - Storyboard: five pictures for each heroine, on our own bridge, from the sheets.
@@ -25,7 +25,7 @@ Rules
    - Dying shout chosen: "Impossible! NOOOO!".
    - Nyx's film: Stephen makes it himself with Kling, frames included. Nobody else makes frames for it. Her story: she jumps up, charges in the air, shoots the black hole, it sucks him in and crushes him, she lands, jumps and cheers, looks back at her troops, wink and thumbs up. It must be an ACTION ANIME scene: extreme angles, bodies in motion, things flying at the lens. No stiff standing poses. When it arrives: same path, `film_dread_nyx.bin`.
    - December 29: Nyx's film arrived from Stephen (black hole, landing, thumbs up) and is built in: tools/bridge3d/films/film_dread_nyx.bin. He is redoing Vega's film with a better model: when it arrives, replace film_dread_vega.bin and set its times in notes.html (FILM) and src/cutscene.gd (cues, TOLD). DONE December 29: his revised Vega film (24.8 s) is in, word at 18.25 s, shout cut off by her shot at 8.4 s.
-8. Dreadnought reference sheet, whole and damaged. Then sheets for the other bosses, enemies and weapons.
+8. DONE. Dreadnought reference sheet, whole and damaged. Then sheets for the other bosses, enemies and weapons.
    - Stephen, December 29: the sword version looked too different. In phase 2 he changes only a little and just looks battle damaged, not like a new character. Nothing goes in the game before he approves the art.
    - His idea: a plasma sword comes straight out of the busted end of his broken arm, no hand. It looks a little broken itself, with lightning and electric sparks flying out of the arm while he uses it.
    - Otherwise he is the same character with some broken parts, and electricity and sparks come out of several places to show the damage.
@@ -35,11 +35,11 @@ Rules
 ## Next, oldest first
 11. DONE. Dreadnought's three big moves (missile rain, visor laser, volley) APPROVED December 29 and on in the normal fight, before the sword (flag `guns`). Thresher: twin saws, furnace blast and bull charge APPROVED and built December 29.
     - Hive Queen: sky dive, acid rain and laser drones APPROVED and built (December 29), on in the normal game. DEV, Bosses, has each one alone.
-13. New enemy species, army evolution. Weapon drops later.
+13. DONE. New enemy species, army evolution. Weapon drops later.
     - CHOSEN December 29: all three designs of each sheet, mixed (mockups/enemies-01 w2.jpg and w3.jpg). Wave 2: A mantis = the crowd, B crawler = slow tank, C wasp soldier = the fast one, flying. Wave 3: A saw worker = the crowd, B furnace brute = tank, C drill racer = the fast one. Filmed running, sheets and locks in art/enemies.
     - December 29: built. Each wave marches with its own army, same rules and same difficulty. Left: weapon drops.
     - Weapon drops CHOSEN December 29 (mockups/drops-01/choice.jpg): all three. When a big robot falls it leaves a floating core, running over it changes her shots for about 10 seconds: fire (burns the front rows), lightning (jumps through the crowd), rockets (blow holes). Each big robot drops a different one. Her own gun stays as designed. DONE December 29 (src/cores.gd, src/arms.gd). The rocket core and its rockets are green, red is for danger only. Wave 3 now really sends its brutes and drill racers, before it never did.
-15. Coins and a shop after a boss. His idea, December 29:
+15. DONE. Coins and a shop after a boss. His idea, December 29:
     - After (or during) the celebration the total score flashes with the rank and turns into coins. Not one for one: the amount follows the rank.
     - The coins explode out of the score, land on the ground, then fly into the hero, like a jackpot. She does a small celebration: a hop and a "Woohoo!".
     - When the next wave starts the power gates cost coins. Two to three rounds of them. After the first boss there is usually enough for only one, unless she did exceptionally well.
