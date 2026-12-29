@@ -28,7 +28,10 @@ void fragment() {
    float fill = smoothstep(inner + w, inner - w, d);
    float a = max(max(ring, dark), fill * mix(0.10, 0.34, cut.z));
    ALBEDO = mix(vec3(0.16, 0.0, 0.02), mix(tint.rgb, vec3(1.0, 0.92, 0.85), ring * smoothstep(0.80, 1.0, cut.z) * 0.6), max(ring, fill));
-   ALPHA = a * tint.a;
+   // A white hairline keeps it readable without any colour.
+   float hair = smoothstep(0.024 + w, 0.024, abs(d - 0.800));
+   ALBEDO = mix(ALBEDO, vec3(1.0), hair);
+   ALPHA = max(a, hair * 0.92) * tint.a;
   } else if (cut.y < 2.5) {
    // The rocket flame, wide at the nozzle.
    float along = UV.y;
@@ -57,8 +60,9 @@ void fragment() {
    float lane = fract(UV.x * 7.0 - cut.w * 1.6 + abs(p.y) * 0.32);
    float arrow = smoothstep(0.0, 0.03, lane) * smoothstep(0.22, 0.19, lane) * step(abs(p.y), 0.72);
    float fill = smoothstep(cut.z + 0.02, cut.z - 0.02, UV.x);
-   ALBEDO = mix(tint.rgb, vec3(1.0, 0.80, 0.74), arrow * 0.5);
-   ALPHA = max(edge * 0.95, max(arrow * 0.62, 0.10 + 0.26 * fill)) * tint.a;
+   float hair = smoothstep(0.022, 0.012, abs(abs(p.y) - 0.845));
+   ALBEDO = mix(mix(tint.rgb, vec3(1.0, 0.80, 0.74), arrow * 0.5), vec3(1.0), hair);
+   ALPHA = max(max(edge * 0.95, hair * 0.92), max(arrow * 0.62, 0.10 + 0.26 * fill)) * tint.a;
   }
  } else {
   vec4 c = texture(sheet, cut.xy + UV * cut.zw);

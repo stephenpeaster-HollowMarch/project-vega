@@ -87,6 +87,10 @@ func open_special():
  if only_move>=0: list=[list[only_move]]
  special=AttackCycle.new(hash([stage,kills,roundi(time*60)]),list)
  special.first=1
+ if stage==0:
+  # The whole set from the start, beginning with a different move each run.
+  special.first=list.size()
+  special.index=absi(hash([kills,roundi(time*60),7]))%list.size()
  special.mercy=[36,18,4][level]
 
 func tick_special():
