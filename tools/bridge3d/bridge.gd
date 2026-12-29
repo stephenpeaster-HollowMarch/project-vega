@@ -1655,6 +1655,9 @@ func sync(b:Battle,x:float,formation):
  sync_threats(b)
  pose_boss(b)
  shade_boss(b)
+ var hole:=world(270,b.WELL_ROW)
+ march.set_shader_parameter("well",Vector4(hole.x,5.2,hole.z,preload("res://src/well.gd").opening(b)))
+ march.set_shader_parameter("weak",1-smoothstep(b.WEAK_TIME-.6,b.WEAK_TIME,b.time-b.blast_at) if b.weak() else 0.0)
  wrecks.scan(b,buffers[0],world(270,LAST_ROW).z)
  # The battle clock stops when she falls. The wreckage still settles.
  if fallen_for>0: wrecks.paint.set_shader_parameter("clock",t+fallen_for)

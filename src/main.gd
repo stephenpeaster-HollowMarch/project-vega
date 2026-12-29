@@ -111,6 +111,7 @@ var dark_world=preload("res://src/dark_world.gd").new()
 var storm=preload("res://src/storm.gd").new()
 var embers=preload("res://src/embers.gd").new()
 var attacks=preload("res://src/attacks.gd").new()
+var well=preload("res://src/well.gd").new()
 # The frame around the field. It is only drawn again when something on it changes.
 var hud:=Node2D.new()
 var hud_state:=[]
@@ -150,6 +151,133 @@ const PAUSE = Rect2(8,3,102,51)
 const RESUME = Rect2(68,448,404,72)
 const EXIT_RUN = Rect2(68,538,404,64)
 
+# Everything a fresh run needs, for the deploy button and the test menu.
+func begin_run():
+ dev_used=false
+ dev_raiders=0
+ finish_time=-1
+ b = Battle.new(selected,battlefield!=null)
+ b.set_level(level)
+ if battlefield: battlefield.follow(270,10)
+ x = 270
+ formation=Formation.new()
+ portrait = Portrait.new()
+ reactions = Reactions.new()
+ reactions.gunfire.embers=embers
+ defended_at=-1.0
+ jolted_at=-10.0
+ mark=0
+ marked_at=-10.0
+ slams.reset()
+ knock.reset()
+ was_full=false
+ sound.reset(b)
+ reactions.gunfire.density=quality.sparks()
+ sound.play("click",-8)
+ returning_from_double=false
+ guiding=first_deploy
+ first_deploy=false
+ playing = true
+ history.clear()
+ run_goals.clear()
+ row_goals.clear()
+ formation.row=Formation.HOME
+ formation.goal_row=Formation.HOME
+ taps.clear()
+ pending_mark=-1
+ lesson.cancel()
+ steer_keys.clear()
+ feedback.reset_samples()
+ pending_skill=false
+ pending_orbital=false
+ queue_redraw()
+
+# --- test menu -------------------------------------------------------------
+var dev=preload("res://src/dev_menu.gd").new()
+# A run that used the menu sets no records.
+var dev_used:=false
+var dev_raiders:=0
+
+func open_dev():
+ release_steering()
+ feedback.last=0
+ dev.font=display_font
+ dev.open()
+ queue_redraw()
+
+func dev_choice(what:String,value:int):
+ sound.play("click",-8)
+ dev.hide()
+ feedback.last=0
+ if what=="comment":
+  feedback.open(self)
+  return
+ if what=="close": return
+ dev_used=true
+ match what:
+  "fill":
+   b.recruits=b.cap()
+   b.health=5
+   b.charge=1
+  "wave","boss": dev_jump(value,what=="boss")
+  "spawn": dev_spawn(value)
+ queue_redraw()
+
+func dev_jump(stage:int,to_boss:bool):
+ var squad:=maxi(b.recruits,[1,60,120][stage] if not to_boss else [60,120,180][stage])
+ begin_run()
+ lesson.done=true
+ dev_used=true
+ for i in stage: b.advance_stage()
+ b.recruits=squad
+ b.health=5
+ b.powers.offers.clear()
+ # No knockout or celebration for a boss that was skipped.
+ b.cleared_at=-60.0
+ b.stage_from=b.time
+ b.boss_at=b.time+(1.5 if to_boss else b.STAGE_LENGTH if stage>0 else b.boss_at-b.time)
+ if to_boss: b.obstacle_stage=stage
+ knock.stops=true
+ sound.reset(b)
+
+func dev_spawn(what:int):
+ var now:float=b.time
+ match what:
+  0:
+   if b.boss>0:
+    for i in 60: b.threats.append(115)
+   else: dev_raiders=80
+  1,2:
+   b.dev_foes=true
+   var rate:float=b.shot_damage()/b.shot_interval()
+   b.foes.enlist(b.Foes.Kind.WALKER if what==1 else b.Foes.Kind.RUNNER,now,roundi(rate*(1.9 if what==1 else .34)),b.threats[b.head] if b.head<b.threats.size() else 330.0)
+  3,4:
+   b.obstacle.begin(2 if what==4 else mini(b.stage,1),now,randi())
+  12: b.powers.draw(randi()); b.cleared_at=now-b.rest(); b.stage_from=now+b.GATE_REST; b.boss_at=maxf(b.boss_at,b.stage_from+10)
+  _: dev_pickup(what)
+
+func dev_pickup(what:int):
+ # The next one to come into view on the right belt, or the left one.
+ for lane in [2,0]:
+  var best=null
+  var row:=0
+  for i in b.belt.tracks[lane].size():
+   var item=b.belt.tracks[lane][i]
+   if item.y>250 and item.y<420 and (best==null or item.y<best.y):
+    best=item
+    row=i
+  if best==null: continue
+  best.trap=what in [5,6]
+  best.deadly=what==6
+  best.gem=what==11
+  best.blocked=false
+  best.effect={5:10,6:10,7:18,8:b.Conveyor.DOUBLE,9:b.Conveyor.HEAL,10:b.Conveyor.POWER,11:24}[what]
+  best.broken_at=-10.0
+  best.hit_at=-10.0
+  b.belt.price(best,lane,row,b.recruits)
+  b.sync_targets()
+  return
+
 func set_break(value:bool):
  paused=value
  release_steering()
@@ -178,7 +306,7 @@ func _notification(what):
  # Never keep playing music behind another app or tab.
  if what==NOTIFICATION_APPLICATION_FOCUS_OUT: AudioServer.set_bus_mute(0,true)
  if what==NOTIFICATION_APPLICATION_FOCUS_IN and sound: AudioServer.set_bus_mute(0,sound.muted)
- if what==NOTIFICATION_APPLICATION_FOCUS_OUT and playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
+ if what==NOTIFICATION_APPLICATION_FOCUS_OUT and playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   set_break(true)
 
 
@@ -207,6 +335,8 @@ func _ready():
  menu.deploy.connect(func(): menu.hide(); select(0); steer(Vector2(270,700),true))
  menu.leveled.connect(choose_level)
  menu.commanders.connect(func(): menu.hide(); select(0))
+ add_child(dev)
+ dev.chosen.connect(dev_choice)
  add_child(feedback)
  add_child(sound)
  lesson.ready_to_run(save_records)
@@ -216,6 +346,7 @@ func _ready():
  add_child(freeze_view)
  add_child(dark_world)
  add_child(attacks)
+ add_child(well)
  add_child(storm)
  reactions.gunfire.embers=embers
  add_child(embers)
@@ -250,12 +381,12 @@ func note_work(): busy_us=Time.get_ticks_usec()-woke_us if woke_us>0 else 0
 func _process(_dt):
  # The menu redraws its own canvas. Advance the hidden 3D warmup too.
  if menu.visible and battlefield and battlefield.warm_frames>=0: queue_redraw()
- if finish_time>=0 and not feedback.modal.visible and not feedback.capturing:
+ if finish_time>=0 and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   finish_time+=_dt
   var duration:float=VICTORY_TIME if b.result=="Bridge secured" else (last_stand.TIME if in_3d() else BREACH_TIME)
   if finish_time>=duration: finish_time=-1
   queue_redraw()
- if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
+ if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   feedback.frame()
   if in_3d() and quality.frame(_dt,busy_us/1e6):
    quality.apply(get_viewport())
@@ -280,7 +411,7 @@ func choose_level(value:int):
 func record_path()->String: return "user://three-wave-times.json" if save_records else ""
 
 const PILOTS = Records.PILOTS
-const SKILLS = ["OVERDRIVE", "REPULSE"]
+const SKILLS = ["OVERDRIVE", "BLACK HOLE"]
 const VIOLET = Color("d6acff")
 
 func select(index: int):
@@ -297,7 +428,7 @@ var formation=Formation.new()
 var x := 270.0
 
 func _physics_process(dt):
- if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
+ if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   # The lesson and hit-stop skip battle ticks, so recordings are unaffected.
   if lesson.skips():
    if lesson.advance(dt): sound.play("blip",-9,1.0,.04)
@@ -325,6 +456,9 @@ func _physics_process(dt):
   pending_skill=false
   pending_orbital=false
   if b.hazards: b.stand_x=x
+  if dev_raiders>0:
+   dev_raiders-=1
+   b.wave+=1
   if battlefield: b.stand_y=formation.row
   if battlefield:
    b.goal_x=clampf(formation.goal,Formation.MIN_X,Formation.MAX_X)
@@ -358,7 +492,7 @@ func _physics_process(dt):
   if in_3d() and b.fierce and knock.stops and b.stage>0 and b.time-b.cleared_at<.001: knock.hold=knockout.HOLD
   if b.time-b.cleared_at>=4.14 and b.time-b.cleared_at<4.16 and b.stage>0: jolted_at=b.time
   if b.result!="":
-   if b.result=="Bridge secured": records.record(selected,history.size(),b.boss_entry)
+   if b.result=="Bridge secured" and not dev_used: records.record(selected,history.size(),b.boss_entry)
    finish_time=0
    release_steering()
   if b.opened and (b.belt.last_hit.effect==Battle.Conveyor.DOUBLE if b.belt else old_cache==1) and b.gained>0 and not learned_double:
@@ -429,6 +563,8 @@ func shake_at(seconds:float)->Vector2:
  if crossed>=0 and crossed<.5: trauma=maxf(trauma,.8*(1-crossed/.5))
  if finish_time>=0 and b.result=="Bridge secured": trauma=maxf(trauma,knockout.shake(finish_time) if b.fierce else 1-finish_time/.8)
  if b.hero==Battle.Hero.VEGA and b.boost>0: trauma=maxf(trauma,.24)
+ if b.well_open(): trauma=maxf(trauma,.30*well.opening(b))
+ if b.time-b.blast_at>=0 and b.time-b.blast_at<.7: trauma=maxf(trauma,1-(b.time-b.blast_at)/.7)
  var cleared:float=seconds-b.cleared_at
  if b.fierce and b.stage>0 and cleared<3: trauma=maxf(trauma,knockout.shake(cleared))
  elif cleared>=0 and cleared<.9: trauma=maxf(trauma,1-cleared/.9)
@@ -456,7 +592,7 @@ func run_tip()->String:
   return "Hold center to fire at the boss."
  if b.result=="Boss broke through" and b.hero==Battle.Hero.NYX:
   if b.charge>=1 or (b.push_time>=b.boss_at and b.boss_push<Battle.PUSH_LIMIT):
-   return "Tap Repulse at MAX for the longest delay."
+   return "Save the Black Hole for when the boss is close."
  if b.result=="Boss broke through" and b.cache_number>=2 and b.recruits<BOSS_GOAL:
   return "Aim for %d recruits before the boss."%BOSS_GOAL
  if b.charge>=1:
@@ -485,42 +621,7 @@ func steer(pos: Vector2, pressed: bool):
     for i in 2:
      if Rect2(31+248*i,305,230,345).has_point(pos): select(i)
     return
-   finish_time=-1
-   b = Battle.new(selected,battlefield!=null)
-   b.set_level(level)
-   if battlefield: battlefield.follow(270,10)
-   x = 270
-   formation=Formation.new()
-   portrait = Portrait.new()
-   reactions = Reactions.new()
-   reactions.gunfire.embers=embers
-   defended_at=-1.0
-   jolted_at=-10.0
-   mark=0
-   marked_at=-10.0
-   slams.reset()
-   knock.reset()
-   was_full=false
-   sound.reset(b)
-   reactions.gunfire.density=quality.sparks()
-   sound.play("click",-8)
-   returning_from_double=false
-   guiding=first_deploy
-   first_deploy=false
-   playing = true
-   history.clear()
-   run_goals.clear()
-   row_goals.clear()
-   formation.row=Formation.HOME
-   formation.goal_row=Formation.HOME
-   taps.clear()
-   pending_mark=-1
-   lesson.cancel()
-   steer_keys.clear()
-   feedback.reset_samples()
-   pending_skill=false
-   pending_orbital=false
-   queue_redraw()
+   begin_run()
   return
  # The ability strip only reacts to a press. A drag that began on the
  # playfield keeps steering when the thumb slides over it.
@@ -590,6 +691,10 @@ func _input(e):
  if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and not e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION:
   mouse_steering=false
  if feedback.capturing: return
+ if dev.visible:
+  dev.handle(e)
+  get_viewport().set_input_as_handled()
+  return
  if feedback.modal.visible:
   if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
    feedback.escape()
@@ -639,7 +744,8 @@ func _input(e):
  var note_area:=Rect2(417,0,123,55) if in_3d() and b.result=="" else COMMENT
  if playing and ((click and e.pressed and note_area.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_C)):
   get_viewport().set_input_as_handled()
-  feedback.open(self)
+  if in_3d() and b.result=="" and not e is InputEventKey: open_dev()
+  else: feedback.open(self)
   return
  if (e is InputEventMouseMotion or e is InputEventScreenDrag) and e.position.y<95: return
  if e is InputEventScreenTouch:
@@ -1506,6 +1612,7 @@ func draw_dive():
  outline.append(quad[0])
  if not b.fierce: draw_polyline(outline,Color(RED,.6+.4*pulse),3+3*f,true)
  var here:bool=b.lane==b.strike_lane
+ if b.fierce: return
  bevel(Rect2(162,784,216,58),RED if here else Color("7ee6a1"))
  label(270,809,"SWITCH LANES" if here else "LANE CLEAR",22,RED if here else Color("7ee6a1"))
  label(270,831,"%s LANE MARKED"%["LEFT","CENTER","RIGHT"][b.strike_lane],15)
@@ -1575,6 +1682,7 @@ func draw_roll():
  var off:float=b.gap_x-x
  var clear:=absf(off)<=Battle.GAP_HALF
  var tint:=Color("7ee6a1") if clear else RED
+ if b.fierce: return # the panel at the top says it
  bevel(Rect2(162,784,216,58),tint)
  label(270,809,"HOLD HERE" if clear else "FIND THE GAP",22,tint)
  label(270,831,"OPEN: +50% DAMAGE" if b.rolling() else ("LINED UP" if clear else ("MOVE RIGHT" if off>0 else "MOVE LEFT")),15)
@@ -1791,7 +1899,7 @@ func sync_hud():
  hud.visible=playing and b.result=="" and in_3d()
  if not hud.visible: return
  var ready:bool=b.charge>=1
- var now:=[b.score(),int(b.time),b.recruits,int(b.charge*70),int(b.boost*10),b.health,portrait.expression(b),selected,int(b.time*12) if ready else 0,b.boss>0,ceili(10*b.push_distance()) if ready and selected==1 and b.boss>0 else 0]
+ var now:=[b.score(),int(b.time),b.recruits,int(b.charge*70),int(b.boost*10)+(int((b.time-b.blast_at)*10) if b.weak() else -1 if b.well_open() else 0),b.health,portrait.expression(b),selected,int(b.time*12) if ready else 0,b.boss>0,ceili(10*b.push_distance()) if ready and selected==1 and b.boss>0 else 0]
  if now==hud_state: return
  hud_state=now
  hud.queue_redraw()
@@ -1817,7 +1925,7 @@ func sunbreak_header():
  label_on(hud,374,17,"SQUAD",14,BLUE)
  label_on(hud,374,46,b.recruits,27)
  bevel(Rect2(422,5,112,42),BLUE,hud)
- label_on(hud,478,32,"Comment",17,BLUE)
+ label_on(hud,478,33,"DEV",20,BLUE)
 
 func ability_icon(tint:Color,lit:bool):
  var ink:=Color.WHITE if lit else tint
@@ -1839,7 +1947,7 @@ func ability_icon(tint:Color,lit:bool):
 
 func sunbreak_controls():
  var ready:bool=b.charge>=1
- var active:bool=b.boost>0
+ var active:bool=b.boost>0 or b.well_open() or b.weak()
  var tint:Color=GOLD if selected==0 else VIOLET
  var frame:=PackedVector2Array([Vector2(5,862),Vector2(94,862),Vector2(119,888),Vector2(262,888),Vector2(280,906),Vector2(248,953),Vector2(5,953),Vector2(5,862)])
  hud.draw_colored_polygon(frame,INK)
@@ -1857,13 +1965,16 @@ func sunbreak_controls():
  var desc:="READY IN %d s"%maxi(1,ceili((1-b.charge)*Battle.CHARGE_TIME))
  if ready:
   desc="TAP  /  SPACE"
-  if selected==1 and b.boss>0:
+  if selected==1 and b.boss>0 and not b.fierce:
    var distance:float=b.push_distance()
    if distance>=Battle.PUSH_LIMIT: desc="MAX DELAY  %.1f s"%(distance/b.boss_speed)
    elif b.head==b.threats.size():
     fill=distance/Battle.PUSH_LIMIT
     desc="MAX IN %.1f s"%(ceilf(10*(Battle.PUSH_LIMIT-distance)/b.boss_speed)/10)
  if active: desc="3× FIRE   %.1f s"%b.boost if selected==0 else "PUSHING BACK"
+ if active and selected==1 and b.fierce:
+  desc="PULLING IN" if b.well_open() else "+25%% DAMAGE   %.1f s"%maxf(0,b.WEAK_TIME-b.time+b.blast_at)
+  fill=1.0 if b.well_open() else 1-(b.time-b.blast_at)/b.WEAK_TIME
  ability_icon(tint if ready or active else BLUE,ready or active)
  label_on(hud,446,897,SKILLS[selected],21,tint if ready or active else Color.WHITE)
  label_on(hud,443,922,desc,15 if desc.length()>15 else 16)
@@ -1894,6 +2005,7 @@ func _draw():
   storm.show_at(Battle.OVERDRIVE_TIME-b.boost,clampf(b.boost/dark_world.LAST,0,1) if blazing else 0.0,battlefield.cam.unproject_position(battlefield.actor_world(x,formation.row)),dark_world.pulse(Battle.OVERDRIVE_TIME-b.boost))
   embers.visible=playing and b.result==""
   embers.tick(b.time)
+  well.show_for(b,battlefield,battlefield.cam.unproject_position(battlefield.muzzle_world(x,b.hero)),playing and b.result=="")
   attacks.show_for(b,battlefield,playing and b.result=="")
   last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,formation.row),formation.row-(64 if selected==1 else 0)))
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
@@ -1996,7 +2108,7 @@ func _draw():
    label(cx,482,PILOTS[i],28)
    label(cx,514,["Plasma cannon","Heavy railgun"][i],18)
    label(cx,562,SKILLS[i],19,c)
-   label(cx,588,["3× fire for 5s","Push enemies back"][i],17)
+   label(cx,588,["3× fire for 5s","Crush the horde"][i],17)
    draw_rect(Rect2(cx-115,616,230,34),INK)
    label(cx,639,records.caption(i),17,c if records.best[i] else Color("a4b6cc"))
   draw_rect(DEPLOY,accent)

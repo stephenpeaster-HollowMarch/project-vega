@@ -24,7 +24,7 @@ func _ready():
   var voice:=AudioStreamPlayer.new()
   add_child(voice)
   voices.append(voice)
- for name in ["menu","battle","boss","overdrive"]:
+ for name in ["menu","battle","boss","overdrive","well"]:
   var player:=AudioStreamPlayer.new()
   var tune=load(DIR+"m_"+name+".ogg")
   if tune: tune.loop=true
@@ -151,12 +151,25 @@ func listen(b):
   if gone<2.4: duck=maxf(duck,16)
   if gone>3: knocked_at=-1.0
  if b.boost>seen.boost+.01:
-  if b.hero==Battle.Hero.NYX: play("repulse",-4)
+  if b.hero==Battle.Hero.NYX:
+   if not b.fierce: play("repulse",-4)
   else:
    play("od_start",-3)
    duck=16
  if b.hero==Battle.Hero.VEGA and b.boost<=.5 and seen.boost>.5: play("od_end",-8)
  seen.boost=b.boost
+ if b.well_at!=seen.get("well",-10.0):
+  seen.well=b.well_at
+  if b.well_at>0:
+   play("well_in",0)
+   buzz([20,60,20,40,20,20,20])
+   duck=8
+ if b.blast_at!=seen.get("burst",-10.0):
+  seen.burst=b.blast_at
+  play("well_out",2)
+  play("boom",-2,.55)
+  buzz([140])
+  duck=14
  if b.picked_at!=seen.picked:
   seen.picked=b.picked_at
   play("gate",-7)
@@ -182,7 +195,7 @@ func listen(b):
    play("boom",-3,.8)
    play("vega_fall",-1,1.0 if b.hero==Battle.Hero.VEGA else 1.12)
    play("heartbeat",-3)
- music("" if b.result!="" and b.result!="Bridge secured" else "overdrive" if b.hero==Battle.Hero.VEGA and b.boost>.4 and b.result=="" else "boss" if b.boss>0 or b.boss_countdown()>0 else "battle")
+ music("" if b.result!="" and b.result!="Bridge secured" else "overdrive" if b.hero==Battle.Hero.VEGA and b.boost>.4 and b.result=="" else "well" if b.hero==Battle.Hero.NYX and b.result=="" and (b.well_open() or b.weak()) else "boss" if b.boss>0 or b.boss_countdown()>0 else "battle")
 
 # The world winds down with the music, and winds up again.
 var icy:=false

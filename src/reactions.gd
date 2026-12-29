@@ -200,6 +200,7 @@ func ability(canvas,b,x:float,scene):
   for side in [0,PI]:
    canvas.draw_arc(Vector2(x,710),36,angle+side,angle+side+2.2,18,AMBER,3)
  else:
+  if b.fierce: return # the black hole shows itself
   var progress:float=1-b.boost/Battle.REPULSE_TIME
   if scene and b.interrupted_strike>0 and b.boss>0:
    var fade:=1.0-progress

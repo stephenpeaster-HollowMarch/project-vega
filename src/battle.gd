@@ -338,7 +338,9 @@ const LEAN:=[.68,.70,.72]
 const EARLY_KILLERS:=12.0
 const EARLY_PACE:=1.7
 func killer_pace()->float: return tune.pace*(EARLY_PACE if stage==0 else 1.0)
-func has_killers()->bool: return hazards and (stage==1 or stage==0 and fierce)
+# Set by the test menu, so that it can place killers in any wave.
+var dev_foes:=false
+func has_killers()->bool: return dev_foes or hazards and (stage==1 or stage==0 and fierce)
 
 # Score. Every wave is ranked on its own, against a par for that wave.
 const KILL_POINTS:=10
@@ -715,10 +717,90 @@ func strike_foe(foe:Foes.Foe,damage:int):
  kills+=taken
  close_gaps()
 
+# Nyx's black hole. It flies up the road, drags the horde into one ball and
+# goes off: most of the ball is crushed, the rest and the boss are hurled
+# back, and whatever is left on the road takes more damage for a while.
+const PAIN:=.006 # charge for each soldier lost
+const PAIN_LIFE:=.15 # and for a life
+const WELL_ROW:=395.0
+const WELL_LAND:=.32
+const WELL_BLAST:=1.75
+const WELL_CRUSH:=.60 # share of the caught raiders that dies
+const WELL_MOST:=140
+const WELL_PUSH:=230.0
+const WELL_BITE:=.06 # of the boss's full health
+const WEAK_TIME:=5.0
+const WEAK:=1.25
+var well_at:=-10.0
+var blast_at:=-10.0
+func well_open()->bool: return fierce and time-well_at<WELL_BLAST and time>=well_at
+func weak()->bool: return time-blast_at<WEAK_TIME and time>=blast_at
+
+func open_well():
+ well_at=time
+ charge=0
+ # Whatever the boss was winding up falls apart.
+ interrupted_strike=strike_left
+ strike_left=0
+ special_on=false
+ if special:
+  special.phase=AttackCycle.Phase.RECOVERY
+  special.zones.clear()
+  special.ready()
+ foes.shells.clear()
+
+func tick_well(dt:float):
+ if not well_open(): return
+ if time-well_at<WELL_LAND: return
+ # The line turns round and slides into the hole without changing its order.
+ var pull:=1-exp(-dt*4.2)
+ var limit:=INF
+ var n:=threats.size()-head
+ for k in n:
+  var i:=head+k
+  var y:=threats[i]
+  if y>230: y=lerpf(y,WELL_ROW+26-52*minf(1,k/90.0),pull)
+  y=minf(y,limit)
+  threats[i]=y
+  limit=y
+ for foe in foes.active:
+  if foe.kind==Foes.Kind.RUNNER: foe.y=lerpf(foe.y,WELL_ROW,pull)
+ if time+dt-well_at>=WELL_BLAST: burst_well()
+
+func burst_well():
+ blast_at=time
+ well_at=-10.0
+ var caught:=[]
+ for i in range(head,threats.size()):
+  if threats[i]<WELL_ROW-90: break
+  if not gone.has(first_id+i-head): caught.append(first_id+i-head)
+ var taken:=mini(WELL_MOST,ceili(caught.size()*WELL_CRUSH))
+ # Spread through the ball, so survivors fly out of every part of it.
+ for k in taken: gone[caught[int(k*caught.size()/float(taken))]]=true
+ kills+=taken
+ close_gaps()
+ for foe in foes.active.duplicate():
+  if foe.kind==Foes.Kind.RUNNER:
+   foes.active.erase(foe)
+   foes.burst(2,foe.x,foe.y,time,false)
+   kills+=1
+ repel()
+ boss_push=0.0
+ push_time=time
+ if boss>0:
+  boss_push=clampf(boss_y-BOSS_START,0,WELL_PUSH)
+  boss_y=maxf(BOSS_START,boss_y-WELL_PUSH)
+  # It never lands the last blow.
+  boss=maxf(1,boss-boss_max*WELL_BITE)
+ boost=REPULSE_TIME
+ if belt: sync_targets()
+
 func activate():
  if result == "" and charge >= 1:
   if hero == Hero.VEGA:
    boost = OVERDRIVE_TIME
+  elif fierce:
+   open_well()
   else:
    # Repulse moves enemies back without changing their order.
    repel()
@@ -805,6 +887,7 @@ func shot_damage()->int:
  var damage := 1 + mini(recruits, 4) + maxi(0,recruits-4) / 4
  if hero == Hero.NYX:
   damage *= 2
+ if weak(): damage=roundi(damage*WEAK)
  return damage
 
 func shot_interval()->float:
@@ -985,9 +1068,10 @@ func tick(dt: float):
   boss = boss_max
   boss_entry=Vector2i(recruits,rails)
  for i in range(head,threats.size()):
-  threats[i] += dt * MARCH_SPEED
+  if not well_open() or time-well_at<WELL_LAND: threats[i] += dt * MARCH_SPEED
  if boss > 0:
-  boss_y += dt * boss_speed
+  if not well_open(): boss_y += dt * boss_speed
+ tick_well(dt)
  tick_powers(dt)
  tick_foes(dt)
  tick_obstacle()
@@ -1027,7 +1111,7 @@ func tick(dt: float):
  elif head >= 256 and head*2 >= threats.size():
   threats = threats.slice(head)
   head = 0
- if boss>0 and (boss_y>=LINE or (fierce and time-boss_at>=FIRST_STRIKE)):
+ if boss>0 and not well_open() and (boss_y>=LINE or (fierce and time-boss_at>=FIRST_STRIKE)):
   if not last_stand_enabled:
    result = "Boss broke through"
    return
@@ -1072,6 +1156,8 @@ func tick(dt: float):
      choose_gap()
     if health==0: result="Boss broke through"
 
+ # Every blow she takes feeds her power, unless it is already running.
+ if fierce and boost<=0 and not well_open(): charge=minf(1,charge+casualties*PAIN+wounds*PAIN_LIFE)
  if belt and (casualties or wounds): sync_targets()
 
 # The Dreadnought blankets the deck. The Queen can be sidestepped.
