@@ -134,6 +134,9 @@ func check():
   assert(game.finish_time<0 and game.history.size()==1)
   assert(game.records.best==[0,4921])
  print("Passed result tips, tap boundaries, commander switch and retry.")
+ game.free()
+ # Let the audio mixer release stopped Ogg playbacks before shutdown.
+ await create_timer(0.6).timeout
  quit()
 
 func check_records():

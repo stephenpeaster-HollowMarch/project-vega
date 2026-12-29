@@ -83,4 +83,7 @@ func run():
  tap(game.PAUSE_PRACTICE.get_center())
  check_start(0)
  print("Passed both commanders, difficulty, gates, pause, retry, records and regular deploy.")
+ game.free()
+ # Let the audio mixer release stopped Ogg playbacks before shutdown.
+ await create_timer(0.6).timeout
  quit()

@@ -34,7 +34,10 @@ func run():
   game._input(tap)
   assert(not loader.failed)
   loader.active=wave
-  loader.finish(0,200,PackedStringArray(),FileAccess.get_file_as_bytes(packs[wave-1]))
+  var payload:=FileAccess.get_file_as_bytes(packs[wave-1])
+  var started:=Time.get_ticks_usec()
+  loader.finish(0,200,PackedStringArray(),payload)
+  print("Wave %d verify, mount and install %.2f ms" % [wave+1,(Time.get_ticks_usec()-started)/1000.0])
   assert(not loader.failed and not game.waiting_for_wave() and loader.mounted==wave)
   assert(bridge.walkers.size()==3 and bridge.runners.size()==4)
   assert((bridge.thresher!=null)==(wave==2))
@@ -43,4 +46,7 @@ func run():
   assert(game.history.size()==before+1)
   bridge.sync(game.b,game.x,game.formation)
   print("Loaded wave ",wave+1," after bad download, simulation resumed.")
+ game.free()
+ # Let the audio mixer release stopped Ogg playbacks before shutdown.
+ await create_timer(0.6).timeout
  quit()
