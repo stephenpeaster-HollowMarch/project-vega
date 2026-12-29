@@ -19,12 +19,6 @@ Rules
    - APPROVED December 29: `art/bosses/dreadnought/phase2.jpg`, lock text in `art/bosses/LOCKS.md`. Still to do here: the other bosses, enemies and weapons.
 
 ## Next, oldest first
-9. Dreadnought phase 2: after his guns are beaten he is visibly damaged, parts broken off, and fights with an energy sword and melee: charge, chops, swipes, soldiers fly. Between the phases several pickups come through to win soldiers back, and always a health pickup. Storyboard first.
-   - APPROVED December 29: the storyboard and the filmed preview (`build/phase2-preview.mp4`). "Otherwise, this looks good and works for me." Only the tip of the sword must never be cut off: check every frame. Next: build it into the game.
-   - The change to phase 2 tricks the player. It looks as if you beat him: he takes a knee or falls over. No power-ups and no other enemies now, and the music gets quieter. You think you have won. Then he stands back up, the sword comes out slowly, and he says his line. Only then you know.
-   - The pickups and the health for the second round come after he has stood up, so they do not give the trick away.
-   - All melee attacks are filmed as videos from approved keyframes and cut into frames, like the heroines.
-   - When it starts he yells at you in a super dark, robotic villain voice, "This isn't over." (his words, December 29). Several voices to choose from.
 10. Anime cutscene when a boss dies, 10 seconds at most. The boss shouts something as he falls. Cel shaded like the game, strictly from the reference sheets, can be skipped. Storyboard first.
    - Stephen, December 29: it plays on his final, real defeat, after phase 2, and it is dramatic. One version for Vega and one for Nyx. Built only from the character sheets, the boss sheets and the other references, so every detail matches the game.
 11. Dreadnought's big moves: his approval in the real game. Hive Queen and Thresher boards.
@@ -42,6 +36,7 @@ Rules
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.
 
 ## Done lately
+- Dreadnought phase 2, filmed and playable: he goes down, the road is empty and the music sinks, then he rises, the plasma sword grows out of his broken arm, "This isn't over." Overhead chop, wide sweep there and back, bull charge. Health and pickups come after he has stood up. DEV menu, Bosses, "Sword phase" jumps there.
 - Death screen: the shake calms down, Vega says "Yes! Let's do it!" when you continue, Nyx "Ha! Round two, baby!", both breathing films shot again without cut-out faults.
 - Title screen: Vega and Nyx take turns, two new Nyx pictures drawn from her sheet.
 - Sound: 8 bit slot machine set (chosen), levelled against the music. Chiptune battle music (track 2, chosen) and boss music. Nyx has her own win lines.

@@ -41,7 +41,8 @@ func _init(on:Node3D):
  quad.hide()
  parent.add_child(quad)
 
-static func due(b)->bool: return b.second_wind and b.stage==0 and b.boss>0 and b.result==""
+# He stays himself when she loses, too.
+static func due(b)->bool: return b.second_wind and b.stage==0 and b.boss>0 and b.result!="Bridge secured"
 
 func active(b)->bool: return due(b) and b.bout!=Battle.Bout.GUNS
 

@@ -2245,6 +2245,12 @@ func sunbreak_controls():
  hud.draw_rect(Rect2(310,934,194*fill,6),tint if ready or active else BLUE)
  hud.draw_set_transform(Vector2.ZERO)
 
+# The light goes down with him, and comes back when he opens his eyes.
+func hold_breath():
+ var gone:float=b.down_for()
+ var dim:=smoothstep(1.2,3.6,gone)*(1-smoothstep(b.RISES_AT+.2,b.DOWN_TIME-1.2,gone))
+ draw_rect(Rect2(-90,-700,720,2400),Color(.03,.03,.09,.36*dim))
+
 func _draw():
  sync_hud()
  var accent = [GOLD,VIOLET][selected]
@@ -2282,6 +2288,7 @@ func _draw():
    draw_victory(accent)
   elif not in_3d(): draw_breach()
   return
+ if b.is_down(): hold_breath()
  for i in 3:
   if in_3d() or (b.recruits>=b.cap() and i!=1): continue
   label(70+200*i,634,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.aim_lane() else Color("96a9c1"))
