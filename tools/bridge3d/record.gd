@@ -56,4 +56,6 @@ func run():
  file.store_string(JSON.stringify({"build":"breakwater-03","hero":"VEGA","state":game.feedback.describe(game),"tick":game.history.size(),"inputs":game.history.get_string_from_ascii()},"",true,true))
  file.close()
  print("Recorded ",game.history.size()," ticks, ",game.b.result,", power ",game.b.picked)
+ game.free()
+ await create_timer(0.6).timeout
  quit()

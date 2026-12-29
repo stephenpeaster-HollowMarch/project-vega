@@ -369,7 +369,7 @@ func drop_lid(slot:int,item:Battle.Conveyor.Pickup,lane:int,pos:Vector3,seconds:
  goods.set_instance_color(slot,Color(1,1,1,1-smoothstep(.62,1,age/OPEN_TIME)))
  goods.set_instance_custom_data(slot,Color(LID,0,0,0))
 
-func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,seconds:float):
+func stock(slot:int,n:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,seconds:float):
  var kind:=good_kind(item,lane)
  var tint:=Color.WHITE
  if item.gem: tint=GEM_TINTS[item.tier()]
@@ -393,10 +393,8 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
  goods.set_instance_color(slot,tint)
  goods.set_instance_custom_data(slot,Color(kind,struck,1-float(item.hp)/item.maximum,float((i*7+lane)%10)/10))
  # The lid throws light up onto the number, the same for every pickup.
- var n:=beams.visible_instance_count
  beams.set_instance_transform(n,Transform3D(Basis.IDENTITY.scaled(Vector3(4.6,4.3,1)),pos+Vector3(0,size*.90*cos(ANGLE),-size*.90*sin(ANGLE))))
  beams.set_instance_color(n,Color(holo_tint(item,lane),tint.a*(1.0+.10*sin(seconds*4+i))))
- beams.visible_instance_count=n+1
 
 # Score pickups: a cut golden gem over a lit pad.
 var gems:=MultiMesh.new()
@@ -509,15 +507,28 @@ func init_mines():
  node.multimesh=mines
  supplies.add_child(node)
 
+# Only the occupied slots and the belt wrap change the far-to-near order.
+# Rebuild in original slot order to preserve ties between lanes.
+var shelf_order:Array[int]=[]
+var shelf_mask:=-1
+var shelf_rows:=PackedFloat64Array()
+var shelf_pos:=PackedVector3Array()
+
 func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
  var counts:=[0,0]
  var traps:=0
  var jewels:=0
- var shelf:=[]
+ var mask:=0
+ var wrap:=0
+ var lowest:=INF
+ var holograms:=show_goods and items!=null
+ if shelf_rows.is_empty():
+  shelf_rows.resize(ROWS)
+  shelf_pos.resize(ROWS*2)
  var nearest:=INF
  goods_paint.set_shader_parameter("clock",seconds)
  beam_paint.set_shader_parameter("clock",seconds)
- beams.visible_instance_count=0
+ var lights:=0
  if seconds<freed_at: freed_at=seconds
  var freed:=freed_at
  var wares:=0
@@ -535,7 +546,12 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
   # actual belt clock and all targetable rows at their original positions.
   var row:float=y if y>=240 else 222+18*pow(inverse_lerp(ENTRY,240,y),2)
   var lift:=smoothstep(ENTRY,240,y)
-  var basis:=Basis.IDENTITY.scaled(Vector3.ONE*supply_scale(row))
+  if holograms:
+   shelf_rows[i]=row
+   if row<lowest:
+    lowest=row
+    wrap=i
+  var basis:=Basis.IDENTITY if holograms else Basis.IDENTITY.scaled(Vector3.ONE*supply_scale(row))
   for side in 2:
    var lane:=side*2
    var state:=Color(0,0,0,float(i)/ROWS if side==0 else 0.0)
@@ -545,10 +561,15 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
      var since:=seconds-item.broken_at
      if not show_goods or item.trap or item.gem or since<0 or since>OPEN_TIME or good_kind(item,lane)<CAGE: continue
      var at:=world(supply_x(lane,row),row)+Vector3.UP*.1
-     shelf.append([row,item,lane,i,at])
+     mask|=1<<(2*i+side)
+     shelf_pos[2*i+side]=at
      if item.broken_at>freed_at:
       freed=maxf(freed,item.broken_at)
       joiners.free_all(item.broken_at,at,1 if lane==2 else -1,16 if item.effect==Battle.Conveyor.DOUBLE else item.effect)
+     continue
+    if holograms:
+     mask|=1<<(2*i+side)
+     shelf_pos[2*i+side]=world(supply_x(lane,row),row)+Vector3.UP*(.1-3.9*(1-lift))
      continue
     # Projectors use alpha for phase. Drums encode their reward palette.
     if side==1: state.a=1.0 if item.blocked else maxf(0,-item.effect*.25)
@@ -556,10 +577,6 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
     state.g=1-float(item.hp)/item.maximum
     state.b=1 if items.focus[lane]==item else 0
    var pos:=world(supply_x(lane,row),row)+Vector3.UP*(.1-3.9*(1-lift))
-   if show_goods and items:
-    # Far to near, so nearer machines cover the ones behind.
-    shelf.append([row,items.tracks[lane][i],lane,i,pos])
-    continue
    if items and items.tracks[lane][i].gem:
     var item:Battle.Conveyor.Pickup=items.tracks[lane][i]
     var struck:=clampf(1-(seconds-item.hit_at)/.12,0,1)
@@ -580,13 +597,23 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
    belts[side].set_instance_color(slot,Color.WHITE)
    belts[side].set_instance_custom_data(slot,state)
    counts[side]+=1
- shelf.sort_custom(func(a,b): return a[0]<b[0])
- for entry in shelf:
-  stock(wares,entry[1],entry[2],entry[3],entry[4],seconds)
+ var key:=mask|(wrap<<(2*ROWS))
+ if key!=shelf_mask:
+  shelf_mask=key
+  shelf_order.clear()
+  for id in ROWS*2:
+   if mask & (1<<id): shelf_order.append(id)
+  shelf_order.sort_custom(func(a,b): return shelf_rows[a>>1]<shelf_rows[b>>1])
+ for id in shelf_order:
+  var lane:=(id&1)*2
+  var item:Battle.Conveyor.Pickup=items.tracks[lane][id>>1]
+  stock(wares,lights,item,lane,id>>1,shelf_pos[id],seconds)
   wares+=1
-  if entry[1].hp<=0 and entry[2]==0:
-   drop_lid(wares,entry[1],entry[2],entry[4],seconds)
+  if item.hp>0: lights+=1
+  elif lane==0:
+   drop_lid(wares,item,lane,shelf_pos[id],seconds)
    wares+=1
+ beams.visible_instance_count=lights
  goods.visible_instance_count=wares
  freed_at=freed
  for side in 2: belts[side].visible_instance_count=counts[side]

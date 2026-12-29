@@ -498,6 +498,8 @@ func run():
  # Raiders grow at least fivefold from the gate to the line.
  assert(scene.depth_size(scene.ENTRY_FEET)*5<scene.depth_size(Battle.LINE+8))
  assert(scene.swarm.visible_instance_count==2048)
+ game.free()
+ await create_timer(0.6).timeout
  quit()
 
 # The skinned commander keeps a boot on the deck through a full sweep, turns
