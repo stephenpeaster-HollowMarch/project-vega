@@ -484,9 +484,8 @@ func scatter(hits:PackedVector4Array,now:float):
 # Cut the sculpted Dreadnought into six rigid parts once at startup: hull,
 # head, then each side's leg and arm. The gait, recoil and breakup drive them.
 const BOSS_HEIGHT:=2.9
-const CANNON_TIP:=Vector3(.32,-.42,.95)
 func dreadnought()->ArrayMesh:
- var source:Node3D=preload("res://stage/dreadnought.glb").instantiate()
+ var source:Node3D=preload("res://stage/dreadnought_parts.glb").instantiate()
  var shape:MeshInstance3D=source.find_children("*","MeshInstance3D",true,false)[0]
  var arrays:=shape.mesh.surface_get_arrays(0)
  var points:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
@@ -545,11 +544,12 @@ func dreadnought()->ArrayMesh:
  return intact.commit()
 
 var joints:Array[MeshInstance3D]=[]
+var titan:RefCounted
 var debris:Array[MeshInstance3D]=[]
 var pivots:=PackedVector3Array()
 
 func breakup(time:float):
- if time<0 and not debris[0].visible: return
+ if time<0 and (warm_frames>=0 or not debris[0].visible): return
  for i in debris.size():
   var piece:=debris[i]
   piece.visible=time>=0 and time<.9
@@ -712,9 +712,12 @@ func _ready():
  for i in debris.size():
   var joint:=MeshInstance3D.new()
   joint.mesh=debris[i].mesh
+  # Joints only track where each piece starts when he breaks apart.
+  joint.layers=0
   joint.position=pivots[i]
   boss.add_child(joint)
   joints.append(joint)
+ titan=preload("res://stage/dreadnought.gd").new(boss,BOSS_HEIGHT,debris[0].mesh.surface_get_material(0))
  hero=Node3D.new()
  add_child(hero)
  feet=preload("res://stage/heroine.gd").new(hero)
@@ -775,7 +778,7 @@ static func ally_slot(i:int)->Vector2:
  var line:=pair/3
  var side:=-1.0 if i%2==0 else 1.0
  var jitter:=sin(i*7.31)
- return Vector2(side*(2.05+column*1.95+line*.12+.2*jitter),760+line*42-column*17+5*sin(i*3.7))
+ return Vector2(side*(2.05+column*1.95+line*.12+.2*jitter),772+line*42-column*15+5*sin(i*3.7))
 
 func ally_center(i:int)->float:
  var middle:float=last_x if last_formation==null else last_formation.centers[mini(i/6,3)]
@@ -892,9 +895,11 @@ func strike_target(pilot:int)->Vector2:
  return cam.unproject_position(torso.global_position)
 
 func cannon_screen(side:int)->Vector2:
- var arm:=joints[3 if side<0 else 5]
- return cam.unproject_position(arm.to_global(CANNON_TIP*Vector3(side,1,1)))
+ return cam.unproject_position(titan.cannon(side))
 
+var boss_reach:=0.0
+var boss_row:=0.0
+var boss_drive:=[0.0,0.0,0.0,0.0]
 func march_boss(b:Battle,age:float):
  # Fade out the stride before contact so both feet brace before firing.
  var walk:=smoothstep(STOMP_TIME,STOMP_TIME+.42,age)*smoothstep(0,24,Battle.LINE-b.boss_motion_y())
@@ -912,6 +917,7 @@ func march_boss(b:Battle,age:float):
   stagger=sin(PI*progress)*(1-progress)
   walk*=smoothstep(.4,1,progress)
  var brace:=maxf(load,release)
+ boss_drive=[walk,brace,recoil,stagger]
  var weight:=Vector3(-.09*sway,.095*absf(sway)-.13*brace,-.15*recoil-.35*stagger)
  joints[0].position=pivots[0]+weight
  joints[1].position=pivots[1]+weight+Vector3.UP*(.033*sin(age*5)-.06*brace)
@@ -926,11 +932,27 @@ func march_boss(b:Battle,age:float):
   arm.position=pivots[i+1]+weight+Vector3(side*.09*brace,.04*step_z,-.24*recoil)
   arm.rotation=Vector3(-.15*step_z-.29*brace-.16*recoil,-side*.09*brace+side*.34*stagger,0)
 
+# Draw the boss and his pieces as specks behind the menu for a few frames, so
+# phones build those shaders before the fight instead of at his entrance.
+var warm_frames:=4
+func prewarm():
+ if warm_frames<0: return
+ warm_frames-=1
+ var showing:=warm_frames>=0
+ boss.visible=showing
+ boss.position=world(270,600)
+ boss.scale=Vector3.ONE*.002
+ for piece in debris:
+  piece.visible=showing
+  piece.transform=boss.transform
+
 func pose_boss(b:Battle):
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
  # trench later, but that must never replay the entrance or its impact.
  boss.visible=b.boss>0
- if not boss.visible: return
+ if not boss.visible:
+  prewarm()
+  return
  var age:=b.time-Battle.BOSS_AT
  var entering:=age>=0 and age<STOMP_TIME
  var rise:=smoothstep(0,.54,age) if entering else 1.0
@@ -946,10 +968,11 @@ func pose_boss(b:Battle):
  boss.position=world(270,anchor)-Vector3.UP*size*(1.24*(1-rise)+.12*settle)
  boss.rotation=Vector3(.14*(1-rise)+.09*settle,0,sin(b.time*3)*.024)
  boss.scale=Vector3.ONE*size
+ boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
+ boss_row=anchor
+ titan.pose(age,boss_drive[0],boss_drive[1],boss_drive[2],boss_drive[3])
  # Track the visor until the chest clears the deck.
- var target:=Vector3(0,2.35,.5).lerp(Vector3(0,1.72,.62),rise)
- var joint:=1 if rise<.5 else 0
- boss_focus=cam.unproject_position(joints[joint].to_global(target-pivots[joint]))
+ boss_focus=cam.unproject_position(titan.place_of("Head") if rise<.5 else titan.chest())
 
 func muzzle(x:float,pilot:int)->Vector2:
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle

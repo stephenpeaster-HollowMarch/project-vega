@@ -86,7 +86,7 @@ func _ready():
  edit_style.bg_color=Color("21344b")
  edit_style.set_content_margin_all(12)
  note.add_theme_stylebox_override("normal",edit_style)
- title(panel,Rect2(26,522,448,75),"Sends the marked frame, note, game state,\ninput replay and frame times to Codex.",17,Color("bfd1e4"))
+ title(panel,Rect2(26,522,448,75),"Sends the marked frame, note, game state,\ninput replay and frame times.",17,Color("bfd1e4"))
  place(status,panel,Rect2(26,599,448,70),17)
  status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  status.add_theme_color_override("font_color",Color("ffbe62"))
@@ -223,7 +223,7 @@ func completed(result,code,_headers,body):
  var response=JSON.parse_string(body.get_string_from_utf8()) if code==200 else null
  if result==HTTPRequest.RESULT_SUCCESS and response is Dictionary and response.has("id"):
   sent=true
-  status.text="Comment #%d delivered to Codex." % int(response.id)
+  status.text="Comment #%d delivered." % int(response.id)
   send.hide()
   resume.text="Resume"
  else:

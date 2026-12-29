@@ -380,7 +380,7 @@ func run():
  scene.pose_boss(duel)
  assert(scene.joints[2].position.z<planted.z)
  duel.boss_y=Battle.LINE
- duel.strike_left=Battle.STRIKE_TIME
+ duel.strike_left=duel.strike_time
  scene.pose_boss(duel)
  var relaxed=scene.cannon_screen(1)
  duel.strike_left=.04
@@ -403,6 +403,19 @@ func run():
    for side in [-1,1]:
     var gun=scene.cannon_screen(side)
     assert((gun.x-scene.boss_focus.x)*side>40 and gun.y<target.y)
+ # One skinned body keeps a boot down and his hips over his mark all stride.
+ var march:=Battle.new()
+ march.boss=Battle.BOSS_HP
+ for frame in 40:
+  march.time=Battle.BOSS_AT+2+frame*.05
+  march.boss_y=300+frame*3
+  scene.pose_boss(march)
+  assert(absf(scene.titan.lowest_local()-scene.titan.rest_low)<.01)
+  var hips:Vector3=scene.titan.local(scene.titan.place_of("Hips"))
+  assert(absf(hips.x-scene.titan.rest_hips.x)<.01 and absf(hips.z-scene.titan.rest_hips.z)<.01)
+  var left:Vector3=scene.titan.local(scene.titan.place_of("LeftFoot"))
+  var right:Vector3=scene.titan.local(scene.titan.place_of("RightFoot"))
+  assert(absf(left.x-right.x)>.45)
  # The gameplay deadline cancels immediately, but both cannons keep
  # their last pose on the activation frame. A paused redraw is identical.
  duel.hero=Battle.Hero.NYX
@@ -453,7 +466,7 @@ func check_heroine(scene,battle,runner):
    pos=runner.run(pos,1.0/60)
    scene.follow(pos,1.0/60)
    scene.sync(battle,pos,runner)
-   assert(absf(rig.lowest()-rig.sole)<.02)
+   assert(absf(rig.feet_level()-rig.sole)<.02)
    var muzzle:Vector2=scene.muzzle(pos,0)
    assert(muzzle.is_finite() and muzzle.y<scene.cam.unproject_position(scene.spine.global_position).y+40)
    var chest:Vector3=scene.spine.global_position-scene.hero.global_position

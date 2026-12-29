@@ -424,6 +424,8 @@ func draw_pickups(lane:int):
   if item.y>1000 or item.y<220: continue
   var p:Vector2=battlefield.supply_target(lane,item.y)
   if p.x<0 or p.x>540: continue
+  # The Dreadnought stands in front of distant cargo. Keep labels off him.
+  if b.boss>0 and absf(p.x-battlefield.boss_focus.x)<battlefield.boss_reach and item.y<battlefield.boss_row: continue
   var tint:=BLUE if lane==0 else GOLD
   if item.effect==Battle.Conveyor.DOUBLE: tint=VIOLET
   if item.effect==Battle.Conveyor.HEAL: tint=Color("6affba")

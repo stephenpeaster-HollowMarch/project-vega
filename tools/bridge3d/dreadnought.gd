@@ -1,0 +1,77 @@
+extends "res://stage/puppet.gd"
+
+# One continuous skinned body walks, braces, fires and staggers. The rigid
+# pieces in bridge.gd only appear when he breaks apart.
+const WALK:="walk"
+const CYCLE:=1.72
+const STANCE:=.24
+var model:Node3D
+var ground:float
+var rest_hips:Vector3
+var parent:Node3D
+
+func _init(boss:Node3D,height:float,skin:Material):
+ parent=boss
+ model=preload("res://stage/dreadnought.glb").instantiate()
+ boss.add_child(model)
+ attach(model,[WALK])
+ var shape:MeshInstance3D=model.find_children("*","MeshInstance3D",true,false)[0]
+ shape.material_override=skin
+ # Skinned bounds follow the rest pose. Keep him from being culled mid-stride.
+ shape.extra_cull_margin=4
+ var box:=shape.mesh.get_aabb()
+ model.scale=Vector3.ONE*height/box.size.y
+ model.rotation.y=-PI/2
+ ground=-box.position.y*height/box.size.y
+ model.position.y=ground
+ rest_hips=local(place_of("Hips"))
+ rest_low=lowest_local()
+
+var rest_low:float
+func local(point:Vector3)->Vector3: return parent.global_transform.affine_inverse()*point
+
+func lowest_local()->float:
+ var y:=INF
+ for name in ["LeftFoot","RightFoot","LeftToeBase","RightToeBase"]: y=minf(y,local(place_of(name)).y)
+ return y
+
+func share(bone:int)->float:
+ var name:=skeleton.get_bone_name(bone)
+ if name.contains("Arm") or name.contains("Hand") or name.contains("Shoulder"): return .16
+ return 1.0 if lower(bone) else .55
+
+func pose(age:float,walk:float,brace:float,recoil:float,stagger:float):
+ skeleton.reset_bone_poses()
+ model.position=Vector3(0,ground,0)
+ if walk>0: pose_clip(WALK,age/CYCLE*lengths[WALK],walk,share)
+ var side_axis:=(parent.global_basis*Vector3.RIGHT).normalized()
+ var up:=(parent.global_basis*Vector3.UP).normalized()
+ # The clip is a slim human walk. Plant his legs wide and roll his weight.
+ var ahead:=(parent.global_basis*Vector3.BACK).normalized()
+ var roll:=sin(age*TAU/CYCLE)
+ for side in ["Left","Right"]:
+  var out:=signf(local(place_of(side+"UpLeg")).x)
+  turn(side+"UpLeg",ahead,out*STANCE*walk)
+  turn(side+"Foot",ahead,-out*STANCE*walk)
+ turn("Spine",ahead,.055*roll*walk)
+ # Lean into the shot, rock back on recoil, breathe while standing.
+ turn("Spine",side_axis,.10*brace-.16*recoil-.30*stagger+.018*sin(age*2.3)*(1-walk))
+ turn("Head",side_axis,.09*brace-.10*recoil)
+ for side in ["Left","Right"]:
+  var sign:=1.0 if side=="Left" else -1.0
+  turn(side+"Arm",side_axis,-.34*brace-.2*recoil)
+  turn(side+"Arm",up,sign*(.07*brace-.24*stagger))
+ # The clip drifts, so hold the hips over his mark and a boot on the deck.
+ var hips:=local(place_of("Hips"))
+ model.position+=Vector3(rest_hips.x-hips.x,0,rest_hips.z-hips.z)
+ model.position.y+=rest_low-lowest_local()
+
+func cannon(side:int)->Vector3:
+ # The barrel runs from the elbow through the hand.
+ var name:="Left" if side>0 else "Right"
+ var hand:=place_of(name+"Hand")
+ var tip:=hand+(hand-place_of(name+"ForeArm")).normalized()*.36*parent.global_basis.get_scale().x
+ return tip+parent.global_basis*Vector3(side*.10,-.05,0)
+
+func chest()->Vector3:
+ return place_of("Spine2")+(parent.global_basis*Vector3.BACK)*.45
