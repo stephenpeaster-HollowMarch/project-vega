@@ -175,6 +175,7 @@ func cue(n:int,at:float,name:String,volume:=0.0,pitch:=1.0):
 
 # The cabinet waiting for a player. Art and high scores take turns on it.
 const TITLES:=preload("res://assets/vega-menu.png")
+const TITLES_NYX:=preload("res://assets/nyx-menu.png")
 const ATTRACT:=9.0 # seconds of art, then the scores for a while
 const SCORES_FOR:=5.0
 var level:=1
@@ -478,7 +479,7 @@ func nudge(way:Vector2i):
 # The colour the room gets from what is on the screen now.
 func screen_tint()->Color:
  if show==Show.MENU and picking: return TINTS[hero].lerp(Color.WHITE,.35)
- if show==Show.MENU and attract(): return [Color(1,.72,.42),Color(.50,.88,1),Color(1,.55,.85)][int(clock/ATTRACT)%3]
+ if show==Show.MENU and attract(): return [Color(1,.72,.42),Color(.72,.62,1),Color(.50,.88,1),Color(.80,.55,1),Color(1,.55,.85)][int(clock/ATTRACT)%5]
  return Color(.72,.66,1)
 
 func draw_stick():
@@ -687,8 +688,11 @@ func draw_title(alpha:float):
   return
  # The painting for the commander fills the tube.
  var fade:=Color(1,1,1,alpha)
- var which:=int(clock/ATTRACT)%3
- pen.draw_texture_rect_region(TITLES,Rect2(0,0,416,548),Rect2(14+which*557,30,529,697),fade)
+ # The two heroines take turns: Vega, Nyx, Vega, Nyx, Vega.
+ var turn:=int(clock/ATTRACT)%5
+ var which:=turn>>1
+ if turn%2==0: pen.draw_texture_rect_region(TITLES,Rect2(0,0,416,548),Rect2(14+which*557,30,529,697),fade)
+ else: pen.draw_texture_rect_region(TITLES_NYX,Rect2(0,0,416,548),Rect2(which*529,0,529,697),fade)
  for i in 26: pen.draw_rect(Rect2(0,300+i*10,416,11),dark(alpha*.94*smoothstep(0,16,i)))
  pen.draw_rect(Rect2(0,fmod(clock*60,640)-60,416,46),Color(1,1,1,.035*alpha))
 

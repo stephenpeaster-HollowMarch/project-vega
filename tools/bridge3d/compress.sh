@@ -16,7 +16,7 @@ for file in stage/vega_*-*-*-*-*.import stage/nyx_*-*-*-*-*.import; do
  sed -i "s/^process\/size_limit=.*/process\/size_limit=32/" "$file"
 done
 # Paintings that are only shown flat travel as WebP, a fraction of the size.
-for file in assets/arcade/{cabinet,coin-turn,select}.png.import assets/arcade/stages.jpg.import assets/{vega-menu,nyx-faces,vega-faces}.png.import assets/ui/{vega,nyx}_{ready,unleash}.png.import; do
+for file in assets/arcade/{cabinet,coin-turn,select}.png.import assets/arcade/stages.jpg.import assets/{vega-menu,nyx-menu,nyx-faces,vega-faces}.png.import assets/ui/{vega,nyx}_{ready,unleash}.png.import; do
  [ -f "$file" ] || continue
  sed -i "s/^compress\/mode=.*/compress\/mode=1/; s/^compress\/lossy_quality=.*/compress\/lossy_quality=0.88/" "$file"
 done
