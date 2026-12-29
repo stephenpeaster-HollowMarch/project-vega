@@ -12,9 +12,12 @@ const EARLY:=.6 # a finger still fighting does not touch the film
 const ASK:=2.6 # the first tap asks, a second one within this time skips
 const NAMES:=["dread_vega","dread_nyx"]
 var films:=["res://assets/cut/dread_vega.ogv","res://assets/cut/dread_nyx.ogv"]
-# What the game adds to the film's own sound: second, name, volume, pitch.
-var cues:=[[5.45,"dread_death",2,1.0],[7.3,"boom",-4,.7],[7.4,"win",-2,1.0]]
-const TOLD:=9.0 # by now the film has shown who was defeated
+# What the game adds to each film's own sound: second, name, volume, pitch.
+var cues:=[
+ [[5.45,"dread_death",2,1.0],[7.3,"boom",-4,.7],[7.4,"win",-2,1.0]],
+ [[5.8,"dread_death",2,1.0],[7.85,"boom",-4,.7],[7.95,"win",-2,1.0]]]
+const TOLD:=[9.0,9.3] # by now the film has shown who was defeated
+var playing:=0
 var back:=ColorRect.new()
 var reel:=VideoStreamPlayer.new()
 var front:=Control.new()
@@ -49,6 +52,7 @@ func on()->bool: return age>=0
 func holds()->bool: return on() and age<length-TAIL
 
 func start(who:int):
+ playing=who
  on_page=page!=null
  if on_page:
   page.play(NAMES[who],bool(sound and sound.muted))
@@ -95,7 +99,7 @@ func tap():
 
 func stop():
  if on_page: RenderingServer.render_loop_enabled=true
- Knockout.told=age>TOLD
+ Knockout.told=age>TOLD[playing]
  if on_page: page.stop()
  else:
   reel.stop()
@@ -122,7 +126,7 @@ func advance(dt:float):
  fit()
  if sound:
   sound.duck=maxf(sound.duck,20)
-  for cue in cues: if was<cue[0] and age>=cue[0]: sound.play(cue[1],cue[2],cue[3])
+  for cue in cues[playing]: if was<cue[0] and age>=cue[0]: sound.play(cue[1],cue[2],cue[3])
  var over:bool=bool(page.done()) if on_page else age>.5 and not reel.is_playing()
  if age>=length or over: stop()
  front.queue_redraw()
