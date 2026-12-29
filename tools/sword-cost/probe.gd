@@ -27,8 +27,11 @@ func block(label:String,count:int):
   previous=end
  print("CPU DATA ",JSON.stringify([label,syncs,gaps,scene.sword.shown]))
 
-func start_boss():
+func start_boss(route:=false):
  b=Battle.new(0,true)
+ if route:
+  b.set_level(0)
+  b.second_wind=true
  squad=preload("res://src/formation.gd").new()
  b.opening=Battle.Opening.NONE
  b.time=b.boss_at-.05
@@ -44,6 +47,38 @@ func start_boss():
 
 # The existing shader collapses both triangles and their shadow to points
 # when box.zw is zero. Submit no fragments and never start the movie here.
+func prime(sword):
+ var texture=sword.players.rise.get_video_texture()
+ sword.paint.set_shader_parameter("film",texture)
+ sword.paint.set_shader_parameter("plain",texture)
+ sword.paint.set_shader_parameter("box",Vector4.ZERO)
+ sword.quad.position=scene.world(270,600)
+ sword.quad.show()
+
+# Run every simulation tick, sampling the bridge every 24 ticks. Keep the
+# last attack and take the normal go_down path instead of forcing the bout.
+func artillery(trace,prime_sword:bool):
+ trace.take()
+ var previous:=now()
+ var tick:=0
+ for i in 100:
+  var began:=now()
+  scene.sync(b,270,squad)
+  if i==10 and prime_sword: prime(scene.sword)
+  await RenderingServer.frame_post_draw
+  var end:=now()
+  var move:String=b.special.kind if b.special_on and b.special else ""
+  print("CPU GUN ",JSON.stringify([i,tick,move,scene.siege.used,scene.siege.ringed,b.recruits,end-previous,end-began])," ",trace.take())
+  previous=end
+  for step in 24:
+   b.tick(1.0/60)
+   tick+=1
+   if b.is_down(): return
+   if b.result!="":
+    print("CPU FAIL defeat")
+    return
+ print("CPU FAIL timeout")
+
 func measure_warmup(trace,mode:String):
  var sword=scene.sword
  trace.take()
@@ -52,12 +87,7 @@ func measure_warmup(trace,mode:String):
   b.time+=.05
   scene.sync(b,270,squad)
   if mode=="sword" and i==0:
-   var texture=sword.players.rise.get_video_texture()
-   sword.paint.set_shader_parameter("film",texture)
-   sword.paint.set_shader_parameter("plain",texture)
-   sword.paint.set_shader_parameter("box",Vector4.ZERO)
-   sword.quad.position=scene.world(270,600)
-   sword.quad.show()
+   prime(sword)
   await RenderingServer.frame_post_draw
   var end:=now()
   print("CPU PREP ",JSON.stringify([mode,i,end-previous])," ",trace.take())
@@ -68,15 +98,21 @@ func measure_warmup(trace,mode:String):
 func compare_rises(trace):
  var mode:String=JavaScriptBridge.eval("window.warmMode || ''")
  for attempt in (1 if mode!="" else 2):
-  start_boss()
+  var route:=mode.begins_with("route-")
+  start_boss(route)
   b.second_wind=true
-  await block("guns"+str(attempt),14)
+  if route:
+   await artillery(trace,mode=="route-sword")
+   if not b.is_down(): return
+  else:
+   await block("guns"+str(attempt),14)
   var sword=scene.sword
   if sword.players.size()!=5 or sword.shown!="":
    print("CPU FAIL initial players")
    return
-  if mode!="": await measure_warmup(trace,mode)
-  b.go_down()
+  if not route:
+   if mode!="": await measure_warmup(trace,mode)
+   b.go_down()
   trace.take()
   var previous:=now()
   for i in 8:

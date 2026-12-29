@@ -140,3 +140,51 @@ draws took 22 ms longer in pair two. The second pair's entire combined gain
 came from faster preparation despite extra work. Keep this experimental.
 Before considering integration, test against ordinary artillery use, which
 may already warm sheet programs. No physical phone measurements.
+
+## Does the first attack already warm sheet programs?
+
+On the same disposable probe export, run a fresh process for each variant:
+
+```bash
+set -eo pipefail
+for variant in control sword; do
+  WARM=route-$variant CPU_RATE=4 CHROMIUM=/usr/bin/chromium \
+    node tools/sword-cost/run.cjs "$d/build/web" >"$d/route-$variant.log"
+done
+python3 tools/sword-cost/route.py "$d"/route-{control,sword}.log
+```
+
+This route enters the first boss on Easy with 120 recruits, second wind
+enabled, and no further steering. Unlike the abbreviated comparison it
+runs every 60 Hz simulation tick through the first health bar and waits
+for the battle to trigger the transition. It samples a draw every 24
+ticks to bound software-renderer cost. The eight scripted rise samples
+then use the same 50 ms cadence as the shorter probe. This is a sampled
+rendering workload, not a real-time playthrough.
+
+The sword variant submits the same zero-area warmup on gun sample 10.
+The reporter requires matching tick, move, siege instance counts and
+recruit count at every gun sample, plus the expected sword link position.
+Time includes simulation work between gun samples. Compare the two draws
+starting at sample 10 as well as the first two rise draws to check for
+a transferred hitch. The total also includes the initial scene draws.
+
+Observed on the c6a7dad stage, Chromium 156 SwiftShader at 360×640 with
+4× CPU throttling, one matched pair. All 67 gun samples agreed. The first
+sampled twin-beam attack at tick 96 linked five sheet programs in each
+run. Neither rise linked any sheet programs. The control linked six sword
+programs on the first rise draw. The trial linked those six at tick 240.
+
+| Measured interval in ms | Control | Sword |
+|---|---:|---:|
+| Gun draws 10 and 11 |743|1074|
+| First two rise draws |2130|1384|
+| Eight rise draws |3388|2875|
+| Longest interval starting at sample 10 |1114|753|
+| Entire sampled route |33744|35812|
+
+This route gives no reason to prewarm sheet programs separately at the
+transition. The sword trial improved peak latency but shifted work into
+the fight. The longer total and a single pair do not establish a net gain.
+Leave the warmup disabled outside this probe. Verify other attack orders
+and hardware before reconsidering it.
