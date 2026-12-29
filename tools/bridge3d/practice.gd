@@ -18,6 +18,8 @@ func check_start(pilot:int):
  assert(game.b.practice_seed>=0 and game.choosing_gate() and game.history.is_empty())
  assert(game.b.powers.offers.size()==3 and game.b.time==0)
  assert(game.b.ranks.is_empty() and game.b.score()==0)
+ game.check_milestone()
+ assert(game.mark==100 and game.marked_at<0)
 
 func run():
  game=Game.new()

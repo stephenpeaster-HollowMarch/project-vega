@@ -1357,7 +1357,7 @@ func init_threats():
    var post:=Vector3(side*(widths[i]*.5-.15),GATE_HIGH*.5,0)
    plate(st,post,Vector3(.62,GATE_HIGH+.6,.6),Color("20293e"),.7,0)
    plate(st,post+Vector3.BACK*.34,Vector3(.16,GATE_HIGH*.86,.06),Color.WHITE,.4,0)
-  plate(st,Vector3.UP*(GATE_HIGH+.2),Vector3(widths[i],.6,.6),Color("20293e"),.5,0)
+  # Leave the span open so no opaque beam crosses the camera on approach.
   st.index()
   var frame:=MeshInstance3D.new()
   frame.mesh=st.commit()
@@ -1411,7 +1411,8 @@ func sync_threats(b:Battle):
   gates[i].position.x=(i-1)*(ROAD_HALF+BELT_WIDTH*.5)
   gate_paints[i].set_shader_parameter("tint",Battle.Powers.LIST[b.powers.offers[i]].tint)
   gate_paints[i].set_shader_parameter("clock",b.time)
-  gate_paints[i].set_shader_parameter("strength",1.25 if i==b.lane else .62)
+  var approach:=1.0-.65*smoothstep(.65,1.0,b.gate_progress())
+  gate_paints[i].set_shader_parameter("strength",approach*(1.25 if i==b.lane else .62))
  wall.visible=b.powers.wall>0
  if wall.visible:
   var left:float=b.powers.wall/(Battle.Powers.WALL_HP*b.powers.count(Battle.Powers.BARRICADE))

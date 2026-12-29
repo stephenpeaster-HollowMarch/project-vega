@@ -214,6 +214,13 @@ func check_gates():
     click(point,false)
     assert(b.lane==lane and game.formation.goal==76+194*lane)
     projected+=1
+  for progress in [0.0,.5,.95,.999]:
+   b.time=b.cleared_at+b.rest()+lerpf(Game.Battle.GATE_FROM,Game.Battle.GATE_AT,progress)
+   for lane in 3:
+    var icon:Rect2=game.gate_icon_rect(lane)
+    assert(icon.position.y>=231.99 and icon.end.y<=470.01)
+    if Rect2(0,216,540,540).has_point(icon.get_center()):
+     assert(game.gate_at(icon.get_center())==lane)
   # A late change must win, even when the camera still faces the other belt.
   var choice:int=2-[76,270,464].find(stance)
   var expected:int=b.powers.offers[choice]

@@ -179,3 +179,6 @@ Integrated Wave 2 practice, split downloads, timing adaptation, multitouch hando
 - Download the next boss during play, retain one pack in memory (up to 3.7 MB with these assets), then verify and install as the stage changes before the victory frame. Practice and slow connections show progress while waiting. Installation remains synchronous at that boundary.
 - Chromium phone emulation with a delayed response showed 1 MB received, Wave 2 install 81 ms in one run, then Wave 3 fetched without installing during Wave 2. No physical phone timing yet.
 - Split tests cover 120 prefetch ticks per boss, corrupt retry and resume. Knock, practice, input, results, waves and the 12,843-tick replay passed. Direct hits and dodges have distinct effects, capped at actual casualties.
+
+### Upgrade gate visibility
+Removed the opaque crossbar, faded the approaching hologram and kept touch targets aligned with the bounded power icons. Wave 2 practice no longer celebrates the initial 120 recruits as a pickup. Checked the approach in Chromium emulation and covered the practice milestone fix in Godot. Input, practice, results and the 12,843-tick replay passed.

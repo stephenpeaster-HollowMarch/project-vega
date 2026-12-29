@@ -475,7 +475,8 @@ func steer(pos: Vector2, pressed: bool, practice_seed:int=-1):
    reactions = Reactions.new()
    defended_at=-1.0
    jolted_at=-10.0
-   mark=0
+   # Starting recruits are already present when practice opens.
+   mark=b.recruits/MARK_STEP*MARK_STEP if practice else 0
    marked_at=-10.0
    slams.reset()
    knock.reset()
@@ -947,11 +948,23 @@ func choosing_gate()->bool:
 static func gate_card(index:int)->Rect2:
  return Rect2(4+179*index,144,174,68)
 
+func gate_icon_rect(i:int)->Rect2:
+ var row:float=battlefield.gate_row(b)
+ var foot:=Vector3((i-1)*(battlefield.ROAD_HALF+battlefield.BELT_WIDTH*.5),0,battlefield.world(270,row).z)
+ var middle:Vector2=battlefield.cam.unproject_position(foot+Vector3.UP*5.4)
+ var size:=clampf(battlefield.pixels(row)*(6.4 if i==1 else 5.2),44,150)
+ if i==b.lane: size*=1.08+.05*sin(b.time*7)
+ # Keep the icon between the card strip and the commander's head.
+ middle.y=clampf(middle.y,232+size*.5,470-size*.5)
+ return Rect2(middle-Vector2.ONE*size*.5,Vector2.ONE*size)
+
 func gate_at(pos:Vector2)->int:
  # The cards stay fixed even when the selected lane moves off camera.
  for i in 3:
   if gate_card(i).grow(2).has_point(pos): return i
  if pos.y<216: return -1
+ for i in 3:
+  if gate_icon_rect(i).has_point(pos): return i
  # Intersect the touch ray with the moving gate plane. The center gate
  # is wider than the belts, and its screen position follows the camera.
  var cam:Camera3D=battlefield.cam
@@ -978,16 +991,10 @@ func draw_gates():
   label(318,392,info.name,33,Color(info.tint,fade))
   label(318,428,info.hint,20,Color(Color.WHITE,fade))
  if not choosing_gate(): return
- var row:float=battlefield.gate_row(b)
- var spread:float=battlefield.pixels(row)
  for i in 3:
-  var info:Dictionary=Battle.Powers.LIST[b.powers.offers[i]]
-  var foot:=Vector3((i-1)*(battlefield.ROAD_HALF+battlefield.BELT_WIDTH*.5),0,battlefield.world(270,row).z)
-  var middle:Vector2=battlefield.cam.unproject_position(foot+Vector3.UP*5.4)
-  if middle.x<-90 or middle.x>630: continue
-  var chosen:bool=i==b.lane
-  var size:=clampf(spread*(6.4 if i==1 else 5.2),44,150)
-  power_icon(b.powers.offers[i],middle,size*(1.08+.05*sin(b.time*7) if chosen else 1.0),Color(1,1,1,1.0 if chosen else .72))
+  var icon:=gate_icon_rect(i)
+  if icon.end.x<0 or icon.position.x>540: continue
+  power_icon(b.powers.offers[i],icon.get_center(),icon.size.x,Color(1,1,1,1.0 if i==b.lane else .72))
  # Names sit in one fixed strip, so they stay readable while the gates move.
  draw_rect(Rect2(0,104,540,112),Color(INK,.96))
  var left:=maxf(0,Battle.GATE_AT-b.since_clear())
