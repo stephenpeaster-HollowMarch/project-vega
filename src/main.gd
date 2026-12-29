@@ -573,7 +573,7 @@ func _physics_process(dt):
   # The last blow has landed, now the film. It is presentation only: the
   # battle just waits, so recordings are unaffected.
   if b.fierce and b.stage==0 and b.boss>0: cutscene.fetch(selected)
-  if dev_finish and b.boss>0: b.boss=1
+  if dev_finish and b.boss>0 and (cutscene.has(selected) or b.time-b.boss_at>8): b.boss=1
   if film_due and b.time-b.cleared_at>=.15:
    film_due=false
    if cutscene.has(selected):
