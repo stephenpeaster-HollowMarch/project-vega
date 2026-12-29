@@ -179,6 +179,8 @@ func run():
  assert(stopped>270 and game.x==stopped and not game.paused)
  key(KEY_D,false)
  print("Passed ",tapped," pickup taps, thumb slides, ability touches, finger handoff, mouse and focus checks.")
+ game.free()
+ await create_timer(0.6).timeout
  quit()
 
 func check_gates():

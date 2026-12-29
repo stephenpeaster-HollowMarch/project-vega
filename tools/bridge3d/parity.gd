@@ -187,6 +187,11 @@ func run():
  # Trimming empty texture rows must preserve scale and every sampled UV.
  for batch in [scene.swarm,scene.allies]:
   var arrays=batch.mesh.surface_get_arrays(0)
+  var indices:PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+  var flags:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV2]
+  assert(flags.size()==8)
+  for j in 12:
+   assert(flags[indices[j]].x==(1.0 if j<6 else 0.0))
   for i in arrays[Mesh.ARRAY_VERTEX].size():
    var v:Vector3=arrays[Mesh.ARRAY_VERTEX][i]
    var uv:Vector2=arrays[Mesh.ARRAY_TEX_UV][i]
@@ -497,7 +502,54 @@ func run():
  # Raiders grow at least fivefold from the gate to the line.
  assert(scene.depth_size(scene.ENTRY_FEET)*5<scene.depth_size(Battle.LINE+8))
  assert(scene.swarm.visible_instance_count==2048)
+ check_swarm_updates(scene)
+ # Switching enemy slots must not alter the squad buffer or its custom alpha.
+ scene.siege.covers.clear()
+ scene.danger.covers.clear()
+ scene.fallen.clear()
+ var first=scene.ally_order[0]
+ scene.shoved[first]=Vector3(4,0,0)
+ scene.hurry[first]=1.0
+ var pos=scene.ally_place(first)+scene.shoved[first]
+ scene.hero.position.x=pos.x+5
+ scene.sync_allies(dense,full,0.0)
+ assert(scene.buffers[1][12]==1.0 and scene.buffers[1][15]==1.0)
+ assert(is_equal_approx(scene.buffers[1][3],pos.x))
+ scene.siege.covers.append([pos,Vector2.ONE,false,1.0])
+ scene.sync_allies(dense,full,0.0)
+ assert(is_equal_approx(scene.buffers[1][15],.58))
+ var before=scene.buffers[1].duplicate()
+ scene.sync_swarm(dense)
+ assert(scene.buffers[1]==before)
  quit()
+
+# Reuse the same batch through holes, shifts, empty frames and wave changes.
+func check_swarm_updates(scene):
+ var b=Battle.new(0,true)
+ for step in [[0,1000,0],[0,1000,3],[0,0,5],[0,999,7],[1,2048,9],[2,2048,12],[0,200,13]]:
+  b.stage=step[0]
+  var count:int=step[1]
+  b.head=step[2]
+  b.first_id=b.head+73
+  b.repulse_offsets.clear()
+  b.threats.resize(count+b.head)
+  for i in count: b.threats[b.head+i]=680.0-floorf(i/8.0)*2.2
+  if b.head==9: b.repel()
+  b.gone.clear()
+  if b.head in [0,3,9,12]:
+   for rank in [-1,5,50+b.head,count-1,count]: b.gone[b.first_id+rank]=true
+  scene.sync_swarm(b)
+  assert(scene.swarm.visible_instance_count==count)
+  var data=scene.buffers[0]
+  for rank in count:
+   var slot=(count-1-rank)*12
+   var id=b.first_id+rank
+   var y=scene.raider_feet(b.enemy_y(rank))
+   var expected=scene.world(270+(Battle.enemy_x(id,true)-270)*scene.column(y),y)
+   assert(is_equal_approx(data[slot+3],expected.x) and is_equal_approx(data[slot+11],expected.z))
+   var size=0.0 if b.gone.has(id) else scene.RAIDER_CELL
+   assert(is_equal_approx(data[slot],size*scene.CELL_WIDTH))
+   assert(is_equal_approx(data[slot+5],size) and is_equal_approx(data[slot+10],size))
 
 # The skinned commander keeps a boot on the deck through a full sweep, turns
 # her hips into the run, holds her aim and freezes with battle time.
