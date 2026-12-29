@@ -10,6 +10,7 @@ Rules
 - Look here whenever an item is finished. Update this file in the same commit.
 - New art: several mockups or keyframes first, he chooses, then it is built.
 - Codex works on speed, memory and size only, never on how things look.
+- RED IS ONLY FOR THINGS THAT HURT YOU (Stephen, December 29). Nothing good, nothing to pick up, is ever red.
 
 ## In work
 10. Anime cutscene when a boss dies, 10 seconds at most. The boss shouts something as he falls. Cel shaded like the game, strictly from the reference sheets, can be skipped. Storyboard first.
@@ -23,7 +24,7 @@ Rules
    - December 29: Vega's film is done (15 s, made with Muse, from Stephen). It is in: the browser plays `tools/bridge3d/films/film_dread_vega.bin`, the game adds the dying shout and the word DREADNOUGHT DEFEATED while he lies there. DEV, Bosses, Dreadnought, Final blow.
    - Dying shout chosen: "Impossible! NOOOO!".
    - Nyx's film: Stephen makes it himself with Kling, frames included. Nobody else makes frames for it. Her story: she jumps up, charges in the air, shoots the black hole, it sucks him in and crushes him, she lands, jumps and cheers, looks back at her troops, wink and thumbs up. It must be an ACTION ANIME scene: extreme angles, bodies in motion, things flying at the lens. No stiff standing poses. When it arrives: same path, `film_dread_nyx.bin`.
-   - December 29: Nyx's film arrived from Stephen (black hole, landing, thumbs up) and is built in: tools/bridge3d/films/film_dread_nyx.bin. He is redoing Vega's film with a better model: when it arrives, replace film_dread_vega.bin and set its times in notes.html (FILM) and src/cutscene.gd (cues, TOLD).
+   - December 29: Nyx's film arrived from Stephen (black hole, landing, thumbs up) and is built in: tools/bridge3d/films/film_dread_nyx.bin. He is redoing Vega's film with a better model: when it arrives, replace film_dread_vega.bin and set its times in notes.html (FILM) and src/cutscene.gd (cues, TOLD). DONE December 29: his revised Vega film (24.8 s) is in, word at 18.25 s, shout cut off by her shot at 8.4 s.
 8. Dreadnought reference sheet, whole and damaged. Then sheets for the other bosses, enemies and weapons.
    - Stephen, December 29: the sword version looked too different. In phase 2 he changes only a little and just looks battle damaged, not like a new character. Nothing goes in the game before he approves the art.
    - His idea: a plasma sword comes straight out of the busted end of his broken arm, no hand. It looks a little broken itself, with lightning and electric sparks flying out of the arm while he uses it.
@@ -47,6 +48,7 @@ Rules
     - Stephen, December 29: the prices should float ABOVE the gates. Asked for generated pictures of that (mockups/shop-01).
     - CHOSEN December 29: number 3 (mockups/shop-01/above.jpg). Huge 3D gold numbers above each gate with small coins circling them. Too expensive: gray stone number, gray coins, gray gate. NO red X (his correction, December 29).
     - December 29: built (src/jackpot.gd, shop rules in src/battle.gd). Purse by rank S 160, A 110, B 80, C 50, a quarter more after the second boss. Two rows of gates after the first boss, three after the second. Prices 45 to 120, a second one of the same kind costs half as much again. Coins left over come along to the next shop. Running through a gray gate buys nothing.
+17. The big banner when the overdrive or the black hole is ready goes away, it hides too much. Her voice line announces it, the glowing UNLEASH button stays (Stephen, December 29).
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place.

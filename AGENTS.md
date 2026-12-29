@@ -26,3 +26,5 @@ Claude Code and Codex are equal co-lead developers. Both may read all game mater
 Ask Stephen one question at a time with prefilled choices and a custom response option. Present several art alternatives. Preserve review copies of art and primary animations. Escalate major departures from the approved direction to Stephen. Prefer video reference first, then extract key poses, inspect timing and test at the elevated game camera. Evaluate the forthcoming Claude Code report for transferable techniques.
 
 Read [RFAB setup](docs/rfab-api.md) before using RFAB or handling an urgent blocker. Never include .env in source control, packages or exports.
+
+**Red is only for things that hurt the player.** Nothing good and nothing to pick up is ever red (Stephen, December 29).

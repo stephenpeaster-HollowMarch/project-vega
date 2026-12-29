@@ -14,9 +14,9 @@ const NAMES:=["dread_vega","dread_nyx"]
 var films:=["res://assets/cut/dread_vega.ogv","res://assets/cut/dread_nyx.ogv"]
 # What the game adds to each film's own sound: second, name, volume, pitch.
 var cues:=[
- [[5.45,"dread_death",2,1.0],[7.3,"boom",-4,.7],[7.4,"win",-2,1.0]],
+ [[3.72,"dread_death",2,1.0],[8.4,"boom",-4,.8],[17.9,"boom",-3,.65],[18.3,"win",-2,1.0]],
  [[5.8,"dread_death",2,1.0],[7.85,"boom",-4,.7],[7.95,"win",-2,1.0]]]
-const TOLD:=[9.0,9.3] # by now the film has shown who was defeated
+const TOLD:=[20.4,9.3] # by now the film has shown who was defeated
 var playing:=0
 var back:=ColorRect.new()
 var reel:=VideoStreamPlayer.new()

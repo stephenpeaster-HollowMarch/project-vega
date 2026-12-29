@@ -62,6 +62,11 @@ const Powers=preload("res://src/powers.gd")
 const AttackCycle=preload("res://src/attack_cycle.gd")
 # Bosses whose new attacks are finished and approved. The rest keep their own blow.
 var guns:=false # off for older recordings
+# Big robots drop weapon cores, and the third wave has its own killers. Off for older recordings.
+var drops:=false
+var cores:=preload("res://src/cores.gd").new()
+func tank_fell(foe):
+ if drops: cores.fall(self,foe.x,foe.y)
 # The test menu shows unfinished moves before they are approved.
 var preview:=false
 # The Queen has her big set: sky dive, acid rain, laser drones. Off for older recordings.
@@ -325,6 +330,7 @@ func land_orbital():
  close_gaps()
  for foe in foes.active:
   foes.burst(3 if foe.kind==Foes.Kind.WALKER else 2,foe.x,foe.y,time,false)
+  if foe.kind==Foes.Kind.WALKER: tank_fell(foe)
   kills+=1
  foes.active.clear()
  foes.shells.clear()
@@ -475,10 +481,11 @@ const LEAN:=[.68,.70,.72]
 # The first wave meets killers too, later and less often than the second.
 const EARLY_KILLERS:=12.0
 const EARLY_PACE:=1.7
-func killer_pace()->float: return tune.pace*(EARLY_PACE if stage==0 else 1.0)
+func killer_pace()->float: return tune.pace*(EARLY_PACE if stage==0 else LATE_PACE if stage==2 else 1.0)
+const LATE_PACE:=1.2 # the last wave is dense enough already
 # Set by the test menu, so that it can place killers in any wave.
 var dev_foes:=false
-func has_killers()->bool: return dev_foes or hazards and (stage==1 or stage==0 and fierce)
+func has_killers()->bool: return dev_foes or hazards and (stage==1 or stage==0 and fierce or stage==2 and drops)
 
 # Score. Every wave is ranked on its own, against a par for that wave.
 const KILL_POINTS:=10
@@ -545,6 +552,8 @@ func advance_stage():
  foes=Foes.new()
  # Barrels belong to the second wave alone. Its killers come at full pace.
  if hazards and fierce and stage==2: belt.trap_every=tune.traps+1
+ cores.clear()
+ if drops and stage==2: foes.begin(stage_from,killer_pace())
  if hazards and stage==1:
   foes.begin(stage_from,tune.pace)
   belt.traps_from=stage_from
@@ -926,6 +935,7 @@ func strike_foe(foe:Foes.Foe,damage:int):
  kills+=1
  if foe.kind==Foes.Kind.WALKER:
   foes.burst(3,foe.x,foe.y,time,false)
+  tank_fell(foe)
   return
  foes.burst(2,foe.x,foe.y,time,false)
  var taken:=0
@@ -1322,6 +1332,7 @@ func tick(dt: float):
   elif not well_open() and not kneeling(): boss_y += dt * boss_speed
  tick_well(dt)
  tick_powers(dt)
+ if drops: cores.tick(self,dt)
  if opening==Opening.NONE:
   tick_foes(dt)
   tick_obstacle()

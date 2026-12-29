@@ -40,6 +40,7 @@ const Crt:=preload("res://src/crt.gd")
 const Edge:=preload("res://src/edge.gd")
 var cutscene:=preload("res://src/cutscene.gd").new()
 var jackpot:=preload("res://src/jackpot.gd").new()
+var arms:=preload("res://src/arms.gd").new()
 var film_due:=false
 var dev_finish:=false # the test menu wants to see him fall
 var glass_edge:=Edge.new()
@@ -185,6 +186,7 @@ func begin_run():
  b.yard=b.fierce
  b.shop=b.fierce
  b.guns=b.fierce
+ b.drops=b.fierce
  if battlefield: battlefield.follow(270,10)
  x = 270
  formation=Formation.new()
@@ -303,6 +305,7 @@ func dev_spawn(what:int):
   3,4:
    b.obstacle.begin(2 if what==4 else mini(b.stage,1),now,randi())
   12: b.coins=maxi(b.coins,90); b.gate_no=0; b.powers.draw(randi()); b.powers.fair(b.coins,b.stage); b.cleared_at=now-b.rest(); b.stage_from=now+b.GATE_REST; b.boss_at=maxf(b.boss_at,b.stage_from+10)
+  13,14,15: b.cores.clear(); b.cores.drop(b,what-13,270,230)
   _: dev_pickup(what)
 
 func dev_pickup(what:int):
@@ -556,6 +559,7 @@ func select(index: int):
  b.yard=b.fierce
  b.shop=b.fierce
  b.guns=b.fierce
+ b.drops=b.fierce
  playing = false
  x = 270
  queue_redraw()
@@ -2417,6 +2421,7 @@ func _draw():
  if playing and b.result=="" and in_3d():
   if b.hero==Battle.Hero.VEGA and b.boost>0: dark_world.draw_over(self,Battle.OVERDRIVE_TIME-b.boost,b.boost,display_font)
   if b.well_open() and b.time-b.well_at>b.WELL_LAND: dark_world.draw_over(self,b.time-b.well_at-b.WELL_LAND,1.0,display_font,"BLACK HOLE",[Color("1d0338"),Color("9a3dff"),Color("f6e4ff"),Color(.80,.62,1.0,.7)],668)
+  if b.drops: arms.draw(self,b,battlefield,x,battlefield.BLASTS)
   knock.draw_light(self,b.time)
   if b.time-b.picked_at<triumph.TIME: triumph.draw_world(self,b.time-b.picked_at,Battle.Powers.LIST[b.picked].tint,battlefield.on_glass(battlefield.actor_world(x,formation.row)),battlefield.ally_spots(b.recruits))
   knock.draw_bodies(self,b.time,battlefield.HIT_SHEET)

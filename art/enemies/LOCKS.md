@@ -73,3 +73,5 @@ Sheet: `racer/sheet.jpg`
 > Iron robot on ONE big studded wheel instead of legs, one round orange eye, striped yellow chest, a spinning steel drill in place of each hand.
 
 Never: legs, a second wheel, hands.
+
+**Red is only for things that hurt the player.** Nothing good and nothing to pick up is ever red (Stephen, December 29).

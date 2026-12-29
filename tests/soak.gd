@@ -19,6 +19,7 @@ func _init():
   b.hive=n%5!=4 # and most the big sets of the other two
   b.yard=n%5!=3
   b.guns=n%5!=2
+  b.drops=n%4!=2
   b.shop=n%3!=1
   var sturdy:bool=n%5<3 # most runs keep her alive to see all three waves
   var next:=0.0

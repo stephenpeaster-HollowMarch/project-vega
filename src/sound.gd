@@ -7,7 +7,7 @@ const Jackpot=preload("res://src/jackpot.gd")
 const DIR:="res://assets/audio/"
 const VOICES:=16
 # Shortest gap between two plays of one sound, in seconds.
-const GAPS:={"pop":.12,"trap":.3,"crunch":.09,"squad":.075,"vega":.05,"pickup":.08,"boom":.10,"hurt":.25,"warning":.5}
+const GAPS:={"pop":.12,"trap":.3,"crunch":.09,"squad":.075,"vega":.05,"pickup":.08,"boom":.10,"hurt":.25,"warning":.5,"core_fire":.55}
 var streams:={}
 var voices:Array[AudioStreamPlayer]=[]
 var players:={}
@@ -110,6 +110,20 @@ func sample(name:String)->AudioStream:
 # Some recordings are much hotter than others. This brings them level, measured
 # against the music: pickups a little above it, wins more, danger clearly.
 const TRIM:={"od_start":-11,"od_end":-11,"hurt":-6,"vega_ready":-7,"nyx_ready":-7,"h_laser":-6,"h_train":-6,"freed":-6,"warning":-3,"vega_win1":-6,"vega_win2":-6,"vega_win3":-6,"nyx_win1":-6,"nyx_win2":-6,"nyx_win3":-6,"cheer_vega":-5,"cheer_nyx":-5,"trap":-3,"well_in":-5,"well_storm":-5,"well_shot":-5,"well_out":-4,"orbital":-4,"d_beam":-4,"d_blast":-3}
+var core_seen:=[-100.0,-100.0,-100.0,-100.0]
+func core(c):
+ if c.dropped_at>core_seen[0]: play("d_launch",-12,1.5)
+ if c.armed_at>core_seen[1]: play("core_take",0)
+ if c.arm==c.FIRE and c.hit_at>core_seen[2]: play("core_fire",-7,rng.randf_range(.94,1.06))
+ if c.arm==c.BOLT and c.hit_at>core_seen[2]: play("core_bolt",-4,rng.randf_range(.92,1.1))
+ if not c.flying.is_empty():
+  if c.flying[-1][0]-.2>core_seen[3]: play("d_launch",-9,1.25)
+  if c.hit_at>core_seen[2]: play("boom",-9,rng.randf_range(1.0,1.25))
+  core_seen[3]=c.flying[-1][0]
+ core_seen[0]=c.dropped_at
+ core_seen[1]=c.armed_at
+ core_seen[2]=c.hit_at
+
 # Coins burst, clatter down, then ring into her purse, higher and higher.
 var paid_until:=-1.0
 func jackpot(b):
@@ -277,6 +291,7 @@ func listen(b):
   if gone<2.4: duck=maxf(duck,16)
   if gone>3.4: knocked_at=-1.0
  if b.shop and b.stage>0: jackpot(b)
+ if b.drops: core(b.cores)
  var full:bool=b.charge>=1
  if full and not seen.get("full",false) and b.fierce:
   play(["vega_ready","nyx_ready"][b.hero],1)
