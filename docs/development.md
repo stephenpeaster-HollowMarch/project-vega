@@ -164,3 +164,7 @@ Read cycle.kind, phase, ticks_left and zones after each step. Warning shows the 
 Use Cycle.for_wave(version,stage,seed_value) with VERSION 1 for the prototype. Zero and unsupported versions return null. Persist the version and seed when integrating. The player and replay loader still use the original attacks. Queen uses dive, scythe, acid and drones. Call intercept(x) once per eligible firing event during drone warning. Thresher uses roll, saws, magnet and furnace. Render zone.polygon for the furnace using the same x and row projection as rectangles. Apply pull_row to an idle player's row and idle goal before movement, leaving active steering goals intact. Never apply the pull to recorded positions. The 60 Hz prototype uses three rows of pull per tick against 5.5 of steering.
 
 Run tests/boss_routes.gd for 64 recorded movement paths with and without the horde at the line. These tests exercise the attack module separately from live damage, drawing and save files. Confirm mobile warning readability before activation.
+
+## Performance handoff for 2ec4a06
+
+[Reproducible browser timings and download audit](../tools/perf/README.md) cover 1,000 enemies, full-squad abilities and a clean Web export. Check the deployed engine response encoding before changing hosting. Next isolate scroll_supplies and target_panel costs. No asset or gameplay changes.
