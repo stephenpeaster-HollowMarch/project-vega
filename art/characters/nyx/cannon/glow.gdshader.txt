@@ -1,0 +1,34 @@
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D paint:source_color,filter_linear_mipmap_anisotropic;
+uniform sampler2D right_side:source_color,filter_linear_mipmap_anisotropic;
+uniform sampler2D left_side:source_color,filter_linear_mipmap_anisotropic;
+uniform sampler2D front_side:source_color,filter_linear_mipmap_anisotropic;
+uniform sampler2D back_side:source_color,filter_linear_mipmap_anisotropic;
+uniform vec3 middle; uniform vec3 size; uniform float centre;
+varying vec3 at; varying vec3 facing;
+void vertex(){ at=VERTEX-middle; facing=NORMAL; }
+vec4 look(sampler2D side,vec2 pixel){
+ vec3 c=texture(side,pixel/1024.0).rgb;
+ // The paper around the drawing is light grey: that is not paint.
+ float grey=1.0-smoothstep(.02,.07,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)));
+ return vec4(c,1.0-grey*smoothstep(.45,.62,c.g));
+}
+void fragment(){
+ vec3 c=texture(paint,UV).rgb;
+ c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.7)*1.25;
+ vec3 n=normalize(facing);
+ float x=at.x/size.x; float y=at.y/size.y; float z=at.z-centre;
+ float down=512.0;
+ vec4 r=look(right_side,vec2(512.0+x*926.0,513.5-y*415.0));
+ vec4 l=look(left_side,vec2(514.0-x*928.0,513.5-y*415.0));
+ vec4 f=look(front_side,vec2(514.0-z*1822.0,512.0-y*846.0));
+ vec4 b=look(back_side,vec2(514.0+z*1400.0,525.0-y*650.0));
+ c=mix(c,r.rgb,r.a*smoothstep(.72,.9,n.z)); c=mix(c,l.rgb,l.a*smoothstep(.72,.9,-n.z));
+ // The lens came out pink; her lights are violet.
+ float pink=smoothstep(.06,.2,c.r-c.b*.92)*step(.38,at.x/size.x)*step(length(vec2(at.y+.0,z)),.07);
+ c=mix(c,vec3(.80,.42,1.0)*(.55+.9*max(c.r,c.b)),pink);
+ float lamp=smoothstep(.55,.85,c.b)*smoothstep(.42,.7,c.r)*smoothstep(.05,.2,c.b-c.g);
+ ALBEDO=c; ROUGHNESS=.5; METALLIC=.0; SPECULAR=.35;
+ ALBEDO=c*mix(1.0,.35,lamp); EMISSION=c*mix(.16,.85,lamp);
+}

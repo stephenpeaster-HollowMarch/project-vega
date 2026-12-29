@@ -14,10 +14,12 @@ Never: solid or leather jacket, minigun, long thin barrels, blue lights, olive s
 
 ## Nyx
 
-Sheet: `nyx/sheet.jpg` (approved v03 design, approved hip hold, approved face)
+Weapon from any angle: `nyx/cannon/cannon.glb`, turn it to the pose and send the render along.
+
+Sheets: `nyx/sheet-front.jpg` when she faces us, `nyx/sheet.jpg` when she faces away (approved v03 design, approved hip hold, approved face)
 
 > Adult woman, light skin, teal eyes. Long violet twin tails, black hair clips with cyan lights. Cropped translucent lilac jacket, high collar, ribbed violet cuffs and hem. Solid opaque black one-piece bodysuit up to a high neck, no see-through panel, glowing violet collar and chest seams, black buckle belt under the bust. Sheer violet skirt with a glowing hem over ONLY the bodysuit. Bare legs. Tall black boots with glowing violet seams, buckles and platform soles. Black fingerless gloves with a violet cuff. Weapon: violet and black plasma cannon, rear grip and drum, carry handle on top, twin rail barrel with glowing violet coils. Held at her RIGHT HIP with both hands.
 
-Weapon lock: about as long as her torso and head together. Back to front: rear handle, body with the round drum underneath and the carry handle on top, twin rail barrel with violet coils, open muzzle. It has NO shoulder stock. Fight: right hip, right hand on the carry handle, left hand across to the rear handle (as in the approved hold picture), muzzle at the enemy. Rest: back end on the ground, muzzle up, hand on the carry handle.
+Weapon lock: about as long as her torso and head together. Back to front: rear handle, body with the round drum underneath and the carry handle on top, twin rail barrel with violet coils, open muzzle. It has NO shoulder stock. Fight: at her right hip, one hand on the rear handle, one on the carry handle, muzzle pointing where she faces. The hold picture on the sheet is seen from behind: do not copy its angle for a front view. Rest: back end on the ground, muzzle up, hand on the carry handle.
 
 Never: shorts under the skirt, brown gloves, plain boots, a black skirt, the cannon on her shoulder in the game.

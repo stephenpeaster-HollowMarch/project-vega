@@ -18,6 +18,7 @@ Every picture that shows a character goes through these steps, in this order. No
 **Weapon hold.** Would a real person hold it like this?
 - One hand closes round the grip, the other supports the body or the carry handle. No hand floats beside it or covers the muzzle.
 - In a fight the muzzle points at the enemy, never at herself or the squad.
+- **The weapon points where she faces.** Facing us, the muzzle comes toward the viewer in perspective. Facing away, it points away. Copy the weapon's design from the sheet, never its angle.
 - At rest the back end is on the ground and the muzzle points up, or it hangs safely at her side. The muzzle never rests on the ground.
 - Muzzle and stock are at the right ends, and the pistol grip is underneath.
 - It never passes through her body, hair or clothes.

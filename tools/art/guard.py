@@ -12,7 +12,7 @@ if mode == 'request':
     given = call.get('tool_input') or {}
     prompt = str(given.get('prompt', '')).lower()
     pictures = json.dumps({k: v for k, v in given.items() if k != 'prompt'}).lower()
-    has = {n: bool(re.search(r'%s[-/]sheet\.jpg' % n, pictures)) for n in WHO}
+    has = {n: bool(re.search(r'%s[-/]sheet(-front)?\.jpg' % n, pictures)) for n in WHO}
     missing = [n for n, words in WHO.items() if re.search(words, prompt) and not has[n]]
     if not missing and re.search(r'heroine|commander', prompt) and not any(has.values()): missing = ['her']
     video = 'video' in call.get('tool_name', '')
@@ -25,4 +25,4 @@ if mode == 'request':
 elif mode == 'session':
     for f in ('docs/art-check.md', 'art/characters/LOCKS.md'): print(open(os.path.join(ROOT, f)).read())
 elif mode == 'remind':
-    print('Bullet Belles character art: attach the sheet, paste the lock, weapon held naturally (muzzle up or at the enemy, never on the ground), compare enlarged with the sheet, second look, then Stephen approves. docs/art-check.md')
+    print('Bullet Belles character art: attach the sheet, paste the lock, weapon held naturally and pointing where she faces (facing us = toward the viewer; at rest muzzle up, never on the ground), compare enlarged with the sheet, second look, then Stephen approves. docs/art-check.md')
