@@ -107,6 +107,8 @@ const BREACH_TIME:=1.1
 var finish_time:=-1.0
 
 func _process(_dt):
+ # The menu redraws its own canvas. Advance the hidden 3D warmup too.
+ if menu.visible and battlefield and battlefield.warm_frames>=0: queue_redraw()
  if finish_time>=0 and not feedback.modal.visible and not feedback.capturing:
   finish_time+=_dt
   var duration:=VICTORY_TIME if b.result=="Bridge secured" else BREACH_TIME
