@@ -24,3 +24,11 @@ Single cold Web runs were noisy. Ready to first draw was 18,115 ms baseline and 
 Run on an idle host. Each pair uses two fresh Chromium processes and the order reverses on alternate pairs. CPU throttling is emulated. OS disk caches may persist. Each row reports milliseconds. Load includes script dependencies, create instantiates the bridge, and attach runs its scene setup including both rig constructors. The rigs column is a subset of attach. Remaining setup covers the rest of the main scene initialization. First draw measures from initialization to the first post-draw signal, including any intervening processing. Ready to menu includes all of these phases. Positive paired deltas mean the candidate took longer.
 
 Two pairs on 471e9e8 versus b2827de reduced median combined rig setup from 641 to 38 ms. Ready-to-menu changes were +3,529 and −3,078 ms. Deploy changed by +108 and +63 ms. This small sample supports a component improvement only. No overall startup improvement was established. Script loading and the first draw interval were the largest remaining costs.
+
+## Optional smaller film-backed Web export
+
+    BELLES_RIG_ONLY=1 bash tools/bridge3d/build.sh
+
+This requires the hidden rig path from b2827de. Use the default build for full mesh rendering, art previews, the native constructor comparison and baseline revisions. Only the disposable project gets import overrides. Godot 4.7.2 discards the embedded images for the two permanently hidden commander meshes and keeps the animation sheets. The build checks both commanders before exporting. Revisit the option if either mesh becomes visible again.
+
+The uninstrumented Web data package went from 58,794,296 to 54,509,524 bytes. The only removed imported textures were the two hidden color and two hidden normal maps. All 29 shared compressed textures were byte-identical. This measures file size before HTTP compression. No device load-time result is implied.
