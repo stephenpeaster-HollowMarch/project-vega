@@ -291,12 +291,13 @@ func badge(canvas,cx:int,y:float,caption:String,tint:Color):
  canvas.label(cx+2,y+27,caption,19,tint)
 
 func paint(canvas,b):
- if left_until>b.time:
+ # On the 3D road, troop changes slam in as large numbers instead.
+ if left_until>b.time and not canvas.in_3d():
   badge(canvas,90,203+12*(left_until-b.time),"+%d SQUAD"%left_gain,CYAN)
- if right_until>b.time:
+ if right_until>b.time and not (canvas.in_3d() and right_gain>0):
   var caption:="+%d SQUAD"%right_gain if right_gain else "NO SQUAD"
   badge(canvas,450,203+10*(right_until-b.time),bonus_text if bonus_text else caption,AMBER)
- if loss_until>b.time:
+ if loss_until>b.time and not canvas.in_3d():
   badge(canvas,90,426,"−%d SQUAD"%lost,RED)
  if injury_until>b.time:
   badge(canvas,450,426,"−%d HP"%injured,RED)

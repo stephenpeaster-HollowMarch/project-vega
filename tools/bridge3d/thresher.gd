@@ -110,14 +110,18 @@ func pose(age:float,place:Vector3,size:float,rise:float,walk:float,wind:float,th
  model.position.y-=low-.05*height+height*1.1*(1-rise)
  died=root.transform
 
+# Where the drum has a slice, across the deck.
+var slots:=PackedFloat32Array()
 func roll(at:Vector3,turned:float,gap:float,half_gap:float,lift:float):
  drum_node.show()
  drum_node.scale=Vector3.ONE
  var used:=0
+ slots.clear()
  for i in drum.instance_count:
   var x:=-HALF_DECK+(i+.5)*SLICE
   if absf(x-gap)<half_gap+SLICE*.35: continue
   drum.set_instance_transform(used,Transform3D(Basis(Vector3.RIGHT,turned+(i%2)*.22),Vector3(x,at.y+RADIUS+lift,at.z)))
+  slots.append(x)
   used+=1
  drum.visible_instance_count=used
 

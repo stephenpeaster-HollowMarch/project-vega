@@ -24,6 +24,8 @@ func run():
    previous=col
   assert(columns.size()==17 and strides.size()>=5)
  var game=Game.new()
+ # The reference battle has no hit-stop, so the shown one must not pause.
+ game.knock.stops=false
  root.add_child(game)
  var scene=game.battlefield
  if not scene:
@@ -208,6 +210,7 @@ func run():
   game.steer(Vector2(270,700),true)
   var ref=Battle.new(pilot,true)
   var checkpoints=0
+  var stands=[]
   for i in 7200:
    var lane=1 if strategy==0 or ref.time>=72 or (ref.head < ref.threats.size() and ref.threats[ref.head]>560) else (0 if ref.recruits<4 else 2)
    ref.lane=lane
@@ -215,6 +218,8 @@ func run():
    if ref.charge>=1:
     game.steer(Vector2(100,900),true)
     ref.activate()
+   ref.stand_x=game.x
+   stands.append(game.x)
    ref.tick(1.0/60)
    game._physics_process(1.0/60)
    if i%30==0 or ref.result!="":
@@ -229,19 +234,24 @@ func run():
     assert(game.b.cache_number==ref.cache_number and game.b.charge==ref.charge)
     for j in count:
      var rank=count-1-j
+     # A runner shot in time takes raiders from the middle of the pack.
+     if ref.gone.has(ref.first_id+rank): continue
      var y=scene.raider_feet(ref.enemy_y(rank))
      # Test the actual projected scale across the entire approach.
      assert(scene.buffers[0][j*12+7]==0)
      var projected=scene.buffers[0][j*12+5]*(scene.ZOOM+(y-480)*scene.SLOPE)
      assert(is_equal_approx(projected,scene.depth_size(y)))
-     var expected=scene.world(270+(Battle.enemy_x(ref.kills+ref.passed+rank,true)-270)*scene.column(y),y)
+     var expected=scene.world(270+(Battle.enemy_x(ref.first_id+rank,true)-270)*scene.column(y),y)
      assert(is_equal_approx(scene.buffers[0][j*12+3],expected.x) and scene.buffers[0][j*12+11]==expected.z)
     checkpoints+=1
    if ref.result!="":break
   assert(game.history.size()>0 and ref.result!="")
   var replay=Battle.new(pilot,true)
+  var tick=0
   for code in game.history:
    replay.lane=(code-48)%3
+   replay.stand_x=stands[tick]
+   tick+=1
    if code>=51: replay.activate()
    replay.tick(1.0/60)
   assert(replay.result==ref.result and replay.kills==ref.kills and replay.time==ref.time and replay.health==ref.health)
@@ -465,8 +475,8 @@ func run():
    assert(scene.thresher.root.visible and scene.thresher.drum_node.visible and not scene.boss.visible and not scene.queen.body.visible)
    assert(scene.boss_focus.x>90 and scene.boss_focus.x<450 and scene.boss_focus.y>110 and scene.boss_focus.y<560)
    var gap_at:float=(mill.gap_x-270)*scene.STRAFE
-   for i in scene.thresher.drum.visible_instance_count:
-    assert(absf(scene.thresher.drum.get_instance_transform(i).origin.x-gap_at)>=Battle.GAP_HALF*scene.STRAFE)
+   assert(scene.thresher.slots.size()>12)
+   for slice in scene.thresher.slots: assert(absf(slice-gap_at)>=Battle.GAP_HALF*scene.STRAFE)
   assert(absf(scene.drum_row(mill)-731)<12)
  scene.follow(270,1)
  mill.boss=0

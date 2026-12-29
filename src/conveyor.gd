@@ -21,13 +21,19 @@ class Pickup:
  var blocked:=false
  # A trap costs squad members when shot, and nothing when left alone.
  var trap:=false
+ # With a full squad, soldiers have nowhere to go, so the item pays score.
+ var gem:=false
  var cost:=0
  var skill_percent:=25
  var lap:=-1
  var hit_at:=-10.0
  var broken_at:=-10.0
 
+ func points()->int:
+  return 1000 if effect==DOUBLE else effect*(50 if effect<=10 else 25)
+
  func caption()->String:
+  if gem: return "+%d PTS"%points()
   if trap: return "−%d"%cost
   if blocked:
    match effect:
@@ -42,6 +48,7 @@ class Pickup:
 
  func total(count:int)->int:
   if trap: return maxi(0,count-cost)
+  if gem: return count
   return mini(256,count*2 if effect==DOUBLE else count+maxi(0,effect))
 
 var tracks:=[[],[],[]]
@@ -55,12 +62,34 @@ var scaled:=false
 var price_scale:=1.0
 # Barrels only ride in on laps that begin after this moment.
 var traps_from:=INF
+# The gun picks the item nearest this row. A reticle can move it.
+var prefer_y:=450.0
 var traps_until:=INF
 var trap_every:=5
 var trap_scale:=1.0
 const TRAP_SHOTS:=5
 static func trap_cost(squad:int,scale:float)->int:
  return clampi(roundi((5+squad*.15)*scale),5,60)
+
+# While a boss is up no soldiers ride in. Health and skill still do.
+var closed:=false
+func set_closed(on:bool):
+ if closed==on: return
+ closed=on
+ if on: return
+ # Reopening fills the slots that have not reached the open road yet.
+ for lane in [0,2]:
+  for item:Pickup in tracks[lane]:
+   if item.y<215: item.lap=-1
+
+var maxed:=false
+func set_maxed(on:bool):
+ if maxed==on: return
+ maxed=on
+ for lane in [0,2]:
+  for item:Pickup in tracks[lane]: item.gem=maxed and pays(item)
+
+static func pays(item:Pickup)->bool: return not item.trap and (item.effect>0 or item.effect==DOUBLE)
 
 func is_trap(lap:int,i:int,lane:int,seconds:float)->bool:
  if seconds<traps_from or seconds>=traps_until: return false
@@ -76,7 +105,7 @@ func refresh_rewards(squad:int,health:int,charge:float):
    item.blocked=false
    continue
   match item.effect:
-   DOUBLE: item.blocked=squad==0
+   DOUBLE: item.blocked=squad==0 and not item.gem
    HEAL: item.blocked=health>=5
    POWER:
     item.blocked=charge>=1
@@ -107,7 +136,9 @@ func advance(seconds:float,squad:int):
    item.lap=lap
    item.trap=is_trap(lap,i,lane,seconds)
    item.maximum=(1+item.effect*2 if lane==0 else ARMOR[i])
-   item.hp=item.maximum if squad<256 else 0
+   item.hp=item.maximum if squad<256 or maxed else 0
+   item.gem=maxed and pays(item)
+   if closed and (lane==0 or item.effect>0 or item.effect==DOUBLE): item.hp=0
    item.hit_at=-10
    item.broken_at=-10
    if scaled and item.hp>0: price(item,lane,i,squad)
@@ -133,7 +164,7 @@ func select_target(lane:int):
   if item.blocked or item.hp<=0 or item.y<240 or item.y>600: continue
   # The gun only reaches a barrel once it rolls up close.
   if item.trap and (item.y<370 or item.y>540): continue
-  var distance:=absf(item.y-450)
+  var distance:=absf(item.y-prefer_y)
   if distance<best:
    best=distance
    focus[lane]=item

@@ -29,6 +29,8 @@ var pending_aim:=false
 var pending_orbital:=false
 var quality=preload("res://src/quality.gd").new()
 var sound=preload("res://src/sound.gd").new()
+var slams=preload("res://src/slams.gd").new()
+var knock=preload("res://src/knock.gd").new()
 const SOUND_BUTTON:=Rect2(68,704,404,58)
 # Every fifty soldiers the count slams onto the road once per run.
 const MARK_STEP:=50
@@ -37,6 +39,17 @@ const MARK_TIME:=1.15
 const MARK_FALL:=.15
 var mark:=0
 var marked_at:=-10.0
+
+# A full squad gets the same slam with a word instead of a number.
+var was_full:=false
+func check_max():
+ var full:bool=b.recruits>=256
+ if full and not was_full and (b.time-marked_at>MARK_TIME*.5 or b.time-marked_at<.05):
+  was_full=true
+  mark=256
+  marked_at=b.time
+  sound.milestone(300)
+ elif b.recruits<236: was_full=false
 
 func check_milestone():
  var reached:int=b.recruits/MARK_STEP*MARK_STEP
@@ -66,7 +79,7 @@ func draw_milestone():
     var dir:=Vector2.from_angle(k*2.39996)*Vector2(1,.72)
     var spot:=center+dir*(70+(210+k%7*26)*sqrt(land))+Vector2(0,150*land*land)
     draw_line(spot-dir*(26*hit+3),spot,Color("fff1b8" if k%3==0 else "ffab3d",hit),5*hit+1.5,true)
- var text:=str(mark)
+ var text:="MAX" if mark==256 else str(mark)
  var font_size:=176
  var width:=display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
  draw_set_transform(center+Vector2(0,lift),-.045*(1-land),Vector2.ONE*size)
@@ -83,6 +96,9 @@ func draw_milestone():
   var box:=PackedVector2Array([Vector2(270-half+14,478),Vector2(270+half,478),Vector2(270+half-14,520),Vector2(270-half,520)])
   draw_colored_polygon(box,Color("ff7a1f",strap))
   label(270,508,"TROOPS",30,Color(INK,strap))
+  if mark==256 and b.boss<=0:
+   draw_rect(Rect2(270-150*strap,526,300*strap,30),Color(INK,.92*strap))
+   label(270,547,"LANES NOW PAY SCORE",18,Color(GOLD,strap))
 # The chosen aim mode carries into the next run.
 var aim_manual:=false
 const AIM_BUTTON:=Rect2(402,806,132,48)
@@ -104,6 +120,7 @@ const WOBBLE:=16.0
 var hold_point:=Vector2.INF
 var steer_keys:Dictionary={}
 var run_goals:=PackedByteArray()
+var aim_rows:=PackedByteArray()
 var paused := false
 const PAUSE = Rect2(8,3,102,51)
 const RESUME = Rect2(68,448,404,72)
@@ -160,6 +177,7 @@ func _ready():
  if ProjectSettings.get_setting("bullet_belles/bridge_3d",false):
   battlefield = load("res://stage/bridge.gd").new()
   add_child(battlefield)
+  quality.apply(get_viewport())
 
  add_child(menu)
  menu.deploy.connect(func(): menu.hide(); select(0); steer(Vector2(270,700),true))
@@ -177,7 +195,7 @@ func toggle_sound():
   else: DirAccess.remove_absolute(ProjectSettings.globalize_path("user://muted.txt"))
  queue_redraw()
 
-const VICTORY_TIME:=1.25
+const VICTORY_TIME:=2.0
 const BREACH_TIME:=1.1
 var finish_time:=-1.0
 
@@ -232,6 +250,11 @@ var x := 270.0
 
 func _physics_process(dt):
  if playing and b.result=="" and not paused and not feedback.modal.visible and not feedback.capturing:
+  # Hit-stop. No battle tick passes, so recordings are unaffected.
+  if knock.hold>0:
+   knock.hold-=1
+   queue_redraw()
+   return
   if battlefield:
    if not steer_keys.is_empty():
     var direction:=int(steer_keys.has(KEY_RIGHT) or steer_keys.has(KEY_D))-int(steer_keys.has(KEY_LEFT) or steer_keys.has(KEY_A))
@@ -248,12 +271,22 @@ func _physics_process(dt):
   pending_aim=false
   pending_orbital=false
   if b.hazards: b.stand_x=x
+  if battlefield:
+   b.goal_x=clampf(formation.goal,Formation.MIN_X,Formation.MAX_X)
+   b.aim_row=aim_row if b.manual else -1.0
+   if b.belt: b.belt.prefer_y=clampf(aim_row,300,560) if b.manual else 450.0
+   aim_rows.append(int(aim_row/4) if b.manual else 0)
   var old_health = b.health
   var old_cache = b.cache_number
   b.tick(dt)
   sound.listen(b)
   check_milestone()
+  if in_3d(): check_max()
+  if in_3d():
+   slams.tick(b)
+   if b.casualties>0: throw_soldiers()
   if b.casualties or b.wounds: jolted_at=b.time
+  if b.time-b.cleared_at>=1.49 and b.time-b.cleared_at<1.51 and b.stage>0: jolted_at=b.time
   if b.result!="":
    if b.result=="Bridge secured": records.record(selected,history.size(),b.boss_entry)
    finish_time=0
@@ -270,7 +303,9 @@ func _physics_process(dt):
   portrait.update(b,old_health,old_cache)
   reactions.tick(b)
   x = formation.run(x,dt) if battlefield else Formation.advance(x,b.lane,dt)
-  if battlefield: battlefield.follow(x,dt)
+  if battlefield:
+   battlefield.holding=reticle_drag and b.manual and (steering_touch>=0 or mouse_steering)
+   battlefield.follow(x,dt)
   if b.recruits<Formation.CAPACITY:
    formation.belt_stop=-1
   elif formation.belt_stop<0:
@@ -279,6 +314,12 @@ func _physics_process(dt):
   reactions.capture(b,x,formation)
   if battlefield: reactions.gunfire.capture(b,x,battlefield)
   queue_redraw()
+
+func throw_soldiers():
+ var before:int=b.recruits+b.casualties
+ var hit:Vector2=battlefield.cam.unproject_position(battlefield.actor_world(clampf(b.hit_x,40,500),745))
+ knock.strike(b.casualties,b.casualties/float(before),b.time,battlefield.ally_spots(before),hit)
+ for body in knock.bodies: battlefield.fallen[body.slot]=knock.at+battlefield.REFILL
 
 # Trauma-style shake: squared falloff from the hits that matter. Strikes and
 # the boss are heavy, a breach is a jolt, Overdrive only hums.
@@ -290,6 +331,7 @@ func shake_at(seconds:float)->Vector2:
  var strike:float=seconds-b.orbital_at-Battle.ORBITAL_TIME
  if strike>=0 and strike<.7: trauma=maxf(trauma,1-strike/.7)
  var slam:float=seconds-marked_at-MARK_FALL
+ trauma=maxf(trauma,maxf(slams.force(seconds),knock.force(seconds)))
  if slam>=0 and slam<.45: trauma=maxf(trauma,.95*(1-slam/.45))
  for hit in [[b.last_strike,.55,1.0],[b.boss_at+.72 if b.boss>0 else -10.0,.6,.85],[jolted_at,.28,.42]]:
   var age:float=seconds-hit[0]
@@ -315,7 +357,7 @@ func loss_detail()->String:
 
 func run_tip()->String:
  if b.result=="Bridge secured":
-  if b.recruits==256 and b.rails<Battle.MAX_RAILS:
+  if b.full() and b.rails<Battle.MAX_RAILS:
    return "Charge both sides for +30% boss damage."
   return "Try the other commander for a new challenge."
  if b.result=="Boss broke through" and b.aim_lane()!=1:
@@ -335,6 +377,28 @@ func run_tip()->String:
  if not b.cache_number:
   return "Build a squad on the left, then shoot the cache."
  return "Switch to center at the two-second warning."
+
+# Dragging starts on the road and moves the reticle. Below it, a thumb still
+# steers and the reticle slides along with her.
+const RETICLE_FLOOR:=612.0
+var reticle_drag:=false
+var reticle_moved:=false
+var aim_row:=472.0
+
+func move_reticle(pos:Vector2):
+ # Find the row whose raiders stand under the finger, then the column.
+ var near:=Battle.RETICLE_NEAR
+ var far:=Battle.RETICLE_FAR
+ for i in 14:
+  var middle:=(near+far)*.5
+  if battlefield.enemy_screen(270,middle).y>pos.y: near=middle
+  else: far=middle
+ aim_row=roundf((near+far)*.5/4)*4
+ var feet:float=battlefield.raider_feet(aim_row)
+ var offset:float=(pos.x-battlefield.screen_x(270,feet))/battlefield.column(feet)
+ if absf(offset)>86: formation.goal=Formation.MIN_X if offset<0 else Formation.MAX_X
+ else: formation.goal=roundf(270+clampf(offset,-72,72)*132.0/72)
+ b.lane=0 if formation.goal<138 else 2 if formation.goal>402 else 1
 
 func toggle_aim():
  aim_manual=not aim_manual
@@ -364,6 +428,9 @@ func steer(pos: Vector2, pressed: bool):
    jolted_at=-10.0
    mark=0
    marked_at=-10.0
+   slams.reset()
+   knock.reset()
+   was_full=false
    sound.reset(b)
    reactions.gunfire.density=quality.sparks()
    sound.play("click",-8)
@@ -373,6 +440,9 @@ func steer(pos: Vector2, pressed: bool):
    playing = true
    history.clear()
    run_goals.clear()
+   aim_rows.clear()
+   aim_row=472.0
+   reticle_drag=false
    steer_keys.clear()
    feedback.reset_samples()
    pending_skill=false
@@ -397,6 +467,12 @@ func steer(pos: Vector2, pressed: bool):
   hold_point=Vector2.INF
  if battlefield:
   steer_keys.clear()
+  if in_3d() and b.manual and not choosing_gate():
+   if pressed: reticle_drag=pos.y<RETICLE_FLOOR
+   if reticle_drag:
+    reticle_moved=true
+    move_reticle(pos)
+    return
   var aim_x:float=pos.x
   # The lower screen is a fixed steering surface even as the camera travels.
   formation.goal=roundf(clampf(aim_x,Formation.MIN_X,Formation.MAX_X))
@@ -538,7 +614,7 @@ func cache_caption()->String:
  return "%d TOTAL"%total
 
 func reward_panel(item,point:Vector2)->Rect2:
- var width:=110 if item.effect==Battle.Conveyor.POWER else 94 if item.blocked else 70
+ var width:=110 if item.effect==Battle.Conveyor.POWER or item.gem else 94 if item.blocked else 70
  var px:=clampf(point.x,width*.5+3,537-width*.5)
  var top:float=item.y-81+24*(1-battlefield.supply_scale(item.y))
  return Rect2(px-width*.5,top,width,25)
@@ -557,7 +633,7 @@ func rail_panel(cx:int)->Rect2:
 func pickup_lane_at(pos:Vector2)->int:
  if pos.y<95 or pos.y>680: return -1
  var lane:=0 if pos.x<battlefield.screen_x(270,pos.y) else 2
- if b.recruits==Formation.CAPACITY:
+ if b.full():
   for side in [0,2]:
    if rail_panel(74+196*side).has_point(pos): return side
   for row in battlefield.belt_rows:
@@ -598,7 +674,8 @@ func draw_pickups(lane:int):
   if item.hp<=0:
    if age<.44: pickup_burst(p,tint,age,lane)
    continue
-  var selected_item:bool=item==b.belt.focus[lane] and b.recruits<256
+  if item.gem: tint=GOLD
+  var selected_item:bool=item==b.belt.focus[lane] and not b.full()
   var aimed:bool=selected_item and lane==b.aim_lane()
   var light:=.5+.5*sin(b.time*5+item.y*.017)
   var center:=Vector2(p.x,item.y-5)
@@ -608,7 +685,7 @@ func draw_pickups(lane:int):
   draw_arc(Vector2.ZERO,radius+3,0,TAU,24,Color(tint,.2+.12*light),8,true)
   draw_arc(Vector2.ZERO,radius+3,0,TAU,24,Color(tint,.6),2,true)
   draw_set_transform(Vector2.ZERO)
-  if b.recruits==256: continue
+  if b.full(): continue
   if selected_item:
    for sx in [-1,1]:
     for sy in [-1,1]:
@@ -628,7 +705,7 @@ func draw_pickups(lane:int):
   if opacity<=0: continue
   if item.trap: skull(Vector2(px,item.y-56*battlefield.supply_scale(item.y)*(battlefield.ZOOM+(item.y-480)*battlefield.SLOPE)),opacity)
   if not selected_item:
-   var font_size:=16 if item.effect==Battle.Conveyor.POWER else 20
+   var font_size:=16 if item.effect==Battle.Conveyor.POWER or item.gem else 20
    var baseline:float=p.y+4-(40*battlefield.supply_scale(item.y)*(battlefield.ZOOM+(item.y-480)*battlefield.SLOPE)+6 if item.trap else 0)
    var font=display_font
    draw_string_outline(font,Vector2(px-260,baseline),item.caption(),HORIZONTAL_ALIGNMENT_CENTER,520,font_size,6,Color(INK,opacity))
@@ -758,32 +835,42 @@ func draw_threats():
     draw_rect(Rect2(ground.x-wide*.2,0,wide*.4,ground.y+20),Color(Color.WHITE,.95*fade))
     boom(ground,hit,.6,190,Color("ff4de6"),Color("d23344"),30,3)
 
-# The laser shows exactly which column the next shot lands in.
+# The reticle rests on the road where it was put. The beam reaches it from
+# her barrel, and she runs until the two line up.
 func draw_laser():
  if not b.manual or b.aim_lane()!=1: return
  var from:Vector2=battlefield.muzzle(x,b.hero)
- var column:float=b.beam_x()
+ var to:Vector2=battlefield.enemy_screen(b.beam_x(),aim_row)
  var foe=b.pick_foe()
- var i:int=b.in_beam()
- var to:Vector2=battlefield.boss_focus if b.boss>0 else battlefield.enemy_screen(column,Battle.ENGAGE_Y)
- var live:bool=b.boss>0
+ var live:bool=foe!=null or b.boss>0 or b.first_marked()>=0
+ var tint:=Color("ff4f5e") if live else Color("4fe9ff")
+ draw_line(from,to,Color(tint,.18),12,true)
+ draw_line(from,to,Color(tint,.70),3,true)
+ draw_line(from,to,Color(Color.WHITE,.75),1.2,true)
+ var grabbed:=reticle_drag and (steering_touch>=0 or mouse_steering)
+ var size:=(1.18 if grabbed else 1.0)*lerpf(.8,1.15,smoothstep(300,640,aim_row))
+ var r:=30.0*size
+ reactions.glow(self,to,Vector2.ONE*r*3.4,Color(tint,.40))
+ for pass_id in 2:
+  var ink:=Color(INK,.75) if pass_id==0 else tint
+  var width:=8.0 if pass_id==0 else 4.0
+  for k in 4:
+   var turn:float=k*PI/2+PI/4+b.time*(.9 if live else .35)
+   draw_arc(to,r,turn-.52,turn+.52,12,ink,width,true)
+   var ray:=Vector2.from_angle(k*PI/2)
+   draw_line(to+ray*r*.42,to+ray*r*1.24,ink,width*.8,true)
+ draw_circle(to,4,Color.WHITE,true,-1,true)
  if foe:
-  to=battlefield.foe_screen(foe)
-  live=true
- elif i>=0:
-  to=battlefield.enemy_screen(column,b.threats[i])
-  live=true
- var tint:=Color("4fe9ff") if live else Color("8fb6c8")
- draw_line(from,to,Color(tint,.20),11,true)
- draw_line(from,to,Color(tint,.65 if live else .35),3,true)
- if live: draw_line(from,to,Color(Color.WHITE,.8),1.2,true)
- var r:=17+2*sin(b.time*8)
- draw_arc(to,r,0,TAU,32,Color(INK,.7),6,true)
- draw_arc(to,r,0,TAU,32,tint,3,true)
- for k in 4:
-  var ray:=Vector2.from_angle(k*PI/2)
-  draw_line(to+ray*(r-6),to+ray*(r+8),tint,3,true)
- draw_circle(to,2.5,Color.WHITE,true,-1,true)
+  var spot:Vector2=battlefield.foe_screen(foe)
+  draw_arc(spot,34,0,TAU,32,Color("ffcf2e"),3,true)
+ # A nudge for the first seconds: the reticle is a handle.
+ if not reticle_moved:
+  var shift:float=7*sin(b.time*5)
+  for side in [-1,1]:
+   var tip:=to+Vector2(side*(r*1.7+shift),0)
+   draw_polyline(PackedVector2Array([tip-Vector2(side*9,10),tip,tip-Vector2(side*9,-10)]),Color.WHITE,4,true)
+  bevel(Rect2(to.x-78,to.y+r*1.5,156,30),tint)
+  label(to.x,to.y+r*1.5+21,"DRAG TO AIM",16)
 
 func power_icon(power:int,center:Vector2,size:float,tint:=Color.WHITE):
  draw_texture_rect_region(battlefield.icons,Rect2(center-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(128*power,0,128,128),tint)
@@ -947,6 +1034,7 @@ func draw_boss_bonus(panel:Rect2,side:int,active:bool,tint:Color,pulse:float):
    draw_rect(Rect2(cx-43+i*14,148,12,6),BLUE if i<b.rails else Color("34445a"))
 
 func draw_full_squad(cx:int,left:bool):
+ if b.fierce and in_3d(): return # score pickups took this place
  var side:=0 if left else 2
  var active:bool=b.rail_lane==side and b.rails<Battle.MAX_RAILS
  var tint:=GOLD if active else BLUE
@@ -1096,6 +1184,32 @@ func draw_dive():
  draw_rect(Rect2(162,839,216*f,4),RED if here else Color("7ee6a1"))
 
 # A breather between stages: what was saved, what is coming.
+# The grade for the wave stamps down while she celebrates.
+func draw_rank():
+ var age:float=b.time-b.cleared_at-1.35
+ if not b.fierce or b.stage==0 or age<0 or age>2.4 or b.ranks.is_empty(): return
+ var fall:=clampf(age/.14,0,1)
+ var hit:=1-clampf((age-.14)/.4,0,1) if fall>=1 else 0.0
+ var fade:=1-smoothstep(2.1,2.4,age)
+ var rank:int=b.ranks[-1]
+ var tint:Color=[Color("ffcf2e"),Color("7ee6a1"),BLUE,Color("c3cad6")][rank]
+ var at:=Vector2(270,438)
+ draw_rect(Rect2(0,346,540,176),Color(INK,.80*fade*fall))
+ for edge in [346,519]: draw_rect(Rect2(270-270*fall,edge,540*fall,3),Color(tint,fade))
+ reactions.glow(self,at,Vector2.ONE*(260+260*hit),Color(tint,(.35+.5*hit)*fade))
+ if hit>0: draw_arc(at,70+190*(1-hit),0,TAU,48,Color(tint,hit),11*hit+1,true)
+ label(150,424,"WAVE %d"%b.stage,26,Color(Color.WHITE,fade*fall))
+ label(150,458,"RANK",26,Color(tint,fade*fall))
+ label(398,424,"SCORE",20,Color(Color.WHITE,fade*fall))
+ label(398,458,b.wave_score,30,Color(tint,fade*fall))
+ var size:=150
+ var letter:String=Battle.GRADES[rank]
+ var width:=display_font.get_string_size(letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+ draw_set_transform(at,-.06,Vector2.ONE*lerpf(4.5,1,fall*fall))
+ draw_string_outline(display_font,Vector2(-width*.5,54),letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size,26,Color(INK,fade))
+ draw_string(display_font,Vector2(-width*.5,54),letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(tint.lerp(Color.WHITE,hit),fade))
+ draw_set_transform(Vector2.ZERO)
+
 func draw_stage_banner():
  # The gates come first, then the warning for the wave behind them.
  var age:float=b.time-b.cleared_at-(6.9 if b.hazards else 0.0)
@@ -1171,17 +1285,6 @@ func draw_barrage():
  label(270,809,"MOVE!" if here else "OUT OF THE BLAST",24 if here else 19,tint)
  label(270,831,"DIRECT HIT: −1 LIFE" if here else "YOUR SQUAD STILL TAKES FIRE",15 if here else 13)
  draw_rect(Rect2(162,839,216*f,4),tint)
-
-# Losses are called out over the squad, so an attack never passes unnoticed.
-func draw_losses():
- var age:float=b.time-b.last_strike
- if age<0 or age>=1.0 or b.last_loss<=0: return
- var fade:=1-smoothstep(.65,1.0,age)
- var size:=int(lerpf(62,42,smoothstep(0,.14,age)))
- var spot:=Vector2(10,690-26*age)
- var text:="−%d TROOPS"%b.last_loss
- draw_string_outline(display_font,spot,text,HORIZONTAL_ALIGNMENT_CENTER,520,size,14,Color(INK,fade))
- draw_string(display_font,spot,text,HORIZONTAL_ALIGNMENT_CENTER,520,size,Color("ff5a4a",fade))
 
 func draw_strike():
  if in_3d() and b.stage==Battle.Boss.THRESHER:
@@ -1271,7 +1374,7 @@ func draw_boss_status():
   label(90,163,"%d s"%b.boss_countdown(),26)
   draw_rect(Rect2(372,108,156,67),INK)
   label(450,134,"WAVE %d / %d"%[b.stage+1,b.stages],17,GOLD)
-  label(450,161,"Auto center" if b.recruits==256 else "Hold center",19)
+  label(450,161,"Auto center" if b.full() else "Hold center",19)
   # A shrinking five-step bar counts down even with sound muted.
   for i in 5:
    draw_rect(Rect2(12+i*32,178,28,7),GOLD if i<b.boss_countdown() else Color("34445a"))
@@ -1347,8 +1450,8 @@ func sunbreak_header():
  for dx in [-8,8]:
   var p:=Vector2(42+dx,37)
   draw_colored_polygon(PackedVector2Array([p,p+Vector2(5,-22),p+Vector2(14,-22),p+Vector2(9,0)]),Color.WHITE)
- label(148,19,"KILLS",14,BLUE)
- label(148,43,b.kills,23)
+ label(143,19,"SCORE" if b.fierce else "KILLS",14,BLUE)
+ label(143,43,b.score() if b.fierce else b.kills,23 if b.score()<100000 else 20)
  label(270,45,"%02d:%02d"%[int(b.time)/60,int(b.time)%60],34)
  label(374,19,"SQUAD",14,BLUE)
  label(374,43,b.recruits,23)
@@ -1410,6 +1513,7 @@ func _draw():
  var accent = [GOLD,VIOLET][selected]
  if in_3d():
   battlefield.shake(shake_at(b.time) if not paused else Vector2.ZERO)
+  battlefield.cheer=finish_time if b.result=="Bridge secured" and finish_time>=0 else b.time-b.cleared_at if b.stage>0 and b.result=="" else -1.0
   battlefield.sync(b,x,formation)
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
   battlefield.fell(b,finish_time if b.result=="Bridge secured" else -1.0)
@@ -1450,12 +1554,15 @@ func _draw():
   label(x,721,PILOTS[selected].left(1),20,INK)
  if not (playing and b.result=="" and in_3d()): draw_rect(Rect2(0,0,540,95),INK)
  if playing and b.result=="" and in_3d():
+  knock.draw_light(self,b.time)
+  knock.draw_bodies(self,b.time,battlefield.HIT_SHEET)
   sunbreak_header()
   sunbreak_controls()
   draw_buttons()
   draw_gates()
-  draw_losses()
+  slams.draw(self,b.time,b.time-marked_at<MARK_TIME)
   draw_milestone()
+  draw_rank()
   draw_shell_warning()
  else:
   if playing and b.result=="":
@@ -1608,6 +1715,10 @@ func draw_summary(won:bool,accent:Color):
  draw_rect(Rect2(31,753,478,185),INK)
  var report:="Squad remaining   %d"%b.recruits if won else loss_detail()
  if won and b.rails: report+="   /   Boss damage +%d%%"%(b.rails*Battle.RAIL_PERCENT)
+ if b.fierce:
+  var marks:=""
+  for i in b.ranks.size(): marks+="   W%d %s"%[i+1,Battle.GRADES[b.ranks[i]]]
+  report="SCORE %d%s"%[b.score(),marks]
  label(270,782,report,19,accent)
  if compare:
   draw_rect(Rect2(44,795,452,78),Color("192f44"))

@@ -4,6 +4,14 @@ s=s.replace('"ensureCrossOriginIsolationHeaders":true','"ensureCrossOriginIsolat
 s=s.replace('<title>Bullet Belles</title>','<title>Bullet Belles</title>\n<meta name="claude:search" content="A playable build of Bullet Belles, a portrait 3D squad shooter. Steer Vega across a sea bridge, recruit blue soldiers from the side conveyors, hold back a red robot horde and beat the giant Dreadnought boss. Drag to move, tap the ability at the lower right, and send marked screenshots with Comment.">')
 s=s.replace('<script src="index.js"></script>','''<script>
 {
+ // The game is laid out on 540 by 960. Draw it at up to twice that, never at
+ // the full density of a dense screen, which would cost far more than it shows.
+ const density = window.devicePixelRatio || 1;
+ window.belleSharp = 2;
+ Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => {
+  const tall = Math.min(innerHeight, innerWidth * 16 / 9) || 960;
+  return Math.max(.5, Math.min(density, window.belleSharp * 960 / tall));
+ } });
  const real = window.fetch.bind(window);
  const store = (window.claude ? window.claude.use('db') : Promise.resolve(null)).catch(() => null);
  // Playtest notes stay with this page instead of leaving for another server.

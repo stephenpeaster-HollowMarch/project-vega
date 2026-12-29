@@ -155,7 +155,9 @@ func describe(game)->Dictionary:
   state.foes=b.foes.snapshot()
   state.powers=Array(b.powers.owned)
   state.strikes=b.powers.strikes
+  if b.fierce: state.score=b.score()
   state.wall=b.powers.wall
+ if game.battlefield and b.hazards: state.aims=Marshalls.raw_to_base64(game.aim_rows)
  if game.battlefield: state.steering=Marshalls.raw_to_base64(game.run_goals)
  return state
 
@@ -169,6 +171,7 @@ func open(game):
  if frame==null or frame.is_empty():
   push_error("Game frame capture failed")
   return
+ if frame.get_width()!=540: frame.resize(540,960,Image.INTERPOLATE_LANCZOS)
  frame.convert(Image.FORMAT_RGB8)
  markup.load_frame(frame)
  choose(false)

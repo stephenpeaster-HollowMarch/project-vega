@@ -32,12 +32,14 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
  var clean:=0
  var clipped:=0
  var crushed:=0
+ var scores:=[]
  while b.result=="" and b.time<480:
   var bossy:bool=b.boss>0 or b.time>=b.boss_at-1
   if b.time-last>=delay:
    last=b.time
    b.lane=1 if bossy or b.seconds_to_line()<1.9 or b.time<b.stage_from else (0 if b.recruits<8 else 2)
-   if b.recruits==256 and not bossy: b.lane=b.rail_lane if b.rail_lane>=0 else 1
+   # Score only while the horde is thin.
+   if b.recruits==256 and not bossy: b.lane=int(b.time/2)%2*2 if b.seconds_to_line()>=2.4 and b.alive()<150 else 1
    if not b.powers.offers.is_empty(): b.lane=gate
    if dodges:
     if b.lane!=1 and b.belt.focus[b.lane] and b.belt.focus[b.lane].trap: b.lane=1
@@ -68,6 +70,7 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
   b.tick(1.0/60)
   if b.boss>0: killed[act]+=b.casualties
   wounds+=b.wounds
+  if b.ranks.size()>scores.size(): scores.append([b.wave_score,Battle.GRADES[b.ranks[-1]]])
   if b.boss>0 and b.stage==1 and entry==0: entry=b.recruits
   if b.boss>0 and b.stage==2 and third==0: third=b.recruits
   if b.stage==2 and b.last_strike==b.time:
@@ -77,7 +80,7 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
   if b.stage==1 and b.last_strike==b.time:
    if b.last_dodge==b.time: dodged+=1
    else: hits+=1
- return {"won":b.result=="Bridge secured","stage":b.stage,"time":snappedf(b.time,.1),"hits":hits,"dodged":dodged,"killed":killed,"wounds":wounds,"hp":b.health,"entry":entry,"third":third,"drums":[clean,clipped,crushed],"squad":b.recruits,"picked":b.picked}
+ return {"won":b.result=="Bridge secured","stage":b.stage,"time":snappedf(b.time,.1),"hits":hits,"dodged":dodged,"killed":killed,"wounds":wounds,"hp":b.health,"entry":entry,"third":third,"drums":[clean,clipped,crushed],"squad":b.recruits,"picked":b.picked,"scores":scores}
 
 func _init():
  # Single-wave recordings predate the Nyx boss damage bonus.

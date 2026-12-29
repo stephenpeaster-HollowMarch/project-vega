@@ -141,6 +141,8 @@ func run():
  game.b.boss_y=game.Battle.LINE
  game.b.strike_left=.4
  scene.sync(game.b,game.x,game.formation)
+ # The bonus panels belong to the older rules, which recordings still use.
+ game.b.fierce=false
  for side in [0,2]:
   var panel:Rect2=game.rail_panel(74+196*side)
   for gun in [-1,1]:
@@ -152,6 +154,7 @@ func run():
    touch(0,p,false)
  game.b.boss=0
  assert(game.rail_panel(74).position.y==273)
+ game.b.fierce=true
  # Mouse follows the same ownership rule.
  fresh()
  click(Vector2(450,900),true)

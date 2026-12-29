@@ -201,14 +201,54 @@ var strike_lane:=1
 var dive_lane:=1
 var last_dodge:=-10.0
 
+const BELT_CLEAR:=7.5
+# Plasma bolts pass through more of a dense horde than tracers do.
+const PIERCE:=1.35
+# No soldiers arrive during a boss fight, so every boss carries less armor.
+const LEAN:=[.68,.70,.72]
+# The first wave meets killers too, later and less often than the second.
+const EARLY_KILLERS:=12.0
+const EARLY_PACE:=1.7
+func killer_pace()->float: return tune.pace*(EARLY_PACE if stage==0 else 1.0)
+func has_killers()->bool: return hazards and (stage==1 or stage==0 and fierce)
+
+# Score. Every wave is ranked on its own, against a par for that wave.
+const KILL_POINTS:=10
+const BOSS_POINTS:=3000
+const FAST_BOSS:=60.0 # seconds under which a boss kill pays extra
+const TROOP_POINTS:=10
+const LIFE_POINTS:=400
+const PAR:=[56000,52000,57000]
+const GRADES:=["S","A","B","C"]
+var scored:=0
+var bonus_points:=0
+var banked:=0
+var kills_banked:=0
+var ranks:=PackedInt32Array()
+var wave_score:=0
+
+func live_score()->int: return (kills-kills_banked)*KILL_POINTS+bonus_points
+func score()->int: return banked+live_score()
+
+static func rank_for(points:int,wave:int)->int:
+ var part:=points/float(PAR[wave])
+ return 0 if part>=1.0 else 1 if part>=.85 else 2 if part>=.7 else 3
+
+func close_wave():
+ wave_score=live_score()+BOSS_POINTS+maxi(0,roundi((FAST_BOSS-(time-boss_at))*60))+recruits*TROOP_POINTS+health*LIFE_POINTS
+ ranks.append(rank_for(wave_score,mini(stage,2)))
+ banked+=wave_score
+ kills_banked=kills
+ bonus_points=0
+
 func advance_stage():
+ kills+=alive()
+ close_wave()
  stage+=1
  cleared_at=time
  stage_from=time+(GATE_REST if hazards else STAGE_REST)
  if hazards: powers.draw(hash([kills,roundi(time*60),recruits]))
  boss_at=stage_from+STAGE_LENGTH
- # The last of the wave falls with its boss.
- kills+=alive()
  first_id+=threats.size()-head
  gone.clear()
  threats.clear()
@@ -223,12 +263,12 @@ func advance_stage():
  boss_push=0
  strike_left=0
  interrupted_strike=0
- boss_max=[ASSAULT_BOSS_HP,QUEEN_HP,THRESHER_HP][stage]*tune.boss
+ boss_max=[ASSAULT_BOSS_HP,QUEEN_HP,THRESHER_HP][stage]*tune.boss*(LEAN[stage] if fierce else 1.0)
  boss_speed=[BOSS_SPEED,QUEEN_SPEED,THRESHER_SPEED][stage]
  strike_time=[ASSAULT_STRIKE_TIME,QUEEN_STRIKE_TIME,THRESHER_STRIKE_TIME][stage]
  if fierce: strike_time=FIERCE_TIME[stage]
  foes=Foes.new()
- # Squad killers and barrels belong to the second wave alone.
+ # Barrels belong to the second wave alone. Its killers come at full pace.
  if hazards and stage==1:
   foes.begin(stage_from,tune.pace)
   belt.traps_from=stage_from
@@ -251,7 +291,7 @@ func set_level(value:int):
  level=clampi(value,0,2) as Level
  tune=TUNING[level]
  if not assault: return
- boss_max=ASSAULT_BOSS_HP*tune.boss
+ boss_max=ASSAULT_BOSS_HP*tune.boss*(LEAN[0] if fierce else 1.0)
  belt.price_scale=tune.price
  belt.advance(time,recruits)
  sync_targets()
@@ -261,7 +301,7 @@ func set_assault(on:bool):
  stages=3 if on else 1
  hazards=on
  fierce=on
- boss_max=ASSAULT_BOSS_HP if on else BOSS_HP
+ boss_max=ASSAULT_BOSS_HP*LEAN[0] if on else BOSS_HP
  strike_time=FIERCE_TIME[0] if on else STRIKE_TIME
  if belt: belt.scaled=on
 
@@ -394,12 +434,30 @@ func fell_raider(i:int):
 func stand()->float: return stand_x if stand_x<INF else 74.0+196*lane
 
 # The road spans the raiders' columns, so her place on it picks a column.
-func beam_x()->float: return 270+clampf((stand()-270)/132.0,-1,1)*72
+func beam_x()->float:
+ var at:=goal_x if reticle() and goal_x<INF else stand()
+ return 270+clampf((at-270)/132.0,-1,1)*72
 
 func set_manual(on:bool): manual=on
 
+# The reticle: a column that comes from where she is heading, and a row up the
+# road. Without one, aim falls back to the column she stands in.
+const RETICLE_FAR:=300.0
+const RETICLE_NEAR:=590.0
+const RETICLE_REACH:=74.0
+var goal_x:=INF
+var aim_row:=-1.0
+func reticle()->bool: return manual and aim_row>0
+
+func in_reticle(i:int,wide:float)->bool:
+ return absf(threats[i]-aim_row)<=RETICLE_REACH and absf(enemy_x(first_id+i-head,true)-beam_x())<=wide
+
 # Losses from a blast. A commander without a squad takes the hit herself.
-func hurt(count:int):
+# at_x is where it landed, in the commander's own coordinates. The view uses
+# it to pick which soldiers are thrown.
+var hit_x:=270.0
+func hurt(count:int,at_x:float):
+ hit_x=at_x
  if recruits>0:
   var loss:=mini(recruits,ceili(count*powers.loss_scale()))
   recruits-=loss
@@ -419,20 +477,21 @@ func wound():
 func foe_value(share:float,extra:int)->int: return ceili((extra+recruits*share)*tune.strike)
 
 func tick_foes(dt:float):
- if stage!=1 or not hazards: return
+ if not has_killers(): return
+ if stage==0 and foes.next_runner==INF: foes.begin(EARLY_KILLERS,killer_pace())
  while not foes.blasts.is_empty() and time-foes.blasts[0].at>1.2: foes.blasts.pop_front()
  if boss>0 or time>=boss_at-3:
-  # The Queen has the deck to herself.
+  # A boss has the deck to itself.
   if boss>0 and not foes.active.is_empty():
    for foe in foes.active: foes.burst(3 if foe.kind==Foes.Kind.WALKER else 2,foe.x,foe.y,time,false)
    foes.active.clear()
  else:
   var rate:=shot_damage()/shot_interval()
   if time>=foes.next_walker:
-   foes.next_walker+=Foes.WALKER_GAP*tune.pace
+   foes.next_walker+=Foes.WALKER_GAP*killer_pace()
    foes.enlist(Foes.Kind.WALKER,time,roundi(rate*1.5))
   if time>=foes.next_runner:
-   foes.next_runner+=Foes.RUNNER_GAP*tune.pace
+   foes.next_runner+=Foes.RUNNER_GAP*killer_pace()
    foes.enlist(Foes.Kind.RUNNER,time,roundi(rate*.34),threats[head] if head<threats.size() else 330.0)
  for foe:Foes.Foe in foes.active.duplicate():
   if foe.kind==Foes.Kind.WALKER:
@@ -451,7 +510,7 @@ func tick_foes(dt:float):
     foes.active.erase(foe)
     foes.burst(1,foe.x,foe.y,time,true)
     var beside:=absf(270+(foe.x-270)*132.0/72-stand())<58
-    hurt(foe_value(.12,3))
+    hurt(foe_value(.12,3),270+(foe.x-270)*132.0/72)
     if fierce and beside and wounds==0: wound()
  for shell:Foes.Shell in foes.shells.duplicate():
   if time<shell.lands: continue
@@ -460,9 +519,9 @@ func tick_foes(dt:float):
   foes.burst(0,shell.x,LINE,time,close)
   if fierce:
    # Shrapnel always finds someone. A direct hit also wounds the commander.
-   hurt(foe_value(.13 if close else .05,3))
+   hurt(foe_value(.13 if close else .05,3),shell.x)
    if close and recruits+casualties>0: wound()
-  elif close: hurt(foe_value(.16,4))
+  elif close: hurt(foe_value(.16,4),shell.x)
 
 # Auto fire deals with the nearest danger. Aimed fire takes what is in the beam.
 func pick_foe()->Foes.Foe:
@@ -530,10 +589,13 @@ func hit_pickup(damage:int):
   if item.hp==0:
    trap_hit=time
    foes.burst(4,74.0+196*fired_lane,item.y,time,true)
-   hurt(item.cost)
+   hurt(item.cost,74.0+196*fired_lane)
   sync_targets()
   return
- if item.hp==0:
+ if item.hp==0 and item.gem:
+  scored=item.points()
+  bonus_points+=scored
+ elif item.hp==0:
   var before:=recruits
   recruits=item.total(before)
   gained=recruits-before
@@ -555,12 +617,16 @@ func cache_total()->int:
  if belt: return belt.focus[2].total(recruits) if belt.focus[2] else recruits
  return mini(256,recruits+33 if reward()=="+33" else recruits*2)
 
+# A full squad once ended all shopping. Now the lanes pay score instead.
+func full()->bool: return recruits==256 and not fierce
+
 func aim_lane() -> int:
- return 1 if recruits==256 or (belt and lane!=1 and not belt.focus[lane]) else lane
+ return 1 if full() or (belt and lane!=1 and not belt.focus[lane]) else lane
 
 func charge_rail(dt:float):
  if not rails_enabled or rails==MAX_RAILS: return
- if recruits<256:
+ # Score lanes replaced the rail bonus for a full squad.
+ if recruits<256 or fierce:
   rail_time=0
   return
  if rail_lane<0: rail_lane=0 if lane==2 else 2
@@ -601,11 +667,19 @@ func cache_window()->CacheWindow:
 
 # The Dreadnought towers over the raiders, so it can be hit at any distance.
 func has_target()->bool:
+ if reticle() and aim_lane()==1 and first_marked()>=0: return true
  if aim_lane()==1 and pick_foe(): return true
  if aim_lane()!=1 or boss>0 or engage_y<=0: return true
  return head<threats.size() and threats[head]>=engage_y
 
 # Index of the first raider standing in the laser, or -1.
+func first_marked()->int:
+ var wide:=Foes.BEAM*powers.beam_scale()
+ for i in range(head,threats.size()):
+  if threats[i]<maxf(RETICLE_FAR,aim_row-RETICLE_REACH): return -1
+  if not gone.has(first_id+i-head) and in_reticle(i,wide): return i
+ return -1
+
 func in_beam()->int:
  var line:=beam_x()
  var wide:=Foes.BEAM*powers.beam_scale()
@@ -651,10 +725,21 @@ func shoot():
   target = threats[head] if head < threats.size() and threats[head]>=engage_y else boss_y if boss > 0 else 115.0
   # Raiders are ordered front to back. Stop at the first one out of range.
   var hit := 0
-  var reach:=maxi(1,floori(damage*powers.reach_scale()*(RAILGUN if stages>2 and hero==Hero.NYX else 1.0)/toughness()))
+  var reach:=maxi(1,floori(damage*powers.reach_scale()*((RAILGUN*(PIERCE if fierce else 1.0)) if stages>2 and hero==Hero.NYX else 1.0)/toughness()))
   var line:=beam_x()
   var wide:=Foes.BEAM*powers.beam_scale()
   var i:=head
+  # Whatever sits under the reticle falls first, at longer range than usual.
+  if reticle():
+   while hit<reach and i<threats.size() and threats[i]>=maxf(RETICLE_FAR,aim_row-RETICLE_REACH):
+    if not gone.has(first_id+i-head) and in_reticle(i,wide):
+     if hit<MAX_TRACERS:
+      impact_ids[hit]=first_id+i-head
+      impact_y[hit]=enemy_y(i-head)
+     fell_raider(i)
+     hit+=1
+    i+=1
+   i=head
   while hit<reach and i<threats.size() and threats[i]>=engage_y:
    var id:=first_id+i-head
    if gone.has(id) or (manual and absf(enemy_x(id,true)-line)>wide):
@@ -695,12 +780,15 @@ func shoot():
    boss = maxf(0, boss - damage)
    if boss == 0:
     if stage+1<stages: advance_stage()
-    else: result = "Bridge secured"
+    else:
+     close_wave()
+     result = "Bridge secured"
 
 func tick(dt: float):
  if result != "":
   return
  gained=0
+ scored=0
  bonus=""
  opened=false
  casualties=0
@@ -708,6 +796,10 @@ func tick(dt: float):
  time += dt
  charge = minf(1, charge + dt * powers.charge_scale() / CHARGE_TIME)
  if belt:
+  # Closed early enough that the last soldiers roll past before he arrives.
+  if fierce:
+   belt.set_closed(time>=boss_at-BELT_CLEAR)
+   belt.set_maxed(recruits==256)
   belt.advance(time,recruits)
   sync_targets()
  charge_rail(dt)
@@ -737,7 +829,7 @@ func tick(dt: float):
    shoot()
    volley += shot_interval()
   else: volley=0 # Ready to fire on the tick a raider comes into range.
- if recruits==256 and rail_lane<0 and rails_enabled:
+ if recruits==256 and rail_lane<0 and rails_enabled and not fierce:
   rail_lane=0 if lane==2 else 2
  while head < threats.size() and threats[head] >= LINE:
   head += 1
@@ -747,6 +839,7 @@ func tick(dt: float):
   if recruits > 0:
    rail_time=0
    casualties+=1
+   hit_x=stand()
    recruits -= 1
   else:
    wounds+=1
@@ -778,6 +871,7 @@ func tick(dt: float):
     last_loss=loss
     recruits-=loss
     casualties+=loss
+    hit_x=mark_x if stage==Boss.DREADNOUGHT else 74.0+196*strike_lane if stage==Boss.HIVE_QUEEN else (stand()+ (190.0 if gap_x<270 else -190.0))
     rail_time=0
     if struck():
      health-=1
@@ -803,6 +897,7 @@ var last_mark:=270.0
 # Turns the fierce rules off for older recordings and single-rule tests.
 func set_fierce(on:bool):
  fierce=on
+ if stage==0 and assault: boss_max=ASSAULT_BOSS_HP*tune.boss*(LEAN[0] if on else 1.0)
  strike_time=FIERCE_TIME[stage] if on else [ASSAULT_STRIKE_TIME,QUEEN_STRIKE_TIME,THRESHER_STRIKE_TIME][stage]
 
 func strike_pace()->float:

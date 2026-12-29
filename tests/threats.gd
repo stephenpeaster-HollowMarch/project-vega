@@ -1,5 +1,6 @@
 extends SceneTree
 const Battle=preload("res://src/battle.gd")
+const Conveyor=preload("res://src/conveyor.gd")
 const Foes=preload("res://src/foes.gd")
 const Powers=preload("res://src/powers.gd")
 
@@ -27,14 +28,38 @@ func alone(b:Battle):
  b.wave=-1e6
 
 func _init():
- # The first wave has no squad killers and no barrels.
+ # The first wave starts calm, then a few squad killers join. No barrels.
  var calm:Battle=Battle.new(0,true)
- while calm.time<40 and calm.result=="":
+ var killers:=0
+ while calm.time<60 and calm.result=="":
   calm.recruits=maxi(calm.recruits,40)
+  calm.health=5
   calm.tick(1.0/60)
-  assert(calm.foes.active.is_empty() and calm.foes.shells.is_empty())
+  if calm.time<Battle.EARLY_KILLERS: assert(calm.foes.active.is_empty() and calm.foes.shells.is_empty())
+  killers=maxi(killers,calm.foes.count)
   for lane in [0,2]:
    for item in calm.belt.tracks[lane]: assert(not item.trap)
+ assert(killers>=3 and killers<=9)
+ # No soldiers ride in while a boss is up. Health and skill still do, and the
+ # belts fill again after he falls.
+ calm.time=Battle.BOSS_AT-Battle.BELT_CLEAR
+ calm.boss=1e9
+ var helpers:=0
+ for i in 60*20:
+  calm.health=5
+  calm.recruits=60
+  calm.strike_left=99
+  calm.tick(1.0/60)
+  if i<60*8: continue
+  for lane in [0,2]:
+   for item in calm.belt.tracks[lane]:
+    if item.hp<=0 or item.y>560: continue
+    assert(lane==2 and (item.effect==Conveyor.HEAL or item.effect==Conveyor.POWER))
+    helpers+=1
+ assert(helpers>0)
+ calm.belt.set_closed(false)
+ for i in 60*6: calm.belt.advance(calm.time+i/60.0,60)
+ assert(calm.belt.tracks[0].any(func(item): return item.hp>0))
  # A shell marks where she stood. Standing still costs allies, moving does not.
  for moves in [false,true]:
   var b:=wave_two()
@@ -143,5 +168,5 @@ func _init():
   two.draw(seed_value)
   assert(one.offers==two.offers)
   assert(one.offers[0]!=one.offers[1] and one.offers[1]!=one.offers[2] and one.offers[0]!=one.offers[2])
- print("Passed calm first wave, shells, runners, barrels, aimed fire, powers and gate checks.")
+ print("Passed early killers, closed belts, shells, runners, barrels, aimed fire, powers and gate checks.")
  quit()

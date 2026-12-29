@@ -161,8 +161,8 @@ func legs_only(bone:int)->float:
 # Firing stances. Places are fractions of her height from the spot she holds:
 # x to her right, y up, z back toward the camera. Angles are in radians.
 const STANCES:=[
- {"name":"HIP POP","hips":Vector3(-.045,-.012,0),"yaw":.12,"roll":-.20,"left":Vector3(-.055,0,.02),"right":Vector3(.115,0,-.075),"toes":[.15,-.55],"heel":.5,
-  "spine":Vector3(-.10,-.22,.20),"head":Vector3(.04,.10,.10),"rh":Vector3(.150,.735,-.235),"lh":null,"gun":Vector3(.03,-.04,0)},
+ {"name":"HIP POP","hips":Vector3(-.045,-.012,0),"yaw":-.10,"roll":-.19,"left":Vector3(-.060,0,-.030),"right":Vector3(.110,0,.030),"toes":[.18,-.60],"heel":.0,
+  "spine":Vector3(-.09,-.10,.17),"head":Vector3(.02,.05,.09),"rh":Vector3(.105,.690,-.150),"lh":Vector3(.050,.715,-.325),"gun":Vector3(.03,.03,0)},
  {"name":"SIDE-ON","hips":Vector3(0,-.030,.02),"yaw":-1.05,"roll":0.0,"left":Vector3(-.03,0,-.135),"right":Vector3(.045,0,.150),"toes":[-.25,-1.25],"heel":0.0,
   "spine":Vector3(-.16,.10,0.0),"head":Vector3(-.02,.72,-.04),"rh":Vector3(.085,.765,-.150),"lh":Vector3(.045,.775,-.330),"gun":Vector3(.02,0,0)},
  {"name":"LOW LUNGE","hips":Vector3(-.030,-.060,.02),"yaw":-.30,"roll":.05,"left":Vector3(-.120,0,-.120),"right":Vector3(.130,0,.130),"toes":[.20,-.75],"heel":0.0,
@@ -170,6 +170,9 @@ const STANCES:=[
  {"name":"GLANCE BACK","hips":Vector3(.030,-.010,0),"yaw":1.05,"roll":.13,"left":Vector3(-.045,0,.105),"right":Vector3(.030,0,-.045),"toes":[1.15,.75],"heel":0.0,
   "spine":Vector3(-.10,.75,.05),"head":Vector3(-.02,2.05,.06),"rh":Vector3(.120,.770,-.300),"lh":null,"gun":Vector3(.04,-.03,0)}]
 var stance:=0
+# The victory spin: one full turn and a jump, gun held high.
+const CHEER_TIME:=1.35
+var cheer:=-1.0
 var rest_turn:={}
 
 func at(spot:Vector3)->Vector3: return root.global_position+spot*HEIGHT
@@ -181,6 +184,12 @@ func pose(move,seconds:float=0.0,kick:float=0.0,lean:float=0.0):
  var breath:=sin(seconds*2.2)
  skeleton.reset_bone_poses()
  model.position=Vector3.ZERO
+ root.rotation=Vector3.ZERO
+ var joy:=0.0
+ var leap:=0.0
+ if cheer>=0 and cheer<CHEER_TIME:
+  joy=smoothstep(0,.16,cheer)*(1-smoothstep(CHEER_TIME-.22,CHEER_TIME,cheer))
+  leap=sin(PI*clampf((cheer-.18)/.80,0,1))
  if rest_turn.is_empty():
   for name in ["LeftFoot","RightFoot","LeftToeBase","RightToeBase","Head","Hips"]: rest_turn[name]=world_turn(name)
   rest_hips=place_of("Hips")-root.global_position
@@ -193,6 +202,9 @@ func pose(move,seconds:float=0.0,kick:float=0.0,lean:float=0.0):
  model.position+=at(hip)+Vector3(rest_hips.x*0,rest_hips.y,0)-place_of("Hips")
  for side in ["Left","Right"]:
   var foot:Vector3=s[side.to_lower()]
+  # Knees tuck in the air, one higher than the other.
+  foot.y+=leap*(.17 if side=="Right" else .06)
+  foot.z+=leap*(.10 if side=="Right" else .03)
   var ankle:float=.043+(.035*s.heel if side=="Right" else 0.0)
   var knee:=Vector3.FORWARD.rotated(Vector3.UP,s.toes[0 if side=="Left" else 1])
   reach(side+"UpLeg",side+"Leg",side+"Foot",at(foot+Vector3(0,ankle,0)),knee)
@@ -217,9 +229,9 @@ func pose(move,seconds:float=0.0,kick:float=0.0,lean:float=0.0):
  # Recoil runs up the arm that holds the gun.
  var recoil:=Vector3(0,.012,.030)*kick
  var chest:=(place_of("Spine2")-at(Vector3(0,.72,0)))/HEIGHT*.6
- var right:Vector3=at(s.rh+chest+recoil)
+ var right:Vector3=at((s.rh as Vector3).lerp(Vector3(.135,1.01,-.045),joy)+chest+recoil)
  reach("RightArm","RightForeArm","RightHand",right,Vector3(.75,-1,.35))
- if s.lh!=null: reach("LeftArm","LeftForeArm","LeftHand",at(s.lh+chest+recoil),Vector3(-.75,-1,.1))
+ if s.lh!=null: reach("LeftArm","LeftForeArm","LeftHand",at((s.lh as Vector3).lerp(Vector3(-.175,1.0,-.03),joy)+chest+recoil),Vector3(-.75,-1,.1))
  else:
   # The free hand rests on her hip and lifts for balance as she runs.
   var perch:=place_of("LeftUpLeg").lerp(place_of("Hips"),.15)+Vector3(-.052,.075,-.015)*HEIGHT
@@ -227,9 +239,12 @@ func pose(move,seconds:float=0.0,kick:float=0.0,lean:float=0.0):
   reach("LeftArm","LeftForeArm","LeftHand",perch.lerp(swing_out,power),Vector3(-1,-.15,.9))
  for i in 2: legs[i].foot.global_position=place_of(["RightFoot","LeftFoot"][i])
  spine.global_position=place_of("Spine2")
- gun.rotation=s.gun+Vector3(kick*.10,0,-lean*.1)
+ gun.rotation=s.gun+Vector3(kick*.10+1.05*joy,0,-lean*.1)
  gun.global_position=place_of("RightHand")-gun.global_basis*GRIP
  trail(seconds,kick)
+ if joy>0:
+  root.rotation.y=TAU*smoothstep(.12,.98,cheer)
+  root.position.y+=leap*1.55
 const GRIP:=Vector3(0,-.12,.03)
 var rest_hips:Vector3
 

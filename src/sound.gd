@@ -83,6 +83,7 @@ func listen(b):
   if b.firing_squad>0: play("squad",-26+9*sqrt(b.firing_squad/256.0),1.0,.09)
   if b.impact_count>0: play("crunch",-21+minf(6,b.impact_count*.5),1.0,.16)
  if b.gained>0 and not (b.powers.count(5)>0 and b.gained==1 and b.fired_lane==1): play("pickup",-9 if b.opened else -14,1.0 if b.opened else 1.18,.02)
+ elif b.scored>0: play("pickup",-8,1.32)
  elif b.bonus!="": play("pickup",-8,.86)
  if b.last_strike!=seen.strike:
   seen.strike=b.last_strike

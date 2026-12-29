@@ -110,13 +110,20 @@ func enemy_screen(px:float,y:float)->Vector2:
 
 var lean:=0.0
 var last_x:=270.0
+# While a finger holds the reticle the camera waits, so the reticle stays put
+# and she runs across the view to line up with it.
+var holding:=false
+var recover:=0.0
 func follow(x:float,dt:float):
  var speed:=clampf((x-last_x)/maxf(.001,dt*950),-1,1)
  lean=lerpf(lean,speed,1-exp(-dt*11))
  last_x=x
  # Bound the lead during reversals so the player never outruns the view.
  var goal:=(x-270)*STRAFE
- cam.position.x=clampf(lerpf(cam.position.x,goal,1-exp(-dt*13)),goal-1.85,goal+1.85)
+ recover=4.6 if holding else maxf(0,recover-dt*9)
+ var slack:=maxf(1.85,recover)
+ var pace:=0.0 if holding else 5.0 if recover>1.85 else 13.0
+ cam.position.x=clampf(lerpf(cam.position.x,goal,1-exp(-dt*pace)),goal-slack,goal+slack)
 
 # Offset the lens for impacts. Overlays move with it through the canvas, and
 # the curve depends only on battle time, so frozen frames stay frozen.
@@ -249,7 +256,94 @@ func supply_tracks():
   node.multimesh=batch
   supplies.add_child(node)
  init_mines()
+ init_slats()
+ init_gems()
  scroll_supplies(0)
+
+# The belts are chains of steel plates that really travel, at the exact pace
+# of the items they carry. One mesh slides by up to one repeat and wraps.
+const SLAT:=1.15
+const SLAT_REPEAT:=4
+var slats:=MeshInstance3D.new()
+
+# Score pickups: a cut golden gem over a lit pad.
+var gems:=MultiMesh.new()
+func init_gems():
+ var st:=surface()
+ contact(st,Vector3(-.2,-.06,.11),Vector3(1.2,0,1.1))
+ drum(st,Vector3.ZERO,1.02,.22,Color("16181f"))
+ drum(st,Vector3.UP*.22,.84,.10,Color("ffb21f"))
+ var rim:=[]
+ for i in 8: rim.append(Vector3(cos(i*TAU/8)*.92,1.75,sin(i*TAU/8)*.92))
+ for i in 8:
+  var a:Vector3=rim[i]
+  var c:Vector3=rim[(i+1)%8]
+  var tone:=Color("ffcf2e") if i%2==0 else Color("ff9d1a")
+  var crown_a:=Vector3(a.x*.55,2.25,a.z*.55)
+  var crown_c:=Vector3(c.x*.55,2.25,c.z*.55)
+  for face in [[Vector3(0,.55,0),c,a,tone],[a,c,crown_a,tone.lightened(.35)],[c,crown_c,crown_a,tone.lightened(.5)],[crown_a,crown_c,Vector3(0,2.25,0),Color("fff6cf")]]:
+   st.set_color(face[3])
+   st.set_normal((face[2]-face[0]).cross(face[1]-face[0]).normalized())
+   for k in 3: st.add_vertex(face[k])
+ st.index()
+ gems.transform_format=MultiMesh.TRANSFORM_3D
+ gems.use_colors=true
+ gems.mesh=st.commit()
+ var paint:=StandardMaterial3D.new()
+ paint.vertex_color_use_as_albedo=true
+ paint.vertex_color_is_srgb=true
+ paint.metallic=.25
+ paint.roughness=.22
+ paint.cull_mode=BaseMaterial3D.CULL_DISABLED
+ gems.mesh.surface_set_material(0,paint)
+ gems.instance_count=ROWS*2
+ gems.visible_instance_count=0
+ var node:=MultiMeshInstance3D.new()
+ node.multimesh=gems
+ supplies.add_child(node)
+var slat_speed:=0.0
+func init_slats():
+ var paint:=ShaderMaterial.new()
+ paint.shader=preload("res://stage/slat.gdshader")
+ var far:=world(270,DECK_TOP+16).z
+ paint.set_shader_parameter("far_edge",far)
+ var st:=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ st.set_material(paint)
+ slat_speed=(world(270,600).z-world(270,400).z)/200.0*Battle.Conveyor.SPEED
+ var wide:=2.52
+ var many:=int((world(270,960).z-far)/SLAT)+SLAT_REPEAT*2
+ for side in [-1,1]:
+  var lamp:=Color("35d6ff") if side<0 else Color("ffab2e")
+  var mid:float=side*10.30
+  for i in many:
+   var z:=far+(i-SLAT_REPEAT)*SLAT
+   var marked:=i%SLAT_REPEAT==0
+   var steel:=Color("59616f") if i%2==0 else Color("4c5462")
+   var back:=z+.10
+   var front:=z+SLAT-.10
+   slat_quad(st,mid-wide,mid+wide,back,front-.16,.13,.13,steel)
+   # A bright lip and a dark drop give each plate its thickness.
+   slat_quad(st,mid-wide,mid+wide,front-.16,front-.06,.13,.12,steel.lightened(.42))
+   slat_quad(st,mid-wide,mid+wide,front-.06,front+.10,.12,.02,Color("14171f"))
+   for end in [-1,1]:
+    # Side links with a bolt run along both edges.
+    var x:float=mid+end*(wide-.20)
+    slat_quad(st,x-.17,x+.17,back+.08,front-.24,.15,.15,Color("20242e"))
+    slat_quad(st,x-.07,x+.07,back+.26,front-.46,.16,.16,Color("c3cad6"))
+   if marked:
+    # An arrow on every fourth plate points down the road.
+    for step in 5:
+     var half:=1.15*(1-step/5.0)
+     slat_quad(st,mid-half,mid+half,back+.10+step*.12,back+.22+step*.12,.155,.155,lamp)
+ slats.mesh=st.commit()
+ slats.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ add_child(slats)
+
+func slat_quad(st:SurfaceTool,left:float,right:float,z1:float,z2:float,h1:float,h2:float,tint:Color):
+ var corners:=[Vector3(left,h1,z1),Vector3(right,h1,z1),Vector3(left,h2,z2),Vector3(right,h2,z2)]
+ st.set_color(tint)
+ for k in [0,1,2,2,1,3]: st.add_vertex(corners[k])
 
 # Barrels of trouble: one drum shape for both lanes.
 var mines:=MultiMesh.new()
@@ -286,8 +380,10 @@ func init_mines():
 func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
  var counts:=[0,0]
  var traps:=0
+ var jewels:=0
  var nearest:=INF
  tread.set_shader_parameter("clock",seconds)
+ slats.position.z=fposmod(seconds*slat_speed,SLAT*SLAT_REPEAT)
  for material in supply_materials: material.set_shader_parameter("clock",seconds)
  for i in ROWS:
   var y:=Battle.Conveyor.position_at(i,seconds)
@@ -313,6 +409,13 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
     state.g=1-float(item.hp)/item.maximum
     state.b=1 if items.focus[lane]==item else 0
    var pos:=world(supply_x(lane,row),row)+Vector3.UP*(.1-3.9*(1-lift))
+   if items and items.tracks[lane][i].gem:
+    var item:Battle.Conveyor.Pickup=items.tracks[lane][i]
+    var struck:=clampf(1-(seconds-item.hit_at)/.12,0,1)
+    gems.set_instance_transform(jewels,Transform3D(basis.rotated(Vector3.UP,seconds*2.4+i).scaled(Vector3.ONE*(1+.07*struck)),pos))
+    gems.set_instance_color(jewels,Color.WHITE.lerp(Color(2,1.9,1.6),struck))
+    jewels+=1
+    continue
    if items and items.tracks[lane][i].trap:
     var item:Battle.Conveyor.Pickup=items.tracks[lane][i]
     var beat:=.5+.5*sin(seconds*9+i)
@@ -328,7 +431,8 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
    counts[side]+=1
  for side in 2: belts[side].visible_instance_count=counts[side]
  mines.visible_instance_count=traps
- supplies.visible=counts[0]+counts[1]+traps>0
+ gems.visible_instance_count=jewels
+ supplies.visible=counts[0]+counts[1]+traps+jewels>0
 
 # The foreground rails move faster than the distant island plane.
 var surf:=ShaderMaterial.new()
@@ -845,6 +949,20 @@ func ally_place(i:int)->Vector3:
  pos.x=center+slot.x*minf(1,room/8.2)
  return pos
 
+# Where each soldier on show stands on the screen, and how tall.
+const HIT_SHEET:=preload("res://stage/allies_hit.png")
+# A thrown soldier leaves a gap until the next in line steps up.
+const REFILL:=.62
+var fallen:Dictionary={}
+func ally_spots(squad:int)->Array:
+ var spots:=[]
+ for i in mini(squad,ALLIES_SHOWN):
+  var place:=ally_place(i)
+  var feet:=cam.unproject_position(place)
+  if feet.x<-20 or feet.x>560: continue
+  spots.append([i,feet,feet.y-cam.unproject_position(place+Vector3.UP*ALLY_CELL*.97).y])
+ return spots
+
 func ally_muzzle_world(i:int)->Vector3:
  i%=ALLIES_SHOWN
  var running:=0 if last_formation==null else int(last_formation.jogging[mini(i/6,3)])
@@ -880,6 +998,10 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+14]=i
   # Allies may crowd the commander. Anyone in front of her turns see-through.
   packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero.position.x)))
+  if fallen.has(i):
+   var back:float=(t-fallen[i])/.25
+   if back>=1 or back<-REFILL/.25-1: fallen.erase(i)
+   else: packed[base+15]*=clampf(back,0,1)
   base+=16
  buffers[1]=packed
  allies.buffer=packed
@@ -1233,6 +1355,8 @@ func muzzle(x:float,pilot:int)->Vector2:
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle
  return cam.unproject_position(actor_world(x,731)+tip)
 
+# Seconds since the last boss fell, for the victory spin. Negative is off.
+var cheer:=-1.0
 func sync(b:Battle,x:float,formation):
  # Sample simulation time so pausing and opening Comment freeze every pose.
  var t:=float(b.time)
@@ -1240,6 +1364,7 @@ func sync(b:Battle,x:float,formation):
  hero.position=actor_world(x,731)
  alternate.position=hero.position
  var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
+ rig.cheer=cheer
  rig.pose(formation,t,kick,lean)
  march.set_shader_parameter("newest",b.first_id+b.threats.size()-b.head-1)
  surf.set_shader_parameter("clock",t)
@@ -1254,7 +1379,7 @@ func sync(b:Battle,x:float,formation):
  sync_swarm(b)
  sync_allies(b,formation,t)
  var drain:=0.0
- if b.recruits==256: drain=t-formation.belt_stop if formation.belt_stop>=0 else INF
+ if b.full(): drain=t-formation.belt_stop if formation.belt_stop>=0 else INF
  scroll_supplies(t,drain,b.belt)
  lit=lanes[b.aim_lane()]
  for lane in lanes: lane.visible=lane==lit
