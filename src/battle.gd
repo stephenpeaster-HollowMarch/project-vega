@@ -598,7 +598,7 @@ func hit_pickup(damage:int):
  elif item.hp==0:
   var before:=recruits
   recruits=item.total(before)
-  gained=recruits-before
+  gained+=recruits-before
   opened=fired_lane==2
   if opened: cache_number+=1
   if item.effect==Conveyor.HEAL:
