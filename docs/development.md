@@ -146,3 +146,9 @@ Keep this handoff current as work lands. Keep private reports, recordings and sc
 Combined the new wave-two hazards and upgrades with the continuous squad stride on codex/threats-review. After comparing both pilots through a left-right reversal, moved the first rank farther behind the commander, reduced recruit size and kept natural depth ordering. Boots may briefly pass behind a recruit. The full squad still contributes to combat and the renderer still draws up to 24 nearby allies. A separate test of forcing the character on top made her appear to run across helmets and was discarded.
 
 Checks covered threats, input, waves, formation, reactions and 448 parity checkpoints. A new 8,928-tick recording and a legacy 11,982-tick recording matched. A changed power inventory correctly failed replay validation. Next check the upgrade choice window and hazard readability with manual aim on both belts.
+
+### Gate and mortar controls
+
+The three fixed power cards and the projected gate faces select lanes directly until the countdown expires. Steering still overrides a prior choice. Rail prompts and the aim reticle clear during selection. Shell warnings count down and point inward if a single blast reaches a deck edge. No changes to combat timing, enemy count or replay format.
+
+Verified 27 card touches, seven projected gate clicks and three last-tick changes with the camera offset, plus input, threats, waves, parity and an 8,928-tick replay. Inspected native portrait captures from both belts and center. Next check choice feedback with powers on a physical phone and the visibility of traps behind the gates.

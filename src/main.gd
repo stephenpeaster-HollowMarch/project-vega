@@ -319,7 +319,14 @@ func steer(pos: Vector2, pressed: bool):
   # The lower screen is a fixed steering surface even as the camera travels.
   formation.goal=roundf(clampf(aim_x,Formation.MIN_X,Formation.MAX_X))
  if in_3d():
-  var side:=pickup_lane_at(pos) if pressed and pos.y<625 else -1
+  if choosing_gate():
+   var gate:=gate_at(pos) if pressed or pos.y<216 else -1
+   if gate>=0:
+    b.lane=gate
+    formation.goal=270+(gate-1)*Formation.REACH
+    hold_point=pos
+    return
+  var side:=pickup_lane_at(pos) if pressed and pos.y<625 and not choosing_gate() else -1
   if side>=0:
    formation.goal=Formation.MIN_X if side==0 else Formation.MAX_X
    b.lane=side
@@ -582,10 +589,14 @@ func deck_point(px:float,row:float,up:=0.0)->Vector2:
  return battlefield.cam.unproject_position(battlefield.actor_world(px,row)+Vector3.UP*up)
 
 # Markers under the crowd's feet and in the lanes, before anything stands on them.
+func shell_escape(target:float)->String:
+ if target-Battle.Foes.RADIUS<Formation.MIN_X: return "MOVE RIGHT"
+ if target+Battle.Foes.RADIUS>Formation.MAX_X: return "MOVE LEFT"
+ return "MOVE"
+
 func draw_threat_marks():
  for shell in b.foes.shells:
   var f:=clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1)
-  var close:=absf(x-shell.x)<Battle.Foes.RADIUS
   var pulse:=.5+.5*sin(b.time*16)
   for ring in [1.0,maxf(.06,1-f)]:
    var line:=PackedVector2Array()
@@ -597,10 +608,19 @@ func draw_threat_marks():
   var center:=deck_point(shell.x,752)
   for side in [Vector2.RIGHT,Vector2.DOWN*.5]:
    draw_line(center-side*16,center+side*16,Color(RED,.9),3,true)
-  if close:
-   var spot:=Vector2(clampf(center.x,70,470)-260,center.y+46)
-   draw_string_outline(display_font,spot,"MOVE!",HORIZONTAL_ALIGNMENT_CENTER,520,28,10,INK)
-   draw_string(display_font,spot,"MOVE!",HORIZONTAL_ALIGNMENT_CENTER,520,28,Color.WHITE.lerp(RED,pulse))
+
+func draw_shell_warning():
+ var imminent=null
+ for shell in b.foes.shells:
+  if absf(x-shell.x)<Battle.Foes.RADIUS and (imminent==null or shell.lands<imminent.lands): imminent=shell
+ if imminent!=null:
+  var left:=maxf(0,imminent.lands-b.time)
+  var tint:=GOLD if left>.8 else RED
+  var action:=shell_escape(imminent.x) if b.foes.shells.size()==1 else "MOVE"
+  bevel(Rect2(143,748,254,43),tint)
+  label(236,776,action,21,Color.WHITE)
+  label(345,776,"%.1f s"%(ceilf(10*left)/10),19,tint)
+  draw_rect(Rect2(157,785,226*left/Battle.Foes.SHELL_TIME,3),tint)
 
 func draw_threats():
  for foe in b.foes.active:
@@ -682,6 +702,30 @@ func draw_laser():
 func power_icon(power:int,center:Vector2,size:float,tint:=Color.WHITE):
  draw_texture_rect_region(battlefield.icons,Rect2(center-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(128*power,0,128,128),tint)
 
+func choosing_gate()->bool:
+ return not b.powers.offers.is_empty() and b.time-b.cleared_at>=Battle.GATE_FROM
+
+static func gate_card(index:int)->Rect2:
+ return Rect2(4+179*index,144,174,68)
+
+func gate_at(pos:Vector2)->int:
+ # The cards stay fixed even when the selected lane moves off camera.
+ for i in 3:
+  if gate_card(i).grow(2).has_point(pos): return i
+ if pos.y<216: return -1
+ # Intersect the touch ray with the moving gate plane. The center gate
+ # is wider than the belts, and its screen position follows the camera.
+ var cam:Camera3D=battlefield.cam
+ var z:float=battlefield.world(270,battlefield.gate_row(b)).z
+ var ray:=cam.project_ray_normal(pos)
+ if ray.z>=-.001: return -1
+ var origin:=cam.project_ray_origin(pos)
+ var point:=origin+ray*((z-origin.z)/ray.z)
+ if point.y<0 or point.y>battlefield.GATE_HIGH+.5: return -1
+ if absf(point.x)>battlefield.ROAD_HALF+battlefield.BELT_WIDTH: return -1
+ if absf(point.x)<=battlefield.ROAD_HALF: return 1
+ return 0 if point.x<0 else 2
+
 func draw_gates():
  var since:float=b.time-b.picked_at
  if since>=0 and since<1.9:
@@ -694,7 +738,7 @@ func draw_gates():
   power_icon(b.picked,Vector2(92,397),104+30*flash,Color(1,1,1,fade))
   label(318,392,info.name,33,Color(info.tint,fade))
   label(318,428,info.hint,20,Color(Color.WHITE,fade))
- if b.powers.offers.is_empty() or b.time-b.cleared_at<Battle.GATE_FROM: return
+ if not choosing_gate(): return
  var row:float=battlefield.gate_row(b)
  var spread:float=battlefield.pixels(row)
  for i in 3:
@@ -706,15 +750,19 @@ func draw_gates():
   var size:=clampf(spread*(6.4 if i==1 else 5.2),44,150)
   power_icon(b.powers.offers[i],middle,size*(1.08+.05*sin(b.time*7) if chosen else 1.0),Color(1,1,1,1.0 if chosen else .72))
  # Names sit in one fixed strip, so they stay readable while the gates move.
- draw_rect(Rect2(0,104,540,112),Color(INK,.86))
+ draw_rect(Rect2(0,104,540,112),Color(INK,.96))
  var left:=maxf(0,Battle.GATE_AT-(b.time-b.cleared_at))
- label(270,131,"PICK A GATE",25)
- draw_arc(Vector2(395,123),13,-PI/2,-PI/2+TAU*left/(Battle.GATE_AT-Battle.GATE_FROM),28,GOLD,4,true)
+ label(270,131,"TAP A POWER OR STEER",21)
+ label(480,131,"%.1f s"%(ceilf(left*10)/10),19,GOLD)
+ draw_rect(Rect2(0,214,540*(1-b.gate_progress()),4),GOLD)
  for i in 3:
   var info:Dictionary=Battle.Powers.LIST[b.powers.offers[i]]
   var chosen:bool=i==b.lane
-  var box:=Rect2(4+179*i,144,174,68)
-  draw_rect(box,Color(info.tint,.26 if chosen else .08))
+  var box:=gate_card(i)
+  if chosen:
+   var tip:=Vector2(box.get_center().x,229)
+   draw_colored_polygon(PackedVector2Array([tip,tip+Vector2(-10,-11),tip+Vector2(10,-11)]),info.tint)
+  draw_rect(box,Color(info.tint,.32 if chosen else .08))
   draw_rect(box,Color(info.tint,1.0 if chosen else .45),false,3 if chosen else 1)
   label(box.get_center().x,173,info.name,19 if info.name.length()<12 else 16,info.tint if chosen else Color(info.tint,.8))
   label(box.get_center().x,199,info.hint,15,Color.WHITE if chosen else Color(1,1,1,.75))
@@ -838,13 +886,15 @@ func draw_full_squad(cx:int,left:bool):
  if pulse>0: draw_rect(panel.grow(5*(1-pulse)),Color(tint,pulse),false,2)
  if active:
   var holding:bool=b.lane==side
-  if not holding:
+  var warning:bool=not b.foes.shells.is_empty()
+  if not holding and not warning:
    var shift:=5*sin(b.time*6)
    var direction:=-1 if left else 1
    for i in 2:
     var tip:=Vector2(cx+direction*(i*17+shift),384)
     draw_polyline(PackedVector2Array([tip+Vector2(-direction*10,-10),tip,tip+Vector2(-direction*10,10)]),GOLD,4)
-  label(cx,291,"CHARGING" if holding else ("GO LEFT" if left else "GO RIGHT"),17,GOLD)
+  var prompt:="CHARGING" if holding else ("GO LEFT" if left else "GO RIGHT")
+  label(cx,291,"BONUS" if warning else prompt,17,GOLD)
   label(cx,319,"+%d%%"%Battle.RAIL_PERCENT,27)
   label(cx,340,"Boss damage",16,GOLD)
   draw_rect(Rect2(cx-48,347,96,7),Color("34445a"))
@@ -1220,9 +1270,10 @@ func _draw():
   reactions.volley(self,b,battlefield if in_3d() else null)
  if playing and b.result=="" and in_3d():
   draw_threat_marks()
-  draw_laser()
- target_panel(0)
- target_panel(2)
+  if not choosing_gate(): draw_laser()
+ if not in_3d() or not choosing_gate():
+  target_panel(0)
+  target_panel(2)
  if playing and b.result=="" and in_3d(): draw_threats()
  if in_3d() and playing and b.result=="": draw_stage_banner()
  draw_front()
@@ -1236,6 +1287,7 @@ func _draw():
   sunbreak_controls()
   draw_buttons()
   draw_gates()
+  draw_shell_warning()
  else:
   if playing and b.result=="":
    draw_rect(PAUSE,Color("23445d"))
