@@ -10,6 +10,13 @@ func tap(a,at:Vector2):
  e.position=at
  assert(a.handle(e))
 
+# Where on the screen a place on the bent glass is seen.
+func seen(a,want:Vector2)->Vector2:
+ var at:Vector2=a.place()+(a.GLASS.position+want)*a.zoom()
+ for i in 30: at+=(want-a.on_tube(at))*a.zoom()*.8
+ assert(a.on_tube(at).distance_to(want)<1.0)
+ return at
+
 func wait(a,seconds:float):
  for i in ceili(seconds*60): a._process(1.0/60)
 
@@ -75,9 +82,19 @@ func run():
  assert(heard.has("vega_nofair"))
  assert(a.show==a.Show.BOARD and a.row==2 and a.typing)
  wait(a,2)
- tap(a,a.arrow(0,-1).get_center())
- tap(a,a.arrow(2,1).get_center())
- tap(a,a.done_box().get_center())
+ # Everything sits in the middle of the glass.
+ assert(is_equal_approx(a.arrow(1,-1).get_center().x,a.GLASS.size.x*.5) and is_equal_approx(a.done_box().get_center().x,a.GLASS.size.x*.5))
+ for i in 3: for way in [-1,1]: assert(Rect2(Vector2.ZERO,a.GLASS.size).grow(-20).encloses(a.arrow(i,way)))
+ tap(a,seen(a,a.arrow(0,-1).get_center()))
+ tap(a,seen(a,a.arrow(2,1).get_center()))
+ # The stick does the same: one letter to the left, two turns up.
+ var middle:int=a.typed[1]
+ a.nudge(Vector2i.LEFT)
+ assert(a.spot==1)
+ a.nudge(Vector2i.UP)
+ a.nudge(Vector2i.UP)
+ assert(a.typed[1]==posmod(middle+2,a.ABC.length()))
+ tap(a,seen(a,a.done_box().get_center()))
  var name_now:String=a.table.rows[2][0]
  assert(a.table.rows[2][1]==21350 and a.table.rows[2][2] and not a.typing and name_now.length()==3 and name_now!="AAA")
  assert(a.table.rows.size()==10 and heard.has("jingle"))

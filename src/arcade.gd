@@ -205,6 +205,7 @@ func board():
  coin_at=-1
  row=table.rank_of(score) if counts else -1
  typing=row>=0
+ spot=0
  if typing:
   for i in 3: typed[i]=ABC.find(table.initials[i])
  turn(Show.BOARD)
@@ -351,15 +352,17 @@ func tap_board(at:Vector2,go:bool,e:InputEvent):
     typed[2]=ABC.find(c)
     sound.call("ui_move",-3,1.1)
    elif go: enter()
+   elif e.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]: key_lean({KEY_LEFT:Vector2i.LEFT,KEY_RIGHT:Vector2i.RIGHT,KEY_UP:Vector2i.UP,KEY_DOWN:Vector2i.DOWN}[e.keycode])
    return
   if at.x<0: return
+  var on_glass:=on_tube(at)
   for i in 3:
    for way in [-1,1]:
-    if arrow(i,way).has_point(at):
-     typed[i]=posmod(typed[i]-way,ABC.length())
-     sound.call("ui_move",-3,1.0+.04*typed[i]/12.0)
+    if arrow(i,way).grow(8).has_point(on_glass):
+     spot=i
+     turn_letter(way)
      return
-  if on_button(at) or done_box().has_point(at): enter()
+  if on_button(at) or done_box().grow(8).has_point(on_glass): enter()
   return
  if Rect2(0,0,150,66).has_point(at):
   sound.call("ui_back",-2)
@@ -462,6 +465,13 @@ func key_lean(way:Vector2i):
 
 func nudge(way:Vector2i):
  step_at=clock
+ if show==Show.BOARD and typing and age>PULL*.8:
+  # Across picks the letter, up and down turn it.
+  if way.x!=0:
+   spot=posmod(spot+way.x,3)
+   sound.call("ui_move",-5,.9)
+  else: turn_letter(way.y)
+  return
  if show!=Show.MENU or press_at>=0: return
  if not picking:
   sound.call("ui_back",-6,.8)
@@ -510,8 +520,14 @@ func swap():
  sound.call("ui_move",-1)
  sound.call("ui_pick",-9,1.2)
 
-func arrow(i:int,way:int)->Rect2: return Rect2(108+i*110,342 if way<0 else 508,104,84)
-func done_box()->Rect2: return Rect2(170,612,200,74)
+# Three letters in the middle of the glass, in the glass's own measure.
+func arrow(i:int,way:int)->Rect2: return Rect2(46+i*114,178 if way<0 else 366,96,68)
+func done_box()->Rect2: return Rect2(128,456,160,54)
+var spot:=0 # the letter the stick is on
+
+func turn_letter(way:int):
+ typed[spot]=posmod(typed[spot]-way,ABC.length())
+ sound.call("ui_move",-3,1.0+.04*typed[spot]/12.0)
 
 func enter():
  var who:=""
@@ -772,23 +788,19 @@ func draw_scores(alpha:float):
  pen.draw_texture_rect_region(PIECES,Rect2(208-129,12,258,104),Rect2(230,310,416,168),fade)
  if typing:
   text(Vector2(208,120),"NO "+str(row+1)+"  "+str(score),32,Color("fff27a"))
-  # Boxes are given in screen pixels, so turn them into the monitor's layout.
-  var back:=view.affine_inverse()
   for i in 3:
    for way in [-1,1]:
     var r:=arrow(i,way)
-    var a:=back*r.position
-    var b:=back*r.end
-    pen.draw_rect(Rect2(a,b-a).grow(-5),Color(.35,.10,.45,.75))
-    pen.draw_rect(Rect2(a,b-a).grow(-5),Color("ff5ad0"),false,2)
-    text(Vector2((a.x+b.x)*.5,(a.y+b.y)*.5-(16 if way<0 else 12)),"^" if way<0 else "v",48,Color.WHITE)
-   var c:=back*Vector2(160+i*110,434)
-   text(c,ABC[typed[i]],72,Color("fff27a") if fmod(clock+i*.15,.7)<.5 else Color("ff9d12"))
-  var d:=back*done_box().position
-  var e:=back*done_box().end
-  pen.draw_rect(Rect2(d,e-d),Color(.10,.45,.12,.9))
-  pen.draw_rect(Rect2(d,e-d),Color("8aff6a"),false,2)
-  text(Vector2((d.x+e.x)*.5,(d.y+e.y)*.5-20),"OK",44,Color.WHITE)
+    var here:=i==spot
+    pen.draw_rect(r,Color(.35,.10,.45,.85 if here else .45))
+    pen.draw_rect(r,Color("ff5ad0") if here else Color("8a4a9a"),false,3 if here else 2)
+    var tip:=r.get_center()+Vector2(0,way*13)
+    pen.draw_colored_polygon(PackedVector2Array([tip,tip-Vector2(20,way*25),tip-Vector2(-20,way*25)]),Color.WHITE if here else Color(.8,.72,.9))
+   text(Vector2(94+i*114,258),ABC[typed[i]],92,(Color("fff27a") if fmod(clock,.7)<.5 else Color("ff9d12")) if i==spot else Color("ffb84a"))
+  var d:=done_box()
+  pen.draw_rect(d,Color(.10,.45,.12,.9))
+  pen.draw_rect(d,Color("8aff6a"),false,2)
+  text(Vector2(d.get_center().x,d.position.y+6),"OK",42,Color.WHITE)
   return
  for i in table.rows.size():
   var y:=128+i*33.0
