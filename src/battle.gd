@@ -92,7 +92,7 @@ func tick_powers(dt:float):
   picked=powers.take(lane)
   picked_at=time
  if orbital_at>0 and time-orbital_at>=ORBITAL_TIME and time-dt-orbital_at<ORBITAL_TIME: land_orbital()
- if powers.count(Powers.REINFORCE) and recruits<256:
+ if powers.count(Powers.REINFORCE) and recruits<cap():
   powers.join_in-=dt*powers.count(Powers.REINFORCE)
   if powers.join_in<=0:
    powers.join_in+=Powers.JOIN_TIME
@@ -171,6 +171,9 @@ const GAPS:=[92.0,182.0,270.0,358.0,448.0]
 # Fierce rules: a boss attacks from his entrance to his fall. Soldiers are lost
 # to every attack. Dodging only spares the commander and part of the squad.
 var fierce:=false
+# The most soldiers she can lead. Older recordings were made at 256.
+const SQUAD_MOST:=300
+func cap()->int: return SQUAD_MOST if fierce else 256
 const FIRST_STRIKE:=1.5
 const APPROACH_PACE:=1.3
 const FIERCE_TIME:=[2.3,2.1,3.1]
@@ -534,12 +537,15 @@ var marked:=-1
 static func hangs_back(foe:Foes.Foe)->bool: return foe.kind==Foes.Kind.WALKER
 
 func mark(index:int):
+ if index==RELEASE: marked=-1
  if index<0 or index>=foes.active.size(): return
  var foe:Foes.Foe=foes.active[index]
  if not hangs_back(foe) or foe.y<MARK_FROM: return
- marked=-1 if marked==foe.id else foe.id
+ marked=foe.id
 
 const MARK_FROM:=175.0
+# Stored in a recording when a tap on the front line calls everyone back.
+const RELEASE:=254
 func marked_foe()->Foes.Foe:
  if marked<0: return null
  for foe:Foes.Foe in foes.active:
@@ -622,7 +628,7 @@ func hit_pickup(damage:int):
   bonus_points+=scored
  elif item.hp==0:
   var before:=recruits
-  recruits=item.total(before)
+  recruits=item.total(before,cap())
   gained=recruits-before
   opened=fired_lane==2
   if opened: cache_number+=1
@@ -639,7 +645,7 @@ func reward() -> String:
  return "+33" if cache_number % 2 == 0 else "×2"
 
 func cache_total()->int:
- if belt: return belt.focus[2].total(recruits) if belt.focus[2] else recruits
+ if belt: return belt.focus[2].total(recruits,cap()) if belt.focus[2] else recruits
  return mini(256,recruits+33 if reward()=="+33" else recruits*2)
 
 # A full squad once ended all shopping. Now the lanes pay score instead.
@@ -681,7 +687,7 @@ func cache_window()->CacheWindow:
  var eta:=minf(seconds_to_line(),(LINE-115.0)/MARCH_SPEED)
  # Clear space before leaving center, then commit until the retreat threshold.
  var reserve:=3.0 if lane==2 else 5.5
- if eta<=reserve or boss_countdown()>0 or boss>0 or recruits==256 or not cache_total():
+ if eta<=reserve or boss_countdown()>0 or boss>0 or recruits>=cap() or not cache_total():
   return CacheWindow.DEFEND
  var gaps:=ceili(float(cache_hp)/shot_damage())-1
  if belt and belt.focus[2] and belt.focus[2].trap: return CacheWindow.DEFEND
@@ -827,7 +833,8 @@ func tick(dt: float):
   if fierce:
    belt.aid=tune.aid
    belt.set_closed(time>=boss_at-BELT_CLEAR)
-   belt.set_maxed(recruits==256)
+   belt.most=cap()
+   belt.set_maxed(recruits>=cap())
   belt.advance(time,recruits)
   sync_targets()
  charge_rail(dt)

@@ -27,7 +27,7 @@ func _init(file:="",level:=1):
   if (value is float or value is int) and value>=72*HZ and value<=MOST*HZ and value==floor(value):
    best[i]=int(value)
    var entry=data.get(PILOTS[i]+suffix+"_entry")
-   if entry is Array and entry.size()==2 and valid_count(entry[0],256) and valid_count(entry[1],6):
+   if entry is Array and entry.size()==2 and valid_count(entry[0],300) and valid_count(entry[1],6):
     entries[i]=Vector2i(int(entry[0]),int(entry[1]))
 
 static func valid_count(value,limit:int)->bool:

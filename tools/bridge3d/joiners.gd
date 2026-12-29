@@ -1,0 +1,70 @@
+extends RefCounted
+
+# Soldiers who burst out of a broken cage, jump off the belt and run back to
+# the squad. Only for show: the head count changed the moment the cage broke.
+const MOST:=48
+const PARTY:=12 # the most that leave one cage
+const TALL:=4.88
+var runners:=[] # [born, from, slot, side, seed]
+var batch:=MultiMesh.new()
+var data:=PackedFloat32Array()
+var last:=-1.0
+
+func _init(parent:Node3D,quad:ArrayMesh):
+ var paint:=ShaderMaterial.new()
+ paint.shader=preload("res://stage/join.gdshader")
+ paint.set_shader_parameter("sheet",preload("res://stage/join.png"))
+ paint.render_priority=2
+ quad.surface_set_material(0,paint)
+ batch.transform_format=MultiMesh.TRANSFORM_3D
+ batch.use_custom_data=true
+ batch.mesh=quad
+ batch.instance_count=MOST
+ batch.visible_instance_count=0
+ data.resize(MOST*16)
+ var node:=MultiMeshInstance3D.new()
+ node.multimesh=batch
+ node.custom_aabb=AABB(Vector3(-40,-2,-120),Vector3(80,30,150))
+ parent.add_child(node)
+
+func free_all(now:float,from:Vector3,side:int,count:int):
+ for k in mini(count,PARTY):
+  if runners.size()>=MOST: runners.pop_front()
+  var seed:=fposmod(now*13.7+k*.618,1.0)
+  runners.append([now+.05+k*.055,from+Vector3((seed-.5)*1.9,0,.9),int(seed*97)+k,side,seed])
+
+func sync(now:float,place:Callable,crowd:int):
+ if now<last: runners.clear()
+ last=now
+ runners=runners.filter(func(r): return now-r[0]<life(r))
+ # Far to near, so blending needs no sorting.
+ var drawn:=[]
+ for r in runners:
+  var age:float=now-r[0]
+  if age<0: continue
+  var f:=age/life(r)
+  var goal:Vector3=place.call(r[2]%maxi(1,mini(crowd,24)))
+  # Down off the belt first, then across the road to the ranks.
+  var pos:Vector3=r[1].lerp(goal,pow(f,1.12))
+  pos.x=lerpf(r[1].x,goal.x,smoothstep(0,.85,f))
+  pos.y=1.5*sin(PI*minf(1,age/.34)) if age<.34 else 0.0
+  drawn.append([pos,r,f,age])
+ drawn.sort_custom(func(a,b): return a[0].z<b[0].z)
+ var base:=0
+ for d in drawn:
+  var size:float=TALL*lerpf(.72,1,smoothstep(0,.35,d[2]))
+  data[base]=size*.75
+  data[base+5]=size
+  data[base+10]=size
+  data[base+3]=d[0].x
+  data[base+7]=d[0].y
+  data[base+11]=d[0].z
+  data[base+12]=1.0 if d[1][3]>0 else 0.0
+  data[base+13]=d[3]*1.75+d[1][4]
+  data[base+14]=smoothstep(0,.05,d[3])*(1-smoothstep(.88,1,d[2]))
+  data[base+15]=maxf(0,1-d[3]/.22)
+  base+=16
+ batch.visible_instance_count=drawn.size()
+ if not drawn.is_empty(): batch.buffer=data
+
+func life(r:Array)->float: return 1.05+.22*r[4]

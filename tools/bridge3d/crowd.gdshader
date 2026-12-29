@@ -9,6 +9,8 @@ uniform bool friendly;
 uniform float recoil;
 // The second wave marches in the Queen's colors.
 uniform float swarm;
+// A new power runs through the ranks as light.
+uniform vec4 surge : source_color;
 const float TILT = 0.2443461;
 varying float haze;
 varying float light;
@@ -43,6 +45,7 @@ void fragment() {
   vec3 eyes = swarm > 1.5 ? vec3(1.0, 0.22, 0.10) : vec3(0.62, 1.0, 0.24);
   c.rgb = mix(mix(c.rgb, plated, red), eyes, visor);
  }
+ if (friendly) c.rgb += surge.rgb * surge.a * (0.35 + 0.9 * dot(c.rgb, vec3(0.3, 0.59, 0.11)));
  ALBEDO = mix(c.rgb * light, vec3(0.42, 0.63, 0.86), haze);
  ALPHA = c.a * shown;
 }

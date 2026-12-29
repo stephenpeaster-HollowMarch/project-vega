@@ -5,8 +5,8 @@ extends RefCounted
 # words type themselves in, and the tap that answers them starts it again.
 const SLOW:=36 # real frames from full speed to a stop
 const LETTER:=.030
-const LINES_TOUCH:=["MORTAR WALKER","It stays back and shells your troops.","TAP IT to turn all your fire on it.","Tap it again to go back to auto fire."]
-const LINES_MOUSE:=["MORTAR WALKER","It stays back and shells your troops.","CLICK IT to turn all your fire on it.","Click it again to go back to auto fire."]
+const LINES_TOUCH:=["MORTAR WALKER","It stays back and shells your troops.","TAP IT to turn all your fire on it.","Tap the front line to switch back."]
+const LINES_MOUSE:=["MORTAR WALKER","It stays back and shells your troops.","CLICK IT to turn all your fire on it.","Click the front line to switch back."]
 const PATH:="user://lesson_mortar.txt"
 enum { OFF, SLOWING, FROZEN }
 var phase:=OFF

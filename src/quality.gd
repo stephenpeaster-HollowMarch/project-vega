@@ -30,24 +30,59 @@ func apply(viewport:Viewport):
   if page: page.belleSharp=STEPS[step].sharp
  else: viewport.scaling_3d_scale=minf(1.0,STEPS[step].sharp/2.0)
 
-# Judge by how many frames were late, so one hitch never costs quality.
+# Judge by how many frames were late, so one hitch never costs quality. A drop
+# has to pay for itself: when frames stay just as slow, the picture was never
+# the problem, so it goes back to sharp and stays there for a while.
 # Returns true when the step changed.
+const WORTH:=.90 # frame time after a drop must be below this share of before
+const PATIENCE:=60*40 # frames to leave the picture alone after a useless drop
+const CALM:=10 # smooth verdicts in a row before trying the sharper step again
+var total:=0.0
+var before:=0.0 # frame time that led to the last drop, while it is on trial
+var from_step:=0
+var rest:=0
+var calm:=0
+var climbs:=2
+
 func frame(dt:float)->bool:
  if dt>.25: return false # a paused tab or a loading stall
+ rest=maxi(0,rest-1)
  if settle>0:
   settle-=1
   return false
  count+=1
+ total+=dt
  if dt>SLOW: slow+=1
  if dt>HOPELESS: awful+=1
  if count<WINDOW: return false
+ var mean:=total/count
  var change:=0
  if awful>WINDOW*.5: change=2
  elif slow>WINDOW*.5: change=1
+ calm=calm+1 if slow<WINDOW*.08 else 0
  count=0
+ total=0
  slow=0
  awful=0
- if change==0 or step==STEPS.size()-1: return false
- step=mini(step+change,STEPS.size()-1)
+ if before>0:
+  var useless:=mean>before*WORTH and change>0
+  before=0
+  if useless:
+   rest=PATIENCE
+   return move(from_step)
+ if change==0:
+  if step==0 or climbs==0 or calm<CALM: return false
+  climbs-=1
+  calm=0
+  return move(step-1)
+ if step==STEPS.size()-1 or rest>0: return false
+ before=mean
+ from_step=step
+ # Smoothing alone saves little, so a drop always takes some pixels too.
+ return move(mini(maxi(step+change,2),STEPS.size()-1))
+
+func move(to:int)->bool:
+ if to==step: return false
+ step=to
  settle=45
  return true

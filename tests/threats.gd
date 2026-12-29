@@ -136,7 +136,7 @@ func _init():
   if Battle.enemy_x(id,true)<225: left+=1
  assert(right>left)
  # Auto fire leaves a mortar walker alone. A tap turns everyone on it, from
- # any lane, the horde walks on meanwhile, and a second tap lets it go.
+ # any lane, the horde walks on meanwhile, and a tap on the front line lets it go.
  b=wave_two()
  alone(b)
  b.foes.enlist(Foes.Kind.WALKER,b.time,99999)
@@ -149,7 +149,10 @@ func _init():
  var crowd:=b.alive()
  for i in 40: b.tick(1.0/60)
  assert(b.marked==walker.id and b.aim_lane()==1 and walker.hp<99999 and b.alive()==crowd)
+ # A second tap keeps the lock. Only a tap on the front line lets go.
  b.mark(0)
+ assert(b.marked==walker.id)
+ b.mark(Battle.RELEASE)
  assert(b.marked<0)
  b.lane=1
  var held:=walker.hp

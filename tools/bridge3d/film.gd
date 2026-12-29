@@ -11,6 +11,10 @@ const STRIDE:=30.0
 # How long the pose after a boss takes, and the fall at the end of a run.
 const WIN_TIME:=2.2
 const FALL_TIME:=3.7
+# A quick hop with the gun held high, for every hundred soldiers.
+const HOP_TIME:=.80
+const HOP_HIGH:=1.35
+var hop:=-1.0
 var clips:Dictionary={}
 var sizes:=[Vector2.ONE,Vector2.ONE]
 var quad:=MeshInstance3D.new()
@@ -75,6 +79,17 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   var bend:=sin(PI*clampf(hurt/.62,0,1))
   paint.set_shader_parameter("burn",1.0 if hurt<.03 else maxf(0,.75-hurt*2.2))
   show_frame("fall",int(bend*6.4))
+  return
+ if hop>=0 and hop<HOP_TIME:
+  var h:=hop/HOP_TIME
+  var air:=clampf((h-.14)/.66,0,1)
+  # Crouch, spring up as the gun swings overhead, land and settle.
+  show_frame("win",38+int(5*smoothstep(.10,.52,h)) if h<.86 else 0)
+  var squash:=1-.10*sin(PI*clampf(h/.16,0,1))-.08*sin(PI*clampf((h-.80)/.20,0,1))
+  var low:Vector4=paint.get_shader_parameter("box")
+  paint.set_shader_parameter("box",Vector4(low.x,low.y*squash+HOP_HIGH*sin(PI*air),low.z,low.w*squash))
+  tip=Vector3(.60,4.62+HOP_HIGH*sin(PI*air),-.45)
+  enter("idle")
   return
  since+=dt
  var going:=effort>.35

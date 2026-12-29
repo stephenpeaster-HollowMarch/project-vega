@@ -39,7 +39,7 @@ func fight(level:int,delay:float,dodges:bool,pilot:=0,gate:=1,manual:=false)->Di
    last=b.time
    b.lane=1 if bossy or b.seconds_to_line()<1.9 or b.time<b.stage_from else (0 if b.recruits<8 else 2)
    # Score only while the horde is thin.
-   if b.recruits==256 and not bossy: b.lane=int(b.time/2)%2*2 if b.seconds_to_line()>=2.4 and b.alive()<150 else 1
+   if b.recruits>=b.cap() and not bossy: b.lane=int(b.time/2)%2*2 if b.seconds_to_line()>=2.4 and b.alive()<150 else 1
    if not b.powers.offers.is_empty(): b.lane=gate
    if dodges:
     if b.lane!=1 and b.belt.focus[b.lane] and b.belt.focus[b.lane].trap: b.lane=1

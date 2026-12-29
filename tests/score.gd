@@ -4,7 +4,7 @@ const Battle=preload("res://src/battle.gd")
 func _init():
  # A full squad turns soldier pickups into score. They never add soldiers.
  var b:=Battle.new(0,true)
- b.recruits=256
+ b.recruits=300
  b.tick(1.0/60)
  assert(b.belt.maxed)
  var gems:=0
@@ -25,7 +25,7 @@ func _init():
  var paid:=0
  for i in 60*8:
   b.health=5
-  b.recruits=256
+  b.recruits=300
   b.wave=-1e6
   b.tick(1.0/60)
   paid+=b.scored

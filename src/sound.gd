@@ -82,9 +82,12 @@ func listen(b):
   seen.shot=b.shot_number
   if b.hero==Battle.Hero.NYX: play("nyx",-11,1.0,.05)
   else: play("vega",-15 if b.boost<=0 else -17,1.0,.07)
-  if b.firing_squad>0: play("squad",-26+9*sqrt(b.firing_squad/256.0),1.0,.09)
+  if b.firing_squad>0: play("squad",-26+9*sqrt(minf(300,b.firing_squad)/300.0),1.0,.09)
   if b.impact_count>0: play("crunch",-21+minf(6,b.impact_count*.5),1.0,.16)
- if b.gained>0 and not (b.powers.count(5)>0 and b.gained==1 and b.fired_lane==1): play("pickup",-9 if b.opened else -14,1.0 if b.opened else 1.18,.02)
+ if b.belt and b.fierce and b.gained>1 and b.belt.last_hit and b.belt.last_hit.effect>0 or b.gained>0 and b.belt and b.fierce and b.belt.last_hit and b.belt.last_hit.effect==-1:
+  play("bars",-3,1.12 if b.gained<8 else .95)
+  play("freed",-15+minf(7,b.gained*.25),1.0,.05)
+ elif b.gained>0 and not (b.powers.count(5)>0 and b.gained==1 and b.fired_lane==1): play("pickup",-9 if b.opened else -14,1.0 if b.opened else 1.18,.02)
  elif b.scored>0: play("pickup",-8,1.32)
  elif b.bonus!="": play("pickup",-8,.86)
  if b.last_strike!=seen.strike:
@@ -108,7 +111,9 @@ func listen(b):
  seen.boost=b.boost
  if b.picked_at!=seen.picked:
   seen.picked=b.picked_at
-  play("gate",-3)
+  play("gate",-7)
+  play("powerup",-3)
+  duck=13
  if b.orbital_at!=seen.orbital:
   seen.orbital=b.orbital_at
   play("orbital",-2)

@@ -53,10 +53,10 @@ class Pickup:
    POWER: return "+%d%% SKILL"%skill_percent
   return "+%d"%effect
 
- func total(count:int)->int:
+ func total(count:int,most:=256)->int:
   if trap: return maxi(0,count-cost)
   if gem: return count
-  return mini(256,count*2 if effect==DOUBLE else count+maxi(0,effect))
+  return mini(most,count*2 if effect==DOUBLE else count+maxi(0,effect))
 
 var tracks:=[[],[],[]]
 var focus:Array[Pickup]=[null,null,null]
@@ -91,6 +91,7 @@ func set_closed(on:bool):
    if item.y<215: item.lap=-1
 
 var maxed:=false
+var most:=256
 func set_maxed(on:bool):
  if maxed==on: return
  maxed=on
@@ -99,7 +100,7 @@ func set_maxed(on:bool):
    var item:Pickup=tracks[lane][i]
    var fresh:=item.hp==item.maximum
    item.gem=maxed and pays(item)
-   if fresh and scaled and item.hp>0: price(item,lane,i,256 if maxed else 200)
+   if fresh and scaled and item.hp>0: price(item,lane,i,most if maxed else 200)
 
 static func pays(item:Pickup)->bool: return not item.trap and (item.effect>0 or item.effect==DOUBLE)
 
@@ -148,7 +149,7 @@ func advance(seconds:float,squad:int):
    item.lap=lap
    item.trap=is_trap(lap,i,lane,seconds)
    item.maximum=(1+item.effect*2 if lane==0 else ARMOR[i])
-   item.hp=item.maximum if squad<256 or maxed else 0
+   item.hp=item.maximum if squad<most or maxed else 0
    item.gem=maxed and pays(item)
    # During a boss only the odd one gets through, fewer on harder levels.
    if closed and (lane==0 or item.effect>0 or item.effect==DOUBLE) and (lap*ROWS+i+lane*2)%aid!=0: item.hp=0

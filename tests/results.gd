@@ -153,7 +153,7 @@ func check_records():
  var reloaded=Game.Records.new(path)
  assert(reloaded.best==[5100,4921])
  assert(reloaded.entries==[Vector2i(256,2),Vector2i(256,6)])
- for invalid in ['[257,0]','[256,7]','[5.5,0]','["bad",0]','[1]']:
+ for invalid in ['[301,0]','[256,7]','[5.5,0]','["bad",0]','[1]']:
   var broken=FileAccess.open(path,FileAccess.WRITE)
   broken.store_string('{"VEGA":5100,"VEGA_entry":%s}'%invalid)
   broken.close()

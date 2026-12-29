@@ -273,7 +273,15 @@ var slats:=MeshInstance3D.new()
 var goods:=MultiMesh.new()
 var goods_paint:=ShaderMaterial.new()
 var show_goods:=false
-const GOODS_TALL:=[5.4,4.5,5.0,4.6,4.0,4.3,4.6,4.9,5.7]
+# Heal, skill and gems, then cages for one, a few or many soldiers.
+const GOODS_TALL:=[5.4,4.5,5.0,4.6,4.0,4.3,4.6,4.9,5.7,5.0,5.5,7.2]
+const CAGE:=9
+const OPEN:=12
+const OPEN_TIME:=.75
+var beams:=MultiMesh.new()
+var beam_paint:=ShaderMaterial.new()
+var joiners:RefCounted
+var freed_at:=-1.0
 const GEM_TINTS:=[Color("ff9a2b"),Color("2fe07a"),Color("3d8bff"),Color("ff2f4f"),Color("f4f8ff")]
 func init_goods():
  var st:=SurfaceTool.new()
@@ -293,11 +301,30 @@ func init_goods():
  var node:=MultiMeshInstance3D.new()
  node.multimesh=goods
  supplies.add_child(node)
+ var ray:=SurfaceTool.new()
+ ray.begin(Mesh.PRIMITIVE_TRIANGLES)
+ beam_paint.shader=preload("res://stage/beam.gdshader")
+ beam_paint.render_priority=1
+ ray.set_material(beam_paint)
+ for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
+  ray.set_uv(uv)
+  ray.add_vertex(Vector3(uv.x-.5,1-uv.y,0))
+ beams.transform_format=MultiMesh.TRANSFORM_3D
+ beams.use_colors=true
+ beams.mesh=ray.commit()
+ beams.instance_count=ROWS*2
+ beams.visible_instance_count=0
+ var glow:=MultiMeshInstance3D.new()
+ glow.multimesh=beams
+ supplies.add_child(glow)
+ joiners=preload("res://stage/joiners.gd").new(self,soldier_quad(1.0))
 
 const OUT_OF_REACH:=600.0
 static func good_kind(item:Battle.Conveyor.Pickup,lane:int)->int:
  if item.gem: return 4+item.tier()
- return 0 if lane==0 else 2 if item.effect==Battle.Conveyor.HEAL else 3 if item.effect==Battle.Conveyor.POWER else 1
+ if item.effect==Battle.Conveyor.HEAL: return 2
+ if item.effect==Battle.Conveyor.POWER: return 3
+ return CAGE+(2 if item.effect==Battle.Conveyor.DOUBLE or item.effect>=20 else 1 if item.effect>=8 else 0)
 
 # Screen height of a pickup standing on this row.
 func good_height(item:Battle.Conveyor.Pickup,lane:int,row:float)->float:
@@ -312,12 +339,25 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
  var struck:=clampf(1-(seconds-item.hit_at)/.10,0,1)
  var size:float=GOODS_TALL[kind]*(1+.05*struck)
  # Hovering machines bob. Pods stand on the belt.
- var bob:=0.0 if kind==0 else .10*sin(seconds*2.6+i*1.7)
+ var bob:=0.0 if kind>=CAGE else .10*sin(seconds*2.6+i*1.7)
+ if item.hp<=0:
+  # Broken open: the empty cage stands a moment, then fades.
+  var gone:=(seconds-item.broken_at)/OPEN_TIME
+  goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size*(1+.10*maxf(0,1-gone*5))),pos))
+  goods.set_instance_color(slot,Color(1,1,1,1-smoothstep(.45,1,gone)))
+  goods.set_instance_custom_data(slot,Color(kind-CAGE+OPEN,maxf(0,1-gone*5),0,0))
+  return
  goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3(size,size,size)),pos+Vector3.UP*bob))
  # Past the last row a shot can reach, a pickup turns into a faint ghost.
  tint.a=lerpf(1,.13,smoothstep(OUT_OF_REACH-6,OUT_OF_REACH+22,item.y))
  goods.set_instance_color(slot,tint)
  goods.set_instance_custom_data(slot,Color(kind,struck,1-float(item.hp)/item.maximum,float((i*7+lane)%10)/10))
+ if kind<CAGE: return
+ # Blue light on the left belt, gold on the right, up onto the number.
+ var n:=beams.visible_instance_count
+ beams.set_instance_transform(n,Transform3D(Basis.IDENTITY.scaled(Vector3(3.1,3.9,1)),pos+Vector3(0,size*.93*cos(ANGLE),-size*.93*sin(ANGLE))))
+ beams.set_instance_color(n,Color(Color("38b8ff") if lane==0 else Color("ffb92e"),tint.a*(1.05+.15*sin(seconds*4+i))))
+ beams.visible_instance_count=n+1
 
 # Score pickups: a cut golden gem over a lit pad.
 var gems:=MultiMesh.new()
@@ -437,6 +477,10 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
  var shelf:=[]
  var nearest:=INF
  goods_paint.set_shader_parameter("clock",seconds)
+ beam_paint.set_shader_parameter("clock",seconds)
+ beams.visible_instance_count=0
+ if seconds<freed_at: freed_at=seconds
+ var freed:=freed_at
  var wares:=0
  tread.set_shader_parameter("clock",seconds)
  slats.position.z=fposmod(seconds*slat_speed,SLAT*SLAT_REPEAT)
@@ -458,7 +502,15 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
    var state:=Color(0,0,0,float(i)/ROWS if side==0 else 0.0)
    if items:
     var item:Battle.Conveyor.Pickup=items.tracks[lane][i]
-    if item.hp<=0: continue
+    if item.hp<=0:
+     var since:=seconds-item.broken_at
+     if not show_goods or item.trap or item.gem or since<0 or since>OPEN_TIME or good_kind(item,lane)<CAGE: continue
+     var at:=world(supply_x(lane,row),row)+Vector3.UP*.1
+     shelf.append([row,item,lane,i,at])
+     if item.broken_at>freed_at:
+      freed=maxf(freed,item.broken_at)
+      joiners.free_all(item.broken_at,at,1 if lane==2 else -1,16 if item.effect==Battle.Conveyor.DOUBLE else item.effect)
+     continue
     # Projectors use alpha for phase. Drums encode their reward palette.
     if side==1: state.a=1.0 if item.blocked else maxf(0,-item.effect*.25)
     state.r=clampf(1-(seconds-item.hit_at)/.105,0,1)
@@ -494,6 +546,7 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
   stock(wares,entry[1],entry[2],entry[3],entry[4],seconds)
   wares+=1
  goods.visible_instance_count=wares
+ freed_at=freed
  for side in 2: belts[side].visible_instance_count=counts[side]
  mines.visible_instance_count=traps
  gems.visible_instance_count=jewels
@@ -1467,6 +1520,10 @@ func muzzle(x:float,pilot:int)->Vector2:
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle
  return cam.unproject_position(actor_world(x,731)+tip)
 
+# Seconds since a troop milestone, for her little jump. Negative is off.
+var hop:=-1.0
+# Light of a new power on her and the squad.
+var surge:=Color(0,0,0,0)
 # Seconds since the last boss fell, for the victory spin. Negative is off.
 var cheer:=-1.0
 func sync(b:Battle,x:float,formation):
@@ -1484,6 +1541,9 @@ func sync(b:Battle,x:float,formation):
  march.set_shader_parameter("clock",t)
  support.set_shader_parameter("clock",t)
  support.set_shader_parameter("recoil",kick)
+ support.set_shader_parameter("surge",surge)
+ film.paint.set_shader_parameter("surge",surge)
+ film.hop=hop
  if b.hero==Battle.Hero.VEGA:
   film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
   vega_muzzle=film.tip
@@ -1496,6 +1556,7 @@ func sync(b:Battle,x:float,formation):
  if b.full(): drain=t-formation.belt_stop if formation.belt_stop>=0 else INF
  show_goods=b.fierce
  scroll_supplies(t,drain,b.belt)
+ joiners.sync(t,ally_place,b.recruits)
  mark_dangers(b)
  lit=lanes[b.aim_lane()]
  for lane in lanes: lane.visible=lane==lit
@@ -1504,7 +1565,7 @@ func sync(b:Battle,x:float,formation):
  # Until Nyx has her own film she topples where she stands.
  var drop:=ease(clampf((fallen_for-.5)/1.6,0,1),2.2) if fallen_for>=0 else 0.0
  alternate.rotation.x=1.35*drop
- alternate.position.y=.35*drop
+ alternate.position.y=.35*drop+(1.35*sin(PI*clampf((hop/.80-.14)/.66,0,1)) if hop>=0 and hop<.80 else 0.0)
  ground_commander(b.hero,rig)
  marker.position=hero.position+Vector3.UP*.042
  marker.visible=fallen_for<.4

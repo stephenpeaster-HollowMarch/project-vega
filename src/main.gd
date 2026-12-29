@@ -43,13 +43,13 @@ var marked_at:=-10.0
 # A full squad gets the same slam with a word instead of a number.
 var was_full:=false
 func check_max():
- var full:bool=b.recruits>=256
+ var full:bool=b.recruits>=b.cap()
  if full and not was_full and (b.time-marked_at>MARK_TIME*.5 or b.time-marked_at<.05):
   was_full=true
-  mark=256
+  mark=b.cap()
   marked_at=b.time
   sound.milestone(300)
- elif b.recruits<236: was_full=false
+ elif b.recruits<b.cap()-20: was_full=false
 
 func check_milestone():
  var reached:int=b.recruits/MARK_STEP*MARK_STEP
@@ -79,7 +79,7 @@ func draw_milestone():
     var dir:=Vector2.from_angle(k*2.39996)*Vector2(1,.72)
     var spot:=center+dir*(70+(210+k%7*26)*sqrt(land))+Vector2(0,150*land*land)
     draw_line(spot-dir*(26*hit+3),spot,Color("fff1b8" if k%3==0 else "ffab3d",hit),5*hit+1.5,true)
- var text:="MAX" if mark==256 else str(mark)
+ var text:="MAX" if mark>=b.cap() else str(mark)
  var font_size:=176
  var width:=display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
  draw_set_transform(center+Vector2(0,lift),-.045*(1-land),Vector2.ONE*size)
@@ -96,12 +96,14 @@ func draw_milestone():
   var box:=PackedVector2Array([Vector2(270-half+14,478),Vector2(270+half,478),Vector2(270+half-14,520),Vector2(270-half,520)])
   draw_colored_polygon(box,Color("ff7a1f",strap))
   label(270,508,"TROOPS",30,Color(INK,strap))
-  if mark==256 and b.boss<=0:
+  if mark>=b.cap() and b.boss<=0:
    draw_rect(Rect2(270-150*strap,526,300*strap,30),Color(INK,.92*strap))
    label(270,547,"LANES NOW PAY SCORE",18,Color(GOLD,strap))
 var lesson=preload("res://src/lesson.gd").new()
 var freeze_view=preload("res://src/freeze_view.gd").new()
 var pending_mark:=-1
+var pending_release:=false
+var triumph=preload("res://src/triumph.gd").new()
 var taps:=PackedByteArray()
 const ORBITAL_BUTTON:=Rect2(6,806,132,48)
 const COMMENT = Rect2(377,4,154,49)
@@ -286,7 +288,9 @@ func _physics_process(dt):
    var place:=0
    for k in b.foes.active.size():
     if b.foes.active[k].id==pending_mark: place=k+1
+   if place==0 and pending_release: place=Battle.RELEASE+1
    pending_mark=-1
+   pending_release=false
    taps.append(place)
    if place>0:
     b.mark(place-1)
@@ -321,7 +325,7 @@ func _physics_process(dt):
   x = formation.run(x,dt) if battlefield else Formation.advance(x,b.lane,dt)
   if battlefield:
    battlefield.follow(x,dt)
-  if b.recruits<Formation.CAPACITY:
+  if b.recruits<b.cap():
    formation.belt_stop=-1
   elif formation.belt_stop<0:
    formation.belt_stop=b.time
@@ -366,6 +370,8 @@ func shake_at(seconds:float)->Vector2:
  for hit in [[b.last_strike,.55,1.0 if b.last_dodge!=b.last_strike else .35],[b.boss_at+.72 if b.boss>0 else -10.0,.6,.85],[jolted_at,.28,.42]]:
   var age:float=seconds-hit[0]
   if age>=0 and age<hit[1]: trauma=maxf(trauma,hit[2]*(1-age/hit[1]))
+ var crossed:float=b.time-b.picked_at
+ if crossed>=0 and crossed<.5: trauma=maxf(trauma,.8*(1-crossed/.5))
  if finish_time>=0 and b.result=="Bridge secured": trauma=maxf(trauma,1-finish_time/.8)
  if b.hero==Battle.Hero.VEGA and b.boost>0: trauma=maxf(trauma,.24)
  var cleared:float=seconds-b.cleared_at
@@ -464,6 +470,10 @@ func steer(pos: Vector2, pressed: bool):
     lesson.finish(save_records)
     sound.thaw()
    return
+ if in_3d() and pressed and b.marked>=0 and lesson.phase==lesson.OFF and front_tap(pos):
+  pending_release=true
+  hold_point=pos
+  return
  # While time is frozen, only the answer to the lesson counts.
  if lesson.phase==lesson.FROZEN:
   if pressed and lesson.typed<lesson.letters: lesson.clock=1e3
@@ -617,7 +627,7 @@ func cache_caption()->String:
    Battle.Conveyor.POWER: return "Skill charge"
  var total:int=b.cache_total()
  if not total: return "Recruit first"
- if total==Formation.CAPACITY: return "+%d TO MAX"%(total-b.recruits)
+ if total>=b.cap(): return "+%d TO MAX"%(total-b.recruits)
  return "%d TOTAL"%total
 
 func reward_panel(item,point:Vector2)->Rect2:
@@ -880,6 +890,10 @@ func walker_at(pos:Vector2):
    found=foe
  return found
 
+# A tap on the horde, or on a boss, above her head and off the belts.
+func front_tap(pos:Vector2)->bool:
+ return pos.y>200 and pos.y<470 and absf(pos.x-battlefield.screen_x(270,pos.y))<battlefield.half_width(pos.y)
+
 # Back-line enemies wear a target ring. Marked ones wear a lock.
 func draw_marks():
  for foe in b.foes.active:
@@ -902,6 +916,9 @@ func draw_marks():
    var from:Vector2=battlefield.muzzle(x,b.hero)
    draw_line(from,at,Color(tint,.16),11,true)
    draw_line(from,at,Color(tint,.55),2.5,true)
+  if locked:
+   var row:float=clampf(battlefield.enemy_screen(270,b.threats[b.head]).y if b.head<b.threats.size() else 380.0,300,430)
+   label(270,row,"TAP FRONT LINE TO SWITCH BACK" if touch_seen else "CLICK FRONT LINE TO SWITCH BACK",15,Color("9fe8ff",.75+.25*beat))
   elif foe.y>200: label(at.x,at.y-r-9,"TAP" if touch_seen else "CLICK",15,tint)
 
 # Time stands still and the words type themselves in, left to right.
@@ -983,16 +1000,9 @@ func gate_at(pos:Vector2)->int:
 
 func draw_gates():
  var since:float=b.time-b.picked_at
- if since>=0 and since<1.9:
+ if since>=0 and since<triumph.TIME:
   var info:Dictionary=Battle.Powers.LIST[b.picked]
-  var fade:=smoothstep(0,.15,since)*(1-smoothstep(1.5,1.9,since))
-  var flash:=maxf(0,1-since/.35)
-  if flash>0: draw_rect(Rect2(0,0,540,960),Color(info.tint,.35*flash))
-  draw_rect(Rect2(0,338,540,118),Color(INK,.92*fade))
-  for row in [338,453]: draw_rect(Rect2(270-250*fade,row,500*fade,3),Color(info.tint,fade))
-  power_icon(b.picked,Vector2(92,397),104+30*flash,Color(1,1,1,fade))
-  label(318,392,info.name,33,Color(info.tint,fade))
-  label(318,428,info.hint,20,Color(Color.WHITE,fade))
+  triumph.draw_card(self,since,info.tint,display_font,info.name,info.hint,power_slot(b.picked),func(at,size,ink): power_icon(b.picked,at,size,ink))
  if not choosing_gate(): return
  var row:float=battlefield.gate_row(b)
  var spread:float=battlefield.pixels(row)
@@ -1033,10 +1043,19 @@ func draw_buttons():
  var slot:=0
  for power in b.powers.owned.size():
   if not b.powers.count(power): continue
+  # The newest one is still on its way up.
+  if power==b.picked and b.time-b.picked_at<triumph.LANDED and b.powers.count(power)==1:
+   slot+=1
+   continue
   draw_circle(Vector2(26+slot*40,92),18,Color(INK,.82),true,-1,true)
   draw_arc(Vector2(26+slot*40,92),18,0,TAU,28,Battle.Powers.LIST[power].tint,2,true)
   power_icon(power,Vector2(26+slot*40,92),32)
   slot+=1
+
+func power_slot(wanted:int)->Vector2:
+ var slot:=0
+ for power in wanted: slot+=1 if b.powers.count(power) else 0
+ return Vector2(26+slot*40,92)
 
 func pickup_burst(p:Vector2,tint:Color,age:float,lane:int):
  var t:=age/.44
@@ -1058,7 +1077,7 @@ func target_panel(i:int):
  var hp:int=b.small_hp if i==0 else b.cache_hp
  var maximum:int=b.small_max if i==0 else b.cache_max
  if in_3d(): draw_pickups(i)
- if b.recruits==Formation.CAPACITY:
+ if b.recruits>=b.cap():
   draw_full_squad(cx,i==0)
   return
  if not in_3d():
@@ -1472,7 +1491,7 @@ func draw_boss_status():
   var clock:="%.1f s"%(ceilf(eta*10)/10)
   var phase:="STRIKE IN" if b.strike_left>0 else "TO LINE"
   var bar:=Rect2(24,168,132,11)
-  if in_3d() and (b.recruits==Formation.CAPACITY or b.strike_left>0):
+  if in_3d() and (b.recruits>=b.cap() or b.strike_left>0):
    var warning:bool=b.strike_left>0
    var danger:=RED if b.struck() else Color("7ee6a1")
    bevel(Rect2(126,96,288,66),danger if warning else BLUE.lerp(GOLD,hit))
@@ -1592,6 +1611,10 @@ func _draw():
   battlefield.cheer=finish_time if b.result=="Bridge secured" and finish_time>=0 else b.time-b.cleared_at if b.stage>0 and b.result=="" else -1.0
   var falling:=finish_time if playing and finish_time>=0 and b.result!="" and b.result!="Bridge secured" else -1.0
   battlefield.fallen_for=falling
+  var hopping:float=b.time-marked_at-MARK_FALL
+  battlefield.hop=hopping if mark%100==0 and mark>0 else -1.0
+  var lifted:float=triumph.surge(b.time-b.picked_at)
+  battlefield.surge=Color(Battle.Powers.LIST[b.picked].tint,lifted*.9)
   battlefield.sync(b,x,formation)
   last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,731),731))
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)
@@ -1603,7 +1626,7 @@ func _draw():
   elif not in_3d(): draw_breach()
   return
  for i in 3:
-  if in_3d() or (b.recruits==256 and i!=1): continue
+  if in_3d() or (b.recruits>=b.cap() and i!=1): continue
   label(70+200*i,634,["RECRUIT","DEFEND","CACHE"][i],16,BLUE if i==b.aim_lane() else Color("96a9c1"))
  if not in_3d():
   reds.enemies(self,b)
@@ -1634,6 +1657,7 @@ func _draw():
  if not (playing and b.result=="" and in_3d()): draw_rect(Rect2(0,0,540,95),INK)
  if playing and b.result=="" and in_3d():
   knock.draw_light(self,b.time)
+  if b.time-b.picked_at<triumph.TIME: triumph.draw_world(self,b.time-b.picked_at,Battle.Powers.LIST[b.picked].tint,battlefield.cam.unproject_position(battlefield.actor_world(x,731)),battlefield.ally_spots(b.recruits))
   knock.draw_bodies(self,b.time,battlefield.HIT_SHEET)
   knock.hero_at=Vector2(battlefield.actor_x(x,731),560)
   knock.draw_hero(self,b.time,display_font)

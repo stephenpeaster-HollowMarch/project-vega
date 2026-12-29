@@ -45,7 +45,7 @@ func tick(b):
   trailing_hp=lerpf(trailing_hp,b.boss,1-exp(-4*(b.time-last_time)))
  else: trailing_hp=0
  last_time=b.time
- if b.recruits<256: full_until=0
+ if b.recruits<b.cap(): full_until=0
  elif b.gained>0 or b.rails>last_rails: full_until=b.time+.85
  last_rails=b.rails
  if b.opened:
