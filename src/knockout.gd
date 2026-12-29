@@ -11,19 +11,23 @@ const DONE:=2.6 # the smoke clears and she takes over
 # The body moves at this share of its normal speed, so every part is seen.
 const SLOW:=.34
 
+# A film showed how he fell, so the body is gone and only the word is left.
+static var filmed:=false
+
 # How far the death animation has run, for a boss that fell this long ago.
 static func body_time(since:float)->float:
  if since<0: return -1.0
+ if filmed: return since+60
  # He only shudders until the burst, then flies apart slowly.
  return .0001 if since<BURST else (since-BURST)*SLOW*2.0
 
 static func shudder(since:float)->Vector2:
- if since<0 or since>=BURST: return Vector2.ZERO
+ if since<0 or since>=BURST or filmed: return Vector2.ZERO
  var force:=lerpf(.5,1.6,since/BURST)
  return Vector2(sin(since*83),cos(since*97))*force
 
 static func shake(since:float)->float:
- if since<0: return 0.0
+ if since<0 or filmed: return 0.0
  if since<BURST: return .25+.25*since/BURST
  return maxf(0,1-(since-BURST)/1.1)
 
@@ -31,7 +35,7 @@ static func rnd(a:float,b:float)->float: return fposmod(sin(a*12.9898+b*78.233)*
 
 # at: where the body stands on the screen. wide: half its width in pixels.
 func draw_world(canvas,reactions,since:float,at:Vector2,wide:float,tint:Color):
- if since<0 or since>=DONE: return
+ if since<0 or since>=DONE or filmed: return
  var hot:=Color("ff8a1e")
  # The last blow: a white star through the chest.
  if since<.22:

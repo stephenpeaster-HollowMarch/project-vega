@@ -253,7 +253,7 @@ func listen(b):
   # Chained blasts, the burst, then the fanfare as she turns around.
   var gone:float=b.time-knocked_at
   for beat in [[.35,-8,1.1],[.62,-7,.95],[.85,-6,1.05],[1.03,-5,.9],[1.25,1,.62],[1.42,-3,.8]]:
-   if gone>=beat[0] and knocked_at+beat[0]>heard: play("boom",beat[1],beat[2])
+   if not preload("res://src/knockout.gd").filmed and gone>=beat[0] and knocked_at+beat[0]>heard: play("boom",beat[1],beat[2])
   if gone>=1.4 and knocked_at+1.4>heard: play("win",-1)
   if gone>=3.15 and knocked_at+3.15>heard: win_line(b.hero,b.stage-1)
   heard=b.time

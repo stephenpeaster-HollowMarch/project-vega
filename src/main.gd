@@ -38,6 +38,8 @@ const SOUND_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*3,540,PAUSE_ROW)
 const SHAKE_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*4,540,PAUSE_ROW)
 const Crt:=preload("res://src/crt.gd")
 const Edge:=preload("res://src/edge.gd")
+var cutscene:=preload("res://src/cutscene.gd").new()
+var film_due:=false
 var glass_edge:=Edge.new()
 var pause_row:=0
 # Every fifty soldiers the count slams onto the road once per run.
@@ -166,6 +168,8 @@ const EXIT_RUN = Rect2(0,PAUSE_TOP+PAUSE_ROW,540,PAUSE_ROW)
 # Everything a fresh run needs, for the deploy button and the test menu.
 func begin_run():
  cabinet_shown=false
+ film_due=false
+ knockout.filmed=false
  feedback.pace.clear()
  dev_used=false
  dev_raiders=0
@@ -397,6 +401,8 @@ func _ready():
  reactions.gunfire.embers=embers
  add_child(embers)
  hud.draw.connect(draw_hud)
+ add_child(cutscene)
+ cutscene.sound=sound
  add_child(glass_edge)
  add_child(hud)
  add_child(call_out)
@@ -492,6 +498,8 @@ func _process(_dt):
   var duration:float=VICTORY_TIME if b.result=="Bridge secured" else (last_stand.TIME if in_3d() else BREACH_TIME)
   if finish_time>=duration: finish_time=-1
   queue_redraw()
+ cutscene.wait(paused or dev.visible or feedback.modal.visible)
+ cutscene.advance(_dt)
  show_cabinet()
  sound.hall=arcade.show in [arcade.Show.MENU,arcade.Show.BOARD]
  if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
@@ -547,6 +555,14 @@ func _physics_process(dt):
    knock.hold-=1
    queue_redraw()
    return
+  # The last blow has landed, now the film. It is presentation only: the
+  # battle just waits, so recordings are unaffected.
+  if film_due and b.time-b.cleared_at>=.15:
+   film_due=false
+   knockout.filmed=true
+   release_steering()
+   cutscene.start(selected)
+  if cutscene.holds(): return
   if battlefield:
    if not steer_keys.is_empty():
     var climb:=int(steer_keys.has(KEY_DOWN) or steer_keys.has(KEY_S))-int(steer_keys.has(KEY_UP) or steer_keys.has(KEY_W))
@@ -605,7 +621,10 @@ func _physics_process(dt):
    if b.casualties>0 or b.wounds>0: throw_soldiers()
    if in_3d() and b.fierce and b.boss>0: fling_soldiers()
   if b.wounds: jolted_at=b.time
-  if in_3d() and b.fierce and knock.stops and b.stage>0 and b.time-b.cleared_at<.001: knock.hold=knockout.HOLD
+  if in_3d() and b.fierce and knock.stops and b.stage>0 and b.time-b.cleared_at<.001:
+   knock.hold=knockout.HOLD
+   knockout.filmed=false
+   film_due=b.stage==1 and cutscene.has(selected)
   if b.time-b.cleared_at>=4.14 and b.time-b.cleared_at<4.16 and b.stage>0: jolted_at=b.time
   if b.result!="":
    if b.result=="Bridge secured" and not dev_used: records.record(selected,history.size(),b.boss_entry)
@@ -898,6 +917,10 @@ func take(e):
  # Godot mirrors the first finger as a mouse. Drop its motion as well as its
  # clicks, or a finger resting on the ability button also steers.
  if (click or e is InputEventMouseMotion) and e.device==InputEvent.DEVICE_ID_EMULATION: return
+ if cutscene.on() and not paused:
+  if click and e.pressed or e is InputEventKey and e.pressed and not e.echo: cutscene.tap()
+  get_viewport().set_input_as_handled()
+  return
  if arcade.handle(e):
   get_viewport().set_input_as_handled()
   return

@@ -26,7 +26,8 @@ Rules
    - Done: sheets and locks for the Hive Queen, the Thresher, the red soldier and the runner, taken from the real game models. The art guard asks for them. New species get theirs with item 13.
 
 ## Next, oldest first
-11. Dreadnought's big moves: his approval in the real game. Hive Queen and Thresher boards.
+11. Dreadnought's big moves: his approval in the real game. Thresher board: ask him.
+    - APPROVED December 29, all three as presented: Hive Queen sky dive, acid rain, wasp drones with lasers (mockups/bosses-02/queen-moves.jpg on claude/mockups-01). Build them now, like the Dreadnought's moves: warning, hit, troops flying.
 13. New enemy species, army evolution. Weapon drops later.
 15. Coins and a shop after a boss. His idea, December 29:
     - After (or during) the celebration the total score flashes with the rank and turns into coins. Not one for one: the amount follows the rank.
