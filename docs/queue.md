@@ -20,6 +20,7 @@ Rules
 
 ## Next, oldest first
 9. Dreadnought phase 2: after his guns are beaten he is visibly damaged, parts broken off, and fights with an energy sword and melee: charge, chops, swipes, soldiers fly. Between the phases several pickups come through to win soldiers back, and always a health pickup. Storyboard first.
+   - APPROVED December 29: the storyboard and the filmed preview (`build/phase2-preview.mp4`). "Otherwise, this looks good and works for me." Only the tip of the sword must never be cut off: check every frame. Next: build it into the game.
    - The change to phase 2 tricks the player. It looks as if you beat him: he takes a knee or falls over. No power-ups and no other enemies now, and the music gets quieter. You think you have won. Then he stands back up, the sword comes out slowly, and he says his line. Only then you know.
    - The pickups and the health for the second round come after he has stood up, so they do not give the trick away.
    - All melee attacks are filmed as videos from approved keyframes and cut into frames, like the heroines.
