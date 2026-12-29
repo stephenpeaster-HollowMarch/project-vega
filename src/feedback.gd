@@ -172,6 +172,7 @@ func describe(game)->Dictionary:
   state.stage=b.stage
   state.hazards=b.hazards
   state.fierce=b.fierce
+  state.opening=b.opened_as
   state.manual=b.manual
   state.foes=b.foes.snapshot()
   state.powers=Array(b.powers.owned)

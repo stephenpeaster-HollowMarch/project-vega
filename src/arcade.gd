@@ -374,8 +374,8 @@ func nudge(way:Vector2i):
   sound.call("ui_back",-6,.8)
   return
  var across:=way.x!=0
- # The list runs down the glass in the first layout and across in the others.
- if across==(style!=0):
+ # The list of faces runs down the glass, the levels run across.
+ if not across:
   if (way.x+way.y>0)==(hero==0): swap()
   else: sound.call("ui_back",-6,.8)
  else:
@@ -584,12 +584,8 @@ func draw_title(alpha:float):
 # Choose your belle: the list on the left, the chosen one full size beside it.
 const SELECT:=preload("res://assets/arcade/select.png")
 const ROSTER:=4 # two are still to come
-static var style:=0 # 0 stage, 1 face to face, 2 fighter cards
-func slot_box(i:int)->Rect2:
- if style==1: return Rect2(208*i,60,208,390) if i<2 else Rect2()
- if style==2: return Rect2(36+i*88,352,80,80)
- return Rect2(24,96+i*78,70,70)
-func hero_box()->Rect2: return Rect2(104,60,290,380) if style==0 else Rect2() if style==1 else Rect2(36,58,344,284)
+func slot_box(i:int)->Rect2: return Rect2(24,96+i*78,70,70)
+func hero_box()->Rect2: return Rect2(104,60,290,380)
 var chosen_at:=-9.0
 const TINTS:=[Color("ff9a1e"),Color("a04dff")]
 
@@ -626,55 +622,17 @@ func shade(from:float,to:float,most:float):
 func draw_select():
  var tint:Color=TINTS[hero]
  var enter:=1-pow(1-clampf((clock-chosen_at)/.30,0,1),3)
- var flash:=1-clampf((clock-chosen_at)/.20,0,1)
  var sway:=sin(clock*.5)*5
- if style==0:
-  # She stands on her own ground, and the ground is wet.
-  pen.draw_texture_rect_region(STAGES,Rect2(0,0,416,548),Rect2(hero*832+8+sway,8,816,1075))
-  shade(430,548,.92)
-  for i in 28: pen.draw_rect(Rect2(i*6,0,6.5,548),dark(.62*(1-smoothstep(8,28,i))))
-  var feet:=Vector2(250+46*(1-enter),438)
-  belle(hero,feet,366,Color(.8,.8,1,.20*enter),true)
-  glow(feet-Vector2(0,4),Vector2(120,13),Color(0,0,0,.75*enter))
-  belle(hero,feet,366,Color(1,1,1,enter))
-  for i in ROSTER: tile(i,slot_box(i))
-  solid(Vector2(250,444),["VEGA","NYX"][hero],40,Color.WHITE,tint.lightened(.45),tint.darkened(.45))
- elif style==1:
-  # Face to face. The chosen one is in the light.
-  for i in 2:
-   var on:=i==hero
-   var light:=lerpf(.30,1.0,enter if on else 1-enter)
-   var shape:=PackedVector2Array([Vector2(0,0),Vector2(236,0),Vector2(180,548),Vector2(0,548)]) if i==0 else PackedVector2Array([Vector2(236,0),Vector2(416,0),Vector2(416,548),Vector2(180,548)])
-   var uv:=PackedVector2Array()
-   for v in shape: uv.append(Vector2((i*832+200+(v.x-i*180)*1.55+sway)/1664,(80+v.y*1.75)/1096))
-   pen.draw_polygon(shape,PackedColorArray([Color(light,light,light)]),uv,STAGES)
-  for i in 2:
-   var on:=i==hero
-   var light:=lerpf(.34,1.0,enter if on else 1-enter)
-   var tall:=lerpf(296,330,enter if on else 1-enter)
-   var feet:=Vector2(100+i*204,434)
-   glow(feet-Vector2(0,3),Vector2(90,11),Color(0,0,0,.7))
-   belle(i,feet,tall,Color(light,light,light*1.05))
-  shade(420,548,.94)
-  for w in 3: pen.draw_line(Vector2(236,0),Vector2(180,548),[Color(1,.35,.85,.20),Color(1,.45,.90,.55),Color.WHITE][w],[13.0,6.0,2.0][w],true)
-  for i in 2:
-   var on:=i==hero
-   solid(Vector2(100+i*212,440),["VEGA","NYX"][i],38 if on else 28,Color.WHITE if on else Color(.5,.5,.6),TINTS[i].lightened(.45) if on else Color(.34,.34,.44),TINTS[i].darkened(.45) if on else Color(.12,.12,.2))
- else:
-  # Cards along the bottom, her card come alive above.
-  pen.draw_rect(Rect2(0,0,416,548),Color("0a0718"))
-  for i in 12: pen.draw_line(Vector2(208+(i-5.5)*40,350),Vector2(208+(i-5.5)*150,560),Color(tint,.20),1.5)
-  for i in 6: pen.draw_line(Vector2(0,356+i*i*6),Vector2(416,356+i*i*6),Color(tint,.16),1.5)
-  var card:=hero_box()
-  glow(card.get_center(),card.size*.62,Color(tint,.35))
-  pen.draw_texture_rect_region(STAGES,card,Rect2(hero*832+20+sway*2,250,792,654))
-  var feet:=Vector2(208+40*(1-enter),336)
-  glow(feet-Vector2(0,3),Vector2(100,10),Color(0,0,0,.75*enter))
-  belle(hero,feet,268,Color(1,1,1,enter))
-  if flash>0: pen.draw_rect(card,Color(1,1,1,.45*flash))
-  pen.draw_rect(card.grow(1),tint.lightened(.2),false,3)
-  solid(Vector2(98 if hero==0 else 88,288),["VEGA","NYX"][hero],38,Color.WHITE,tint.lightened(.45),tint.darkened(.45))
-  for i in ROSTER: tile(i,slot_box(i))
+ # She stands on her own ground, and the ground is wet.
+ pen.draw_texture_rect_region(STAGES,Rect2(0,0,416,548),Rect2(hero*832+8+sway,8,816,1075))
+ shade(430,548,.92)
+ for i in 28: pen.draw_rect(Rect2(i*6,0,6.5,548),dark(.62*(1-smoothstep(8,28,i))))
+ var feet:=Vector2(250+46*(1-enter),438)
+ belle(hero,feet,366,Color(.8,.8,1,.20*enter),true)
+ glow(feet-Vector2(0,4),Vector2(120,13),Color(0,0,0,.75*enter))
+ belle(hero,feet,366,Color(1,1,1,enter))
+ for i in ROSTER: tile(i,slot_box(i))
+ solid(Vector2(250,444),["VEGA","NYX"][hero],40,Color.WHITE,tint.lightened(.45),tint.darkened(.45))
  for i in 14: pen.draw_rect(Rect2(0,i*6,416,6.5),dark(.80*(1-smoothstep(5,14,i))))
  text(Vector2(209,27),"CHOOSE YOUR BELLE",24,Color("3a0a52"))
  text(Vector2(208,25),"CHOOSE YOUR BELLE",24,Color("a8fdff"))

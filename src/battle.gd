@@ -476,6 +476,42 @@ func set_assault(on:bool):
  strike_time=FIERCE_TIME[0] if on else STRIKE_TIME
  if belt: belt.scaled=on
 
+# --- the calm before ---------------------------------------------------------
+# A run opens without enemies. First she runs onto her weapon, then she takes
+# a power-up or two from the belts in peace. Only then do they come. Nothing
+# is explained: the road itself shows how it works.
+enum Opening { NONE, BARE, CALM }
+const WEAPON_SPOT:=Vector2(270,644)
+const WEAPON_REACH:=62.0
+const TAKE:=2 # power-ups that end the calm at once
+const PATIENCE:=6.0 # after the first one
+const LONGEST:=22.0 # and at the latest, once she is armed
+var opening:=Opening.NONE
+var opened_as:=Opening.NONE
+var prologue:=0.0 # how long the calm lasted; the enemies' clock starts after it
+var armed_at:=-10.0
+var taken:=0
+var taken_at:=0.0
+
+# Call before the first tick.
+func open_run(bare:bool):
+ opening=Opening.BARE if bare else Opening.CALM
+ opened_as=opening
+ armed_at=-10.0 if bare else time
+
+func bare()->bool: return opening==Opening.BARE
+
+func tick_opening(dt:float):
+ prologue+=dt
+ boss_at+=dt
+ if bare():
+  if on_spot(WEAPON_SPOT.x,WEAPON_SPOT.y,WEAPON_REACH):
+   opening=Opening.CALM
+   armed_at=time
+   volley=.25
+  return
+ if taken>=TAKE and time-taken_at>.8 or taken>0 and time-taken_at>PATIENCE or time-armed_at>LONGEST: opening=Opening.NONE
+
 # Fire needed to drop one raider, rising to about 2.4 in the final wave.
 func toughness()->float:
  if not assault: return 1.0
@@ -649,7 +685,7 @@ func foe_value(share:float,extra:int)->int: return ceili((extra+recruits*share)*
 
 func tick_foes(dt:float):
  if not has_killers(): return
- if stage==0 and foes.next_runner==INF: foes.begin(EARLY_KILLERS,killer_pace())
+ if stage==0 and foes.next_runner==INF: foes.begin(prologue+EARLY_KILLERS,killer_pace())
  while not foes.blasts.is_empty() and time-foes.blasts[0].at>1.2: foes.blasts.pop_front()
  if boss>0 or time>=boss_at-3:
   # A boss has the deck to itself.
@@ -872,6 +908,9 @@ func hit_pickup(damage:int):
    if item.deadly and recruits+casualties>0: wound()
   sync_targets()
   return
+ if item.hp==0 and opening!=Opening.NONE:
+  taken+=1
+  taken_at=time
  if item.hp==0 and item.gem:
   scored=item.points()
   bonus_points+=scored
@@ -1081,7 +1120,8 @@ func tick(dt: float):
  casualties=0
  wounds=0
  time += dt
- charge = minf(1, charge + dt * powers.charge_scale() / CHARGE_TIME)
+ if opening!=Opening.NONE: tick_opening(dt)
+ if not bare(): charge = minf(1, charge + dt * powers.charge_scale() / CHARGE_TIME)
  if belt:
   # Closed early enough that the last soldiers roll past before he arrives.
   if fierce:
@@ -1095,8 +1135,10 @@ func tick(dt: float):
  charge_rail(dt)
  flash -= dt
  boost = maxf(0, boost - dt)
- if time < boss_at:
-  if stage==0: wave += dt * (3.0 + time * 1.2 + maxf(0, sin(time * 0.6)) * time) * (tune.spawn if assault else 1.0)*obstacle_calm()
+ if opening!=Opening.NONE: pass
+ elif time < boss_at:
+  var age0:=time-prologue
+  if stage==0: wave += dt * (3.0 + age0 * 1.2 + maxf(0, sin(age0 * 0.6)) * age0) * (tune.spawn if assault else 1.0)*obstacle_calm()
   elif time>=stage_from:
    var age:=time-stage_from
    wave += dt * (24.0 + 12.0 * (stage - 1) + age * 1.5 + maxf(0, sin(age * 0.7)) * age) * tune.spawn*obstacle_calm()
@@ -1113,11 +1155,13 @@ func tick(dt: float):
   if not well_open() and not kneeling(): boss_y += dt * boss_speed
  tick_well(dt)
  tick_powers(dt)
- tick_foes(dt)
- tick_obstacle()
+ if opening==Opening.NONE:
+  tick_foes(dt)
+  tick_obstacle()
  if result!="": return
  volley -= dt
- if volley <= 0:
+ if bare(): volley=0
+ elif volley <= 0:
   if has_target():
    shoot()
    volley += shot_interval()

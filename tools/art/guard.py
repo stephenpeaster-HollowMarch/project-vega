@@ -25,4 +25,5 @@ if mode == 'request':
 elif mode == 'session':
     for f in ('docs/art-check.md', 'art/characters/LOCKS.md'): print(open(os.path.join(ROOT, f)).read())
 elif mode == 'remind':
+    print('Questions to Stephen: ALWAYS the pop-up with ready answers, one at a time, recommended first, with its picture or video sent in the step DIRECTLY before it and nothing in between, every time, also when it was shown before. The answers go in the pop-up, not in the picture. NEVER a question in the text of a message, not even at the end. ')
     print('Bullet Belles character art: attach the sheet, paste the lock, weapon held naturally and pointing where she faces (facing us = toward the viewer; at rest muzzle up, never on the ground), compare enlarged with the sheet, second look, then Stephen approves. docs/art-check.md')

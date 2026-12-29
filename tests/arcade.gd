@@ -112,7 +112,6 @@ func run():
  # The stick: pulled down it takes the next name, held it does not run away,
  # sideways it changes the level, and let go it stands straight again.
  a.open_menu(0,1,true)
- a.style=0
  wait(a,.5)
  tap(a,a.PANEL_COIN)
  wait(a,.6)

@@ -402,6 +402,9 @@ func play_again():
  menu.hide()
  select(arcade.hero)
  steer(Vector2(270,700),true)
+ # No enemies until she has had a moment with the belts. She will start without
+ # her weapon as soon as there are pictures of her with empty hands.
+ b.open_run(false)
 
 func go_to_menu():
  var who:=selected
@@ -2041,7 +2044,7 @@ func sync_hud():
  hud.visible=playing and b.result=="" and in_3d()
  if not hud.visible: return
  var ready:bool=b.charge>=1
- var now:=[b.score(),int(b.time),b.recruits,int(b.charge*70),int(b.boost*10)+(int((b.time-b.blast_at)*10) if b.weak() else -1 if b.well_open() else 0),b.health,portrait.expression(b),selected,int(b.time*12) if ready else 0,b.boss>0,ceili(10*b.push_distance()) if ready and selected==1 and b.boss>0 else 0]
+ var now:=[b.score(),int(b.time-b.prologue),b.recruits,int(b.charge*70),int(b.boost*10)+(int((b.time-b.blast_at)*10) if b.weak() else -1 if b.well_open() else 0),b.health,portrait.expression(b),selected,int(b.time*12) if ready else 0,b.boss>0,ceili(10*b.push_distance()) if ready and selected==1 and b.boss>0 else 0]
  if now==hud_state: return
  hud_state=now
  hud.queue_redraw()
@@ -2066,7 +2069,7 @@ func sunbreak_header():
   hud.draw_colored_polygon(PackedVector2Array([p,p+Vector2(5,-22),p+Vector2(14,-22),p+Vector2(9,0)]),Color.WHITE)
  label_on(hud,143,19,"SCORE" if b.fierce else "KILLS",14,BLUE)
  label_on(hud,143,43,b.score() if b.fierce else b.kills,23 if b.score()<100000 else 20)
- label_on(hud,270,45,"%02d:%02d"%[int(b.time)/60,int(b.time)%60],34)
+ label_on(hud,270,45,"%02d:%02d"%[int(b.time-b.prologue)/60,int(b.time-b.prologue)%60],34)
  label_on(hud,374,17,"SQUAD",14,BLUE)
  label_on(hud,374,46,b.recruits,27)
  bevel(Rect2(422,5,112,42),BLUE,hud)
@@ -2220,13 +2223,13 @@ func _draw():
    draw_rect(PAUSE,Color("23445d"))
    label(59,36,"Pause",19,BLUE)
    if battlefield:
-    label(166,36,"%02ds" % int(b.time),19,GOLD)
+    label(166,36,"%02ds" % int(b.time-b.prologue),19,GOLD)
     draw_rect(GRAPHICS,Color("23445d"))
     label(290,36,"Use 3D",18,BLUE)
    else:
-    label(242,36,"BREAKWATER / %02ds" % int(b.time),17,GOLD)
+    label(242,36,"BREAKWATER / %02ds" % int(b.time-b.prologue),17,GOLD)
   else:
-   label(158,34,"BREAKWATER   /   %02ds" % int(b.time),16,GOLD)
+   label(158,34,"BREAKWATER   /   %02ds" % int(b.time-b.prologue),16,GOLD)
   label(270,79,"%s  %d/5       SQUAD  %d       KILLS  %d" % [PILOTS[selected],b.health,b.recruits,b.kills],19)
   if playing and b.result=="":
    var bar:=Rect2(107,870,420,78)
@@ -2282,7 +2285,7 @@ func _draw():
 
  if paused:
   draw_rect(Tall.whole(),Color("060f20e8"))
-  label(270,338,"BREAKWATER   /   %02ds" % int(b.time),19,BLUE)
+  label(270,338,"BREAKWATER   /   %02ds" % int(b.time-b.prologue),19,BLUE)
   label(270,401,"Paused",44)
   draw_rect(RESUME,BLUE)
   label(270,493,"Resume",25,INK)

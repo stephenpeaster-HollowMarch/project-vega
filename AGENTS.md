@@ -1,5 +1,9 @@
 # Bullet Belles
 
+## Questions
+
+**Questions to Stephen always use the pop-up with ready answers** (AskUserQuestion), one at a time, the recommended answer first, and the picture it is about sent again right before it, never "the one from before". Never put a question in the text of a message, not even at the end. He has had to repeat this many times.
+
 ## Character art: always start from the sheet
 
 Stephen's rule, December 29, 2026. No exceptions, for stills, video, mockups and UI art.
