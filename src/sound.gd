@@ -56,6 +56,13 @@ func _ready():
   player.volume_db=-60
   add_child(player)
   players[name]=player
+ # Only the reviewed single-thread Web loader opts in. Register the same
+ # samples once, before cabinet input, without starting any new voices.
+ if OS.has_feature("web") and JavaScriptBridge.eval("window.bbPrepareMusic === true"):
+  for player in players.values():
+   var stream:AudioStream=player.stream
+   if stream and stream.can_be_sampled() and not AudioServer.is_stream_registered_as_sample(stream):
+    AudioServer.register_stream_as_sample(stream)
 
 # The arcade around the cabinet, heard whenever she steps back from the glass.
 var hall:=false
