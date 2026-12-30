@@ -58,3 +58,35 @@ reduction for Release is 8.38 MiB. Retain the stock policy because both
 alternatives introduce long synchronous reloads. The next useful test
 is to separate transcoding from upload on a cold entry and determine
 whether preparation can finish before the player needs the sheet.
+
+## Browser submission trace
+
+After the stock runs above, use the same export and environment.
+
+```bash
+for trial in 1 2; do
+  TRACE_UPLOAD=1 FILM_MODE=stock node tools/film-residency/run.cjs "$d/build/web" >"$out/trace$trial.log"
+done
+python3 tools/film-residency/uploads.py "$out"
+```
+
+The trace groups WebGL calls between successive sample logs. The first
+group includes engine startup. The check counts only compressed uploads,
+requiring one full 12-level BPTC chain per newly cached sheet. Both 4×
+SwiftShader runs matched all 25 stock hashes, cache lists and memory counts.
+
+| Operation | Synchronous submission ms | Inside compressed WebGL calls ms |
+|---|---:|---:|
+| Vega first combat pair | 1338.9 / 1370.5 | 38.6 / 28.2 |
+| Nyx first combat pair | 1399.7 / 968.6 | 49.0 / 19.5 |
+| Vega victory preload | 796.7 / 671.7 | 5.0 / 6.1 |
+| Nyx victory preload | 749.3 / 878.5 | 4.6 / 5.1 |
+| Vega unarmed after retry | 220.5 / 203.8 | 0.5 / 1.9 |
+
+These are wall times around browser calls, including any blocking inside
+them. Asynchronous GPU work can continue afterward. The remaining time
+includes Godot resource loading, Basis conversion and material setup.
+This trace alone cannot assign it all to transcoding. Prioritize avoiding
+repeat loads over optimizing the WebGL call count. The unarmed sheet
+leaves cache on weapon pickup and returns at step 8, making a bounded
+single-sheet retry cache worth testing against its memory cost.

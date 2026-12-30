@@ -18,6 +18,7 @@ server.listen(0,'127.0.0.1',async()=>{
     browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']})
     const page=await browser.newPage({viewport:{width:270,height:480},deviceScaleFactor:Number(process.argv[3]||1)})
     await page.addInitScript(mode=>{window.filmMode=mode},process.env.FILM_MODE||'stock')
+    if(process.env.TRACE_UPLOAD==="1") await page.addInitScript({path:path.join(__dirname,"upload.js")})
     const errors=[]
     const session=await page.context().newCDPSession(page)
     await session.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.CPU_RATE||4)})
