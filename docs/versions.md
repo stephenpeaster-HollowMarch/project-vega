@@ -3,7 +3,7 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
-## December 30, 11:45 AM
+## December 30, 11:36 AM
 - When she is down you take a step back: the picture shrinks into the arcade cabinet, and the countdown runs on its monitor
 - The coin goes into the machine, the green button starts, and you dive back into the glass
 - Vega and Nyx keep one size when they stand up again or pout, so it looks continuous
