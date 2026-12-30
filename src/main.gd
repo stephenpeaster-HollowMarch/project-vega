@@ -29,6 +29,7 @@ var pending_orbital:=false
 var quality=preload("res://src/quality.gd").new()
 var recorder=preload("res://src/recorder.gd").new()
 var speed_test=preload("res://src/speed_test.gd").new()
+var warm_up=preload("res://src/warm_up.gd").new()
 var sound=preload("res://src/sound.gd").new()
 var slams=preload("res://src/slams.gd").new()
 var last_stand=preload("res://src/last_stand.gd").new()
@@ -274,6 +275,8 @@ func dev_choice(what:String,value:int):
   return
  if what=="close": return
  dev_used=true
+ # At the very start she has no weapon yet and nobody comes. Skip that part.
+ if what in ["spawn","fill"] and b.opening!=b.Opening.NONE: b.opening=b.Opening.NONE
  match what:
   "speed":
    dev.hide()
@@ -282,7 +285,6 @@ func dev_choice(what:String,value:int):
    dev.no_defeat=not dev.no_defeat
    b.unbeaten=dev.no_defeat
    if dev.no_defeat: b.health=maxi(1,b.health)
-   dev.notice="No defeat on" if dev.no_defeat else "No defeat off"
   "fill":
    b.recruits=b.cap()
    b.health=5
@@ -349,12 +351,13 @@ func dev_spawn(what:int):
 
 func dev_pickup(what:int):
  # The next one to come into view on the right belt, or the left one.
- for lane in [2,0]:
+ for place in [[2,250,420],[0,250,420],[2,120,560],[0,120,560]]:
+  var lane:int=place[0]
   var best=null
   var row:=0
   for i in b.belt.tracks[lane].size():
    var item=b.belt.tracks[lane][i]
-   if item.y>250 and item.y<420 and (best==null or item.y<best.y):
+   if item.y>place[1] and item.y<place[2] and (best==null or item.y<best.y):
     best=item
     row=i
   if best==null: continue
@@ -490,6 +493,7 @@ func _ready():
  if cabinet_menu: arcade.open_menu(0,level)
  sound.music("menu")
  fit_screen()
+ if cabinet_menu and recorder.page!=null and recorder.page.trial=="late": warm_up.begin(battlefield,battlefield.camera)
  recorder.mark("built")
  RenderingServer.frame_post_draw.connect(func(): recorder.mark("drawn"),CONNECT_ONE_SHOT)
 
@@ -568,6 +572,12 @@ func wake():
 func note_work(): busy_us=Time.get_ticks_usec()-woke_us if woke_us>0 else 0
 
 func _process(_dt):
+ if warm_up.busy:
+  if arcade.show==arcade.Show.MENU and not arcade.picking: warm_up.step()
+  else: warm_up.finish()
+  if not warm_up.busy:
+   recorder.mark("warm")
+   recorder.page.note(JSON.stringify(warm_up.costs))
  if paused: still.queue_redraw()
  # The menu redraws its own canvas. Advance the hidden 3D warmup too.
  if menu.visible and battlefield and battlefield.warm_frames>=0: queue_redraw()

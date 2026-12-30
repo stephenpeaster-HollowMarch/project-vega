@@ -24,6 +24,10 @@ s=s.replace('<script src="index.js"></script>','''<script>
  const save = (body) => { const n = ++sent; if (drawer && n <= 80) drawer.doc('traces/' + run + '-' + String(n).padStart(2, '0')).set({ ...body, device, at: new Date().toISOString() }).catch(() => {}); };
  window.belleTrace = {
   on: false,
+  // His starts take turns: the bridge in the first picture, or part by part after it.
+  trial: (() => { try { const n = +(localStorage.getItem('belle-starts') || 0) + 1; localStorage.setItem('belle-starts', n); return location.hash === '#late' ? 'late' : location.hash === '#plain' ? 'plain' : n % 2 ? 'late' : 'plain'; } catch (error) { return 'plain'; } })(),
+  costs: null,
+  note(json) { this.costs = JSON.parse(json); },
   mark(name) { marks.push([name, performance.now()]); },
   put(json, frames) { const body = JSON.parse(json); body.page_ms = performance.now(); body.slow = slow.splice(0); body.frames = frames; save(body); },
   begin() { try { navigator.wakeLock.request('screen').then((l) => { window.belleTrace.awake = l; }, () => {}); } catch (error) {} },
@@ -38,7 +42,7 @@ s=s.replace('<script src="index.js"></script>','''<script>
   drawer = await store;
   window.belleTrace.on = !!drawer;
   const wait = () => { if (!marks.some((m) => m[0] === 'drawn')) return setTimeout(wait, 1000);
-   setTimeout(() => save({ kind: 'start', marks: marks.map((m) => [m[0], Math.round(m[1])]), total, fresh, slow: slow.splice(0) }), 4000); };
+   setTimeout(() => save({ kind: 'start', trial: window.belleTrace.trial, costs: window.belleTrace.costs, marks: marks.map((m) => [m[0], Math.round(m[1])]), total, fresh, slow: slow.splice(0) }), 9000); };
   wait();
  }).catch(() => {});
  const store = (window.claude ? window.claude.use('db') : Promise.resolve(null)).catch(() => null);
