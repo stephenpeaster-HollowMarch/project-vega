@@ -20,3 +20,5 @@ Muse adds (Relay 459, 460; sourced parts marked there): cracks around a spot mea
 5. Too slow: the ring turns red, he strikes that spot's blow at the squad (soldiers, not a life). The spots already broken stay broken.
 6. Easy 3 s a spot, Medium 2.5 s, Hard 2 s and four spots. All to be playtested.
 Blue is your side in docs/color-rules.md, so the shield's colour needs a word with him: he asked for blue. Later: Hive Queen wings stop a dive, Thresher saws stop a charge, one spot on a mini-boss.
+
+Decided by Stephen, December 30: like Time Crisis. Time slows down, the camera moves closer to him, she stands, you only tap. A few seconds, then the fight goes on. The rest of the proposal was shown to him in the same message.
