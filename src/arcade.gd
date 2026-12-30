@@ -977,6 +977,8 @@ func paint_reel():
   # The camera steps back so her fist stays on the monitor.
   back=lerpf(1,.72,smoothstep(.5,1.5,since))
   sink=92*smoothstep(.5,1.5,since)
+ # Sulking she sits up taller: GAME OVER needs its place above her head.
+ if act==Act.SULK: back=lerpf(1,.76,smoothstep(0,.7,since))
  idol.draw_texture_rect(picture,Rect2(SCENE*(feet+Vector2(0,sink)+(from-feet)*back),Vector2.ONE*wide*back*SCENE.get_scale().x),false)
 # From the old full picture to the monitor.
 const SCENE:=Transform2D(Vector2(.86,0),Vector2(0,.86),Vector2(-24,-116))
@@ -1057,7 +1059,7 @@ func scene_back():
 func scene_words():
  var beat:=fmod(maxf(0,age-BACK),1.0)
  var gone:=smoothstep(0,.5,age-act_at) if act==Act.RISE and show==Show.CONTINUE else 1.0 if act==Act.RISE else 0.0
- if act==Act.SULK: text(Vector2(208,34),"GAME OVER",44,Color("ff5a78"))
+ if act==Act.SULK: text(Vector2(208,36),"GAME OVER",42,Color("ff5a78"))
  elif gone<1:
   # It swells and shrinks slowly, asking.
   var swell:=1+.05*sin(clock*3.4)
