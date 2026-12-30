@@ -171,6 +171,9 @@ func run():
  wait(a,.5)
  tap(a,a.on_cabinet(a.PANEL_COIN))
  wait(a,a.SLIDE+.1)
+ # The camera stands up again before the stick is measured from where it is.
+ wait(a,1)
+ assert(a.stooping==0 and a.place()==a.stand())
  var pull:=func(by:Vector2,down:bool):
   var e:=InputEventScreenTouch.new()
   e.position=a.stick_home()+by
@@ -199,6 +202,10 @@ func run():
  assert(not a.attract() and a.label_state==Vector3i.ZERO)
  tap(a,glass.call(Vector2(208,200)))
  assert(a.coin_at>=0 and not a.paid())
+ # A second tap puts it in at once.
+ wait(a,.2)
+ tap(a,glass.call(Vector2(208,200)))
+ assert(a.paid() and a.rang)
  wait(a,a.SLIDE+.1)
  assert(a.picking and a.attract() and a.show==a.Show.MENU)
  print("Passed coin, button, countdown, initials, table and dive checks.")
