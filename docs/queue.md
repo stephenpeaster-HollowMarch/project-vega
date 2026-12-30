@@ -99,9 +99,9 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
     - CHOSEN December 29: the left design, a big cut diamond floating over a machine foot with prongs. Film a full turn.
 45. DONE. After Yes or No in the DEV menu you are back in the DEV menu, so more can be chosen (Stephen, December 29).
 46. The level music changes in wave 2 (Stephen, note in the game, December 29). Options to choose from first.
-47. In overdrive there is a boxy, awkward box around the power-ups, where the colour effect leaves them out. It must not show (Stephen, note in the game, December 29).
+47. DONE. In overdrive there is a boxy, awkward box around the power-ups, where the colour effect leaves them out. It must not show (Stephen, note in the game, December 29).
     - Second note, December 29: grey box and colour distortions around almost every power-up in overdrive. Leave out the exact shape of the object, no rectangles.
-48. "These enemies should start smaller and get bigger as they move towards the player" (Stephen, note in the game, wave 2, December 29; his picture is with note 1798593863932-5).
+48. DONE. "These enemies should start smaller and get bigger as they move towards the player" (Stephen, note in the game, wave 2, December 29; his picture is with note 1798593863932-5).
 49. DONE. With "No defeat" on the game froze, because every enemy tried to finish her. The final blow must make her invincible until she has troops again, and this repeats (Stephen, December 29).
 50. "Settings" in the pause menu. In it "Game": change the difficulty, turn the cutscenes off. Beside "Game" there is "Sound": one volume slider for the music and one for the sound effects (Stephen, December 29).
 51. A weapon power-up on the road that is not picked up quickly blinks and then disappears, with a sound for the blinking and one for the disappearing (Stephen, note in the game, December 29).
@@ -115,12 +115,14 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 58. The barricade shield: never red, when it is about to go it blinks in a yellowish colour. It looks too low poly, it must be a high fidelity, high resolution, well rendered 3D object (mockups first). And it slowly loses strength by itself during the level until it is gone (Stephen, note in the game, December 29).
 59. DONE. The gray prices need 3D coins travelling around the numbers too, today they stand still (Stephen, note in the game, December 29).
 60. Nyx's black hole: her gun first charges for two brief seconds, with an energy charging sound, and then unleashes the shot (Stephen, note in the game, December 29).
-61. The new UNLEASH button looks terrible: too big, low resolution, cheap light (Stephen, note in the game, December 29). High quality light and effects. Painted designs first, he chooses, then filmed. The code-drawn lightning is out.
+61. DONE. The new UNLEASH button looks terrible: too big, low resolution, cheap light (Stephen, note in the game, December 29). High quality light and effects. Painted designs first, he chooses, then filmed. The code-drawn lightning is out.
     - HE CHOSE (December 29): energy glass, the middle one of three. Slanted like her panel, blue edge, amber energy inside.
-62. The line that just stays on the screen during the boss fight is visually confusing (Stephen, note in the game, December 29, wave 1, VEGA, 33 s). Take it away.
-63. Enemies spawn and pour straight THROUGH the larger enemies that hang back, and can be seen through their bodies (Stephen, note in the game, December 29, wave 2, VEGA, 112 s). They must run around them, and a body must cover what is behind it.
+62. DONE. The line that just stays on the screen during the boss fight is visually confusing (Stephen, note in the game, December 29, wave 1, VEGA, 33 s). Take it away.
+63. DONE. Enemies spawn and pour straight THROUGH the larger enemies that hang back, and can be seen through their bodies (Stephen, note in the game, December 29, wave 2, VEGA, 112 s). They must run around them, and a body must cover what is behind it.
+64. DONE. When the boss kneels his knee hovers over the ground, it must touch the ground (Stephen, note in the game, December 29, wave 1, VEGA, 126 s).
+65. The score breaking up and the coins still do not look good enough. Discuss how to get the output of a top, professionally made game: high resolution, well animated, high fidelity graphics, everything in one setting working together (Stephen, note in the game, December 29, wave 2, VEGA, 8 s). Films and options first.
 
-Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798596842977-4.
+Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798597460019-6.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).

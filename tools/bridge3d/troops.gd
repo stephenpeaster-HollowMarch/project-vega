@@ -20,7 +20,7 @@ var floor_node:=MultiMeshInstance3D.new()
 var dressed:=-1
 
 func _init(parent:Node3D,quad:Mesh):
- for pair in [[batch,node,1],[shades,floor_node,0]]:
+ for pair in [[batch,node,0],[shades,floor_node,-1]]:
   var ink:=ShaderMaterial.new()
   ink.shader=preload("res://stage/troop.gdshader")
   ink.set_shader_parameter("sheet",preload("res://stage/troops.png"))
@@ -48,6 +48,10 @@ func dress(stage:int,march:ShaderMaterial,wrecks:ShaderMaterial,first:Texture2D)
  march.set_shader_parameter("sheet",sheet)
  wrecks.set_shader_parameter("sheet",sheet)
 
+# They come out of the gate small and grow as they walk up.
+static func grown(foe)->float:
+ return lerpf(.40,1,smoothstep(115,Foes.HOLD_Y,foe.y)) if foe.kind==Foes.Kind.WALKER else lerpf(.52,1,smoothstep(150,470,foe.y))
+
 static func plays(stage:int)->bool: return stage>0
 
 # spot turns a foe's place into metres. shine: the glow of a marked one.
@@ -61,7 +65,7 @@ func sync(b,spot:Callable,shine:Callable):
    var part:Array=CAST["%d:%d"%[b.stage,foe.kind]]
    var age:float=b.time-foe.born
    var come:=smoothstep(0,.7,age)
-   var size:float=part[1]*(.4+.6*come)
+   var size:float=part[1]*(.4+.6*come)*grown(foe)
    var flies:float=part[2]*come
    var walks:=1.0
    var beat:=0.0
@@ -94,6 +98,17 @@ func sync(b,spot:Callable,shine:Callable):
  node.visible=used>0
  floor_node.visible=used>0
 
-func height(kind:int,head:bool)->float:
- var part:Array=CAST["%d:%d"%[dressed,kind]]
- return part[1]*part[5 if head else 4]
+# The big ones who stand on the road, for the crowd that runs around them:
+# across, along, how much room each takes, and how early they part.
+static func bulks(b,spot:Callable,wide:float)->PackedVector4Array:
+ var out:=PackedVector4Array()
+ for foe in b.foes.active:
+  if foe.kind!=Foes.Kind.WALKER or out.size()==4: continue
+  var at:Vector3=spot.call(foe.x,foe.y)
+  var big:float=(CAST["%d:0"%b.stage][1]*.25*grown(foe) if plays(b.stage) else wide)*smoothstep(0,.7,b.time-foe.born)
+  out.append(Vector4(at.x,at.z,big+1.1,26))
+ return out
+
+func height(foe,head:bool)->float:
+ var part:Array=CAST["%d:%d"%[dressed,foe.kind]]
+ return part[1]*part[5 if head else 4]*grown(foe)

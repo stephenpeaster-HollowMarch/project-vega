@@ -30,6 +30,9 @@ void fragment() {
  float deck = smoothstep(205.0, 235.0, at.y);
  float lit = smoothstep(0.80, 0.97, most) * smoothstep(0.22, 0.55, sat) * deck;
  night = mix(night, c * vec3(1.18, 1.08, 1.0), clamp(lit + gold * deck * 0.8, 0.0, 1.0));
+ // What flashes white burns warm. Nothing turns to a flat grey.
+ float white = smoothstep(0.62, 0.95, min(c.r, min(c.g, c.b))) * deck;
+ night = mix(night, c * vec3(1.05, 0.72, 0.36), white * 0.85);
  // The squad turns to neon.
  float armor = clamp((c.b - max(c.r, c.g)) * 2.6, 0.0, 1.0) * smoothstep(470.0, 560.0, at.y);
  night = mix(night, c * vec3(0.55, 1.12, 1.25) + vec3(0.0, 0.10, 0.16) * lum, armor);

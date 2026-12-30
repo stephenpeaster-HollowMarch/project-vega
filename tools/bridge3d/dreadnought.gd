@@ -81,6 +81,7 @@ func pose(age:float,walk:float,brace:float,recoil:float,stagger:float,kneel:=0.0
    turn(name+"Arm",side_axis,-.62*aim.lift[i]-.34*aim.kick[i])
    if aim.kick[i]>0: turn("Spine2",up,(-.16 if i else .16)*aim.kick[i])
 
+const KNEE:=.13 # from the joint to the outside of its armor, in legs
 # One knee and both cannons down to brace against the launch.
 func drop(kneel:float):
  var right:=(parent.global_basis*Vector3.RIGHT).normalized()
@@ -89,8 +90,17 @@ func drop(kneel:float):
  var leg:=place_of("LeftUpLeg").distance_to(place_of("LeftLeg"))+place_of("LeftLeg").distance_to(place_of("LeftFoot"))
  model.global_position-=parent.global_basis.y.normalized()*leg*.40*kneel
  var ahead:=front.normalized()
- reach("LeftUpLeg","LeftLeg","LeftFoot",feet[0]+ahead*leg*.16*kneel,ahead)
- reach("RightUpLeg","RightLeg","RightFoot",feet[1]-ahead*leg*.42*kneel,ahead)
+ # His weight comes down until the armor of the knee rests on the road, wherever
+ # the walk left his boots.
+ var up:=parent.global_basis.y.normalized()
+ for pass_id in 4:
+  reach("LeftUpLeg","LeftLeg","LeftFoot",feet[0]+ahead*leg*.22*kneel,ahead)
+  reach("RightUpLeg","RightLeg","RightFoot",feet[1]-ahead*leg*.40*kneel+up*leg*.05*kneel,ahead)
+  if pass_id==3: break
+  var high:=(place_of("RightLeg")-parent.global_position).dot(up)-KNEE*leg
+  model.global_position-=up*high*kneel
+ # The back foot stands on its toes.
+ turn("RightFoot",right,.75*kneel)
  turn("Spine",right,.34*kneel)
  turn("Head",right,-.16*kneel)
  for side in ["Left","Right"]:

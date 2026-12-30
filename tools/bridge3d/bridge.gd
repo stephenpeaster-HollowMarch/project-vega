@@ -383,7 +383,7 @@ const SHAPES:=20
 func goods_shapes(_b:Battle)->Dictionary:
  var what:=PackedVector4Array()
  var turn:=PackedVector4Array()
- var from:=PackedVector2Array()
+ var from:=PackedVector4Array()
  # The nearest are the last ones.
  for i in range(goods.visible_instance_count-1,-1,-1):
   if what.size()==SHAPES: break
@@ -408,7 +408,9 @@ func goods_shapes(_b:Battle)->Dictionary:
   if absf(size)<4: continue
   what.append(Vector4(kind,state.a,goods.get_instance_color(i).a,east))
   turn.append(Vector4(down.y,-down.x,-across.y,across.x)/size)
-  from.append(spots[0])
+  # One that still rises out of the belt shows only its upper part.
+  var sunk:=clampf((.1-place.origin.y)/maxf(.01,place.basis.y.length()*cos(ANGLE)),0,1)
+  from.append(Vector4(spots[0].x,spots[0].y,1-sunk,0))
  var count:=what.size()
  what.resize(SHAPES)
  turn.resize(SHAPES)
@@ -1874,7 +1876,7 @@ func foe_screen(foe)->Vector2:
 
 # Metres above the road: the middle of the body for a target ring, or the head.
 func foe_height(foe,head:bool)->float:
- if troops.plays(troops.dressed): return troops.height(foe.kind,head)
+ if troops.plays(troops.dressed): return troops.height(foe,head)
  if foe.kind==Foes.Kind.WALKER: return WALKER_TALL*(1.05 if head else .66)
  return 6.0 if head else 2.9
 
@@ -1884,6 +1886,10 @@ func sync_threats(b:Battle):
  var used:=[0,0]
  troops.dress(b.stage,march,wrecks.paint,first_army)
  troops.sync(b,foe_world,func(foe)->Color: return Color(1,.72,.22,.34*lit_power) if foe.id==lit_foe else Color(1,.22,.10,.20+.12*sin(b.time*12)) if foe.id==b.marked else Color(0,0,0,0))
+ var bulks:PackedVector4Array=troops.bulks(b,foe_world,3.0)
+ march.set_shader_parameter("bulk_count",bulks.size())
+ bulks.resize(4)
+ march.set_shader_parameter("bulks",bulks)
  for foe in ([] if troops.plays(b.stage) else b.foes.active):
   var pool:Array[Stalker]=walkers if foe.kind==Foes.Kind.WALKER else runners
   if used[foe.kind]>=pool.size(): continue

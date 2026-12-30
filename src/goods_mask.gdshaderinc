@@ -4,15 +4,15 @@ uniform sampler2D goods_sheet : filter_linear_mipmap, repeat_disable;
 uniform sampler2D goods_turns : filter_linear_mipmap, repeat_disable;
 uniform vec4 goods_what[20];  // kind, phase, how solid, 1 on the right belt
 uniform vec4 goods_turn[20];  // from the screen into its picture
-uniform vec2 goods_from[20];
+uniform vec4 goods_from[20];  // its upper left corner, and how much of it is above the belt
 uniform int goods_count;
 uniform float goods_clock;
 float goods_shape(vec2 at) {
  float found = 0.0;
  for (int i = 0; i < goods_count; i++) {
-  vec2 d = at - goods_from[i];
+  vec2 d = at - goods_from[i].xy;
   vec2 uv = vec2(dot(goods_turn[i].xy, d), dot(goods_turn[i].zw, d));
-  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) continue;
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > goods_from[i].z) continue;
   vec4 what = goods_what[i];
   float a;
   if (what.x < 3.5 || (what.x > 8.5 && what.x < 11.5)) {

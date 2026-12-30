@@ -18,6 +18,10 @@ uniform float recoil;
 uniform vec4 surge : source_color;
 // Nyx's black hole: where it floats, and how hard it holds them.
 uniform vec4 well;
+// The big ones who hold their ground: the crowd parts and runs around them.
+uniform vec4 bulks[4]; // x, z, half as wide, how far along the road
+uniform int bulk_count;
+uniform float lane = 6.1; // half the road they march on
 // Whatever it leaves behind takes more damage and glows for it.
 uniform float weak;
 varying vec3 lamp;
@@ -56,6 +60,19 @@ void vertex() {
   float up = max(h, 0.0) * step(-95.0, MODEL_MATRIX[3].z);
   float squeeze = length(MODEL_MATRIX[1].xyz) / max(length(MODEL_MATRIX[0].xyz), 0.0001);
   VERTEX = vec3(step(-95.0, MODEL_MATRIX[3].z) * (UV2.y + SUN.x * up * squeeze), 0.006, SUN.y * up);
+ }
+ if (!friendly) {
+  vec3 at = MODEL_MATRIX[3].xyz;
+  // What is left of the road beside them. Everyone keeps his place in the row.
+  float left_edge = -lane, right_edge = lane;
+  for (int i = 0; i < bulk_count; i++) {
+   float near = smoothstep(bulks[i].w, bulks[i].w * 0.2, abs(at.z - bulks[i].y));
+   if (bulks[i].x < 0.0) left_edge = max(left_edge, mix(-lane, bulks[i].x + bulks[i].z, near));
+   else right_edge = min(right_edge, mix(lane, bulks[i].x - bulks[i].z, near));
+  }
+  float middle = (left_edge + right_edge) * 0.5, half_free = max((right_edge - left_edge) * 0.5, 1.0);
+  float aside = bulk_count == 0 ? at.x : middle + at.x / lane * half_free;
+  VERTEX.x += (aside - at.x) / max(length(MODEL_MATRIX[0].xyz), 0.0001);
  }
  held = 0.0;
  if (!friendly && well.w > 0.001) {

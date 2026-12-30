@@ -1,5 +1,6 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never;
+// It fills the depth buffer, so nobody behind it shows through its body.
+render_mode unshaded, cull_disabled, depth_prepass_alpha;
 #include "light.gdshaderinc"
 // The big and the fast ones of the later armies: filmed, one card each, with
 // its shadow laid along the road. COLOR: glow and its strength. Custom: cell,
@@ -41,7 +42,8 @@ void fragment() {
   vec2 n = clamp(across * vec2(1.8, 0.8), -1.0, 1.0);
   c.rgb = lamplit(sunlit(c.rgb, n), lamp, hue, n);
   c.rgb += glow.rgb * glow.a * (0.10 + 1.9 * c.rgb);
-  c.rgb = mix(c.rgb, vec3(1.0), cut.w * 0.7);
+  // Struck: the light plates burn, its drawing stays.
+  c.rgb += vec3(1.0, 0.78, 0.45) * cut.w * (0.10 + 1.1 * dot(c.rgb, vec3(0.3, 0.59, 0.11)));
   ALBEDO = mix(c.rgb, vec3(0.42, 0.63, 0.86), haze);
   ALPHA = c.a;
  }
