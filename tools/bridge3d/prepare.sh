@@ -9,7 +9,7 @@ if command -v python3 >/dev/null; then python3 tools/bridge3d/pack_parts.py "$ou
 # The sharp Vega is still switched off (film.sharp): nobody downloads her until
 # Stephen has picked her. SHARP=1 packs her.
 # The same for the drawn tracers and hits (embers.painted) and the other explosions (siege.look): TOON=1 packs them.
-[ "${TOON:-0}" = 1 ] || rm -f "$out"/assets/ui/gunfire_* "$out"/stage/siege_[bc].* "$out"/stage/power.* "$out"/stage/hive_toon.* "$out"/stage/hive_crimson.* "$out"/stage/hive_violet.*
+[ "${TOON:-0}" = 1 ] || rm -f "$out"/assets/ui/gunfire_* "$out"/stage/siege_[bc].* "$out"/stage/power.* "$out"/stage/hive_toon.* "$out"/stage/hive_violet.*
 [ "${SHARP:-0}" = 1 ] || rm -f "$out"/stage/vega_stance.* "$out"/stage/vega_run.* "$out"/stage/vega_fall.*
 cp tools/bridge3d/{parity,input,trim_check,queen_check,record}.gd "$out/tests/"
 printf '\n[bullet_belles]\nbridge_3d=true\n' >> "$out/project.godot"

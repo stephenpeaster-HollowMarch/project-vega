@@ -1140,7 +1140,8 @@ func mark_special(b:Battle):
   if zone.has("center"):
    var round:float=zone.radius*STRAFE
    danger.add(actor_world(zone.center.x,zone.center.y),Vector2(round,round*.8),f,false,b.time)
- if cycle.phase!=cycle.Phase.WARNING: return
+ # Red stays until the danger is over, not only until the blow lands.
+ if cycle.phase!=cycle.Phase.WARNING and not (preload("res://src/palette.gd").strict and cycle.phase==cycle.Phase.ACTIVE): return
  var near:=Battle.depth(812)
  match cycle.kind:
   "chop","charge":

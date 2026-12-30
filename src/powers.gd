@@ -8,7 +8,7 @@ const LIST:=[
  {"name":"SPREAD SHOT","hint":"Fire hits wider","tint":Color("ffc24a")},
  {"name":"ORBITAL STRIKE","hint":"3 uses","tint":Color("ff6df0")},
  {"name":"ALLY ARMOR","hint":"Lose fewer allies","tint":Color("6aa8ff")},
- {"name":"BOSS BREAKER","hint":"+25% boss damage","tint":Color("ff8a3c")},
+ {"name":"BOSS BREAKER","hint":"+25% boss damage","tint":Color("ff8a3c"),"strict":Color("ffd04a")},
  {"name":"REINFORCE","hint":"Allies keep joining","tint":Color("6affa0")},
  {"name":"OVERCHARGE","hint":"Skill charges faster","tint":Color("c08bff")},
  {"name":"FEWER TRAPS","hint":"40% fewer traps","tint":Color("c8ff5a")}]

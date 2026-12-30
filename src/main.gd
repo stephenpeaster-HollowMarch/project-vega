@@ -1574,7 +1574,7 @@ const SWITCH_TIME:=1.05
 func draw_switch():
  var age:float=b.time-switched_at
  if age<0 or age>=SWITCH_TIME: return
- var tint:=Color("4fe3ff") if switched_back else Color("ff4f3e")
+ var tint:=Color("4fe3ff") if switched_back else preload("res://src/palette.gd").AIM if preload("res://src/palette.gd").strict else Color("ff4f3e")
  var fade:=1-smoothstep(SWITCH_TIME-.25,SWITCH_TIME,age)
  # A ripple under the finger.
  for k in 2:
@@ -1614,7 +1614,7 @@ func draw_marks():
   var at:Vector2=battlefield.foe_screen(foe)
   var locked:bool=foe.id==b.marked
   var beat:float=.5+.5*sin(b.time*(12 if locked else 5))
-  var tint:=Color("ff4f3e") if locked else Color("ffd23e")
+  var tint:=(preload("res://src/palette.gd").AIM if preload("res://src/palette.gd").strict else Color("ff4f3e")) if locked else Color("fff3d0") if preload("res://src/palette.gd").strict else Color("ffd23e")
   var r:float=(34.0 if not fast else lerpf(24,54,clampf((foe.y-115)/545.0,0,1)))+(3*beat if locked else 5*beat)
   reactions.glow(self,at,Vector2.ONE*r*3.2,Color(tint,.30+.2*beat))
   for pass_id in 2:

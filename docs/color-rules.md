@@ -1,4 +1,4 @@
-# Colour rules (draft for Stephen, December 30, 2026)
+# Colour rules (approved by Stephen, December 30, 2026)
 
 "The player will be making decisions in split milliseconds, and the colors need to communicate things clearly."
 

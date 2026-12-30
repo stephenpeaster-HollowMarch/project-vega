@@ -324,7 +324,7 @@ func draw_hero(canvas,now:float,font:Font):
   var shift:=Vector2(side*(4+part),part*part*.12)
   var square:=PackedVector2Array([Vector2(0,-20),Vector2(side*24+4,-20),Vector2(side*24-4,20),Vector2(-3,20),Vector2(4,4),Vector2(-4,-6)])
   for k in square.size(): square[k]=place+(square[k].rotated(side*.35*smoothstep(.12,.8,t))+shift)*grow+Vector2(-112*grow,0)
-  canvas.draw_colored_polygon(square,Color("ffb84a",fade))
+  canvas.draw_colored_polygon(square,Color(preload("res://src/palette.gd").LOSS if preload("res://src/palette.gd").strict else Color("ffb84a"),fade))
  write(canvas,font,"−1 LIFE",place+Vector2(30*grow,17*grow),46,Color("ff5048",fade),grow)
 
 func write(canvas,font:Font,text:String,at_point:Vector2,size:int,tint:Color,grow:float):

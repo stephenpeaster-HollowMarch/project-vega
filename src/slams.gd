@@ -79,7 +79,7 @@ func whisper(canvas,now:float):
  var width:float=canvas.display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
  var base:=SOFT_AT+Vector2(-width*.5+128,-18*(1-clampf(age/.10,0,1))+16*age)
  canvas.draw_string_outline(canvas.display_font,base,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,10,Color(INK,fade))
- canvas.draw_string(canvas.display_font,base,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color("ffc46b",fade))
+ canvas.draw_string(canvas.display_font,base,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(preload("res://src/palette.gd").LOSS if preload("res://src/palette.gd").strict else Color("ffc46b"),fade))
 
 static func noise(n:int)->float: return absf(fposmod(sin(n*12.9898)*43758.5453,1.0))
 

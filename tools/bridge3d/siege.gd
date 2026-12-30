@@ -23,6 +23,8 @@ const PACE:=[.012,.012,.016,.02,.025,.04,.05,.05,.05,.05,.06,.06,.07,.08,.09,.09
 static var look:=0
 # Beams in ink and flat colour. Off until Stephen has seen them.
 static var cel:=false
+# Drawn smoke and dust. Off until he has said yes.
+static var smoke:=false
 var art:Texture2D=preload("res://stage/siege.png") if look==0 else load("res://stage/siege_%s.png"%["b","c"][look-1])
 var batch:=MultiMesh.new()
 var paint:=ShaderMaterial.new()
@@ -128,6 +130,10 @@ func missile(at:Vector3,way:Vector3,long:float,clock:float,id:float):
 
 func puff(at:Vector3,wide:float,age:float,seed_id:float,tint:=Color(1,1,1)):
  if age<0 or age>1: return
+ if not smoke:
+  tint.a=.85*(1-smoothstep(.35,1,age))
+  stand(at,wide*(.55+.75*age),wide*(.55+.75*age),seed_id*TAU+age*.5,picture(PUFF),tint)
+  return
  # Drawn in four ages: it opens up and breaks apart, it never turns to glass.
  var dark:=tint.get_luminance()<.5
  var k:=0 if age<.12 else 1 if age<.45 else 2 if age<.74 else 3
@@ -166,9 +172,9 @@ var tints:=PackedVector3Array()
 const FLAME:=Color(1.0,.32,.10)
 const ACID:=Color(.26,.95,.12)
 # Green means safe (docs/color-rules.md), so what comes from the Queen may not be.
-# 0 as it was, 1 crimson, 2 violet. Whichever it is, the red mark then stays on
-# the road until the danger is over. Off until Stephen has picked.
-static var venom:=0
+# 0 as it was, 1 crimson (Stephen's pick, December 30), 2 violet. The red mark
+# stays on the road until the danger is over.
+static var venom:=1
 static func acid()->Color: return [ACID,Color(1.0,.10,.12),Color(.62,.20,1.0)][venom]
 static func venom_bright()->Color: return [Color(.75,1,.50),Color(1,.62,.42),Color(.90,.66,1)][venom]
 func burn(at:Vector3,reach:float,strength:float,tint:=Color(0,0,0,0)): shine(at+UP*1.2,at+UP*1.2,reach,strength,tint)
