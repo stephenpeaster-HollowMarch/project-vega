@@ -19,10 +19,18 @@ server.listen(0,'127.0.0.1',async()=>{
   let browser
   try {
     browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']})
-    for(const order of process.env.BRIDGE_CHECK?["aft"]:["aft","fta","taf","atf","fat","tfa"]){
+    const quarters=['q0','q1','q2','q3']
+    const orders=process.argv[3]==='turns'
+      ? [['turns',...quarters,'vega_start','nyx_start'],
+         [...quarters,'turns','nyx_start','vega_start'],
+         ['vega_start','nyx_start',...quarters,'turns'],
+         ['nyx_start','vega_start','turns',...quarters]]
+      : (process.env.BRIDGE_CHECK?["aft"]:["aft","fta","taf","atf","fat","tfa"])
+          .map(order=>Array.from(order,k=>({a:"ash",f:"flame",t:"tongues"})[k]))
+    for(const order of orders){
       const page=await browser.newPage({viewport:{width:270,height:480}})
       await page.addInitScript({path:path.join(__dirname,"measure.js")})
-      await page.addInitScript(order=>window.sheetOrder=Array.from(order,k=>({a:"ash",f:"flame",t:"tongues"})[k]),order)
+      await page.addInitScript(order=>window.sheetOrder=order,order)
       const cdp=await page.context().newCDPSession(page)
       await cdp.send('Emulation.setCPUThrottlingRate',{rate:4})
       const errors=[]
