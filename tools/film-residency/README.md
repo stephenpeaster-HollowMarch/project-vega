@@ -233,3 +233,41 @@ for all trials. The larger decoded pack may still cost browser memory
 outside WASM. Before shipping, test a mobile-native format selected on
 actual phone hardware, measure total resident memory and confirm gzip
 delivery. This isolated test provides no physical device or full-game result.
+
+### Browser memory and portable uploads
+
+On Linux with permission to read the test browser's smaps_rollup, reuse
+the two directories from transfer.sh. Run the trials separately.
+
+```bash
+RESIDENT=1 node "$t/transfer.cjs" "$d-pair"
+MASK_ONLY=1 node "$t/transfer.cjs" "$d-pair"
+```
+
+RESIDENT samples processes listed by Chromium's SystemInfo.getProcessInfo
+before navigation through the first idle sample, waiting 200 ms between
+polls. Each poll sums resident set size (RSS, shared pages counted in each
+process) and proportional set size (PSS, shared pages apportioned).
+Peaks are sampled independently. This can miss short allocations and
+excludes processes outside that list. SwiftShader puts rendering work on
+the host CPU. These numbers cannot predict physical phone memory.
+
+MASK_ONLY hides BPTC and S3TC extensions in both the package selector
+and Godot WebGL2 context. It checks the stock download and traces the
+actual top mip uploads. Here both pages used ASTC 4×4 (0x93b0).
+The idle hash was 2611684470 versus 3436350169 for BC7. Compare future
+ASTC candidates to stock ASTC on the same renderer. Changing compression
+formats can change pixels even with identical texture memory.
+
+| Trial | Complete polls | Peak RSS KiB | Peak PSS KiB |
+| --- | ---: | ---: | ---: |
+| Basis 1 | 72 | 862296 | 624351 |
+| BC7 1 | 69 | 870144 | 632471 |
+| BC7 2 | 63 | 883224 | 639077 |
+| Basis 2 | 75 | 861376 | 624007 |
+
+Both paths uploaded BC7 and matched first-frame hash and texture bytes.
+Mean sampled peak PSS increased by 11.3 MiB for preconverted pages despite
+the smaller WASM heap. With only two samples per variant this is a warning
+to investigate the decoded pack lifetime before integration. The first
+launch overlapped a separate browser check during early loading.
