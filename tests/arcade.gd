@@ -171,9 +171,7 @@ func run():
  wait(a,.5)
  tap(a,a.on_cabinet(a.PANEL_COIN))
  wait(a,a.SLIDE+.1)
- # The camera stands up again before the stick is measured from where it is.
  wait(a,1)
- assert(a.stooping==0 and a.place()==a.stand())
  var pull:=func(by:Vector2,down:bool):
   var e:=InputEventScreenTouch.new()
   e.position=a.stick_home()+by
@@ -208,5 +206,37 @@ func run():
  assert(a.paid() and a.rang)
  wait(a,a.SLIDE+.1)
  assert(a.picking and a.attract() and a.show==a.Show.MENU)
+ # Choosing her starts the film, flashes the name and lets her speak. A new
+ # choice cuts the old line off.
+ var cuts:=[0]
+ a.hush=func(): cuts[0]+=1
+ heard.clear()
+ wait(a,1.5)
+ var who:int=a.hero
+ a.swap()
+ assert(a.hero!=who and a.name_beat()>0 and a.idles[a.hero].stream!=null and heard.has("ui_pick"))
+ wait(a,.4)
+ assert(heard.has(a.NAMES[a.hero]+"_pick") and cuts[0]>0)
+ wait(a,1)
+ assert(a.name_beat()==0)
+ # A comment can be left from every screen, and after a fall there are buttons
+ # for the menu and another difficulty. None of them pays or skips anything.
+ var notes:=[0]
+ a.comment.connect(func(): notes[0]+=1)
+ tap(a,a.note_chip().get_center())
+ a.open(0,500,false)
+ wait(a,1)
+ tap(a,a.note_chip().get_center())
+ picked.clear()
+ tap(a,a.hard_chip(0).get_center())
+ assert(notes[0]==2 and picked==[0] and a.level==0 and a.coin_at<0 and a.show==a.Show.CONTINUE)
+ var gone:int=calls.leave
+ tap(a,a.menu_chip().get_center())
+ assert(calls.leave==gone+1 and a.show==a.Show.OFF)
+ a.open(1,99999,true,false)
+ wait(a,2)
+ tap(a,a.note_chip().get_center())
+ tap(a,a.hard_chip(2).get_center())
+ assert(notes[0]==3 and a.level==2 and a.show==a.Show.BOARD)
  print("Passed coin, button, countdown, initials, table and dive checks.")
  quit()

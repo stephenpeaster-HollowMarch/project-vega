@@ -51,6 +51,10 @@ Rules
 17. The big banner when the overdrive or the black hole is ready goes away, it hides too much. Her voice line announces it, the glowing UNLEASH button stays (Stephen, December 29). DONE.
 18. Cabinet: after pressing, the green button turned into a smaller, static button. It must stay the same button and only go down, lit or not depending on what is going on (Stephen, December 29). DONE: assets/arcade/button.png, every step cut from the same painting.
 19. Cabinet: the coin door has a blurred after image around the slot. Clean it. And the coin should really go into the machine, animated (Stephen, December 29). DONE: door repainted from itself, coin flies over, turns its edge, slides in, the lamp turns green. The lamp waits in amber now, red is for danger.
+20. Character select: the heroine moves a little, an idle animation. When one is selected her name flashes, a sound plays, and she says something. Vega: a cheeky high pitched little laugh, "let's do this!". Nyx: "This will be too easy!" (Stephen, December 29). DONE (tools/art/film/select, assets/arcade/*_idle.ogv).
+21. When you die: buttons on the screen to go back to the menu or to change the difficulty (Stephen, December 29). DONE, also on GAME OVER and the score table.
+22. A comment button on the cabinet screen too: he wants to be able to leave a comment from every menu (Stephen, December 29). DONE.
+23. No camera zoom when the coin goes in, the coin animation itself stays (Stephen, December 29). DONE.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).

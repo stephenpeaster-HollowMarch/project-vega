@@ -4,18 +4,10 @@ uniform sampler2D tube:filter_linear;
 uniform vec4 pane; // the glass inside the cabinet picture: corner and size, 0 to 1
 uniform float power=1.0;
 uniform float clock;
-// The coin door again, sharp, for when we stoop to put the coin in.
-uniform sampler2D door:filter_linear;
-uniform vec4 door_box;
-uniform float stoop;
 const vec2 SIZE=vec2(1024.0,2412.0);
 vec3 shine(vec2 at){ return texture(tube,clamp(at,vec2(.03),vec2(.97))).rgb; }
 void fragment(){
  vec4 wood=texture(TEXTURE,UV);
- if(stoop>0.0){
-  vec2 at=(UV-door_box.xy)/door_box.zw;
-  if(at.x>0.0&&at.x<1.0&&at.y>0.0&&at.y<1.0){ vec4 near_by=textureLod(door,at,0.0); wood.rgb=mix(wood.rgb,near_by.rgb,near_by.a*stoop); }
- }
  vec2 low=pane.xy; vec2 high=pane.xy+pane.zw;
  vec2 near=clamp(UV,low,high);
  float far=length((UV-near)*SIZE);

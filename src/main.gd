@@ -437,6 +437,7 @@ func _ready():
  arcade.sound=func(n,v:=0.0,p:=1.0): sound.play(n,v,p)
  arcade.again.connect(play_again)
  arcade.leveled.connect(choose_level)
+ arcade.hush=func(): sound.cut_off(["vega_pick","nyx_pick"])
  # A phone hides its own bars as well. The browser allows it only on a tap.
  if OS.has_feature("web"):
   var page=JavaScriptBridge.get_interface("belleScreen")
@@ -476,6 +477,7 @@ var cabinet_shown:=true
 func show_cabinet():
  if cabinet_shown or not in_3d() or not b.fierce or not playing or b.result=="" or finish_time>=0: return
  cabinet_shown=true
+ arcade.level=level
  arcade.open(selected,b.score(),b.result=="Bridge secured",not dev_used)
 
 # How strongly the picture shakes: full, low or not at all.
@@ -520,6 +522,8 @@ func _process(_dt):
  cutscene.wait(paused or dev.visible or feedback.modal.visible)
  cutscene.advance(_dt)
  show_cabinet()
+ # Her countdown waits while a comment is being written.
+ arcade.set_process(not feedback.modal.visible and not feedback.capturing)
  sound.hall=arcade.show in [arcade.Show.MENU,arcade.Show.BOARD]
  if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   feedback.frame(b)

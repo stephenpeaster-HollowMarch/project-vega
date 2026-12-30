@@ -46,11 +46,10 @@ const PANEL_COIN:=Vector2(673,862) # these are places on the cabinet
 const SLOT:=Vector2(497,1013)
 const WINDOW:=Vector2(521,1013) # the little lamp beside the slot
 # The coin's way into the machine: it flies over, aims, and is pushed in.
-const FLIES:=.62
-const AIMS:=.80
-const GONE:=1.18
-const SLIDE:=1.32 # and the machine has counted it
-const STOOP:=2.35 # how close we bend down to the slot
+const FLIES:=.42
+const AIMS:=.52
+const GONE:=.82
+const SLIDE:=.92 # and the machine has counted it
 const SLOT_TALL:=39.0
 const COIN:=Vector2(270,622)
 const BUTTON:=Vector2(512,858)
@@ -67,6 +66,8 @@ var front:=Control.new() # everything before her
 var pen:Control=page
 var cut_out:=ShaderMaterial.new()
 var reels:Array[VideoStreamPlayer]=[]
+var idles:Array[VideoStreamPlayer]=[]
+var idol:=Control.new()
 var act:=Act.PANT
 var act_at:=0.0 # when it began, on the screen's own clock
 var cued:=0 # sounds of the act already played
@@ -74,7 +75,6 @@ var table:Scores
 var clock:=0.0
 var age:=0.0 # since this screen came up
 var coin_at:=-1.0
-var stooping:=0.0 # 0 standing, 1 at the slot
 var rang:=false # the coin has hit the metal
 var press_at:=-1.0
 var pushed_at:=-10.0 # on the clock that never stands still
@@ -126,6 +126,17 @@ func _init():
  tube.add_child(inside)
  labels.mouse_filter=Control.MOUSE_FILTER_IGNORE
  labels.draw.connect(paint_labels)
+ # Whoever is chosen is alive: a filmed loop, cut out, over the painted stage.
+ idol.material=cut_out
+ idol.draw.connect(paint_idol)
+ tube.add_child(idol)
+ for i in 2:
+  var living:=VideoStreamPlayer.new()
+  living.loop=true
+  living.modulate=Color(1,1,1,0)
+  living.mouse_filter=Control.MOUSE_FILTER_IGNORE
+  idles.append(living)
+  add_child(living)
  tube.add_child(labels)
  add_child(tube)
  faint.size=Vector2i(24,32)
@@ -144,8 +155,6 @@ func _init():
  glass.draw.connect(show_glass)
  wood.shader=preload("res://src/cabinet.gdshader")
  wood.set_shader_parameter("pane",Vector4(GLASS.position.x/1024,(GLASS.position.y+ABOVE)/TALL_ART,GLASS.size.x/1024,GLASS.size.y/TALL_ART))
- wood.set_shader_parameter("door",preload("res://assets/arcade/door.png"))
- wood.set_shader_parameter("door_box",Vector4(392.0/1024,1622.0/TALL_ART,240.0/1024,296.0/TALL_ART))
  case.material=wood
  case.draw.connect(show_case)
  for part in [page,body,glass,case,front]:
@@ -227,7 +236,8 @@ func board():
 
 func close():
  show=Show.OFF
- for reel in reels: reel.stop()
+ for reel in reels+idles: reel.stop()
+ say_at=-1
  tube.render_target_update_mode=SubViewport.UPDATE_DISABLED
  faint.render_target_update_mode=SubViewport.UPDATE_DISABLED
  held=false
@@ -242,11 +252,12 @@ func redraw():
   # Keep lettering above the animated tube without rebuilding it each frame.
   var state:=Vector3i.ZERO
   if showing_title():
-   state=Vector3i(2,hero,level) if picking else Vector3i(1,int(fmod(clock,1.0)<.62),0)
+   state=Vector3i(2,hero,level+3*name_beat()) if picking else Vector3i(1,int(fmod(clock,1.0)<.62),0)
   if state!=label_state:
    label_state=state
    labels.queue_redraw()
   inside.queue_redraw()
+  idol.queue_redraw()
   lamp.queue_redraw()
 
 func busy()->bool: return show!=Show.OFF
@@ -256,8 +267,6 @@ func _process(dt):
  clock+=dt
  age+=dt
  if show!=Show.CONTINUE: spring(dt)
- var paying:bool=show in [Show.BOARD,Show.MENU] and coin_at>=0 and clock-coin_at<GONE+.12
- stooping=move_toward(stooping,1.0 if paying else 0.0,dt/(.60 if paying else .75))
  match show:
   Show.CONTINUE:
    play_continue()
@@ -268,8 +277,11 @@ func _process(dt):
    if show==Show.MENU and not picking and paid():
     picking=true
     came_at=clock
-    chosen_at=clock
-    sound.call("ui_pick",-2)
+    greet(.45)
+   if say_at>=0 and clock>=say_at:
+    say_at=-1
+    hush.call()
+    sound.call(NAMES[hero]+"_pick",2)
    if press_at>=0 and age-press_at>.30:
     to_menu=show==Show.MENU and attract()
     turn(Show.DIVE)
@@ -337,6 +349,7 @@ func handle(e:InputEvent)->bool:
 func tap_continue(at:Vector2,go:bool):
  # Whoever has seen it can tap it away.
  var tapped:=go or at.x>=0
+ if act!=Act.RISE and press_at<0 and tap_chips(at): return
  if act!=Act.PANT:
   if tapped and age-act_at>.8:
    if act==Act.SULK: board()
@@ -351,7 +364,6 @@ func tap_continue(at:Vector2,go:bool):
    coin_at=age
    sound.call("coin",2)
   elif START.has_point(at): knock()
-  elif Rect2(0,0,140,60).has_point(at): board()
  elif age-coin_at>DROP and (go or START.has_point(at)): press()
 
 # No coin, no game. Returns true once the machine has its credit.
@@ -372,6 +384,40 @@ func press():
  pushed_at=clock
  sound.call("slap",2)
  slapped.emit()
+
+# The buttons on the screen: back to the menu, a comment, another difficulty.
+func edge()->float: return -Tall.lift()
+func menu_chip()->Rect2: return Rect2(8,712,112,46) if show==Show.CONTINUE else Rect2(10,10+edge(),122,44)
+func note_chip()->Rect2: return Rect2(8,768,112,46) if show==Show.CONTINUE else Rect2(396,10+edge(),134,44)
+func hard_chip(i:int)->Rect2: return Rect2(424,712+i*56,108,46) if show==Show.CONTINUE else Rect2(86+i*126,66+edge(),116,40)
+func tap_chips(at:Vector2)->bool:
+ if at.x<0: return false
+ if note_chip().grow(5).has_point(at):
+  sound.call("ui_move",-3)
+  comment.emit()
+  return true
+ if show==Show.MENU: return false
+ if menu_chip().grow(5).has_point(at):
+  sound.call("ui_back",-2)
+  close()
+  leave.emit()
+  return true
+ for i in 3:
+  if hard_chip(i).grow(4).has_point(at):
+   if i!=level: harden(i)
+   return true
+ return false
+func draw_chips():
+ chip(note_chip(),"COMMENT")
+ if show==Show.MENU: return
+ chip(menu_chip(),"MENU")
+ for i in 3:
+  var hue:Color=[Color("7ee6a1"),Color("ffc64a"),Color("ff5a5a")][i]
+  var r:=hard_chip(i)
+  pen.draw_rect(r,Color(.03,.02,.08,.82))
+  if i==level: pen.draw_rect(r,Color(hue,.34))
+  pen.draw_rect(r,hue if i==level else Color(hue,.5),false,3 if i==level else 2)
+  label(r,["EASY","MEDIUM","HARD"][i],Color.WHITE if i==level else Color(hue,.8))
 
 func tap_board(at:Vector2,go:bool,e:InputEvent):
  if age<PULL*.8 or press_at>=0: return
@@ -396,12 +442,8 @@ func tap_board(at:Vector2,go:bool,e:InputEvent):
      return
   if on_button(at) or done_box().grow(8).has_point(on_glass): enter()
   return
- if Rect2(0,0,150,66).has_point(at):
-  sound.call("ui_back",-2)
-  close()
-  leave.emit()
- elif Rect2(390,0,150,66).has_point(at): comment.emit()
- elif coin_at<0 and (go or on_coin(at) or Rect2(90,600,360,110).has_point(at)): insert()
+ if tap_chips(at): return
+ if coin_at<0 and (go or on_coin(at) or Rect2(90,600,360,110).has_point(at)): insert()
  elif go or on_button(at) or Rect2(90,600,360,110).has_point(at):
   if paid(): press()
   elif coin_at<0: sound.call("ui_back",-4,.8)
@@ -412,6 +454,7 @@ var picking:=false # the coin is in, she chooses
 var came_at:=-9.0
 func tap_menu(at:Vector2,go:bool,e:InputEvent):
  if press_at>=0 or age<.3: return
+ if tap_chips(at): return
  if e is InputEventKey and e.pressed and not e.echo:
   match e.keycode:
    KEY_LEFT,KEY_A: key_lean(Vector2i.LEFT)
@@ -440,6 +483,7 @@ func tap_menu(at:Vector2,go:bool,e:InputEvent):
  for i in ROSTER:
   if slot_box(i).grow(4).has_point(on_glass):
    if i<2 and i!=hero: swap()
+   elif i==hero and clock-chosen_at>.8: greet()
    elif i>1: sound.call("ui_back",-4,.8)
    return
  # A tap on the big picture shows the other one.
@@ -546,11 +590,26 @@ func harden(value:int):
  level=value
  sound.call("ui_pick",-3,.9+.12*value)
  leveled.emit(value)
+# Chosen: the name flashes, the machine rings, she says her line.
+var hush:Callable=func(): pass
+var say_at:=-1.0
+func greet(wait:=0.0):
+ chosen_at=clock+wait
+ say_at=clock+wait+.22
+ sound.call("slap",-5,1.25)
+ sound.call("ui_pick",0)
+ for i in 2:
+  if i!=hero: idles[i].stop()
+  elif not idles[i].is_playing():
+   if idles[i].stream==null: idles[i].stream=load("res://assets/arcade/%s_idle.ogv"%NAMES[i])
+   idles[i].play()
+# 0 at rest, else which of the flashes it is.
+func name_beat()->int:
+ var since:=clock-chosen_at
+ return int(since/.07)+1 if since>=0 and since<.84 else 0
 func swap():
  hero=1-hero
- chosen_at=clock
- sound.call("ui_move",-1)
- sound.call("ui_pick",-9,1.2)
+ greet()
 
 # Three letters in the middle of the glass, in the glass's own measure.
 func arrow(i:int,way:int)->Rect2: return Rect2(46+i*114,178 if way<0 else 366,96,68)
@@ -587,17 +646,12 @@ var far:=0.0 # 0 with the nose on the glass, 1 a step back
 var clear:=0.0 # how much of the running game shows through the glass
 var shrinking:=false # the last picture still hangs on the monitor
 func place()->Vector2:
- if stooping<=0: return stand()
- var bend:=smoothstep(0,1,stooping)
- return (stand()+SLOT*upright()).lerp(Vector2(270,470),bend)-SLOT*zoom()
-func stand()->Vector2:
- if far>1: return Vector2(270,lerpf(450,480,far-1))-GLASS.get_center().lerp(Vector2(512,378),far-1)*upright()
- return Vector2(270,480).lerp(Vector2(270,450),far)-GLASS.get_center()*upright()
+ if far>1: return Vector2(270,lerpf(450,480,far-1))-GLASS.get_center().lerp(Vector2(512,378),far-1)*zoom()
+ return Vector2(270,480).lerp(Vector2(270,450),far)-GLASS.get_center()*zoom()
 const Tall:=preload("res://src/tall.gd")
 # far: 0 with the nose on the glass, 1 at the controls, 2 back far enough to
 # see the whole machine under its sign.
-func zoom()->float: return upright() if stooping<=0 else lerpf(upright(),STOOP,smoothstep(0,1,stooping))
-func upright()->float:
+func zoom()->float:
  if far>1: return lerpf(HANG,whole(),far-1)
  return lerpf((1010.0+2*Tall.spare)/GLASS.size.y,HANG,far)
 func whole()->float: return minf(.80,(960+2*Tall.spare)/1570.0)
@@ -682,7 +736,6 @@ func show_case():
  wood.set_shader_parameter("tube",faint.get_texture())
  wood.set_shader_parameter("power",0.0 if shrinking else 1-.7*clear)
  wood.set_shader_parameter("clock",clock)
- wood.set_shader_parameter("stoop",smoothstep(1.0,1.35,zoom()))
  case.draw_texture_rect(CABINET,Rect2(place()-Vector2(0,ABOVE)*zoom(),Vector2(1024,TALL_ART)*zoom()),false)
 
 func show_glass():
@@ -719,9 +772,7 @@ func draw_cabinet():
    for s in 4: glow(hit+Vector2(0,26+10*s)*near,Vector2(58-3*s,16)*near,Color(0,0,0,.30-.05*s))
   push_button(Rect2(hit-Vector2(58,54)*near,Vector2(116,102)*near),lit)
  if show in [Show.BOARD,Show.MENU] and far>.9:
-  if not typing and show==Show.BOARD:
-   chip(Rect2(10,10,122,44),"MENU")
-   chip(Rect2(408,10,122,44),"NOTE")
+  if not (typing or show==Show.MENU and press_at>=0): draw_chips()
   if not typing and not paid():
    # The coin floats in front of the panel, then arcs into its slot.
    if coin_at<0: spin_coin(on_cabinet(PANEL_COIN),46*size/HANG,0)
@@ -740,7 +791,11 @@ func draw_cabinet():
 func chip(r:Rect2,word:String):
  pen.draw_rect(r,Color(.03,.02,.08,.82))
  pen.draw_rect(r,Color("ff5ad0"),false,2)
- text(Vector2(r.get_center().x,r.position.y+9),word,26,Color("ffd2f2"))
+ label(r,word,Color("ffd2f2"))
+# A word that always fits its box.
+func label(r:Rect2,word:String,tint:Color):
+ var size:=minf(26,(r.size.x-14)/(.80*word.length()))
+ text(r.get_center()-Vector2(0,size*.54),word,size,tint)
 
 var to_menu:=false
 func solid(at:Vector2,words:String,size:float,top:Color,low:Color,side:Color): preload("res://src/knockout.gd").pixels(pen,at,words,size,top,low,side)
@@ -819,12 +874,28 @@ func draw_select():
  var feet:=Vector2(250+46*(1-enter),438)
  belle(hero,feet,366,Color(.8,.8,1,.20*enter),true)
  glow(feet-Vector2(0,4),Vector2(120,13),Color(0,0,0,.75*enter))
- belle(hero,feet,366,Color(1,1,1,enter))
+ if not alive(): belle(hero,feet,366,Color(1,1,1,enter))
+ # A bar of light shoots across behind her name.
+ var since:=clock-chosen_at
+ if since>=0 and since<.5:
+  var run:=since/.5
+  glow(Vector2(lerpf(-60,480,run),466),Vector2(190,26),Color(TINTS[hero].lightened(.4),1-run))
+  pen.draw_rect(Rect2(0,0,416,548),Color(1,1,1,.55*pow(maxf(0,1-since/.16),2)))
  for i in ROSTER: tile(i,slot_box(i))
+
+# The film shows the same cut of her as the painting, so they swap unseen.
+func alive()->bool: return idles[hero].is_playing() and idles[hero].stream_position>.06 and clock-chosen_at>.30
+func paint_idol():
+ if not picking or not showing_title() or not alive(): return
+ var picture:=idles[hero].get_video_texture()
+ if picture: idol.draw_texture_rect(picture,Rect2(250-366*704/1800.0,438-366,366*704/900.0,366),false)
 
 func select_labels():
  var tint:Color=TINTS[hero]
- solid(Vector2(250,444),["VEGA","NYX"][hero],40,Color.WHITE,tint.lightened(.45),tint.darkened(.45))
+ var beat:=name_beat()
+ var grown:=40.0+(26.0*pow(1-(beat-1)/12.0,2) if beat>0 else 0.0)
+ if beat%2==1: solid(Vector2(250,444-(grown-40)*.5),["VEGA","NYX"][hero],grown,Color.WHITE,Color("fff27a"),tint)
+ else: solid(Vector2(250,444-(grown-40)*.5),["VEGA","NYX"][hero],grown,Color.WHITE,tint.lightened(.45),tint.darkened(.45))
  for i in 14: pen.draw_rect(Rect2(0,i*6,416,6.5),dark(.80*(1-smoothstep(5,14,i))))
  text(Vector2(209,27),"CHOOSE YOUR BELLE",24,Color("3a0a52"))
  text(Vector2(208,25),"CHOOSE YOUR BELLE",24,Color("a8fdff"))
@@ -895,6 +966,7 @@ func scene_front(t:float):
   var p:=fmod(i*.618+clock*(.10+.05*(i%3)),1.0)
   pen.draw_rect(Rect2(fmod(i*97.0,540)+16*sin(clock+i),560-p*430,2.6,2.6),Color(1,.6+.12*(i%3),.3,.8*(1-p)))
  var since:=t-coin_at if inserted else -1.0
+ if act!=Act.RISE and press_at<0: draw_chips()
  if act==Act.SULK: return
  if since<DROP: draw_coin(clampf(since/DROP,0,1))
  draw_button(since)

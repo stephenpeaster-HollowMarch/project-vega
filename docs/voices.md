@@ -15,6 +15,9 @@ Vega's lines so far: vega_win1 "Woohoo! We did it!", vega_win2 "Yeah! That's how
 it's done!", vega_win3 "We did it! Woohoo!", cheer_vega "Yes!", vega_ready
 "Overdrive, ready!".
 
+vega_pick "Ha-ha! Let's do this!" (cheeky, high laugh) and nyx_pick "This will be too easy!" on the select
+screen, both his words.
+
 vega_woohoo and nyx_woohoo "Woohoo!" when the coins fly in.
 
 vega_back "Yes! Let's do it!" (his words), vega_nofair "Hmph! No fair!".

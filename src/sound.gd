@@ -109,7 +109,7 @@ func sample(name:String)->AudioStream:
 
 # Some recordings are much hotter than others. This brings them level, measured
 # against the music: pickups a little above it, wins more, danger clearly.
-const TRIM:={"od_start":-11,"od_end":-11,"hurt":-6,"vega_ready":-7,"nyx_ready":-7,"h_laser":-6,"h_train":-6,"freed":-6,"warning":-3,"vega_win1":-6,"vega_win2":-6,"vega_win3":-6,"nyx_win1":-6,"nyx_win2":-6,"nyx_win3":-6,"cheer_vega":-5,"cheer_nyx":-5,"trap":-3,"well_in":-5,"well_storm":-5,"well_shot":-5,"well_out":-4,"orbital":-4,"d_beam":-4,"d_blast":-3}
+const TRIM:={"vega_pick":-7,"nyx_pick":-7,"od_start":-11,"od_end":-11,"hurt":-6,"vega_ready":-7,"nyx_ready":-7,"h_laser":-6,"h_train":-6,"freed":-6,"warning":-3,"vega_win1":-6,"vega_win2":-6,"vega_win3":-6,"nyx_win1":-6,"nyx_win2":-6,"nyx_win3":-6,"cheer_vega":-5,"cheer_nyx":-5,"trap":-3,"well_in":-5,"well_storm":-5,"well_shot":-5,"well_out":-4,"orbital":-4,"d_beam":-4,"d_blast":-3}
 var core_seen:=[-100.0,-100.0,-100.0,-100.0]
 func core(c):
  if c.dropped_at>core_seen[0]: play("d_launch",-12,1.5)
@@ -139,6 +139,11 @@ func jackpot(b):
   if ring>0: play("coin",-9,1.0+ring*1.5)
  paid_until=age
 var last_ring:=0.0
+
+# A new line cuts off the last one.
+func cut_off(names:Array):
+ for voice in voices:
+  if voice.playing and voice.stream and names.any(func(n): return sample(n)==voice.stream): voice.stop()
 
 func play(name:String,volume:=0.0,pitch:=1.0,wobble:=.0):
  if muted or not is_inside_tree(): return
