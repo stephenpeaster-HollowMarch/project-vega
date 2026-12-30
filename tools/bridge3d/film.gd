@@ -198,11 +198,32 @@ func run_on(now:float,kick:float)->bool:
 const FALLS:=[-1,-1,-1,0,0,1,1,1,2,2,3,3,4,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,8,9,10,11,11,11]
 var fall_sheet:Texture2D
 var fall_cuts:Dictionary={}
-func sink(now:float,frame:float)->bool:
+func fetch_fall()->bool:
  if not sharp or who!="vega": return false
  if fall_sheet==null:
   fall_sheet=load("res://stage/vega_fall.png")
   fall_cuts=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_fall.json"))
+ return true
+func lay(cut:Array):
+ var unit:float=TALL/float(fall_cuts.tall)
+ var size:=Vector2(fall_cuts.size[0],fall_cuts.size[1])
+ paint.set_shader_parameter("sheet",fall_sheet)
+ paint.set_shader_parameter("rect",Vector4(cut[0]/size.x,cut[1]/size.y,cut[2]/size.x,cut[3]/size.y))
+ paint.set_shader_parameter("box",Vector4(cut[4]*unit,-(cut[5]+cut[3])*unit,cut[2]*unit,cut[3]*unit))
+ paint.set_shader_parameter("plait",Vector4.ZERO)
+ paint.set_shader_parameter("sway",Vector2(0,1))
+ paint.set_shader_parameter("fine",3.0)
+ paint.set_shader_parameter("glow",0.0)
+# The hop: she winds up, swings the cannon and holds it high.
+const HOPS:=[-1,-1,0,1,2,3,3,3]
+func leap(now:float,frame:int)->bool:
+ if not fetch_fall(): return false
+ var pick:int=HOPS[clampi(frame,0,HOPS.size()-1)]
+ if pick<0: return stand(now,0)
+ lay(fall_cuts.hop[pick])
+ return true
+func sink(now:float,frame:float)->bool:
+ if not fetch_fall(): return false
  var at:=clampf(frame,0,FALLS.size()-1)
  var pick:int=FALLS[int(at)]
  if pick<0:
@@ -210,15 +231,7 @@ func sink(now:float,frame:float)->bool:
   # Her knees give a little before the weapon slips.
   paint.set_shader_parameter("sway",Vector2(-.004*at,1-.011*at))
   return true
- var cut:Array=fall_cuts.fall[pick]
- var unit:float=TALL/float(fall_cuts.tall)
- var size:=Vector2(fall_cuts.size[0],fall_cuts.size[1])
- paint.set_shader_parameter("sheet",fall_sheet)
- paint.set_shader_parameter("rect",Vector4(cut[0]/size.x,cut[1]/size.y,cut[2]/size.x,cut[3]/size.y))
- paint.set_shader_parameter("box",Vector4(cut[4]*unit,-(cut[5]+cut[3])*unit,cut[2]*unit,cut[3]*unit))
- paint.set_shader_parameter("plait",Vector4.ZERO)
- paint.set_shader_parameter("fine",3.0)
- paint.set_shader_parameter("glow",0.0)
+ lay(fall_cuts.fall[pick])
  # On her knees she breathes heavily, on the ground only faintly. Before that
  # every drawing goes on sinking until the next one takes over.
  var gone:=at-FALLS.find(pick)
@@ -281,7 +294,9 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   var air:=clampf((h-.14)/.66,0,1)
   # Crouch, spring up as the gun swings overhead, land and settle.
   # Nyx has no hop frames of her own yet and lifts off in her ready stance.
-  if clips.has("hop"): show_frame("hop",int(clips.hop.frames.size()*clampf(h/.86,0,.999)) if h<.86 else 0)
+  var shot:=int(clips.hop.frames.size()*clampf(h/.86,0,.999)) if clips.has("hop") and h<.86 else 0
+  if leap(now,shot): pass
+  elif clips.has("hop"): show_frame("hop",shot)
   else: show_frame("idle",0)
   var squash:=1-.10*sin(PI*clampf(h/.16,0,1))-.08*sin(PI*clampf((h-.80)/.20,0,1))
   var low:Vector4=paint.get_shader_parameter("box")
