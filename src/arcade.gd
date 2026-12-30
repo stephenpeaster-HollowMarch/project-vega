@@ -22,9 +22,13 @@ const CABINET:=preload("res://assets/arcade/cabinet.png")
 enum Act { PANT, RISE, SULK }
 const REELS:=[["vega_pant","vega_rise","vega_sulk"],["nyx_pant","nyx_rise","nyx_sulk"]]
 const WIDE:=500.0
-# Where the picture sits, then where the rise clip begins inside its own frame.
-const STAND:=[[Vector2(0,107),Vector2(.171,.298)],[Vector2(0,90),Vector2(.115,.277)]]
-const RISE_SIZE:=.72 # she is drawn smaller there, to leave room to stand up
+# Where her picture sits on the floor. She is one size in all three clips, so one
+# runs into the next (Stephen, December 30). The sulk was filmed closer: how much
+# larger she is in it, and where the others begin inside its frame. Measured from
+# the first pictures: tools/art/reel_scale.py.
+const STAND:=[Vector2(0,107),Vector2(0,90)]
+const CLOSER:=[1.3636,1.4228]
+const CLOSER_AT:=[Vector2(-.2240,-.3936),Vector2(-.1924,-.4028)]
 const RISE_TIME:=3.05
 const FIST_AT:=1.75
 const SULK_TIME:=4.3
@@ -961,25 +965,20 @@ func alive()->bool:
  return clock-alive_at<.15 and clock-chosen_at>.30
 # She kneels on the monitor, out of breath. The same film as ever, on the glass now.
 func paint_reel():
- var since:=age-act_at if show==Show.CONTINUE else 9.0
  var picture:=reels[act].get_video_texture()
  # The next clip takes a moment to start: until then the last one stays.
  if covering_start(): picture=reels[Act.PANT].get_video_texture()
  if picture==null: return
- var from:Vector2=STAND[hero][0]
- var wide:=WIDE
- var back:=1.0
- var feet:=Vector2(270,572)
- var sink:=0.0
- if act==Act.RISE and not covering_start():
-  wide=WIDE/RISE_SIZE
-  from-=STAND[hero][1]*wide
-  # The camera steps back so her fist stays on the monitor.
-  back=lerpf(1,.72,smoothstep(.5,1.5,since))
-  sink=92*smoothstep(.5,1.5,since)
- # Sulking she sits up taller: GAME OVER needs its place above her head.
- if act==Act.SULK: back=lerpf(1,.76,smoothstep(0,.7,since))
- idol.draw_texture_rect(picture,Rect2(SCENE*(feet+Vector2(0,sink)+(from-feet)*back),Vector2.ONE*wide*back*SCENE.get_scale().x),false)
+ var place:=reel_box(act if not covering_start() else Act.PANT,hero)
+ var scene:=SCENE.translated(Vector2(0,tilt()))
+ idol.draw_texture_rect(picture,Rect2(scene*place.position,place.size*SCENE.get_scale().x),false)
+static func reel_box(which:int,who:int)->Rect2:
+ if which!=Act.SULK: return Rect2(STAND[who],Vector2.ONE*WIDE)
+ return Rect2(STAND[who]-CLOSER_AT[who]*WIDE/CLOSER[who],Vector2.ONE*WIDE/CLOSER[who])
+# She gets up: the camera looks up a little, floor and all, she keeps her size.
+func tilt()->float:
+ if act!=Act.RISE or covering_start(): return 0
+ return 62*(smoothstep(.35,1.35,age-act_at) if show==Show.CONTINUE else 1.0)
 # From the old full picture to the monitor.
 const SCENE:=Transform2D(Vector2(.86,0),Vector2(0,.86),Vector2(-24,-116))
 
@@ -1039,7 +1038,7 @@ func draw_scores(alpha:float):
 
 # The countdown on the monitor: a neon floor, her, and the question above her.
 func scene_back():
- pen.draw_set_transform_matrix(SCENE)
+ pen.draw_set_transform_matrix(SCENE.translated(Vector2(0,tilt())))
  for i in 24:
   var f:=i/24.0
   pen.draw_rect(Rect2(-500,-900+i*59.0,1540,60),Color("0c0618").lerp(Color("4a1260"),smoothstep(.45,1,f)))
@@ -1050,7 +1049,7 @@ func scene_back():
   var y:=505+pow(k,2.3)*560
   pen.draw_line(Vector2(-500,y),Vector2(1040,y),Color(1,.36,.86,.10+.45*k),1.6)
  for i in range(-22,23): pen.draw_line(Vector2(270+i*15,505),Vector2(270+i*170,1070),Color(1,.36,.86,.26),1.6)
- glow(Vector2(270,560+(92*smoothstep(.5,1.5,age-act_at) if act==Act.RISE and show==Show.CONTINUE else 92.0 if act==Act.RISE else 0.0)),Vector2(250,30),Color(0,0,0,.8))
+ glow(Vector2(270,560),Vector2(250,30),Color(0,0,0,.8))
  for i in 26:
   var p:=fmod(i*.618+clock*(.10+.05*(i%3)),1.0)
   pen.draw_rect(Rect2(fmod(i*97.0,540)+16*sin(clock+i),560-p*430,2.6,2.6),Color(1,.6+.12*(i%3),.3,.8*(1-p)))

@@ -70,6 +70,14 @@ func run():
  wait(a,a.PLUNGE+.1)
  calls.again=1
  assert(not a.handle(InputEventScreenTouch.new()))
+ # She is one size in all her clips: what one ends with, the next begins with.
+ for who in 2:
+  var sits:Rect2=a.reel_box(a.Act.PANT,who)
+  assert(a.reel_box(a.Act.RISE,who)==sits)
+  var sulks:Rect2=a.reel_box(a.Act.SULK,who)
+  for spot in [Vector2(.3,.4),Vector2(.6,.9)]:
+   var there:Vector2=(spot*a.CLOSER[who]+a.CLOSER_AT[who])
+   assert((sulks.position+there*sulks.size/1.0).distance_to(sits.position+spot*sits.size)<.5)
  # Every button is on the monitor, a finger finds it there, and so does the stick.
  a.open(0,21350,false)
  wait(a,a.BACK+3)
