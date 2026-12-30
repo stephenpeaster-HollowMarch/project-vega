@@ -2407,7 +2407,7 @@ func _draw():
    ko_wide=maxf(70,battlefield.boss_reach)
   var blazing:bool=playing and b.result=="" and b.hero==Battle.Hero.VEGA and b.boost>0
   dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4),battlefield.goods_shapes(b) if blazing else {},battlefield.marks_from() if blazing else 2000.0)
-  storm.show_at(Battle.OVERDRIVE_TIME-b.boost,clampf(b.boost/dark_world.LAST,0,1) if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)),dark_world.pulse(Battle.OVERDRIVE_TIME-b.boost))
+  if battlefield.power==null: storm.show_at(Battle.OVERDRIVE_TIME-b.boost,clampf(b.boost/dark_world.LAST,0,1) if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)),dark_world.pulse(Battle.OVERDRIVE_TIME-b.boost))
   embers.visible=playing and b.result==""
   embers.tick(b.time)
   well.show_for(b,battlefield,battlefield.on_glass(battlefield.muzzle_world(x,b.hero)),playing and b.result=="",battlefield.goods_shapes(b) if b.well_open() else {},battlefield.marks_from() if b.well_open() else 2000.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4))

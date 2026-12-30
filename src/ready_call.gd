@@ -212,7 +212,8 @@ void fragment(){
  vec4 shape=texture(letters,UV);
  // The glass ends in a thin line of ink. Nothing stands around it.
  float rim=(shape.b-.5)*32.0;
- float soft=fwidth(rim);
+ // Never zero: some graphics chips answer a step of no width with nothing.
+ float soft=max(fwidth(rim),.05);
  float word=shape.r;
  vec2 p=vec2(UV.x*WIDE,UV.y);
  // Empty glass: gray, the word sleeps in it.
@@ -234,7 +235,7 @@ void fragment(){
   float u=clamp(.5+.5*(drop-d)/m,0.0,1.0);
   d=mix(d,drop,u)+m*u*(1.0-u);
  }
- float px=fwidth(p.y)*1.2;
+ float px=max(fwidth(p.y)*1.2,.002);
  float wet=smoothstep(-px,px,d);
  // Flat steps: ink, cream crest, gold, deep amber that drifts in the body.
  float swirl=sin(p.x*3.1-clock*1.9+sin(p.y*6.0+clock*1.3)*.9)+.6*sin(p.x*5.7+p.y*4.0+clock*2.3);
@@ -247,7 +248,7 @@ void fragment(){
   vec2 at=vec2(fract(k*.6180)*WIDE+.05*sin(clock*2.0+k),1.05-rise*1.1);
   float r=.020+.022*fract(k*.37);
   float ring=abs(length(p-at)-r);
-  body=mix(body,vec3(1.0,.92,.66),smoothstep(px*1.2,0.0,ring-.006));
+  body=mix(body,vec3(1.0,.92,.66),(1.0-smoothstep(0.0,px*1.2,ring-.006)));
  }
  body=mix(body,vec3(1.0,.95,.74),1.0-smoothstep(.075-px,.075+px,d));
  body=mix(body,vec3(.20,.09,.02),1.0-smoothstep(.018-px*.5,.018+px*.5,d));

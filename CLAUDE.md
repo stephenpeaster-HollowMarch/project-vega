@@ -24,6 +24,9 @@ Stephen's rule, December 29, 2026. No exceptions, for stills, video, mockups and
 ## Before changing anything that exists (Stephen, December 30)
 "Let me know what you plan to change before you change it, for the existing art, because I'm largely happy with the game as it stands." Say what and how, show today beside new, wait for his yes. Until then it stays switched off.
 
+## Before an update goes live
+Look at pictures from the real browser build, not only at films from the test machine: a drawing step of width zero (`smoothstep(0,0,x)`, an unguarded `fwidth`) is filled here and see-through in the browser. Always write `max(fwidth(x), small)`.
+
 ## Colours
 Read `docs/color-rules.md`: red is danger, green is safe, blue is your side, gold is reward, purple is special power. The floor only speaks red and green. Red stays until the danger is over.
 

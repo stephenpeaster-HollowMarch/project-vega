@@ -17,7 +17,7 @@ void vertex() {
 }
 void fragment() {
  vec2 at = (UV - state.zw) / (1.0 - 2.0 * state.zw);
- vec2 soft = fwidth(at) * 0.5;
+ vec2 soft = max(fwidth(at) * 0.5, vec2(0.0005));
  float full = smoothstep(-soft.x, soft.x, at.x) * (1.0 - smoothstep(state.x - soft.x, state.x + soft.x, at.x));
  full *= smoothstep(-soft.y, soft.y, at.y) * (1.0 - smoothstep(1.0 - soft.y, 1.0 + soft.y, at.y));
  ALBEDO = mix(INK, mix(tint.rgb, vec3(1.0), 0.6 * state.y), full);

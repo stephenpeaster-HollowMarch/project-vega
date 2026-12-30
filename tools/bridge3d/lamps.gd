@@ -14,6 +14,8 @@ const ORBIT:=Color(1.0,.32,.90)
 const CORES:=[Color(1.0,.58,.14),Color(.24,.86,1.0),Color(.30,1.0,.55)]
 var waiting:=[] # strength first, the strongest get the places
 
+# Lamps that others hang up for one frame: place, reach, strength, colour, pool.
+var extra:=[]
 func lamp(at:Vector3,reach:float,strength:float,tint:Color,pool:=1.0):
  if strength>.03: waiting.append([strength*reach,at,at,reach,strength,tint,pool])
 func tube(from:Vector3,to:Vector3,reach:float,strength:float,tint:Color,pool:=0.0):
@@ -21,6 +23,8 @@ func tube(from:Vector3,to:Vector3,reach:float,strength:float,tint:Color,pool:=0.
 
 func sync(b,s,muzzle:Vector3):
  waiting.clear()
+ for e in extra: lamp(e[0],e[1],e[2],e[3],e[4])
+ extra.clear()
  if b.result!="": return
  for event in b.foes.blasts:
   var age:float=b.time-event.at
@@ -60,7 +64,7 @@ func sync(b,s,muzzle:Vector3):
  if struck>=0 and struck<1.2: tube(s.world(270,330),s.world(270,520),13.0,1.7*exp(-struck*3.6),ORBIT)
  # Overdrive: her stream of fire warms both sides of the road.
  if b.hero==0 and b.boost>0:
-  tube(muzzle,s.world(270,360)+Vector3.UP*2,7.0,.8*smoothstep(0,.4,b.boost)*(.86+.14*sin(b.time*53)),FIRE,.7)
+  tube(muzzle,s.world(270,360)+Vector3.UP*2,7.0,.8*smoothstep(0,.4,b.boost)*(.86+.14*sin(b.time*53)),GOLD if preload("res://stage/surge.gd").look>0 else FIRE,.7)
  # The gates and the train carry their own red.
  var h=b.obstacle
  if h and h.active(b.time):

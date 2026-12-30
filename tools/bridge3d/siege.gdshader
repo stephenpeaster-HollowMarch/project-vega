@@ -32,7 +32,7 @@ void fragment() {
    ALPHA = smoothstep(size, size * 0.35, d) * mix(0.25, 0.78, cut.z) * tint.a;
   } else if (cut.y < 1.5) {
    // One ring marks the blast. A second one closes in on it as a countdown.
-   float w = fwidth(d) * 1.2;
+   float w = max(fwidth(d) * 1.2, 0.0005);
    float ring = smoothstep(0.075 + w, 0.075, abs(d - 0.90));
    float dark = smoothstep(0.125 + w, 0.125, abs(d - 0.90)) * 0.55;
    // The rim is a cog of light that turns, faster as the shell comes down.
@@ -133,11 +133,11 @@ void fragment() {
    float since = (cut.z - UV.x) * 1.3 + cut.w;
    float n = mist(q * 1.3) * 0.6 + mist(q * 3.1) * 0.4;
    float reach = abs(p.y) + (n - 0.5) * 0.75;
-   float w = fwidth(p.y) * 1.6;
+   float w = max(fwidth(p.y) * 1.6, 0.0005);
    float char_ = (1.0 - smoothstep(0.80 - w, 0.80 + w, reach)) * step(UV.x, cut.z);
    float soot = (1.0 - smoothstep(0.62 - w, 0.62 + w, reach));
    float crack = abs(mist(q * 0.9 + 7.0) - 0.5);
-   float cw = fwidth(crack) * 1.3;
+   float cw = max(fwidth(crack) * 1.3, 0.0005);
    float heat = exp(-since * 0.7);
    float open = 0.075 * heat + 0.012;
    vec3 c = mix(vec3(0.28, 0.21, 0.20), vec3(0.13, 0.09, 0.11), soot);
