@@ -24,11 +24,21 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "mcp__.*__(edit_image|generate_image|generate_video)",
+        "matcher": "mcp__.*__(edit_image|generate_image|generate_video|api_request)",
         "hooks": [
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/art/guard.py request",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "SendUserFile",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/art/guard.py deliver",
             "timeout": 10
           }
         ]

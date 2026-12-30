@@ -1,5 +1,9 @@
 # The art check
 
+THE HARD RULE is at the top of CLAUDE.md: no approved reference, no art, and nothing goes to Stephen without the stamp.
+How: 1. write `art/checks/job.json` (everything in the picture). 2. The guard lets the request through only if all of it has an approved reference. 3. `tools/art/check.py brief <file> <who>` gives the text for a fresh reviewer, save the answer. 4. `check.py pass <file> <answer>` stamps it. 5. Only then can it be sent.
+Why (December 30): the shield was forgotten in eight reference pictures and then drawn on the tip of the cannon in five. The guard did not see it, because the requests went through another tool, and the second look had been skipped.
+
 Every picture that shows a character goes through these steps, in this order. No exceptions.
 
 1. **Sheet attached.** Send `art/characters/<name>/sheet.jpg` with the request. `tools/art/guard.py` blocks requests without it.

@@ -1,0 +1,64 @@
+{
+ "who": {
+  "dreadnought-shield": [
+   {
+    "ok": true,
+    "seen": "Two whole curved golden horns, two red fins between them, orange eyes, orange face plate. The forehead gem is there, small and pale yellow-green, close to the front view of the sheet. Agrees."
+   },
+   {
+    "ok": true,
+    "seen": "Enlarged: three separate yellow chevrons, whole, facing us. The lowest is a little thicker and runs into the edge of its frame, still countable as three. Agrees."
+   },
+   {
+    "ok": true,
+    "seen": "A golden spike on each shoulder. One orange light on the right shoulder; the left one is seen through the shield rim, pale yellow and smeared, but there. Red armour, dark grey joints, gold V under both knees, grey discs at knees and ankles, three grey toes on each foot (the left middle toe is partly covered by the shield rim). Agrees."
+   },
+   {
+    "ok": true,
+    "seen": "Left side of the picture: whole round red collar, torn red metal stump with hanging wires, one broad straight blade with white core, orange red edge and one point, in line with the forearm, tip on the road with sparks. No hand, handle, cannon or pod. Agrees."
+   },
+   {
+    "ok": false,
+    "seen": "Red forearm, round red collar, grey gatling cannon at the end, no hand, no lights. FAULTS: (a) enlarged, the muzzle has SEVEN holes round a hub, the rule says eight (the 'front, shield up' view on the sheet also shows seven, 'front, shield off' shows eight, so the sheet contradicts itself). (b) The red pod on the outside cannot be recognised: the forearm is a smooth closed red sleeve with two plain boxes on top; the vent slots, the outer pod with its orange light and the grey elbow disc of the sheet's 'front, shield up' view are missing. (c) Doubt: the barrels are clean grey, no rust or scorch as in the sheet's cannon close-up (the sheet's shield up view is clean too)."
+   },
+   {
+    "ok": false,
+    "seen": "Shape is right: tall, same angular outline with the side notches, narrower at the bottom, thick pale cyan rim, glowing white bands meeting at one round white disc, same layout as the sheet. DOUBT, so a fault: the glass is almost colourless. Belt, road and dust behind it keep nearly their own grey, blue shows only along the inner edge, while the sheet's glass is clearly blue. It reads as an empty frame with bands. Also a small dark leftover squiggle inside the left rim above the barrel (about x 460, y 630)."
+   },
+   {
+    "ok": true,
+    "seen": "The left arm is bent, the forearm runs across behind the glass, the white disc lies over the red forearm behind the collar. The cannon passes behind the left rim and its muzzle comes out free beside the shield, as in the sheet's 'front, shield up' view. Not on the cannon tip, not in front of the muzzle, the barrel does not point through the glass. No strap or clamp is visible, but the sheet shows none either. Agrees."
+   },
+   {
+    "ok": true,
+    "seen": "The shield is on the right side of the picture, his left arm. Nothing on the sword arm or the back. Agrees."
+   }
+  ]
+ },
+ "common": [
+  {
+   "ok": true,
+   "seen": "Two arms, two legs, two horns, two fins, two feet, no hands. None extra, none missing. The lower hip plate is hidden behind the muzzle."
+  },
+  {
+   "ok": true,
+   "seen": "The sword grows out of the right arm stump, the wires hang over its root. The cannon sits in the collar at the end of the left forearm. The shield is carried by the left forearm, the disc overlaps it. Nothing of his floats. Background only: the street lamp head seen through the glass (x 625, y 525) has no pole to be seen, it would have to be hidden exactly behind the rim."
+  },
+  {
+   "ok": true,
+   "seen": "Sword held low and forward to his side, tip dragging on the road, natural for the start of a charge. Shield in front of his left side. The cannon lies across his hips and points forward and to the left of the picture, as in the sheet's shield up view; it is burnt out and not aimed."
+  },
+  {
+   "ok": true,
+   "seen": "Sword on his right arm, cannon and shield on his left arm, as on the sheet. Not swapped."
+  },
+  {
+   "ok": true,
+   "seen": "Phase 2 with the shield still whole: sword, burnt out cannon, bullet holes, cracks, smoke, lightning. Right for the start of the charge."
+  },
+  {
+   "ok": false,
+   "seen": "It does NOT agree with the set in duel/kling. The numbered copy numbered/1-start.jpg is still the OLD version (cannon muzzle pointing at us through the glass). s-ram.jpg (numbered/6-lose-soldiers-fly.jpg) has the same pose but also the old arm: muzzle behind the glass pointing at us. In numbered/2-front.jpg the muzzle is behind the glass and the disc sits by the cannon, not the forearm; in numbered/3-side.jpg the shield is at the cannon tip with the disc at the muzzle. Used together these references contradict this picture about how the shield is worn. Place, light and drawing style agree."
+  }
+ ]
+}

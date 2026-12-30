@@ -32,3 +32,4 @@ taps, endings, sounds). Only its own key pictures and films.
 Rules: a cheap test before a dear one. Never send a long video to be watched:
 download it (free) and look at the pictures.
 - December 30, second set of reference pictures for the duel, WITH the shield: 7 pictures at 3,360 tokens = 23,520 tokens = $0.47. My mistake: the first set showed him without the shield, so all three films had to be made again. CHECK BEFORE HE FILMS ANYTHING: does every reference show him as he is in that part of the fight (shield, sword, damage)?
+- December 30: one more try of the start picture, 3,360 tokens = $0.07. All eight pictures of this evening are rejected (shield at the muzzle). Together $0.54 for nothing usable, and three films of his.

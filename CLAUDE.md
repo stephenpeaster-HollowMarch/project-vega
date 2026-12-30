@@ -10,6 +10,12 @@ Read [AGENTS.md](AGENTS.md) first. This rule is repeated here so it is never mis
 
 Everything Stephen asks for is kept in [the queue](docs/queue.md), so nothing is lost when a conversation is compressed. New requests go to the end. Finish the item in work, then look there for the next one. Only "front of the line" from Stephen jumps ahead. Update the file in the same commit as the work. Codex may read it to plan ahead, and takes only the speed, memory and size work it is given.
 
+## THE HARD RULE FOR ALL ART (Stephen, December 30). Never skipped, enforced by tools/art/guard.py
+1. **No approved reference, no art.** "If I ask you to make art and there is no reference image, you should immediately stop and ask me to make a reference image." This holds for every character, object and item, and for every state and side that will be seen (shield on, shield off, from the side, damaged). Stop, ask in the pop-up, make the reference, show it, wait for his yes, save it in `art/checks/passports.json`. From then on it is attached every time that thing appears.
+2. **Checked point by point before he sees it.** "always double-check the reference rules before giving me any art to ensure there are absolutely no errors. Weapons should be held naturally. Shields should remain in place. Character elements should not change." A FRESH reviewer, who did not make the picture, answers every point of the passport in writing (`tools/art/check.py brief`), above all WHERE things are fastened and HOW they are held. One fault and it does not go out. Nothing is sent without the stamp (`check.py pass`).
+3. My own look never counts as the check. Not at small size, not on a contact sheet.
+4. A picture that has a fault is never used as the start of the next one.
+
 ## Character art: always start from the sheet
 
 Stephen's rule, December 29, 2026. No exceptions, for stills, video, mockups and UI art.
