@@ -18,7 +18,8 @@ if '--campaign' in sys.argv:
     (root/'stage/queen.gd').write_text(cached)
     sys.exit(0)
 (root/'stage/queen_cached.gd').write_text(cached)
-(root/'check.gd').write_text(Path(__file__).with_name('check.gd').read_text())
+skin, = (root/'stage').glob('queen_Color_*.jpg')
+(root/'check.gd').write_text(Path(__file__).with_name('check.gd').read_text().replace('QUEEN_TEXTURE',skin.name))
 (root/'check.tscn').write_text('''[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://check.gd" id="1"]

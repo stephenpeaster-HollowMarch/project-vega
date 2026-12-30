@@ -73,3 +73,21 @@ hold frame and 590.5 ms overall p95 on desktop SwiftShader. Keep stock.
 The isolated time reduction did not establish an in-game benefit.
 Separate texture loading, Queen creation and Hive setup in a matched
 test before considering integration. No physical phone was measured.
+
+## Dependency breakdown
+
+After generating a fresh comparison export, run the same browser test
+with `BREAKDOWN=1`. The probe creates Siege before the timed region,
+loads each texture separately and checks that the material uses that
+resource. BBGROUPS reports five intervals in ms. Medians over three
+pages per first constructor were as follows.
+
+| First constructor | Skin | Queen load and build | Hive sheet | Hive script | Hive constructor |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 50.7 | 188.8 | 56.3 | 45.3 | 10.2 |
+| Cached | 48.6 | 72.7 | 52.1 | 40.1 | 5.1 |
+
+All six geometry and texture checks passed. Queen timing here includes
+the timing log. These standalone cold loads have different cache state
+from a running campaign. Loading the Hive dependencies accounted for
+more time than its constructor. Avoid changing its effect logic.

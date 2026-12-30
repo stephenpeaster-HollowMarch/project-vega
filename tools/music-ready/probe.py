@@ -10,6 +10,10 @@ source += '\n'+Path('tools/music-ready/pace.gd.inc').read_text()
 source=source.replace('# Only the reviewed', 'if OS.has_feature("web") and JavaScriptBridge.eval("window.bbPaced === true"): prepare_battle()\n # Only the reviewed')
 source=source.replace(' clock+=dt',' clock+=dt\n if slices and track=="battle": boss_slice()')
 source=source.replace('func listen(b):','func listen(b):\n if slices and b.charge>0: prepare_ability(b.hero)')
+if os.getenv("OPENING_COST") == "1":
+    source += '\nvar mix_ahead:=false\n'
+    source = source.replace('func prepare_battle():','func prepare_battle():\n mix_ahead=JavaScriptBridge.eval("window.mixAhead === true")')
+    source = source.replace('if slices and track=="battle": boss_slice()', 'if slices and mix_ahead and track=="battle": boss_slice()')
 anchor = ' if name!="" and not players[name].playing: players[name].play()'
 assert source.count(anchor)==1
 source = source.replace(anchor, ''' if name!="" and not players[name].playing:

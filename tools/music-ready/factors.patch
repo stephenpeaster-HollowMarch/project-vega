@@ -1,0 +1,72 @@
+--- profile.cjs
++++ factors.cjs
+@@ -6,7 +6,7 @@
+ const assert=require('node:assert/strict')
+ const root=process.argv[2]
+ const mode=process.argv[3]
+-assert(['opening','stock','combined'].includes(mode))
++assert(['none','audio','pack','both'].includes(mode))
+ const server=http.createServer((req,res)=>{
+   const name=req.url.slice(1)
+   if (!/^index[.][a-zA-Z0-9_.]+$/.test(name)) return res.writeHead(404).end()
+@@ -30,7 +30,10 @@
+     await cdp.send('Network.enable')
+     if(!process.env.LOCAL_ONLY) await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:40,
+       downloadThroughput:5000000,uploadThroughput:1000000})
+-    const samples=await require('../tools/music-ready/peak.cjs')(browser)
++    await page.addInitScript(mode=>{
++      window.forceLate=['none','audio'].includes(mode)
++      window.mixAhead=['audio','both'].includes(mode)
++    },mode)
+     await page.addInitScript({path:path.join(__dirname,'../tools/music-ready/check.js')})
+     await page.addInitScript(()=>{
+       const Native=window.AudioContext
+@@ -49,14 +52,21 @@
+       }
+     })
+     const errors=[]
+-    const gates=[]
++    let finish
++    const finished=new Promise(resolve=>{finish=resolve})
++    let count=0, received=0
++    const stop=setTimeout(()=>finish('timeout'),300000)
++    stop.unref()
+     page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
+     page.on('console',msg=>{
+       const s=msg.text()
+       if(s.startsWith('BBFRAME ')) console.log(s.slice(8))
+       else if(s.startsWith('BB')||s.includes('ERROR')) console.error(Date.now(),s)
+       if(s.includes('ERROR')) errors.push(s)
+-      if(s.startsWith('BBGATE ')) gates.push(s)
++      if(s.startsWith('BBSLICE ')) count++
++      if(s.startsWith('BBFETCH ')) received=Number(s.split(' ')[2])
++      if(s.startsWith('BBFRAME ') && JSON.parse(s.slice(8))[2]>=32) finish('complete')
++      if(s.includes('ERROR')) finish('error')
+     })
+     const wait=key=>page.waitForFunction(k=>window.marks[k],key,{timeout:150000})
+     await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'commit'})
+@@ -66,19 +76,14 @@
+       await page.keyboard.press('Enter')
+     }
+     await wait('playing')
+-    if(mode==='opening'){
+-      await page.keyboard.down('ArrowRight')
+-      await wait('moved')
+-      await page.keyboard.up('ArrowRight')
+-    }else{
+-      const end=await page.waitForEvent('console',{predicate:m=>/BBEND |ERROR/.test(m.text()),timeout:1800000})
+-      assert.equal(end.text(),'BBEND Bridge secured')
+-      assert.deepEqual(gates,mode==='stock'?[]:['BBGATE 1 true','BBGATE 2 true'])
+-    }
++    assert.equal(await finished,'complete')
++    clearTimeout(stop)
++    assert.equal(count,['both','audio'].includes(mode)?163:0)
++    assert.equal(received,['both','pack'].includes(mode)?13209335:0)
+     const result=await page.evaluate(()=>({marks:window.marks,audio:window.audioSample(),starts:window.starts,bytes:performance.getEntriesByType('resource')
+       .filter(x=>x.name.endsWith('index.pck'))[0].encodedBodySize}))
+     assert.equal(result.audio[0],'running')
+-    result.pss=samples()
++    Object.assign(result,{mode,count,received})
+     assert.deepEqual(errors,[])
+     assert.equal(result.bytes,fs.statSync(path.join(root,'index.pck.gz')).size)
+     console.error('BBRESULT',JSON.stringify(result))

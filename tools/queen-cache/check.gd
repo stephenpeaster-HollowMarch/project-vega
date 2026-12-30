@@ -8,9 +8,29 @@ func construct(key:String):
  print("BBTIME ",key," ",loaded-start," ",Time.get_ticks_usec()-loaded)
  return result
 
+# Only the optional breakdown trial loads texture dependencies explicitly.
+func dependencies(key:String):
+ var effects=load("res://stage/siege.gd").new(self)
+ var begin:=Time.get_ticks_usec()
+ var skin=load("res://stage/QUEEN_TEXTURE")
+ var texture_done:=Time.get_ticks_usec()
+ var queen=construct(key)
+ var queen_done:=Time.get_ticks_usec()
+ var sheet=load("res://stage/hive.png")
+ var sheet_done:=Time.get_ticks_usec()
+ var script=load("res://stage/hive.gd")
+ var script_done:=Time.get_ticks_usec()
+ var hive=script.new(self,effects,queen)
+ var complete:=Time.get_ticks_usec()
+ if queen.paint.get_shader_parameter("skin")!=skin or hive.node.material_override.get_shader_parameter("sheet")!=sheet:
+  print("BBFAIL texture reuse")
+ print("BBPART ",texture_done-begin," ",queen_done-texture_done," ",sheet_done-queen_done," ",script_done-sheet_done," ",complete-script_done)
+ return queen
+
 func _ready():
  var cached_first:bool=OS.has_feature("web") and JavaScriptBridge.eval("location.search==='?cache'")
- var a=construct("queen_cached" if cached_first else "queen")
+ var key:="queen_cached" if cached_first else "queen"
+ var a=dependencies(key) if OS.has_feature("web") and JavaScriptBridge.eval("window.breakdown === true") else construct(key)
  var b=construct("queen" if cached_first else "queen_cached")
  var original=b if cached_first else a
  var cached=a if cached_first else b
