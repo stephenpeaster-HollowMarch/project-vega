@@ -181,6 +181,7 @@ func describe(game)->Dictionary:
   state.assault=b.assault
   state.stages=b.stages
   state.level=b.level
+  if not game.level_changes.is_empty(): state.merge({"level_changes":game.level_changes.duplicate(),"first_level":game.first_level})
   state.stage=b.stage
   state.hazards=b.hazards
   state.fierce=b.fierce
@@ -194,6 +195,7 @@ func describe(game)->Dictionary:
   state.bites=b.bites
   state.swift=b.swift
   state.payout=b.payout
+  state.brews=b.brews
   state.unbeaten=b.unbeaten
   state.opening=b.opened_as
   state.manual=b.manual

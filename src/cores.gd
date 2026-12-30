@@ -57,6 +57,14 @@ func take(b):
  pool=0
  flying.clear()
 
+# The last moments of one that lies there: 1 before it blinks, 0 when it goes.
+const FADE:=3.0
+func fading(now:float)->float: return clampf((LIE-(now-dropped_at-FLY))/FADE,0,1)
+# Counts the blinks, on at even and off at odd ones, three a second at first and seven at the end.
+func blink(now:float)->int:
+ var t:=FADE*(1-fading(now))
+ return int(t*2*(3.0+t*.66))
+
 func left(now:float)->float: return clampf(1-(now-armed_at)/HOLD,0,1) if arm>=0 else 0.0
 
 func tick(b,dt:float):

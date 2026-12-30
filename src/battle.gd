@@ -597,6 +597,16 @@ var level:=Level.MEDIUM
 var tune:Dictionary=TUNING[Level.MEDIUM]
 
 # Call before the first tick.
+# In the middle of a run: what stands on the road keeps its place, the boss
+# keeps the share of strength he has left.
+func change_level(value:int):
+ var was:float=tune.boss
+ level=clampi(value,0,2) as Level
+ tune=TUNING[level]
+ boss_max*=tune.boss/was
+ if boss>0: boss*=tune.boss/was
+ if belt: belt.price_scale=tune.price
+
 func set_level(value:int):
  level=clampi(value,0,2) as Level
  tune=TUNING[level]
@@ -1007,6 +1017,12 @@ const WEAK_TIME:=6.0
 const WEAK:=1.25
 var well_at:=-10.0
 var blast_at:=-10.0
+# Her gun draws the power in first (Stephen, December 29). A new rule, so old
+# recordings go on without it.
+const WELL_BREW:=2.0
+var brews:=false
+var brew_at:=-10.0
+func brewing()->bool: return brew_at>=0 and time-brew_at<WELL_BREW
 func well_open()->bool: return fierce and time-well_at<WELL_BLAST and time>=well_at
 func weak()->bool: return time-blast_at<WEAK_TIME and time>=blast_at
 
@@ -1024,6 +1040,9 @@ func open_well():
  foes.shells.clear()
 
 func tick_well(dt:float):
+ if brew_at>=0 and time+dt-brew_at>=WELL_BREW:
+  brew_at=-10.0
+  if not is_down(): open_well()
  if not well_open(): return
  if time-well_at<WELL_LAND: return
  # The line turns round and slides into the hole without changing its order.
@@ -1074,7 +1093,8 @@ func activate():
   if hero == Hero.VEGA:
    boost = OVERDRIVE_TIME
   elif fierce:
-   open_well()
+   if brews: brew_at=time
+   else: open_well()
   else:
    # Repulse moves enemies back without changing their order.
    repel()

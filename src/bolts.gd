@@ -8,6 +8,7 @@ var from:=Vector2.ZERO
 var ball:=Vector2.ZERO
 var round:=0.0
 var since:=-1.0
+var full:=0.0 # how far her gun is charged
 var land:=1.0
 var ends:=1.0
 var soft:Texture2D
@@ -21,9 +22,10 @@ func _init():
  hide()
 
 func show_at(b,muzzle:Vector2,at:Vector2,wide:float):
- visible=b.well_open() and b.hero==Battle.Hero.NYX
+ visible=(b.well_open() or b.brewing()) and b.hero==Battle.Hero.NYX
  if not visible: return
- since=b.time-b.well_at
+ since=b.time-b.well_at if b.well_open() else -1.0
+ full=(b.time-b.brew_at)/b.WELL_BREW if b.brewing() else 0.0
  land=b.WELL_LAND
  ends=b.WELL_BLAST
  from=muzzle
@@ -54,6 +56,20 @@ func light(at:Vector2,wide:Vector2,tint:Color): draw_texture_rect(soft,Rect2(at-
 func _draw():
  dice.seed=hash(int(since/SPARK))
  var violet:=Color(.66,.34,1.0)
+ if since<0:
+  dice.seed=hash(int(full*44))
+  # Light from all around runs into the muzzle, faster and denser every moment.
+  light(ball,Vector2.ONE*(26+92*full*full),Color(.55,.22,1.0,.35+.55*full))
+  for i in 26:
+   var u:=fposmod(full*(3.0+2.5*full)+i*.6180,1.0)
+   var way:=Vector2.from_angle(i*2.39996+full*2.2)
+   var spot:Vector2=ball+way*(16+130*(1-u))*Vector2(1,.8)
+   light(spot,Vector2.ONE*(3+9*u)*(.6+.7*full),Color(.80,.55,1.0,sin(u*PI)*(.35+.65*full)))
+  for k in int(1+4*full):
+   var way:=Vector2.from_angle(dice.randf()*TAU)
+   bolt(ball+way*(24+64*full*dice.randf()),ball,9,1.0+1.3*full,Color(violet,.35+.6*full),1)
+  light(ball,Vector2.ONE*(8+20*full),Color(1,.92,1,.5+.5*full))
+  return
  if since<land:
   var fly:=since/land
   # The shot: her muzzle flares, the ball boils, and the line to it crackles.

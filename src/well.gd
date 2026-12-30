@@ -29,7 +29,7 @@ static func opening(b)->float:
 func show_for(b,scene,muzzle:Vector2,playing:bool,goods:={},marks:=2000.0,her:=Vector2(270,620)):
  var since:float=b.time-b.well_at
  var after:float=b.time-b.blast_at
- visible=playing and b.hero==Battle.Hero.NYX and (b.well_open() or after>=0 and after<AFTER)
+ visible=playing and b.hero==Battle.Hero.NYX and (b.brewing() or b.well_open() or after>=0 and after<AFTER)
  if not visible:
   bolts.hide()
   return
@@ -44,6 +44,12 @@ func show_for(b,scene,muzzle:Vector2,playing:bool,goods:={},marks:=2000.0,her:=V
   round*=lerpf(1,FED,smoothstep(b.WELL_LAND+.4,b.WELL_BLAST-.3,since))
   # In the last moment it swallows itself.
   round*=1-.93*smoothstep(b.WELL_BLAST-.16,b.WELL_BLAST,since)
+ elif b.brewing():
+  # Power streams into her cannon: a small hole grows in front of the muzzle,
+  # trembling harder and harder.
+  var full:float=(b.time-b.brew_at)/b.WELL_BREW
+  at=muzzle+Vector2(sin(b.time*67),cos(b.time*83))*2.2*full*full
+  round=(3+15*full*full)*(1+.10*sin(b.time*(18+26*full)))
  # The violet runs out over the world from the hole, like Overdrive's ring.
  var ran:=maxf(0,since-b.WELL_LAND) if b.well_open() else 9.0
  paint.set_shader_parameter("spread",20+2300*ran*ran+900*ran)

@@ -19,7 +19,7 @@ func _init():
  if b.belt: b.set_assault(record.state.get("assault",false))
  if b.assault:
   b.stages=int(record.state.get("stages",1))
-  b.set_level(int(record.state.get("level",1)))
+  b.set_level(int(record.state.get("first_level",record.state.get("level",1))))
   b.hazards=record.state.get("hazards",false)
   b.set_fierce(record.state.get("fierce",false))
   b.second_wind=record.state.get("second_wind",false)
@@ -32,6 +32,7 @@ func _init():
   b.bites=record.state.get("bites",false)
   b.swift=record.state.get("swift",false)
   b.payout=record.state.get("payout",false)
+  b.brews=record.state.get("brews",false)
   b.unbeaten=record.state.get("unbeaten",false)
   if int(record.state.get("opening",0))>0: b.open_run(int(record.state.opening)==1)
  b.rails_enabled=record.state.has("rails")
@@ -47,7 +48,11 @@ func _init():
  var taps:=Marshalls.base64_to_raw(record.state.taps) if record.state.has("taps") else PackedByteArray()
  var rows:=Marshalls.base64_to_raw(record.state.rows) if record.state.has("rows") else PackedByteArray()
  var aims:=Marshalls.base64_to_raw(record.state.aims) if record.state.has("aims") else PackedByteArray()
+ var changes:Array=record.state.get("level_changes",[])
+ var ticks:=0
  for code in record.inputs.to_ascii_buffer():
+  for change in changes: if int(change[0])==ticks: b.change_level(int(change[1]))
+  ticks+=1
   # One character per tick: lane, then skill, aim switch and orbital flags.
   var keys:int=code-48
   b.lane=keys%3

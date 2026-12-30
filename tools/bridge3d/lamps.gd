@@ -34,6 +34,9 @@ func sync(b,s,muzzle:Vector3):
     var lane:=0 if event.x<200 else 2
     lamp(s.world(s.supply_x(lane,event.y),event.y),10.0 if event.kind==4 else 16.0,2.0*fade,FIRE)
  arms(b,s,muzzle)
+ if b.brewing():
+  var full:float=(b.time-b.brew_at)/b.WELL_BREW
+  lamp(muzzle,5.0+5.0*full,1.7*full*full*(.85+.15*sin(b.time*47)),HOLE)
  # The hole pulls the light of the whole road into violet.
  if b.well_open():
   var open:float=smoothstep(b.WELL_LAND,b.WELL_LAND+.35,b.time-b.well_at)

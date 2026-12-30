@@ -29,6 +29,7 @@ func box()->Rect2: return Rect2(BOX.position+Vector2(0,Tall.lift()),BOX.size)
 # How full it is: it fills while she earns it, and empties while it runs.
 static func level(b)->float:
  if b.boost>0: return b.boost/b.OVERDRIVE_TIME
+ if b.brewing(): return 1.0
  if b.well_open(): return 1-.75*clampf((b.time-b.well_at)/b.WELL_BLAST,0,1)
  if b.hero==1 and b.weak(): return .25*(1-(b.time-b.blast_at)/b.WEAK_TIME)
  return b.charge
@@ -52,7 +53,7 @@ func sync(b,who:int,on:bool):
  if charged and not lit: ready_at=now
  elif lit and not charged: used_at=now
  lit=charged
- working=b.boost>0 or b.well_open() or b.hero==1 and b.weak()
+ working=b.boost>0 or b.brewing() or b.well_open() or b.hero==1 and b.weak()
  # What she gains arrives as a quick surge, not as a jump.
  var aim:=level(b)
  full=aim if past<0 or past>.5 or working else lerpf(full,aim,1-exp(-past*9))

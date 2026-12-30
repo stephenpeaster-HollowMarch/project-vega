@@ -32,10 +32,6 @@ var slams=preload("res://src/slams.gd").new()
 var last_stand=preload("res://src/last_stand.gd").new()
 var knock=preload("res://src/knock.gd").new()
 # The pause list, from the top.
-const PAUSE_TOP:=404.0
-const PAUSE_ROW:=76.0
-const SOUND_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*2,540,PAUSE_ROW)
-const SHAKE_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*3,540,PAUSE_ROW)
 const Crt:=preload("res://src/crt.gd")
 const Edge:=preload("res://src/edge.gd")
 var cutscene:=preload("res://src/cutscene.gd").new()
@@ -44,7 +40,7 @@ var arms:=preload("res://src/arms.gd").new()
 var film_due:=false
 var dev_finish:=false # the test menu wants to see him fall
 var glass_edge:=Edge.new()
-var pause_row:=0
+var break_menu:=preload("res://src/pause_menu.gd").new(self)
 # Every fifty soldiers the count slams onto the road once per run.
 const MARK_STEP:=50
 const MARK_FIRST:=100
@@ -168,8 +164,6 @@ var drag_row:=731.0
 const DRAG_SLACK:=14.0
 var paused := false
 const PAUSE = Rect2(8,3,102,51)
-const RESUME = Rect2(0,PAUSE_TOP,540,PAUSE_ROW)
-const EXIT_RUN = Rect2(0,PAUSE_TOP+PAUSE_ROW,540,PAUSE_ROW)
 
 # Everything a fresh run needs, for the deploy button and the test menu.
 func begin_run():
@@ -194,6 +188,7 @@ func begin_run():
  b.bites=b.fierce
  b.swift=b.fierce
  b.payout=b.fierce
+ b.brews=b.fierce
  b.unbeaten=dev.no_defeat
  if battlefield: battlefield.follow(270,10)
  x = 270
@@ -216,6 +211,7 @@ func begin_run():
  first_deploy=false
  playing = true
  history.clear()
+ level_changes.clear()
  run_goals.clear()
  row_goals.clear()
  formation.row=Formation.HOME
@@ -363,7 +359,7 @@ func dev_pickup(what:int):
 
 func set_break(value:bool):
  paused=value
- pause_row=0
+ break_menu.open()
  still.visible=value
  still.queue_redraw()
  release_steering()
@@ -457,7 +453,10 @@ func _ready():
  move_child(dev,-1)
  get_tree().physics_frame.connect(wake)
  RenderingServer.frame_post_draw.connect(note_work)
- if save_records and FileAccess.file_exists("user://muted.txt"): sound.set_muted(true)
+ if save_records and FileAccess.file_exists("user://volume.txt"):
+  var kept:=FileAccess.get_file_as_string("user://volume.txt").split_floats(" ")
+  if kept.size()==2: sound.set_levels(clampf(kept[0],0,1),clampf(kept[1],0,1))
+ if save_records and FileAccess.file_exists("user://films.txt"): films=FileAccess.get_file_as_string("user://films.txt")!="0"
  if save_records and FileAccess.file_exists("user://mortar.txt"): sound.mortar=clampi(int(FileAccess.get_file_as_string("user://mortar.txt")),0,4)
  dev.in_use=sound.mortar
  if save_records and FileAccess.file_exists("user://shake.txt"): shake_step=clampi(int(FileAccess.get_file_as_string("user://shake.txt")),0,2)
@@ -516,13 +515,28 @@ func next_shake():
  if save_records: FileAccess.open("user://shake.txt",FileAccess.WRITE).store_string(str(shake_step))
  queue_redraw()
 
-func toggle_sound():
+func set_volume(for_music:bool,value:float):
+ if for_music: sound.set_levels(value,sound.effect_level)
+ else: sound.set_levels(sound.music_level,value)
+ if save_records: FileAccess.open("user://volume.txt",FileAccess.WRITE).store_string("%.2f %.2f"%[sound.music_level,sound.effect_level])
+
+# The films between the waves can be left out.
+var films:=true
+func toggle_films():
  sound.play("ui_move",-3)
- sound.set_muted(not sound.muted)
- if save_records:
-  if sound.muted: FileAccess.open("user://muted.txt",FileAccess.WRITE).store_string("1")
-  else: DirAccess.remove_absolute(ProjectSettings.globalize_path("user://muted.txt"))
- queue_redraw()
+ films=not films
+ if save_records: FileAccess.open("user://films.txt",FileAccess.WRITE).store_string(str(int(films)))
+
+# A new difficulty in the middle of a run counts at once. The recording keeps
+# when it changed, so the run can still be played back.
+var level_changes:=[]
+var first_level:=1
+func change_level(value:int):
+ choose_level(value)
+ if not playing: return
+ if level_changes.is_empty(): first_level=b.level
+ b.change_level(level)
+ level_changes.append([history.size(),level])
 
 const VICTORY_TIME:=6.8
 const BREACH_TIME:=1.1
@@ -596,6 +610,7 @@ func select(index: int):
  b.bites=b.fierce
  b.swift=b.fierce
  b.payout=b.fierce
+ b.brews=b.fierce
  b.unbeaten=dev.no_defeat
  playing = false
  x = 270
@@ -618,11 +633,11 @@ func _physics_process(dt):
    return
   # The last blow has landed, now the film. It is presentation only: the
   # battle just waits, so recordings are unaffected.
-  if b.fierce and b.stage==0 and b.boss>0: cutscene.fetch(selected)
-  if dev_finish and b.boss>0 and (cutscene.has(selected) or b.time-b.boss_at>8): b.boss=1
+  if films and b.fierce and b.stage==0 and b.boss>0: cutscene.fetch(selected)
+  if dev_finish and b.boss>0 and (not films or cutscene.has(selected) or b.time-b.boss_at>8): b.boss=1
   if film_due and b.time-b.cleared_at>=.15:
    film_due=false
-   if cutscene.has(selected):
+   if films and cutscene.has(selected):
     knockout.filmed=true
     release_steering()
     cutscene.start(selected)
@@ -865,6 +880,7 @@ func shake_at(seconds:float)->Vector2:
  if crossed>=0 and crossed<.5: trauma=maxf(trauma,.8*(1-crossed/.5))
  if finish_time>=0 and b.result=="Bridge secured": trauma=maxf(trauma,knockout.shake(finish_time) if b.fierce else 1-finish_time/.8)
  if b.hero==Battle.Hero.VEGA and b.boost>0: trauma=maxf(trauma,.24)
+ if b.brewing(): trauma=maxf(trauma,.30*pow((b.time-b.brew_at)/b.WELL_BREW,3))
  if b.well_open(): trauma=maxf(trauma,maxf(.30*well.opening(b),.45*exp(-(b.time-b.well_at)*9)))
  if b.time-b.blast_at>=0 and b.time-b.blast_at<.7: trauma=maxf(trauma,1-(b.time-b.blast_at)/.7)
  var cleared:float=seconds-b.cleared_at
@@ -1046,35 +1062,7 @@ func take(e):
  if Tall.spare>0 and playing and b.result=="" and not paused and not dev.visible and (click or e is InputEventScreenTouch): e.position=Tall.fit(e.position)
  var pause_key=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ESCAPE,KEY_P]
  if paused:
-  # Up and down move the arrow, Enter takes the row it points at.
-  if e is InputEventKey and e.pressed and not e.echo:
-   var way:=int(e.keycode in [KEY_DOWN,KEY_S])-int(e.keycode in [KEY_UP,KEY_W])
-   if way!=0:
-    pause_row=posmod(pause_row+way,4)
-    sound.play("ui_move",-3)
-    queue_redraw()
-    return
-   if e.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
-    click=true
-    var press:=InputEventMouseButton.new()
-    press.button_index=MOUSE_BUTTON_LEFT
-    press.pressed=true
-    press.position=[RESUME,EXIT_RUN,SOUND_BUTTON,SHAKE_BUTTON][pause_row].get_center()
-    e=press
-  if (click and e.pressed or e is InputEventMouseMotion) and e.position.y>=PAUSE_TOP:
-   var over:=int((e.position.y-PAUSE_TOP)/PAUSE_ROW)
-   if over<4 and over!=pause_row:
-    pause_row=over
-    queue_redraw()
-  if pause_key or (click and e.pressed and RESUME.has_point(e.position)):
-   sound.play("ui_pick",-4)
-   set_break(false)
-  elif click and e.pressed and SOUND_BUTTON.has_point(e.position): toggle_sound()
-  elif click and e.pressed and SHAKE_BUTTON.has_point(e.position): next_shake()
-  elif click and e.pressed and EXIT_RUN.has_point(e.position):
-   sound.play("ui_back",-3)
-   set_break(false)
-   go_to_menu()
+  break_menu.handle(e,pause_key)
   return
  if playing and b.result=="" and (pause_key or (click and e.pressed and PAUSE.has_point(e.position))):
   sound.play("ui_back",-4,1.2)
@@ -2538,11 +2526,7 @@ func _draw():
 var still:=Node2D.new()
 func draw_pause():
  if not paused: return
- Crt.veil(still)
- Crt.title(still,"PAUSED",256)
- var clock:=Time.get_ticks_msec()*.001
- var rows:=[["RESUME","",Crt.GREEN],["END RUN","",Crt.RED],["SOUND","OFF" if sound.muted else "ON",Crt.CYAN],["SHAKE",["FULL","LOW","OFF"][shake_step],Crt.CYAN]]
- for i in rows.size(): Crt.item(still,Crt.row(PAUSE_TOP,PAUSE_ROW,i),rows[i][0],rows[i][1],rows[i][2],38,i==pause_row,clock)
+ break_menu.draw(still)
 
 # The fight is over. Advance only the presentation clock until results open.
 func draw_knockout(since:float):

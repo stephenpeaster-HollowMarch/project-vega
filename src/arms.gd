@@ -22,6 +22,13 @@ func draw(canvas,b,scene,x:float,boom:Texture2D):
  var c=b.cores
  var now:float=b.time
  if c.lying: road(canvas,b,scene,c,now)
+ var lost:float=now-c.lost_at
+ if lost>=0 and lost<.5:
+  # Gone: its light collapses and a last spark rises.
+  var spot:Vector2=scene.on_glass(scene.actor_world(c.at.x,c.at.y))-Vector2(0,48)
+  var fade:=1-lost/.5
+  canvas.reactions.glow(canvas,spot-Vector2(0,60*lost),Vector2(150*fade*fade+10,150+90*lost),Color(TINTS[c.kind],.9*fade))
+  capsule(canvas,spot,86*fade*fade,c.kind,now*2.4,fade)
  var since:float=now-c.armed_at
  if c.armed_at<=0: return
  var feet:Vector2=scene.on_glass(scene.actor_world(x,scene.row))
@@ -60,9 +67,8 @@ func road(canvas,b,scene,c,now:float):
   ring(canvas,ground,46*t,Color(tint,.7*t),2.4)
   return
  var rest:float=age-c.FLY
- var ends:float=clampf((c.LIE-rest)/2.2,0,1)
  # It blinks before it goes.
- var shown:float=1.0 if ends>=1 else .35+.65*float(fposmod(now*(5+5*(1-ends)),1)<.6)
+ var shown:float=1.0 if c.fading(now)>=1 or c.blink(now)%2==0 else .16
  var land:float=maxf(0,1-rest/.3)
  canvas.draw_set_transform(ground,0,Vector2(1,.3))
  canvas.draw_circle(Vector2.ZERO,27,Color(.03,.03,.09,.38*shown),true,-1,true)

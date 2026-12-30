@@ -214,6 +214,7 @@ func run():
   ref.bites=game.b.bites
   ref.swift=game.b.swift
   ref.payout=game.b.payout
+  ref.brews=game.b.brews
   var checkpoints=0
   var stands=[]
   for i in 7200:
@@ -256,6 +257,7 @@ func run():
   replay.bites=ref.bites
   replay.swift=ref.swift
   replay.payout=ref.payout
+  replay.brews=ref.brews
   var tick=0
   for code in game.history:
    replay.lane=(code-48)%3

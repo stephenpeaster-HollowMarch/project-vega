@@ -13,6 +13,23 @@ var voices:Array[AudioStreamPlayer]=[]
 var players:={}
 var track:=""
 var muted:=false
+# How loud she wants the music and the effects, 0 to 1.
+var music_level:=1.0
+var effect_level:=1.0
+func bus(name:String)->StringName:
+ if AudioServer.get_bus_index(name)<0:
+  AudioServer.add_bus()
+  AudioServer.set_bus_name(AudioServer.bus_count-1,name)
+ return name
+
+func set_levels(tunes:float,effects:float):
+ music_level=tunes
+ effect_level=effects
+ for pair in [["Music",tunes],["Effects",effects]]:
+  var at:=AudioServer.get_bus_index(bus(pair[0]))
+  # The ear hears a curve, not a line.
+  AudioServer.set_bus_volume_db(at,linear_to_db(maxf(.0001,pow(pair[1],1.7))))
+  AudioServer.set_bus_mute(at,pair[1]<=.001)
 var last_play:={}
 var clock:=0.0
 var seen:={}
@@ -25,10 +42,12 @@ const AGAIN:={"menu":19.8298,"battle":58.9787,"boss":68.8239}
 func _ready():
  for i in VOICES:
   var voice:=AudioStreamPlayer.new()
+  voice.bus=bus("Effects")
   add_child(voice)
   voices.append(voice)
  for name in ["menu","battle","boss","overdrive","well"]:
   var player:=AudioStreamPlayer.new()
+  player.bus=bus("Music")
   var tune=load(DIR+"m_"+name+".ogg")
   if tune:
    tune.loop=true
@@ -45,6 +64,7 @@ func hum(dt:float):
  if room==null:
   if not hall: return
   room=AudioStreamPlayer.new()
+  room.bus=bus("Music")
   var tune=load(DIR+"hall.ogg")
   tune.loop=true
   room.stream=tune
@@ -113,7 +133,9 @@ func sample(name:String)->AudioStream:
 # the effects are as loud as the music, only the big moments rise above it.
 const TRIM:={"vega_pick":-7,"nyx_pick":-7,"od_start":-11,"od_end":-11,"hurt":-12,"vega_ready":-10,"nyx_ready":-10,"h_laser":-6,"h_train":-6,"freed":-6,"warning":-3,"cheer_vega":-5,"cheer_nyx":-5,"trap":-3,"well_in":-5,"well_storm":-5,"well_shot":-5,"well_out":-4,"orbital":-4,"d_beam":-4,"d_blast":-3,"vega":-10.5,"nyx":-9,"clink":-9,"mortar_a":-5,"mortar_b":-5,"mortar_c":-5,"mortar_d":-5,"mortar":-3,"mortar_hit":-3,"runner":-5,"squad":-4,"boom":-5,"queen":-5,"pop":-4,"hundred":-3,"step1":-3,"step2":-3,"step3":-3,"step4":-3,"step5":-3,"step6":-3,"step7":-3,"step8":-3}
 var core_seen:=[-100.0,-100.0,-100.0,-100.0]
-func core(c):
+var core_blink:=0
+var core_lost:=-100.0
+func core(c,now:float):
  if c.dropped_at>core_seen[0]: play("d_launch",-12,1.5)
  if c.armed_at>core_seen[1]: play("core_take",0)
  if c.arm==c.FIRE and c.hit_at>core_seen[2]: play("core_fire",-7,rng.randf_range(.94,1.06))
@@ -122,6 +144,13 @@ func core(c):
   if c.flying[-1][0]-.2>core_seen[3]: play("d_launch",-9,1.25)
   if c.hit_at>core_seen[2]: play("boom",-9,rng.randf_range(1.0,1.25))
   core_seen[3]=c.flying[-1][0]
+ # Nobody has taken it: it blinks faster and faster, and then it is gone.
+ if c.lying and c.fading(now)<1:
+  var step:int=c.blink(now)
+  if step!=core_blink and step%2==0: play("core_blink",-5,1.0+.35*(1-c.fading(now)))
+  core_blink=step
+ if c.lost_at>core_lost: play("core_fade",-1)
+ core_lost=c.lost_at
  core_seen[0]=c.dropped_at
  core_seen[1]=c.armed_at
  core_seen[2]=c.hit_at
@@ -327,7 +356,7 @@ func listen(b):
   if gone<2.4: duck=maxf(duck,16)
   if gone>3.4: knocked_at=-1.0
  if b.shop and b.stage>0: jackpot(b)
- if b.drops: core(b.cores)
+ if b.drops: core(b.cores,b.time)
  var full:bool=b.charge>=1
  if full and not seen.get("full",false) and b.fierce:
   play(["vega_ready","nyx_ready"][b.hero],1)
@@ -342,6 +371,12 @@ func listen(b):
    duck=16
  if b.hero==Battle.Hero.VEGA and b.boost<=.5 and seen.boost>.5: play("od_end",-8)
  seen.boost=b.boost
+ if b.brew_at!=seen.get("brew",-10.0):
+  seen.brew=b.brew_at
+  if b.brew_at>0:
+   play("well_charge",0)
+   buzz([20,60,30,50,40,40,60])
+   duck=7
  if b.well_at!=seen.get("well",-10.0):
   seen.well=b.well_at
   if b.well_at>0:
