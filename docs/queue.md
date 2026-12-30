@@ -222,3 +222,4 @@ Notes written inside the game are in the page's list "notes" (NOT "comments"). L
 - Filmed continue screen: heavy breathing, announcer counts, CONTINUE pulses, she stands up and cheers, or throws the weapon down and says "No fair!"
 - All belt items turn, filmed for a full circle. Green heart.
 - Neon cabinet, unarmed start, black hole, empty belts after a boss, gentler Easy.
+98. (Technical, from Codex 496, December 30) WARM UP THE BOSS FILMS: the first film frame of his second phase costs a short hitch (first use of the film drawing, not the films). Draw it once, nearly invisible, before he falls. Codex measures again afterwards.
