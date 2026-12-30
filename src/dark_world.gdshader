@@ -7,6 +7,7 @@ uniform vec2 hero = vec2(270.0, 600.0);
 uniform float power;  // 0 to 1, how dark the world is
 uniform float reach;  // radius of the ring that brings it, in layout pixels
 uniform float beat;   // 1 on the beat, falling to 0
+uniform float drawn = 0.0; // 1: her power is drawn into the world, so no pale patch around her
 // What she has to read at a glance keeps its daylight: everything on the belts,
 // and the green and red on the floor.
 #include "res://src/goods_mask.gdshaderinc"
@@ -38,7 +39,11 @@ void fragment() {
  night = mix(night, c * vec3(0.55, 1.12, 1.25) + vec3(0.0, 0.10, 0.16) * lum, armor);
  // She keeps every colour, a touch brighter.
  float her = 1.0 - smoothstep(0.42, 1.12, length((at - hero + vec2(0.0, 12.0)) / vec2(66.0, 128.0)));
- night = mix(night, c * 1.16 + vec3(0.05, 0.035, 0.0), her * smoothstep(0.12, 0.3, sat + lum * 0.35));
+ float skin = mix(smoothstep(0.12, 0.3, sat + lum * 0.35), max(smoothstep(0.20, 0.34, sat), smoothstep(0.76, 0.86, lum)), drawn);
+ night = mix(night, c * 1.16 + vec3(0.05, 0.035, 0.0), her * skin);
+ // The cream heart of drawn lightning keeps its light.
+ float cream = smoothstep(0.90, 0.97, c.r) * smoothstep(0.80, 0.90, c.g) * smoothstep(0.15, 0.24, c.r - c.b) * deck;
+ night = mix(night, c * vec3(1.06, 1.03, 0.98), cream * drawn);
  // Her light falls on the road around her and up the lane she fires along.
  float pool = exp(-pow(away / 170.0, 2.0)) + 0.55 * exp(-pow((at.x - hero.x) / 95.0, 2.0)) * smoothstep(260.0, 520.0, at.y) * (1.0 - smoothstep(620.0, 760.0, at.y));
  night += vec3(1.0, 0.68, 0.22) * lum * pool * (0.24 + 0.16 * beat);

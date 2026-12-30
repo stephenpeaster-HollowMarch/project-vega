@@ -61,7 +61,7 @@ func arc(into:MultiMesh,a:Vector3,z:Vector3,stage:int,kind:int,bow:float):
  var up:=LENS.cross(side).normalized()
  if up.dot(UP)<0 or absf(up.dot(UP))<.35 and up.x*(z.x-hero_x)<0: up=-up
  var middle:=(a+z)*.5+up*scale*bow*(208.0-128.0)/256.0
- put(into,Basis(side*scale,up*scale*bow,LENS),middle,Rect2(stage*208,1208+kind*208,208,208))
+ put(into,Basis(side*scale,up*scale*bow,LENS),middle,Rect2(stage*208,1208+kind*208,208,208),Color(1.0,.90,.62))
 
 var hero_x:=0.0
 func mark(at:Vector3,when:float,size:float):
@@ -96,8 +96,8 @@ func dice(a:int,c:int,d:int)->float: return absf(float(hash([a,c,d])%10007))/100
 
 func strikes(b,s,her:Vector3,muzzle:Vector3,since:float):
  var first:=since<.7
- for slot in (7 if first else 4):
-  var clock:=since+slot*.107
+ for slot in (9 if first else 6):
+  var clock:=since+slot*.071
   var turn:=int(floorf(clock/EVERY))
   var t:=fposmod(clock,EVERY)
   var stage:=stage_of(t)
@@ -105,16 +105,16 @@ func strikes(b,s,her:Vector3,muzzle:Vector3,since:float):
   # Out of her gun, her shoulders or her boots, down to the road beside her.
   var left:=-1.0 if (turn+slot)%2==0 else 1.0
   var angle:=lerpf(-.75,.85,dice(turn,slot,1))
-  var far:=lerpf(1.9,3.4,dice(turn,slot,2))*(1.25 if first else 1.0)
+  var far:=lerpf(1.3,2.5,dice(turn,slot,2))*(1.3 if first else 1.0)
   var key:=[turn,slot]
   # It holds on to the spot it struck, also when she runs on.
   if not struck.has(key):
    if struck.size()>40: struck.clear()
    struck[key]=Vector3(her.x+left*far*cos(angle),.05,her.z+far*sin(angle))
   var foot:Vector3=struck[key]
-  var from:Vector3=muzzle+Vector3(0,0,.1) if slot==0 else her+UP*lerpf(1.0,3.9,dice(turn,slot,3))+Vector3.RIGHT*signf(foot.x-her.x)*.28
+  var from:Vector3=muzzle+Vector3(0,0,.1) if slot==0 else her+UP*lerpf(.7,3.3,dice(turn,slot,3))+Vector3.RIGHT*signf(foot.x-her.x)*.28
   var front:=foot.z>her.z+.2
-  arc(before if front else behind,from+LENS*(.25 if front else -.25),foot,stage,int(dice(turn,slot,4)*3.99),lerpf(.55,.95,dice(turn,slot,5)))
+  arc(before if front else behind,from+LENS*(.25 if front else -.25),foot,stage,int(dice(turn,slot,4)*3.99),lerpf(.32,.62,dice(turn,slot,5)))
   if stage<3: s.lamps.extra.append([foot+Vector3.UP*.5,3.6,1.5*(1-t/EVERY),GOLD,1.0])
   if stage==1 and not key in marked:
    marked.append(key)
@@ -167,7 +167,7 @@ func chain(b,s,her:Vector3,muzzle:Vector3,since:float):
     var to:Vector3=s.ally_muzzle_world(best)
     if to.distance_to(at)>9: break
     if step>=0:
-     arc(before,at+LENS*.3,to+LENS*.3,step,int(dice(turn,slot+side*4,jump+9)*3.99),.45+.3*dice(turn,side,jump))
-     if step<3: s.lamps.extra.append([to,3.2,1.1*(1-t/EVERY),GOLD,.6])
+     arc(before,at+LENS*.3,to+LENS*.3,step,int(dice(turn,slot+side*4,jump+9)*3.99),.34+.26*dice(turn,side,jump))
+     if step<3: s.lamps.extra.append([to,2.6,.45*(1-t/EVERY),GOLD,.6])
     at=to
     last=best
