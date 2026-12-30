@@ -81,7 +81,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 31. DONE. No banner across the screen that announces wave 2 and the name of the enemy, it goes right into the wave (Stephen, note in the game, December 29).
 32. DONE. On Medium and Hard one of the power-ups you can buy is "fewer traps", it lowers the traps by a sensible percentage (Stephen, note in the game, December 29).
 33. DONE. Whoever stands in the power-up lane when a trap comes through always takes some damage, to her and to her troops (Stephen, note in the game, December 29).
-34. The steamroller in wave 3 looks far too low resolution. It needs a high definition, polished one (Stephen, note in the game, December 29). Mockups first.
+34. DONE. The steamroller in wave 3 looks far too low resolution. It needs a high definition, polished one (Stephen, note in the game, December 29). Mockups first.
     - CHOSEN December 29: the furnace drum, ribbed steel with glowing hot slits, thick rings (mockups branch, vehicles).
 35. DONE. Take the switch to 2D out completely, there is no way back from it (Stephen, December 29).
 36. DONE. DEV menu: after a selection show clearly that it was selected and ask "Are you sure?" yes or no before it happens (Stephen, December 29).
@@ -108,7 +108,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 52. DONE. The first boss's giant laser across all lanes fires a little faster, there is too much time to react. General rule: the time to react to boss attacks gets shorter with the difficulty, Easy is the most generous, Medium and Hard give less and less (Stephen, December 29).
 53. DONE. The music cannot be heard over the sound effects in wave 1. The whole sound needs a better balance (Stephen, note in the game, December 29).
 54. DONE. A power-up she already has, like "fewer traps", is not offered again after the next boss (Stephen, note in the game, December 29).
-55. The train in wave 3 looks boxy, unfinished and pasted together from flat pieces. It must be a solid, finished 3D object (Stephen, second note in the game, December 29). Together with 34, mockups first.
+55. DONE. The train in wave 3 looks boxy, unfinished and pasted together from flat pieces. It must be a solid, finished 3D object (Stephen, second note in the game, December 29). Together with 34, mockups first.
     - CHOSEN December 29: the furnace locomotive, burning mouth with steel teeth, chains, side cannons, smoke. A real, solid 3D model.
 56. DONE. The box at the bottom right that shows what is building up is REPLACED by the UNLEASH button when it is ready. The button shakes slightly, pulses from time to time, and now and then a jolt of energy runs across it (Stephen, note in the game, December 29).
 57. DONE. Raiders who make it across the line never cost health while she has soldiers left. Only direct hits cost health. A runner costs health only if she stands in his lane and fails to kill him. Runners kill far more troops than ordinary raiders who get across (Stephen, note in the game, December 29).

@@ -58,8 +58,7 @@ func sync(b,s,muzzle:Vector3):
  var h=b.obstacle
  if h and h.active(b.time):
   var up:=smoothstep(0,.7,b.time-h.born)*(.85+.15*sin(b.time*9))
-  if h.train: lamp(Vector3(0,2.5,h.front(b.time)+1),6.5,.55*up,HARM)
-  else:
+  if not h.train:
    for gate in h.count:
     var reach:Vector2=h.span(gate)
     var z:float=h.front(b.time)-h.gap*gate

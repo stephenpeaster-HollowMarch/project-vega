@@ -8,5 +8,9 @@ Stephen approved spending on RFab for these. Each source picture was drawn from 
 | raider-source.png, raider.glb | raiders.png, allies.png | `tools/soldier-bake` renders eight frames per row at the game's 14° pitch. Allies are the same soldier recoloured blue. |
 | boss-source.png | dreadnought.glb, dreadnought_parts.glb | The skinned body with a `walk` clip plays the fight. The parts file supplies his material and the six pieces he breaks into. |
 | cannon-source.png | cannon.glb | Vega's plasma cannon. |
+| Furnace locomotive, front and left view | train_loco.glb | Chosen by Stephen, December 29. 24k triangles, colour only (tools/art/models/pack.py). |
+| Armored wagon, one view | train_wagon.glb | Pulled by the locomotive, 9k triangles. |
+
+The furnace roller is real geometry built in thresher.gd with a painted skin (drum_skin.jpg, drum_cap.jpg).
 
 Files from the service need `gltf-transform dequantize` before Godot can open them.

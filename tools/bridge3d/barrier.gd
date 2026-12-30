@@ -110,8 +110,10 @@ func burn(siege,now:float):
  # The furnace throws its glow ahead of it, over the road and the squad.
  var breath:=.85+.15*sin(now*23)
  siege.burn(nose+Vector3(0,3.6,2.4),7.5,1.35*breath*out,Color(1,.46,.12,1))
+ siege.shed(nose+Vector3(0,0,4.6),11.0,Color(1,.50,.15,.62*breath*out))
  # Two lamps sweep the road in front.
  for side in [-1,1]: siege.shine(nose+Vector3(side*2.1,1.0,3),nose+Vector3(side*3.0,.3,22),3.2,.62*out,Color(1,.90,.62,1))
+ for side in [-1,1]: siege.shed(nose+Vector3(side*2.6,0,14),6.0,Color(1,.88,.60,.34*out))
  # Thick puffs out of the chimney stay behind in the air.
  var pace:float=h.pace()
  for k in 9:
