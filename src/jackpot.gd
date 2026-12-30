@@ -12,8 +12,10 @@ const CALL:=7.25 # the first coins leave the road
 const HOP:=8.9 # they are all in
 # With the chest (b.showy) the times come from the battle, see chest_age() there.
 const HANG_UP:=5.35 # the score makes room for the chest
-static func lid_at(b)->float: return b.CHEST_POPS+(60.0/130*4 if b.ranks[-1]==0 else 0.0) # top rank: fireworks first
-static func stop_at(b)->float: return b.CHEST_POPS+b.CHEST_PAYS[b.ranks[-1]]
+# No boss has fallen yet: the plainest rank stands in, nothing is shown then.
+static func rank(b)->int: return b.ranks[-1] if not b.ranks.is_empty() else 3
+static func lid_at(b)->float: return b.CHEST_POPS+(60.0/130*4 if rank(b)==0 else 0.0) # top rank: fireworks first
+static func stop_at(b)->float: return b.CHEST_POPS+b.CHEST_PAYS[rank(b)]
 static func call_at(b)->float: return stop_at(b)+1.25 if b.showy else CALL
 static func hop(b)->float: return stop_at(b)+b.CHEST_REST-.10 if b.showy else HOP
 const SCORE_AT:=Vector2(270,318)

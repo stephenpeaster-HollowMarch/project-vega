@@ -199,6 +199,7 @@ func begin_run():
  b.warded=b.fierce
  b.elites=b.fierce
  b.showy=b.fierce
+ b.slow=b.fierce
  b.unbeaten=dev.no_defeat
  if battlefield: battlefield.follow(270,10)
  x = 270
@@ -314,7 +315,7 @@ func dev_jump(stage:int,to_boss:bool):
  # No knockout or celebration for a boss that was skipped.
  b.cleared_at=-60.0
  b.stage_from=b.time
- b.boss_at=b.time+(1.5 if to_boss else b.STAGE_LENGTH if stage>0 else b.boss_at-b.time)
+ b.boss_at=b.time+(1.5 if to_boss else b.wave_length() if stage>0 else b.boss_at-b.time)
  if to_boss: b.obstacle_stage=stage
  knock.stops=true
  sound.reset(b)
@@ -334,7 +335,7 @@ func dev_chest(rank:int):
  b.coins_won=b.coins
  b.cleared_at=b.time-2.4
  b.stage_from=b.cleared_at+b.GATE_REST+b.rest()+(b.rows()-1)*b.ROW_TIME
- b.boss_at=b.stage_from+b.STAGE_LENGTH
+ b.boss_at=b.stage_from+b.wave_length()
  b.foes.begin(b.stage_from,b.tune.pace)
  b.belt.traps_from=b.stage_from
  jackpot.cut=0
@@ -647,6 +648,7 @@ func select(index: int):
  b.warded=b.fierce
  b.elites=b.fierce
  b.showy=b.fierce
+ b.slow=b.fierce
  b.unbeaten=dev.no_defeat
  playing = false
  x = 270

@@ -57,6 +57,10 @@ func _init():
   var was:float=c.cleared_at
   c.hurry()
   assert(c.cleared_at==was,"a tap at %.1f"%age)
+ # Before any boss has fallen the drawing asks for the times all the same.
+ var fresh:=Battle.new(0,true)
+ fresh.showy=true
+ assert(fresh.ranks.is_empty() and Jackpot.lid_at(fresh)>0 and Jackpot.stop_at(fresh)>Jackpot.lid_at(fresh) and Jackpot.hop(fresh)>Jackpot.call_at(fresh))
  # Older recordings know nothing of it.
  c.showy=false
  assert(c.chest_age()<0 and is_equal_approx(c.rest(),c.CHEER_REST+c.SHOW_REST))

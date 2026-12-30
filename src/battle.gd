@@ -605,6 +605,25 @@ const STAGE_REST:=4.5
 const RAILGUN:=1.2
 const BOSS_NAMES:=["DREADNOUGHT","HIVE QUEEN","THRESHER"]
 const STAGE_LENGTH:=52.0
+# Longer waves that ramp up more slowly (Stephen, December 30), the first one
+# above all: raiders, their armor, their killers and the squad's upgrades all
+# start thin and grow. A new rule, so old recordings go on without it.
+var slow:=false:
+ set(on):
+  if on!=slow and stage==0: boss_at+=(LONG_FIRST-BOSS_AT)*(1 if on else -1)
+  slow=on
+const LONG_FIRST:=92.0
+const LONG_STAGE:=66.0
+const SLOW_KILLERS:=24.0 # the first runner and shell of the first wave
+const SPARSE:=[.38,.55,.62] # the share of the upgrades that come at first
+const FULL_BELTS:=.62 # and how far into the wave all of them come
+func wave_length()->float: return (LONG_FIRST if stage==0 else LONG_STAGE) if slow else (BOSS_AT if stage==0 else STAGE_LENGTH)
+# The age the old rules would give this moment: it creeps at first and has
+# caught up when the boss comes.
+func ripe(age:float)->float:
+ if not slow or age<=0: return age
+ var long:=wave_length()
+ return (BOSS_AT if stage==0 else STAGE_LENGTH)*pow(age/long,1.45 if stage==0 else 1.3)
 const STAGE_HEAL:=2
 const QUEEN_HP:=16000.0
 const QUEEN_SPEED:=46.0
@@ -727,7 +746,7 @@ func advance_stage():
   coins+=coins_won
   new_row()
  elif hazards: powers.draw(hash([kills,roundi(time*60),recruits]))
- boss_at=stage_from+STAGE_LENGTH
+ boss_at=stage_from+wave_length()
  first_id+=threats.size()-head
  gone.clear()
  threats.clear()
@@ -847,7 +866,7 @@ func tick_opening(dt:float):
 # Fire needed to drop one raider, rising to about 2.4 in the final wave.
 func toughness()->float:
  if not assault: return 1.0
- return 1+tune.tough*(time/TOUGH_SPAN if stage==0 else 1.3+.8*(stage-1)+maxf(0,time-stage_from)/TOUGH_SPAN)
+ return 1+tune.tough*((ripe(time-prologue) if slow else time)/TOUGH_SPAN if stage==0 else 1.3+.8*(stage-1)+ripe(maxf(0,time-stage_from))/TOUGH_SPAN)
 
 const ENGAGE_Y:=420.0
 var engage_y:=0.0
@@ -1030,7 +1049,7 @@ func foe_value(share:float,extra:int)->int: return ceili((extra+recruits*share)*
 
 func tick_foes(dt:float):
  if not has_killers(): return
- if stage==0 and foes.next_runner==INF: foes.begin(prologue+EARLY_KILLERS,killer_pace())
+ if stage==0 and foes.next_runner==INF: foes.begin(prologue+(SLOW_KILLERS if slow else EARLY_KILLERS),killer_pace())
  while not foes.blasts.is_empty() and time-foes.blasts[0].at>1.2: foes.blasts.pop_front()
  if boss>0 or time>=boss_at-3:
   # A boss has the deck to itself.
@@ -1569,6 +1588,9 @@ func tick(dt: float):
    # Easy keeps the first wave free of traps. Later ones see very few.
    belt.peaceful=level==Level.EASY and stage==0
    belt.set_empty(stage>0 and time<stage_from-REFILL or is_down() or belts_wait())
+  if slow:
+   var from:=prologue if stage==0 else stage_from
+   belt.thin_out(SPARSE[mini(stage,2)],from,from+wave_length()*FULL_BELTS)
   belt.bites=bites
   belt.share=powers.trap_share()
   belt.advance(time,recruits)
@@ -1583,11 +1605,12 @@ func tick(dt: float):
  boost = maxf(0, boost - dt)
  if opening!=Opening.NONE: pass
  elif time < boss_at:
-  var age0:=time-prologue
+  var age0:=ripe(time-prologue)
   if stage==0: wave += dt * (3.0 + age0 * 1.2 + maxf(0, sin(age0 * 0.6)) * age0) * (tune.spawn if assault else 1.0)*obstacle_calm()
   elif time>=stage_from:
-   var age:=time-stage_from
-   wave += dt * (24.0 + 12.0 * (stage - 1) + age * 1.5 + maxf(0, sin(age * 0.7)) * age) * tune.spawn*obstacle_calm()
+   var age:=ripe(time-stage_from)
+   var warm:=lerpf(.4,1.0,clampf((time-stage_from)/20.0,0,1)) if slow else 1.0
+   wave += dt * ((24.0 + 12.0 * (stage - 1))*warm + age * 1.5 + maxf(0, sin(age * 0.7)) * age) * tune.spawn*obstacle_calm()
   while wave >= 1:
    # Behind a barricade the queue can reach back past the gate. Join its end.
    threats.append(minf(115,threats[-1]) if fierce and head<threats.size() else 115.0)

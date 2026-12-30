@@ -84,6 +84,21 @@ static func trap_cost(squad:int,scale:float)->int:
 # While a boss is up no soldiers ride in. Health and skill still do.
 var closed:=false
 var aid:=5
+# Upgrades start sparse and grow over the wave. Which ones come is a fixed pattern.
+var sparse:=1.0
+var sparse_from:=0.0
+var sparse_to:=0.0
+func thin_out(share_:float,from:float,to:float):
+ sparse=share_
+ sparse_from=from
+ sparse_to=to
+func comes(turn:int,seconds:float,effect:int)->bool:
+ if sparse>=1: return true
+ var u:=clampf((seconds-sparse_from)/maxf(.1,sparse_to-sparse_from),0,1)
+ # The small ones first, the big ones later, a doubling last of all.
+ var need:=.9 if effect==DOUBLE else 0.0 if effect<=10 else .08 if effect<=15 else .3 if effect<=24 else .6
+ if u<need*(1-sparse)/.62: return false
+ return (turn*61+17)%100<roundi(lerpf(sparse,1.0,u)*100)
 func set_closed(on:bool):
  if closed==on: return
  closed=on
@@ -230,6 +245,7 @@ func advance(seconds:float,squad:int):
    # During a boss only the odd one gets through, fewer on harder levels.
    if closed and not easing and (lane==0 or item.effect>0 or item.effect==DOUBLE) and (lap*ROWS+i+lane*2)%aid!=0: item.hp=0
    if closed and no_heal and item.effect==HEAL: item.hp=0
+   if not closed and not easing and not item.trap and not comes(lap*ROWS+i+(5 if lane==2 else 0),seconds,item.effect): item.hp=0
    item.hit_at=-10
    item.broken_at=-10
    if empty: item.hp=0
