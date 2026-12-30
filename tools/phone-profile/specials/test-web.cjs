@@ -3,7 +3,7 @@ const fs=require('node:fs')
 const vm=require('node:vm')
 const gl={}
 let calls=0
-for(const name of ['bufferData','bufferSubData','drawElementsInstanced','drawArrays']){
+for(const name of ['bufferData','bufferSubData','drawElementsInstanced','drawArrays','createTexture']){
   gl[name]=function(){assert.equal(this,gl);calls++}
 }
 const window={}
@@ -31,3 +31,15 @@ assert.equal(a.instanced,1)
 assert.equal(a.instances,420)
 assert.equal(b.alloc,0)
 assert.equal(Object.keys(b.bytes).length,0)
+window.startFrame()
+gl.bufferSubData(34962,0,new Float32Array(1024*12))
+gl.bufferData(34962,new Float32Array(24*16),0)
+gl.bufferData(35345,new Float32Array(24*16),0)
+gl.createTexture()
+window.finishFrame([0,420,420,60,100,200,300,true,false,[1,40,60,100,3]])
+const c=window.report().rows[2]
+assert.equal(c.created,1)
+assert.equal(c.swarmSize,1)
+assert.equal(c.allySize,1)
+assert.equal(c.bytes[34962],50688)
+assert.equal(c.parts[4],3)

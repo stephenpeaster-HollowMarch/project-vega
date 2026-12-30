@@ -2,7 +2,7 @@ const {chromium}=require('playwright')
 const fs=require('node:fs')
 const path=require('node:path')
 const [root,earlyFile]=process.argv.slice(2)
-const special=earlyFile==='nyx'
+const special=['nyx','vega'].includes(earlyFile)
 const early=special?'':fs.readFileSync(earlyFile,'utf8')
 const http=require('node:http')
 const server=http.createServer((req,res)=>{
@@ -25,7 +25,7 @@ async function run(){
   const context=await browser.newContext({viewport:{width:270,height:480}})
   try{
     let kept=null
-    for(const mode of special?['nyx']:['train','plain','early']){
+    for(const mode of special?[earlyFile]:['train','plain','early']){
       const page=await context.newPage()
       const errors=[]
       page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})

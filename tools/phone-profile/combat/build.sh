@@ -8,9 +8,11 @@ echo "$out"
 mkdir "$out/web"
 cp -l "$d"/build/web/index.{js,html,wasm,png,icon.png,audio.worklet.js,audio.position.worklet.js} "$out/web"
 test ! -e "$d/src/pose_probe.gd"
+test ! -e "$d/stage/probe_bridge.gd"
+test ! -e "$d/stage/probe_bridge.gd.uid"
 cp "$d/src/main.tscn" "$out/main.orig"
 cp "$d/stage/sword.gd" "$out/sword.orig"
-trap 'cp "$out/sword.orig" "$d/stage/sword.gd"; cp "$out/main.orig" "$d/src/main.tscn"; rm -f "$d/src/pose_probe.gd" "$d/src/pose_probe.gd.uid"' EXIT
+trap 'cp "$out/sword.orig" "$d/stage/sword.gd"; cp "$out/main.orig" "$d/src/main.tscn"; rm -f "$d/stage/probe_bridge.gd" "$d/stage/probe_bridge.gd.uid" "$d/src/pose_probe.gd" "$d/src/pose_probe.gd.uid"' EXIT
 if [[ ${2:-poses} == films ]]; then
   sed '/^ JavaScriptBridge.eval("window.beginCombat()")/,$d' tools/phone-profile/combat/probe.gd.inc >"$d/src/pose_probe.gd"
   cat tools/phone-profile/combat/films.gd.inc >>"$d/src/pose_probe.gd"
@@ -19,6 +21,16 @@ if [[ ${2:-poses} == films ]]; then
 elif [[ ${2:-poses} == effects ]]; then
   sed '/^ for wave in 3:/,$d' tools/phone-profile/combat/probe.gd.inc >"$d/src/pose_probe.gd"
   cat tools/phone-profile/combat/effects.gd.inc >>"$d/src/pose_probe.gd"
+elif [[ ${2:-poses} == vega ]]; then
+  sed '/^func sync(b:Battle/i var surge_us:=0\nvar swarm_us:=0\nvar allies_us:=0
+/^ if power: power.sync/i\ var probe_start=Time.get_ticks_usec()
+/^ if power: power.sync/a\ surge_us=Time.get_ticks_usec()-probe_start
+/^ sync_swarm(b)/i\ probe_start=Time.get_ticks_usec()
+/^ sync_swarm(b)/a\ swarm_us=Time.get_ticks_usec()-probe_start
+/^ sync_allies(b,formation,t)/i\ probe_start=Time.get_ticks_usec()
+/^ sync_allies(b,formation,t)/a\ allies_us=Time.get_ticks_usec()-probe_start' "$d/stage/bridge.gd" >"$d/stage/probe_bridge.gd"
+  cat tools/phone-profile/specials/vega.gd.inc >"$d/src/pose_probe.gd"
+  sed -n '/^func setup(/,/^func trial(/{ /^func trial(/!p; }' tools/phone-profile/specials/nyx.gd.inc | sed 's/Hero.NYX/Hero.VEGA/' >>"$d/src/pose_probe.gd"
 elif [[ ${2:-poses} == nyx ]]; then
   cat tools/phone-profile/specials/web.gd.inc >"$d/src/pose_probe.gd"
   sed -n '/^func setup(/,/^func trial(/{ /^func trial(/!p; }' tools/phone-profile/specials/nyx.gd.inc >>"$d/src/pose_probe.gd"

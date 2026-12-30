@@ -113,3 +113,65 @@ The three longest measured script intervals were frame 19 (35 ms,
 32.6 in tick), −5 (21.8 ms, 21.2 in sync) and 348 (18.5 ms, 17.8
 in sync). One software run cannot establish the underlying causes or
 phone performance. At blast the live count fell from 262 to 27.
+
+## Vega repeat activation
+
+Use the browser instructions above with `vega` in place of `nyx` for
+both build and run. Analyze with
+`python3 tools/phone-profile/specials/vega.py "$out/web.json"`.
+The harness retains the stage, dark-world overlay and browser context.
+Each pass starts a fresh seeded battle and formation, includes six
+unmeasured warm-up draws and records frames −60 through 420 inclusive.
+A disposable copy of bridge.gd times the surge, swarm and allies calls
+inside sync. Do not sum those three again with sync. The shared JSON
+field `well` records overlay setup, here dark_world.show_at. Timers
+can round short intervals to zero. No HUD, sound or title overlay runs.
+
+The checker compares the crowd and squad counts, overlay visibility
+and lightning instance counts on every corresponding frame. It also
+counts links, texture creations and uploads independently. The last
+two buffer counters match ARRAY_BUFFER payload lengths of 49,152
+and 1,536 bytes. These are the expected sizes of the 1,024 × 12
+float raider buffer and 24 × 16 float ally buffer in bridge.gd.
+Equal sizes alone cannot identify the owner of a particular upload.
+
+### First paired capture on Chromium SwiftShader
+
+All 481 corresponding samples agreed on the checked state, draw counts,
+instances, buffer bytes by target and blits. The first tap alone issued
+11 program links, one texture creation and four extra texture image calls.
+The remaining 160 texture calls per pass matched frame for frame.
+The probe counts WebGL requests, so it cannot infer file reads, unique
+shader sources or GPU completion time.
+
+| Measurement | First | Repeat |
+|---|---:|---:|
+| Tap script ms | 6.2 | 3.0 |
+| Tap overlay setup ms | 1.9 | 0.4 |
+| Active median script ms | 3.1 | 2.8 |
+| Active median surge sync ms | 0.1 | 0.1 |
+| Active median draws | 33 | 33 |
+| Active median buffer bytes | 77,568 | 77,568 |
+
+Both passes had 300 active ticks. Before activation the median was 27
+draws and 62,560 bytes. Each of the 962 samples contained exactly one
+array write of each expected crowd buffer size, totaling 50,688 bytes
+even when the live count fell. Trace buffer identities before changing
+allocation or update policy.
+
+The three longest script intervals per pass were inside stage sync.
+Times below are inclusive milliseconds. Other includes uninstrumented
+sync work. Scheduling pauses may occur inside any timed region.
+
+| Pass | Frame | Script | Sync | Largest measured part or remainder |
+|---|---:|---:|---:|---|
+| First | 30 | 20.9 | 20.2 | Other 19.1 |
+| First | 216 | 18.1 | 17.5 | Allies 16.2 |
+| First | 222 | 14.4 | 14.0 | Other 11.7 |
+| Repeat | 183 | 20.2 | 19.6 | Surge 17.3 |
+| Repeat | 85 | 14.7 | 14.0 | Swarm 12.3 |
+| Repeat | 187 | 13.4 | 12.1 | Surge 10.2 |
+
+These peaks did not coincide with new links. The data support checking
+first-use shader readiness separately from ongoing sync spikes. No
+physical phone timings or isolated stall cause were established.
