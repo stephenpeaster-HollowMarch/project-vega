@@ -1,0 +1,31 @@
+# What things really cost (Stephen, December 30)
+
+"Pay attention to how much all of this actually costs, so we can determine if we
+want to build any other move sets." Counted from the account's own bookings, not
+estimated. 50,000 tokens = $1. The account's balance alone says little: others
+book on it too (pictures named AVW are not from this work).
+
+## The charge, the duel of the Dreadnought (queue 110)
+| What | Tokens | Dollars |
+|---|---|---|
+| Three searches for footage | 22,325 | 0.45 |
+| MISTAKE: two whole videos sent to be watched (20 and 35 min), timed out, no result | 101,498 | 2.03 |
+| Five key pictures for the preview | 16,800 | 0.34 |
+| Reference sheets so far, six pictures | 20,160 | 0.40 |
+| SO FAR | 160,783 | 3.22 |
+
+What another move set would not need again: searches, sheets, the program (targets,
+taps, endings, sounds). Only its own key pictures and films.
+
+## Prices of film, per second (their list, December 30)
+| Model | Tokens | 4 second shot | Keeps a character by |
+|---|---|---|---|
+| Seedance 2.0 mini, 480p | 3,000 | $0.24 | first and last picture |
+| Kling 4.5 Preview, 480p | 5,850 | $0.47 | first and last picture, or up to 9 references |
+| Seedance 2.6 Flash, 720p | 8,000 | $0.64 | first and last picture, or references |
+| Kling 4.0, 720p | 16,620 | $1.33 | first and last picture, or up to 9 references |
+| Kling 4.5 Preview, 1080p | 20,940 | $1.68 | the same |
+| Seedance 2.6, 720p | 19,700 | $1.58 | the same |
+
+Rules: a cheap test before a dear one. Never send a long video to be watched:
+download it (free) and look at the pictures.
