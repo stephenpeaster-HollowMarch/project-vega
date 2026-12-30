@@ -6,6 +6,8 @@ uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 rect; // where the frame sits in the sheet, 0 to 1
 uniform vec4 box;  // left, bottom, width and height on the ground, in metres
 uniform float glow;
+uniform float fine = 2.0; // larger drawings need softer steps
+uniform vec2 sway = vec2(0.0, 1.0); // between two drawings: how far she leans on, how tall she is
 uniform float burn; // white-hot at the moment of a direct hit
 uniform vec3 heat : source_color;
 uniform vec4 surge : source_color;
@@ -16,6 +18,7 @@ varying float shade;
 varying float rise;
 void vertex() {
  vec2 p = box.xy + vec2(UV.x, 1.0 - UV.y) * box.zw;
+ p = vec2(p.x + sway.x * p.y, p.y * sway.y);
  UV = rect.xy + UV * rect.zw;
  shade = UV2.x;
  rise = p.y;
@@ -43,7 +46,7 @@ void fragment() {
  vec2 n = vec2(0.0);
  for (int k = 1; k <= 4; k++) {
   vec2 off = rect.zw * vec2(0.022 * box.w / box.z, 0.022) * float(k);
-  n += vec2(textureLod(sheet, UV - vec2(off.x, 0.0), 2.0).a - textureLod(sheet, UV + vec2(off.x, 0.0), 2.0).a, textureLod(sheet, UV + vec2(0.0, off.y), 2.0).a - textureLod(sheet, UV - vec2(0.0, off.y), 2.0).a);
+  n += vec2(textureLod(sheet, UV - vec2(off.x, 0.0), fine).a - textureLod(sheet, UV + vec2(off.x, 0.0), fine).a, textureLod(sheet, UV + vec2(0.0, off.y), fine).a - textureLod(sheet, UV - vec2(0.0, off.y), fine).a);
  }
  // Where the outline says nothing, she is as round as a column.
  n = clamp(n * 0.36 + vec2(((UV.x - rect.x) / rect.z * 2.0 - 1.0) * 0.5, 0.0), -1.0, 1.0);

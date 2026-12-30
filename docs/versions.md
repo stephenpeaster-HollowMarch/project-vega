@@ -3,7 +3,7 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
-## Next update
+## December 29, 10:45 PM
 - Barricade: a real 3D energy wall with glowing pylons, glass of light, power boxes and cables. It wears down by itself, blinks yellow before it goes, and lights up where enemies push against it. New sounds when it goes up and down
 
 ## December 29, 10:22 PM

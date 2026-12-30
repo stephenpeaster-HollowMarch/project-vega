@@ -1,0 +1,39 @@
+extends SceneTree
+# spin.gd -- OUT FIRST STEP COUNT MODE
+func _initialize(): run()
+func run():
+ var a:=OS.get_cmdline_user_args(); var out:=a[0]; var first:=int(a[1]); var step:=int(a[2]); var count:=int(a[3]); var mode:=a[4]
+ var stage:=Node3D.new(); root.add_child(stage)
+ var env:=WorldEnvironment.new(); env.environment=Environment.new(); var e:=env.environment
+ e.background_mode=Environment.BG_COLOR; e.background_color=Color("1c1420") if mode!="flat" else Color("00c020"); e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color=Color("d8c8c0"); e.ambient_light_energy=.5; stage.add_child(env)
+ for l in [[Vector3(-40,35,0),Color("fff2e6"),1.25],[Vector3(-15,-140,0),Color("9ad8ff"),.9],[Vector3(50,150,0),Color("ff9a40"),.4]]:
+  var sun:=DirectionalLight3D.new(); sun.rotation_degrees=l[0]; sun.light_color=l[1]; sun.light_energy=l[2]; stage.add_child(sun)
+ var doc:=GLTFDocument.new(); var st:=GLTFState.new(); var err:=doc.append_from_file(ProjectSettings.globalize_path("res://model.glb"),st); if err!=OK: print("glb ",err)
+ var model:=doc.generate_scene(st); var pivot:=Node3D.new(); stage.add_child(pivot); pivot.add_child(model)
+ await process_frame
+ var mats:=[]; var box:=AABB(); var some:=false; var tris:=0
+ for m in model.find_children("*","MeshInstance3D",true,false):
+  var b:AABB=m.global_transform*m.get_aabb(); box=b if not some else box.merge(b); some=true
+  for i in m.mesh.get_surface_count():
+   tris+=m.mesh.surface_get_array_index_len(i)/3
+   var old=m.mesh.surface_get_material(i); var mat:=ShaderMaterial.new(); mat.shader=load("res://glow.gdshader"); mat.set_shader_parameter("paint",old.albedo_texture); mats.append(mat); m.set_surface_override_material(i,mat)
+ print("stage box ",box.position," ",box.size," tris ",tris)
+ for mat in mats:
+  mat.set_shader_parameter("middle",box.get_center()); mat.set_shader_parameter("size",box.size); mat.set_shader_parameter("centre",-.006)
+  for side in ["right","left","front","back"]:
+   var im:=Image.load_from_file(ProjectSettings.globalize_path("res://p_%s.jpg"%side)); im.generate_mipmaps(); mat.set_shader_parameter(side+"_side",ImageTexture.create_from_image(im))
+ var size:float=maxf(box.size.x,maxf(box.size.y,box.size.z)); model.position-=box.get_center()
+ var long:=Vector3.AXIS_X if box.size.x>box.size.z else Vector3.AXIS_Z
+ var turn0:=0.0 if long==Vector3.AXIS_X else 90.0
+ var cam:=Camera3D.new(); cam.fov=24; cam.position=Vector3(0,0,size*2.62); stage.add_child(cam)
+ for warm in 3: await process_frame
+ RenderingServer.render_loop_enabled=false # one drawing per saved picture; nothing here moves by itself
+ var list:=[[68,22],[67,14],[67,12],[67,10],[67,18],[70,26],[66,34],[73,33],[76,32],[78,32],[80,32],[65,34],[60,34],[55,34],[57,34]]
+ for n in list.size():
+  var yaw:int=list[n][0]
+  var tip:int=list[n][1]
+  pivot.basis=Basis(Vector3.RIGHT,deg_to_rad(tip))*Basis(Vector3.UP,deg_to_rad(float(yaw)))
+  await process_frame
+  RenderingServer.force_draw()
+  root.get_texture().get_image().save_png("%s_%d_%d.png"%[out,yaw,tip])
+ print("stage ok"); quit()

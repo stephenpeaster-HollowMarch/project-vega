@@ -17,17 +17,24 @@ var embers:Embers
 
 func hashed(i:int,salt:float)->float: return fposmod(sin(i*12.9898+salt*78.233)*43758.5453,1.0)
 
+# Her own rounds wait for their moment: each one leaves the barrel where it is then.
+var waiting:=PackedFloat64Array()
+
 func capture(b,x:float,scene):
+ var plasma:bool=b.hero==Battle.Hero.NYX
+ if last_shot!=b.shot_number:
+  waiting.clear()
+  for n in (3 if b.shot_interval()>.1 else 1) if not plasma else 1: waiting.append(b.time+n*b.shot_interval()/3.0)
+ while not waiting.is_empty() and waiting[0]<=b.time+.004:
+  waiting.remove_at(0)
+  if b.result=="": add(b,scene,scene.muzzle_world(x,b.hero),0,plasma,true)
  if last_shot==b.shot_number: return
  last_shot=b.shot_number
- var plasma:bool=b.hero==Battle.Hero.NYX
  var beat:float=b.shot_interval()
- # One lead stream and a staggered crackle from the visible rifles.
+ # A staggered crackle from the visible rifles.
  var shown:=mini(b.firing_squad,scene.ALLIES_SHOWN)
  var guns:=mini(shown,maxi(4,roundi(14*density)))
  var bursts:=2 if beat>.1 else 1
- for n in (3 if beat>.1 else 1) if not plasma else 1:
-  add(b,scene,scene.muzzle_world(x,b.hero),n*beat/3.0,plasma,true)
  # The raiders that this volley fells flare up a moment later.
  for i in mini(b.impact_count,3):
   var id:int=b.impact_ids[i]

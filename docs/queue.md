@@ -143,6 +143,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
       a and b DONE. c CHOSEN December 29: number 2, "ready to fight" = art/characters/vega/master.jpg.
     - d. The ONE animation he sees most: Vega running and shooting, seen from behind. Two versions the playbook's way, checked moving in the real game.
     - e. Video from the game: today's, A, B at full speed, A and B at half speed. One pop-up, the recommended first, with "Something is off".
+      d BUILT, switched off (film.gd stance "a" or "b"): she stands and fires 75 % of the time, so it is the firing stance, not the run. A planted, B from the hip. e: the video is with him.
     - NO SECOND ANIMATION before he has picked the first.
 
 Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798598528599-4.
