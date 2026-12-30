@@ -45,6 +45,7 @@ old,new,baseline,trial=map(Path,sys.argv[1:])
 a,b=inspect(old),inspect(new)
 assert a[2]==b[2]
 scene,=[key for key in a[1] if key.startswith('.godot/imported/queen.glb-')]
+print("raw Queen scene and baked resource bytes",len(a[1][scene]),len(b[1]["stage/queen_cache.res"]))
 assert a[1].keys()-b[1].keys()=={scene}
 assert b[1].keys()-a[1].keys()=={'stage/queen_cache.res'}
 assert all(a[1][key]==b[1][key] for key in a[1] if key!=scene)

@@ -91,3 +91,24 @@ All six geometry and texture checks passed. Queen timing here includes
 the timing log. These standalone cold loads have different cache state
 from a running campaign. Loading the Hive dependencies accounted for
 more time than its constructor. Avoid changing its effect logic.
+
+## Staging decision after the Hive test
+
+The retained export's imported Queen scene is 622,057 bytes. The baked
+mesh is 587,471 bytes, replacing the scene rather than shipping both.
+The clean comparison saves 34,586 raw bytes for that replacement and
+197,688 gzip bytes across the export. Hive uses the existing Siege mesh
+for both its body batch and shade. There is no separate Hive geometry
+conversion to bake or duplicate.
+
+The five original cold steps in descending median cost were Queen script
+plus construction (188.8 ms), Hive sheet (56.3), Queen skin (50.7), Hive
+script (45.3), and Hive construction (10.2). None met an 8 ms budget.
+The cached Queen step saved 116.1 ms in this isolated breakdown but still
+took 72.7 ms. Even the cached test's 5.1 ms Hive constructor median
+assumes its dependencies are resident. Do not rely on that as a bound.
+
+The [early request experiment](../hive-warm/README.md) verified reuse
+but the requests themselves blocked combat for 51.7–100.2 ms. Only
+retrieval of the completed requests took under 1 ms. Keep the current
+Web path until there is a proven way to move the work outside play.
