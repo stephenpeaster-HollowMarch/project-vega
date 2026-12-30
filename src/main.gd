@@ -37,6 +37,7 @@ var knock=preload("res://src/knock.gd").new()
 const Crt:=preload("res://src/crt.gd")
 const Edge:=preload("res://src/edge.gd")
 var cutscene:=preload("res://src/cutscene.gd").new()
+var duel_view:=preload("res://src/duel_view.gd").new()
 var jackpot:=preload("res://src/jackpot.gd").new()
 var arms:=preload("res://src/arms.gd").new()
 var film_due:=false
@@ -289,6 +290,13 @@ func dev_choice(what:String,value:int):
    dev_jump(0,true)
    b.second_wind=false
    dev_finish=true
+  "duel":
+   dev_jump(0,true)
+   b.duels=true
+   b.boss_at=b.time+.02
+   b.go_soon=true
+   b.duel_soon=true
+   b.bout_round=value
   "sword":
    dev_jump(0,true)
    b.boss_at=b.time+.02
@@ -470,6 +478,8 @@ func _ready():
  hud.draw.connect(draw_hud)
  add_child(cutscene)
  cutscene.sound=sound
+ add_child(duel_view)
+ duel_view.sound=sound
  add_child(glass_edge)
  add_child(hud)
  add_child(call_out)
@@ -589,6 +599,8 @@ func _process(_dt):
   queue_redraw()
  cutscene.wait(paused or dev.visible or feedback.modal.visible)
  cutscene.advance(_dt)
+ duel_view.wait(paused or dev.visible or feedback.modal.visible)
+ duel_view.advance(b if playing else null,_dt)
  show_cabinet()
  # Her countdown waits while a comment is being written.
  arcade.set_process(not feedback.modal.visible and not feedback.capturing)
@@ -1024,6 +1036,10 @@ func steer(pos: Vector2, pressed: bool):
  # Time stands almost still: every tap is a shot at a weak spot.
  if b and b.aiming() and playing:
   if pressed:
+   if b.duels:
+    # A tap beside a target costs nothing.
+    pending_spot=maxi(pending_spot,duel_view.spot_at(pos))
+    return
    var spot:int=battlefield.spot_at(b,pos)
    if spot>=0: pending_spot=spot
    else: sound.play("ui_back",-12,1.5)

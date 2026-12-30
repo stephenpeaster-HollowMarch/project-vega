@@ -61,7 +61,7 @@ func sync(b:Battle,at:Vector3,tall:float,guard:bool,lamps):
  if guard:
   for spot in b.broken_spots:
    if spot==Battle.Spot.CORE: continue
-   var fresh:float=b.sights-b.spot_hit if b.aiming() and spot==b.last_spot else 9.0
+   var fresh:float=b.sights-b.spot_hit if b.aiming() and not b.duels and spot==b.last_spot else 9.0
    put(2,on_him(at,tall,PLACE[spot]),unit*.86*lerpf(.4,1,pop(fresh,.12)),spot*1.7,1)
   # The glass cracks a step further with every round.
   for one in GLASS:
@@ -78,7 +78,7 @@ func sync(b:Battle,at:Vector3,tall:float,guard:bool,lamps):
   if age>.22 or age<0 or not guard: splashes.erase(s)
   else: put(3,on_him(at,tall,s[1]),unit*s[3]*lerpf(.45,1,pop(age,.10)),s[2],1 if age<.15 else .5,1)
  if not splashes.is_empty(): lamps.extra.append([on_him(at,tall,Vector2(570,560))+LENS,6.0,.55,Color(.35,.8,1),1.0])
- if b.aiming(): aim(b,at,tall,unit,lamps)
+ if b.aiming() and not b.duels: aim(b,at,tall,unit,lamps)
  batch.visible_instance_count=used
 
 func aim(b:Battle,at:Vector3,tall:float,unit:float,lamps):

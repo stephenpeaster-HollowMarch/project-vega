@@ -31,6 +31,7 @@ func _init():
   b.elites=n%3!=0
   b.showy=n%2==0
   b.slow=n%5<3
+  b.duels=n%4>1
   if b.elites:
    b.recruits=12
    b.heavies.join(b,0,1+n%3)

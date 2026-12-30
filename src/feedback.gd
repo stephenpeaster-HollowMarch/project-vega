@@ -203,6 +203,7 @@ func describe(game)->Dictionary:
   state.elites=b.elites
   state.showy=b.showy
   state.slow=b.slow
+  state.duels=b.duels
   state.unbeaten=b.unbeaten
   state.opening=b.opened_as
   state.manual=b.manual

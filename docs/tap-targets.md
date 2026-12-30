@@ -50,7 +50,7 @@ One attack, about 9 seconds, his sword in his arm the whole time (it grows out o
 3. THE BLOW, about 2 s, his eyes and the blade coming at the lens, almost stopped. 1 big target: the stump the blade grows from. The last chance.
 4a. ALL HIT: the stump bursts, the blade cuts into the bridge beside her, he crashes on one knee, armour flies, the shield cracks a step further. Back to the fight with him down on that knee for 4 seconds: full damage.
 4b. ONE MISSED: no more targets. The scene goes straight to the blow, blade through the picture, white, red breaking glass, soldiers fly, ALWAYS one life and some soldiers. Never two lives for one scene.
-Three times in the fight, as the rounds today, the third breaks the shield for good: 1 overhead blow, 2 the wide sweep across the road, 3 both joined and faster. The first one has the fewest targets and the most time.
+ONE ATTACK ONLY (Stephen, December 30: "Because it's so expensive, let's just do one attack."), he names it. The rounds that break the shield use the same film with other places and more targets each time.
 
 ## How it is made, and why this way
 FILM FOR THE MOTION, THE GAME FOR EVERYTHING THAT ANSWERS.
@@ -74,7 +74,6 @@ FILM FOR THE MOTION, THE GAME FOR EVERYTHING THAT ANSWERS.
 3. One shot filmed, the leap (the hardest). In the game. His yes to the quality.
 4. The other shots and both endings, tracked spots, sounds.
 5. In the fight in place of today's shield rounds, checks: a tap at every target on every difficulty, a miss at every target, pause and return, slow phone, no gap at the cuts, nothing over 33 ms.
-6. The second and third attack only when the first one is great.
 Then the same machine for the Hive Queen and the Thresher.
 
 ## Risks

@@ -225,6 +225,39 @@ const GRAZE:=.12 # he strikes and holds the shield low: hardly anything gets pas
 const WARD_HP:=.95 # the shield already takes its time
 const PLACES:=240 # taps on the spots are recorded from here on
 var warded:=false # off for older recordings
+# The rounds that break the shield are one great cinematic attack each.
+const Duel:=preload("res://src/duel.gd")
+const REELS:=4.0 # so long he is open after a broken attack
+var duels:=false # off for older recordings
+var duel:=Duel.new()
+var duel_soon:=false # the test menu does not wait for his first blow
+func dueling()->bool: return duels and aiming()
+func tick_duel(dt:float):
+ match duel.tick(dt):
+  "broken": bonus_points+=PASS_POINTS
+  "landed":
+   # His blow always costs a life, and soldiers with it.
+   hit_x=stand()
+   if recruits>1 and not shielded:
+    var lost:=clampi(ceili(recruits*WARD_BLOW*tune.strike),1,recruits-1)
+    recruits-=lost
+    casualties+=lost
+   wound()
+ if not duel.ended(): return
+ ward=Ward.UP
+ if duel.all_hit():
+  if level==Level.EASY and health<5:
+   health+=1
+   bonus="+1 HP"
+  if bout_round==SPOTS[level].size()-1:
+   ward=Ward.BROKEN
+   ward_at=time
+   lull=maxf(lull,3.4)
+   return
+  bout_round+=1
+  ward_up_at=time+REELS+LIFT
+  lull=maxf(lull,REELS+LIFT+.4)
+ else: lull=maxf(lull,1.6)
 var ward:=Ward.OFF
 var ward_at:=-10.0 # when it broke
 var ward_up_at:=0.0 # when the next one stands
@@ -249,9 +282,13 @@ func last_round()->bool: return bout_round==SPOTS[level].size()-1
 func shattering()->bool: return aiming() and last_round() and cracks>=spots().size()
 # The one that is lit now, or -1.
 func open_spot()->int:
+ if duels: return duel.first_open() if aiming() else -1
  return spots()[cracks] if aiming() and cracks<spots().size() and sights>=spot_from and spot_missed<0 else -1
 func spot_left()->float: return clampf(1-(sights-spot_from)/SPOT_TIME[level],0,1)
 func poke(spot:int):
+ if duels:
+  if duel.hit(spot): bonus_points+=PASS_POINTS
+  return
  if spot!=open_spot(): return
  last_spot=spot
  spot_hit=sights
@@ -266,8 +303,11 @@ func tick_ward(dt:float):
  match ward:
   Ward.UP:
    if special_on: struck_since=true
-   if struck_since and shield_held() and time-special_at>=WARD_LOOK and boss_y>=LINE and not well_open() and boss>0:
+   if duel_soon and shield_held(): struck_since=true
+   if struck_since and shield_held() and (duel_soon or time-special_at>=WARD_LOOK) and boss_y>=LINE and not well_open() and boss>0:
     ward=Ward.SIGHTS
+    duel.start(level,bout_round)
+    duel_soon=false
     struck_since=false
     sights=0
     spot_from=SIGHTS_IN
@@ -276,6 +316,9 @@ func tick_ward(dt:float):
     last_spot=-1
   Ward.SIGHTS:
    sights+=dt
+   if duels:
+    tick_duel(dt)
+    return
    if spot_missed>=0:
     if sights-spot_missed>=SIGHTS_OUT:
      ward=Ward.UP
@@ -1572,6 +1615,8 @@ func tick(dt: float):
  if shielded and (recruits>=SQUAD_BACK or not unbeaten): shielded=false
  if warded and swords():
   tick_ward(dt)
+  # Under the film the battle stands still.
+  if dueling(): return
   if aiming(): dt*=SLOW
  time += dt
  if opening!=Opening.NONE: tick_opening(dt)

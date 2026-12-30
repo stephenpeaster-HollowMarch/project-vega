@@ -505,7 +505,7 @@ var hush:=0.0
 # The shield: it rings under their fire, the spots tick while they close, every
 # hit rings a step higher, and it goes down like a window.
 func shield_sounds(b):
- if not b.warded or not b.swords(): return
+ if not b.warded or not b.swords() or b.dueling(): return
  var was:Dictionary=seen.get("ward",{"state":0,"cracks":0,"spot":-1,"late":false,"ticks":0,"up":false,"shot":0,"warn":false})
  var now:={"state":b.ward,"cracks":b.cracks+10*b.bout_round,"spot":b.open_spot(),"late":b.spot_missed>=0,"ticks":floori(b.spot_left()*5),"up":b.shield_held(),"shot":b.shot_number,"warn":b.special_on}
  seen.ward=now
