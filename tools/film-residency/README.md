@@ -196,3 +196,40 @@ bytes. Separately gzipped at level six the pair goes from 7,447,501 to
 need measurement. Keep this out of production pending a capability-selected
 payload test with a portable fallback and a physical phone check. Shipping
 both representations to each client defeats the transfer comparison.
+
+### Separate compressed packages and cold navigation
+
+Run the setup above through blocks.py, then use a fresh output directory.
+The two copies retain all other heroes and the same measurement script.
+The stock export omits the raw BC7 pages. The alternate omits the two
+corresponding PNG sources and their import metadata.
+
+```bash
+bash "$t/transfer.sh" "$d" "$d-pair"
+node "$t/transfer.cjs" "$d-pair"
+```
+
+Each trial starts a new Chromium process. A WebGL2 extension check on a
+blank page selects BC7 when available. Control trials force the portable
+path on the same hardware. The runner requires BC7 support for the paired
+comparison. It checks one downloaded PCK against its encoded and decoded
+sizes, then compares the initial idle frame hash and renderer texture
+memory across four launches. The earlier 25-frame check covers later poses.
+
+The test serves precompressed JS, WASM and PCK on loopback. Chromium
+emulates 40 Mbps downstream, 40 ms latency and 4× CPU slowdown.
+Times start at navigation after capability selection. The first sample
+includes GPU readback, three additional frames and logging overhead.
+Memory is the largest observed WebAssembly linear buffer through that
+sample, excluding browser allocations, JS copies, GPU and process RSS.
+
+| Package | PCK gzip bytes | PCK decoded bytes | WASM bytes | Navigation to sample (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Basis | 27,662,150 | 27,682,536 | 58,064,896 | 16.794 / 16.229 |
+| BC7 | 27,475,658 | 37,042,968 | 48,365,568 | 14.210 / 13.945 |
+
+The two-run means differ by 2.43 s. Texture memory was 22,194,563 bytes
+for all trials. The larger decoded pack may still cost browser memory
+outside WASM. Before shipping, test a mobile-native format selected on
+actual phone hardware, measure total resident memory and confirm gzip
+delivery. This isolated test provides no physical device or full-game result.
