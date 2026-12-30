@@ -2,12 +2,15 @@ extends SceneTree
 const Battle=preload("res://src/battle.gd")
 const Cycle=preload("res://src/attack_cycle.gd")
 const Formation=preload("res://src/formation.gd")
-const REACT:=.45
+# SWIFT=1 runs the shorter warnings of Medium and Hard, with a quicker player.
+var swift:=OS.get_environment("SWIFT")=="1"
+var REACT:=.30 if swift else .45
 
 # The Queen's big set: each move can be escaped from anywhere, hits whoever
 # ignores it and warns for two seconds. Drones can be shot down.
 func fight(move:int,seed_value:int,dodge:bool,level:int,shoots:bool)->Dictionary:
  var b:=Battle.new(0,true)
+ b.swift=swift
  b.advance_stage()
  b.hive=true
  b.preview=true

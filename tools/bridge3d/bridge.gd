@@ -1702,7 +1702,9 @@ func prewarm():
 
 func pose_boss(b:Battle):
  sword.prepare(b)
- if not sword.active(b): sword.quad.hide()
+ if not sword.active(b):
+  sword.quad.hide()
+  sword.edge.hide()
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
  # trench later, but that must never replay the entrance or its impact.
  queen.body.visible=b.boss>0 and b.stage==1
@@ -1759,6 +1761,7 @@ func pose_boss(b:Battle):
  boss_focus=on_glass(titan.place_of("Head") if rise<.5 else titan.chest())
 
 const FRONT_ROW:=706.0
+const Sword:=preload("res://stage/sword.gd")
 # What his blows do to the road.
 var sword_blow:=-10.0
 var sword_down:=-10.0
@@ -1776,7 +1779,8 @@ func land_sword(b:Battle):
   "charge":
    for k in 3: siege.scar(actor_world(270+sword.lane/Battle.ACROSS+(k-1)*46,735+absf(k-1)*14),b.special_at+k*.04,3.2)
   "sweep":
-   for k in 6: siege.burst(actor_world(50+k*88.0,700)+Vector3(0,.7,1),b.special_at+k*.035,2.2)
+   # The blade burns a line across the road, just as fast as it goes by.
+   for k in 9: siege.scar(actor_world(44+k*56.5,712+10*sin(PI*k/8.0)),b.special_at+.05+.42*k/8.0,.75)
 
 # Squad killers, gates and the barricade.
 const Stalker=preload("res://stage/stalker.gd")

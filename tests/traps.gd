@@ -68,5 +68,19 @@ func _init():
    assert(powers.disarms)
    seen+=1
  assert(seen>30)
+ # What she has is not offered again, except a strike that is used up.
+ for start in 60:
+  powers=Battle.Powers.new()
+  powers.disarms=true
+  powers.once=true
+  for buy in 5:
+   powers.draw(start*31+buy)
+   powers.fair(20,1)
+   assert(powers.offers.size()==3)
+   for lane in 3:
+    var power:int=powers.offers[lane]
+    assert(powers.owned[power]==0 or power==Battle.Powers.ORBITAL and powers.strikes==0,"offered again")
+    assert(powers.offers.count(power)==1)
+   powers.take(start%3)
  print("Passed trap checks.")
  quit()

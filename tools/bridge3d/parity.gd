@@ -212,6 +212,7 @@ func run():
   var ref=Battle.new(pilot,true)
   ref.fair=game.b.fair
   ref.bites=game.b.bites
+  ref.swift=game.b.swift
   var checkpoints=0
   var stands=[]
   for i in 7200:
@@ -252,6 +253,7 @@ func run():
   var replay=Battle.new(pilot,true)
   replay.fair=ref.fair
   replay.bites=ref.bites
+  replay.swift=ref.swift
   var tick=0
   for code in game.history:
    replay.lane=(code-48)%3

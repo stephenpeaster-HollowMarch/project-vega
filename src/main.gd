@@ -192,6 +192,7 @@ func begin_run():
  b.drops=b.fierce
  b.fair=b.fierce
  b.bites=b.fierce
+ b.swift=b.fierce
  b.unbeaten=dev.no_defeat
  if battlefield: battlefield.follow(270,10)
  x = 270
@@ -592,6 +593,7 @@ func select(index: int):
  b.drops=b.fierce
  b.fair=b.fierce
  b.bites=b.fierce
+ b.swift=b.fierce
  b.unbeaten=dev.no_defeat
  playing = false
  x = 270
@@ -740,6 +742,7 @@ func watch_for_lesson():
 
 # The instant a boss blow lands, whoever stands there goes flying.
 func fling_soldiers():
+ mow()
  var blasts:=[]
  var each:=3
  var spot:=func(x:float,y:float,reach:float,wait:=0.0): blasts.append([battlefield.on_glass(battlefield.actor_world(x,y)),reach,wait])
@@ -765,7 +768,7 @@ func fling_soldiers():
     elif b.special.kind=="sweep":
      # He mows them from one side to the other.
      each=1
-     for k in 14: spot.call(lerpf(24,516,(k+.5)/14),735,170.0,k*.022)
+     for k in 14: spot.call(lerpf(24,516,(k+.5)/14),735,170.0,.05+k*.041)
     elif b.special.kind=="blades":
      each=2
      for k in 4: spot.call(zone.rect.get_center().x,660+k*42.0,150.0,k*.14)
@@ -802,8 +805,10 @@ func hide_thrown():
   battlefield.fallen[body.slot]=body.at+battlefield.REFILL+.75
   if not body.place.is_finite(): body.place=battlefield.ally_place(body.slot)
 
+func mow(): knock.mowing=b.swords() and b.special and b.special.kind=="sweep" and b.special_on
 func throw_soldiers():
  var before:int=b.recruits+b.casualties
+ mow()
  knock.dodged=b.evaded_at==b.time or knock.dodged and b.time-knock.at<knock.MERGE
  var hit:Vector2=battlefield.on_glass(battlefield.actor_world(clampf(b.hit_x,40,500),745))
  knock.strike(b.casualties,b.casualties/float(maxi(1,before)),b.time,battlefield.ally_spots(before),hit,b.wounds>0)

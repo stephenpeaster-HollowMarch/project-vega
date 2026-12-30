@@ -89,11 +89,18 @@ func strike(lost:int,share:float,now:float,spots:Array,hit:Vector2,wounded:=true
   var spot:Array=spots[k]
   center+=spot[1]
   if bodies.any(func(b): return b.slot==spot[0]): continue
-  bodies.append(launch(spot,hit,now,k+seed_id,wounded))
+  if mowing: bodies.append(launch(spot,spot[1]-Vector2(40,0),now+mown_at(spot[1].x),k+seed_id,wounded))
+  else: bodies.append(launch(spot,hit,now,k+seed_id,wounded))
  center/=many
  # Far to near, so bodies overlap the right way.
  bodies.sort_custom(func(a,b): return a.from.y<b.from.y)
  if stops and wounded: hold=FREEZE+(10 if take==Take.IMPACT else 0)
+
+# The blade goes across the road from left to right. Everybody flies when it
+# reaches him, and the way it was going. There is no blast in the middle.
+var mowing:=false
+var mow_time:=.42
+func mown_at(x:float)->float: return .05+mow_time*clampf((x-24)/492.0,0,1)
 
 func heavy()->float: return clampf(sqrt(amount/30.0),.35,1.0)
 
@@ -161,7 +168,8 @@ func fling(blasts:Array,now:float,spots:Array,each:int):
    if bodies.size()>=CROWD: break
    var spot:Array=near[n][1]
    taken[spot[0]]=true
-   bodies.append(launch(spot,blast[0],now+blast[2]+.05*n,int(now*60)%97+spot[0]*7,true))
+   if mowing: bodies.append(launch(spot,spot[1]-Vector2(40,0),now+mown_at(spot[1].x),int(now*60)%97+spot[0]*7,true))
+   else: bodies.append(launch(spot,blast[0],now+blast[2]+.05*n,int(now*60)%97+spot[0]*7,true))
  bodies.sort_custom(func(a,b): return a.from.y<b.from.y)
 
 const CROWD:=26
@@ -193,7 +201,7 @@ func launch(spot:Array,hit:Vector2,when:float,id:int,wild:bool)->Body:
 func draw_bodies(canvas,now:float,sheet:Texture2D):
  while not bodies.is_empty() and bodies.all(func(b): return now-b.at>BODY_LIFE): bodies.clear()
  if bodies.is_empty(): return
- if not struck(now) and now-at>=0 and now-at<1.2 and direct: draw_blast(canvas,now-at)
+ if not struck(now) and now-at>=0 and now-at<1.2 and direct and not mowing: draw_blast(canvas,now-at)
  for body in bodies:
   var t:float=now-body.at
   if t<0 or t>=BODY_LIFE: continue

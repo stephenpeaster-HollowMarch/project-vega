@@ -21,6 +21,10 @@ const JOIN_TIME:=.7
 
 # Easy has hardly any traps, so there the last one is never offered.
 var disarms:=false
+# What she already has is not for sale again. An orbital strike is, once it is used up.
+var once:=false
+func on_sale(power:int)->bool:
+ return not once or owned[power]==0 or power==ORBITAL and strikes==0
 func choices()->int: return LIST.size() if disarms else DISARM
 
 var owned:=PackedInt32Array()
@@ -40,7 +44,11 @@ func count(power:int)->int: return owned[power]
 func draw(seed_value:int):
  var rng:=RandomNumberGenerator.new()
  rng.seed=seed_value
- var pool:=range(choices())
+ var pool:=range(choices()).filter(on_sale)
+ # Should there ever be fewer than three left, the rest may come twice.
+ for power in choices():
+  if pool.size()>=3: break
+  if not pool.has(power): pool.append(power)
  offers.clear()
  for i in 3: offers.append(pool.pop_at(rng.randi_range(0,pool.size()-1)))
 
@@ -52,7 +60,7 @@ func price(power:int,wave:int)->int:
 func fair(coins:int,wave:int):
  var best:=-1
  for power in choices():
-  if best<0 or price(power,wave)<price(best,wave): best=power
+  if on_sale(power) and (best<0 or price(power,wave)<price(best,wave)): best=power
  for power in offers:
   if price(power,wave)<=coins: return
  if not offers.has(best): offers[0]=best

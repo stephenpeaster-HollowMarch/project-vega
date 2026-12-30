@@ -2,9 +2,11 @@ extends SceneTree
 const Battle=preload("res://src/battle.gd")
 const Cycle=preload("res://src/attack_cycle.gd")
 # The Dreadnought goes down, everything is quiet, and he comes back with a sword.
+var swift:=OS.get_environment("SWIFT")=="1"
 func _init():
  for level in 3:
   var b:=Battle.new(0,true)
+  b.swift=swift
   b.second_wind=true
   b.set_level(level)
   b.opening=Battle.Opening.NONE

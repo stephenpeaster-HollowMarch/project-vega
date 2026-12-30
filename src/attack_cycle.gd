@@ -98,6 +98,16 @@ var serial:=0
 # How many attacks are open at full health, and extra warning in ticks.
 var first:=2
 var mercy:=0
+# How much of the usual warning is left on this level, 1 for all of it.
+var haste:=1.0
+# Never less than it takes to get out of the way, or than his own wind-up.
+const LEAST:={"laser":72,"missiles":78,"chop":80,"sweep":80,"charge":86,"twins":64,"volley":40,"plunge":108,"rain":96,"stings":108,"blades":96,"blast":96,"ram":96}
+func warning_for(entry:Dictionary)->int:
+ var fresh:=24 if not _introduced.has(entry.kind) else 0
+ if haste>=1: return entry.warn+mercy+fresh
+ # His great laser takes its time. It is the one attack that is cut most.
+ var base:float=entry.warn*(.80 if entry.kind=="laser" else 1.0)
+ return maxi(LEAST.get(entry.kind,48),roundi(base*haste))+mercy+roundi(fresh*haste*.6)
 var warned:=1
 var _hit:=false
 # The cannon volley: one mark after the other, each where she stands.
@@ -153,7 +163,7 @@ func _start(b):
  kind=entry.kind
  serial+=1
  phase=Phase.WARNING
- ticks_left=entry.warn+mercy+(24 if not _introduced.has(kind) else 0)
+ ticks_left=warning_for(entry)
  warned=ticks_left
  _introduced[kind]=true
  _hit=false

@@ -1,13 +1,14 @@
 import cv2, numpy as np, subprocess, sys, json
 from multiprocessing import Pool
 D='/tmp/claude-0/s/083671405296/scratchpad/ideas/p2/'; OUT='/home/user/project-vega/tools/bridge3d/'; P=200; Q=.85
-SRC={**{p:(1.0,384,711) for p in ('p1','p2','p3','idle','run')},'p4':(1/.72,405,738.75),'sweep1':(1/.89,435,710.25),'sweep2':(1/.89,435,710.25),'chop1':(.75/.71,360,994),'chop2':(.75/.71,360,994)}
+SRC={**{p:(1.0,384,711) for p in ('p1','p2','p3','idle','run')},'p4':(1/.72,405,738.75),'sweep1':(1/.89,435,710.25),'sweep2':(1/.89,435,710.25),'chop1':(.75/.71,360,994),'chop2':(.75/.71,360,994),**{p:(1/.877,568.9,697.8) for p in ('lunge1','lunge3')},'lunge2':(1/.684,556.6,562.1)}
 def run(p,a,b,speed): n=max(1,int(round(abs(b-a)/speed))); return [(p,int(round(a+(b-a)*k/n))) for k in range(n)]
 still=lambda p,i,n:[(p,i)]*n
 C={'rise':run('p1',14,74,1.3)+run('p1',74,106,1)+still('p1',106,58)+run('p2',0,60,1.35)+run('p2',60,106,1.1)+run('p3',0,40,1.1)+run('p3',40,106,.9)+run('p4',2,38,1.5),
  'wait':[('idle',i) for i in range(106)],
  'chop':run('chop1',12,62,1.9)+run('chop2',28,44,1.6)+run('chop2',44,70,1)+run('chop2',70,28,3.5)+run('chop1',62,12,3.2),
- 'sweep':run('sweep1',2,34,1.6)+run('sweep2',22,54,1.35)+still('sweep2',60,4)+run('sweep2',54,22,2.6)+run('sweep1',34,2,2.6),
+ # 28 to draw back, 3 to hold, 14 for the swing, then he holds it and gets up again.
+ 'sweep':run('lunge1',10,60,1.8)+still('lunge2',2,3)+run('lunge2',6,56,3.6)+run('lunge2',56,61,1)+run('lunge3',8,82,2.4),
  'charge':run('run',0,106,1.15)}
 def load(j):
     p,i=j; x=cv2.imread(D+f'done/{p}/{i:03d}.png',-1); return x

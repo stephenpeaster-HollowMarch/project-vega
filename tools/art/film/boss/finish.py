@@ -1,7 +1,7 @@
 import cv2, numpy as np, glob, sys, os
 from multiprocessing import Pool
 D='/tmp/claude-0/s/083671405296/scratchpad/ideas/p2/'; P=200
-SC={'p4':.72,'sweep1':.89,'sweep2':.89,'chop1':.71*4/3,'chop2':.71*4/3} # size of him in the clip against the standing clips
+SC={'p4':.72,'sweep1':.89,'sweep2':.89,'chop1':.71*4/3,'chop2':.71*4/3,'lunge1':.877,'lunge2':.684,'lunge3':.877} # size of him in the clip against the standing clips
 K=np.array([0,1.5,4,7,10.5,15.]); C=np.array([[8,18,205],[14,44,255],[34,92,255],[104,168,255],[196,232,255],[236,250,255.]]) # bgr, laser edge to core
 def key(f):
     a=cv2.imread(f).astype(np.float32); b,g,r=a[...,0],a[...,1],a[...,2]; mx=np.maximum(b,r); al=1-np.clip((g-mx-10)/120,0,1); g2=np.minimum(g,mx*1.02)

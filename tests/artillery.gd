@@ -2,13 +2,16 @@ extends SceneTree
 const Battle=preload("res://src/battle.gd")
 const Cycle=preload("res://src/attack_cycle.gd")
 const Formation=preload("res://src/formation.gd")
-const REACT:=.45 # seconds until the practice player starts to move
+# SWIFT=1 runs the shorter warnings of Medium and Hard, with a quicker player.
+var swift:=OS.get_environment("SWIFT")=="1"
+var REACT:=.30 if swift else .45
 
 # The Dreadnought's long-range set: every move can be escaped from anywhere on
 # the road, hits whoever ignores it, leaves two seconds to react and never
 # overlaps with another attack.
 func fight(move:int,seed_value:int,dodge:bool,level:int)->Dictionary:
  var b:=Battle.new(0,true)
+ b.swift=swift
  b.preview=true
  b.only_move=move
  b.level=level
@@ -78,7 +81,7 @@ func _init():
     var run:=fight(move,seed_value,true,level)
     assert(run.moves>=2,str(run))
     assert(run.hits==0,"move %d seed %d level %d %s"%[move,seed_value,level,run])
-    assert(run.least>=(1.4 if move==2 else 2.0),str(run))
+    assert(swift or run.least>=(1.4 if move==2 else 2.0),str(run))
     assert(run.quiet>=1.0,str(run))
     total+=run.moves
    struck+=fight(move,level,false,level).hits

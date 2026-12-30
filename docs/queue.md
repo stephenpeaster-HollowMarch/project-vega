@@ -89,8 +89,12 @@ Rules
 49. DONE. With "No defeat" on the game froze, because every enemy tried to finish her. The final blow must make her invincible until she has troops again, and this repeats (Stephen, December 29).
 50. "Settings" in the pause menu. In it "Game": change the difficulty, turn the cutscenes off. Beside "Game" there is "Sound": one volume slider for the music and one for the sound effects (Stephen, December 29).
 51. A weapon power-up on the road that is not picked up quickly blinks and then disappears, with a sound for the blinking and one for the disappearing (Stephen, note in the game, December 29).
+52. DONE. The first boss's giant laser across all lanes fires a little faster, there is too much time to react. General rule: the time to react to boss attacks gets shorter with the difficulty, Easy is the most generous, Medium and Hard give less and less (Stephen, December 29).
+53. DONE. The music cannot be heard over the sound effects in wave 1. The whole sound needs a better balance (Stephen, note in the game, December 29).
+54. DONE. A power-up she already has, like "fewer traps", is not offered again after the next boss (Stephen, note in the game, December 29).
+55. The train in wave 3 looks boxy, unfinished and pasted together from flat pieces. It must be a solid, finished 3D object (Stephen, second note in the game, December 29). Together with 34, mockups first.
 
-Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798594351171-7.
+Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798594937962-3.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).

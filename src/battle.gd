@@ -114,7 +114,7 @@ func open_special(light:=false):
   special.serial=1000
   special.pace=[.75,.95,1.15][level]
   special.first=1
-  special.mercy=[36,18,4][level]
+  temper(special,[36,18,4][level])
   cycles[key]=special
   return
  var list:Array=AttackCycle.ARTILLERY if stage==0 else AttackCycle.SKY if sky() else AttackCycle.YARD if works() else AttackCycle.SETS[stage].slice(1)
@@ -126,7 +126,16 @@ func open_special(light:=false):
   # The whole set from the start, beginning with a different move each run.
   special.first=list.size()
   special.index=absi(hash([kills,roundi(time*60),7]))%list.size()
- special.mercy=[36,18,4][level]
+ temper(special,[36,18,4][level])
+
+# The harder the level, the less time there is to react to a boss. Easy keeps
+# all of it. Off for older recordings.
+var swift:=false
+func temper(cycle,mercy:int):
+ cycle.mercy=mercy
+ if swift and level!=Level.EASY:
+  cycle.mercy=[0,8,0][level]
+  cycle.haste=[1.0,.88,.72][level]
 
 func open_melee():
  drew_blade=true
@@ -216,7 +225,7 @@ func rise_again():
  melee.first=AttackCycle.MELEE.size()
  melee.index=absi(hash([kills,roundi(time*60),13]))%AttackCycle.MELEE.size()
  melee.serial=2000
- melee.mercy=[40,16,2][level]
+ temper(melee,[40,16,2][level])
  if belt:
   belt.set_empty(false)
   belt.relief(time)
@@ -311,6 +320,7 @@ func price(at:int)->int: return powers.price(powers.offers[at],stage) if shop el
 func can_pay(at:int)->bool: return price(at)<=coins
 func new_row():
  powers.disarms=bites and level!=Level.EASY
+ powers.once=swift
  powers.draw(hash([kills,roundi(time*60),recruits,gate_no]))
  powers.fair(coins,stage)
 func since_clear()->float: return time-cleared_at-rest()
@@ -1491,7 +1501,7 @@ func set_fierce(on:bool):
  strike_time=FIERCE_TIME[stage] if on else [ASSAULT_STRIKE_TIME,QUEEN_STRIKE_TIME,THRESHER_STRIKE_TIME][stage]
 
 func strike_pace()->float:
- return FIERCE_TIME[stage]*(1.0 if boss_y>=LINE else APPROACH_PACE)*(1.15 if level==Level.EASY else 1.0)
+ return FIERCE_TIME[stage]*(1.0 if boss_y>=LINE else APPROACH_PACE)*(1.15 if level==Level.EASY else [1.0,.95,.84][level] if swift else 1.0)
 
 func fierce_loss()->int:
  if recruits==0: return 0

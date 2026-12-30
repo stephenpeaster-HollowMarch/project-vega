@@ -7,8 +7,9 @@ extends RefCounted
 const Battle=preload("res://src/battle.gd")
 const RATE:=24.0
 # The raised pose he holds until the mark on the road runs out, and the blow.
-const HOLD:={"chop":26/RATE,"sweep":20/RATE}
-const BLOW:={"chop":36/RATE,"sweep":30/RATE}
+const HOLD:={"chop":26/RATE,"sweep":28/RATE}
+const BLOW:={"chop":36/RATE,"sweep":31/RATE}
+const SWING:=14/RATE # how long the blade takes from one side of the road to the other
 const STAMP:=.95 # seconds he paws the road before he charges
 const RUSH:=.34 # how long the charge itself takes
 const BACK:=1.5
@@ -23,6 +24,10 @@ var last:=-1.0
 var held:=false
 var forward:=0.0 # 0 at his place, 1 at the front line
 var aside:=0.0 # metres toward the lane he strikes
+const LUNGE:=.85
+var over:=0.0
+var edge:=MeshInstance3D.new()
+var edge_paint:=ShaderMaterial.new()
 
 func _init(on:Node3D):
  parent=on
@@ -40,6 +45,19 @@ func _init(on:Node3D):
  quad.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  quad.hide()
  parent.add_child(quad)
+ var one:=SurfaceTool.new()
+ one.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
+  one.set_uv(uv)
+  one.add_vertex(Vector3(uv.x-.5,1-uv.y,0))
+ edge.mesh=one.commit()
+ edge.custom_aabb=quad.custom_aabb
+ edge_paint.shader=preload("res://stage/sword_edge.gdshader")
+ edge_paint.render_priority=3
+ edge.material_override=edge_paint
+ edge.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ edge.hide()
+ parent.add_child(edge)
 
 # He stays himself when she loses, too.
 static func due(b)->bool: return b.second_wind and b.stage==0 and b.boss>0 and b.result!="Bridge secured"
@@ -67,6 +85,7 @@ func prepare(b):
 
 func drop():
  quad.hide()
+ edge.hide()
  shown=""
  wanted=""
  forward=0
@@ -75,6 +94,8 @@ func drop():
  # The material outlives the players. Both samplers hold the last video frame.
  paint.set_shader_parameter("film",null)
  paint.set_shader_parameter("plain",null)
+ edge_paint.set_shader_parameter("film",null)
+ edge_paint.set_shader_parameter("plain",null)
  for name in players: players[name].queue_free()
  players.clear()
 
@@ -103,6 +124,7 @@ func step(b):
  var cycle=b.special
  forward=0
  aside=0
+ over=0
  if not b.swords() or not cycle: return
  var since:float=b.time-b.special_at
  var warn:bool=b.special_on and cycle.phase==cycle.Phase.WARNING
@@ -114,7 +136,10 @@ func step(b):
    var near:=smoothstep(.2,1.0,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,2.2,since)
    forward=.42*near
    aside=lane*near
-  "sweep": forward=.36*(smoothstep(.2,1.0,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.1,2.0,since))
+  "sweep":
+   forward=LUNGE*(smoothstep(.35,1.1,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,1.9,since))
+   # The blade lies over the troops for as long as it is down among them.
+   over=0.0 if warn else smoothstep(0,.05,since)*(1-smoothstep(SWING+.25,SWING+.45,since))
   "charge":
    aside=lane*(1-smoothstep(RUSH,STAMP,left) if warn else 1-smoothstep(.5,BACK,since))
    forward=pow(1-clampf(left/RUSH,0,1),1.6)*.94 if warn else .94*(1-smoothstep(.35,BACK,since))
@@ -152,3 +177,10 @@ func show(b,at:Vector3,tall:float):
  paint.set_shader_parameter("burn",maxf(0,1-b.down_for()/.22)*.9)
  quad.position=at
  quad.show()
+ edge.visible=over>.001
+ if edge.visible:
+  edge.position=at
+  edge_paint.set_shader_parameter("film",film)
+  edge_paint.set_shader_parameter("plain",film)
+  edge_paint.set_shader_parameter("box",paint.get_shader_parameter("box"))
+  edge_paint.set_shader_parameter("over",over)

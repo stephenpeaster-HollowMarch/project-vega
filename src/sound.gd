@@ -109,7 +109,9 @@ func sample(name:String)->AudioStream:
 
 # Some recordings are much hotter than others. This brings them level, measured
 # against the music: pickups a little above it, wins more, danger clearly.
-const TRIM:={"vega_pick":-7,"nyx_pick":-7,"od_start":-11,"od_end":-11,"hurt":-6,"vega_ready":-7,"nyx_ready":-7,"h_laser":-6,"h_train":-6,"freed":-6,"warning":-3,"cheer_vega":-5,"cheer_nyx":-5,"trap":-3,"well_in":-5,"well_storm":-5,"well_shot":-5,"well_out":-4,"orbital":-4,"d_beam":-4,"d_blast":-3}
+# Balanced on recordings of whole minutes of play (tools/audio/mix): over time
+# the effects are as loud as the music, only the big moments rise above it.
+const TRIM:={"vega_pick":-7,"nyx_pick":-7,"od_start":-11,"od_end":-11,"hurt":-12,"vega_ready":-10,"nyx_ready":-10,"h_laser":-6,"h_train":-6,"freed":-6,"warning":-3,"cheer_vega":-5,"cheer_nyx":-5,"trap":-3,"well_in":-5,"well_storm":-5,"well_shot":-5,"well_out":-4,"orbital":-4,"d_beam":-4,"d_blast":-3,"vega":-10.5,"nyx":-9,"clink":-9,"mortar_a":-5,"mortar_b":-5,"mortar_c":-5,"mortar_d":-5,"mortar":-3,"mortar_hit":-3,"runner":-5,"squad":-4,"boom":-5,"queen":-5,"pop":-4,"hundred":-3,"step1":-3,"step2":-3,"step3":-3,"step4":-3,"step5":-3,"step6":-3,"step7":-3,"step8":-3}
 var core_seen:=[-100.0,-100.0,-100.0,-100.0]
 func core(c):
  if c.dropped_at>core_seen[0]: play("d_launch",-12,1.5)
@@ -193,7 +195,7 @@ func _process(dt:float):
  for name in players:
   var player:AudioStreamPlayer=players[name]
   if not player.playing: continue
-  var level:=(-17.0 if name=="menu" else -20.0 if name=="overdrive" else -15.0)-duck-hush if name==track else -60.0
+  var level:=(-15.0 if name=="menu" else -14.0 if name=="overdrive" else -9.0)-duck-hush if name==track else -60.0
   player.pitch_scale=move_toward(player.pitch_scale,.34 if icy else 1.0,dt*(1.1 if icy else 2.4))
   if icy: level-=9
   player.volume_db=move_toward(player.volume_db,level,dt*(70 if level>player.volume_db else 45))
