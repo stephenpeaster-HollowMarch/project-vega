@@ -1,4 +1,5 @@
 """Add one-shot browser timing signals to a disposable bridge export only."""
+import os
 from pathlib import Path
 import sys
 
@@ -56,3 +57,17 @@ insert('stage/bridge.gd', [
     (' hero=Node3D.new()', 'boss-rigs'),(' init_threats()', 'heroes'),
     (' yard=preload("res://stage/yard.gd").new(self,siege,thresher)', 'yard')
 ])
+
+if os.getenv('SPLIT_PROBE') == '1':
+    code = p.read_text()
+    for hook, body in [
+        ('func _process(_dt):', ' if OS.has_feature("web"): probe_packs()'),
+        ('func _physics_process(dt):', ''' if part>0 and b.time>=deadline:
+  blocked=true
+  stamp_once("waiting")
+  return
+ if part<0 and blocked and b.time>deadline: stamp_once("resumed")''')
+    ]:
+        assert code.count(hook) == 1
+        code = code.replace(hook, hook+'\n'+body)
+    p.write_text(code+'\n'+Path(__file__).with_name('split.gd').read_text())
