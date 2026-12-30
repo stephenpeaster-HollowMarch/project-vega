@@ -60,6 +60,7 @@ server.listen(0,'127.0.0.1',async()=>{
       }
     })
     const trace=process.env.TRACE_RUN==='1'
+    const peak=process.env.MUSIC_PSS ? await require('../music-ready/peak.cjs')(browser) : null
     const memory=process.env.MEMORY_RUN==="1" ? await require("./memory.cjs")(browser,page,cdp) : null
     if(process.env.CHECK_CHANNELS==='1') await page.addInitScript(()=>window.checkPCM=true)
     if(music) await page.addInitScript({path:path.join(__dirname,'../music-ready/check.js')})
@@ -68,7 +69,7 @@ server.listen(0,'127.0.0.1',async()=>{
     page.on('console',msg=>{
       if(trace && msg.text().startsWith('BBFRAME ')) console.log(msg.text().slice(8))
       if(/ERROR/.test(msg.text())) errors.push(msg.text())
-      if(/BBMARK|BBSTATE|BBTRACK|BBRETRY|ERROR/.test(msg.text())) console.error(Date.now(),msg.text())
+      if(/BBMARK|BBSLICE|BBSTATE|BBTRACK|BBRETRY|ERROR/.test(msg.text())) console.error(Date.now(),msg.text())
     })
     await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'commit'})
     const wait=key=>page.waitForFunction(k=>window.marks?.[k],key,{timeout:150000})
@@ -81,6 +82,7 @@ server.listen(0,'127.0.0.1',async()=>{
       const end=await page.waitForEvent('console',{predicate:m=>m.text().startsWith('BBEND ')||m.text().includes('SCRIPT ERROR'),timeout:7200000})
       console.error(end.text())
       if(music){
+        if(peak) console.error('BBPSS',JSON.stringify(peak()))
         assert.equal(end.text(),'BBEND Retry')
         assert.deepEqual(errors,[])
         const result=await page.evaluate(()=>({marks:window.marks,starts:window.starts,audio:window.audioSample()}))

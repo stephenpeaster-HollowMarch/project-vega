@@ -5,6 +5,10 @@ import sys
 root = Path(sys.argv[1])
 assert root.name.startswith('bridge.') and (root/'stage/sword_sweep.ogv').is_file()
 source = Path('src/sound.gd').read_text()
+source += '\n'+Path('tools/music-ready/pace.gd.inc').read_text()
+source=source.replace('# Only the reviewed', 'if OS.has_feature("web") and JavaScriptBridge.eval("window.bbPaced === true"): prepare_battle()\n # Only the reviewed')
+source=source.replace(' clock+=dt',' clock+=dt\n if slices and track=="battle": boss_slice()')
+source=source.replace('func listen(b):','func listen(b):\n if slices and b.charge>0: prepare_ability(b.hero)')
 anchor = ' if name!="" and not players[name].playing: players[name].play()'
 assert source.count(anchor)==1
 source = source.replace(anchor, ''' if name!="" and not players[name].playing:
@@ -44,6 +48,8 @@ var sample_index:=0
 func _process(_dt):
  if playing:
   if JavaScriptBridge.eval("window.starts.length")<=sample_index: return
+  if sound.slices and sample_index==1 and not AudioServer.is_stream_registered_as_sample(sound.players.boss.stream): return
+  if sound.slices and sample_index in [2,3,7,8]: sound.prepare_ability(0 if sample_index in [2,7] else 1)
   if sample_index==test_keys.size():
    print("BBEND Retry")
    sample_index+=1
