@@ -3,8 +3,8 @@ extends SceneTree
 func _init(): call_deferred("run")
 func run():
  var out:=OS.get_cmdline_user_args()[0]
- root.size=Vector2i(1200,1000)
- var world:=Node3D.new(); root.add_child(world)
+ var view:=SubViewport.new(); view.size=Vector2i(1200,1000); view.own_world_3d=true; view.render_target_update_mode=SubViewport.UPDATE_ALWAYS; view.msaa_3d=Viewport.MSAA_4X; root.add_child(view)
+ var world:=Node3D.new(); view.add_child(world)
  var model:Node3D=load("res://stage/dreadnought.glb").instantiate(); world.add_child(model)
  await process_frame
  var box:=AABB(); var first:=true
@@ -19,7 +19,7 @@ func run():
  print("stage box ",box)
  var env:=WorldEnvironment.new(); env.environment=Environment.new(); env.environment.background_mode=Environment.BG_COLOR; env.environment.background_color=Color("dfe3e8"); env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; env.environment.ambient_light_color=Color.WHITE; env.environment.ambient_light_energy=.62; world.add_child(env)
  var sun:=DirectionalLight3D.new(); sun.light_energy=.62; world.add_child(sun)
- var cam:=Camera3D.new(); cam.projection=Camera3D.PROJECTION_ORTHOGONAL; cam.size=maxf(box.size.y,maxf(box.size.x,box.size.z))*1.06; world.add_child(cam); cam.current=true
+ var cam:=Camera3D.new(); cam.projection=Camera3D.PROJECTION_ORTHOGONAL; cam.size=maxf(box.size.y,maxf(box.size.x,box.size.z))*1.0; world.add_child(cam); cam.current=true
  var mid:=box.get_center()
  for k in 8:
   var a:=k*TAU/8
@@ -27,5 +27,5 @@ func run():
   sun.rotation=Vector3(-.75,a+.35,0)
   for j in 4: await process_frame
   await RenderingServer.frame_post_draw
-  root.get_texture().get_image().save_png(out+"/turn%d.png"%k)
+  view.get_texture().get_image().save_png(out+"/turn%d.png"%k)
  print("stage ok"); quit()
