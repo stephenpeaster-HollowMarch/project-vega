@@ -27,6 +27,27 @@ static func hopping(b)->float:
 
 static func rnd(i:int,salt:float)->float: return fposmod(sin(i*12.9898+salt*78.233)*43758.5453,1.0)
 
+# All ranks use a prefix of the same paths. Keep scalar calculations
+# at GDScript float precision so frame selection stays identical.
+var grounds:=PackedVector2Array()
+var sides:=PackedVector2Array()
+var sizes:=PackedFloat64Array()
+var landings:=PackedFloat64Array()
+var heights:=PackedFloat64Array()
+var rates:=PackedFloat64Array()
+var phases:=PackedFloat64Array()
+
+func _init():
+ for i in PIECES[0]:
+  var far:=rnd(i,1)
+  grounds.append(Vector2(270+(rnd(i,2)-.5)*(330+150*far),560+270*far))
+  sizes.append(lerpf(24,46,far))
+  landings.append(.42+.34*rnd(i,3))
+  heights.append(190+150*rnd(i,4))
+  rates.append(1.1+1.4*rnd(i,5))
+  phases.append(rnd(i,6))
+  sides.append(Vector2((rnd(i,7)-.5)*220,-120*rnd(i,8)))
+
 func coin(canvas,at:Vector2,size:float,turn:float,pays:=true,alpha:=1.0):
  var frame:=int(fposmod(turn,1.0)*16)%16
  canvas.draw_texture_rect_region(SHEET,Rect2(at-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(frame*64,256 if pays else 320,64,64),Color(1,1,1,alpha))
@@ -104,12 +125,11 @@ func draw(canvas,b,chest:Vector2,choosing:bool):
  var many:int=PIECES[b.ranks[-1]]
  var arrived:=0.0
  for i in many:
-  var far:=rnd(i,1) # 0 far away, 1 near the lens
-  var ground:=Vector2(270+(rnd(i,2)-.5)*(330+150*far),560+270*far)
-  var size:=lerpf(24,46,far)
-  var lands:=.42+.34*rnd(i,3)
-  var up:=190+150*rnd(i,4)
-  var spin:float=age*(1.1+1.4*rnd(i,5))+rnd(i,6)
+  var ground:=grounds[i]
+  var size:=sizes[i]
+  var lands:=landings[i]
+  var up:=heights[i]
+  var spin:float=age*rates[i]+phases[i]
   var at:=ground
   if since<lands:
    var t:=since/lands
@@ -120,14 +140,14 @@ func draw(canvas,b,chest:Vector2,choosing:bool):
    var rest:=since-lands
    if rest<.24: at.y-=34*sin(PI*rest/.24)
    elif rest<.36: at.y-=11*sin(PI*(rest-.24)/.12)
-   else: spin=rnd(i,6)+rest*.25
+   else: spin=phases[i]+rest*.25
   var leaves:=CALL-BURST+(HOP-CALL-FLIGHT)*float(i)/many
   if since>=leaves:
    var t:=(since-leaves)/FLIGHT
    if t>=1:
     arrived=maxf(arrived,1-(since-leaves-FLIGHT)/.12)
     continue
-   var side:=Vector2((rnd(i,7)-.5)*220,-120*rnd(i,8))
+   var side:=sides[i]
    at=ground.lerp(chest,t*t)+side*sin(PI*t)*(1-t*.5)
    size*=1-.45*t
    canvas.draw_line(at,at-(chest-ground).normalized()*34*t,Color(1,.86,.35,.65*t),size*.35,true)
