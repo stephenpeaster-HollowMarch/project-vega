@@ -7,7 +7,13 @@ uniform vec4 goods_turn[20];  // from the screen into its picture
 uniform vec4 goods_from[20];  // its upper left corner, and how much of it is above the belt
 uniform int goods_count;
 uniform float goods_clock;
+uniform vec4 goods_west;
+uniform vec4 goods_east;
+bool outside_belt(vec2 at, vec4 bounds) {
+ return at.x < bounds.x || at.y < bounds.y || at.x > bounds.z || at.y > bounds.w;
+}
 float goods_shape(vec2 at) {
+ if (outside_belt(at, goods_west) && outside_belt(at, goods_east)) return 0.0;
  float found = 0.0;
  for (int i = 0; i < goods_count; i++) {
   vec2 d = at - goods_from[i].xy;
