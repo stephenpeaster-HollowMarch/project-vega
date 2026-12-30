@@ -753,6 +753,8 @@ const FAST_BOSS:=60.0 # seconds under which a boss kill pays extra
 const TROOP_POINTS:=10
 const LIFE_POINTS:=400
 const PAR:=[51000,46500,51000]
+# The longer waves bring more kills: measured, so that a rank is worth the same.
+const LONG_PAR:=[55000,54000,56600]
 const GRADES:=["S","A","B","C"]
 var scored:=0
 var bonus_points:=0
@@ -764,13 +766,13 @@ var wave_score:=0
 func live_score()->int: return (kills-kills_banked)*KILL_POINTS+bonus_points
 func score()->int: return banked+live_score()
 
-static func rank_for(points:int,wave:int)->int:
- var part:=points/float(PAR[wave])
+static func rank_for(points:int,wave:int,long:=false)->int:
+ var part:=points/float((LONG_PAR if long else PAR)[wave])
  return 0 if part>=1.0 else 1 if part>=.85 else 2 if part>=.7 else 3
 
 func close_wave():
  wave_score=live_score()+BOSS_POINTS+maxi(0,roundi((FAST_BOSS-(time-boss_at-(DOWN_TIME if swords() else 0.0)))*60))+recruits*TROOP_POINTS+health*LIFE_POINTS
- ranks.append(rank_for(wave_score,mini(stage,2)))
+ ranks.append(rank_for(wave_score,mini(stage,2),slow))
  banked+=wave_score
  kills_banked=kills
  bonus_points=0

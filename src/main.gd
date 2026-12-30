@@ -1666,6 +1666,7 @@ func tap_to_move():
  step_at=b.time
  sound.play("ui_move",-14,1.5)
 const SIGN:=preload("res://assets/duel/marks.png")
+const SHUT:=preload("res://assets/duel/locked.png")
 func sign_at(kind:int,at:Vector2,wide:float,turn:float,tint:Color,flat:=1.0):
  draw_set_transform(at,turn,Vector2(wide/512,wide/512*flat))
  draw_texture_rect_region(SIGN,Rect2(-256,-256,512,512),Rect2(kind%2*512,kind/2*512,512,512),tint)
@@ -1737,7 +1738,7 @@ const SWITCH_TIME:=1.05
 func draw_switch():
  var age:float=b.time-switched_at
  if age<0 or age>=SWITCH_TIME: return
- var tint:=Color("4fe3ff") if switched_back else preload("res://src/palette.gd").AIM if preload("res://src/palette.gd").strict else Color("ff4f3e")
+ var tint:=Color("4fe3ff") if switched_back or b.fierce else preload("res://src/palette.gd").AIM if preload("res://src/palette.gd").strict else Color("ff4f3e")
  var fade:=1-smoothstep(SWITCH_TIME-.25,SWITCH_TIME,age)
  # A ripple under the finger.
  for k in 2:
@@ -1821,7 +1822,7 @@ func draw_signs():
    var lit:float=pow(.5+.5*sin(b.time*12.5+.5),1.6)
    reactions.glow(self,at,Vector2.ONE*r*(4.0+2.2*lit),Color(1,.80,.28,.30+.55*lit))
    sign_at(0,at,r*2.5*(1+.20*beat),0,Color.WHITE.lerp(Color(1.25,1.2,1.0),lit))
-   if foe.y>(200 if not fast else 130): big_word("TAP" if touch_seen else "CLICK",at-Vector2(0,r*1.55+9),(20.0 if fast else 18.0)*(1+.16*beat),Color("ffe27a").lerp(Color.WHITE,lit*.7))
+   if foe.y>(200 if not fast else 130): big_word("TAP" if touch_seen else "CLICK",at+Vector2(0,-r*1.55-9 if fast else r*1.5+20),(20.0 if fast else 18.0)*(1+.16*beat),Color("ffe27a").lerp(Color.WHITE,lit*.7))
    continue
   var age:float=b.time-locked_at
   var snap:=1-pow(1-clampf(age/.16,0,1),3)
@@ -1830,13 +1831,15 @@ func draw_signs():
   var from:Vector2=battlefield.muzzle(x,b.hero)
   draw_line(from,at,Color(AIM_BLUE,.16),11,true)
   draw_line(from,at,Color(AIM_BLUE,.5),2.5,true)
-  var cool:=Color(.42,.95,1.9)
-  sign_at(0,at,r*lerpf(4.6,2.15,snap),PI/4*snap,cool)
+  draw_set_transform(at,PI/4*snap,Vector2.ONE*r*lerpf(4.6,2.3,snap)/512)
+  draw_texture_rect(SHUT,Rect2(-256,-256,512,512),false)
+  draw_set_transform(Vector2.ZERO)
   if age<.32: sign_at(1,at,r*lerpf(1.6,5.0,age/.32),0,Color(1,1,1,1-age/.32))
-  if foe.y>(200 if not fast else 130): big_word("LOCKED",at-Vector2(0,r*1.45+9),lerpf(26,16,snap),AIM_BLUE.lerp(Color.WHITE,1-clampf(age/.35,0,1)))
+  if foe.y>(200 if not fast else 130): big_word("LOCKED",at+Vector2(0,-r*1.45-9 if fast else r*1.45+18),lerpf(28,19,snap),AIM_BLUE.lerp(Color.WHITE,1-clampf(age/.35,0,1)))
   if not fast:
-   var row:float=clampf(battlefield.enemy_screen(270,b.threats[b.head]).y if b.head<b.threats.size() else 380.0,300,430)
-   label(270,row,"TAP FRONT LINE TO SWITCH BACK" if touch_seen else "CLICK FRONT LINE TO SWITCH BACK",15,Color("9fe8ff",.75+.2*sin(b.time*5)))
+   # Right above her head, where the crowd never hides it.
+   var spot:=Vector2(clampf(battlefield.actor_x(x,formation.row),150,390),minf(move_line()-26,560))
+   big_word("TAP HERE: FRONT LINE" if touch_seen else "CLICK HERE: FRONT LINE",spot,19+1.5*sin(b.time*6),AIM_BLUE.lerp(Color.WHITE,.45+.3*sin(b.time*6)))
 
 func big_word(text:String,at:Vector2,size:float,tint:Color):
  var tall:=roundi(size)
