@@ -170,6 +170,11 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 80. THE FIRE IS INSIDE THE CROWD, NOT ON TOP (Stephen, in the chat, December 30, about the flame in wave 3): "If the fire plume is deep into enemy territory you shouldn't see it on top of them. It should literally be inside and in between them, burning them from between their ranks. It wouldn't be totally visible. It just looks pasted on top of them. This is the sort of cut and paste and uninterlocked world that I'm trying to avoid. I do think the art style is the right direction though."
     - DONE: the crowd now has depth (interlock in bridge.gd), the flame is a strip in the world that dives in between the ranks, flame tongues come up around it. Explosions are hidden by whoever stands in front of them too.
 81. ART RULE NUMBER ONE written down at his request (December 30): ONE LIVING CARTOON WORLD, in docs/art-style.md and CLAUDE.md. DONE. Next: go through every effect in the game with its six points and fix what still looks like a sticker (boss lasers, sword, missile rain, coins, power gates, pickups, black hole, shield).
+    - Boss attacks checked, December 30. IN (a mistake): no fire blast any more from blows that are not fire (Queen, Thresher).
+    - BUILT, SENT TO HIM AS A FILM (boss-attacks.mp4), NOT LIVE: drawn laser and ball of power (siege.cel), furnace with the approved flame (yard.drawn), drawn smoke and dust in four ages (always on in the branch, so the branch goes live only after he has seen the film).
+    - Next with the same rule: Queen's acid and drone beams, sword blade, power gates, black hole, shield, coins.
+    - OPEN, told to him: the ash deaths use the pictures of the clip. His method says every pose of a character is drawn again. Redrawing all 60 costs about 4 dollars.
+    - Sharp Nyx waits: no second animation before he has picked the first (docs/animation-method.md).
 Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798598528599-4.
 
 ## Later, he said so

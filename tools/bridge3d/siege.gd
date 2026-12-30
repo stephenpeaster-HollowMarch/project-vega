@@ -467,7 +467,7 @@ func needle(at:Vector3,way:Vector2,wide:float,long:float,tint:Color):
 func place_beam(from:Vector3,to:Vector3,wide:float,tint:Color):
  var along:=from-to
  # The drawn one carries its coils and licks outside the beam, so it is wider.
- if cel: wide*=1.75
+ if cel: wide*=1.25
  var tiles:=maxf(1.0,roundf(along.length()/(wide*2.4)))
  place(Basis(along.cross(LENS).normalized()*wide,along,LENS),(from+to)*.5,Color(-1,9,tiles,0.0 if wide>4 else 1.0),tint)
 # The strip the last beam cut: middle, depth, how far it got, when.
