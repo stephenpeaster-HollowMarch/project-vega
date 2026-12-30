@@ -657,6 +657,12 @@ func _physics_process(dt):
     var direction:=int(steer_keys.has(KEY_RIGHT) or steer_keys.has(KEY_D))-int(steer_keys.has(KEY_LEFT) or steer_keys.has(KEY_A))
     formation.goal=roundf(clampf(x+direction*Formation.RUN_SPEED*dt,Formation.MIN_X,Formation.MAX_X))
     b.lane=0 if formation.goal<138 else 2 if formation.goal>402 else 1
+   if b.aiming():
+    # She takes her stand in the middle, right in front of him.
+    release_steering()
+    formation.goal=270
+    formation.goal_row=clampf(formation.row,700,760)
+    b.lane=1
    var goal:=roundi(formation.goal)
    run_goals.append(goal&255)
    run_goals.append(goal>>8)
@@ -966,7 +972,7 @@ func shoot_spot():
  for k in from.size():
   reactions.gunfire.serial+=1
   var nyx:bool=b.hero==Battle.Hero.NYX
-  embers.fire(battlefield.on_glass(from[k]),to,b.time+k*.002,.013,reactions.gunfire.serial,(Embers.Style.LEAD_PLASMA if nyx else Embers.Style.LEAD) if k==0 else (Embers.Style.PLASMA if nyx else Embers.Style.SQUAD),1.1,Color("c77dff") if nyx else Color("ffc93c"),false)
+  embers.fire(battlefield.on_glass(from[k]),to,b.time+k*.002,.013,reactions.gunfire.serial,(embers.Style.LEAD_PLASMA if nyx else embers.Style.LEAD) if k==0 else (embers.Style.PLASMA if nyx else embers.Style.SQUAD),1.1,Color("c77dff") if nyx else Color("ffc93c"),false)
 
 const ENTRANCE_ROW:=752.0
 func steer(pos: Vector2, pressed: bool):

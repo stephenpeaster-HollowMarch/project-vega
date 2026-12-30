@@ -40,6 +40,7 @@ func _init():
     goal=rng.randf_range(80,460)
     if b.charge>=1 and rng.randf()<.6: b.activate()
    b.stand_x=move_toward(b.stand_x if is_finite(b.stand_x) else 270.0,goal,9.0)
+   if b.open_spot()>=0 and rng.randf()<.012: b.mark(Battle.PLACES+b.open_spot())
    if sturdy:
     b.health=5
     b.wounds=0

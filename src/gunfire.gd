@@ -66,5 +66,9 @@ func goal(b,scene,muzzle:Vector3,lead:bool)->Vector2:
  if b.impact_count>0:
   var hit:=(0 if lead else serial)%mini(b.impact_count,Battle.MAX_TRACERS)
   return scene.enemy_screen(Battle.enemy_x(b.impact_ids[hit],true),b.impact_y[hit])+spread*Vector2(16,20)
+ if b.warded and (b.is_down() or b.armored()) and scene.sword:
+  # It all breaks on his shield, or on him while it still grows.
+  if scene.sword.behind_shield(b): return scene.on_shield(.5+spread.x*(.5 if lead else 1.0),.5+spread.y*(.5 if lead else 1.0))
+  return scene.boss_focus+spread*Vector2(120,110)
  if b.boss_damage>0: return scene.boss_focus+spread*Vector2(86,74)*(.35 if lead else 1.0)
  return scene.enemy_screen(270+(hashed(serial,2)-.5)*110,330)+spread*Vector2(16,20)

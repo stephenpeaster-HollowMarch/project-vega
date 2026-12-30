@@ -1881,6 +1881,7 @@ const Spots:=preload("res://stage/spots.gd")
 var spots:Spots
 var left_him:=-10.0
 # Which weak spot is under a finger, or -1. The lit one is easy to hit.
+func on_shield(u:float,v:float)->Vector2: return on_glass(Spots.on_him(boss.position,BOSS_HEIGHT*boss.scale.x,Vector2(lerpf(660,900,u),lerpf(270,790,v))))
 func spot_on_glass(spot:int)->Vector2: return on_glass(Spots.on_him(boss.position,BOSS_HEIGHT*boss.scale.x,Spots.PLACE[spot]))
 func spot_at(b:Battle,at:Vector2)->int:
  var open:int=b.open_spot()
