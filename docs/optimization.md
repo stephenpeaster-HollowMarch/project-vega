@@ -18,3 +18,16 @@ is his request in its deep form. Queue 100, 101 and 98 are worked from it.
   only the test machine (it has no graphics chip).
 - Order: measure, name the cause, prove it, fix one, measure the same again.
 - Codex measures and proves causes, I change the code, nobody touches the look.
+
+## Log
+
+### What his own notes already say (44 notes, December 28 and 29, read December 30)
+Phone (1080x2235, inside the app 1101x1919), share of frames over 22 ms:
+- black hole 6 to 35 percent, 48 to 53 frames a second in the long recordings: the worst by far
+- overdrive 1 to 7 percent, 84 to 116 frames a second
+- boss 0 to 3 percent, waves 1 to 8 percent (more after a black hole)
+PC (1315x1908): 144 frames a second, almost nothing late, in every situation. The PC is not the problem.
+These are shares, and the last 180 frames before a note. They do not name a cause. For that the recorder is needed.
+
+### Cause 1, start: everything was loaded again every time (proven)
+162.8 MB at every start. Same page, same machine, 50 Mbit: 33 s before; kept on the device 7 s and 0 bytes. On the phone: still to be recorded.

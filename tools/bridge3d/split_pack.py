@@ -17,12 +17,17 @@ for _ in range(many):
 files.sort(); assert files[0][0]>=base and files[-1][0]+files[-1][1]<=table
 LEAST,MOST=2_500_000,13_000_000
 def marker(path): return int(hashlib.md5(re.sub(r'-[0-9a-f]{32}','',path).encode()).hexdigest()[:6],16)%9==0
-cuts=[base]
+# A piece that began with a film or a sound of the game would be taken for one.
+def plain(start): return b[start:start+4] in (b'GST2',b'RSCC',b'RSRC',b'GDSC') or b[start:start+1]==b'['
+cuts=[base]; last=None
 for start,size,path in files[1:]:
-    long=start-cuts[-1]
+    if start+size-cuts[-1]>MOST and last: cuts.append(last); last=None
+    if not plain(start): continue
+    last=start
     # A border depends on the file that stands there, so new files elsewhere never move it.
-    if long>=LEAST and marker(path) or long and start+size-cuts[-1]>MOST: cuts.append(start)
+    if start-cuts[-1]>=LEAST and marker(path): cuts.append(start); last=None
 cuts+=[table,len(b)]
+assert max(z-a for a,z in zip(cuts,cuts[1:]))<20_000_000
 name=lambda kind,data: kind+hashlib.sha256(data).hexdigest()[:12]+'.bin'
 parts=[]
 for a,z in zip(cuts,cuts[1:]):

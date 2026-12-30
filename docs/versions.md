@@ -3,6 +3,14 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 2:51 PM
+- Faster start: the game stays on your device now. The first start still loads everything once, after that it opens from the device
+- After an update only the parts that changed are loaded again, not the whole game
+- The engine is loaded packed, a quarter of its old size
+- The bar at the start shows what has really arrived, in percent
+- If the connection drops while loading, it carries on by itself
+- Nothing in the pictures or in the fight has changed
+
 ## December 30, 2:29 PM
 - Dreadnought, second phase: a blue energy shield opens fast on his free forearm. He holds it in front of his body, gets up behind it, and the sword grows while everyone fires at him. Nothing gets through
 - After one of his attacks time slows down and golden rings light up on his body. Tap each one before the bright ring closes on it
