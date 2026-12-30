@@ -113,7 +113,17 @@ var relief_until:=-INF
 var heal_due:=false
 func relief(now:float):
  relief_until=now+RELIEF
- heal_due=true
+ heal_due=not no_heal
+
+# No repairs while a boss is up (Stephen, December 30: medium and hard).
+var no_heal:=false
+# Her great power calls for troops in the middle of a boss fight. What has not
+# reached the open road yet is filled again, so help is there at once.
+func rescue(now:float,long:float):
+ relief_until=maxf(relief_until,now+long)
+ for lane in [0,2]:
+  for item:Pickup in tracks[lane]:
+   if item.y<215: item.lap=-1
 
 var peaceful:=false # no traps at all
 var maxed:=false
@@ -219,6 +229,7 @@ func advance(seconds:float,squad:int):
    item.gem=maxed and pays(item)
    # During a boss only the odd one gets through, fewer on harder levels.
    if closed and not easing and (lane==0 or item.effect>0 or item.effect==DOUBLE) and (lap*ROWS+i+lane*2)%aid!=0: item.hp=0
+   if closed and no_heal and item.effect==HEAL: item.hp=0
    item.hit_at=-10
    item.broken_at=-10
    if empty: item.hp=0

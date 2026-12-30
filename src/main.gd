@@ -190,6 +190,7 @@ func begin_run():
  b.payout=b.fierce
  b.brews=b.fierce
  b.wears=b.fierce
+ b.rally=b.fierce
  b.unbeaten=dev.no_defeat
  if battlefield: battlefield.follow(270,10)
  x = 270
@@ -613,6 +614,7 @@ func select(index: int):
  b.payout=b.fierce
  b.brews=b.fierce
  b.wears=b.fierce
+ b.rally=b.fierce
  b.unbeaten=dev.no_defeat
  playing = false
  x = 270

@@ -3,6 +3,13 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 10:25 AM
+- Hive Queen: her beams, acid and dive are crimson instead of green, and the red circles stay until the danger is over
+- No more fire explosion on you from blows that are not fire, like claws, saws and acid
+- Dreadnought, second phase: 25% more health on Medium, 50% more on Hard
+- Boss fights: UNLEASH brings troop containers for a few seconds, and when your squad is nearly gone a container gets through more often
+- Boss fights on Medium and Hard: no health pickups
+
 ## December 30, 9:25 AM
 - New bullets, your pick "Slim": thin glowing tracers, sharp muzzle flashes and metal sparks where they hit. Nyx and her troops have them in violet and blue
 - Real brass shells that tumble, bounce on the road, lie there for a moment and throw a shadow

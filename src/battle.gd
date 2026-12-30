@@ -216,7 +216,7 @@ func go_down():
 func rise_again():
  drew_blade=false
  bout=Bout.SWORD
- boss_max*=SWORD_HP
+ boss_max*=SWORD_HP*(SECOND_WIND_HP[level] if rally else 1.0)
  boss=boss_max
  lull=ROAR_TIME
  coming=false
@@ -314,6 +314,14 @@ const SHOP_REST:=1.4 # the coins need a moment
 # The rules of December 29: the score counts up, shakes and bursts, runners take
 # more troops, and only what hits her costs a life. Off for older recordings.
 var payout:=false
+# The rules of December 30: he comes back with more health after his fall, no
+# repairs during a boss on medium and hard, and troops ride in when she uses her
+# great power against him or when hardly anybody is left.
+var rally:=false
+const SECOND_WIND_HP:=[1.0,1.25,1.5] # easy, medium, hard
+const RESCUE_LONG:=[10.0,8.0,6.0]
+const FEW_LEFT:=[45,30,18]
+const FEW_AID:=[2,2,4] # so often a container gets through then
 const SHOW_REST:=2.5
 const ROWS:=[1,2,3]
 const ROW_TIME:=6.0
@@ -1093,6 +1101,7 @@ func burst_well():
 
 func activate():
  if result == "" and charge >= 1:
+  if rally and boss>0 and belt and not is_down(): belt.rescue(time,RESCUE_LONG[level])
   if hero == Hero.VEGA:
    boost = OVERDRIVE_TIME
   elif fierce:
@@ -1364,7 +1373,8 @@ func tick(dt: float):
  if belt:
   # Closed early enough that the last soldiers roll past before he arrives.
   if fierce:
-   belt.aid=tune.aid
+   belt.aid=mini(FEW_AID[level],tune.aid) if rally and boss>0 and recruits<FEW_LEFT[level] else tune.aid
+   belt.no_heal=rally and level!=Level.EASY
    belt.set_closed(time>=boss_at-BELT_CLEAR)
    belt.most=cap()
    belt.mixed=true

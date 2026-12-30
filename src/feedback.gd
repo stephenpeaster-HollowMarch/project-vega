@@ -197,6 +197,7 @@ func describe(game)->Dictionary:
   state.payout=b.payout
   state.brews=b.brews
   state.wears=b.wears
+  state.rally=b.rally
   state.unbeaten=b.unbeaten
   state.opening=b.opened_as
   state.manual=b.manual
