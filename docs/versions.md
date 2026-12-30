@@ -3,6 +3,15 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 29, 9:51 PM
+- New score show: the score races up in solid gold, the rank stamps in, then everything crumbles into a flood of real 3D coins. They pile up on the road and fly into her
+- One bell for every coin she catches
+- The war train is a solid 3D furnace locomotive with smoke, steam and headlights
+- The Thresher rolls a real 3D furnace drum that lights up the road
+- The UNLEASH button is always there and fills up with energy
+- Prices you cannot pay are plain gray, without coins. Running through says "Not enough coins!"
+- Items stand firmly in the middle of the conveyor belts
+
 ## December 29, 9:28 PM
 - New UNLEASH button: painted and filmed, smaller, sharp, its light falls on the road. Nyx has it in violet
 - Overdrive and black hole: no more grey boxes, each power-up keeps its exact shape
