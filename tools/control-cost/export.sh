@@ -16,6 +16,8 @@ fi
 if [[ -n ${COMBINED_TOOLS:-} ]]; then
   git diff f7e9f11^ f7e9f11 -- tools/bridge3d/bridge.gd | patch --batch --forward "$d/stage/bridge.gd"
   python3 "$COMBINED_TOOLS/patch.py" "$d"
+  if [[ ${SPLIT_GATE:-0} == 1 ]]; then python3 tools/music-ready/boundary.py "$d"; fi
+  if [[ ${SPLIT_GATE:-0} == retain ]]; then python3 tools/music-ready/boundary.py "$d" --retain; fi
 fi
 # Refresh the entry scene after any previous temporary probe export.
 touch "$d/src/main.tscn"
