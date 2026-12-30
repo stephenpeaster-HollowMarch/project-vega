@@ -133,7 +133,7 @@ func follow(x:float,dt:float):
 # the curve depends only on battle time, so frozen frames stay frozen.
 func shake(offset:Vector2):
  cam.h_offset=-offset.x/(SCALE*ZOOM)
- cam.v_offset=offset.y/(SCALE*ZOOM)
+ cam.v_offset=offset.y/(SCALE*ZOOM)-CLOSE_LOW*close_up
 
 func strip(st:SurfaceTool,y:float,end:float,left:float,right:float,l2:float,r2:float,color:Color,h:=0.0):
  var corners:=[world(left,y),world(right,y),world(l2,end),world(r2,end)]
@@ -2032,6 +2032,8 @@ var surge:=Color(0,0,0,0)
 var runway:RefCounted
 var drop
 var row_was:=0.0
+var close_up:=0.0
+const CLOSE_LOW:=3.3
 var cheer:=-1.0
 # After a boss, in seconds, for her and for the troops around her.
 var proud:=-1.0
@@ -2067,9 +2069,18 @@ func sync(b:Battle,x:float,formation):
  row_was=row
  for each in [film,nyx_film]:
   each.bare=b.bare()
+  each.entrance=b.prologue if b.entering() else -1.0
+  each.walk_in=b.WALK_IN
   each.proud=proud
   each.after=after
   each.stride=climbing
+ # The camera comes in for her pose and goes back when she is yours.
+ var pose_for:float=b.prologue-b.WALK_IN if b.entering() else -1.0
+ var want:=smoothstep(-.35,.30,pose_for)*(1-smoothstep(b.POSE_TIME-.45,b.POSE_TIME,pose_for)) if b.entering() else 0.0
+ if want!=close_up:
+  close_up=want
+  cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(FOV)*.5)*540.0/960.0*lerpf(1,.60,close_up)))
+  cam.v_offset=-CLOSE_LOW*close_up
  runway.sync(b,self)
  drop.sync(b,actor_world(Battle.WEAPON_SPOT.x,Battle.WEAPON_SPOT.y),hero.position+Vector3.UP*3.2)
  film.paint.set_shader_parameter("surge",surge)

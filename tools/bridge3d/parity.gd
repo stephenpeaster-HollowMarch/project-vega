@@ -217,6 +217,7 @@ func run():
   ref.brews=game.b.brews
   ref.wears=game.b.wears
   ref.rally=game.b.rally
+  ref.walks_in=game.b.walks_in
   var checkpoints=0
   var stands=[]
   for i in 7200:
@@ -262,6 +263,7 @@ func run():
   replay.brews=ref.brews
   replay.wears=ref.wears
   replay.rally=ref.rally
+  replay.walks_in=ref.walks_in
   var tick=0
   for code in game.history:
    replay.lane=(code-48)%3

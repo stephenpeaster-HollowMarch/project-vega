@@ -40,6 +40,28 @@ func _initialize():
  assert(not bare.bare() and bare.armed_at>0)
  for i in 60*30: bare.tick(1.0/60)
  assert(bare.opening==bare.Opening.NONE and bare.kills+bare.alive()>0)
+ # She walks in, poses and says her line: nobody can take the weapon before that,
+ # and the belts are empty until she has it. Then things ride in from far away.
+ var walk:=Battle.new(0,true)
+ walk.walks_in=true
+ walk.open_run(true)
+ walk.stand_x=walk.WEAPON_SPOT.x
+ walk.stand_y=walk.WEAPON_SPOT.y
+ while walk.entering():
+  assert(walk.bare())
+  walk.tick(1.0/60)
+  for lane in [0,2]: for item in walk.belt.tracks[lane]: assert(item.hp==0)
+ assert(absf(walk.prologue-walk.WALK_IN-walk.POSE_TIME)<.05)
+ walk.tick(1.0/60)
+ assert(not walk.bare() and walk.armed_at>0)
+ var first:=-1.0
+ while first<0 and walk.time-walk.armed_at<12:
+  walk.tick(1.0/60)
+  for lane in [0,2]:
+   for item in walk.belt.tracks[lane]:
+    if item.hp>0 and item.y>215 and first<0: first=walk.time-walk.armed_at
+ print("the first power-up reaches the open road ",snappedf(first,.1)," s after she has her weapon")
+ assert(first>.4 and first<5)
  # When a boss falls the road and the belts are empty until the next wave.
  var after:=Battle.new(0,true)
  after.lane=1

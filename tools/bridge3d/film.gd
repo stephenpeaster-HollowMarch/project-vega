@@ -241,6 +241,47 @@ func sink(now:float,frame:float)->bool:
  paint.set_shader_parameter("sway",Vector2(0,tall))
  return true
 
+# The start of a level. She walks in with empty hands, looks back at us over her
+# shoulder and pops her hip on the beat while she says her line.
+var entrance:=-1.0
+var walk_in:=1.55
+var start_sheet:Texture2D
+var start_cuts:Dictionary={}
+const BEATS:=[[.12,0],[.52,1],[.74,2],[1.72,1],[1.86,0]] # until when, which drawing
+func enter_stage(now:float):
+ var t:=entrance-walk_in
+ if t<0:
+  show_frame("bare_run",int(fposmod(entrance*15,clips.bare_run.frames.size())))
+  return
+ if start_sheet==null:
+  start_sheet=load("res://stage/%s_start.png"%who)
+  start_cuts=JSON.parse_string(FileAccess.get_file_as_string("res://stage/%s_start.json"%who))
+ var pick:=-1
+ for beat in BEATS:
+  if t<float(beat[0]):
+   pick=int(beat[1])
+   break
+ if pick<0:
+  show_frame("bare_idle",0)
+  return
+ var cut:Array=start_cuts.cuts[pick]
+ var unit:float=TALL*.985/float(start_cuts.tall)
+ var size:=Vector2(start_cuts.size[0],start_cuts.size[1])
+ paint.set_shader_parameter("sheet",start_sheet)
+ paint.set_shader_parameter("rect",Vector4(cut[0]/size.x,cut[1]/size.y,cut[2]/size.x,cut[3]/size.y))
+ paint.set_shader_parameter("box",Vector4(cut[4]*unit,-(cut[5]+cut[3])*unit,cut[2]*unit,cut[3]*unit))
+ paint.set_shader_parameter("plait",Vector4.ZERO)
+ paint.set_shader_parameter("fine",4.0)
+ paint.set_shader_parameter("glow",0.0)
+ # Every new drawing lands with a little squash, then she breathes.
+ var from:=0.0
+ for beat in BEATS:
+  if t<float(beat[0]): break
+  from=float(beat[0])
+ var fresh:=t-from
+ var squash:=1-.030*exp(-fresh*15)*cos(fresh*34)-.006*(.5-.5*cos(now*PI))
+ paint.set_shader_parameter("sway",Vector2(.010*exp(-fresh*9)*sin(fresh*24),squash))
+
 func enter(next:String):
  state=next
  since=0.0
@@ -268,6 +309,9 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   show_frame("win",int(cheer/WIN_TIME*clips.win.frames.size()))
   return
  paint.set_shader_parameter("burn",0.0)
+ if bare and entrance>=0:
+  enter_stage(now)
+  return
  if bare:
   # Empty hands: she jogs when she moves, in any direction, else she waits.
   since+=dt
@@ -283,6 +327,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  if state.begins_with("bare"):
   enter("idle")
   bare_sheet=null
+  start_sheet=null
  if hurt>=0 and hurt<.62:
   # She buckles under a direct hit and catches herself.
   var bend:=sin(PI*clampf(hurt/.62,0,1))

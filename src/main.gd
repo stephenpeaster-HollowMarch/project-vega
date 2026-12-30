@@ -190,6 +190,7 @@ func begin_run():
  b.brews=b.fierce
  b.wears=b.fierce
  b.rally=b.fierce
+ b.walks_in=b.fierce
  b.unbeaten=dev.no_defeat
  if battlefield: battlefield.follow(270,10)
  x = 270
@@ -613,6 +614,7 @@ func select(index: int):
  b.brews=b.fierce
  b.wears=b.fierce
  b.rally=b.fierce
+ b.walks_in=b.fierce
  b.unbeaten=dev.no_defeat
  playing = false
  x = 270
@@ -731,6 +733,11 @@ func _physics_process(dt):
   if battlefield:
    formation.goal_row=roundf(formation.goal_row)
    formation.step(dt,b.nearest_row())
+   if b.entering():
+    # From below the picture up to her mark, slower as she arrives.
+    var in_step:=clampf(b.prologue/Battle.WALK_IN,0,1)
+    formation.row=lerpf(985,ENTRANCE_ROW,1-pow(1-in_step,1.7))
+    formation.goal_row=ENTRANCE_ROW
    formation.row=b.pulled(formation.row)
   if battlefield:
    battlefield.follow(x,dt)
@@ -941,7 +948,10 @@ func run_tip()->String:
   return "Build a squad on the left, then shoot the cache."
  return "Switch to center at the two-second warning."
 
+const ENTRANCE_ROW:=752.0
 func steer(pos: Vector2, pressed: bool):
+ # While she walks in and says her line, she is not listening yet.
+ if b and b.entering(): return
  if pressed:
   drag_from=pos.y
   drag_row=formation.goal_row

@@ -277,6 +277,16 @@ func listen(b):
  elif b.time==b.breach_at: buzz([22],.16)
  elif b.casualties>3: buzz([35])
  if b.special_on and b.special.serial!=seen.get("special",-1) or b.obstacle.born!=seen.get("obstacle",INF): buzz([16,50,16])
+ if b.entering():
+  if b.prologue>=b.WALK_IN+.12 and not seen.get("line",false):
+   # Her line, on the beat of the pose.
+   seen.line=true
+   play(["vega_pick","nyx_pick"][b.hero],1)
+  # Her boots on the empty bridge.
+  var strides:=int(b.prologue/.36)
+  if b.prologue<b.WALK_IN and strides!=int(seen.get("strides",-1)):
+   seen.strides=strides
+   play("step%d"%(1+strides%4),-9,.62)
  if b.armed_at==b.time and b.opened_as==b.Opening.BARE:
   # The weapon snaps into her hands.
   play("lock",0,1.15)

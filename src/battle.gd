@@ -660,11 +660,21 @@ func open_run(bare:bool):
 
 func bare()->bool: return opening==Opening.BARE
 
+# She walks in, strikes a pose and says her line, and only then is she yours. The
+# belts stay empty until she has her weapon (Stephen, December 30). A new rule,
+# so old recordings go on without it.
+var walks_in:=false
+const WALK_IN:=1.55
+const POSE_TIME:=1.95
+const BELTS_AFTER:=.5
+func entering()->bool: return walks_in and bare() and prologue<WALK_IN+POSE_TIME
+func belts_wait()->bool: return walks_in and opened_as==Opening.BARE and stage==0 and (bare() or time-armed_at<BELTS_AFTER)
+
 func tick_opening(dt:float):
  prologue+=dt
  boss_at+=dt
  if bare():
-  if on_spot(WEAPON_SPOT.x,WEAPON_SPOT.y,WEAPON_REACH):
+  if not entering() and on_spot(WEAPON_SPOT.x,WEAPON_SPOT.y,WEAPON_REACH):
    opening=Opening.CALM
    armed_at=time
    volley=.25
@@ -1381,7 +1391,7 @@ func tick(dt: float):
    belt.set_maxed(recruits>=cap())
    # Easy keeps the first wave free of traps. Later ones see very few.
    belt.peaceful=level==Level.EASY and stage==0
-   belt.set_empty(stage>0 and time<stage_from-REFILL or is_down())
+   belt.set_empty(stage>0 and time<stage_from-REFILL or is_down() or belts_wait())
   belt.bites=bites
   belt.share=powers.trap_share()
   belt.advance(time,recruits)
