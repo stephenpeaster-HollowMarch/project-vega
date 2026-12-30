@@ -3,6 +3,14 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 2:29 PM
+- Dreadnought, second phase: a blue energy shield opens fast on his free forearm. He holds it in front of his body, gets up behind it, and the sword grows while everyone fires at him. Nothing gets through
+- After one of his attacks time slows down and golden rings light up on his body. Tap each one before the bright ring closes on it
+- Three rounds of targets, always in other places. The glass cracks further each time, the last target is the light on his forearm, then the shield shatters and he can be hurt
+- Too slow: he costs you some soldiers, never a life. What is cracked stays cracked
+- On hard he raises a second shield. On easy every finished round gives one life back
+- To try it right away: DEV, Bosses, Dreadnought, Sword phase
+
 ## December 30, 11:59 AM
 - New start of a level: the bridge is empty, she walks in, looks back at you with a pose and says her line. Vega: "Let's do this!", Nyx: "This will be too easy!"
 - Then you can move, grab the weapon, and only then do the power-ups start coming
