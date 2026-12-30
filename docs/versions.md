@@ -3,6 +3,10 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 11:59 AM
+- New start of a level: the bridge is empty, she walks in, looks back at you with a pose and says her line. Vega: "Let's do this!", Nyx: "This will be too easy!"
+- Then you can move, grab the weapon, and only then do the power-ups start coming
+
 ## December 30, 11:36 AM
 - When she is down you take a step back: the picture shrinks into the arcade cabinet, and the countdown runs on its monitor
 - The coin goes into the machine, the green button starts, and you dive back into the glass
