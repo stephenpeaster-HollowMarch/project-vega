@@ -3,7 +3,9 @@ extends RefCounted
 # The same scene again and again, played by itself, each time with one suspect
 # switched off. What gets faster without it is the cause. The plain takes
 # before, between and after show whether the phone itself slows down.
-const TAKES:=["","screen","","sparks","","sound","","pixels",""]
+# December 30, on his phone: the suspects "screen", "sparks" and "pixels" made no
+# difference, "sound" did. The short version now shows the first use and the second.
+const TAKES:=["",""]
 const LEAD:=2.0
 const TAIL:=1.6
 const NAMES:={"":"everything on","screen":"without the screen colours","sparks":"without lightning and bullets","sound":"without sound","pixels":"with fewer pixels"}

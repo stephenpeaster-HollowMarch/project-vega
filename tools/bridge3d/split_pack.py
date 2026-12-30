@@ -26,6 +26,25 @@ for start,size,path in files[1:]:
     last=start
     # A border depends on the file that stands there, so new files elsewhere never move it.
     if start-cuts[-1]>=LEAST and marker(path): cuts.append(start); last=None
+# Code changes with every update, pictures hardly ever. Where both share a piece
+# the code gets its own, so an update loads very little.
+CODE=('.gdc','.gdshader','.gdshaderinc','.remap','.cfg','uid_cache.bin','-main.scn','project.binary')
+BIG=400_000
+extra=[]
+for a,z in zip(cuts,cuts[1:]+[table]):
+    inside=[f for f in files if a<=f[0]<z]
+    if not any(f[2].endswith(CODE) for f in inside): continue
+    since=a; was=None
+    for i,(start,size,path) in enumerate(inside):
+        code=path.endswith(CODE)
+        if was is not None and code!=was and plain(start):
+            ahead=0
+            for f in inside[i:]:
+                if f[2].endswith(CODE)!=code: break
+                ahead+=f[1]
+            if code and start-since>=BIG or not code and ahead>=BIG: extra.append(start); since=start
+        was=code
+cuts=sorted(set(cuts+extra))
 cuts+=[table,len(b)]
 assert max(z-a for a,z in zip(cuts,cuts[1:]))<20_000_000
 name=lambda kind,data: kind+hashlib.sha256(data).hexdigest()[:12]+'.bin'
