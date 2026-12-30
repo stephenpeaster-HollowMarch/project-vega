@@ -152,7 +152,9 @@ func jackpot(b):
  var ring:=age-Jackpot.CALL-Jackpot.FLIGHT
  if ring>0 and age<Jackpot.HOP and age-last_ring>=.055:
   last_ring=age
-  play("coin",-9,1.0+ring*.75)
+  # The same bells as for a soldier she frees, one for every coin, up the ladder.
+  var way:float=ring/(Jackpot.HOP-Jackpot.CALL-Jackpot.FLIGHT)
+  play("step%d"%(1+mini(LADDER-1,int(way*LADDER))),-7,1.0,.012)
  paid_until=age
 
 # The mortar's shot: DEV, Sounds, has them all until one is chosen. The last is the old one.

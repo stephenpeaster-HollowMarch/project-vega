@@ -121,8 +121,10 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 63. DONE. Enemies spawn and pour straight THROUGH the larger enemies that hang back, and can be seen through their bodies (Stephen, note in the game, December 29, wave 2, VEGA, 112 s). They must run around them, and a body must cover what is behind it.
 64. DONE. When the boss kneels his knee hovers over the ground, it must touch the ground (Stephen, note in the game, December 29, wave 1, VEGA, 126 s).
 65. The score breaking up and the coins still do not look good enough. Discuss how to get the output of a top, professionally made game: high resolution, well animated, high fidelity graphics, everything in one setting working together (Stephen, note in the game, December 29, wave 2, VEGA, 8 s). Films and options first.
+66. DONE. For every coin that flies into her body: the same coin sound that is heard when she gets soldiers or power-ups (Stephen, note in the game, December 29, wave 2, 15 s).
+67. It looks like Vega stands on top of the danger ring, not inside it. It should gently rotate around her and be a 3D object as well (Stephen, note in the game, December 29, wave 2, VEGA, 44 s).
 
-Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798597460019-6.
+Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798597588676-8.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).

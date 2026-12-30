@@ -1,0 +1,50 @@
+# Version notes
+
+Newest first, Eastern Time. Every update of the game gets its notes here, and
+Stephen gets the same notes in the chat (his rule, December 29).
+
+## December 29, 9:28 PM
+- New UNLEASH button: painted and filmed, smaller, sharp, its light falls on the road. Nyx has it in violet
+- Overdrive and black hole: no more grey boxes, each power-up keeps its exact shape
+- Dying enemies burn from inside and break into glowing armor pieces, no more flat pink and grey cutouts
+- Big enemies in waves 2 and 3 are solid. The crowd runs around them
+- Big enemies and runners in waves 2 and 3 start small and grow on their way to you
+- Prices you cannot pay: silver numbers with silver coins moving around them
+- The boss's knee rests on the ground when he kneels
+- The line across the screen in the boss fight is gone
+
+## December 29, 9:03 PM
+- After a boss: the score races up, shakes, cracks and bursts into coins. The better the score, the bigger the show
+- New enemy gate: the war fortress
+- UNLEASH takes the place of the overdrive box when it is ready
+- Only direct hits cost a life. Runners count only in your lane, and kill more troops
+- Fix: the jackpot sound no longer goes off without a reason
+
+## December 29, 8:46 PM
+- The boss's sword sweep is now a lunge right through the troops
+- All sounds balanced again, the music can be heard over the effects
+- Boss warnings are shorter on Medium and Hard
+- Power-ups you already own are not offered again
+
+## December 29, 8:33 PM
+- Diamonds are cut in 3D and turn. The doubling power-up is purple
+- DEV menu stays open after a choice
+- No defeat: you cannot be hurt after the last blow until you have troops again. The freeze is fixed
+- Nyx's gun is silent while a boss dies
+
+## December 29, 8:18 PM
+- After a boss: victory pose and cheering troops, the "Whoo ho" lines are gone
+- Weapon power-ups kill the runners
+- Traps always hurt. New power: fewer traps
+- DEV: No defeat, and it asks before it restarts something
+- All sounds can be heard on every speaker, item hits ring
+
+## December 29, 7:48 PM
+- Four new mortar sounds to choose from (DEV, Sounds)
+- Fairer second round of the first boss
+- No banner at the start of a wave
+
+## December 29, 7:38 PM
+- Heroines move on the select screen
+- Buttons for menu, difficulty and comments after you fall
+- No camera zoom when the coin goes in

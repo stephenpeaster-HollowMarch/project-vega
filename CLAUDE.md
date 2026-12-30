@@ -32,3 +32,5 @@ Stephen's rule, December 29, 2026. No exceptions, for stills, video, mockups and
 - JUDGED AT FULL PC SIZE, next to the best thing in the game. Nothing is stretched.
 Before anything goes in: does it move, is it 3D, is it sharp, does it take light and throw a shadow, is it fun?
 
+## Version notes (Stephen's rule, December 29)
+Every update of the live game gets short version notes of everything that changed: at the top of docs/versions.md, and the same list in the chat right after the update.
