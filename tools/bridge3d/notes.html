@@ -226,9 +226,9 @@
     ready: (n) => !!films[n],
     long: () => (shown && shown.v.duration) || 0, time: () => (shown ? shown.v.currentTime : 0),
     done: () => over || !shown || shown.v.ended,
-    play(n, mute) {
+    play(n, mute, loud = 1) {
       const v = films[n]; stage.textContent = ''; told = null; over = false; wish = true; shown = { name: n, v }; lay(); stage.appendChild(v); stage.style.display = 'block';
-      v.muted = !!mute; v.currentTime = 0;
+      v.muted = !!mute; v.volume = Math.max(0, Math.min(1, loud)); v.currentTime = 0;
       const go = () => v.play(); go().catch(() => { v.muted = true; return go(); }).catch(() => { over = true; });
       const beat = () => { if (shown && shown.v === v) { names(); requestAnimationFrame(beat); } }; beat();
     },

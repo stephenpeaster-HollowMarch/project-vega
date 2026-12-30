@@ -55,7 +55,9 @@ func start(who:int):
  playing=who
  on_page=page!=null
  if on_page:
-  page.play(NAMES[who],bool(sound and sound.muted))
+  # The film has music and effects in one track: it follows the middle of both sliders.
+  var middle:float=(sound.music_level+sound.effect_level)*.5 if sound else 1.0
+  page.play(NAMES[who],bool(sound and sound.muted) or middle<=.001,pow(middle,1.7))
   length=float(page.long())
  else:
   reel.stream=load(films[who])

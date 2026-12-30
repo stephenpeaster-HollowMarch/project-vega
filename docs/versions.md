@@ -3,6 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 12:55 AM
+- Every round leaves the cannon exactly where its muzzle is at that moment, also while the heroine moves
+- The boss film follows the volume sliders
+- Faster: coins cost nothing once they have arrived, and Overdrive and the black hole need less work around the power-ups
+
 ## December 29, 10:45 PM
 - Barricade: a real 3D energy wall with glowing pylons, glass of light, power boxes and cables. It wears down by itself, blinks yellow before it goes, and lights up where enemies push against it. New sounds when it goes up and down
 
