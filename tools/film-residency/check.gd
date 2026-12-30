@@ -1,5 +1,6 @@
 extends Node3D
 const Stock=preload("res://stage/film.gd")
+const Lazy=preload("res://stage/lazy.gd")
 const Candidate=preload("res://stage/candidate.gd")
 var hero:=Node3D.new()
 var alternate:=Node3D.new()
@@ -11,7 +12,8 @@ var b:={"hero":0}
 
 func _ready():
  mode=JavaScriptBridge.get_interface("window").filmMode
- var script=Stock if mode in ["stock","retry_cache"] else Candidate
+ var script=Stock if mode in ["stock","retry_cache","eager","lazy"] else Candidate
+ if mode=="lazy": script=Lazy
  add_child(hero)
  add_child(alternate)
  film=script.new(hero)
@@ -23,6 +25,12 @@ func _ready():
  camera.position=camera.basis.z*14+Vector3.UP*2.6
  add_child(camera)
  for i in 4: await RenderingServer.frame_post_draw
+ if mode in ["eager","lazy"]:
+  for item in [[0,"bare"],[0,"armed"],[0,"hop"],[0,"hurt"],[1,"armed"],[1,"hurt"],
+               [0,"armed"],[1,"hop"],[0,"fall"],[1,"win"]]:
+   await sample(item[0],item[1])
+  print("CPU DONE")
+  return
  for item in [[0,"idle"],[0,"bare"],[1,"idle"],[0,"bare"],[0,"armed"],
               [0,"preload"],[0,"victory"],[0,"retry"],[0,"bare"],[0,"armed"],
               [1,"bare"],[1,"armed"],[1,"preload"],[1,"victory"],[0,"idle"],
@@ -39,9 +47,11 @@ func sample(who:int,action:String):
  f.after=2 if action=="victory" else 0
  f.proud=1.2 if action in ["victory","run"] else 5.0 if action=="exit" else -1.0
  if action=="preload": f.get_ready()
- f.pose(8,.8 if action=="run" else 0,0,0,-1,-1)
+ f.hop=.25 if action=="hop" else -1.
+ f.pose(8,.8 if action=="run" else 0,0,0,.2 if action=="win" else -1.,
+        .3 if action=="fall" else -1.,.2 if action=="hurt" else -1.)
  if mode=="retry_cache" and f.bare: retry_sheet=f.bare_sheet
- if mode in ["stock","retry_cache"]:
+ if mode in ["stock","retry_cache","eager","lazy"]:
   hero.visible=who==0
   alternate.visible=not hero.visible
  else:

@@ -1,0 +1,6 @@
+--- film.gd
++++ lazy.gd
+@@ -75,1 +75,2 @@
+- if sheets.is_empty(): sheets=[load("res://stage/%s_play.png"%who),load("res://stage/%s_scene.png"%who)]
++ if sheets.is_empty(): sheets.resize(2)
++ if page<2 and sheets[page]==null: sheets[page]=load("res://stage/%s_%s.png"%[who,"play" if page==0 else "scene"])

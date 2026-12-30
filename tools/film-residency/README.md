@@ -112,3 +112,39 @@ rose from 54.65 to 58.17 MiB. Vega's first unarmed frame after retry took
 244.6 / 216.1 ms to submit on stock and 0.8 / 0.2 ms cached. Through
 readback it took 389.8 / 331.3 ms versus 30.6 / 42.7 ms. These are isolated
 pose costs. Check the whole retry and memory on device before rollout.
+
+## First use of combat sheets
+
+Re-export with the updated variant script. The eager route uses the stock
+class. The lazy route loads each page only on its first pose, in a copy
+under the disposable stage. Both use the same compressed assets. The
+filming scripts and commander assets in this test are unchanged on 078fecc.
+
+```bash
+scene=$(mktemp -d build/scene.XXXXXX)
+for trial in eager1 lazy1 lazy2 eager2; do
+  FILM_MODE=${trial%?} node tools/film-residency/run.cjs "$d/build/web" >"$scene/$trial.log"
+done
+python3 tools/film-residency/scene.py "$scene"
+```
+
+The test begins unarmed as Vega, picks up the weapon, hops and takes
+damage. Nyx starts armed and takes a hit before hopping. Swaps, a fall
+and a win exercise reuse. Each step checks the expected cached resources
+and compares the complete frame hash with the first eager run.
+
+Four fresh 4× Chromium SwiftShader launches matched all ten poses. Times
+below are synchronous pose submission in ms, excluding frame readback.
+
+| Step | Eager | Lazy |
+|---|---:|---:|
+| Vega unarmed | 1596 / 1685 | 341 / 388 |
+| Vega pickup | 6.9 / 2.6 | 667 / 974 |
+| Vega first hop | 9.9 / 18.4 | 740 / 690 |
+| Nyx armed | 964 / 1029 | 406 / 557 |
+| Nyx first hit | 0.8 / 0.0 | 566 / 591 |
+
+Initial texture memory fell from 24.70 to 8.67 MiB, but both reached
+36.25 MiB on the first Nyx hit. Keep the production loader. Loading
+on demand moves stalls to player actions, including an unpredictable
+damage reaction. Any staged preparation must finish before those actions.
