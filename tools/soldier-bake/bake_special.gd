@@ -46,15 +46,17 @@ void fragment(){
  vec3 c=texture(skin,UV).rgb;
  float hi=max(c.r,max(c.g,c.b)), lo=min(c.r,min(c.g,c.b)), l=dot(c,vec3(.30,.59,.11));
  float blue=smoothstep(.02,.10,c.b-max(c.r,c.g*.98));
- vec3 royal=mix(vec3(.004,.030,.16),vec3(.022,.150,.86),smoothstep(.01,.20,l)); royal=mix(royal,vec3(.16,.40,1.0),smoothstep(.20,.60,l));
+ vec3 royal=mix(vec3(.018,.060,.26),vec3(.046,.285,.80),smoothstep(.01,.17,l)); royal=mix(royal,vec3(.24,.56,1.0),smoothstep(.20,.60,l));
  float gold=smoothstep(.03,.12,min(c.r,c.g)-c.b)*smoothstep(.05,.16,c.r);
  vec3 gilt=mix(vec3(.18,.075,.008),vec3(.95,.52,.06),smoothstep(.02,.34,l)); gilt=mix(gilt,vec3(1.0,.86,.38),smoothstep(.34,.75,l));
  vec3 steel=vec3(l)*vec3(.78,.86,1.0)*1.05;
  vec3 o=mix(steel,gilt,gold); o=mix(o,royal,blue);
  float glass=tanks*smoothstep(.42,.62,l)*(1.0-blue)*(1.0-gold);
- o=mix(o,vec3(.02,.55,.75),glass);
+ // Tanks full of light: brighter in the middle than at their sides.
+ float core=pow(clamp(dot(NORMAL,VIEW),0.0,1.0),1.6);
+ o=mix(o,mix(vec3(.01,.16,.40),vec3(.05,.62,.80),core),glass);
  ALBEDO=o; METALLIC=.12; ROUGHNESS=mix(.50,.34,gold); 
- EMISSION=vec3(.10,.95,1.15)*glass*1.15;
+ EMISSION=mix(vec3(.0,.16,.38),vec3(.30,.95,1.05),core)*glass*.85;
 }"""
 const GUN:="""shader_type spatial;
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic;
@@ -97,7 +99,8 @@ func run():
   var s=DirectionalLight3D.new(); s.rotation_degrees=l[0]; s.light_energy=l[1]; s.light_color=l[2]; vp.add_child(s)
  var ghost=load_glb(a[0]); ghost.visible=false; vp.add_child(ghost)
  old=ghost.find_children("*","Skeleton3D",true,false)[0]; player=ghost.find_children("*","AnimationPlayer",true,false)[0]
- var span=1.22; var pitch=deg_to_rad(14.0)
+ # Larger than a rifleman, whose cell holds 1.22.
+ var span=1.08;var pitch=deg_to_rad(14.0)
  var cam=Camera3D.new(); vp.add_child(cam); cam.projection=Camera3D.PROJECTION_ORTHOGONAL; cam.size=span; cam.far=50
  cam.rotation.x=-pitch; cam.position=Vector3(0,span*(.5-.094)/cos(pitch),0)+Vector3(0,sin(pitch),cos(pitch))*10
  for kind in 2:
@@ -147,8 +150,8 @@ func run():
      # At his right hip, muzzle up the road, one hand behind, one on top.
      var hip:=(sk.global_transform*sk.get_bone_global_pose(sk.find_bone("mixamorig_Hips"))).origin
      var bob:=0.0 if row==0 else .012*sin(TAU*f/FRAMES*2)
-     gun.position=hip+Vector3(.19,.045+bob,-.16); gun.rotation_degrees=Vector3(9,-7,0)
-     gun.scale=Vector3.ONE*.60
+     gun.position=hip+Vector3(.225,.055+bob,-.18); gun.rotation_degrees=Vector3(20,-11,0)
+     gun.scale=Vector3.ONE*.75
      var into:=sk.global_transform.affine_inverse()
      reach(sk,"Right",into*(gun.global_transform*GRIP),into.basis*Vector3(.7,.1,.7))
      reach(sk,"Left",into*(gun.global_transform*HANDLE),into.basis*Vector3(-.8,-.3,.2))
