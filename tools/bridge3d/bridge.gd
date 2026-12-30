@@ -381,7 +381,20 @@ func drop_lid(slot:int,item:Battle.Conveyor.Pickup,lane:int,pos:Vector3,seconds:
 # Where each pickup is in the finished picture, and which of its pictures shows:
 # overdrive and the black hole leave out exactly that shape.
 const SHAPES:=20
+# Conservative screen bounds per belt. Keep the exact mask inside either box.
+static func belt_box(box:Rect2,corner:Vector2,across:Vector2,down:Vector2)->Rect2:
+ var low:=corner+across.min(Vector2.ZERO)+down.min(Vector2.ZERO)
+ var high:=corner+across.max(Vector2.ZERO)+down.max(Vector2.ZERO)
+ if box.size.x<0: return Rect2(low,high-low)
+ return box.expand(low).expand(high)
+
+static func belt_limits(box:Rect2)->Vector4:
+ if box.size.x<0: return Vector4(1,1,-1,-1)
+ return Vector4(box.position.x-2,box.position.y-2,box.end.x+2,box.end.y+2)
+
 func goods_shapes(_b:Battle)->Dictionary:
+ var west_box:=Rect2(0,0,-1,-1)
+ var east_box:=west_box
  var what:=PackedVector4Array()
  var turn:=PackedVector4Array()
  var from:=PackedVector4Array()
@@ -407,6 +420,8 @@ func goods_shapes(_b:Battle)->Dictionary:
   var down:=spots[2]-spots[0]
   var size:=across.cross(down)
   if absf(size)<4: continue
+  if east>0: east_box=belt_box(east_box,spots[0],across,down)
+  else: west_box=belt_box(west_box,spots[0],across,down)
   what.append(Vector4(kind,state.a,goods.get_instance_color(i).a,east))
   turn.append(Vector4(down.y,-down.x,-across.y,across.x)/size)
   # One that still rises out of the belt shows only its upper part.
@@ -416,7 +431,7 @@ func goods_shapes(_b:Battle)->Dictionary:
  what.resize(SHAPES)
  turn.resize(SHAPES)
  from.resize(SHAPES)
- return {goods_what=what,goods_turn=turn,goods_from=from,goods_count=count,goods_clock=goods_paint.get_shader_parameter("clock"),goods_sheet=goods_paint.get_shader_parameter("sheet"),goods_turns=goods_paint.get_shader_parameter("turns")}
+ return {goods_west=belt_limits(west_box),goods_east=belt_limits(east_box),goods_what=what,goods_turn=turn,goods_from=from,goods_count=count,goods_clock=goods_paint.get_shader_parameter("clock"),goods_sheet=goods_paint.get_shader_parameter("sheet"),goods_turns=goods_paint.get_shader_parameter("turns")}
 const GOODS_FRAME:=[231.0/256,278.0/256,223.0/256,232.0/256] # width of the machines beside their height
 
 # The highest row in the picture that any danger mark reaches.
