@@ -3,7 +3,7 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
-## NEXT UPDATE (not live yet)
+## December 30, 6:07 PM
 - The levels are longer and ramp up more slowly: the first wave takes 92 seconds instead of 72, the later ones 66 instead of 52
 - Raiders, their armor and the special enemies start thin and grow over the whole wave. In the first wave the first special enemy comes much later
 - Upgrades start few and small and become more and bigger. A doubling comes last
@@ -11,6 +11,7 @@ Stephen gets the same notes in the chat (his rule, December 29).
 - Locked onto a mortar enemy: the whole road ahead of her now counts as the front line, also right beside him
 - The TAP sign pulses in gold with light. After the tap it snaps shut in blue and says LOCKED
 - The ranks are adjusted to the longer waves, an S is worth the same as before
+- Every start now builds the graphics programs ahead. On his phone that was 0.8 to 1.4 seconds instead of 5.5 for that step
 - Test menu only: DEV, Bosses, Dreadnought, Duel. The charge as a tap scene, playable with still pictures, to try the rhythm. It is not in the normal fight yet
 
 ## December 30, 4:51 PM
