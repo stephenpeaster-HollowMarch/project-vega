@@ -4,7 +4,7 @@ Same rules as for the heroines, see docs/art-check.md: attach the sheet, paste t
 
 ## Dreadnought
 
-REFERENCE SHEETS (December 30, for every picture and film of him): `dreadnought/sheet-phase1.jpg` (no shield) and `dreadnought/sheet-phase2.jpg` (sword and shield). Single views for a request: `dreadnought/views/`. They were drawn over his 3D model (`dreadnought/turn/`), so the shape is right from every side.
+REFERENCE SHEETS (approved by Stephen, December 30, for every picture and film of him): `dreadnought/sheet-phase1.jpg` (no shield) and `dreadnought/sheet-phase2.jpg` (sword and shield). Single views for a request: `dreadnought/views/`. They were drawn over his 3D model (`dreadnought/turn/`), so the shape is right from every side.
 
 CHECK, part by part, every picture and every fifth picture of a film:
 1. Two whole golden horns, two small red fins, green gem, orange eyes.
