@@ -70,3 +70,13 @@ Enemy on fire: "ONE single [enemy] from the FIRST picture, exactly his design, s
 - Asking for "painted" or "filmed" fire gives realism. Ask for "hand drawn, cel shaded, ink outlines, flat steps of colour" and list what it must not be.
 - Bullets with their brass case still on, five pointed stars and gear shaped flashes are wrong: say so in the prompt.
 - Ribbons of fire behind normal bullets look like fireballs. Tracers are slim needles of light.
+
+## When Stephen names a game as the model (December 30, the treasure chest: "Great job, you successfully did it.")
+Two of our own ideas for the payout were turned down before. This one worked, and this is why:
+1. FIND REAL FOOTAGE and look at it picture by picture, every size and variant. Not articles about it, not memory.
+2. MEASURE: seconds, how many beams, how many coins in the air, tempo, where the hits fall, when it is silent, what gives the big prize away and how early. Write it down (docs/payout.md) and have a second pair of eyes measure it too.
+3. KEEP THE BUILD of their scene closely, in their order and with their lengths. Do not "improve" it.
+4. MAKE EVERY PICTURE AND NOTE OUR OWN: our chest, our colours by our rules, drawn light, our tune.
+5. A REAL 3D OBJECT from drawings: front view (nano-banana-3), side view as an edit of it, both at one height on white, RFab 3D from both views (30,000 tokens with texture), cut and finished with tools/art/payout/chest.py. Light is drawn in grey steps and coloured in the game.
+6. Look at it at full size and fix at least four things before he sees it. Film with sound, the best version first.
+
