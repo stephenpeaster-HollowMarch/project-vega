@@ -102,3 +102,67 @@ submissions. The latter is not a measure of reading a tiny import file.
 Instrument soldier image readback, mip generation and texture creation
 separately (bridge.gd soldier) before recommending a change. Neither
 interval is part of the copy. Leave production loading intact.
+
+## What happens before ready
+
+Run the following on a BOOT_PACK trace. The latest probe also measures
+readPixels and getBufferSubData. Earlier traces omit that column.
+
+```sh
+python3 -B tools/phone-profile/windows.py build/pack.jsonl "$stage/build/web/index.pck"
+```
+
+Partition each marker interval by changes in pack entry. Include the
+leading window before any read and combine revisits. Check elapsed time,
+texture counts and, when present, readback time against the independent
+marker totals. Rank by the smaller duration across the two pages to
+reduce the influence of single spikes. These are locations in the
+loading sequence, not timings of individual files or predicted savings.
+
+Top ten from the original pack trace, callMain to ready, milliseconds.
+
+| Last read or boundary | Learning | Replay | Needed for cabinet? |
+|---|---:|---:|---|
+| UID cache | 1414 | 1445 | Engine setup, 75 texture calls here. Keep. |
+| Main scene | 525 | 501 | Required root. Includes 12 texture calls. |
+| Before first file | 231 | 195 | Engine setup. |
+| Vega faces | 180 | 265 | HUD and other screens. Test loading after cabinet opens. |
+| Turning coin | 155 | 287 | Yes, visible before insertion. |
+| Powers script | 147 | 137 | Current script dependency. No isolated parser timing. |
+| Main script | 189 | 135 | Required. |
+| Vega menu | 115 | 270 | First title painting. |
+| Stage backgrounds | 115 | 114 | Used by draw_select. Must be ready before immediate selection. |
+| Cabinet | 135 | 106 | Required. |
+
+The two texture candidates together span 295 / 379 ms. Preserve early
+input and check all direct-start routes before moving either. Across all
+entries the windows following texture reads account for 1280 / 1588 ms
+and those following compiled script reads for 712 / 626 ms. The UID
+window alone includes more than two thirds of pre-ready texture calls.
+Optimizing a UID file based on that label would misattribute engine work.
+
+## Stage readbacks
+
+A fresh pair with readback timing enabled on the same export gave
+the following stage results. Each row lists learning / replay times.
+The harness observes existing WebGL calls and never requests a read.
+
+| Size | readPixels ms | Following mip levels | Texture API ms |
+|---|---:|---:|---:|
+| 1536×256 | 81.8 / 36.4 | 11 | 0.2 / 0.6 |
+| 2304×2304 | 268.3 / 167.0 | 12 | 6.1 / 68.3 |
+| 1024×1024 twice | 57.2 / 104.1 total | No matching chain | — |
+
+The first two reads match the enemy and ally atlas sizes and order
+in bridge.gd soldier. Each is immediately followed in the texture log
+by all levels down to 1×1. Their combined read time was 350.1 / 203.4
+ms out of 5220 / 5930 ms building the stage. This includes waiting for
+earlier GPU work. CPU mip generation is outside both API timings.
+The turns texture window was 1070 / 963 ms including 258 / 127 ms of
+texture calls. No readbacks occurred in that window.
+
+First test whether importing the same full mip chain and storing the
+enemy trim as metadata can remove the round trip. Compare every level
+and the trim with the existing runtime result, check shared uses of
+the base atlas and measure pack growth before considering a change.
+Validate on hardware because waits may simply move to a later call.

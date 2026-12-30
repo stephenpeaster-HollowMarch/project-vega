@@ -1,7 +1,7 @@
 // Installed before early_shaders.js so its raw entry points are counted once.
 const totals = {}, uploads = [], marks = []
 let recording = true
-const reads = []
+const reads = [], readbacks = []
 window.bootPoint=(name,bytes)=>{
   mark(name)
   if(bytes) marks.at(-1).bytes=bytes
@@ -29,13 +29,14 @@ window.belleTrace={on:false,mark}
 const P=WebGL2RenderingContext.prototype
 for(const name of ['linkProgram','compileShader','getShaderParameter','getProgramParameter',
   'texImage2D','texSubImage2D','texStorage2D','compressedTexImage2D','generateMipmap',
-  'bufferData','bufferSubData','drawElements','drawElementsInstanced','drawArrays','drawArraysInstanced']){
+  'readPixels','getBufferSubData','bufferData','bufferSubData','drawElements','drawElementsInstanced','drawArrays','drawArraysInstanced']){
   const fn=P[name]
   P[name]=function(...args){
     if(!recording) return fn.apply(this,args)
     const start=performance.now()
     const result=fn.apply(this,args)
     const dt=performance.now()-start
+    if(name==="readPixels"||name==="getBufferSubData") readbacks.push([name,start,dt,args[2]?.byteLength??args[2],args[3],uploads.length])
     const x=totals[name]??=[0,0]
     x[0]++
     x[1]+=dt
@@ -47,4 +48,4 @@ for(const name of ['linkProgram','compileShader','getShaderParameter','getProgra
     return result
   }
 }
-window.bootResult=()=>recording?null:{marks,uploads,reads,stats:early.sum}
+window.bootResult=()=>recording?null:{marks,uploads,reads,readbacks,stats:early.sum}
