@@ -11,6 +11,7 @@ Stephen gets the same notes in the chat (his rule, December 29).
 - Locked onto a mortar enemy: the whole road ahead of her now counts as the front line, also right beside him
 - The TAP sign pulses in gold with light. After the tap it snaps shut in blue and says LOCKED
 - The ranks are adjusted to the longer waves, an S is worth the same as before
+- Test menu only: DEV, Bosses, Dreadnought, Duel. The charge as a tap scene, playable with still pictures, to try the rhythm. It is not in the normal fight yet
 
 ## December 30, 4:51 PM
 - The treasure chest after every boss: your score races up, the chest falls onto the bridge, you tap OPEN, it shakes and bursts open, light streams out and the coins pour

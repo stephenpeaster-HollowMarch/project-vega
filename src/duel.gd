@@ -17,17 +17,18 @@ const LEAST:=1.7 # no shot is shorter, however fast the thumb
 const POINTS:=500
 # Places on the pictures, in their own pixels (756 by 1344).
 const SIZE:=Vector2(756,1344)
-const SHOTS:=["charge","leap","blow"]
+# The charge (his pick, December 30): he launches, he storms, he strikes.
+const SHOTS:=["start","charge","blow"]
 const AT:={
  "charge":{"knee":Vector2(309,818),"shoulder":Vector2(600,384),"cannon":Vector2(500,640),"chest":Vector2(392,520)},
- "leap":{"elbow":Vector2(206,372),"chest":Vector2(372,522),"knee":Vector2(528,776),"head":Vector2(378,396),"foot":Vector2(214,950)},
+ "start":{"knee":Vector2(512,766),"shoulder":Vector2(236,492),"chest":Vector2(356,606)},
  "blow":{"stump":Vector2(206,680),"head":Vector2(386,360)}}
 # What opens in each round. The third is the last, then the shield is gone.
 const ROUNDS:=[
- {"charge":["knee","shoulder"],"leap":["elbow","knee"],"blow":["stump"]},
- {"charge":["shoulder","knee"],"leap":["chest","elbow","knee"],"blow":["stump"]},
- {"charge":["cannon","knee","shoulder"],"leap":["elbow","knee","head"],"blow":["head","stump"]}]
-const HARDER:={"charge":"chest","leap":"foot"} # one more on hard
+ {"start":["knee"],"charge":["shoulder","knee"],"blow":["stump"]},
+ {"start":["shoulder","knee"],"charge":["chest","shoulder","knee"],"blow":["stump"]},
+ {"start":["knee","shoulder"],"charge":["cannon","shoulder","knee"],"blow":["head","stump"]}]
+const HARDER:={"charge":"chest","start":"chest"} # one more on hard
 
 var level:=1
 var turn:=0 # which of the rounds

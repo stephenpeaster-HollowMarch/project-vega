@@ -6,11 +6,11 @@ extends CanvasLayer
 const Duel:=preload("res://src/duel.gd")
 const Tall:=preload("res://src/tall.gd")
 const MARKS:=preload("res://assets/duel/marks.png")
-const PICTURES:={"charge":preload("res://assets/duel/charge.webp"),"leap":preload("res://assets/duel/leap.webp"),"blow":preload("res://assets/duel/blow.webp"),"broken":preload("res://assets/duel/broken.webp"),"landed":preload("res://assets/duel/landed.webp")}
+const PICTURES:={"charge":preload("res://assets/duel/charge.webp"),"start":preload("res://assets/duel/start.webp"),"blow":preload("res://assets/duel/blow.webp"),"broken":preload("res://assets/duel/broken.webp"),"landed":preload("res://assets/duel/landed.webp")}
 # Camera for each shot: closeness from and to, its middle from and to, how long, how rough.
 const LENS:={
  "charge":[1.0,1.16,Vector2(378,690),Vector2(378,610),4.2,5.0],
- "leap":[1.14,1.0,Vector2(378,610),Vector2(378,672),4.6,1.5],
+ "start":[1.0,1.32,Vector2(378,672),Vector2(366,640),3.6,2.0],
  "blow":[1.0,1.15,Vector2(378,672),Vector2(350,680),3.4,2.5],
  "broken":[1.30,1.0,Vector2(330,760),Vector2(378,672),2.0,5.0],
  "landed":[1.22,1.02,Vector2(378,650),Vector2(378,672),1.6,8.0]}
@@ -115,7 +115,7 @@ func noises():
     sound.play("d_charge",-5,.7)
    Duel.Part.SHOT:
     sound.play("d_blast",-5,1.0+.08*d.shot)
-    if d.scene()=="charge": sound.play("stomp",-1,.8)
+    if d.scene() in ["start","charge"]: sound.play("stomp",-1,.8)
     if d.scene()=="blow": sound.play("heartbeat",0)
    Duel.Part.BROKEN:
     sound.play("d_blast",0,.8)
