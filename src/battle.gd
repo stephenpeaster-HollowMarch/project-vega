@@ -72,7 +72,7 @@ var drew_blade:=false
 # A trap in her lane always hurts, fewer of them can be bought, and a weapon core
 # takes runners down by itself. Off for older recordings.
 var bites:=false
-func armored()->bool: return fair and swords() and not drew_blade
+func armored()->bool: return warding() if warded else fair and swords() and not drew_blade
 func tank_fell(foe):
  if drops: cores.fall(self,foe.x,foe.y)
 # The test menu shows unfinished moves before they are approved.
@@ -163,6 +163,7 @@ func tick_special():
   special_end=time
   special_on=false
   lull=SWORD_LULL if swords() else LULL
+  if warded and swords() and ward==Ward.UP: lull=WARD_LOOK+.6
   coming=not swords() and preview and only_move>=0 or special.kind=="twins" and (big_guns() or preview)
 
 func land_special(share:float):
@@ -190,7 +191,105 @@ var down_at:=-10.0
 var melee:AttackCycle
 var go_soon:=false # the test menu skips his first round
 
+# THE SHIELD (Stephen, December 30). While he gets up and the sword grows, a
+# shield of blue energy grows out of his other arm, and he holds it before him.
+# Everyone fires at it and nothing gets through. He lowers it only to strike.
+# After a blow time slows down, she stands, and the weak spots on his body light
+# up one after the other, the last one the source of the shield on his arm. Tap
+# them all and it shatters: now he can be hurt, until he raises the next one.
+# Too slow, and he strikes back. What is cracked stays cracked.
+enum Ward { OFF, UP, SIGHTS, BROKEN }
+enum Spot { SHOULDER, KNEE, CHEST, CORE }
+const SPOTS:=[[Spot.SHOULDER,Spot.KNEE,Spot.CORE],[Spot.SHOULDER,Spot.KNEE,Spot.CORE],[Spot.SHOULDER,Spot.KNEE,Spot.CHEST,Spot.CORE]]
+const SPOT_TIME:=[3.0,2.5,2.0] # real seconds for each, easy, medium, hard
+const SIGHTS_IN:=.9 # the camera comes closer before the first one opens
+const SPOT_GAP:=.38
+const SIGHTS_OUT:=.7
+const SLOW:=.14 # how fast the world runs meanwhile
+const WARD_BACK:=3.9 # after a blow began: his film is over and the shield stands again
+const WARD_LOOK:=5.0 # and now the spots
+const LIFT:=1.6 # how long he takes to raise it
+const OPEN_TIME:=[18.0,15.0,12.0]
+const WARDS:=[2,2,3] # so many shields he has
+const WARD_BLOW:=.10 # what a late tap costs the squad
+const GRAZE:=.12 # he strikes and holds the shield low: hardly anything gets past
+const WARD_HP:=1.8 # and he has the health for more than one of them
+const PLACES:=240 # taps on the spots are recorded from here on
+var warded:=false # off for older recordings
+var ward:=Ward.OFF
+var ward_at:=-10.0 # when it broke
+var ward_up_at:=0.0 # when the next one stands
+var wards:=0 # how many he has raised
+var cracks:=0 # spots already hit on this shield
+var sights:=0.0 # real seconds since time slowed down
+var spot_from:=0.0 # when the open spot lit up, in the same seconds
+var spot_hit:=-10.0
+var spot_missed:=-10.0
+var last_spot:=-1
+var struck_since:=false # he has swung since the last try
+func warding()->bool: return swords() and (ward==Ward.SIGHTS or ward==Ward.UP and shield_held())
+# He holds it up, except from the moment he draws back until he has it up again.
+func shield_held()->bool: return ward==Ward.UP and not special_on and time>=raised_at()
+func raised_at()->float: return maxf(ward_up_at,special_at+WARD_BACK if special_at>down_at else 0.0)
+func aiming()->bool: return ward==Ward.SIGHTS
+func spots()->Array: return SPOTS[level]
+# The one that is lit now, or -1.
+func open_spot()->int:
+ return spots()[cracks] if aiming() and cracks<spots().size() and sights>=spot_from and spot_missed<0 else -1
+func spot_left()->float: return clampf(1-(sights-spot_from)/SPOT_TIME[level],0,1)
+func poke(spot:int):
+ if spot!=open_spot(): return
+ last_spot=spot
+ spot_hit=sights
+ cracks+=1
+ spot_from=sights+SPOT_GAP
+ bonus_points+=PASS_POINTS
+ if cracks==spots().size():
+  ward_at=time
+  spot_from=sights+SIGHTS_OUT
+func tick_ward(dt:float):
+ match ward:
+  Ward.UP:
+   if special_on: struck_since=true
+   if struck_since and shield_held() and time-special_at>=WARD_LOOK and boss_y>=LINE and not well_open() and boss>0:
+    ward=Ward.SIGHTS
+    struck_since=false
+    sights=0
+    spot_from=SIGHTS_IN
+    spot_hit=-10
+    spot_missed=-10
+    last_spot=-1
+  Ward.SIGHTS:
+   sights+=dt
+   if spot_missed>=0:
+    if sights-spot_missed>=SIGHTS_OUT:
+     ward=Ward.UP
+     lull=maxf(lull,1.2)
+   elif cracks>=spots().size():
+    if sights>=spot_from:
+     ward=Ward.BROKEN
+     ward_at=time
+     lull=maxf(lull,3.4)
+   elif sights-spot_from>=SPOT_TIME[level]:
+    # He was quicker. It costs soldiers, never a life.
+    spot_missed=sights
+    if recruits>1 and not shielded:
+     hit_x=stand()
+     var lost:=clampi(ceili(recruits*WARD_BLOW*tune.strike),1,recruits-1)
+     recruits-=lost
+     casualties+=lost
+  Ward.BROKEN:
+   if wards<WARDS[level] and time-ward_at>=OPEN_TIME[level] and not special_on:
+    ward=Ward.UP
+    wards+=1
+    cracks=0
+    ward_up_at=time+LIFT
+    struck_since=false
+    lull=maxf(lull,2.6)
+
 func is_down()->bool: return bout==Bout.DOWN
+# Nobody fires while he lies there. As soon as he moves, everyone does.
+func hushed()->bool: return is_down() and not (warded and down_for()>=RISES_AT)
 func swords()->bool: return bout==Bout.SWORD
 # Seconds since he went down, or -1.
 func down_for()->float: return time-down_at if bout!=Bout.GUNS else -1.0
@@ -216,7 +315,7 @@ func go_down():
 func rise_again():
  drew_blade=false
  bout=Bout.SWORD
- boss_max*=SWORD_HP*(SECOND_WIND_HP[level] if rally else 1.0)
+ boss_max*=SWORD_HP*(SECOND_WIND_HP[level] if rally else 1.0)*(WARD_HP if warded else 1.0)
  boss=boss_max
  lull=ROAR_TIME
  coming=false
@@ -226,6 +325,12 @@ func rise_again():
  melee.index=absi(hash([kills,roundi(time*60),13]))%AttackCycle.MELEE.size()
  melee.serial=2000
  temper(melee,[40,16,2][level])
+ if warded:
+  ward=Ward.UP
+  ward_up_at=0
+  wards=1
+  cracks=0
+  struck_since=false
  if belt:
   belt.set_empty(false)
   belt.relief(time)
@@ -941,6 +1046,9 @@ static func special_foe(foe:Foes.Foe)->bool: return foe.kind in [Foes.Kind.WALKE
 static func can_mark(foe:Foes.Foe)->bool: return special_foe(foe) and foe.y>=(MARK_FROM if hangs_back(foe) else RUNNER_FROM)
 
 func mark(index:int):
+ if index>=PLACES and index<RELEASE and aiming():
+  poke(index-PLACES)
+  return
  if index==RELEASE:
   marked=-1
   waiting_mark=-1
@@ -1235,7 +1343,8 @@ func cache_window()->CacheWindow:
 # The Dreadnought towers over the raiders, so it can be hit at any distance.
 func has_target()->bool:
  # Everyone holds their fire: he does not move any more.
- if is_down(): return false
+ if hushed() or aiming(): return false
+ if is_down() or warded and armored(): return true
  if armored() and aim_lane()==1 and head>=threats.size() and foes.active.is_empty(): return false
  # She fires as soon as anyone is on the bridge. Rounds that fall short do no harm.
  if fierce and (head<threats.size() or not foes.active.is_empty()): return true
@@ -1270,7 +1379,7 @@ func shoot():
  shot_number += 1
  firing_squad = recruits
  flash = FLASH_TIME
- fired_lane = aim_lane()
+ fired_lane = 1 if is_down() else aim_lane()
  impact_count = 0
  boss_damage = 0
  target = 327
@@ -1351,6 +1460,7 @@ func shoot():
    if stages>1 and hero==Hero.NYX: damage=roundi(damage*RAILGUN)
    if hazards: damage=roundi(damage*powers.boss_scale())
    if rolling(): damage=roundi(damage*EXPOSED)
+   if warded and swords() and ward==Ward.UP: damage=ceili(damage*GRAZE)
    boss_damage=mini(int(boss),damage)
    boss = maxf(0, boss - damage)
    if boss == 0:
@@ -1377,6 +1487,9 @@ func tick(dt: float):
  casualties=0
  wounds=0
  if shielded and (recruits>=SQUAD_BACK or not unbeaten): shielded=false
+ if warded and swords():
+  tick_ward(dt)
+  if aiming(): dt*=SLOW
  time += dt
  if opening!=Opening.NONE: tick_opening(dt)
  if not bare(): charge = minf(1, charge + dt * powers.charge_scale() / CHARGE_TIME)

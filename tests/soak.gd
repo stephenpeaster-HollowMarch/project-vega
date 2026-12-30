@@ -27,6 +27,7 @@ func _init():
   b.brews=n%3==0
   b.wears=n%3==0
   b.rally=n%2==0
+  b.warded=n%2==0
   b.shop=n%3!=1
   var sturdy:bool=n%5<3 # most runs keep her alive to see all three waves
   var next:=0.0

@@ -2,6 +2,7 @@ import cv2, numpy as np, glob, sys, os
 from multiprocessing import Pool
 D='/tmp/claude-0/s/083671405296/scratchpad/ideas/p2/'; P=200
 SC={'p4':.72,'sweep1':.89,'sweep2':.89,'chop1':.71*4/3,'chop2':.71*4/3,'lunge1':.877,'lunge2':.684,'lunge3':.877} # size of him in the clip against the standing clips
+LEAN=1. # how far from a slanting cut the blade is measured
 K=np.array([0,1.5,4,7,10.5,15.]); C=np.array([[8,18,205],[14,44,255],[34,92,255],[104,168,255],[196,232,255],[236,250,255.]]) # bgr, laser edge to core
 def key(f):
     a=cv2.imread(f).astype(np.float32); b,g,r=a[...,0],a[...,1],a[...,2]; mx=np.maximum(b,r); al=1-np.clip((g-mx-10)/120,0,1); g2=np.minimum(g,mx*1.02)
@@ -28,7 +29,7 @@ def write(a):
     p,i,f,b,full=a; s=SC.get(p,1); o,al=key(f); h,w=al.shape; H,W=h+2*P,w+2*P; O=np.zeros((H,W,3),np.float32); A=np.zeros((H,W),np.float32); O[P:P+h,P:P+w]=o; A[P:P+h,P:P+w]=al
     if b and b['cut'] and full:
         ax=b['ax']*b['side']; tip0=b['c']+b['ax']*(b['t1'] if b['side']==1 else b['t0']); base=b['c']+b['ax']*(b['t0'] if b['side']==1 else b['t1']); rim=9*s; n=np.array([-ax[1],ax[0]]); vs=np.arange(-70,71).astype(np.float32); pr=[]
-        en=np.array([1.,0]) if min(tip0[0],w-1-tip0[0])<min(tip0[1],h-1-tip0[1]) else np.array([0,1.]); lean=min(abs(n@en)/max(abs(ax@en),.2),2.5)*(b['hw']+rim)
+        en=np.array([1.,0]) if min(tip0[0],w-1-tip0[0])<min(tip0[1],h-1-tip0[1]) else np.array([0,1.]); lean=LEAN*min(abs(n@en)/max(abs(ax@en),.2),2.5)*(b['hw']+rim)
         for back in (6*s+lean,11*s+lean,16*s+lean):
             uu=np.linalg.norm(tip0-base)-back; L=base[None]+ax[None]*uu+n[None]*vs[:,None]; q=cv2.remap(al,L[None,:,0].astype(np.float32),L[None,:,1].astype(np.float32),cv2.INTER_LINEAR)[0]*(cv2.remap(o[...,2],L[None,:,0].astype(np.float32),L[None,:,1].astype(np.float32),cv2.INTER_LINEAR)[0]>205); z=q>.55; lo=hi=70
             while lo>0 and z[lo-1]: lo-=1

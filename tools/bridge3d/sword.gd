@@ -79,11 +79,11 @@ func prepare(b):
  if not due(b):
   if b.stage>0 or b.boss<=0 or b.time<1: drop()
   return
- for name in clips:
+ for name in needed(b):
   if players.has(name): continue
   var player:=VideoStreamPlayer.new()
   player.stream=load("res://stage/sword_%s.ogv"%name)
-  player.loop=name in ["wait","charge"]
+  player.loop=name in ["wait","charge","guard","march"]
   player.volume_db=-80
   player.modulate=Color(1,1,1,0)
   player.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -110,14 +110,45 @@ func drop():
 
 func length(name:String)->float: return clips[name].frames/RATE
 
+# With the shield he rises on another film, and has four more.
+const SHIELDED:=["rise2","guard","march","chop","sweep","charge","wait","lift","drop","shatter"]
+const PLAIN:=["rise","wait","chop","sweep","charge"]
+func needed(b)->Array: return SHIELDED if b.warded else PLAIN
+
+func behind_shield(b)->bool: return b.warded and shown in ["guard","march"]
+var at_feet:=Vector3.ZERO
+var tall_now:=1.0
+
+func ward_film(b)->Array:
+ var gone:float=b.down_for()
+ if gone<length("rise2")-.06: return ["rise2",gone]
+ if b.aiming():
+  if b.cracks>=b.spots().size(): return ["shatter",b.sights-b.spot_hit]
+  return ["guard",-1.0]
+ if b.ward==Battle.Ward.BROKEN:
+  var since:float=Battle.SIGHTS_OUT+b.time-b.ward_at
+  if since<length("shatter")-.06: return ["shatter",since]
+ if b.ward==Battle.Ward.UP:
+  if b.special_on:
+   if b.special.phase==b.special.Phase.WARNING and warned_for(b)<length("drop"): return ["drop",warned_for(b)]
+  elif b.shield_held(): return ["march" if b.boss_y<Battle.LINE-1 else "guard",-1.0]
+  elif b.raised_at()-b.time<length("lift"): return ["lift",length("lift")-(b.raised_at()-b.time)]
+ return []
+func warned_for(b)->float: return (b.special.warned-b.special.ticks_left)/60.0
+
 # Which film, and where in it. A place of -1 means it simply runs.
 func choose(b)->Array:
  var gone:float=b.down_for()
- if gone<length("rise")-.06: return ["rise",gone]
+ var lowered:=0.0
+ if b.warded:
+  var film:=ward_film(b)
+  if not film.is_empty(): return film
+  if b.ward==Battle.Ward.UP: lowered=length("drop")
+ elif gone<length("rise")-.06: return ["rise",gone]
  var cycle=b.special
  if b.special_on and cycle and cycle.phase==cycle.Phase.WARNING:
   var left:float=cycle.ticks_left/60.0
-  var been:float=(cycle.warned-cycle.ticks_left)/60.0
+  var been:float=maxf(0,(cycle.warned-cycle.ticks_left)/60.0-lowered)
   if cycle.kind=="charge": return ["charge" if left<STAMP else "wait",-1.0]
   if left>blow_of(cycle.kind)-HOLD[cycle.kind]: return [cycle.kind,minf(been,HOLD[cycle.kind])]
   return [cycle.kind,blow_of(cycle.kind)-left]
@@ -171,8 +202,11 @@ var lane:=0.0
 func show(b,at:Vector3,tall:float):
  var pick:=choose(b)
  if not players.has(pick[0]): return
- var frozen:bool=is_equal_approx(b.time,last)
- last=b.time
+ at_feet=at
+ tall_now=tall
+ # In slow motion the battle clock hardly moves, the clock of the spots does.
+ var frozen:bool=b.time+b.sights==last
+ last=b.time+b.sights
  var player:VideoStreamPlayer=players[pick[0]]
  if wanted!=pick[0]:
   wanted=pick[0]
@@ -180,7 +214,9 @@ func show(b,at:Vector3,tall:float):
   player.play()
   player.speed_scale=1.0
  var place:float=player.stream_position
- if pick[1]<0: player.paused=frozen
+ if pick[1]<0:
+  player.paused=frozen
+  player.speed_scale=.34 if b.aiming() else 1.0
  else:
   if not player.is_playing(): player.play()
   player.paused=frozen or place>pick[1]+.03

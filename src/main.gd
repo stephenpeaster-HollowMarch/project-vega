@@ -115,6 +115,7 @@ func draw_milestone():
 var lesson=preload("res://src/lesson.gd").new()
 var freeze_view=preload("res://src/freeze_view.gd").new()
 var pending_mark:=-1
+var pending_spot:=-1
 var pending_release:=false
 var pending_pick:=-1 # a tapped power-up, by its place on the belts
 # The last change of target, for the call-out, and where the finger was.
@@ -191,6 +192,7 @@ func begin_run():
  b.wears=b.fierce
  b.rally=b.fierce
  b.walks_in=b.fierce
+ b.warded=b.fierce
  b.unbeaten=dev.no_defeat
  if battlefield: battlefield.follow(270,10)
  x = 270
@@ -615,6 +617,7 @@ func select(index: int):
  b.wears=b.fierce
  b.rally=b.fierce
  b.walks_in=b.fierce
+ b.warded=b.fierce
  b.unbeaten=dev.no_defeat
  playing = false
  x = 270
@@ -677,11 +680,17 @@ func _physics_process(dt):
    if place==0 and pending_pick>=0: place=pending_pick+1
    var picked:=place>Battle.PICK and place<=Battle.RELEASE
    if place==0 and pending_release: place=Battle.RELEASE+1
+   if pending_spot>=0: place=Battle.PLACES+pending_spot+1
+   pending_spot=-1
    pending_mark=-1
    pending_release=false
    pending_pick=-1
    taps.append(place)
-   if place>0:
+   if place>Battle.PLACES and place<=Battle.RELEASE:
+    var had:int=b.cracks
+    b.mark(place-1)
+    if b.cracks>had: shoot_spot()
+   elif place>0:
     b.mark(place-1)
     var chosen=b.marked_foe()
     switched_back=b.marked<0 and not picked
@@ -750,7 +759,7 @@ func _physics_process(dt):
   if battlefield: reactions.gunfire.capture(b,x,battlefield)
   # He is beaten: her gun falls silent at once, or the last blow would hold its
   # muzzle flash on the screen.
-  var beaten:bool=b.is_down() or b.result!="" or b.stage>0 and b.time-b.cleared_at<1
+  var beaten:bool=b.hushed() or b.result!="" or b.stage>0 and b.time-b.cleared_at<1
   if beaten and not was_beaten: embers.clear()
   was_beaten=beaten
   queue_redraw()
@@ -948,10 +957,28 @@ func run_tip()->String:
   return "Build a squad on the left, then shoot the cache."
  return "Switch to center at the two-second warning."
 
+# Her shot at a weak spot, and one from each side of the squad. The world runs
+# slowly, so the rounds get a short way in battle time.
+func shoot_spot():
+ var to:Vector2=battlefield.spot_on_glass(b.last_spot)
+ var from:=[battlefield.muzzle_world(x,b.hero)]
+ for k in mini(b.recruits,4): from.append(battlefield.ally_muzzle_world(k))
+ for k in from.size():
+  reactions.gunfire.serial+=1
+  var nyx:bool=b.hero==Battle.Hero.NYX
+  embers.fire(battlefield.on_glass(from[k]),to,b.time+k*.002,.013,reactions.gunfire.serial,(Embers.Style.LEAD_PLASMA if nyx else Embers.Style.LEAD) if k==0 else (Embers.Style.PLASMA if nyx else Embers.Style.SQUAD),1.1,Color("c77dff") if nyx else Color("ffc93c"),false)
+
 const ENTRANCE_ROW:=752.0
 func steer(pos: Vector2, pressed: bool):
  # While she walks in and says her line, she is not listening yet.
  if b and b.entering(): return
+ # Time stands almost still: every tap is a shot at a weak spot.
+ if b and b.aiming() and playing:
+  if pressed:
+   var spot:int=battlefield.spot_at(b,pos)
+   if spot>=0: pending_spot=spot
+   else: sound.play("ui_back",-12,1.5)
+  return
  if pressed:
   drag_from=pos.y
   drag_row=formation.goal_row
@@ -1077,7 +1104,7 @@ func take(e):
   if click and e.pressed: sound.play("ui_move",-4)
   menu.handle(e)
   return
- if click and e.pressed and fighting() and b.charge>=1 and lesson.phase!=lesson.FROZEN and call_out.box().grow(9).has_point(e.position):
+ if click and e.pressed and fighting() and not b.aiming() and b.charge>=1 and lesson.phase!=lesson.FROZEN and call_out.box().grow(9).has_point(e.position):
   pending_skill=true
   get_viewport().set_input_as_handled()
   return
@@ -2477,8 +2504,10 @@ func _draw():
   battlefield.hurt_for=b.time-knock.at if knock.direct else -1.0
   draw_buttons()
   draw_gates()
-  slams.draw(self,b.time,b.time-marked_at<MARK_TIME)
-  draw_milestone()
+  # Nothing hangs in front of him while his weak spots are open.
+  if not b.aiming() and battlefield.near_him<.2:
+   slams.draw(self,b.time,b.time-marked_at<MARK_TIME)
+   draw_milestone()
   draw_rank()
   if b.shop: jackpot.draw(self,b,battlefield.on_glass(battlefield.actor_world(x,battlefield.row)+Vector3.UP*2.9) if in_3d() else Vector2(270,560),choosing_gate())
   show_lesson()

@@ -345,6 +345,7 @@ func listen(b):
  if b.stage==2 and seen.left>Battle.ROLL_TIME and b.strike_left<=Battle.ROLL_TIME and b.strike_left>0: play("drum",-4)
  seen.left=b.strike_left
  second_round(b)
+ shield_sounds(b)
  if b.boss>0 and not seen.boss:
   play(["stomp","queen","stomp"][b.stage],0)
   duck=8
@@ -465,14 +466,41 @@ func listen(b):
 # He goes down, the music sinks, and for a moment it is over. Then his eyes
 # light up. One cue each: battle seconds after the fall, sound, volume, pitch.
 const RISING:=[[0.0,"boom",-2,.8],[.12,"d_blast",-3,.9],[2.75,"stomp",0,.72],[2.85,"boom",-9,.6],[5.75,"lock",-6,.6],[6.0,"d_charge",-9,.7],[8.6,"h_laser",-6,.8],[9.3,"stomp",-4,.8],[10.6,"d_beam",-6,.8],[10.85,"dread_over",3,1.0],[13.9,"h_laser",-9,1.2]]
+# With the shield the sword and the light on his arm come up a little earlier.
+const RISING_SHIELD:=[[0.0,"boom",-2,.8],[.12,"d_blast",-3,.9],[2.75,"stomp",0,.72],[2.85,"boom",-9,.6],[5.75,"lock",-6,.6],[6.0,"d_charge",-9,.7],[7.9,"h_laser",-6,.8],[8.35,"well_charge",-5,1.35],[9.4,"stomp",-4,.8],[10.85,"dread_over",3,1.0],[11.2,"clink",-6,.7],[11.6,"clink",-5,.8],[12.0,"clink",-4,.9],[12.5,"wall_up",-1,1.15],[12.7,"freeze",-8,1.5]]
 var hush:=0.0
+# The shield: it rings under their fire, the spots tick while they close, every
+# hit rings a step higher, and it goes down like a window.
+func shield_sounds(b):
+ if not b.warded or not b.swords(): return
+ var was:Dictionary=seen.get("ward",{"state":0,"cracks":0,"spot":-1,"late":false,"ticks":0,"up":false,"shot":0,"warn":false})
+ var now:={"state":b.ward,"cracks":b.cracks,"spot":b.open_spot(),"late":b.spot_missed>=0,"ticks":floori(b.spot_left()*5),"up":b.shield_held(),"shot":b.shot_number,"warn":b.special_on}
+ seen.ward=now
+ if now.state==b.Ward.SIGHTS and was.state!=now.state: play("freeze",-2,1.1)
+ if was.state==b.Ward.SIGHTS and now.state==b.Ward.UP: play("lock",-4,1.2)
+ if now.spot>=0 and was.spot!=now.spot: play("lock",-3,1.35)
+ elif now.spot>=0 and now.ticks<was.ticks: play("tick",-5,1.0+.12*(5-now.ticks))
+ if now.cracks>was.cracks:
+  if b.cracks>=b.spots().size():
+   play("d_blast",0,1.1)
+   play("wall_down",1,1.35)
+   play("jackpot",-7,1.1)
+   duck=10
+  else:
+   play("cannons",-3,1.25)
+   play("gem",-2,.9+.18*b.cracks)
+ if now.late and not was.late:
+  play("hurt",-3,.8)
+  play("boom",-6,.9)
+ if now.up and not was.up and was.state!=0 and was.state!=b.Ward.SIGHTS: play("wall_up",-3,1.15)
+ if b.warding() and not b.aiming() and now.shot!=was.shot and now.shot%5==0: play("clink",-17,1.25+.05*(now.shot%4),.06)
 func second_round(b):
  var gone:float=b.down_for()
  hush=20.0 if gone>=0 and gone<b.DOWN_TIME-.1 else 0.0
  var before:float=seen.get("gone",-1.0)
  seen.gone=gone
  if gone<0 or before>gone: return
- for cue in RISING:
+ for cue in RISING_SHIELD if b.warded else RISING:
   if before<cue[0] and gone>=cue[0]: play(cue[1],cue[2],cue[3])
 
 # The world winds down with the music, and winds up again.

@@ -132,8 +132,22 @@ func follow(x:float,dt:float):
 # Offset the lens for impacts. Overlays move with it through the canvas, and
 # the curve depends only on battle time, so frozen frames stay frozen.
 func shake(offset:Vector2):
- cam.h_offset=-offset.x/(SCALE*ZOOM)
- cam.v_offset=offset.y/(SCALE*ZOOM)-CLOSE_LOW*close_up
+ jolt=Vector2(-offset.x,offset.y)/(SCALE*ZOOM)
+ aim_lens()
+
+# The camera comes close to her at the start, and to him while his weak spots
+# are open: the picture narrows and slides over, she stays where she is.
+var jolt:=Vector2.ZERO
+var near_him:=0.0
+const HIM_CLOSE:=.86
+func aim_lens():
+ cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(FOV)*.5)*540.0/960.0*lerpf(1,.60,close_up)*lerpf(1,HIM_CLOSE,near_him)))
+ var slide:=Vector2(0,-CLOSE_LOW*close_up)
+ if near_him>0:
+  var way:Vector3=boss.position+Vector3.UP*BOSS_HEIGHT*boss.scale.x*.44-cam.global_position
+  slide+=Vector2(way.dot(cam.global_basis.x),way.dot(cam.global_basis.y))*near_him
+ cam.h_offset=jolt.x+slide.x
+ cam.v_offset=jolt.y+slide.y
 
 func strip(st:SurfaceTool,y:float,end:float,left:float,right:float,l2:float,r2:float,color:Color,h:=0.0):
  var corners:=[world(left,y),world(right,y),world(l2,end),world(r2,end)]
@@ -1840,6 +1854,20 @@ func pose_boss(b:Battle):
   boss_row=anchor
   boss_focus=on_glass(boss.position+Vector3.UP*size*BOSS_HEIGHT*.60)
   land_sword(b)
+  var behind:bool=sword.behind_shield(b)
+  if b.warded:
+   if not spots: spots=Spots.new(self)
+   # In and out in real seconds, on the clock of the spots.
+   var close:=smoothstep(0,.75,b.sights) if b.aiming() else 0.0
+   if b.aiming() and b.cracks>=b.spots().size(): close=1.0
+   if not b.aiming(): close=1-smoothstep(0,.55,b.time-left_him)
+   else: left_him=b.time
+   if close!=near_him or close>0:
+    near_him=close
+    aim_lens()
+    boss_focus=on_glass(boss.position+Vector3.UP*size*BOSS_HEIGHT*.60)
+   if behind and b.warding(): boss_focus=on_glass(Spots.on_him(boss.position,BOSS_HEIGHT*size,Vector2(790,520)))
+   spots.sync(b,boss.position,BOSS_HEIGHT*size,behind,lamps)
   return
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
  boss_row=anchor
@@ -1849,6 +1877,18 @@ func pose_boss(b:Battle):
 
 const FRONT_ROW:=706.0
 const Sword:=preload("res://stage/sword.gd")
+const Spots:=preload("res://stage/spots.gd")
+var spots:Spots
+var left_him:=-10.0
+# Which weak spot is under a finger, or -1. The lit one is easy to hit.
+func spot_on_glass(spot:int)->Vector2: return on_glass(Spots.on_him(boss.position,BOSS_HEIGHT*boss.scale.x,Spots.PLACE[spot]))
+func spot_at(b:Battle,at:Vector2)->int:
+ var open:int=b.open_spot()
+ if open<0 or not spots: return -1
+ var tall:float=BOSS_HEIGHT*boss.scale.x
+ var middle:=on_glass(Spots.on_him(boss.position,tall,Spots.PLACE[open]))
+ var rim:=on_glass(Spots.on_him(boss.position,tall,Spots.PLACE[open]+Vector2(Spots.SIZE*846.7,0)))
+ return open if at.distance_to(middle)<=maxf(58,rim.x-middle.x+22) else -1
 # What his blows do to the road.
 var sword_blow:=-10.0
 var sword_down:=-10.0
@@ -2049,7 +2089,7 @@ func sync(b:Battle,x:float,formation):
  row=formation.row
  hero.position=actor_world(x,row)
  alternate.position=hero.position
- var beaten:bool=b.is_down() or b.result!="" or b.stage>0 and b.time-b.cleared_at<1
+ var beaten:bool=b.hushed() or b.result!="" or b.stage>0 and b.time-b.cleared_at<1
  var kick:=0.0 if beaten else pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
  # The hidden skeleton only steers the soft shadow under her, so it need not
  # move on every frame.
@@ -2079,8 +2119,7 @@ func sync(b:Battle,x:float,formation):
  var want:=smoothstep(-.35,.30,pose_for)*(1-smoothstep(b.POSE_TIME-.45,b.POSE_TIME,pose_for)) if b.entering() else 0.0
  if want!=close_up:
   close_up=want
-  cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(FOV)*.5)*540.0/960.0*lerpf(1,.60,close_up)))
-  cam.v_offset=-CLOSE_LOW*close_up
+  aim_lens()
  runway.sync(b,self)
  drop.sync(b,actor_world(Battle.WEAPON_SPOT.x,Battle.WEAPON_SPOT.y),hero.position+Vector3.UP*3.2)
  film.paint.set_shader_parameter("surge",surge)
