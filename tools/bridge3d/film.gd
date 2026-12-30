@@ -193,6 +193,41 @@ func run_on(now:float,kick:float)->bool:
  paint.set_shader_parameter("glow",kick)
  return true
 
+# Her fall in today's poses, drawn sharp: which drawing stands for which film
+# frame. The first three frames are still her stance.
+const FALLS:=[-1,-1,-1,0,0,1,1,1,2,2,3,3,4,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,8,9,10,11,11,11]
+var fall_sheet:Texture2D
+var fall_cuts:Dictionary={}
+func sink(now:float,frame:float)->bool:
+ if not sharp or who!="vega": return false
+ if fall_sheet==null:
+  fall_sheet=load("res://stage/vega_fall.png")
+  fall_cuts=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_fall.json"))
+ var at:=clampf(frame,0,FALLS.size()-1)
+ var pick:int=FALLS[int(at)]
+ if pick<0:
+  if not stand(now,0): return false
+  # Her knees give a little before the weapon slips.
+  paint.set_shader_parameter("sway",Vector2(-.004*at,1-.011*at))
+  return true
+ var cut:Array=fall_cuts.fall[pick]
+ var unit:float=TALL/float(fall_cuts.tall)
+ var size:=Vector2(fall_cuts.size[0],fall_cuts.size[1])
+ paint.set_shader_parameter("sheet",fall_sheet)
+ paint.set_shader_parameter("rect",Vector4(cut[0]/size.x,cut[1]/size.y,cut[2]/size.x,cut[3]/size.y))
+ paint.set_shader_parameter("box",Vector4(cut[4]*unit,-(cut[5]+cut[3])*unit,cut[2]*unit,cut[3]*unit))
+ paint.set_shader_parameter("plait",Vector4.ZERO)
+ paint.set_shader_parameter("fine",3.0)
+ paint.set_shader_parameter("glow",0.0)
+ # On her knees she breathes heavily, on the ground only faintly. Before that
+ # every drawing goes on sinking until the next one takes over.
+ var gone:=at-FALLS.find(pick)
+ var tall:=1-.012*gone
+ if pick in [5,6,7]: tall=1+.016*sin(at*1.15)-.004*gone
+ elif pick>=8: tall=1+.010*sin(at*1.15)
+ paint.set_shader_parameter("sway",Vector2(0,tall))
+ return true
+
 func enter(next:String):
  state=next
  since=0.0
@@ -207,14 +242,15 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  if fall>=0:
   # Two short white blinks as the last blow lands, then her own colours.
   paint.set_shader_parameter("burn",.9 if fall<.07 or (fall>.16 and fall<.23) else 0.0)
-  show_frame("fall",int(clampf(fall/FALL_TIME,0,1)*(clips.fall.frames.size()-1)))
+  var way_down:float=clampf(fall/FALL_TIME,0,1)*(clips.fall.frames.size()-1)
+  if not sink(now,way_down): show_frame("fall",int(way_down))
   return
  if stand_proud(effort):
   paint.set_shader_parameter("burn",0.0)
   tip=TIPS[who][0]
   enter("idle")
   return
- if cheer>=0 and cheer<WIN_TIME:
+ if cheer>=0 and cheer<WIN_TIME and clips.has("win"):
   paint.set_shader_parameter("burn",0.0)
   show_frame("win",int(cheer/WIN_TIME*clips.win.frames.size()))
   return
@@ -238,7 +274,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   # She buckles under a direct hit and catches herself.
   var bend:=sin(PI*clampf(hurt/.62,0,1))
   paint.set_shader_parameter("burn",1.0 if hurt<.03 else maxf(0,.75-hurt*2.2))
-  show_frame("fall",int(bend*BUCKLE[who]))
+  if not sink(now,bend*BUCKLE[who]): show_frame("fall",int(bend*BUCKLE[who]))
   return
  if hop>=0 and hop<HOP_TIME:
   var h:=hop/HOP_TIME

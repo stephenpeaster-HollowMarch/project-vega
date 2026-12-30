@@ -4,13 +4,13 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 S='/tmp/claude-0/s/083671405296/scratchpad/'
-def cut(path):
+def cut(path,apart=0):
     a=np.asarray(Image.open(path).convert('RGB')).astype(float); r,g,b=a[...,0],a[...,1],a[...,2]
     ref=np.median(a[900:1010,900:1010].reshape(-1,3),0)
     ex=g-np.maximum(r,b); full=ref[1]-max(ref[0],ref[2])
     al=1-np.clip((ex-full*.18)/(full*.62),0,1)
     # solid inside, only the outline is soft
-    lab,n=nd.label(al>.5); big=np.argmax(nd.sum(al>.5,lab,range(1,n+1)))+1; near=nd.binary_dilation(lab==big,iterations=3); al=al*near
+    lab,n=nd.label(al>.5); big=np.argmax(nd.sum(al>.5,lab,range(1,n+1)))+1; sizes=nd.sum(al>.5,lab,range(n+1)); keep=(lab==big)|((lab>0)&(sizes[lab]>apart) if apart else False); near=nd.binary_dilation(keep,iterations=3); al=al*near
     # green light in cloth and hair goes: green never more than the warmer of its neighbours
     warm=(r>g*1.05); cap=np.where(warm,np.minimum(g,b+(r-b)*.52),np.minimum(g,np.maximum(r,b))); c=np.dstack([r,cap,b])
     # behind a soft edge the ink of the outline
