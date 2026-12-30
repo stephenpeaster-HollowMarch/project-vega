@@ -41,7 +41,8 @@ func _init():
   var next:=0.0
   var goal:=270.0
   var bad:=""
-  while b.result=="" and b.time<620 and bad=="":
+  # Longer waves and rounds that start again take a careless player longer.
+  while b.result=="" and b.time<(900 if b.slow or b.duels else 620) and bad=="":
    if b.time>=next:
     next=b.time+rng.randf_range(.3,1.6)
     b.lane=rng.randi_range(0,2)

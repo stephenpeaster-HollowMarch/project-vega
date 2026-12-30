@@ -79,10 +79,13 @@ func run():
      fresh()
      game.x=stance
      scene.follow(stance,1)
+     # Full belts, so that every slot can be tapped.
+     game.b.belt.sparse=1.0
+     for side in [0,2]: for one in game.b.belt.tracks[side]: one.lap=-1
      game.b.belt.advance(second,0)
      var item=game.b.belt.tracks[lane][slot]
      var point:Vector2=scene.supply_target(lane,item.y)
-     if item.y<240 or item.y>600 or point.x<12 or point.x>528 or point.y>=620: continue
+     if item.hp<=0 or item.y<240 or item.y>600 or point.x<12 or point.x>528 or point.y>=620: continue
      var end:=76.0 if lane==0 else 464.0
      touch(0,point,true)
      assert(game.b.lane==lane and game.formation.goal==end)
