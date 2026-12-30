@@ -1,5 +1,5 @@
 # What happens around the UNLEASH button when it is full: drawn lightning,
-# drawn flames, the casing that bursts. Sources in art/effects/unleash.
+# and the shape of its glass. Sources in art/effects/unleash.
 import numpy as np, subprocess, tempfile, sys
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
@@ -31,11 +31,10 @@ def word(who):
     low=np.percentile(c,8,axis=0); print(who,np.percentile(low,[50,90,97,99.5]))
     # red: the letters, green: the inside of the glass
     w=np.clip((low-45)/90,0,1); w[:58]=0; w[119:]=0; w[:,:122]=0; w[:,438:]=0
-    m=Image.new('L',(530*4,177*4)); ImageDraw.Draw(m).polygon([(x*4,y*4) for x,y in ((82,28),(495,28),(503,37),(503,126),(470,152),(30,152),(23,143))],fill=255); m=np.asarray(m.resize((530,177),Image.LANCZOS))
-    Image.fromarray(np.dstack([(w*255).astype('uint8'),m,m*0])).save(U+who+'_unleash_word.png',optimize=True)
+    # green: the inside of the glass, blue: how far inside its golden edge (128 is the edge, 8 a pixel)
+    def poly(ps): m=Image.new('L',(530*4,177*4)); ImageDraw.Draw(m).polygon([(x*4,y*4) for x,y in ps],fill=255); return m
+    inner=np.asarray(poly(((85,31),(498,31),(506,39),(506,118),(474,150),(33,150),(26,141))).resize((530,177),Image.LANCZOS))
+    o=np.asarray(poly(((81,24),(505,24),(513,32),(513,121),(479,154),(30,154),(20,142))))>127; d=(nd.distance_transform_edt(o)-nd.distance_transform_edt(~o))/4; d=np.asarray(Image.fromarray(d.astype('float32')).resize((530,177),Image.BOX))
+    Image.fromarray(np.dstack([(w*255).astype('uint8'),inner,np.clip(128+d*8,0,255).astype('uint8')])).save(U+who+'_unleash_word.png',optimize=True)
 if __name__=='__main__':
-    word('vega'); word('nyx')
-    arcs()
-    f=frames('flames.mp4'); print(len(f),f[0].size)
-    save(flames:=sheet(loop(f,16,3),(140,60,700,460),560,400,True),'unleash_flames.png')
-    f=frames('burst.mp4'); save(sheet(loop(f,16,3),(16,30,816,450),640,336,False),'unleash_burst.png')
+    word('vega'); word('nyx'); arcs()

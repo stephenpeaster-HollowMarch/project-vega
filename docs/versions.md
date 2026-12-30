@@ -3,6 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 10:35 AM
+- New UNLEASH button: the glass is gray and a golden liquid fills it from the left, violet for Nyx. It sloshes when she runs
+- When it is ready, the button jumps up bigger, pulses, and drawn lightning breaks out of the glass
+- The dark box and the blue outline around the button are gone
+
 ## December 30, 10:07 AM
 - Hive Queen: her beams, acid and dive are crimson instead of green, and the red circles stay until the danger is over
 - No more fire explosion on you from blows that are not fire, like claws, saws and acid
