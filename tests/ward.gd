@@ -23,6 +23,15 @@ func keep(b):
  b.health=5
  b.lane=1
  b.stand_x=270
+# On easy a finished round gives a life back, on the others never.
+func mended(b):
+ var c:=fight(0)
+ while not c.aiming(): keep(c); c.tick(DT)
+ c.health=2
+ while c.aiming():
+  if c.open_spot()>=0: c.mark(Battle.PLACES+c.open_spot())
+  c.tick(DT)
+ assert(c.health==3 and c.bout_round==1,"no life back")
 func _init():
  for level in 3:
   var b:=fight(level)
@@ -89,6 +98,7 @@ func _init():
    guard+=1
   var all:=0
   for list in Battle.SPOTS[level]: all+=list.size()
+  if level==0: mended(b)
   assert(tapped==all-1 and seen.size()==3 and b.ward==Battle.Ward.BROKEN,"it did not break: %d of %d"%[tapped,all])
   var had:float=b.boss
   for i in 180: keep(b); b.tick(DT)

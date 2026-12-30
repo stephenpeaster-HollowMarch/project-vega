@@ -53,6 +53,7 @@ func run():
   if b.open_spot()>=0 and b.sights-b.spot_from>.5: game.pending_spot=b.open_spot()
   if b.charge>=1: press(game,Vector2(440,905))
   game._physics_process(1.0/60)
+ print("Run ended: ",game.b.result," at ",snappedf(game.b.time,.1)," wave ",game.b.stage+1," round ",game.b.bout," shield ",game.b.ward,"/",game.b.bout_round," boss ",roundi(game.b.boss),"/",roundi(game.b.boss_max)," squad ",game.b.recruits," health ",game.b.health," down at ",snappedf(game.b.down_at,.1))
  assert(game.b.stage==2 and switched>=2 and game.lesson.done and game.b.picked>=0)
  var file:=FileAccess.open(OS.get_cmdline_user_args()[0],FileAccess.WRITE)
  file.store_string(JSON.stringify({"build":"breakwater-03","hero":"VEGA","state":game.feedback.describe(game),"tick":game.history.size(),"inputs":game.history.get_string_from_ascii()},"",true,true))

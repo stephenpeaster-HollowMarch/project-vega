@@ -278,6 +278,10 @@ func tick_ward(dt:float):
      ward=Ward.UP
      lull=maxf(lull,1.2)
    elif cracks>=spots().size():
+    if sights>=spot_from and level==Level.EASY and health<5:
+     # The fight has more blows now. On easy a finished round mends a life.
+     health+=1
+     bonus="+1 HP"
     if sights<spot_from: pass
     elif last_round():
      ward=Ward.BROKEN
