@@ -118,6 +118,7 @@ var lesson=preload("res://src/lesson.gd").new()
 var freeze_view=preload("res://src/freeze_view.gd").new()
 var pending_mark:=-1
 var pending_spot:=-1
+var pending_hurry:=false # a tap on the chest
 var pending_volley:=-1 # which kind of special soldiers fires together
 var pending_release:=false
 var pending_pick:=-1 # a tapped power-up, by its place on the belts
@@ -709,6 +710,8 @@ func _physics_process(dt):
    if place==0 and pending_release: place=Battle.RELEASE+1
    if pending_spot>=0: place=Battle.PLACES+pending_spot+1
    if pending_volley>=0: place=b.heavies.TAP+pending_volley+1
+   if pending_hurry: place=Battle.HURRY+1
+   pending_hurry=false
    pending_spot=-1
    pending_volley=-1
    pending_mark=-1
@@ -719,6 +722,7 @@ func _physics_process(dt):
     var had:int=b.cracks
     b.mark(place-1)
     if b.cracks>had: shoot_spot()
+   elif place==Battle.HURRY+1: b.mark(place-1)
    elif place==b.heavies.TAP+1 or place==b.heavies.TAP+2: b.mark(place-1)
    elif place>0:
     b.mark(place-1)
@@ -900,13 +904,16 @@ func shake_at(seconds:float)->Vector2:
   if ago>=0 and ago<.5: trauma=maxf(trauma,(.85 if event.hurt and knock.direct else .28)*(1-ago/.5))
  var strike:float=seconds-b.orbital_at-Battle.ORBITAL_TIME
  if strike>=0 and strike<.7: trauma=maxf(trauma,1-strike/.7)
- if b.shop and b.stage>0 and not b.ranks.is_empty():
+ if b.showy and b.chest_age()>=b.CHEST_LANDS:
+  # It lands, it jolts, it bursts open.
+  var chest:float=b.chest_age()
+  for hit in [[b.CHEST_LANDS,.95,.45],[b.CHEST_OPENS+.05,.25,.2],[b.CHEST_OPENS+.33,.35,.2],[b.CHEST_OPENS+.62,.5,.25],[jackpot.lid_at(b),.9,.5],[jackpot.stop_at(b)+.18,.7,.4]]:
+   if chest>=hit[0] and chest<hit[0]+hit[2]: trauma=maxf(trauma,hit[1]*(1-(chest-hit[0])/hit[2]))
+ if b.shop and not b.showy and b.stage>0 and not b.ranks.is_empty():
   # The gold rattles the bridge, then it goes off.
   var show:float=jackpot.shown(b)
-  var push:float=jackpot.force_now(b,show)
-  if show>=jackpot.HIT and show<jackpot.burst(b): trauma=maxf(trauma,.55*push*jackpot.strain(b,show))
-  var after:float=jackpot.since_crack(b,show)
-  if after>=0 and after<.8: trauma=maxf(trauma,(.25+.7*push)*(1-after/.8))
+  if show>=jackpot.HIT and show<jackpot.BURST: trauma=maxf(trauma,.55*jackpot.power(b)*(show-jackpot.HIT)/(jackpot.BURST-jackpot.HIT))
+  elif show>=jackpot.BURST and show<jackpot.BURST+.8: trauma=maxf(trauma,(.25+.7*jackpot.power(b))*(1-(show-jackpot.BURST)/.8))
  var slam:float=seconds-marked_at-MARK_FALL
  trauma=maxf(trauma,maxf(slams.force(seconds),knock.force(seconds)))
  if slam>=0 and slam<.45: trauma=maxf(trauma,.95*(1-slam/.45))
@@ -1030,7 +1037,10 @@ func steer(pos: Vector2, pressed: bool):
  # The ability strip only reacts to a press. A drag that began on the
  # playfield keeps steering when the thumb slides over it.
  # A tap on the racing score sets it off at once.
- if pressed and b.shop and b.stage>0 and pos.y>190 and pos.y<400 and jackpot.shown(b)>jackpot.RUN+.3 and jackpot.shown(b)<jackpot.burst(b):
+ if pressed and b.showy and b.chest_age()>3.2 and b.chest_age()<jackpot.stop_at(b) and pos.y>90 and pos.y<590 and absf(pos.x-270)<190:
+  pending_hurry=true
+  return
+ if pressed and b.shop and not b.showy and b.stage>0 and pos.y>190 and pos.y<400 and jackpot.shown(b)>jackpot.RUN+.3 and jackpot.shown(b)<jackpot.BURST:
   jackpot.skip(b)
   return
  if in_3d() and pressed:

@@ -52,18 +52,13 @@ func sync(b,s,muzzle:Vector3):
  var after:float=b.time-b.blast_at
  if after>=0 and after<1.2: lamp(s.world(270,b.WELL_ROW)+Vector3.UP*2.5,20.0,2.0*exp(-after*3.4),HOLE)
  # The jackpot turns the whole bridge to gold.
- if b.shop and b.fierce and b.stage>0 and not b.ranks.is_empty():
+ if b.shop and b.fierce and b.stage>0 and not b.ranks.is_empty() and not b.showy:
   var age:float=Jackpot.shown(b)
   var force:float=Jackpot.power(b)
   var gold:=0.0
-  var tint:Color=GOLD
-  if b.showy:
-   force=Jackpot.force_now(b,age)
-   tint=Jackpot.LIGHTS[clampi(Jackpot.cracked(b,age)-1,0,3)]
-  if age>=Jackpot.RUN and age<Jackpot.burst(b): gold=.45*smoothstep(0,.3,age-Jackpot.RUN)+.9*force*pow(Jackpot.strain(b,age),1.5)*(.8+.2*sin(age*47))
-  var burst_for:float=Jackpot.since_crack(b,age)
-  if burst_for>=0 and age<Jackpot.hop(b): gold=maxf(gold,(2.6*exp(-burst_for*2.6)+.5)*force*(1-smoothstep(Jackpot.hop(b)-.6,Jackpot.hop(b),age))+.12)
-  lamp(s.coins.from,16.0+14*force,gold,tint)
+  if age>=Jackpot.RUN and age<Jackpot.BURST: gold=.45*smoothstep(0,.3,age-Jackpot.RUN)+.9*force*pow(clampf((age-Jackpot.HIT)/(Jackpot.BURST-Jackpot.HIT),0,1),1.5)*(.8+.2*sin(age*47))
+  elif age>=Jackpot.BURST and age<Jackpot.HOP: gold=(2.6*exp(-(age-Jackpot.BURST)*2.6)+.5)*force*(1-smoothstep(Jackpot.HOP-.6,Jackpot.HOP,age))+.12
+  lamp(s.coins.from,16.0+14*force,gold,GOLD)
  # The strike from orbit.
  var struck:float=b.time-b.orbital_at-b.ORBITAL_TIME
  if struck>=0 and struck<1.2: tube(s.world(270,330),s.world(270,520),13.0,1.7*exp(-struck*3.6),ORBIT)

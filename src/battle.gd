@@ -436,28 +436,34 @@ const GATE_AT:=6.0
 # First the knockout, then a slow celebration.
 const CHEER_REST:=6.6
 const REFILL:=2.5 # the belts fill again just before the next wave
-func rest()->float: return (CHEER_REST if fierce else 0.0)+((SHOW_REST if payout else SHOP_REST) if shop else 0.0)+(SHOW_MORE[ranks[-1]] if showy and shop and not ranks.is_empty() else 0.0)
-# The payout in steps (docs/payout.md): the golden score cracks open up to four
-# times, the better the rank the more often, and now and then a special soldier
-# is inside. The coins follow the rank alone, luck only decides about him.
+func rest()->float: return (CHEER_REST if fierce else 0.0)+((SHOW_REST if payout else SHOP_REST) if shop else 0.0)+(CHEST_MORE[ranks[-1]] if showy and shop and not ranks.is_empty() else 0.0)
+# The treasure chest after a boss (docs/payout.md, Stephen, December 30). It
+# falls from the sky, a tap opens it, and the better the rank the longer and
+# brighter it pays. A tap shortens the real waiting, not only the picture.
 var showy:=false
-const SHOW_MORE:=[3.2,1.9,.85,0.0] # for S, A, B and C
-const PRIZE_ODDS:=[45,30,20,10] # of a hundred
-const PRIZE_WAY:=1.75 # from the score to his place in the squad
-var prize:=-1
-var prize_at:=-10.0
+const CHEST_LANDS:=5.9 # seconds after he fell
+const CHEST_OPENS:=8.4 # by itself, if nobody taps
+const CHEST_POPS:=9.35 # after three jolts
+const CHEST_PAYS:=[9.23,7.38,5.54,3.69] # as long as its tune, for S, A, B and C
+const CHEST_REST:=3.0 # the last chord, and the coins fly to her
+const CHEST_MORE:=[12.7,10.85,9.0,7.15]
+const HURRY:=142 # how the tap is recorded
 
-func draw_prize():
- prize=-1
- if not showy or not elites or ranks.is_empty(): return
- var dice:=absi(hash(["prize",kills,roundi(time*60),stage]))
- if dice%100>=PRIZE_ODDS[ranks[-1]]: return
- var kind:=dice/100%2
- if heavies.count[kind]>=heavies.MOST: kind=1-kind
- if heavies.count[kind]>=heavies.MOST: return
- prize=kind
- # After the last crack, while the coins still lie there.
- prize_at=cleared_at+5.9+SHOW_MORE[ranks[-1]]+.5+PRIZE_WAY
+func chest_age()->float: return time-cleared_at if showy and shop and fierce and stage>0 and result=="" and not ranks.is_empty() else -1.0
+func hurry():
+ var age:=chest_age()
+ var to:=-1.0
+ if age>=3.25 and age<CHEST_LANDS-.5: to=CHEST_LANDS-.5
+ elif age>=CHEST_LANDS+.25 and age<CHEST_OPENS: to=CHEST_OPENS
+ elif age>=CHEST_POPS+.5 and age<CHEST_POPS+CHEST_PAYS[ranks[-1]]: to=CHEST_POPS+CHEST_PAYS[ranks[-1]]
+ if to<0: return
+ var won:=to-age
+ cleared_at-=won
+ stage_from-=won
+ boss_at-=won
+ foes.next_walker-=won
+ foes.next_runner-=won
+ belt.traps_from-=won
 
 # The coin shop. A fallen boss pays by rank, then the power gates cost coins,
 # two rows of them after the first boss and three after the second.
@@ -712,7 +718,6 @@ func advance_stage():
  close_wave()
  stage+=1
  cleared_at=time
- draw_prize()
  bout=Bout.GUNS
  special_on=false
  stage_from=time+(GATE_REST+rest()+(rows()-1)*ROW_TIME if hazards else STAGE_REST)
@@ -1099,6 +1104,9 @@ static func special_foe(foe:Foes.Foe)->bool: return foe.kind in [Foes.Kind.WALKE
 static func can_mark(foe:Foes.Foe)->bool: return special_foe(foe) and foe.y>=(MARK_FROM if hangs_back(foe) else RUNNER_FROM)
 
 func mark(index:int):
+ if showy and index==HURRY:
+  hurry()
+  return
  if elites and index>=heavies.TAP and index<heavies.TAP+2:
   heavies.volley(self,index-heavies.TAP)
   return
@@ -1602,9 +1610,6 @@ func tick(dt: float):
  tick_well(dt)
  tick_powers(dt)
  if drops: cores.tick(self,dt)
- if prize>=0 and time>=prize_at:
-  heavies.join(self,prize)
-  prize=-1
  if elites: heavies.tick(self,dt)
  # Overdrive or a weapon core: no runner gets past her fire.
  if fair and hero==Hero.VEGA and boost>0 or bites and cores.arm>=0:

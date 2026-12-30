@@ -12,8 +12,6 @@ const CRUMBLE:=1.05 # seconds from the foot of the digits to their head
 const COIN:=.46 # metres across, about as wide as her hand
 const METALS:=[Vector3(1.0,.68,.24),Vector3(.86,.90,.98),Vector3(.95,.50,.26),Vector3(.50,.54,.62)] # gold, silver, bronze, steel
 const UP:=Vector3(0,.9703,-.2419)
-# In steps: dull steel at first, then every crack turns the score into the next metal.
-const LADDER:=[Vector3(.50,.54,.62),Vector3(.95,.50,.26),Vector3(.66,.72,.84),Vector3(1.0,.68,.24),Vector3(1.0,.66,.22)]
 const LENS:=Vector3(0,.2419,.9703)
 var shapes:={}
 var mesh:=MultiMesh.new()
@@ -144,99 +142,139 @@ func spot_on(sign:String,i:int)->Vector3:
 func fill(b,stage):
  filled=b.cleared_at
  var many:int=MANY[b.ranks[-1]]
- var last:int=Jackpot.cracks(b)-1
- var first:float=Jackpot.CRACKS[0] if b.showy else Jackpot.BURST
  mesh.visible_instance_count=many
  var text:=Jackpot.spread(b.banked)
  var heart:Vector3=stage.actor_world(270,590)
  var grown:=sqrt(many/float(MANY[0]))
  var reach:=5.2*grown
  for i in many:
-  # Which crack it comes out of: each one brings the flood up to the next rank.
-  var wave:=last
-  if b.showy:
-   wave=0
-   while i>=MANY[3-wave]: wave+=1
-   grown=sqrt(MANY[3-wave]/float(MANY[0]))
-   reach=5.2*grown
   var n:=i%text.length()
   if text[n]==",": n=(n+1)%text.length()
   var spot:=spot_on(text[n],i)
   var start:=digits[n].transform*(spot-Vector3(0,0,rnd(i,4)*.28))
   # The lump it sits in goes when the line has reached it (digit.gdshader).
   var born:float=(spot.y+.5+.065+.07)/1.25*CRUMBLE+.05*rnd(i,5)
-  if b.showy: born=Jackpot.CRACKS[wave]-first+(born if wave==last else .28*rnd(i,5))
   var angle:=TAU*rnd(i,6)
   var out:=reach*pow(rnd(i,7),.72)
   var rest:=heart+Vector3(cos(angle)*out*1.25,0,sin(angle)*out*.62)
   # The pile: highest in the middle. What falls last lies on top.
   var hill:=1.15*grown*exp(-pow(out/(reach*.42),2))
-  var layer:=clampf((born/CRUMBLE if not b.showy else float(i)/many)*.75+.25*rnd(i,8),0,1)
+  var layer:=clampf(born/CRUMBLE*.75+.25*rnd(i,8),0,1)
   rest.y=.05+hill*layer
   var deep:=(1-layer)*clampf(hill/.35,0,1)
   var flight:=sqrt(2*maxf(.4,start.y-rest.y)/25.0)*lerpf(1.0,1.18,rnd(i,9))
   # The top of the pile leaves first.
-  var latest:float=Jackpot.hop(b)-first-FLY
-  var leave:=maxf(lerpf(Jackpot.call_at(b)-first,latest,clampf((1-layer)*.7+.3*rnd(i,10),0,1)),born+flight+.12)
+  var latest:float=Jackpot.HOP-Jackpot.BURST-FLY
+  var leave:=maxf(lerpf(Jackpot.CALL-Jackpot.BURST,latest,clampf((1-layer)*.7+.3*rnd(i,10),0,1)),born+flight+.12)
   mesh.set_instance_transform(i,Transform3D(Basis(start,Vector3(born,flight,minf(leave,latest)),Vector3(COIN*lerpf(.92,1.08,rnd(i,11)),rnd(i,12),deep)),rest))
 
-# Her rank falls out of the sky like a stamp.
-func rank_letter(b,age:float,stamp:float,steps:bool):
- var rank:int=b.ranks[-1]
- var fall:=clampf((age-stamp)/.17,0,1)
- var after:=maxf(0,age-stamp-.17)
- letter.mesh=shape_of(b.GRADES[rank])
- letter_paint.set_shader_parameter("metal",METALS[rank] if not steps else LADDER[4-rank])
- var big:float=lerpf(430,96 if not steps else 176-14*rank,fall*fall)*(1+.22*exp(-after*11)*cos(after*34)*float(fall>=1))
- var facing:=Basis(Vector3.RIGHT,UP,LENS)*Basis(Vector3.BACK,.5*(1-fall))*Basis(Vector3.UP,.30*sin(age*2.3)*float(fall>=1)+1.2*(1-fall))
- var spot:=Vector2(270,Jackpot.SCORE_AT.y-128*lerpf(.4,1,fall))
- var strain:=0.0 if steps else Jackpot.strain(b,age)
- if steps:
-  spot=Jackpot.SCORE_AT-Vector2(0,30)
-  letter_paint.set_shader_parameter("clock",age)
-  letter_paint.set_shader_parameter("heat",.35*exp(-after*5))
-  # In the end it turns to coins too.
-  letter_paint.set_shader_parameter("line",(age-Jackpot.hop(b)+.95)/.9*1.25-.07 if age>Jackpot.hop(b)-.95 else -1.0)
- var shake:=Vector2(sin(age*83),cos(age*97))*(pow(strain,1.4)*(4+8*Jackpot.power(b)))*(1-smoothstep(0,.25,age-Jackpot.BURST)) if not steps else Vector2.ZERO
- letter.transform=Transform3D(facing.scaled_local(Vector3.ONE*big/metre),at_glass(spot+shake*.6)+LENS*(1-fall)*9)
+# Out of the chest: up and over the rim, to both sides, as long as it pays. They
+# pile up left and right of it, and in the end they all fly to her.
+func fill_chest(b,box):
+ filled=b.cleared_at
+ var many:int=MANY[b.ranks[-1]]
+ mesh.visible_instance_count=many
+ var first:float=Jackpot.lid_at(b)
+ var lasts:float=Jackpot.stop_at(b)-first
+ var leave:float=Jackpot.call_at(b)-first
+ var latest:float=Jackpot.hop(b)-first-FLY
+ for i in many:
+  # A burst when the lid flies up, then an even stream to the last beat.
+  var born:float=.30*rnd(i,5) if i<many*.16 else lasts*(float(i)/many*.97+.03*rnd(i,5))
+  var side:=1.0 if rnd(i,6)>.5 else -1.0
+  var out:=box.size*(.62+1.15*pow(rnd(i,7),.8))
+  var hill:=box.size*.30*exp(-pow((out-box.size*1.0)/(box.size*.42),2))*float(i)/many
+  var rest:Vector3=box.place+Vector3(side*out,.05+hill*(.4+.6*rnd(i,8)),box.size*(rnd(i,9)-.35)*.95)
+  if rnd(i,13)<.22: rest=box.place+Vector3((rnd(i,14)-.5)*box.size*1.5,.05,box.size*(.55+.65*rnd(i,15)))
+  var start:Vector3=box.mouth+Vector3((rnd(i,16)-.5)*box.size*.5,0,box.size*.05)
+  var flight:=lerpf(.95,1.45,rnd(i,10))
+  var goes:=maxf(lerpf(leave,latest,clampf((1-float(i)/many)*.7+.3*rnd(i,11),0,1)),born+flight+.10)
+  mesh.set_instance_transform(i,Transform3D(Basis(start,Vector3(born,flight,minf(goes,latest)),Vector3(COIN*lerpf(1.0,1.2,rnd(i,17)),rnd(i,12),(1-float(i)/many)*.6)),rest))
 
-func sync(b,stage,chest:Vector3):
- var age:float=Jackpot.shown(b)
- var on:bool=b.shop and b.fierce and b.stage>0 and b.result=="" and not b.ranks.is_empty() and age>=Jackpot.RUN and age<Jackpot.hop(b)+1.0
- var steps:bool=b.showy
- var since:float=age-(Jackpot.CRACKS[0] if steps else Jackpot.BURST) if on else -1.0
- var over:float=age-Jackpot.burst(b) if on else -1.0 # since the last crack
- var gone:=over/CRUMBLE*1.25-.07
+func with_chest(b,stage,her:Vector3,box):
+ var age:float=b.chest_age()
+ var on:bool=age>=Jackpot.RUN and age<Jackpot.hop(b)+.4
+ var gone:=(age-Jackpot.call_at(b))/CRUMBLE*1.25-.07
  var whole:=on and gone<1.15
- var stamp:float=Jackpot.burst(b)+.42 if steps and on else Jackpot.HIT+.12
- # In steps her rank is the last word: it stands where the score stood.
- letter.visible=on and age>=stamp and (whole or steps and age<Jackpot.hop(b)-.05)
- if letter.visible: rank_letter(b,age,stamp,steps)
+ letter.hide()
+ for piece in digits: if not whole: piece.hide()
+ if whole:
+  if filled!=b.cleared_at: hang(stage)
+  var u:=clampf((age-Jackpot.RUN)/(Jackpot.HIT-Jackpot.RUN),0,1)
+  var come:=1-pow(1-clampf((age-Jackpot.RUN)/.35,0,1),3)
+  # It races up as always, then it moves up and makes room.
+  var up:=smoothstep(0,.32,age-Jackpot.HANG_UP)
+  var tall:=lerpf(lerpf(20,lerpf(78,112,u*u),come)*(1+.30*exp(-maxf(0,age-Jackpot.HIT)*9)*float(age>=Jackpot.HIT)),50.0,up)
+  write(Jackpot.counted(b,age),tall,Jackpot.SCORE_AT+Vector2(0,-190*up),0,age,1.4*u if age<Jackpot.HIT else 0.0)
+  for ink in [paint,letter_paint]:
+   ink.set_shader_parameter("clock",age)
+   ink.set_shader_parameter("heat",0.0)
+   ink.set_shader_parameter("line",gone if gone>-.07 else -1.0)
+ var chord:float=age-Jackpot.stop_at(b)-.18
+ if on and chord>=0:
+  # The last chord: her rank springs out of the light and stands there.
+  var rank:int=b.ranks[-1]
+  var grown:=1-exp(-chord*11)*cos(chord*17)
+  letter.mesh=shape_of(b.GRADES[rank])
+  letter_paint.set_shader_parameter("metal",[METALS[0],METALS[0],Vector3(.70,.52,1.0),Vector3(.45,.66,1.0)][rank])
+  letter_paint.set_shader_parameter("line",gone if gone>-.07 else -1.0)
+  var spot:=box.place+UP*(252.0/box.metre)+LENS*1.2
+  letter.transform=Transform3D((Basis(Vector3.RIGHT,UP,LENS)*Basis(Vector3.UP,.35*sin(age*2.1)+3.0*exp(-chord*6))).scaled_local(Vector3.ONE*132.0/box.metre*maxf(.01,grown)),spot)
+  letter.visible=gone<1.1
+  box.hold_star(spot,age,grown,1-smoothstep(0,.5,gone))
+ var since:float=age-Jackpot.lid_at(b)
+ if on and since>=0 and filled!=b.cleared_at: fill_chest(b,box)
+ for node in nodes:
+  node.visible=on and since>=0 and age<Jackpot.hop(b)+.001
+  if not node.visible: continue
+  node.material_override.set_shader_parameter("clock",since)
+  node.material_override.set_shader_parameter("her",her)
+
+var box:RefCounted
+func sync(b,stage,chest:Vector3):
+ if b.showy:
+  if not box: box=preload("res://stage/chest.gd").new(stage)
+  box.sync(b,stage)
+  with_chest(b,stage,chest,box)
+  return
+ var age:float=Jackpot.shown(b)
+ var on:bool=b.shop and b.fierce and b.stage>0 and b.result=="" and not b.ranks.is_empty() and age>=Jackpot.RUN and age<Jackpot.HOP+1.0
+ var since:=age-Jackpot.BURST
+ var gone:=since/CRUMBLE*1.25-.07
+ var whole:=on and gone<1.15
+ letter.visible=whole and age>=Jackpot.HIT+.12
  if not whole:
   for piece in digits: piece.hide()
  else:
   if filled!=b.cleared_at or since<0: hang(stage)
-  var force:float=Jackpot.force_now(b,age)
+  var force:float=Jackpot.power(b)
   var u:=clampf((age-Jackpot.RUN)/(Jackpot.HIT-Jackpot.RUN),0,1)
-  var strain:=Jackpot.strain(b,age)
-  var broke:=Jackpot.cracked(b,age)
-  var fresh:=exp(-maxf(0,Jackpot.since_crack(b,age))*5)*float(broke>0 and steps)
+  var strain:=clampf((age-Jackpot.HIT)/(Jackpot.BURST-Jackpot.HIT),0,1)
   # It flies in from far away, grows while it races, stops with a blow, and
   # then it can hardly hold together.
   var come:=1-pow(1-clampf((age-Jackpot.RUN)/.35,0,1),3)
-  var tall:=lerpf(20,lerpf(78,112,u*u),come)*(1+.30*exp(-maxf(0,age-Jackpot.HIT)*9)*float(age>=Jackpot.HIT))*(1+.26*fresh+.05*broke*float(steps))
-  var shake:=Vector2(sin(age*83),cos(age*97))*(pow(strain,1.4)*(4+8*force)+(1.6*u if age<Jackpot.HIT else 0.0))*(1-smoothstep(0,.25,over))
-  if over<0 or written=="": write(Jackpot.counted(b,age),tall,Jackpot.SCORE_AT+shake,sin(age*61)*.035*pow(strain,1.6)*(1+force),age,1.4*u if age<Jackpot.HIT else 0.0)
+  var tall:=lerpf(20,lerpf(78,112,u*u),come)*(1+.30*exp(-maxf(0,age-Jackpot.HIT)*9)*float(age>=Jackpot.HIT))
+  var shake:=Vector2(sin(age*83),cos(age*97))*(pow(strain,1.4)*(4+8*force)+(1.6*u if age<Jackpot.HIT else 0.0))*(1-smoothstep(0,.25,since))
+  if since<0 or written=="": write(Jackpot.counted(b,age),tall,Jackpot.SCORE_AT+shake,sin(age*61)*.035*pow(strain,1.6)*(1+force),age,1.4*u if age<Jackpot.HIT else 0.0)
   for ink in [paint,letter_paint]:
    ink.set_shader_parameter("clock",age)
-   ink.set_shader_parameter("heat",smoothstep(.25,1,strain) if not steps else clampf(maxf(smoothstep(.0,1,strain),.22*broke)+1.1*fresh,0,1.6))
-   if ink==paint or not steps: ink.set_shader_parameter("line",gone if over>=0 else -1.0)
-  paint.set_shader_parameter("metal",LADDER[broke] if steps else METALS[0])
+   ink.set_shader_parameter("heat",smoothstep(.25,1,strain))
+   ink.set_shader_parameter("line",gone if since>=0 else -1.0)
+  if letter.visible:
+   # Her rank falls out of the sky like a stamp.
+   var rank:int=b.ranks[-1]
+   var fall:=clampf((age-Jackpot.HIT-.12)/.17,0,1)
+   var after:=maxf(0,age-Jackpot.HIT-.29)
+   letter.mesh=shape_of(b.GRADES[rank])
+   letter_paint.set_shader_parameter("metal",METALS[rank])
+   var big:float=lerpf(430,96,fall*fall)*(1+.22*exp(-after*11)*cos(after*34)*float(fall>=1))
+   var facing:=Basis(Vector3.RIGHT,UP,LENS)*Basis(Vector3.BACK,.5*(1-fall))*Basis(Vector3.UP,.30*sin(age*2.3)*float(fall>=1)+1.2*(1-fall))
+   letter.transform=Transform3D(facing.scaled_local(Vector3.ONE*big/metre),at_glass(Vector2(270,Jackpot.SCORE_AT.y-128*lerpf(.4,1,fall))+shake*.6)+LENS*(1-fall)*9)
  if on and since>=0 and filled!=b.cleared_at: fill(b,stage)
  for node in nodes:
   # fill caps departure at HOP - FLY. Both shaders collapse the mesh
   # at arrival. Allow 1 ms for float rounding on the GPU.
-  node.visible=on and since>=0 and age<Jackpot.hop(b)+.001
+  node.visible=on and since>=0 and age<Jackpot.HOP+.001
   if not node.visible: continue
   node.material_override.set_shader_parameter("clock",since)
   node.material_override.set_shader_parameter("her",chest)

@@ -302,7 +302,6 @@ const VAULT:=Color(.70,.40,1.0)
 var beams:=MultiMesh.new()
 var beam_paint:=ShaderMaterial.new()
 var joiners:RefCounted
-var prize:RefCounted
 var coins:RefCounted
 var barrier:RefCounted
 var freed_at:=-1.0
@@ -2160,8 +2159,6 @@ func sync(b:Battle,x:float,formation):
  interlock(jet.burning() or siege.blasting>0)
  if thresher: thresher.burn(siege,b.time)
  coins.sync(b,self,hero.position+Vector3.UP*3.1)
- if b.showy and not prize: prize=preload("res://stage/prize.gd").new(self,soldier_quad(1.0))
- if prize: prize.sync(b,self)
  if power: power.sync(b,self,her_muzzle(b))
  if power and no_storm:
   for layer in [power.behind,power.before,power.floor_marks]: layer.visible_instance_count=0
