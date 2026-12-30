@@ -18,6 +18,7 @@ const BURN:=1.25 # seconds a blast takes to burn out
 const SCAR:=3.2 # seconds a crater stays
 # How long each of the twenty painted blast frames is held.
 const PACE:=[.012,.012,.016,.02,.025,.04,.05,.05,.05,.05,.06,.06,.07,.08,.09,.09,.10,.10,.12,.12]
+# Explosions drawn like the rest of the game (tools/art/toon_fire.py).
 var art:Texture2D=preload("res://stage/siege.png")
 var batch:=MultiMesh.new()
 var paint:=ShaderMaterial.new()

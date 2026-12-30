@@ -8,7 +8,7 @@ Rules
 - Every comment goes in this queue. Finish the item in work, then go from oldest
   to newest, or in groups when that is more efficient or items depend on each other. Only "front of the line" from Stephen jumps ahead.
 - Look here whenever an item is finished. Update this file in the same commit.
-- New art: several mockups or keyframes first, he chooses, then it is built.
+- NEW ART AND EFFECTS (Stephen, December 30, replaces mockups first): "Why not just give me options for new art effects. Generate several you think might be good and then present to me. Don't present me so much with concept art to choose from. Generate art that would actually go in the game and then let me decide what looks best." So: several FINISHED versions, running in the real game, filmed side by side with numbers, he picks. No concept sheets.
 - Codex works on speed, memory and size only, never on how things look.
 - RED IS ONLY FOR THINGS THAT HURT YOU (Stephen, December 29). Nothing good, nothing to pick up, is ever red.
 
@@ -157,7 +157,14 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 74. CARTOON, NOT REALISM (Stephen, in the chat, December 30, about the fireball at the boss's chop): "While I do want better graphics, I don't necessarily want realism per se. The explosion looks like a real fireball that I would see in real life. That's not what I'm going for. I want to keep our cartoonish aesthetics, but just have higher fidelity animations."
     - Redraw the explosion as a cel shaded one with ink edges and many frames. Then go through every other filmed or photo-like effect (fire weapon, burning enemies, smoke, dust) by the same rule.
 75. The same for the flamethrower upgrade of the guns (Stephen, in the chat, December 30): "It looks too realistic from a realism perspective. I want excellent graphics, but within the art style of the game." Done together with 74: explosion first, then the fire weapon, both in one drawn style.
+76. BULLETS, NOT FIREBALLS (Stephen, in the chat, December 30, on seeing the painted trails): "Vega is not shooting fireballs out of her gun unless she has the fire upgrade."
+    - She shoots TRACER BULLETS (Stephen, same day): "Vega is shooting tracer bullets." A thin bright streak of light with a glowing tip, a crisp small muzzle flash, metal sparks where it hits. No flames. Fire belongs to the fire upgrade alone.
 
+77. HIS PICK for the fire upgrade (December 30): the rolling stream "I like this fire effect", then the single drawn flame "I like this too. THIS IS THE RIGHT ART STYLE." The single flame is in, the rolling fireballs burn on the raiders. Drawn explosions in the same style are in.
+    - "Remove the bullet casings though": none while she has the fire upgrade. DONE.
+    - "Maybe smoke could come out of gun when using this upgrade." DONE, drawn, also for a moment after the fire runs out.
+78. OPTIONS FOR ALL EFFECTS, game ready (his words in the rules above). Several finished versions each, filmed in the game: tracers with muzzle flash, hits, explosions, smoke, boss lightning and lasers, shield, coins and pickups sparkle.
+79. BURNING ENEMIES TURN TO ASH (Stephen, in the chat, December 30): "If we are burning enemies with a flamethrower, they should have a unique death where they catch on fire and turn to ash." Goes with the fire upgrade. Only that weapon; the way the front row dies otherwise stays.
 Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798598528599-4.
 
 ## Later, he said so

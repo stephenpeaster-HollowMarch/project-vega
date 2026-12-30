@@ -78,8 +78,8 @@ void vertex() {
       float whole = (lead ? 168.0 : 104.0) * s;
       float out_now = clamp((far * f + 8.0 * s) / whole, 0.05, 1.0);
       float k = floor(rnd(seed, 9.0) * 3.999);
-      shape = 6.0; cell = vec4(0.5 * (1.0 - out_now), 96.0 * k / 688.0, 0.5 * out_now, 96.0 / 688.0);
-      box = vec2(whole * out_now * 0.5, whole * 96.0 / 512.0 * 0.5 * (lead ? 1.25 : 1.15));
+      shape = 6.0; cell = vec4(0.5 * (1.0 - out_now), 48.0 * k / 688.0, 0.5 * out_now, 48.0 / 688.0);
+      box = vec2(whole * out_now * 0.5, whole * 48.0 / 512.0 * 0.5 * (lead ? 1.25 : 1.35));
       spot = tip - dir * (whole * out_now * 0.5 - 6.0 * s);
      }
     } else if (plasma) { spot = tip - dir * 10.0 * s; box = vec2((lead ? 50.0 : 31.0) * s); alpha = 0.75; }
@@ -94,7 +94,7 @@ void vertex() {
      tint = plasma ? vec4(0.73, 0.64, 0.90, 1.0) : vec4(0.85, 0.83, 0.80, 1.0);
      alpha = 0.26 * (1.0 - t); add = 0.0;
     }
-   } else if (!plasma && !art_on) {
+   } else if (!plasma && !art_on && INSTANCE_CUSTOM.w < 1.5) {
     float t = age / CASING;
     if (t < 1.0) {
      vec2 leap = vec2(66.0 + 34.0 * rnd(seed, 7.0), -78.0 - 46.0 * rnd(seed, 8.0));
@@ -115,8 +115,8 @@ void vertex() {
     else if (part < 7.5) {
      if (art_on && !hit) {
       // The way the front row dies stays as it is: that flare is not painted over.
-      float k = min(floor(t * 5.6), 5.0);
-      shape = 6.0; cell = vec4(170.0 * k / 1024.0, 516.0 / 688.0, 170.0 / 1024.0, 170.0 / 688.0);
+      float k = min(floor(t * 8.0), 7.0);
+      shape = 6.0; cell = vec4(128.0 * k / 1024.0, 516.0 / 688.0, 128.0 / 1024.0, 128.0 / 688.0);
       float a = seed * TAU2; axis = vec2(cos(a), sin(a));
       box = vec2((lead ? 25.0 : 23.0) * s * (0.85 + 0.35 * t)); alpha = 1.0 - smoothstep(0.75, 1.0, t);
      } else if (plasma) { shape = 3.0; box = vec2((7.0 + 23.0 * sqrt(t)) * s); alpha = fade; }
@@ -166,11 +166,11 @@ void fragment() {
  else if (shape < 5.5) { float v = abs(at.y); a = smoothstep(1.0, 0.8, max(v, abs(at.x))); c = mix(vec3(0.45, 0.28, 0.06), vec3(1.0, 0.80, 0.32), smoothstep(0.75, 0.35, v)); }
  else {
   vec4 p = texture(art, cell.xy + clamp(at * 0.5 + 0.5, vec2(0.004), vec2(0.996)) * cell.zw);
-  // Gold rather than red for her, her own violet for Nyx.
+  // As painted for Vega, her own violet for Nyx.
   float bright = dot(p.rgb, vec3(0.34, 0.48, 0.18));
-  vec3 own = tint.b > tint.g ? mix(tint.rgb * 0.75, vec3(1.0), smoothstep(0.45, 0.95, bright)) : min(p.rgb * vec3(1.0, 1.20, 0.95), vec3(1.0));
+  vec3 own = tint.b > tint.g ? mix(tint.rgb * 0.75, vec3(1.0), smoothstep(0.45, 0.95, bright)) : p.rgb;
   c = own; a = p.a;
  }
  a *= tint.a;
- COLOR = vec4(c * a, a * (shape > 5.5 ? 0.70 : 1.0 - add * (shape < 0.5 ? 1.0 : 0.0)));
+ COLOR = vec4(c * a, a * (shape > 5.5 ? 0.94 : 1.0 - add * (shape < 0.5 ? 1.0 : 0.0)));
 }

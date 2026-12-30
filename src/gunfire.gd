@@ -49,11 +49,13 @@ func add(b,scene,muzzle:Vector3,delay:float,plasma:bool,lead:bool):
  serial+=1
  var from:Vector2=scene.on_glass(muzzle)
  if from.x<-80 or from.x>620: return
- if lead and not plasma and Embers.painted: scene.eject(b.time+delay,serial)
+ # A flamethrower throws no shells (Stephen, December 30).
+ var shells:bool=b.cores.arm!=b.cores.FIRE
+ if lead and not plasma and shells and Embers.painted: scene.eject(b.time+delay,serial)
  var style:int=Embers.Style.LEAD_PLASMA if plasma and lead else Embers.Style.PLASMA if plasma else Embers.Style.LEAD if lead else Embers.Style.SQUAD
  var tint:=(Color("c77dff") if plasma else Color("ffc93c")) if lead else (Color("6fd8ff") if plasma else Color("ffd77a"))
  var to:=goal(b,scene,muzzle,lead)
- embers.fire(from,to,b.time+delay,(PLASMA_TIME if plasma else TRACER_TIME)*(1.0 if lead else 1.15),serial,style,clampf(to.y/420.0,.55,1.2),tint)
+ embers.fire(from,to,b.time+delay,(PLASMA_TIME if plasma else TRACER_TIME)*(1.0 if lead else 1.15),serial,style,clampf(to.y/420.0,.55,1.2),tint,shells)
 
 # Where this round lands on the screen.
 func goal(b,scene,muzzle:Vector3,lead:bool)->Vector2:

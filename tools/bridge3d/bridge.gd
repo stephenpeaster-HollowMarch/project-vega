@@ -1860,7 +1860,8 @@ func panel(size:Vector2,paint:ShaderMaterial)->MeshInstance3D:
  node.material_override=paint
  return node
 
-const BLASTS:=preload("res://stage/siege.png")
+var BLASTS:Texture2D:
+ get: return siege.art
 const GATE_HIGH:=9.0
 func init_threats():
  for i in 3: walkers.append(Stalker.new(self,preload("res://stage/walker.glb"),"walk",WALKER_TALL))

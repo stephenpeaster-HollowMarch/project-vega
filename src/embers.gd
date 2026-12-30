@@ -56,8 +56,8 @@ func tick(now:float):
   if painted: paint.set_shader_parameter("art",load("res://assets/ui/gunfire.png"))
 
 # size: how large things look where the round lands, 1 at the front row.
-func fire(from:Vector2,to:Vector2,born:float,flight:float,seed_id:int,style:int,size:float,tint:Color):
+func fire(from:Vector2,to:Vector2,born:float,flight:float,seed_id:int,style:int,size:float,tint:Color,shells:=true):
  batch.set_instance_transform_2d(next,Transform2D(to-from,Vector2(size,style),from))
  batch.set_instance_color(next,tint)
- batch.set_instance_custom_data(next,Color(born,flight,fposmod(seed_id*.61803,1.0),seed_id%2))
+ batch.set_instance_custom_data(next,Color(born,flight,fposmod(seed_id*.61803,1.0),seed_id%2 if shells else 2))
  next=(next+1)%RING
