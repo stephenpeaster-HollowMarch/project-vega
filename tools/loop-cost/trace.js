@@ -2,7 +2,7 @@
 (() => {
   const proto=AudioBufferSourceNode.prototype
   const start=proto.start
-  let row, ctx, boundary, last, gaps
+  let row, ctx, boundary, last, gaps, firstBuffer, requested
   proto.start=function(when=0,offset=0,...args) {
     if(!row || !this.buffer || this.buffer.duration<10)
       return start.call(this,when,offset,...args)
@@ -10,6 +10,8 @@
     const t=ctx.currentTime
     if(!row.starts.length){
       const buffer=this.buffer
+      row.requestToStartMs=performance.now()-requested
+      firstBuffer=buffer
       const rate=buffer.sampleRate
       row.duration=buffer.duration
       row.rate=rate
@@ -36,12 +38,14 @@
       row.rateScale=this.playbackRate.value
       last=performance.now()
     }
+    row.sameBuffer=this.buffer===firstBuffer
     row.starts.push([offset,1000*(t-boundary),this.loop,this.loopStart])
     return start.call(this,when,offset,...args)
   }
   window.loopTrace={
     begin(name,expected){
       row={name,expected,starts:[]}
+      requested=performance.now()
       gaps=[]
       boundary=undefined
     },
@@ -56,6 +60,7 @@
       row.gaps=gaps
       const result=JSON.stringify(row)
       row=null
+      firstBuffer=null
       return result
     }
   }

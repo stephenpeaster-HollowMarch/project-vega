@@ -53,3 +53,64 @@ cannot establish a device speedup. No runtime patch is installed.
 The 102 unique OGG files under assets/audio total 6,201,403 bytes. Summing
 individual Python gzip level 9 lengths yields 6,074,812 bytes (2% smaller).
 This is a source audit, not incremental savings on a compressed pack.
+
+## Optional buffer sharing for long samples
+
+`reuse.py` creates a separate candidate loader from the exact reviewed
+Godot 4.7.2 single-thread release loader. It refuses unknown input and
+existing output files. Keep the original loader and test the copy locally.
+No build or deployment step applies this automatically.
+
+In this loader, both callers assign the buffer to a fresh Web Audio source
+node. They do not modify its PCM. Every start normally copies each channel
+to a temporary array and then into another AudioBuffer. Sharing the original
+decoded buffer for samples of at least ten seconds removes both copies.
+The battle track at 44.1 kHz has 5,065,106 stereo frames, so these explicit
+copies total 81,041,696 bytes per start. Browser-internal copies, retained
+memory and peak process memory are separate. Each source still owns its
+own timing, gain path and pitch controls. The existing Web restart at zero
+is preserved. Do not combine this comparison with the native-loop trials.
+
+After running stage.sh above, from the repository root:
+
+```bash
+set -eu
+out=$(mktemp -d "$PWD/build/buffer.XXXXXX")
+web="$d/build/web"
+python3 tools/loop-cost/reuse.py "$web/index.js" "$out/reuse.js"
+export CPU_RATE=1 CHROMIUM=/usr/bin/chromium MODE=stock
+unset CHECK_PCM TEST_LOADER
+for k in stock1 reuse1 reuse2 stock2; do
+  unset TEST_LOADER
+  if [[ $k == reuse* ]]; then export TEST_LOADER="$out/reuse.js"; fi
+  node tools/loop-cost/run.cjs "$web" >"$out/$k.log"
+done
+python3 tools/loop-cost/compare.py "$out"/{stock1,reuse1,reuse2,stock2}.log
+python3 tools/loop-cost/report.py "$out"/{stock1,reuse1,reuse2,stock2}.log
+export CHECK_PCM=1
+node tools/loop-cost/run.cjs "$web" >"$out/verify-stock.log"
+TEST_LOADER="$out/reuse.js" node tools/loop-cost/run.cjs "$web" >"$out/verify-reuse.log"
+grep '^CPU PCM ' "$out/verify-stock.log" >"$out/stock.txt"
+grep '^CPU PCM ' "$out/verify-reuse.log" >"$out/reuse.txt"
+cmp "$out/stock.txt" "$out/reuse.txt"
+```
+
+The check runs separately because copying and hashing every channel
+distorts the timing. It checks the input to the Web Audio graph before
+mixing. Initial timing runs from the probe request through entry to the
+first source start, including registration. Restart timing uses the audio
+clock at entry to the second start relative to the predicted end.
+
+Four muted unthrottled Chromium launches, stock / reuse / reuse / stock:
+
+| Track | First start ms, stock → reuse | Restart delay ms, stock → reuse |
+|---|---|---|
+| Menu | 715 → 591, 700 → 499 | 79 → 1, 201 → 10 |
+| Battle | 491 → 293, 464 → 457 | 30 → 10, 18 → 10 |
+| Boss | 509 → 438, 315 → 419 | 30 → 10, 39 → 1 |
+
+All twelve channel digests matched in two separate verification launches.
+Five of six maximum boundary frame gaps improved. One menu gap rose from
+83 to 87 ms. Keep this optional pending full-game pause, pitch, overlapping
+playback and device tests. This isolated probe cannot measure overall time
+from deployment to the first playable frame.
