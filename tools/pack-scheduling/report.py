@@ -20,13 +20,16 @@ def trial(root, label, checkpoints):
     assert sum(' BBSLICE ' in s for s in lines) == 163
     assert [int(s.split()[3]) for s in lines if ' BBSTEP 1 ' in s] == [0,1,2]
     start, = [float(s.split()[2]) for s in lines if ' BBBEGIN ' in s]
-    target = 10 if label.startswith(('delay','inflate')) else 0
+    target = 10 if label.startswith(('delay','inflate','warm','cold')) else 0
     assert target <= start < target + .2
     def stamp(prefix):
         t, = [int(s.split()[0]) for s in lines if s.split(' ',1)[1].startswith(prefix)]
         return t
     lead = stamp('BBGATE 1 ') - stamp('BBFETCH 1 13209335')
-    assert abs(lead) < 50 or ('BBGATE 1 true' in '\n'.join(lines)) == (lead > 0)
+    if label.startswith('warm'):
+        assert stamp('BBCOPY 1 ') < stamp('BBGATE 1 false') and lead > 0
+    else:
+        assert abs(lead) < 50 or ('BBGATE 1 true' in '\n'.join(lines)) == (lead > 0)
     combat = [f for f in frames[:first] if f[11] and not f[16] and (f[3] or f[4])]
     for f in combat:
         tick = round(f[2]*60)
