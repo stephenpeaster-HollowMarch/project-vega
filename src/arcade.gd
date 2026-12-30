@@ -1062,8 +1062,8 @@ func scene_words():
   # It swells and shrinks slowly, asking.
   var swell:=1+.05*sin(clock*3.4)
   var hue:=Color("7ff6ff").lerp(Color.WHITE,.35+.35*sin(clock*3.4))
-  text(Vector2(166,58-19*swell),"CONTINUE?",38*swell,Color(hue,1-gone))
-  digit(str(number() if coin_at<0 else held_at),Vector2(352,40),(.45 if coin_at>=0 else .75+.25*pow(1-beat,2))*(1-gone),.40*(1.0 if coin_at>=0 else 1+.14*pow(1-beat,6)))
+  text(Vector2(166,70-19*swell),"CONTINUE?",38*swell,Color(hue,1-gone))
+  digit(str(number() if coin_at<0 else held_at),Vector2(346,74),(.45 if coin_at>=0 else .75+.25*pow(1-beat,2))*(1-gone),.32*(1.0 if coin_at>=0 else 1+.14*pow(1-beat,6)))
  if act==Act.RISE: return
  for i in 10: pen.draw_rect(Rect2(0,396+i*16,416,17),dark(.72*smoothstep(0,6,i)))
  if act==Act.PANT and fmod(clock,1.0)<.62: text(Vector2(208,402),"PRESS START" if paid() else "INSERT COIN",32,Color("8ffcff") if not paid() else Color("a8ff9a"))

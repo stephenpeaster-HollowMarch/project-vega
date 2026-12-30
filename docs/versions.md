@@ -3,6 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 11:45 AM
+- When she is down you take a step back: the picture shrinks into the arcade cabinet, and the countdown runs on its monitor
+- The coin goes into the machine, the green button starts, and you dive back into the glass
+- All cabinet buttons are on the monitor now: difficulty, menu and comment. You can tap them or choose them with the joystick
+
 ## December 30, 10:59 AM
 - Overdrive on Vega: new drawn lightning that strikes the road beside her, lights it and leaves small burn marks. The pale glow and the rings around her are gone
 - Leaderboard name: up goes toward A, down goes toward Z
