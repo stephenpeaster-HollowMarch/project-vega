@@ -221,13 +221,8 @@ func chest(b):
   play("step%d"%(1+mini(LADDER-1,int(ring/(Jackpot.hop(b)-Jackpot.call_at(b)-Jackpot.FLIGHT)*LADDER))),-7,1.0,.012)
  chest_at=age
 
-# The mortar's shot: DEV, Sounds, has them all until one is chosen. The last is the old one.
-const MORTARS:=["mortar_a","mortar_b","mortar_c","mortar_d","mortar"]
-const MORTAR_LOUD:=[-3,-3,-3,-3,-9]
-var mortar:=3
-func shell_lands(hurt:bool):
- if mortar==4: play("boom",-6 if hurt else -16,1.0,.08)
- else: play("mortar_hit",-3 if hurt else -8,1.0,.07)
+# The howitzer (Stephen, December 30), and the shell when it lands.
+func shell_lands(hurt:bool): play("mortar_hit",-3 if hurt else -8,1.0,.07)
 
 # A new line cuts off the last one.
 func cut_off(names:Array):
@@ -469,7 +464,7 @@ func listen(b):
   seen.orbital=b.orbital_at
   play("orbital",-2)
   duck=9
- if b.foes.shells.size()>seen.shells: play(MORTARS[mortar],MORTAR_LOUD[mortar],1.0,.05)
+ if b.foes.shells.size()>seen.shells: play("mortar_d",-3,1.0,.05)
  seen.shells=b.foes.shells.size()
  # A runner sets out: three bells, lower for the left lane, higher for the right.
  for foe in b.foes.active:

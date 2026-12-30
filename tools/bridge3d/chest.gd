@@ -7,13 +7,14 @@ const Jackpot:=preload("res://src/jackpot.gd")
 const MODEL:=preload("res://stage/chest.glb")
 const UP:=Vector3(0,.9703,-.2419)
 const LENS:=Vector3(0,.2419,.9703)
-const WIDE:=212.0 # on the picture, in layout pixels
-const FOOT:=506.0 # where it stands on the picture
+const WIDE:=216.0 # on the picture, in layout pixels
+const FOOT:=462.0 # where it stands on the picture
 const BLUE:=Color("3f8dff")
 const VIOLET:=Color("a45cff")
 const GOLD:=Color("ffc21f")
 const SEA:=Color("27d8d2")
-const PEARL:=Color("fff0b8")
+# The darker rim that belongs to each of them, so gold never turns green.
+const RIMS:={GOLD:Color("ff8a00"),VIOLET:Color("6a25e8"),SEA:Color("0b8fd0"),BLUE:Color("1a48e0")}
 # Colours of the beams for S, A, B and C: the middle one, the two beside it, the two that fold in.
 const TINTS:=[[GOLD,SEA,VIOLET],[GOLD,VIOLET,BLUE],[VIOLET,BLUE,BLUE],[BLUE,BLUE,BLUE]]
 const MAIN:=[GOLD,GOLD,VIOLET,BLUE] # her rank, from the first glow of the strips
@@ -129,6 +130,16 @@ func hang(stage):
  metre=stage.on_glass(place+Vector3.RIGHT).x-stage.on_glass(place).x
  size=WIDE/metre
 
+# How high over its foot a height on the picture is.
+var risen:={}
+func reach_up(stage,y:float)->float:
+ var key:=roundi(y)
+ if not risen.has(key):
+  var up:=0.0
+  while up<60 and stage.on_glass(place+Vector3.UP*up).y>y: up+=.1
+  risen[key]=up
+ return risen[key]
+
 func put(node:MeshInstance3D,at:Vector3,wide:float,tall:float,angle:float,foot:bool):
  var right:=Vector3.RIGHT*cos(angle)-UP*sin(angle)
  var up:=UP*cos(angle)+Vector3.RIGHT*sin(angle)
@@ -145,15 +156,17 @@ func sync(b,stage):
  shadow.visible=showing
  for node in beams+ribbons+shots+[star,sky]: node.hide()
  if not showing: return
- if age<b.CHEST_LANDS or metre<=0: hang(stage)
+ if age<b.CHEST_LANDS or metre<=0:
+  risen.clear()
+  hang(stage)
  var rank:int=b.ranks[-1]
  var tint:Color=MAIN[rank]
  var open_at:float=Jackpot.lid_at(b)
  var stop:float=b.CHEST_POPS+b.CHEST_PAYS[rank]
- var pays:=age>=open_at and age<stop
+ var pays:bool=age>=open_at and age<stop
  var run:=clampf((age-open_at)/(stop-open_at),0,1)
- var since:=age-b.CHEST_LANDS
- var knock:=beat(age-b.CHEST_POPS) if age>=b.CHEST_POPS and age<stop else 0.0
+ var since:float=age-b.CHEST_LANDS
+ var knock:float=beat(age-b.CHEST_POPS) if age>=b.CHEST_POPS and age<stop else 0.0
  # --- the way it stands: falls, lands hard, breathes, jolts, dances, leaps away
  var lift:=0.0
  var squash:=0.0
@@ -166,7 +179,7 @@ func sync(b,stage):
   if since<.5: lift=.9*absf(sin(PI*clampf((since-.10)/.30,0,1)))*(1-since)*float(since>.10)
  var lifted:=0.0 # the lid, in radians
  var glow:=0.0
- var power:=.55+.35*sin(age*5.2)
+ var power:=.42+.30*sin(age*5.2)
  if age>=b.CHEST_OPENS and age<b.CHEST_POPS:
   var u:float=(age-b.CHEST_OPENS)/(b.CHEST_POPS-b.CHEST_OPENS)
   # Three jolts, each stronger than the last one.
@@ -179,9 +192,9 @@ func sync(b,stage):
    lifted=.20*hard*maxf(0,sin(PI*minf(1,t/.7)))
    squash=-.10*hard*sin(PI*minf(1,t/.55))+.12*hard*exp(-maxf(0,t-.55)*12)*float(t>.55)
   glow=.35+.65*u
-  power=1.0+1.0*u
+  power=.7+.6*u
  elif age>=b.CHEST_POPS:
-  power=1.7
+  power=1.25
   glow=1.0
   if age<open_at:
    # Top rank: it dances under the fireworks before the lid gives way.
@@ -229,15 +242,14 @@ func sync(b,stage):
 # The night falls, rays turn, and the light rises until the last chord.
 func behind(b,stage,age:float,rank:int,tint:Color,open_at:float,stop:float,last:float,run:float):
  var ink_sky:ShaderMaterial=sky.material_override
- var high:=26.0
- var back:=place-Vector3(0,0,size*.75)
- var middle:=back+Vector3.UP*high*.36
+ var back:=place-Vector3(0,0,size*1.55) # behind the open lid
  var span:=Vector2(900.0/metre,1500.0/metre)
  sky.transform=Transform3D(Basis(Vector3.RIGHT*span.x,Vector3.UP*span.y,Vector3.BACK),back+Vector3.UP*size*.4)
  sky.show()
- var strong:float=[.95,.72,.55,.42][rank]
- var night:=smoothstep(-.3,.5,age-b.CHEST_LANDS)*(1-smoothstep(last-1.1,last-.4,age))
+ var strong:float=[1.0,.80,.62,.46][rank]
+ var night:float=smoothstep(-.3,.5,age-b.CHEST_LANDS)*(1-smoothstep(last-1.1,last-.4,age))
  ink_sky.set_shader_parameter("tint",tint)
+ ink_sky.set_shader_parameter("rim",RIMS[tint])
  ink_sky.set_shader_parameter("size",span)
  ink_sky.set_shader_parameter("foot",size*.4)
  ink_sky.set_shader_parameter("clock",age)
@@ -247,7 +259,7 @@ func behind(b,stage,age:float,rank:int,tint:Color,open_at:float,stop:float,last:
 
 func light(b,age:float,rank:int,open_at:float,stop:float,run:float,knock:float):
  var t:=age-open_at
- var fade:=1-smoothstep(b.CHEST_REST-1.3,b.CHEST_REST-.75,age-stop)
+ var fade:float=1-smoothstep(b.CHEST_REST-1.3,b.CHEST_REST-.75,age-stop)
  var half:=open_at+(stop-open_at)*.48
  var long:=1150.0/metre
  var many:int=[5,5,3,1][rank]
@@ -265,6 +277,7 @@ func light(b,age:float,rank:int,open_at:float,stop:float,run:float,knock:float):
   if rank==0 and age<stop: hue=TINTS[0][(pair+int((age-open_at)*BEATS/2))%3] if t>2.2 else hue
   var wide:float=size*[.50,.36,.34][pair]*(1+.10*knock+.55*exp(-born*8))
   paint.set_shader_parameter("tint",hue)
+  paint.set_shader_parameter("rim",RIMS[hue])
   paint.set_shader_parameter("clock",age+i*.37)
   paint.set_shader_parameter("grown",clampf(born/.20,0,1.06))
   paint.set_shader_parameter("solid",fade*(1.0 if pair==0 else .92))
@@ -275,7 +288,7 @@ func light(b,age:float,rank:int,open_at:float,stop:float,run:float,knock:float):
   var paint:ShaderMaterial=ribbons[i].material_override
   paint.set_shader_parameter("clock",t)
   paint.set_shader_parameter("wide",size)
-  paint.set_shader_parameter("tall",430.0/metre)
+  paint.set_shader_parameter("tall",400.0/metre)
   paint.set_shader_parameter("tint",TINTS[rank][1])
   paint.set_shader_parameter("solid",smoothstep(0,.2,t)*(1-smoothstep(-.12,0,age-stop)))
   ribbons[i].transform=Transform3D(Basis.IDENTITY,mouth+LENS*.8)

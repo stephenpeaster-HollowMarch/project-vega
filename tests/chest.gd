@@ -1,0 +1,64 @@
+extends SceneTree
+const Battle=preload("res://src/battle.gd")
+const Jackpot=preload("res://src/jackpot.gd")
+const DT:=1.0/60
+# The treasure chest: it waits its time for every rank, a tap opens it and later
+# ends it, what is waited less comes off everything that follows, and the coins
+# and the rank never change by it.
+func after_boss(rank:int)->Battle:
+ var b:=Battle.new(0,true)
+ for flag in ["swift","second_wind","guns","fair","bites","drops","rally","warded","elites","shop","payout","showy"]: b.set(flag,true)
+ b.fierce=true
+ b.stages=3
+ b.hazards=true
+ b.set_level(1)
+ b.opening=Battle.Opening.NONE
+ b.set_assault(true)
+ b.set_fierce(true)
+ b.recruits=60
+ b.time=60
+ b.advance_stage()
+ b.ranks[-1]=rank
+ b.cleared_at=b.time
+ b.stage_from=b.time+b.GATE_REST+b.rest()+(b.rows()-1)*b.ROW_TIME
+ b.boss_at=b.stage_from+b.STAGE_LENGTH
+ b.foes.begin(b.stage_from,b.tune.pace)
+ return b
+
+func _init():
+ var lengths:=[]
+ for rank in 4:
+  var b:=after_boss(rank)
+  var coins:int=b.coins
+  # Nobody taps: it opens by itself, plays to its end, and only then the gates.
+  assert(is_equal_approx(b.rest(),b.CHEER_REST+b.SHOW_REST+b.CHEST_MORE[rank]))
+  assert(Jackpot.hop(b)<b.rest() and Jackpot.hop(b)>b.rest()-.6,"the gates come %.2f, the coins are in at %.2f"%[b.rest(),Jackpot.hop(b)])
+  assert(Jackpot.lid_at(b)>=b.CHEST_POPS and Jackpot.lid_at(b)<Jackpot.stop_at(b))
+  lengths.append(b.CHEST_PAYS[rank])
+  # Now with taps, as fast as one can: score, open, end.
+  var gap:float=b.boss_at-b.stage_from
+  var walker:float=b.foes.next_walker-b.stage_from
+  var ticks:=0
+  while b.since_clear()<0:
+   if ticks%6==0: b.mark(b.HURRY)
+   b.health=5
+   b.tick(DT)
+   ticks+=1
+   assert(ticks<3000)
+  assert(ticks/60.0<9.5,"with taps it still takes %.1f s"%(ticks/60.0))
+  assert(ticks/60.0>6.0,"a tap skipped too much: %.1f s"%(ticks/60.0))
+  assert(b.ranks[-1]==rank and b.coins==coins and is_equal_approx(b.boss_at-b.stage_from,gap) and is_equal_approx(b.foes.next_walker-b.stage_from,walker))
+  print("SABC"[rank]," untouched ",snappedf(b.CHEST_POPS+b.CHEST_PAYS[rank]+b.CHEST_REST,.1)," s, with taps ",snappedf(ticks/60.0,.1)," s")
+ assert(lengths[0]>lengths[1] and lengths[1]>lengths[2] and lengths[2]>lengths[3])
+ # A tap at any other time does nothing.
+ var c:=after_boss(2)
+ for age in [0.0,2.0,6.0,8.6,9.4]:
+  c.time=c.cleared_at+age
+  var was:float=c.cleared_at
+  c.hurry()
+  assert(c.cleared_at==was,"a tap at %.1f"%age)
+ # Older recordings know nothing of it.
+ c.showy=false
+ assert(c.chest_age()<0 and is_equal_approx(c.rest(),c.CHEER_REST+c.SHOW_REST))
+ print("chest ok")
+ quit()

@@ -182,34 +182,41 @@ func fill_chest(b,box):
   # A burst when the lid flies up, then an even stream to the last beat.
   var born:float=.30*rnd(i,5) if i<many*.16 else lasts*(float(i)/many*.97+.03*rnd(i,5))
   var side:=1.0 if rnd(i,6)>.5 else -1.0
-  var out:=box.size*(.62+1.15*pow(rnd(i,7),.8))
-  var hill:=box.size*.30*exp(-pow((out-box.size*1.0)/(box.size*.42),2))*float(i)/many
+  var out:float=box.size*(.62+1.15*pow(rnd(i,7),.8))
+  var hill:float=box.size*.30*exp(-pow((out-box.size*1.0)/(box.size*.42),2))*float(i)/many
   var rest:Vector3=box.place+Vector3(side*out,.05+hill*(.4+.6*rnd(i,8)),box.size*(rnd(i,9)-.35)*.95)
   if rnd(i,13)<.22: rest=box.place+Vector3((rnd(i,14)-.5)*box.size*1.5,.05,box.size*(.55+.65*rnd(i,15)))
   var start:Vector3=box.mouth+Vector3((rnd(i,16)-.5)*box.size*.5,0,box.size*.05)
   var flight:=lerpf(.95,1.45,rnd(i,10))
   var goes:=maxf(lerpf(leave,latest,clampf((1-float(i)/many)*.7+.3*rnd(i,11),0,1)),born+flight+.10)
-  mesh.set_instance_transform(i,Transform3D(Basis(start,Vector3(born,flight,minf(goes,latest)),Vector3(COIN*lerpf(1.0,1.2,rnd(i,17)),rnd(i,12),(1-float(i)/many)*.6)),rest))
+  mesh.set_instance_transform(i,Transform3D(Basis(start,Vector3(born,flight,minf(goes,latest)),Vector3(COIN*lerpf(1.45,1.75,rnd(i,17)),rnd(i,12),(1-float(i)/many)*.6)),rest))
 
 func with_chest(b,stage,her:Vector3,box):
  var age:float=b.chest_age()
  var on:bool=age>=Jackpot.RUN and age<Jackpot.hop(b)+.4
- var gone:=(age-Jackpot.call_at(b))/CRUMBLE*1.25-.07
+ # The score crumbles when the chord falls, her rank when the coins are gone.
+ var gone:float=(age-Jackpot.stop_at(b)-.18)/CRUMBLE*1.7-.07
+ var fading:float=(age-Jackpot.call_at(b)-.30)/CRUMBLE*1.25-.07
  var whole:=on and gone<1.15
  letter.hide()
  for piece in digits: if not whole: piece.hide()
  if whole:
-  if filled!=b.cleared_at: hang(stage)
+  if age<Jackpot.HANG_UP or box.metre<=0: hang(stage)
+  else:
+   # From here it hangs right over the chest, in front of the night behind it.
+   from=box.place
+   from.y+=box.reach_up(stage,Jackpot.SCORE_AT.y)
+   metre=stage.on_glass(from+Vector3.RIGHT).x-stage.on_glass(from).x
   var u:=clampf((age-Jackpot.RUN)/(Jackpot.HIT-Jackpot.RUN),0,1)
   var come:=1-pow(1-clampf((age-Jackpot.RUN)/.35,0,1),3)
   # It races up as always, then it moves up and makes room.
   var up:=smoothstep(0,.32,age-Jackpot.HANG_UP)
-  var tall:=lerpf(lerpf(20,lerpf(78,112,u*u),come)*(1+.30*exp(-maxf(0,age-Jackpot.HIT)*9)*float(age>=Jackpot.HIT)),50.0,up)
-  write(Jackpot.counted(b,age),tall,Jackpot.SCORE_AT+Vector2(0,-190*up),0,age,1.4*u if age<Jackpot.HIT else 0.0)
+  var tall:=lerpf(lerpf(20,lerpf(78,112,u*u),come)*(1+.30*exp(-maxf(0,age-Jackpot.HIT)*9)*float(age>=Jackpot.HIT)),54.0,up)
+  write(Jackpot.counted(b,age),tall,Jackpot.SCORE_AT+Vector2(0,-196*up),0,age,1.4*u if age<Jackpot.HIT else 0.0)
   for ink in [paint,letter_paint]:
    ink.set_shader_parameter("clock",age)
    ink.set_shader_parameter("heat",0.0)
-   ink.set_shader_parameter("line",gone if gone>-.07 else -1.0)
+   if ink==paint: ink.set_shader_parameter("line",gone if gone>-.07 else -1.0)
  var chord:float=age-Jackpot.stop_at(b)-.18
  if on and chord>=0:
   # The last chord: her rank springs out of the light and stands there.
@@ -217,11 +224,11 @@ func with_chest(b,stage,her:Vector3,box):
   var grown:=1-exp(-chord*11)*cos(chord*17)
   letter.mesh=shape_of(b.GRADES[rank])
   letter_paint.set_shader_parameter("metal",[METALS[0],METALS[0],Vector3(.70,.52,1.0),Vector3(.45,.66,1.0)][rank])
-  letter_paint.set_shader_parameter("line",gone if gone>-.07 else -1.0)
-  var spot:=box.place+UP*(252.0/box.metre)+LENS*1.2
+  letter_paint.set_shader_parameter("line",fading if fading>-.07 else -1.0)
+  var spot:Vector3=box.place+UP*(236.0/box.metre)+LENS*1.2
   letter.transform=Transform3D((Basis(Vector3.RIGHT,UP,LENS)*Basis(Vector3.UP,.35*sin(age*2.1)+3.0*exp(-chord*6))).scaled_local(Vector3.ONE*132.0/box.metre*maxf(.01,grown)),spot)
-  letter.visible=gone<1.1
-  box.hold_star(spot,age,grown,1-smoothstep(0,.5,gone))
+  letter.visible=fading<1.1
+  box.hold_star(spot,age,grown,1-smoothstep(0,.5,fading))
  var since:float=age-Jackpot.lid_at(b)
  if on and since>=0 and filled!=b.cleared_at: fill_chest(b,box)
  for node in nodes:

@@ -171,7 +171,7 @@ func with_chest(canvas,b,age:float,her:Vector2):
  var wait:float=age-b.CHEST_LANDS-.45
  if wait>0 and age<b.CHEST_OPENS:
   var beat:=.5+.5*sin(wait*7.5)
-  var at:=Vector2(270,533)
+  var at:=Vector2(270,487)
   var grow:=1-exp(-wait*12)*cos(wait*19)
   canvas.draw_set_transform(at,0,Vector2.ONE*grow*(1+.05*beat))
   canvas.reactions.glow(canvas,Vector2.ZERO,Vector2(330,120),Color(1,.8,.25,.30+.25*beat))
@@ -186,9 +186,9 @@ func with_chest(canvas,b,age:float,her:Vector2):
   var done:=age>=stop+.55
   var value:=roundi(b.coins_won*clampf((age-lid)/(stop+.55-lid),0,1))
   var kick:=1+.25*exp(-(age-stop-.55)*7) if done else 1.0
-  canvas.reactions.glow(canvas,Vector2(270,534),Vector2(260,90),Color(.03,.02,.10,.55))
-  coin(canvas,Vector2(270-breadth(value,40)*.5-22,534),38*kick,age*(1.4 if not done else .4))
-  number(canvas,Vector2(270+14,534),value,40*kick)
+  canvas.reactions.glow(canvas,Vector2(270,486),Vector2(260,90),Color(.03,.02,.10,.55))
+  coin(canvas,Vector2(270-breadth(value,40)*.5-22,486),38*kick,age*(1.4 if not done else .4))
+  number(canvas,Vector2(270+14,486),value,40*kick)
  var ring_in:=clampf((age-call_at(b)-FLIGHT)/(hop(b)-call_at(b)-FLIGHT),0,1)
  if ring_in>0 and ring_in<1: canvas.reactions.glow(canvas,her,Vector2.ONE*(150+50*sin(age*46)),Color(1,.8,.3,.45))
  elif age>=hop(b): canvas.reactions.glow(canvas,her,Vector2.ONE*(200+300*(age-hop(b))),Color(1,.85,.4,.8*maxf(0,1-(age-hop(b))/.45)))

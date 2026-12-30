@@ -99,7 +99,7 @@ func did(g,row:Array,foes:int,was:bool):
   "fill": assert(b.recruits==b.cap() and b.health==5 and b.charge==1)
   "unbeaten": assert(g.dev.no_defeat!=was and b.unbeaten==g.dev.no_defeat)
   "fall": assert(b.health==0 and b.result=="Vega fell")
-  "mortar": assert(g.sound.mortar==row[3] and g.dev.in_use==row[3])
+  "chest": assert(b.showy and b.ranks[-1]==row[3] and b.chest_age()>=0 and b.chest_age()<b.CHEST_LANDS)
   "move","hive","yard": assert(b.preview and b.only_move==row[3] and b.stage=={"move":0,"hive":1,"yard":2}[row[2]])
   "sword": assert(b.go_soon and b.stage==0)
   "film": assert(g.dev_finish and b.stage==0)

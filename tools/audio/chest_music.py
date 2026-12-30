@@ -3,7 +3,7 @@
 130 beats a minute, F sharp minor (at home in all our music), a fat bass on every
 beat, loud at once and to the end, coins rattling all the time, a climb in the
 last bar, then a dead stop and one bright chord. The better the rank, the longer
-it runs and the more plays along: C 2 bars, B 3, A 4, S one bar of fireworks and 4.
+it runs and the more plays along: C 3 bars, B 4, A 5, S one bar of fireworks and 5.
 chest_music.py <folder>  writes chest_land, chest_shake, chest_c, _b, _a, _s, chest_end
 """
 import sys,os,subprocess,wave
@@ -81,7 +81,7 @@ def run(bars,rank,intro):
     y+=(pad*duck)*.95+echo(mel,S16*3,.24,2)*(.35+.65*duck)+coins*.13
     save('chest_'+'cbas'[rank],y)
 if __name__=='__main__':
-    run([2,3],0,0); run([0,2,3],1,0); run([0,1,2,3],2,0); run([0,1,2,3],3,1)
+    run([0,2,3],0,0); run([0,1,2,3],1,0); run([0,1,0,2,3],2,0); run([0,1,0,2,3],3,1)
     # It falls out of the sky, hits the bridge, and says: look what is here.
     y=np.zeros(int(2.1*SR)); put(y,boom(1.2),.0,1.0); t=T(.35); put(y,flt(rng.normal(size=len(t)),'low',2600)*np.exp(-t/.07),0,.7)
     for k in range(5): put(y,clink(),.02+.05*k,.5*.7**k)

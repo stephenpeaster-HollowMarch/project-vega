@@ -64,3 +64,10 @@ Middle everywhere 16 to 17. Switched off one at a time: screen colours, lightnin
 
 ### After an update
 30 MB were loaded again although hardly anything had changed: code and pictures shared pieces. Code has its own small pieces now (53 pieces).
+
+### After both cures, real fights on his phone (December 30, 4:29 to 4:33 PM)
+- Start with programs built ahead: menus built -> first picture 833 ms, before 3,705. 171 of 178 ready. The whole start 8.8 s, of it about 4 s for 58.6 MB of the update. Without a download it should be under 5 s, to be shown by the next one.
+- Overdrive, first use of the session: longest picture 115 ms, before 575. The 43 ms at its end are gone (3 uses, nothing at that place).
+- What is left in a fight: single pictures of 250 to 580 ms, nearly all of it our own work, at moments where 72 programs were met for the first time (10, 5, 15, 21, 10 and 11 in the six pieces). They are remembered now. The next session must show them gone. An update that changes shaders brings some of them back once: think of a rehearsal behind the menu.
+- Two pictures of 288 and 130 ms in overdrive with hardly any work of our own, just before the boss came. Not explained yet, the second riddle of this kind.
+- Everyday: his screen runs at up to 100 pictures a second, middle 10 to 15 ms, the slowest 5 percent 17 to 24 ms, overdrive against the boss 34 ms with up to 322 things drawn. That is the next steady cost to look at.

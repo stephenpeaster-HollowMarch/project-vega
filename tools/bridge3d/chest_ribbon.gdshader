@@ -14,7 +14,8 @@ vec2 way(float q) {
  float turn = floor(q), u = fract(q);
  if (mod(turn, 2.0) < 0.5) return vec2(side * sin(u * 6.2831853 * 1.25) * wide * (0.22 + 0.34 * u), u * tall * 0.86);
  float a = u * 6.2831853;
- return vec2(side * sin(a) * wide * 1.35 * (1.0 - 0.15 * cos(a)), tall * (0.86 - 0.30 * (1.0 - cos(a)) * 0.5 - 0.10 * sin(a) * sin(a)));
+ // A heart: up over both shoulders, down to the lid, and back.
+ return vec2(side * sin(a) * wide * 1.30 * (1.0 + 0.20 * cos(a)), tall * (0.86 - 0.62 * (1.0 - cos(a)) * 0.5 + 0.16 * abs(sin(a)) * step(a, 3.1416 * 2.0)));
 }
 void vertex() {
  along = UV.y;

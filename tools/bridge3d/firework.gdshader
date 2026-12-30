@@ -7,7 +7,7 @@ uniform float age = -1.0; // 0 to 1
 uniform float still; // 1: the finished picture, turning (behind her rank)
 uniform float shift;
 vec3 turned(vec3 c, float k) { // other colours for the next one
- return k < 0.5 ? c : k < 1.5 ? c.brg : mix(c, vec3(dot(c, vec3(0.33))) * vec3(1.25, 1.05, 0.55), 0.75);
+ return k < 0.5 ? c : k < 1.5 ? mix(c, vec3(dot(c, vec3(0.33))) * vec3(0.75, 1.15, 1.35), 0.70) : mix(c, vec3(dot(c, vec3(0.33))) * vec3(1.25, 1.05, 0.55), 0.75);
 }
 void fragment() {
  vec2 p = (UV - 0.5) * 2.0;

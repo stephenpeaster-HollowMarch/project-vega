@@ -444,9 +444,9 @@ var showy:=false
 const CHEST_LANDS:=5.9 # seconds after he fell
 const CHEST_OPENS:=8.4 # by itself, if nobody taps
 const CHEST_POPS:=9.35 # after three jolts
-const CHEST_PAYS:=[9.23,7.38,5.54,3.69] # as long as its tune, for S, A, B and C
+const CHEST_PAYS:=[11.08,9.23,7.38,5.54] # as long as its tune, for S, A, B and C
 const CHEST_REST:=3.0 # the last chord, and the coins fly to her
-const CHEST_MORE:=[12.7,10.85,9.0,7.15]
+const CHEST_MORE:=[14.55,12.7,10.85,9.0]
 const HURRY:=142 # how the tap is recorded
 
 func chest_age()->float: return time-cleared_at if showy and shop and fierce and stage>0 and result=="" and not ranks.is_empty() else -1.0

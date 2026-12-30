@@ -249,23 +249,9 @@ func open_dev():
  queue_redraw()
 
 # The shot and the shell coming down, before he decides.
-func try_mortar(which:int):
- var now:int=sound.mortar
- sound.mortar=which
- sound.play(sound.MORTARS[which],sound.MORTAR_LOUD[which])
- sound.shell_lands(true)
- sound.mortar=now
-
 func dev_choice(what:String,value:int):
  if what=="ask":
   sound.play("ui_pick",-4)
-  if value>=0: try_mortar(value)
-  return
- if what=="mortar":
-  sound.mortar=value
-  dev.in_use=value
-  if save_records: FileAccess.open("user://mortar.txt",FileAccess.WRITE).store_string(str(value))
-  sound.play("powerup",-6)
   return
  sound.play("ui_move" if what in ["close","comment"] else "powerup",-4)
  if what in ["close","comment"]: dev.hide()
@@ -296,6 +282,7 @@ func dev_choice(what:String,value:int):
    b.result="Vega fell"
    finish_time=0
   "spawn": dev_spawn(value)
+  "chest": dev_chest(value)
   "film":
    dev_jump(0,true)
    b.second_wind=false
@@ -330,6 +317,27 @@ func dev_jump(stage:int,to_boss:bool):
  if to_boss: b.obstacle_stage=stage
  knock.stops=true
  sound.reset(b)
+
+# The payout right away, as if the Dreadnought had just fallen.
+func dev_chest(rank:int):
+ dev_jump(0,true)
+ b.showy=true
+ b.recruits=maxi(b.recruits,60)
+ b.threats.clear()
+ b.head=0
+ b.advance_stage()
+ b.ranks[-1]=rank
+ b.banked=[48210,41870,34450,21980][rank]
+ b.wave_score=b.banked
+ b.coins=b.PURSE[rank]
+ b.coins_won=b.coins
+ b.cleared_at=b.time-2.4
+ b.stage_from=b.cleared_at+b.GATE_REST+b.rest()+(b.rows()-1)*b.ROW_TIME
+ b.boss_at=b.stage_from+b.STAGE_LENGTH
+ b.foes.begin(b.stage_from,b.tune.pace)
+ b.belt.traps_from=b.stage_from
+ jackpot.cut=0
+ jackpot.high=39000
 
 func dev_spawn(what:int):
  var now:float=b.time
@@ -473,8 +481,6 @@ func _ready():
   var kept:=FileAccess.get_file_as_string("user://volume.txt").split_floats(" ")
   if kept.size()==2: sound.set_levels(clampf(kept[0],0,1),clampf(kept[1],0,1))
  if save_records and FileAccess.file_exists("user://films.txt"): films=FileAccess.get_file_as_string("user://films.txt")!="0"
- if save_records and FileAccess.file_exists("user://mortar.txt"): sound.mortar=clampi(int(FileAccess.get_file_as_string("user://mortar.txt")),0,4)
- dev.in_use=sound.mortar
  if save_records and FileAccess.file_exists("user://shake.txt"): shake_step=clampi(int(FileAccess.get_file_as_string("user://shake.txt")),0,2)
  arcade.table=arcade.Scores.new("user://scores.json" if save_records else "")
  arcade.sound=func(n,v:=0.0,p:=1.0): sound.play(n,v,p)

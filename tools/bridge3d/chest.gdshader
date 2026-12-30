@@ -33,7 +33,9 @@ void fragment() {
  body += vec3(1.0, 0.90, 0.62) * warm * 0.55 * smoothstep(0.93, 0.965, dot(n, normalize(sun + seen)));
  body = lamplit(body, lamp * 0.55, hue, n.xy);
  float strip = smoothstep(0.10, 0.24, min(c.g, c.b) - c.r) * smoothstep(0.50, 0.66, c.g);
- vec3 burn = mix(tint, vec3(1.0), clamp(0.25 + 0.35 * power, 0.0, 0.8)) * (0.75 + 0.55 * power);
+ // Coloured glass with a hot heart, brighter with every jolt.
+ float heart = smoothstep(0.62, 0.86, c.g);
+ vec3 burn = mix(tint, vec3(1.0), clamp(0.10 + 0.22 * power + 0.35 * heart * power, 0.0, 0.75)) * (0.62 + 0.48 * power);
  body = mix(body, burn, strip * clamp(0.35 + power, 0.0, 1.0));
  if (COLOR.r > 0.75) {
   // Down in the box it is pure light, in three flat steps.
@@ -42,7 +44,8 @@ void fragment() {
   body = mix(c * 0.35, glow, clamp(inside * 1.6, 0.0, 1.0)) * mix(0.6, 1.25, clamp(inside, 0.0, 1.0));
  } else if (COLOR.r > 0.25) {
   float up = COLOR.g;
-  body = c * 0.42 + tint * inside * (0.65 * step(up, 0.55) + 0.30 * step(up, 0.92) + 0.10);
+  vec3 cloth = vec3(0.13, 0.08, 0.34) * (0.75 + 0.25 * step(0.5, fract(at.x * 0.0 + UV.x)));
+  body = cloth + mix(tint, vec3(1.0, 0.92, 0.62), 0.35) * inside * (0.62 * step(up, 0.42) + 0.26 * step(up, 0.74) + 0.12 * step(up, 0.93) + 0.05);
  }
  ALBEDO = mix(body, vec3(1.0, 0.98, 0.90), flash);
 }
