@@ -6,14 +6,14 @@ extends RefCounted
 # and always costs a life. Only rules and times here, the picture is in
 # duel_view.gd. Its clock runs in real seconds, the battle stands still.
 # The film goes on without a stop, targets open at set moments of it. A miss cuts
-# to the last moment of his blow, and it lands.
+# to the film where it lands. Won once, his shield is gone.
 enum Part { WARNING, SHOT, STRIKE, BROKEN, LANDED, OVER }
 const WARNING:=1.15
 const BROKEN:=91/24.0
 const LANDED:=62/24.0
 const LIFE:=[1.7,1.25,.95] # how long a target stays open, easy, medium, hard ("much faster", Stephen)
 const SEEN:=.30 # after a miss: so long one sees which one it was
-const BLOW:=.85 # and so much of the blow
+const HURTS:=.05 # when it hits her in the film where it lands
 const POINTS:=500
 # Places on the still pictures, in their own pixels (756 by 1344). Only for when
 # the film is not there. In the film the places are in duel_path.gd.
@@ -28,8 +28,8 @@ const AT:={
  "start":{"shoulder":Vector2(236,492),"chest":Vector2(356,606)},
  "blow":{"stump":Vector2(206,680),"head":Vector2(386,360),"chest":Vector2(380,560)}}
 # Each round: where a shot is entered (the first shows all of it, later ones are
-# shorter), then every target with its moment in the shot. The third is the last,
-# then the shield is gone.
+# shorter), then every target with its moment in the shot. The next one is only
+# played after a lost one.
 const ENTER:=[{"start":0.0,"charge":0.0,"blow":0.0},{"start":1.1,"charge":.9,"blow":.4},{"start":1.1,"charge":.9,"blow":.4}]
 const ROUNDS:=[
  {"start":[["shoulder",1.1],["chest",1.9]],"charge":[["knee",.5],["collar",1.3],["shoulder",1.9]],"blow":[["stump",.5],["head",1.5]]},
@@ -78,16 +78,11 @@ func opens(i:int)->float: return marks()[i][1]-enter()
 func age(i:int)->float: return clock-opens(i)
 func is_open(i:int)->bool: return part==Part.SHOT and i<hits.size() and hits[i]<0 and age(i)>=0
 func left(i:int)->float: return clampf(1-age(i)/LIFE[level],0,1)
-# How long the end of his blow is seen after a miss. In the last shot it simply goes on.
-func goes_on()->bool: return scene()=="blow" and LONG.blow-missed_at<=SEEN+BLOW+.5
-func strike()->float: return LONG.blow-missed_at if goes_on() else SEEN+BLOW
 # Which moment of the joined film belongs to now.
 func film_at()->float:
  match part:
   Part.SHOT: return BEGIN[scene()]+enter()+clock
-  Part.STRIKE:
-   if goes_on() or clock<SEEN: return BEGIN[scene()]+missed_at+clock
-   return END-(strike()-clock)
+  Part.STRIKE: return BEGIN[scene()]+missed_at+clock
   Part.BROKEN: return END+clock
   Part.LANDED: return END+BROKEN+clock
   Part.OVER: return END+BROKEN+(0.0 if all_hit() else LANDED)
@@ -134,10 +129,9 @@ func tick(dt:float)->String:
      return "broken"
     shot+=1
     go(Part.SHOT)
-  Part.STRIKE:
-   if clock>=strike():
-    go(Part.LANDED)
-    return "landed"
+  Part.STRIKE: if clock>=SEEN: go(Part.LANDED)
   Part.BROKEN: if clock>=BROKEN: go(Part.OVER)
-  Part.LANDED: if clock>=LANDED: go(Part.OVER)
+  Part.LANDED:
+   if clock>=LANDED: go(Part.OVER)
+   elif clock>=HURTS and clock-dt<HURTS: return "landed"
  return ""

@@ -133,6 +133,7 @@ func check_boss_push():
   assert((run.boss_push==Battle.PUSH_LIMIT)==wait)
  var fx=Reactions.new()
  var queen=Battle.new(Battle.Hero.NYX,true)
+ queen.fierce=false # in the game of today she opens the black hole instead
  queen.advance_stage()
  queen.boss=queen.boss_max
  queen.boss_y=Battle.BOSS_START+46

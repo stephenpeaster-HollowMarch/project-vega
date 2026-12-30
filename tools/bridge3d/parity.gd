@@ -210,6 +210,7 @@ func run():
   game.select(pilot)
   game.steer(Vector2(270,700),true)
   var ref=Battle.new(pilot,true)
+  for rule in ["second_wind","hive","yard","shop","guns","drops"]: ref.set(rule,game.b.get(rule))
   ref.fair=game.b.fair
   ref.bites=game.b.bites
   ref.swift=game.b.swift
@@ -222,6 +223,7 @@ func run():
   ref.elites=game.b.elites
   ref.showy=game.b.showy
   ref.slow=game.b.slow
+  ref.late_gates=game.b.late_gates
   ref.duels=game.b.duels
   var checkpoints=0
   var stands=[]
@@ -261,6 +263,7 @@ func run():
    if ref.result!="":break
   assert(game.history.size()>0 and ref.result!="")
   var replay=Battle.new(pilot,true)
+  for rule in ["second_wind","hive","yard","shop","guns","drops"]: replay.set(rule,ref.get(rule))
   replay.fair=ref.fair
   replay.bites=ref.bites
   replay.swift=ref.swift
@@ -273,6 +276,7 @@ func run():
   replay.elites=ref.elites
   replay.showy=ref.showy
   replay.slow=ref.slow
+  replay.late_gates=ref.late_gates
   replay.duels=ref.duels
   var tick=0
   for code in game.history:

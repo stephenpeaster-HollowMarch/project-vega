@@ -11,7 +11,7 @@ CHECK, part by part, every picture and every fifth picture of a film:
 2. Three yellow chevrons on the chest. Not to be seen from the side or the back.
 3. RIGHT arm (left in the picture when he faces us): round red collar WHOLE, below it the torn stump with wires, out of it the blade. No hand, no handle, no cannon, no pod. The upper arm above the collar is whole.
 4. LEFT arm: cannon with eight holes, burnt out in phase 2, red pod outside. Never fists or fingers.
-5. The shield sits on the outside of the LEFT forearm, six sides, three white bands, white disc.
+5. The shield is strapped flat to the outside of the LEFT FOREARM, six sides, three white bands, white disc. The arm is bent across the body like a knight's, the barrel runs sideways behind the glass, the disc sits over the middle of the forearm. NEVER in front of the muzzle, never on the tip of the gun (Stephen had to say it twice).
 6. Gold V under both knees, grey discs at knees and ankles, three grey toes.
 7. Back: grey spine with a vent between two red plates, no exhausts.
 

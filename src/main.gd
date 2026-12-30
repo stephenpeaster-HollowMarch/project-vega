@@ -201,6 +201,7 @@ func begin_run():
  b.elites=b.fierce
  b.showy=b.fierce
  b.slow=b.fierce
+ b.late_gates=b.fierce
  b.unbeaten=dev.no_defeat
  if battlefield: battlefield.follow(270,10)
  x = 270
@@ -663,6 +664,7 @@ func select(index: int):
  b.elites=b.fierce
  b.showy=b.fierce
  b.slow=b.fierce
+ b.late_gates=b.fierce
  b.unbeaten=dev.no_defeat
  playing = false
  x = 270

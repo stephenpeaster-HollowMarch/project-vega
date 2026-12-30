@@ -3,8 +3,7 @@ const Battle=preload("res://src/battle.gd")
 const Duel=preload("res://src/duel.gd")
 const Path:=preload("res://src/duel_path.gd")
 const DT:=1.0/60
-# The duel: all targets hit breaks his attack and opens him, three times and the
-# shield is gone. One missed always costs exactly one life, on every level and
+# The duel: all targets hit and his shield is gone for the rest of the fight. One missed always costs exactly one life, on every level and
 # whichever target it was. Meanwhile the battle stands still.
 func fight(level:int)->Battle:
  var b:=Battle.new(0,true)
@@ -36,8 +35,16 @@ func until(b,seconds:float,done:Callable)->bool:
 
 func _init():
  for level in 3:
-  var b:=fight(level)
   for turn in 3:
+   # He comes again after every lost one, from the second on in the shorter version.
+   var b:=fight(level)
+   for lost in turn:
+    assert(until(b,60,func(): return b.dueling()))
+    assert(b.duel.turn==lost)
+    while b.dueling(): b.health=5; b.tick(DT)
+    assert(b.ward==Battle.Ward.UP and b.bout_round==lost+1)
+    b.duel_soon=true
+    keep(b)
    assert(until(b,60,func(): return b.dueling()),"no duel %d on level %d, ward %d"%[turn,level,b.ward])
    assert(b.duel.turn==turn and b.aiming() and b.warding())
    var stood:float=b.time
@@ -58,13 +65,14 @@ func _init():
     assert(long<25)
    assert(b.duel.all_hit() and b.recruits==120)
    print(["easy","medium","hard"][level]," round ",turn+1,": ",shots," targets, ",snappedf(long,.1)," s")
-   if turn<2:
-    assert(b.ward==Battle.Ward.UP and not b.warding() and b.bout_round==turn+1)
-    b.duel_soon=true
-    var open:=0.0
-    while not b.warding() and open<20: keep(b); b.tick(DT); open+=DT
-    assert(open>3.5 and b.boss<had,"not open after it: %.1f s"%open)
-   else: assert(b.ward==Battle.Ward.BROKEN and not b.warding())
+   # The shield is gone, and stays so.
+   var quiet:=0.0
+   while quiet<40 and b.boss>0 and b.result=="":
+    keep(b)
+    b.boss=maxf(b.boss,had*.5)
+    b.tick(DT)
+    quiet+=DT
+    assert(b.ward==Battle.Ward.BROKEN and not b.warding() and not b.dueling())
   # Every target can be hit before its shot ends, and never two on one spot.
   for turn in 3:
    var plan:=Duel.new()
@@ -102,7 +110,7 @@ func _init():
     if c.duel.part==part and not part in [Duel.Part.WARNING,Duel.Part.STRIKE,Duel.Part.OVER] and c.duel.shot==shot: assert(absf(c.duel.film_at()-was-DT)<.001)
     lost+=c.wounds
    assert(lost==1 and c.health==lives-1,"missed one: %d lives"%lost)
-   assert(c.recruits<120 and c.bout_round==0 and c.ward==Battle.Ward.UP)
+   assert(c.recruits<120 and c.bout_round==1 and c.ward==Battle.Ward.UP)
  # Her last life lost in it: she goes down at once, nothing hangs over it.
  var d:=fight(1)
  until(d,60,func(): return d.dueling())

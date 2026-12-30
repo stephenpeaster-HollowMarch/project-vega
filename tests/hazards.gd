@@ -44,5 +44,18 @@ func _init():
   b.tick(1.0/60)
  assert(b.obstacle.struck and b.obstacle_hit>0 and b.shot_number>shots+10)
  assert(b.obstacle.born==born)
+ # None in the first level, the second one has them (Stephen, December 30).
+ for stage in 2:
+  var c:=Battle.new(0,true)
+  c.late_gates=true
+  c.stage=stage
+  c.recruits=100
+  c.time=c.boss_at-Battle.OBSTACLE_AT-.5
+  for i in 60*20:
+   c.health=5
+   c.recruits=100
+   c.tick(1.0/60)
+   if stage==0: assert(not c.obstacle.active(c.time))
+  assert(c.obstacle_stage==(1 if stage==1 else -1))
  print("obstacles ok")
  quit()

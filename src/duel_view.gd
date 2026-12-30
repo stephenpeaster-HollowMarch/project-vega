@@ -61,7 +61,7 @@ func covers()->bool: return on() and b.duel.part!=Duel.Part.WARNING
 func scene_name()->String:
  match b.duel.part:
   Duel.Part.SHOT: return b.duel.scene()
-  Duel.Part.STRIKE: return "blow"
+  Duel.Part.STRIKE: return b.duel.scene()
   Duel.Part.BROKEN,Duel.Part.OVER: return "broken" if b.duel.all_hit() else "landed"
   Duel.Part.LANDED: return "landed"
  return ""
@@ -246,11 +246,8 @@ func draw():
   cell(0,spot_on(d.missed),width_of()*(1+.25*d.clock/d.SEEN),0,2,1)
  # White only where the film is really cut.
  var jump:bool=not filmed or d.part==Duel.Part.SHOT and (d.enter()>0 or d.shot==0)
- var at:float=d.clock
- if filmed and d.part==Duel.Part.STRIKE and not d.goes_on():
-  jump=d.clock>=d.SEEN
-  at=d.clock-d.SEEN
- var flash:=1-clampf(at/.22,0,1)
+ jump=jump or d.part==Duel.Part.LANDED
+ var flash:=1-clampf(d.clock/.22,0,1)
  if jump and flash>0: veil(Color(1,.84,.78,flash) if film=="landed" else Color(1,.98,.9,flash))
  var out:float=(d.clock-(d.BROKEN if film=="broken" else d.LANDED)+.14)/.14
  if d.part in [Duel.Part.BROKEN,Duel.Part.LANDED] and out>0: veil(Color(1,.98,.9,clampf(out,0,1)))

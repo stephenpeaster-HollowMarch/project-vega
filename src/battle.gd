@@ -225,9 +225,9 @@ const GRAZE:=.12 # he strikes and holds the shield low: hardly anything gets pas
 const WARD_HP:=.95 # the shield already takes its time
 const PLACES:=240 # taps on the spots are recorded from here on
 var warded:=false # off for older recordings
-# The rounds that break the shield are one great cinematic attack each.
+# One great cinematic attack decides about the shield.
 const Duel:=preload("res://src/duel.gd")
-const REELS:=4.0 # so long he is open after a broken attack
+const REELS:=4.0 # so long he only takes it after his shield is gone
 var duels:=false # off for older recordings
 var duel:=Duel.new()
 var duel_soon:=false # the test menu does not wait for his first blow
@@ -246,18 +246,17 @@ func tick_duel(dt:float):
  if not duel.ended(): return
  ward=Ward.UP
  if duel.all_hit():
+  # Won once and the shield is gone for good ("That's the whole point", Stephen).
   if level==Level.EASY and health<5:
    health+=1
    bonus="+1 HP"
-  if bout_round==SPOTS[level].size()-1:
-   ward=Ward.BROKEN
-   ward_at=time
-   lull=maxf(lull,3.4)
-   return
-  bout_round+=1
-  ward_up_at=time+REELS+LIFT
-  lull=maxf(lull,REELS+LIFT+.4)
- else: lull=maxf(lull,1.6)
+  ward=Ward.BROKEN
+  ward_at=time
+  lull=maxf(lull,REELS)
+ else:
+  # He keeps it and comes again, from then on in the shorter version.
+  bout_round=mini(bout_round+1,Duel.ROUNDS.size()-1)
+  lull=maxf(lull,1.6)
 var ward:=Ward.OFF
 var ward_at:=-10.0 # when it broke
 var ward_up_at:=0.0 # when the next one stands
@@ -347,7 +346,7 @@ func tick_ward(dt:float):
      recruits-=lost
      casualties+=lost
   Ward.BROKEN:
-   if wards<WARDS[level] and time-ward_at>=OPEN_TIME[level] and not special_on:
+   if not duels and wards<WARDS[level] and time-ward_at>=OPEN_TIME[level] and not special_on:
     ward=Ward.UP
     wards+=1
     cracks=0
@@ -427,11 +426,13 @@ const OBSTACLE_AT:=25.0 # seconds before the boss
 const PASS_POINTS:=500
 var obstacle:=Hazards.new()
 var obstacle_stage:=-1
+var late_gates:=false # none before the second level (Stephen); off for older recordings
 var obstacle_hit:=-10.0
 var obstacle_passed:=-10.0
 
 func tick_obstacle():
  if not fierce or not hazards: return
+ if late_gates and stage==0: return
  if obstacle_stage<stage and boss<=0 and time>=boss_at-OBSTACLE_AT and time<boss_at-8:
   obstacle_stage=stage
   obstacle.begin(stage,time,hash([stage,kills,roundi(time*60)]))

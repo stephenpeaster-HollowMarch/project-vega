@@ -125,7 +125,7 @@ func ward_film(b)->Array:
  if b.aiming():
   if b.shattering(): return ["shatter",b.sights-b.spot_hit]
   return ["guard",-1.0]
- if b.ward==Battle.Ward.BROKEN:
+ if b.ward==Battle.Ward.BROKEN and not b.duels: # there the film showed it already
   var since:float=Battle.SIGHTS_OUT+b.time-b.ward_at
   if since<length("shatter")-.06: return ["shatter",since]
  if b.ward==Battle.Ward.UP:
