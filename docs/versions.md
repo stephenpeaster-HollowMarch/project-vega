@@ -3,6 +3,15 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 4:51 PM
+- The treasure chest after every boss: your score races up, the chest falls onto the bridge, you tap OPEN, it shakes and bursts open, light streams out and the coins pour
+- The better the rank, the more there is: C one beam of light, B three, A and S five, and S also has fireworks, more coins and the longest music
+- New music and sounds for it. The battle music goes silent while the chest is there
+- Tapping shortens the scene, from about 18 to 23 seconds down to about 9. If nobody taps, it opens by itself
+- The howitzer is now the only mortar sound. The four others and their test page are gone
+- New in the test menu: DEV, Treasure chest, to see every rank right away
+- Your phone loads about 14 MB for this update
+
 ## December 30, 3:40 PM
 - The small hitch at the end of every overdrive is tackled: the game no longer copies the whole battle music in memory when it starts again
 - The same for every other sound, which caused tiny jolts several times a second
