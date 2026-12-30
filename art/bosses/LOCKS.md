@@ -4,6 +4,17 @@ Same rules as for the heroines, see docs/art-check.md: attach the sheet, paste t
 
 ## Dreadnought
 
+REFERENCE SHEETS (December 30, for every picture and film of him): `dreadnought/sheet-phase1.jpg` (no shield) and `dreadnought/sheet-phase2.jpg` (sword and shield). Single views for a request: `dreadnought/views/`. They were drawn over his 3D model (`dreadnought/turn/`), so the shape is right from every side.
+
+CHECK, part by part, every picture and every fifth picture of a film:
+1. Two whole golden horns, two small red fins, green gem, orange eyes.
+2. Three yellow chevrons on the chest. Not to be seen from the side or the back.
+3. RIGHT arm (left in the picture when he faces us): round red collar WHOLE, below it the torn stump with wires, out of it the blade. No hand, no handle, no cannon, no pod. The upper arm above the collar is whole.
+4. LEFT arm: cannon with eight holes, burnt out in phase 2, red pod outside. Never fists or fingers.
+5. The shield sits on the outside of the LEFT forearm, six sides, three white bands, white disc.
+6. Gold V under both knees, grey discs at knees and ankles, three grey toes.
+7. Back: grey spine with a vent between two red plates, no exhausts.
+
 Sheets: `dreadnought/phase1.jpg` (the picture his 3D model was made from) and `dreadnought/phase2.jpg` (approved December 29).
 
 > Giant red war robot, broad shoulders, thick legs, cel shaded with ink lines. Red armor with small gold trim, dark grey joints. Red helmet with orange eyes, orange face plate, a small green gem on the forehead and TWO big curved golden horns. Large shoulder plates with a small orange light and a golden spike. Glowing yellow chevrons on the chest. Black grey belly plates. Three grey toes on each foot. Phase 1: both arms end in a grey gatling cannon behind a round red collar, with a red pod on the outside of the forearm.

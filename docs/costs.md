@@ -11,8 +11,8 @@ book on it too (pictures named AVW are not from this work).
 | Three searches for footage | 22,325 | 0.45 |
 | MISTAKE: two whole videos sent to be watched (20 and 35 min), timed out, no result | 101,498 | 2.03 |
 | Five key pictures for the preview | 16,800 | 0.34 |
-| Reference sheets so far, six pictures | 20,160 | 0.40 |
-| SO FAR | 160,783 | 3.22 |
+| Both reference sheets, 13 pictures (5 of them corrections) | 43,680 | 0.87 |
+| SO FAR | 184,303 | 3.69 |
 
 What another move set would not need again: searches, sheets, the program (targets,
 taps, endings, sounds). Only its own key pictures and films.
