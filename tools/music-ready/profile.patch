@@ -1,0 +1,55 @@
+--- run.cjs
++++ profile.cjs
+@@ -6,7 +6,7 @@
+ const assert=require('node:assert/strict')
+ const root=process.argv[2]
+ const mode=process.argv[3]
+-assert(['opening','normal','late'].includes(mode))
++assert(['opening','stock','combined'].includes(mode))
+ const server=http.createServer((req,res)=>{
+   const name=req.url.slice(1)
+   if (!/^index[.][a-zA-Z0-9_.]+$/.test(name)) return res.writeHead(404).end()
+@@ -30,8 +30,16 @@
+     await cdp.send('Network.enable')
+     if(!process.env.LOCAL_ONLY) await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:40,
+       downloadThroughput:5000000,uploadThroughput:1000000})
+-    await page.addInitScript(late=>{
+-      window.forceLate=late
++    const samples=await require('../tools/music-ready/peak.cjs')(browser)
++    await page.addInitScript({path:path.join(__dirname,'../tools/music-ready/check.js')})
++    await page.addInitScript(()=>{
++      const Native=window.AudioContext
++      window.AudioContext=class extends Native {
++        constructor(...args){
++          super(...args)
++          window.audioSample=()=>[this.state,this.currentTime]
++        }
++      }
+       const log=console.log.bind(console)
+       window.marks={}
+       console.log=(...args)=>{
+@@ -39,7 +47,7 @@
+         if(s.startsWith('BBMARK ')) window.marks[s.slice(7)]=performance.now()
+         log(...args)
+       }
+-    }, mode==='late')
++    })
+     const errors=[]
+     const gates=[]
+     page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
+@@ -65,11 +73,12 @@
+     }else{
+       const end=await page.waitForEvent('console',{predicate:m=>/BBEND |ERROR/.test(m.text()),timeout:1800000})
+       assert.equal(end.text(),'BBEND Bridge secured')
+-      const ready=mode==='normal'
+-      assert.deepEqual(gates,[1,2].map(i=>'BBGATE '+i+' '+ready))
++      assert.deepEqual(gates,mode==='stock'?[]:['BBGATE 1 true','BBGATE 2 true'])
+     }
+-    const result=await page.evaluate(()=>({marks:window.marks,bytes:performance.getEntriesByType('resource')
++    const result=await page.evaluate(()=>({marks:window.marks,audio:window.audioSample(),starts:window.starts,bytes:performance.getEntriesByType('resource')
+       .filter(x=>x.name.endsWith('index.pck'))[0].encodedBodySize}))
++    assert.equal(result.audio[0],'running')
++    result.pss=samples()
+     assert.deepEqual(errors,[])
+     assert.equal(result.bytes,fs.statSync(path.join(root,'index.pck.gz')).size)
+     console.error('BBRESULT',JSON.stringify(result))

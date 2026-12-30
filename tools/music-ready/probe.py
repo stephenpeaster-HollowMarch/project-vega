@@ -1,5 +1,6 @@
 """Instrument only the temporary export. The normal game contains no trial code."""
 from pathlib import Path
+import os
 import sys
 
 root = Path(sys.argv[1])
@@ -18,6 +19,8 @@ source = source.replace(anchor, ''' if name!="" and not players[name].playing:
   players[name].play()
   print("BBTRACK ",name," ",Time.get_ticks_usec()-start," ",ready_before)''')
 (root/'src/sound.gd').write_text(source)
+if os.getenv("FULL_CAMPAIGN") == "1":
+    sys.exit(0)
 p = root/'src/main.gd'
 s = p.read_text()
 assert s.count('func _process(_dt):')==1 and 'BBFRAME ' in s
@@ -38,7 +41,6 @@ func _process(_dt):
 
 # Separate correctness export to exercise every long track twice without
 # including digest work in the gameplay measurements.
-import os
 if os.environ.get('CHECK_CHANNELS') == '1':
     s = p.read_text()
     marker = 'func _process(_dt):'

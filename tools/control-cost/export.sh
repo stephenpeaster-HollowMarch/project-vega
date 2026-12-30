@@ -13,6 +13,10 @@ if [[ ${TRACE_RUN:-0} == 1 ]]; then
   python3 tools/control-cost/trace.py "$d"
   if [[ ${MUSIC_RUN:-0} == 1 ]]; then python3 tools/music-ready/probe.py "$d"; fi
 fi
+if [[ -n ${COMBINED_TOOLS:-} ]]; then
+  git diff f7e9f11^ f7e9f11 -- tools/bridge3d/bridge.gd | patch --batch --forward "$d/stage/bridge.gd"
+  python3 "$COMBINED_TOOLS/patch.py" "$d"
+fi
 # Refresh the entry scene after any previous temporary probe export.
 touch "$d/src/main.tscn"
 godot --headless --path "$d" --export-release Web >"$d/start-export.log" 2>&1
