@@ -147,6 +147,10 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
       d BUILT, switched off (film.gd stance "a" or "b"): she stands and fires 75 % of the time, so it is the firing stance, not the run. A planted, B from the hip. e: the video is with him.
     - HIS ANSWER, December 30: "I like her current neutral stance, which allows her to move around, and I like the over-the-shoulder carry. Did I ask you to change this?" A and B are DROPPED. KEEP her neutral stance, how she moves and the over-the-shoulder carry. If she is ever redrawn: the SAME pose and motion, only a better drawing, and only after he says yes.
     - NO SECOND ANIMATION before he has picked the first.
+72. THE PRIORITY LIST (Stephen, December 30: "Once you finish that, work on the rest of the priorities without stopping. And without my direct contribution for a while."). No pop-ups until he writes again. New looks are built switched off and collected for him, speed and fixes he asked for go in. Order:
+    - 1 Vega sharper: SAME neutral stance, movement and shoulder carry (his pick, December 30), shown beside today's before it goes in. Then her run, fall and victory the same way.
+    - 2 faster start and 3 the freezes (with Codex). 4 Nyx sharper, same poses. 5 Hive Queen and Thresher to the Dreadnought's level. 6 the Dreadnought's chop and charge really hit.
+    - 7 music for each wave (three ideas for wave 2 are ready). 8 the last cheap effects: bullet trails, shell casings, red cubes. 9 playtests with new people (needs him). 10 a reason to come back.
 
 Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798598528599-4.
 
