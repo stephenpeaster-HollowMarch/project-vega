@@ -1,9 +1,12 @@
 extends CanvasLayer
 
-# The picture of the duel (src/duel.gd): full screen shots of him, and over them
-# everything that answers a thumb: targets, her tracers, the hit, flying armour,
-# glass. Shots are key pictures moved by a camera until the films are made.
+# The picture of the duel (src/duel.gd): his film, full screen, and over it
+# everything that answers a thumb: targets, her tracers and those of the squad,
+# the hit, flying armour. On the web the browser plays the film (belleDuel in
+# notes.html) and draws the list made here over it: our own video player is too
+# slow for small phones. Without the film the still pictures stand in.
 const Duel:=preload("res://src/duel.gd")
+const Path:=preload("res://src/duel_path.gd")
 const Tall:=preload("res://src/tall.gd")
 const MARKS:=preload("res://assets/duel/marks.png")
 const PICTURES:={"charge":preload("res://assets/duel/charge.webp"),"start":preload("res://assets/duel/start.webp"),"blow":preload("res://assets/duel/blow.webp"),"broken":preload("res://assets/duel/broken.webp"),"landed":preload("res://assets/duel/landed.webp")}
@@ -15,8 +18,7 @@ const LENS:={
  "broken":[1.30,1.0,Vector2(330,760),Vector2(378,672),2.0,5.0],
  "landed":[1.22,1.02,Vector2(378,650),Vector2(378,672),1.6,8.0]}
 const CELL:=512.0
-const WIDE:=122.0 # a target, in layout pixels
-const BIG:=1.4 # the one of the last shot
+const WIDE:={"start":100.0,"charge":122.0,"blow":150.0} # a target, in layout pixels
 const TOUCH:=76.0 # what a thumb may miss by
 const RED_AT:=.25
 var sound
@@ -27,11 +29,21 @@ var zoom:=1.0
 var middle:=Vector2.ZERO
 var ready_at:=-1.0
 var heard_hit:=-10.0
+var heard:=0.0
 var heard_part:=-1
 var heard_shot:=-1
 var opened:=0
 var ticks:=0
 var held:=false
+var page # the browser's player
+var filmed:=false # this duel is shown by it
+var pen:=[] # what is drawn over the film, one list for both ways
+var moment:=0.0 # of the film
+var fade:=0.0 # white, back into the game
+# Sounds of the film: second of the joined film, name, volume, pitch.
+const CUES:=[[.5,"d_charge",-9,.6],[3.08,"stomp",-1,.9],[3.35,"stomp",0,.85],[3.62,"stomp",1,.8],[3.88,"stomp",2,.75],[3.97,"d_blast",-4,.9],[5.6,"stomp",0,.8],[6.1,"d_charge",-6,1.1],[7.97,"heartbeat",0,1.0],[8.9,"heartbeat",1,1.05],[9.9,"heartbeat",2,1.1],[10.6,"d_charge",-2,1.3],
+ [12.08,"boom",1,1.1],[12.3,"d_blast",0,.9],[12.55,"boom",0,.9],[12.9,"cheering",-8,1.0],[13.5,"crunch",-2,.7],[14.55,"boom",0,.8],[15.1,"wall_down",-2,.8],
+ [15.77,"boom",3,.8],[15.8,"hurt",0,.8],[16.5,"stomp",3,.6],[16.55,"wall_down",1,1.2],[17.5,"d_charge",-4,.6]]
 
 func _init():
  layer=3
@@ -40,6 +52,7 @@ func _init():
  front.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
  add_child(front)
  front.draw.connect(paint)
+ if OS.has_feature("web"): page=JavaScriptBridge.get_interface("belleDuel")
 
 func on()->bool: return b!=null and b.dueling()
 # The film covers everything from the first cut on.
@@ -48,15 +61,27 @@ func covers()->bool: return on() and b.duel.part!=Duel.Part.WARNING
 func scene_name()->String:
  match b.duel.part:
   Duel.Part.SHOT: return b.duel.scene()
+  Duel.Part.STRIKE: return "blow"
   Duel.Part.BROKEN,Duel.Part.OVER: return "broken" if b.duel.all_hit() else "landed"
   Duel.Part.LANDED: return "landed"
  return ""
 
-func on_screen(p:Vector2)->Vector2:
- var at:=(p-middle)*zoom+Vector2(270,480)
+# Where a target sits on the screen, on his body in exactly this picture.
+func spot_on(i:int)->Vector2:
+ var d=b.duel
+ if not filmed:
+  var at:Vector2=(d.place(i)-middle)*zoom+Vector2(270,480)
+  return Vector2(clampf(at.x,58,482),at.y)
+ var way:Array=Path.AT[d.scene()][d.spot(i)]
+ var n:=clampf((moment-Duel.BEGIN[d.scene()])*Path.RATE,0,way.size()/2-1)
+ var k:=mini(int(n),way.size()/2-2)
+ var share:=Vector2(way[k*2],way[k*2+1]).lerp(Vector2(way[k*2+2],way[k*2+3]),n-k)/1000.0
+ # The film fills the screen, what sticks out is cut.
+ var big:=maxf(540/Path.SHAPE.x,float(page.high())/Path.SHAPE.y)
+ var at:=Vector2(270,480)+(share-Vector2(.5,.5))*Path.SHAPE*big
  return Vector2(clampf(at.x,58,482),at.y)
 
-func width_of()->float: return WIDE*(BIG if b.duel.scene()=="blow" else 1.0)
+func width_of()->float: return WIDE[b.duel.scene()]
 
 # The target under a thumb: the nearest open one, or -1.
 func spot_at(at:Vector2)->int:
@@ -65,26 +90,53 @@ func spot_at(at:Vector2)->int:
  var near:=maxf(TOUCH,width_of()*.62)
  for i in b.duel.hits.size():
   if not b.duel.is_open(i): continue
-  var gap:=at.distance_to(on_screen(b.duel.place(i)))
+  var gap:=at.distance_to(spot_on(i))
   if gap<near:
    near=gap
    best=i
  return best
 
 func wait(value:bool):
+ if held==value: return
  held=value
+ if filmed and page: page.hold(value)
+ if value: RenderingServer.render_loop_enabled=true # the pause menu must show
 
-func advance(battle,_dt:float):
+func curtain(cover:bool):
+ if cover==(film!=""): return
+ get_viewport().disable_3d=cover
+ film=scene_name() if cover else ""
+ if cover:
+  filmed=page!=null and bool(page.ready())
+  moment=b.duel.film_at()
+ else:
+  RenderingServer.render_loop_enabled=true
+  if filmed: page.hide()
+  filmed=false
+  if not held and b!=null and b.duel.part==Duel.Part.OVER: fade=1
+
+func advance(battle,dt:float):
  b=battle
- var cover:=covers() and not held
- if cover!=(film!=""):
-  get_viewport().disable_3d=cover
-  film=scene_name() if cover else ""
- visible=on() and not held
+ if page and b!=null and b.duels: page.load()
+ if held and filmed: return
+ curtain(covers() and not held)
+ fade=maxf(0,fade-dt*3)
+ visible=(on() or fade>0) and not held
  if not visible: return
- front.position=Vector2(0,Tall.spare) if false else Vector2.ZERO
- noises()
- if cover: aim()
+ pen=[]
+ if on():
+  noises()
+  if film!="":
+   if not filmed: aim()
+   film=scene_name()
+  draw()
+ if fade>0: veil(Color(1,.98,.9,fade))
+ if filmed and film!="":
+  var d=b.duel
+  moment=float(page.frame(d.film_at(),JSON.stringify(pen)))
+  # Drawing the hidden game would only steal time from the film.
+  var long:float=d.BROKEN if d.part==Duel.Part.BROKEN else d.LANDED
+  RenderingServer.render_loop_enabled=d.part==Duel.Part.OVER or d.part in [Duel.Part.BROKEN,Duel.Part.LANDED] and d.clock>long-.2 or d.total<Duel.WARNING+.35
  front.queue_redraw()
 
 func aim():
@@ -107,119 +159,147 @@ func aim():
 func noises():
  if not sound: return
  var d=b.duel
+ var now:float=d.film_at()
  if d.part!=heard_part or d.shot!=heard_shot:
-  match d.part:
-   Duel.Part.WARNING:
-    sound.play("freeze",-2,.9)
-    sound.play("warning",-3)
-    sound.play("d_charge",-5,.7)
-   Duel.Part.SHOT:
-    sound.play("d_blast",-5,1.0+.08*d.shot)
-    if d.scene() in ["start","charge"]: sound.play("stomp",-1,.8)
-    if d.scene()=="blow": sound.play("heartbeat",0)
-   Duel.Part.BROKEN:
-    sound.play("d_blast",0,.8)
-    sound.play("d_fall",0)
-    sound.play("wall_down",0,.8)
-    sound.play("cheering",-8)
-   Duel.Part.LANDED:
-    sound.play("boom",2,.8)
-    sound.play("wall_down",1,1.3)
-    sound.play("hurt",0,.8)
+  if d.part==Duel.Part.WARNING:
+   sound.play("freeze",-2,.9)
+   sound.play("warning",-3)
+   sound.play("d_charge",-5,.7)
+  if d.part==Duel.Part.STRIKE: sound.play("tick",0,.5)
   heard_part=d.part
   heard_shot=d.shot
-  opened=0
+  if d.part==Duel.Part.SHOT: opened=0
+ if d.part!=Duel.Part.WARNING:
+  # Only what the film really runs through, nothing that is jumped over.
+  if now>=heard and now-heard<.2: for cue in CUES: if heard<cue[0] and now>=cue[0]: sound.play(cue[1],cue[2],cue[3])
+ heard=now
  sound.duck=maxf(sound.duck,12)
  var count:=0
  for i in d.hits.size(): if d.age(i)>=0: count+=1
  if count>opened and d.part==Duel.Part.SHOT: sound.play("lock",-5,1.2+.1*count)
  opened=count
  var first:int=d.first_open()
- var now:=floori(d.left(first)*6) if first>=0 else 0
- if first>=0 and now<ticks and now<3: sound.play("tick",-5,1.2+.2*(3-now))
- ticks=now
+ var left:=floori(d.left(first)*6) if first>=0 else 0
+ if first>=0 and left<ticks and left<3: sound.play("tick",-5,1.2+.2*(3-left))
+ ticks=left
  if d.last_at!=heard_hit:
   heard_hit=d.last_at
   if d.last>=0:
-   sound.play("cannons",-5,1.2)
+   sound.play("cannons",-4,1.2)
    sound.play("crunch",-1,.9)
    sound.play("step%d"%clampi(1+d.shot*3+d.last,1,8),-3)
 
-func cell(k:int,at:Vector2,wide:float,turn:float,tint:Color):
- front.draw_set_transform(at,turn,Vector2.ONE*wide/CELL)
- front.draw_texture_rect_region(MARKS,Rect2(-CELL*.5,-CELL*.5,CELL,CELL),Rect2(k%2*CELL,k/2*CELL,CELL,CELL),tint)
- front.draw_set_transform(Vector2.ZERO)
+# The pen. Whole numbers only: it is written as text for the browser.
+# [0,cell,x,y,width,turn,tint,strength] [1,colour,x,y,x,y,…] [2,colour,strength] [3,x,y,closeness]
+const TINTS:=[Color.WHITE,Color(1,.62,.30),Color(1,.26,.22)]
+func cell(k:int,at:Vector2,wide:float,turn:float,tint:int,strength:float):
+ pen.append([0,k,roundi(at.x*10),roundi(at.y*10),roundi(wide*10),roundi(turn*1000),tint,roundi(clampf(strength,0,1)*1000)])
+func shape(points:PackedVector2Array,colour:Color):
+ var out:=[1,colour.to_html(false)]
+ for p in points: out.append_array([roundi(p.x*10),roundi(p.y*10)])
+ pen.append(out)
+func veil(colour:Color): pen.append([2,colour.to_html(false),roundi(clampf(colour.a,0,1)*1000)])
+
+func paint():
+ if film!="" and filmed: return # the browser draws it
+ if film!="":
+  front.draw_set_transform(Vector2(270,480)-middle*zoom,0,Vector2.ONE*zoom)
+  front.draw_texture_rect(PICTURES[film],Rect2(Vector2.ZERO,Duel.SIZE),false)
+  front.draw_set_transform(Vector2.ZERO)
+ for c in pen:
+  match c[0]:
+   0:
+    var tint:Color=TINTS[c[6]]
+    tint.a=c[7]/1000.0
+    front.draw_set_transform(Vector2(c[2],c[3])/10,c[5]/1000.0,Vector2.ONE*c[4]/10/CELL)
+    front.draw_texture_rect_region(MARKS,Rect2(-CELL*.5,-CELL*.5,CELL,CELL),Rect2(c[1]%2*CELL,c[1]/2*CELL,CELL,CELL),tint)
+    front.draw_set_transform(Vector2.ZERO)
+   1:
+    var points:=PackedVector2Array()
+    for i in range(2,c.size(),2): points.append(Vector2(c[i],c[i+1])/10)
+    front.draw_colored_polygon(points,Color(c[1]))
+   2: front.draw_rect(Tall.whole(),Color(Color(c[1]),c[2]/1000.0))
 
 static func rnd(i:int,salt:float)->float: return fposmod(sin(i*12.9898+salt*78.233)*43758.5453,1.0)
 
-func paint():
- if not on(): return
+func draw():
  var d=b.duel
- var whole:=Tall.whole()
  if d.part==Duel.Part.WARNING:
   # The light goes, only he stays: then the cut.
-  var u:float=clampf(d.clock/.35,0,1)
-  front.draw_rect(whole,Color(.10,0,.03,.30*u))
+  veil(Color(.10,0,.03,.30*clampf(d.clock/.35,0,1)))
   var white:=smoothstep(d.WARNING-.10,d.WARNING,d.clock)
-  if white>0: front.draw_rect(whole,Color(1,.98,.9,white))
+  if white>0: veil(Color(1,.98,.9,white))
   return
- front.draw_set_transform(Vector2(270,480)-middle*zoom,0,Vector2.ONE*zoom)
- front.draw_texture_rect(PICTURES[film],Rect2(Vector2.ZERO,Duel.SIZE),false)
- front.draw_set_transform(Vector2.ZERO)
+ # A hit shakes the picture.
+ var since:float=d.total-d.last_at
+ if filmed:
+  var rough:=9*(1-since/.28) if since<.28 else 0.0
+  if d.part==Duel.Part.LANDED: rough=maxf(rough,16*exp(-absf(d.clock-.8)*7)+18*exp(-d.clock*6))
+  var beat:=floori(d.total*30)
+  pen.append([3,roundi(sin(beat*12.9)*rough*10),roundi(sin(beat*78.2+1)*rough*10),roundi(1000+rough*4)])
  if d.part==Duel.Part.SHOT:
   for i in d.hits.size(): target(i)
   for i in d.hits.size(): if d.hits[i]>=0: struck(i)
- var flash:=1-clampf(d.clock/.22,0,1)
- if flash>0: front.draw_rect(whole,Color(1,.84,.78,flash) if film=="landed" else Color(1,.98,.9,flash))
- if d.part==Duel.Part.SHOT and d.shot==d.SHOTS.size()-1 or d.part==Duel.Part.SHOT:
-  if d.all_hit() and d.clock>=d.LEAST-.07 and d.total-d.last_at>=d.REST-.07: front.draw_rect(whole,Color(1,.98,.9,.7))
+ if d.part==Duel.Part.STRIKE and d.clock<d.SEEN:
+  # Which one it was. It stays red until the cut.
+  veil(Color(.85,.02,.05,.20))
+  cell(0,spot_on(d.missed),width_of()*(1+.25*d.clock/d.SEEN),0,2,1)
+ # White only where the film is really cut.
+ var jump:bool=not filmed or d.part==Duel.Part.SHOT and (d.enter()>0 or d.shot==0)
+ var at:float=d.clock
+ if filmed and d.part==Duel.Part.STRIKE and not d.goes_on():
+  jump=d.clock>=d.SEEN
+  at=d.clock-d.SEEN
+ var flash:=1-clampf(at/.22,0,1)
+ if jump and flash>0: veil(Color(1,.84,.78,flash) if film=="landed" else Color(1,.98,.9,flash))
  var out:float=(d.clock-(d.BROKEN if film=="broken" else d.LANDED)+.14)/.14
- if d.part in [Duel.Part.BROKEN,Duel.Part.LANDED] and out>0: front.draw_rect(whole,Color(1,.98,.9,clampf(out,0,1)))
+ if d.part in [Duel.Part.BROKEN,Duel.Part.LANDED] and out>0: veil(Color(1,.98,.9,clampf(out,0,1)))
+ if d.part==Duel.Part.OVER: veil(Color(1,.98,.9,1))
 
 func target(i:int):
  var d=b.duel
  var age:float=d.age(i)
  if age<0 or d.hits[i]>=0: return
- var at:=on_screen(d.place(i))
+ var at:=spot_on(i)
  var left:float=d.left(i)
- var tint:=Color.WHITE if left>.5 else Color(1,.62,.30) if left>RED_AT else Color(1,.26,.22)
+ var tint:=0 if left>.5 else 1 if left>RED_AT else 2
  var wide:=width_of()*(1+.05*sin(d.total*16))
  # It opens huge, so the eye is there at once, and closes onto him.
- var grow:=1+2.2*pow(1-clampf(age/.28,0,1),2)
- tint.a=smoothstep(0,.07,age)
- cell(0,at,wide*grow,sin(d.total*3)*.2,tint)
- if age>.18: cell(1,at,wide*(.60+1.25*left),0,tint)
+ var grow:=1+2.2*pow(1-clampf(age/.22,0,1),2)
+ var strength:=smoothstep(0,.07,age)
+ cell(0,at,wide*grow,sin(d.total*3)*.2,tint,strength)
+ if age>.14: cell(1,at,wide*(.60+1.25*left),0,tint,strength)
 
 func struck(i:int):
  var d=b.duel
  var h:float=d.clock-d.hits[i]
- var at:=on_screen(d.place(i))
+ var at:=spot_on(i)
  var wide:=width_of()
- cell(2,at,wide*lerpf(.6,1.05,clampf(h/.1,0,1)),d.place(i).x,Color.WHITE)
- # Her rounds and those of her squad come up from below the picture.
- if h<.10:
-  for k in 5:
-   var from:=Vector2(270+(rnd(k+i*7,1)-.5)*190,1000+Tall.spare)
-   var u:=clampf(h/.075+.30-.05*k,0,1)
-   var v:=maxf(0,u-.42)
-   tracer(from.lerp(at,v),from.lerp(at,u))
+ if h<1.2: cell(2,at,wide*lerpf(.6,1.05,clampf(h/.1,0,1)),i*1.7,0,1-smoothstep(.9,1.2,h))
+ # A volley from her in the middle and the whole squad on both sides.
+ if h<.16:
+  for k in 11:
+   var from:=Vector2(270+(k-5)*62+(rnd(k+i*7,1)-.5)*40,1010+Tall.spare)
+   var u:=clampf((h-.006*absf(k-5))/.075+.30,0,1)
+   var v:=maxf(0,u-.38)
+   if u<1 or h<.10: tracer(from.lerp(at,v),from.lerp(at+Vector2(rnd(k,5)-.5,rnd(k,6)-.5)*wide*.5,u),1.5 if k==5 else 1.0)
  if h>.5: return
  # Armour flies.
- for k in 18:
+ for k in 14:
   var way:=Vector2.RIGHT.rotated(rnd(k+i*31,2)*TAU)
   var p:=at+way*lerpf(240,760,rnd(k+i*31,3))*h+Vector2(0,620*h*h)
   var s:=lerpf(5,15,rnd(k+i*31,4))*(1-h/.5)
   if s<1: continue
-  var shape:=PackedVector2Array()
-  for j in 4: shape.append(p+Vector2.RIGHT.rotated(way.angle()*3+h*14+j*1.7)*s*(1.0 if j%2==0 else .55))
-  front.draw_colored_polygon(shape,Color("280f10"))
-  for j in 4: shape[j]=p+(shape[j]-p)*.66
-  front.draw_colored_polygon(shape,[Color("c9343a"),Color("ffc53d"),Color("4a4450")][k%3])
- cell(3,at,wide*(1.1+2.3*clampf(h/.11,0,1)),h*.7+i,Color(1,1,1,1-smoothstep(.16,.40,h)))
- if h<.13: cell(1,at,wide*(1.1+7*h),0,Color(1,1,1,1-h/.13))
+  var piece:=PackedVector2Array()
+  for j in 4: piece.append(p+Vector2.RIGHT.rotated(way.angle()*3+h*14+j*1.7)*s*(1.0 if j%2==0 else .55))
+  shape(piece,Color("280f10"))
+  for j in 4: piece[j]=p+(piece[j]-p)*.66
+  shape(piece,[Color("c9343a"),Color("ffc53d"),Color("4a4450")][k%3])
+ cell(3,at,wide*(1.1+2.3*clampf(h/.11,0,1)),h*.7+i,0,1-smoothstep(.16,.40,h))
+ if h<.13: cell(1,at,wide*(1.1+7*h),0,0,1-h/.13)
 
-func tracer(from:Vector2,to:Vector2):
+func tracer(from:Vector2,to:Vector2,thick:=1.0):
  if from.distance_squared_to(to)<4: return
- var side:=(to-from).normalized().orthogonal()
+ var side:=(to-from).normalized().orthogonal()*thick
  for layer_ in [[7.0,Color("6e3209")],[4.6,Color("ffbe32")],[2.0,Color("fffad7")]]:
-  front.draw_colored_polygon(PackedVector2Array([from,to+side*layer_[0]-(to-from)*.12,to,to-side*layer_[0]-(to-from)*.12]),layer_[1])
+  shape(PackedVector2Array([from,to+side*layer_[0]-(to-from)*.12,to,to-side*layer_[0]-(to-from)*.12]),layer_[1])

@@ -236,6 +236,44 @@
     ask() { const e = say2('bottom:7%;font-size:' + wideNow() * .046 + 'px;color:#fff;text-shadow:2px 2px 0 #000', 'TAP AGAIN TO SKIP'); e.animate([{ opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 2600, fill: 'both' }).onfinish = () => e.remove(); },
     stop() { if (shown) { shown.v.pause(); shown.v.remove(); } shown = null; told = null; stage.style.display = 'none'; stage.textContent = ''; },
   };
+  // The duel: his film, and over it a drawing made anew for every picture from
+  // the list that src/duel_view.gd hands over (its pen says what the numbers mean).
+  let reel = null;
+  window.belleDuel = {
+    load() {
+      if (reel) return; reel = { v: null, marks: null, up: false, held: false };
+      belleFilm.load('duel_charge');
+      fetch('film_duel_marks.mp4').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(new Blob([b], { type: 'image/webp' })); })).then((i) => {
+        // White, orange and red, coloured once and kept.
+        reel.marks = ['#ffffff', '#ff9e4d', '#ff4238'].map((c) => { const m = d.createElement('canvas'); m.width = m.height = 1024; const x = m.getContext('2d'); x.drawImage(i, 0, 0, 1024, 1024); if (c !== '#ffffff') { x.globalCompositeOperation = 'multiply'; x.fillStyle = c; x.fillRect(0, 0, 1024, 1024); x.globalCompositeOperation = 'destination-in'; x.drawImage(i, 0, 0, 1024, 1024); } return m; });
+      }).catch(() => {});
+    },
+    ready: () => !!(reel && reel.marks && films.duel_charge),
+    high: () => innerHeight * 540 / Math.max(1, wideNow()),
+    frame(t, text) {
+      const v = films.duel_charge; if (!v || !reel) return t;
+      if (!reel.up) {
+        reel.up = true; stage.textContent = ''; lay(); reel.box = d.createElement('div'); reel.box.style.cssText = 'position:absolute;inset:0'; reel.paper = d.createElement('canvas'); reel.paper.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+        v.muted = true; reel.box.append(v, reel.paper); stage.appendChild(reel.box); stage.style.display = 'block'; v.currentTime = t;
+      }
+      const off = v.currentTime - t;
+      if (Math.abs(off) > .22) { if (!v.seeking) v.currentTime = t; } else v.playbackRate = Math.abs(off) < .03 ? 1 : Math.max(.8, Math.min(1.2, 1 - off * 1.2));
+      if (v.paused && !v.ended && !d.hidden && t < v.duration - .15) v.play().catch(() => {});
+      const w = wideNow(), h = innerHeight, sharp = Math.min(2, devicePixelRatio || 1), k = w / 540, p = reel.paper, W = Math.round(w * sharp), H = Math.round(h * sharp);
+      if (p.width !== W || p.height !== H) { p.width = W; p.height = H; }
+      const x = p.getContext('2d'), base = () => x.setTransform(k * sharp / 10, 0, 0, k * sharp / 10, 0, H / 2 - 480 * k * sharp);
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, W, H); base();
+      for (const c of JSON.parse(text)) {
+        if (c[0] === 0) { x.globalAlpha = c[7] / 1000; x.translate(c[2], c[3]); x.rotate(c[5] / 1000); x.drawImage(reel.marks[c[6]], c[1] % 2 * 512, (c[1] >> 1) * 512, 512, 512, -c[4] / 2, -c[4] / 2, c[4], c[4]); base(); }
+        else if (c[0] === 1) { x.globalAlpha = 1; x.fillStyle = '#' + c[1]; x.beginPath(); for (let i = 2; i < c.length; i += 2) x.lineTo(c[i], c[i + 1]); x.fill(); }
+        else if (c[0] === 2) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = c[2] / 1000; x.fillStyle = '#' + c[1]; x.fillRect(0, 0, W, H); base(); }
+        else reel.box.style.transform = 'translate(' + c[1] * k / 10 + 'px,' + c[2] * k / 10 + 'px) scale(' + c[3] / 1000 + ')';
+      }
+      return v.seeking ? t : v.currentTime;
+    },
+    hold(stop) { if (!reel || !reel.up) return; stage.style.display = stop ? 'none' : 'block'; if (stop) films.duel_charge.pause(); },
+    hide() { if (!reel || !reel.up) return; reel.up = false; films.duel_charge.pause(); stage.style.display = 'none'; stage.textContent = ''; },
+  };
   // A tab in the background stops the film, coming back goes on with it.
   d.addEventListener('visibilitychange', () => { if (!shown) return; if (d.hidden) shown.v.pause(); else if (wish) shown.v.play().catch(() => { over = true; }); });
   addEventListener('resize', lay);

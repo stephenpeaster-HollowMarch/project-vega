@@ -1,6 +1,7 @@
 extends SceneTree
 const Battle=preload("res://src/battle.gd")
 const Duel=preload("res://src/duel.gd")
+const Path:=preload("res://src/duel_path.gd")
 const DT:=1.0/60
 # The duel: all targets hit breaks his attack and opens him, three times and the
 # shield is gone. One missed always costs exactly one life, on every level and
@@ -46,7 +47,7 @@ func _init():
    while b.dueling():
     b.health=5
     var i:int=b.open_spot()
-    if i>=0 and b.duel.age(i)>.35:
+    if i>=0 and b.duel.age(i)>.3:
      b.mark(Battle.PLACES+i)
      b.mark(Battle.PLACES+i) # a second tap does no harm
      shots+=1
@@ -64,27 +65,41 @@ func _init():
     while not b.warding() and open<20: keep(b); b.tick(DT); open+=DT
     assert(open>3.5 and b.boss<had,"not open after it: %.1f s"%open)
    else: assert(b.ward==Battle.Ward.BROKEN and not b.warding())
+  # Every target can be hit before its shot ends, and never two on one spot.
+  for turn in 3:
+   var plan:=Duel.new()
+   plan.start(level,turn)
+   for s in Duel.SHOTS.size():
+    plan.shot=s
+    var marks:=plan.marks()
+    for i in marks.size():
+     assert(plan.opens(i)>.29 and marks[i][1]+Duel.LIFE[level]<=Duel.LONG[plan.scene()]-Duel.SEEN+.001,"too late: %s"%[marks[i]])
+     assert(Duel.AT[plan.scene()].has(marks[i][0]) and Path.AT[plan.scene()].has(marks[i][0]))
+     for k in i: assert(marks[k][0]!=marks[i][0] or marks[i][1]-marks[k][1]>Duel.LIFE[level])
   # One missed, each of them in turn.
+  var all:=Duel.new()
+  all.start(level,0)
   var targets:=0
-  for s in Duel.SHOTS: targets+=Duel.ROUNDS[0][s].size()
+  for s in Duel.SHOTS.size():
+   all.shot=s
+   targets+=all.marks().size()
   for skip in targets:
    var c:=fight(level)
    assert(until(c,60,func(): return c.dueling()))
-   var seen:=0
+   var before:=0
+   var shot:=0
    var lost:=0
-   var last:=-1
    var lives:int=c.health
    while c.dueling():
-    var i:int=c.open_spot()
-    var key:int=c.duel.shot*10+i
-    if i>=0 and key!=last:
-     last=key
-     if seen!=skip: c.mark(Battle.PLACES+i)
-     seen+=1
-    elif i>=0 and seen-1!=skip: c.mark(Battle.PLACES+i)
-    # The others of the shot are still hit while one is left out.
-    for k in c.duel.hits.size(): if k!=i and c.duel.is_open(k) and seen-1==skip: c.mark(Battle.PLACES+k)
+    if c.duel.shot!=shot:
+     before+=Duel.new().count(level,0,shot)
+     shot=c.duel.shot
+    for i in c.duel.hits.size(): if c.duel.is_open(i) and before+i!=skip: c.mark(Battle.PLACES+i)
+    var was:float=c.duel.film_at()
+    var part:int=c.duel.part
     c.tick(DT)
+    # The film only ever runs on, or is cut where a cut belongs.
+    if c.duel.part==part and not part in [Duel.Part.WARNING,Duel.Part.STRIKE,Duel.Part.OVER] and c.duel.shot==shot: assert(absf(c.duel.film_at()-was-DT)<.001)
     lost+=c.wounds
    assert(lost==1 and c.health==lives-1,"missed one: %d lives"%lost)
    assert(c.recruits<120 and c.bout_round==0 and c.ward==Battle.Ward.UP)

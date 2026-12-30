@@ -15,7 +15,8 @@ SPOTS={
  'charge':{'collar':{104:(200,385),112:(195,385),122:(195,385),134:(200,385),146:(212,345),158:(208,318),170:(208,315),182:(205,305),192:(202,295)},
            'shoulder':{104:(270,300),112:(255,300),122:(270,300),134:(268,295),146:(278,275),158:(285,262),170:(290,265),182:(290,262),192:(285,260)},
            'knee':{104:(320,478),112:(320,470),134:(300,515),146:(322,462),158:(327,450),170:(343,450),182:(368,440),192:(372,435)}},
- 'blow':{'stump':{204:(48,395),214:(40,400),224:(65,395),234:(85,395),244:(100,415),254:(105,415),264:(110,410),276:(125,420),288:(140,420)},
+ 'blow':{'chest':{195:(212,477),204:(228,474),214:(256,474),224:(279,474),234:(305,477),244:(322,475),254:(329,475),264:(336,475),276:(345,475),288:(348,475)},
+         'stump':{204:(48,395),214:(40,400),224:(65,395),234:(85,395),244:(100,415),254:(105,415),264:(110,410),276:(125,420),288:(140,420)},
          'head':{195:(252,290),204:(252,290),214:(258,290),224:(263,290),234:(265,285),244:(268,280),254:(268,275),264:(272,275),276:(270,275),288:(275,275)}}}
 RANGE={'start':(A,B-1),'charge':(B,C-1),'blow':(C,N)}
 def flow(p,n,m,r=34):
@@ -40,7 +41,11 @@ for shot,spots in SPOTS.items():
         for n in range(a,b+1): path.setdefault(n,path[ks[0]] if n<ks[0] else path[ks[-1]])
         P=np.array([path[n] for n in range(a,b+1)]); K=np.array([1,2,3,2,1])/9; Q=np.pad(P,((2,2),(0,0)),'edge'); P=np.stack([np.convolve(Q[:,i],K,'valid') for i in (0,1)],1)
         out['spots'][shot][name]=[[round(float(x)/480,4),round(float(y)/848,4)] for x,y in P]
-json.dump(out,open(sys.argv[2],'w'),separators=(',',':')); print(os.path.getsize(sys.argv[2]),'bytes')
+json.dump(out,open(sys.argv[2],'w'),separators=(',',':')); 
+# The same for the game: whole thousandths of the picture, x and y in turn.
+gd='extends RefCounted\n\n# Made by tools/art/duel/track.py. Where each spot of his body is in every picture of the film.\nconst RATE:=%d.0\nconst SHAPE:=Vector2(%d,%d)\nconst AT:={\n'%(out['fps'],*out['size'])
+gd+=',\n'.join(' "%s":{'%s+',\n  '.join('"%s":[%s]'%(n,','.join('%d,%d'%(round(x*1000),round(y*1000)) for x,y in p)) for n,p in q.items())+'}' for s,q in out['spots'].items())+'}\n'
+open('src/duel_path.gd','w').write(gd); print(os.path.getsize(sys.argv[2]),'bytes')
 if len(sys.argv)>3:
     w=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','480x848','-r','24','-i','-','-c:v','libx264','-pix_fmt','yuv420p','-crf','24',sys.argv[3]],stdin=subprocess.PIPE)
     for n in range(A,N+1):
