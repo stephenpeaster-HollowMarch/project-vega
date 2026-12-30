@@ -7,7 +7,17 @@ const assert=require('node:assert/strict')
 const root=process.argv[2]
 const server=http.createServer((req,res)=>{
   const name=req.url.slice(1)
+  if(process.env.DETACHED==='1' && name==='test'){
+    res.setHeader('Content-Type','text/html')
+    return res.end('<body style="margin:0"><iframe width="270" height="480" style="border:0" src="/index.html"></iframe>')
+  }
   if (!/^index[.][a-zA-Z0-9_.]+$/.test(name)) return res.writeHead(404).end()
+  if(process.env.DETACHED==='1' && name==='index.html'){
+    const html=fs.readFileSync(path.join(root,name),'utf8')
+    const driver=fs.readFileSync(path.join(__dirname,'detached.js'),'utf8')
+    res.setHeader('Content-Type','text/html')
+    return res.end(html.replace('<head>',()=>'<head><script>(()=>{'+driver+'})()</script>'))
+  }
   const ext=path.extname(name)
   const zipped=['index.pck','index.wasm','index.js'].includes(name)
   const src=path.join(root,name+(zipped?'.gz':''))
@@ -21,6 +31,13 @@ const server=http.createServer((req,res)=>{
 server.listen(0,'127.0.0.1',async()=>{
   let browser
   try {
+    if(process.env.DETACHED==='1'){
+      const child=require('node:child_process').spawn('python3',[path.join(__dirname,'detached.py'),
+        'http://127.0.0.1:'+server.address().port+'/test'],{stdio:'inherit'})
+      const [code]=await require('node:events').once(child,'exit')
+      assert.equal(code,0)
+      return
+    }
     browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']})
     const page=await browser.newPage({viewport:{width:270,height:480}})
     const cdp=await page.context().newCDPSession(page)

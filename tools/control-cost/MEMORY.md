@@ -81,3 +81,35 @@ Sampled peaks still rose from 2461 to 2619 to 2712 MiB. JS heap usage
 at menu increased from 67 to 136 MiB. Check retained JS with inspector
 logging disabled before attributing that growth to game code. One pair
 of desktop sessions cannot establish the cause or predict phone usage.
+
+## Standalone Chromium cross-check
+
+Reuse the same memory export, Linux Chromium and Node dependencies above.
+Python needs psutil. The test uses a temporary Chromium profile, logs
+game markers to stderr and reads Linux smaps_rollup for the process tree.
+There is no DevTools connection, heap sampling or pixel readback.
+
+```bash
+set -e
+DETACHED=1 node "$t/run.cjs" "$d/build/web" >build/detached.jsonl 2>build/detached.log
+python3 "$t/memory_report.py" build/detached.jsonl build/detached.log --detached
+```
+
+The local test page wraps the game in a 270×480 iframe and uses synthetic
+keys for the opening. Audio autoplay is allowed. On the b0ee8be fixture,
+all 96 samples had an advancing audio clock. Each Easy victory again took
+283.38 simulation seconds and ended with 278 recruits.
+
+| Return | Total PSS MiB | Renderer MiB | GPU MiB | Sampled peak total MiB |
+|---|---:|---:|---:|---:|
+| 1 | 2414.92 | 1076.96 | 1124.98 | 2551.46 |
+| 2 | 2516.26 | 1167.29 | 1137.28 | 2589.60 |
+| 3 | 2494.92 | 1152.97 | 1131.01 | 2725.00 |
+
+Menu changes were +101 and −21 MiB. Both running-audio tests lack the
+roughly 1.5 GiB growth per return seen under forced suspension. No owner
+for a game leak is established. Keep tracking peak memory separately.
+Compare trends within each session. Process enumeration includes zygotes
+here, browser flags differ and the game reported 49 vs 63 MiB of menu
+buffers across harnesses. This test cannot isolate JS retention or
+predict physical phone memory.
