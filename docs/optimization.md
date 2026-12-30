@@ -31,3 +31,13 @@ These are shares, and the last 180 frames before a note. They do not name a caus
 
 ### Cause 1, start: everything was loaded again every time (proven)
 162.8 MB at every start. Same page, same machine, 50 Mbit: 33 s before; kept on the device 7 s and 0 bytes. On the phone: still to be recorded.
+
+### First real start on his phone (December 30, 3:05 PM, the first one after the update, inside the Claude app)
+Page open 0.1 s, engine compiled at 28.9, all 137 MB there at 70.3, game's own code begins 72.0, stage built 73.2, menus built 73.5, first picture 77.5.
+- 70 s of 77 are the download, about 2 MB a second. Only the first time, if the app keeps the pieces: the next recording will say.
+- Of the 7 s after it, 4.0 are the very first picture. That is the largest step of a second start.
+A quiet piece of a wave: 163 frames, middle 16.7 ms, one frame of 51 ms.
+
+### Second real start on his phone (3:08 PM): 7.2 s, 0 MB loaded (was 77 s)
+Page 0.2, bytes from the device 0.2, engine compiled 0.55, game's own code begins 2.0, stage built 3.3, menus built 3.5, first picture 7.2.
+The app keeps the pieces. Cause 1 is proven and fixed. Target 5 s: 2.2 s to go, the largest step is built -> drawn, 3.7 s.

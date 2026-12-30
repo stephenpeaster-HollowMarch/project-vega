@@ -901,8 +901,10 @@ func shake_at(seconds:float)->Vector2:
  if b.shop and b.stage>0 and not b.ranks.is_empty():
   # The gold rattles the bridge, then it goes off.
   var show:float=jackpot.shown(b)
-  if show>=jackpot.HIT and show<jackpot.BURST: trauma=maxf(trauma,.55*jackpot.power(b)*(show-jackpot.HIT)/(jackpot.BURST-jackpot.HIT))
-  elif show>=jackpot.BURST and show<jackpot.BURST+.8: trauma=maxf(trauma,(.25+.7*jackpot.power(b))*(1-(show-jackpot.BURST)/.8))
+  var push:float=jackpot.force_now(b,show)
+  if show>=jackpot.HIT and show<jackpot.burst(b): trauma=maxf(trauma,.55*push*jackpot.strain(b,show))
+  var after:float=jackpot.since_crack(b,show)
+  if after>=0 and after<.8: trauma=maxf(trauma,(.25+.7*push)*(1-after/.8))
  var slam:float=seconds-marked_at-MARK_FALL
  trauma=maxf(trauma,maxf(slams.force(seconds),knock.force(seconds)))
  if slam>=0 and slam<.45: trauma=maxf(trauma,.95*(1-slam/.45))
@@ -1026,7 +1028,7 @@ func steer(pos: Vector2, pressed: bool):
  # The ability strip only reacts to a press. A drag that began on the
  # playfield keeps steering when the thumb slides over it.
  # A tap on the racing score sets it off at once.
- if pressed and b.shop and b.stage>0 and pos.y>190 and pos.y<400 and jackpot.shown(b)>jackpot.RUN+.3 and jackpot.shown(b)<jackpot.BURST:
+ if pressed and b.shop and b.stage>0 and pos.y>190 and pos.y<400 and jackpot.shown(b)>jackpot.RUN+.3 and jackpot.shown(b)<jackpot.burst(b):
   jackpot.skip(b)
   return
  if in_3d() and pressed:

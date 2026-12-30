@@ -162,11 +162,13 @@ var last_ring:=0.0
 var last_tick:=0.0
 func jackpot(b):
  var age:float=Jackpot.shown(b)
- if age<Jackpot.RUN or age>Jackpot.HOP+1 or b.ranks.is_empty():
+ if b.ranks.is_empty() or age<Jackpot.RUN or age>Jackpot.hop(b)+1:
+  tune_at=-1.0
   paid_until=0
   last_ring=0
   last_tick=0
   return
+ if b.showy: return steps(b,age)
  var force:float=Jackpot.power(b)
  if age<Jackpot.HIT:
   var u:float=(age-Jackpot.RUN)/(Jackpot.HIT-Jackpot.RUN)
@@ -184,6 +186,50 @@ func jackpot(b):
   # The same bells as for a soldier she frees, one for every coin, up the ladder.
   var way:float=ring/(Jackpot.HOP-Jackpot.CALL-Jackpot.FLIGHT)
   play("step%d"%(1+mini(LADDER-1,int(way*LADDER))),-7,1.0,.012)
+ paid_until=age
+
+# In steps: every crack has its own tune, longer and higher than the one before.
+# Between them the music falls silent, so the next one can surprise.
+const TUNES:=[[1,3,5],[1,3,5,8],[3,5,8,5,8],[1,3,5,8,5,8,8,8]]
+var tune_at:=-1.0
+var tune:=0
+var notes:=0
+func steps(b,age:float):
+ if age<Jackpot.HIT:
+  var u:float=(age-Jackpot.RUN)/(Jackpot.HIT-Jackpot.RUN)
+  if age-last_tick>=lerpf(.085,.042,u):
+   last_tick=age
+   play("blip",-5+3*u,.75+1.15*u)
+ var record:float=Jackpot.crossing(b)
+ if record<INF and paid_until<record and age>=record: play("hundred",0,1.12)
+ if paid_until<Jackpot.HIT and age>=Jackpot.HIT:
+  play("lock",0,.8)
+  play("boom",-9,1.3)
+ var n:=Jackpot.cracked(b,age)
+ var old:=Jackpot.cracked(b,paid_until)
+ var strain:=Jackpot.strain(b,age)
+ var before:=Jackpot.strain(b,paid_until)
+ if n<Jackpot.cracks(b) and strain>.02 and (before<=.02 or n!=old): play("rattle",-8+2.5*n,.85+.13*n)
+ if n>old:
+  tune=n-1
+  tune_at=age
+  notes=0
+  play("jackpot",-9+3*n,.80+.12*n)
+  play("boom",-9+3.5*n,1.25-.13*n)
+ if tune_at>=0 and age>=tune_at and notes<TUNES[tune].size() and age-tune_at>=.09*notes:
+  play("step%d"%TUNES[tune][notes],-4+tune,1.0+.06*tune)
+  notes+=1
+ var stamp:float=Jackpot.burst(b)+.59
+ if paid_until<stamp and age>=stamp:
+  play("boom",-5,.75)
+  play("hundred",-2,1.0+.12*(Jackpot.cracks(b)-1))
+  if b.ranks[-1]==0: play("win",-1)
+ if age>Jackpot.HIT and age<Jackpot.burst(b)+1.2: duck=maxf(duck,14)
+ if b.prize>=0 and b.time>=b.prize_at-b.PRIZE_WAY+.62 and b.time-.02<b.prize_at-b.PRIZE_WAY+.62: play("powerup",0,1.1)
+ var ring:float=age-Jackpot.call_at(b)-Jackpot.FLIGHT
+ if ring>0 and age<Jackpot.hop(b) and age-last_ring>=.055:
+  last_ring=age
+  play("step%d"%(1+mini(LADDER-1,int(ring/(Jackpot.HOP-Jackpot.CALL-Jackpot.FLIGHT)*LADDER))),-7,1.0,.012)
  paid_until=age
 
 # The mortar's shot: DEV, Sounds, has them all until one is chosen. The last is the old one.

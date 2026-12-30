@@ -436,7 +436,29 @@ const GATE_AT:=6.0
 # First the knockout, then a slow celebration.
 const CHEER_REST:=6.6
 const REFILL:=2.5 # the belts fill again just before the next wave
-func rest()->float: return (CHEER_REST if fierce else 0.0)+((SHOW_REST if payout else SHOP_REST) if shop else 0.0)
+func rest()->float: return (CHEER_REST if fierce else 0.0)+((SHOW_REST if payout else SHOP_REST) if shop else 0.0)+(SHOW_MORE[ranks[-1]] if showy and shop and not ranks.is_empty() else 0.0)
+# The payout in steps (docs/payout.md): the golden score cracks open up to four
+# times, the better the rank the more often, and now and then a special soldier
+# is inside. The coins follow the rank alone, luck only decides about him.
+var showy:=false
+const SHOW_MORE:=[3.2,1.9,.85,0.0] # for S, A, B and C
+const PRIZE_ODDS:=[45,30,20,10] # of a hundred
+const PRIZE_WAY:=1.75 # from the score to his place in the squad
+var prize:=-1
+var prize_at:=-10.0
+
+func draw_prize():
+ prize=-1
+ if not showy or not elites or ranks.is_empty(): return
+ var dice:=absi(hash(["prize",kills,roundi(time*60),stage]))
+ if dice%100>=PRIZE_ODDS[ranks[-1]]: return
+ var kind:=dice/100%2
+ if heavies.count[kind]>=heavies.MOST: kind=1-kind
+ if heavies.count[kind]>=heavies.MOST: return
+ prize=kind
+ # After the last crack, while the coins still lie there.
+ prize_at=cleared_at+5.9+SHOW_MORE[ranks[-1]]+.5+PRIZE_WAY
+
 # The coin shop. A fallen boss pays by rank, then the power gates cost coins,
 # two rows of them after the first boss and three after the second.
 var shop:=false
@@ -690,6 +712,7 @@ func advance_stage():
  close_wave()
  stage+=1
  cleared_at=time
+ draw_prize()
  bout=Bout.GUNS
  special_on=false
  stage_from=time+(GATE_REST+rest()+(rows()-1)*ROW_TIME if hazards else STAGE_REST)
@@ -1579,6 +1602,9 @@ func tick(dt: float):
  tick_well(dt)
  tick_powers(dt)
  if drops: cores.tick(self,dt)
+ if prize>=0 and time>=prize_at:
+  heavies.join(self,prize)
+  prize=-1
  if elites: heavies.tick(self,dt)
  # Overdrive or a weapon core: no runner gets past her fire.
  if fair and hero==Hero.VEGA and boost>0 or bites and cores.arm>=0:

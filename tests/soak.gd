@@ -29,6 +29,7 @@ func _init():
   b.rally=n%2==0
   b.warded=n%2==0
   b.elites=n%3!=0
+  b.showy=n%2==0
   if b.elites:
    b.recruits=12
    b.heavies.join(b,0,1+n%3)

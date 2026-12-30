@@ -10,6 +10,31 @@ const HIT:=4.95 # it stops, and begins to shake
 const BURST:=5.9
 const CALL:=7.25 # the first coins leave the road
 const HOP:=8.9 # they are all in
+# In steps (b.showy): when the score cracks, for C once, for S four times. Her
+# rank stays hidden until the last one.
+const CRACKS:=[5.9,6.75,7.8,9.1]
+const LIGHTS:=[Color("e58a3c"),Color("cfe0ff"),Color("ffc93c"),Color("fff1a8")] # bronze, silver, gold, all of it
+static func cracks(b)->int: return 4-b.ranks[-1] if b.showy else 1
+static func burst(b)->float: return CRACKS[cracks(b)-1] if b.showy else BURST
+static func call_at(b)->float: return burst(b)+CALL-BURST
+static func hop(b)->float: return burst(b)+HOP-BURST
+# How many cracks are behind us.
+static func cracked(b,age:float)->int:
+ if not b.showy: return int(age>=BURST)
+ var n:=0
+ while n<cracks(b) and age>=CRACKS[n]: n+=1
+ return n
+# Before each crack it strains, 0 to 1. After one it is quiet for a moment.
+static func strain(b,age:float)->float:
+ var n:=cracked(b,age)
+ if n==0: return clampf((age-HIT)/(BURST-HIT),0,1)
+ if n>=cracks(b): return 1.0
+ return clampf(((age-CRACKS[n-1])/(CRACKS[n]-CRACKS[n-1])-.38)/.62,0,1)
+static func since_crack(b,age:float)->float:
+ var n:=cracked(b,age)
+ return age-(CRACKS[n-1] if b.showy else BURST) if n>0 else -1.0
+static func force_now(b,age:float)->float:
+ return power(b) if not b.showy else [.40,.40,.60,.80,1.0][clampi(cracked(b,age)+int(strain(b,age)>0 and cracked(b,age)<cracks(b)),0,4)]
 const SCORE_AT:=Vector2(270,318)
 const DIGITS:=preload("res://assets/arcade/jackpot.png")
 const BROAD:=[112,82,112,112,117,112,112,112,112,112]
@@ -73,9 +98,9 @@ func price(canvas,at:Vector2,value:int,high:float,pays:bool,clock:float):
 # What is hers so far: counts up while the coins arrive and down as she pays.
 func purse(canvas,b,age:float):
  var held:float=b.coins
- if age<HOP: held=b.coins-b.coins_won*(1-clampf((age-CALL-FLIGHT)/(HOP-CALL-FLIGHT),0,1))
+ if age<hop(b): held=b.coins-b.coins_won*(1-clampf((age-call_at(b)-FLIGHT)/(HOP-CALL-FLIGHT),0,1))
  var kick:=0.0
- if age>CALL+FLIGHT and age<HOP+.1: kick=.5+.5*sin(age*46)
+ if age>call_at(b)+FLIGHT and age<hop(b)+.1: kick=.5+.5*sin(age*46)
  var paid:float=b.time-b.picked_at
  if paid>=0 and paid<.5: kick=maxf(kick,1-paid/.5)
  var value:=roundi(held)
@@ -121,7 +146,7 @@ static func power(b)->float: return [1.0,.70,.46,.28][b.ranks[-1]]
 
 func skip(b):
  var age:=shown(b)
- if b.stage>0 and age>=RUN and age<BURST: cut+=BURST-age
+ if b.stage>0 and age>=RUN and age<burst(b): cut+=burst(b)-age
 
 static func spread(value:int)->String:
  var text:=str(value)
@@ -136,8 +161,8 @@ static func spread(value:int)->String:
 func draw(canvas,b,chest:Vector2,choosing:bool):
  if b.stage==0: return
  var age:=shown(b)
- if choosing or b.gate_no+1<=b.rows() and age>=CALL-.25 and age<b.rest()+(b.rows()-1)*b.ROW_TIME+b.GATE_AT+.6: purse(canvas,b,age)
- if b.ranks.is_empty() or age<RUN or age>HOP+.5: return
+ if choosing or b.gate_no+1<=b.rows() and age>=call_at(b)-.25 and age<b.rest()+(b.rows()-1)*b.ROW_TIME+b.GATE_AT+.6: purse(canvas,b,age)
+ if b.ranks.is_empty() or age<RUN or age>hop(b)+.5: return
  var force:=power(b)
  var since:=age-BURST
  if since<0:
@@ -149,9 +174,18 @@ func draw(canvas,b,chest:Vector2,choosing:bool):
   meter(canvas,b,age,beaten,come*(1-smoothstep(.0,.35,strain)))
   return
  if beaten_text(b) and since<1.5: headline(canvas,b,age,1.0,1-smoothstep(.0,.35,since),Vector2.ZERO)
- var ring_in:=clampf((age-CALL-FLIGHT)/(HOP-CALL-FLIGHT),0,1)
+ if b.showy: steps(canvas,b,age)
+ var ring_in:=clampf((age-call_at(b)-FLIGHT)/(HOP-CALL-FLIGHT),0,1)
  if ring_in>0 and ring_in<1: canvas.reactions.glow(canvas,chest,Vector2.ONE*(150+50*sin(age*46)),Color(1,.8,.3,.45))
- elif age>=HOP: canvas.reactions.glow(canvas,chest,Vector2.ONE*(200+300*(age-HOP)),Color(1,.85,.4,.8*maxf(0,1-(age-HOP)/.45)))
+ elif age>=hop(b): canvas.reactions.glow(canvas,chest,Vector2.ONE*(200+300*(age-hop(b))),Color(1,.85,.4,.8*maxf(0,1-(age-hop(b))/.45)))
+
+# The light of the metal that breaks open, out of the score itself.
+func steps(canvas,b,age:float):
+ var n:=cracked(b,age)
+ var since:=since_crack(b,age)
+ var tint:Color=LIGHTS[clampi(n-1,0,3)]
+ var big:=1.0+.45*n
+ canvas.reactions.glow(canvas,SCORE_AT,Vector2(520,300)*big*(.55+.45*exp(-since*3)),Color(tint,(.85*exp(-since*3.2)+.22*float(age<burst(b)))))
 
 static func beaten_text(b)->bool: return b.banked>high
 

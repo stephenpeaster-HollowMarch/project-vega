@@ -201,6 +201,7 @@ func describe(game)->Dictionary:
   state.walks_in=b.walks_in
   state.warded=b.warded
   state.elites=b.elites
+  state.showy=b.showy
   state.unbeaten=b.unbeaten
   state.opening=b.opened_as
   state.manual=b.manual
