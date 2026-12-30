@@ -104,6 +104,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
     - CHOSEN December 29: the left design, a big cut diamond floating over a machine foot with prongs. Film a full turn.
 45. DONE. After Yes or No in the DEV menu you are back in the DEV menu, so more can be chosen (Stephen, December 29).
 46. The level music changes in wave 2 (Stephen, note in the game, December 29). Options to choose from first.
+    - READY TO ASK: three ideas, 1 swarm, 2 heroic, 3 groove (mockups branch, wave2-music; preview wave2-music.mp4).
 47. DONE. In overdrive there is a boxy, awkward box around the power-ups, where the colour effect leaves them out. It must not show (Stephen, note in the game, December 29).
     - Second note, December 29: grey box and colour distortions around almost every power-up in overdrive. Leave out the exact shape of the object, no rectangles.
 48. DONE. "These enemies should start smaller and get bigger as they move towards the player" (Stephen, note in the game, wave 2, December 29; his picture is with note 1798593863932-5).
