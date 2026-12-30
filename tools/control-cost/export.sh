@@ -6,6 +6,12 @@ backup=$(mktemp -d "$d/build/start.XXXXXX")
 cp "$d/src/main.gd" "$d/stage/bridge.gd" "$backup/"
 trap 'cp "$backup/main.gd" "$d/src/"; cp "$backup/bridge.gd" "$d/stage/"' EXIT
 python3 tools/control-cost/instrument.py "$d"
+if [[ ${TRACE_RUN:-0} == 1 ]]; then
+  test ! -e "$d/src/pilot.gd"
+  cp tools/control-cost/pilot.gd "$d/src/pilot.gd"
+  trap 'cp "$backup/main.gd" "$d/src/"; cp "$backup/bridge.gd" "$d/stage/"; unlink "$d/src/pilot.gd"' EXIT
+  python3 tools/control-cost/trace.py "$d"
+fi
 # Refresh the entry scene after any previous temporary probe export.
 touch "$d/src/main.tscn"
 godot --headless --path "$d" --export-release Web >"$d/start-export.log" 2>&1

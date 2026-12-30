@@ -26,8 +26,20 @@ server.listen(0,'127.0.0.1',async()=>{
     const cdp=await page.context().newCDPSession(page)
     await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.CPU_RATE||4)})
     await cdp.send('Network.enable')
-    await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:40,
+    if(!process.env.LOCAL_ONLY) await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:40,
       downloadThroughput:5000000,uploadThroughput:1000000})
+    if(process.env.AUDIO_PROBE) await page.addInitScript(suspend=>{
+      window.probeMode=suspend?'suspend':'observe'
+      const Native=window.AudioContext
+      window.AudioContext=class extends Native {
+        constructor(...args){
+          super(...args)
+          this.onstatechange=()=>console.log('BBSTATE',this.state)
+          if(suspend) this.suspend()
+        }
+        resume(){return suspend ? Promise.resolve() : super.resume()}
+      }
+    },process.env.AUDIO_PROBE==='suspend')
     await page.addInitScript(()=>{
       const log=console.log.bind(console)
       window.marks={}
@@ -45,24 +57,34 @@ server.listen(0,'127.0.0.1',async()=>{
         }
       }
     })
+    const trace=process.env.TRACE_RUN==='1'
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     page.on('console',msg=>{
+      if(trace && msg.text().startsWith('BBFRAME ')) console.log(msg.text().slice(8))
       if(/ERROR/.test(msg.text())) errors.push(msg.text())
-      if(/BBMARK|ERROR/.test(msg.text())) console.error(Date.now(),msg.text())
+      if(/BBMARK|BBSTATE|ERROR/.test(msg.text())) console.error(Date.now(),msg.text())
     })
     await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'commit'})
     const wait=key=>page.waitForFunction(k=>window.marks?.[k],key,{timeout:150000})
     for(const key of ['coin-ready','coin-in','pick-ready']){
       await wait(key)
+      if(trace && key==='pick-ready') await page.keyboard.press('1')
       await page.keyboard.press('Enter')
+    }
+    if(trace){
+      const end=await page.waitForEvent('console',{predicate:m=>m.text().startsWith('BBEND ')||m.text().includes('SCRIPT ERROR'),timeout:7200000})
+      console.error(end.text())
+      assert.equal(end.text(),'BBEND Bridge secured')
+      assert.deepEqual(errors,[])
+      return
     }
     await wait('playing')
     await page.keyboard.down('ArrowRight')
     await wait('moved')
     await page.keyboard.up('ArrowRight')
     const result=await page.evaluate(()=>({
-      marks:window.marks,
+      audioProbe:window.probeMode, marks:window.marks,
       resources:['navigation','resource'].flatMap(type=>performance.getEntriesByType(type).map(r=>[
         new URL(r.name).pathname,r.startTime,r.responseEnd,r.encodedBodySize,r.decodedBodySize]))
     }))
