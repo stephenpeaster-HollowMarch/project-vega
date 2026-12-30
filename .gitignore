@@ -12,3 +12,6 @@ dist/
 *.blend1
 *.log
 __pycache__/
+
+# The full playbook, private
+docs/private/

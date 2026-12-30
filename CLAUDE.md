@@ -36,4 +36,4 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 Every update of the live game gets short version notes of everything that changed: at the top of docs/versions.md, and the same list in the chat right after the update.
 
 ## Character art and animations (Stephen, December 29)
-Read [the method](docs/animation-method.md) completely before making any character art or animation, and follow it step by step.
+Before EVERY art or animation job reread [the method](docs/animation-method.md) and [the prompts](docs/animation-prompts.md) completely, and follow them step by step. The parts about Stephen are his rules. Never use the frames of a clip in the game: every pose is drawn again from the master picture.

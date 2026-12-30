@@ -137,7 +137,12 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 69. DONE. Prices she cannot pay: no coins around them, the number plain gray, not sparkling. If she walks through such a lane the announcer (the voice of the game over screen) says "Not enough coins" (Stephen, note in the game, December 29; replaces 59).
 70. DONE. The items look like they hover over the bridge. They must stand in the center of the conveyor belt as they travel down (Stephen, note in the game, December 29).
 - KEEP: the way the front row of enemies dies now is good. Do not change it for the time being (Stephen, December 29).
-71. All character art and animations follow his method from now on: docs/animation-method.md (Stephen, December 29). His message about it broke off after "Treat the parts about me as", he was asked to send the rest.
+71. HIS PLAYBOOK for all character art and animation (Stephen, December 29): docs/animation-method.md and docs/animation-prompts.md. His steps, in this order:
+    - a. What went wrong with what he turned down, in a few plain sentences. b. What is done differently, five short points.
+    - c. The best pictures of Vega, he taps one: the MASTER PICTURE. None: two new designs on different ideas.
+    - d. The ONE animation he sees most: Vega running and shooting, seen from behind. Two versions the playbook's way, checked moving in the real game.
+    - e. Video from the game: today's, A, B at full speed, A and B at half speed. One pop-up, the recommended first, with "Something is off".
+    - NO SECOND ANIMATION before he has picked the first.
 
 Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798598528599-4.
 

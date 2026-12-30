@@ -4,6 +4,11 @@ He gave this method to every Claude that animates for him. It counts for every
 character: heroines, bosses, enemies, soldiers. Props, effects and places follow
 the core goals in queue.md.
 
+Reread this file and [animation-prompts.md](animation-prompts.md) before EVERY art or animation job.
+The parts about Stephen are his rules. What he says in the chat comes first if the two disagree.
+Our style: cel shaded, high resolution, seen from behind. The pixel art of the examples is not ours.
+Check Rfab's model list before spending. No second animation before he has picked the first.
+
 ## The rules
 1. THE LOOK FIRST. No animation before he has picked the character's look. Two designs built on different ideas, beside something already approved, at game size and enlarged. What he picks is the MASTER PICTURE, reference number one in every later request. For our characters that is the sheet in art/characters and art/bosses.
 2. PLAN IN FIVE LINES: what triggers the move, what it is for, its weight, the frame the blow lands on, what makes it unlike every other move. Heavy things start slowly and hit terribly, light things are quick and many.
