@@ -1838,7 +1838,7 @@ func draw_signs():
   if foe.y>(200 if not fast else 130): big_word("LOCKED",at+Vector2(0,-r*1.45-9 if fast else r*1.45+18),lerpf(28,19,snap),AIM_BLUE.lerp(Color.WHITE,1-clampf(age/.35,0,1)))
   if not fast:
    # Right above her head, where the crowd never hides it.
-   var spot:=Vector2(clampf(battlefield.actor_x(x,formation.row),150,390),minf(move_line()-26,560))
+   var spot:=Vector2(clampf(battlefield.actor_x(x,formation.row),150,390),clampf(formation.row-246,380,520))
    big_word("TAP HERE: FRONT LINE" if touch_seen else "CLICK HERE: FRONT LINE",spot,19+1.5*sin(b.time*6),AIM_BLUE.lerp(Color.WHITE,.45+.3*sin(b.time*6)))
 
 func big_word(text:String,at:Vector2,size:float,tint:Color):

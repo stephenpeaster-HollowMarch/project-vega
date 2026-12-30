@@ -3,6 +3,15 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## NEXT UPDATE (not live yet)
+- The levels are longer and ramp up more slowly: the first wave takes 92 seconds instead of 72, the later ones 66 instead of 52
+- Raiders, their armor and the special enemies start thin and grow over the whole wave. In the first wave the first special enemy comes much later
+- Upgrades start few and small and become more and bigger. A doubling comes last
+- Tap to move: a short tap on the road around her sends her there. Holding and dragging works as before
+- Locked onto a mortar enemy: the whole road ahead of her now counts as the front line, also right beside him
+- The TAP sign pulses in gold with light. After the tap it snaps shut in blue and says LOCKED
+- The ranks are adjusted to the longer waves, an S is worth the same as before
+
 ## December 30, 4:51 PM
 - The treasure chest after every boss: your score races up, the chest falls onto the bridge, you tap OPEN, it shakes and bursts open, light streams out and the coins pour
 - The better the rank, the more there is: C one beam of light, B three, A and S five, and S also has fireworks, more coins and the longest music
