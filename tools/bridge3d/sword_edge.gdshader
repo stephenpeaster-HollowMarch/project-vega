@@ -15,14 +15,18 @@ vec3 at_film(vec2 at) { at = clamp(at, vec2(0.002), vec2(0.998)); return texture
 float cream(vec3 c) { return smoothstep(0.42, 0.62, c.b) * smoothstep(0.55, 0.75, c.g) * smoothstep(0.75, 0.92, c.r); }
 void fragment() {
  vec3 c = at_film(UV);
- // The orange rim belongs to the blade as far as the white core is near.
- float core = cream(c);
- for (int k = 0; k < 8; k++) {
-  vec2 way = vec2(cos(float(k) * 0.7854), sin(float(k) * 0.7854));
-  core = max(core, cream(at_film(UV + way * 0.016)));
- }
- float rim = core * smoothstep(0.62, 0.85, c.r);
- float body = texture(plain, vec2(clamp(UV.x, 0.002, 0.998) * 0.5, 0.66667 + clamp(UV.y, 0.002, 0.998) * 0.33333)).r;
  ALBEDO = c * 1.08;
- ALPHA = rim * smoothstep(0.10, 0.90, body) * over;
+ ALPHA = 0.0;
+ // Below the rim threshold the final opacity is zero for every neighbour.
+ if (c.r > 0.62) {
+  // The orange rim belongs to the blade as far as the white core is near.
+  float core = cream(c);
+  for (int k = 0; k < 8; k++) {
+   vec2 way = vec2(cos(float(k) * 0.7854), sin(float(k) * 0.7854));
+   core = max(core, cream(at_film(UV + way * 0.016)));
+  }
+  float rim = core * smoothstep(0.62, 0.85, c.r);
+  float body = texture(plain, vec2(clamp(UV.x, 0.002, 0.998) * 0.5, 0.66667 + clamp(UV.y, 0.002, 0.998) * 0.33333)).r;
+  ALPHA = rim * smoothstep(0.10, 0.90, body) * over;
+ }
 }
