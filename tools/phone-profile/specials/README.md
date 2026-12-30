@@ -175,3 +175,50 @@ sync work. Scheduling pauses may occur inside any timed region.
 These peaks did not coincide with new links. The data support checking
 first-use shader readiness separately from ongoing sync spikes. No
 physical phone timings or isolated stall cause were established.
+
+## Identify recurring instance uploads
+
+Use `buffers` instead of `nyx` for the combat build and runner. Run
+`python3 tools/phone-profile/specials/buffers.py "$out/web.json"`.
+This is a separate identity check. All simulation steps run at 60 Hz.
+Stage sync and rendering are sampled every sixth tick plus selected
+boundaries. Do not substitute these samples for continuous timings.
+
+For each frame the script copies candidate array writes at upload time
+and compares the entire raider array and all 24 squad transforms
+(first 48 bytes of each 64-byte record) after drawing. It
+also follows ARRAY_BUFFER bindings, vertex attribute pointers, divisors
+and enabled attributes per VAO. The checker requires a matching buffer
+used by an instanced draw with the expected count. The JSON retains
+numeric IDs and counts only. Instance bytes include all writes to
+buffers used by enabled instanced attributes during that sample.
+Other array bytes are the remaining ARRAY_BUFFER writes. Uniform bytes
+are counted separately. Tail bytes cover the unused raider capacity
+after visible_instance_count. Dead slots inside the submitted range
+are excluded from the tail estimate.
+
+### Chromium results, 189 sampled frames
+
+All samples matched the same two buffer identities across both heroes.
+Every squad record's transform matched. The only float positions with
+differences were 14 and 15 (zero-based) within custom data. The checker
+does not assume a representation for those fields. Run
+`node tools/phone-profile/specials/test-buffers.cjs` for positive and
+negative matching checks.
+
+| Phase | Instance bytes | Other array | Uniform | Total | Unused raider tail |
+|---|---:|---:|---:|---:|---:|
+| Vega lead | 53,888 | 0 | 8,720 | 62,608 | 28,752 |
+| Vega active | 75,520 | 0 | 9,776 | 85,296 | 40,848 |
+| Nyx lead | 53,888 | 0 | 8,848 | 62,736 | 28,680 |
+| Nyx active | 70,528 | 30,024 | 9,920 | 110,904 | 37,056 |
+| Nyx frame 160 | 102,272 | 104,544 | 9,744 | 216,560 | 39,360 |
+
+Columns are independent medians except for frame 160. Every row includes
+49,152 raider bytes and 1,536 squad bytes in the instance column. At the
+Nyx blast only 27 were alive but 250 slots were submitted. Sizing by
+live count would omit survivors. The largest observed slot count was
+441. A 512-slot initial allocation with existing growth would save
+24,576 bytes per upload within that range. Before adoption, test crossing
+512 slots, allocation hitches, depth passes and parity against full-size
+runs. This estimate is for API bytes only. No runtime changes were made.

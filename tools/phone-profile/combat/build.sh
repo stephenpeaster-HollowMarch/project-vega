@@ -31,8 +31,10 @@ elif [[ ${2:-poses} == vega ]]; then
 /^ sync_allies(b,formation,t)/a\ allies_us=Time.get_ticks_usec()-probe_start' "$d/stage/bridge.gd" >"$d/stage/probe_bridge.gd"
   cat tools/phone-profile/specials/vega.gd.inc >"$d/src/pose_probe.gd"
   sed -n '/^func setup(/,/^func trial(/{ /^func trial(/!p; }' tools/phone-profile/specials/nyx.gd.inc | sed 's/Hero.NYX/Hero.VEGA/' >>"$d/src/pose_probe.gd"
-elif [[ ${2:-poses} == nyx ]]; then
-  cat tools/phone-profile/specials/web.gd.inc >"$d/src/pose_probe.gd"
+elif [[ ${2:-poses} == nyx || ${2:-poses} == buffers ]]; then
+  probe=web
+  if [[ $2 == buffers ]]; then probe=buffers; fi
+  cat "tools/phone-profile/specials/$probe.gd.inc" >"$d/src/pose_probe.gd"
   sed -n '/^func setup(/,/^func trial(/{ /^func trial(/!p; }' tools/phone-profile/specials/nyx.gd.inc >>"$d/src/pose_probe.gd"
 else
   cp tools/phone-profile/combat/probe.gd.inc "$d/src/pose_probe.gd"
