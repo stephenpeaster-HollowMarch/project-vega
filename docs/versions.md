@@ -3,6 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 9:45 AM
+- Fire upgrade: the flame goes into the crowd and burns between the ranks. Enemies in front hide what burns behind them, and flames lick up around the spot
+- Enemies killed by fire have their own death: they catch fire, turn black with glowing cracks, crumble and leave a glowing heap of ash. A different one for each wave
+- Explosions stand inside the crowd too
+
 ## December 30, 8:52 AM
 - Fire upgrade: a new hand drawn flame in the style of the game instead of filmed fire. Enemies it catches burn with drawn fireballs
 - No bullet casings while she uses the fire upgrade. Smoke curls out of the barrel, also for a moment after the fire runs out

@@ -8,7 +8,10 @@ const PARTS:=16
 enum Style { SQUAD, LEAD, PLASMA, LEAD_PLASMA, HIT }
 # Painted trails, flashes and hits, and brass that is solid (tools/bridge3d/brass.gd).
 # Off: the drawn ones, until Stephen has seen the others.
-static var painted:=false
+# Which look: 0 today, 1 slim tracers, 2 chunky bolts, 3 manga ink.
+static var look:=0
+static var painted:bool:
+ get: return look>0
 var batch:=MultiMesh.new()
 var paint:=ShaderMaterial.new()
 var next:=0
@@ -53,7 +56,7 @@ func tick(now:float):
  if painted!=dressed:
   dressed=painted
   paint.set_shader_parameter("painted",1.0 if painted else 0.0)
-  if painted: paint.set_shader_parameter("art",load("res://assets/ui/gunfire.png"))
+  if painted: paint.set_shader_parameter("art",load("res://assets/ui/gunfire%s.png"%["","_b","_c"][look-1]))
 
 # size: how large things look where the round lands, 1 at the front row.
 func fire(from:Vector2,to:Vector2,born:float,flight:float,seed_id:int,style:int,size:float,tint:Color,shells:=true):

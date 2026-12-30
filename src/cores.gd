@@ -28,6 +28,7 @@ var pool:=0.0
 var strikes:=0
 var hits:=[] # the last strike, for the eye: columns and rows
 var hit_at:=-100.0
+var ashes:={} # who the fire took, for the eye only
 var flying:=[] # rockets: start, landing, column, row, killed
 var lost_at:=-100.0
 
@@ -117,6 +118,8 @@ func burn(b):
   ids.append(i)
  pool-=ids.size()
  strike(b,ids)
+ if ashes.size()>400: ashes.clear()
+ for i in ids: ashes[b.first_id+i-b.head]=true
 
 func jump(b):
  var pick:=[]

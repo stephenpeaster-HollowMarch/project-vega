@@ -9,9 +9,14 @@ var next:=0
 var first:=0
 var count:=0
 var seen:={}
+# Burned by the fire upgrade they turn to ash instead (stage/ash.gd).
+static var burning:=true
+var ash:RefCounted
+var taken:={}
 var last:=-1.0
 
 func _init(parent:Node3D,sheet:Texture2D):
+ if burning: ash=preload("res://stage/ash.gd").new(parent)
  var st:=SurfaceTool.new()
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
  for part in SHARDS+1:
@@ -39,8 +44,11 @@ func scan(b,old:PackedFloat32Array,line:float):
  if now<last or b.first_id<first:
   seen.clear()
   count=0
+  if ash: ash.clear()
   for i in RING: batch.set_instance_custom_data(i,Color(-100,0,0,0))
  last=now
+ taken=b.cores.ashes if ash else {}
+ if ash: ash.tick(now,b.stage)
  paint.set_shader_parameter("clock",now)
  paint.set_shader_parameter("swarm",float(b.stage))
  for id in range(first,mini(b.first_id,first+count)):
@@ -56,6 +64,10 @@ func scan(b,old:PackedFloat32Array,line:float):
 func fell(id:int,old:PackedFloat32Array,now:float,line:float):
  var base:=(count-1-(id-first))*12
  if base<0 or base+11>=old.size() or old[base+11]>line: return
+ if ash and taken.has(id):
+  taken.erase(id)
+  ash.fell(Vector3(old[base+3],0,old[base+11]),now,id)
+  return
  batch.set_instance_transform(next,Transform3D(Basis.IDENTITY,Vector3(old[base+3],0,old[base+11])))
  batch.set_instance_custom_data(next,Color(now,fposmod(id*.61803,1.0),0,0))
  next=(next+1)%RING

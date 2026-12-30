@@ -19,7 +19,9 @@ const SCAR:=3.2 # seconds a crater stays
 # How long each of the twenty painted blast frames is held.
 const PACE:=[.012,.012,.016,.02,.025,.04,.05,.05,.05,.05,.06,.06,.07,.08,.09,.09,.10,.10,.12,.12]
 # Explosions drawn like the rest of the game (tools/art/toon_fire.py).
-var art:Texture2D=preload("res://stage/siege.png")
+# Others to choose from: 1 a round burst, 2 a wide ground blast.
+static var look:=0
+var art:Texture2D=preload("res://stage/siege.png") if look==0 else load("res://stage/siege_%s.png"%["b","c"][look-1])
 var batch:=MultiMesh.new()
 var paint:=ShaderMaterial.new()
 var node:=MultiMeshInstance3D.new()
@@ -132,9 +134,11 @@ func frame_at(age:float)->int:
   if t<0: return k
  return PACE.size()
 
+var blasting:=0 # frames until the last blast is surely gone
 func blast(at:Vector3,wide:float,age:float,mirror:bool):
  var k:=frame_at(age)
  if k>=PACE.size(): return
+ blasting=3
  var cell:=Color((k%5)*384.0/SHEET,floorf(k/5.0)*384.0/SHEET,384.0/SHEET,384.0/SHEET)
  var grow:=lerpf(.74,1.0,smoothstep(0,.09,age))
  # The fire stands on the road, its foot fades into the dust.

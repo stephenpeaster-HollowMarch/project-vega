@@ -1483,6 +1483,32 @@ func sync_allies(b:Battle,formation,t:float):
  buffers[1]=packed
  allies.buffer=packed
 
+# INTERLOCKED, NEVER PASTED ON (Stephen, December 30). The raiders are painted far
+# to near and leave no depth behind. While there is fire or a blast on the road
+# they are drawn once more, only as depth, so it burns between their ranks and
+# whoever stands in front of it hides it.
+const SHARED:=["sheet","clock","newest","well","bulks","bulk_count","lane"]
+var ranks:MultiMeshInstance3D
+var ranks_ink:ShaderMaterial
+func interlock(on:bool):
+ if not ranks:
+  if not on: return
+  ranks=MultiMeshInstance3D.new()
+  ranks.multimesh=swarm
+  ranks_ink=ShaderMaterial.new()
+  ranks_ink.shader=preload("res://stage/crowd_depth.gdshader")
+  ranks_ink.render_priority=2
+  ranks.material_override=ranks_ink
+  ranks.sorting_offset=-1000
+  ranks.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  ranks.custom_aabb=AABB(Vector3(-60,-5,-300),Vector3(120,60,400))
+  add_child(ranks)
+ ranks.visible=on
+ if not on: return
+ for what in SHARED:
+  var value:Variant=march.get_shader_parameter(what)
+  if value!=null: ranks_ink.set_shader_parameter(what,value)
+
 # One camera-facing quad per soldier, textured from the baked sheets.
 func soldier_quad(top:float)->ArrayMesh:
  var st:=surface()
@@ -2065,6 +2091,8 @@ func sync(b:Battle,x:float,formation):
  barrier.burn(siege,b.time)
  blow_up(b)
  jet.sync(b,self,muzzle_world(hero.position.x/STRAFE+270,b.hero))
+ siege.blasting=maxi(0,siege.blasting-1)
+ interlock(jet.burning() or siege.blasting>0)
  if thresher: thresher.burn(siege,b.time)
  coins.sync(b,self,hero.position+Vector3.UP*3.1)
  lamps.sync(b,self,her_muzzle(b))

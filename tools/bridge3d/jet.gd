@@ -11,67 +11,106 @@ const LENS:=Vector3(0,.2419,.9703)
 var batch:=MultiMesh.new()
 var node:=MultiMeshInstance3D.new()
 var puffs:=[]
+var licks:=[]
+var lick_batch:=MultiMesh.new()
 # A single flame, animated by hand, from her muzzle to her aim. "This is the
 # right art style" (Stephen, December 30). Off: the rolling stream, which he likes too.
 static var one_piece:=true
 var stream:MeshInstance3D
+func burning()->bool: return node.visible or (stream and stream.visible)
 const FRAMES:=16
 const PACE:=14.0 # pictures a second
-const HEART:=.70 # how far up its picture the fire cloud sits
+const HEART:=.64 # how far up its picture the cloud begins
 
-func _init(parent:Node3D):
+func layer(parent:Node3D,into:MultiMesh,at:MultiMeshInstance3D,sheet:Texture2D):
  var quad:=QuadMesh.new()
  quad.size=Vector2.ONE
  var paint:=ShaderMaterial.new()
  paint.shader=preload("res://stage/jet.gdshader")
- paint.set_shader_parameter("sheet",preload("res://stage/puffs_toon.png"))
+ paint.set_shader_parameter("sheet",sheet)
  paint.render_priority=3
  quad.material=paint
- batch.transform_format=MultiMesh.TRANSFORM_3D
- batch.use_custom_data=true
- batch.mesh=quad
- batch.instance_count=MOST
- batch.visible_instance_count=0
- node.multimesh=batch
- node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
- node.custom_aabb=AABB(Vector3(-60,-5,-260),Vector3(120,60,300))
+ into.transform_format=MultiMesh.TRANSFORM_3D
+ into.use_custom_data=true
+ into.mesh=quad
+ into.instance_count=MOST
+ into.visible_instance_count=0
+ at.multimesh=into
+ at.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ at.custom_aabb=AABB(Vector3(-60,-5,-260),Vector3(120,60,300))
+ parent.add_child(at)
+
+func _init(parent:Node3D):
+ layer(parent,batch,node,preload("res://stage/puffs_toon.png"))
+ layer(parent,lick_batch,MultiMeshInstance3D.new(),preload("res://stage/tongues.png"))
  node.hide()
- parent.add_child(node)
  if not one_piece: return
  stream=MeshInstance3D.new()
- var flat:=QuadMesh.new()
- flat.size=Vector2.ONE
  var ink:=ShaderMaterial.new()
  ink.shader=preload("res://stage/flame.gdshader")
  ink.set_shader_parameter("sheet",preload("res://stage/flame.png"))
  ink.render_priority=3
- flat.material=ink
- stream.mesh=flat
+ stream.mesh=strip()
+ stream.material_override=ink
  stream.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
- stream.extra_cull_margin=60
+ stream.custom_aabb=AABB(Vector3(-60,-5,-260),Vector3(120,60,300))
  stream.hide()
  parent.add_child(stream)
 
-# Its picture faces the lens at her own depth, so the drawing is never squashed.
+# The flame is really there: a strip that runs from her muzzle down into their
+# ranks and rises again as a cloud between them. On the screen the drawing keeps
+# its shape, in depth every part of it is where it burns.
+const RUNGS:=26
+const LANES:=16
+func strip()->ArrayMesh:
+ var st:=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for i in RUNGS:
+  for j in LANES:
+   for c in [[0,0],[1,0],[0,1],[0,1],[1,0],[1,1]]:
+    st.set_uv(Vector2(float(j+c[0])/LANES,1.0-float(i+c[1])/RUNGS))
+    st.add_vertex(Vector3.ZERO)
+ return st.commit()
+
 func pour(stage,muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
  var eye:Vector3=stage.cam.global_position
- var ray:=to-eye
- var far:=ray.dot(LENS)
- if absf(far)<.01: return
- var spot:=eye+ray*((muzzle-eye).dot(LENS)/far)
- var along:=spot-muzzle
- var tall:=clampf(along.length()/HEART,5.0,30.0)
- var up:=along.normalized()
- # It shoots out in a few pictures and runs dry just as fast.
- var out:=smoothstep(-.03,.16,since)
- var dry:=1-smoothstep(0,.22,hold)
- var wide:=tall*.5625*lerpf(.55,1,out)*(1-.8*dry)
- var right:=up.cross(LENS).normalized()
+ var near:=(eye-muzzle).dot(LENS)
+ var deep:=(eye-to).dot(LENS)
+ if near<.1 or deep<.1: return
+ # How long it looks at her own distance decides how big it is drawn.
+ var tall:=clampf((eye+(to-eye)*near/deep-muzzle).length()/HEART,5.0,30.0)
  stream.show()
- stream.transform=Transform3D(Basis(right*wide,up*tall*out,LENS),muzzle+up*tall*out*.5)
- var ink:ShaderMaterial=(stream.mesh as QuadMesh).material
+ var ink:ShaderMaterial=stream.material_override
+ ink.set_shader_parameter("muzzle",muzzle)
+ ink.set_shader_parameter("tip",to)
+ ink.set_shader_parameter("wide",tall*.5625)
+ ink.set_shader_parameter("tall",tall)
+ # It shoots out in a few pictures and runs dry just as fast.
+ ink.set_shader_parameter("out_now",smoothstep(-.03,.16,since))
+ ink.set_shader_parameter("dry",1-smoothstep(0,.22,hold))
  ink.set_shader_parameter("shot",float(int(now*PACE)%FRAMES))
- ink.set_shader_parameter("dry",dry)
+
+# Where it dives in between them it splashes, and fire licks up all around.
+func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float):
+ var first:=floorf(now*26.0)
+ for k in 20:
+  var n:=first-k
+  var born:=n/26.0
+  var u:=(now-born)/.62
+  if u<0 or u>1 or born<now-since+.10 or born>now+hold: continue
+  var deep:=.10+1.05*pow(rnd(n,22),1.2)
+  var row:=first_row.lerp(to,deep)
+  var at:=Vector3(row.x+(rnd(n,21)-.5)*lerpf(3.0,9.0,sqrt(deep)),0,row.z)
+  var tall:=lerpf(3.4,6.6,rnd(n,23))
+  licks.append([at.z,at+UP*tall*.42,tall*(-1.0 if rnd(n,25)>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
+ # The highest flames where the stream dives in.
+ for k in 6:
+  var n:=floorf(now*9.0)-k
+  var u:=(now-n/9.0)/.60
+  if u<0 or u>1 or n/9.0<now-since+.10: continue
+  var spot:=first_row.lerp(to,.30+.5*rnd(n,33))
+  var tall:=lerpf(6.5,9.5,rnd(n,34))
+  licks.append([spot.z,Vector3(spot.x+(rnd(n,31)-.5)*3.6,0,spot.z)+UP*tall*.42,tall*.8*(-1.0 if rnd(n,35)>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
 
 static func rnd(i:float,salt:float)->float: return fposmod(sin(i*12.9898+salt*78.233)*43758.5453,1.0)
 
@@ -98,6 +137,7 @@ func puff(at:Vector3,wide:float,tall:float,angle:float,burned:float,turn:float,g
 
 func sync(b,stage,muzzle:Vector3):
  puffs.clear()
+ licks.clear()
  if stream: stream.hide()
  var c=b.cores
  var now:float=b.time
@@ -105,16 +145,19 @@ func sync(b,stage,muzzle:Vector3):
   var since:float=now-c.armed_at
   var hold:float=c.HOLD-since
   var to:Vector3
+  var front:float=b.threats[b.head] if b.head<b.threats.size() else 380.0
   if b.boss>0: to=stage.boss.position+Vector3.UP*5.0
-  else:
-   var front:float=b.threats[b.head] if b.head<b.threats.size() else 380.0
-   to=stage.foe_world(270+(b.beam_x()-270)*.9,clampf(front-140,250,600))+Vector3.UP*2.0
+  else: to=stage.foe_world(270+(b.beam_x()-270)*.9,clampf(front-140,250,600))+Vector3.UP*2.0
   var way:=to-muzzle
   var far:=maxf(way.length(),16.0)*1.12
   way=way.normalized()
   var side:=way.cross(Vector3.UP).normalized()
   var first:=floorf(now*RATE)
-  if stream: pour(stage,muzzle,to,since,hold,now)
+  if stream:
+   var land:=to
+   if b.boss<=0: land.y=.7
+   pour(stage,muzzle,land,since,hold,now)
+   if b.boss<=0: spread(stage.foe_world(270+(b.beam_x()-270)*.9,front),land,since,hold,now)
   for k in (0 if stream else int(LIFE*RATE)+1):
    var n:=first-k
    var age:float=now-n/RATE
@@ -136,7 +179,7 @@ func sync(b,stage,muzzle:Vector3):
   if not stream: puff(muzzle+way*.35,.85+.12*sin(now*61),1.6,Vector2(way.x,way.dot(UP)).angle()-PI*.5,.26,0.0,.35,smoothstep(0,.1,hold))
   # Raiders it caught burn a moment longer.
   var caught:float=now-c.hit_at
-  if caught<.55 and b.boss<=0:
+  if caught<.55 and b.boss<=0 and not preload("res://stage/wreck.gd").burning:
    for i in mini(12,c.hits.size()):
     var spot:Vector3=stage.foe_world(c.hits[i].x,c.hits[i].y)
     for j in 2:
@@ -148,12 +191,15 @@ func sync(b,stage,muzzle:Vector3):
  if now<spent: spent=-10.0
  smoke(muzzle,now)
  node.visible=not puffs.is_empty()
- batch.visible_instance_count=puffs.size()
- if puffs.is_empty(): return
- puffs.sort_custom(func(p,q): return p[0]<q[0])
- for i in puffs.size():
-  var p:Array=puffs[i]
+ fill(batch,puffs)
+ fill(lick_batch,licks)
+
+func fill(into:MultiMesh,from:Array):
+ into.visible_instance_count=mini(MOST,from.size())
+ from.sort_custom(func(p,q): return p[0]<q[0])
+ for i in mini(MOST,from.size()):
+  var p:Array=from[i]
   var right:=Vector3.RIGHT*cos(p[4])+UP*sin(p[4])
   var up:=UP*cos(p[4])-Vector3.RIGHT*sin(p[4])
-  batch.set_instance_transform(i,Transform3D(Basis(right*p[2],up*p[3],LENS),p[1]))
-  batch.set_instance_custom_data(i,p[5])
+  into.set_instance_transform(i,Transform3D(Basis(right*p[2],up*p[3],LENS),p[1]))
+  into.set_instance_custom_data(i,p[5])

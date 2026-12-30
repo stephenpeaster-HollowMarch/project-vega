@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, cull_disabled, depth_prepass_alpha, shadows_disabled;
 // Burned by the fire upgrade: he catches fire, chars, crumbles to ash. Twenty
 // drawn pictures for each wave (tools/art/ash_sheet.py). One instance, one death.
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
@@ -15,10 +15,13 @@ void vertex() {
  shot = age < 0.40 ? age * 20.0 : age < 0.66 ? 8.0 + (age - 0.40) * 15.4 : min(12.0 + (age - 0.66) * 14.0, 19.0);
  shot = floor(shot);
  seen = 1.0 - smoothstep(1.45, 1.90, age);
- float h = VERTEX.y - 0.055;
+ float h = VERTEX.y - 0.055; // his feet; what lies in front of them is lifted over the road
  float side = INSTANCE_CUSTOM.y > 0.5 ? 1.0 : -1.0; // every other one mirrored
  vec3 at = vec3(VERTEX.x * side, h * cos(TILT), -h * sin(TILT)) * TALL * INSTANCE_CUSTOM.z;
- VERTEX = (age < 0.0 || age > 1.90) ? vec3(0.0) : at + vec3(0.0, sin(TILT), cos(TILT)) * 0.25;
+ at += vec3(MODEL_MATRIX[3].xyz) + vec3(0.0, sin(TILT), cos(TILT)) * 0.25;
+ // Along the line of sight, so he stays the same size in the same place.
+ at += normalize(CAMERA_POSITION_WORLD - at) * 1.6;
+ VERTEX = (age < 0.0 || age > 1.90) ? vec3(0.0) : at - MODEL_MATRIX[3].xyz;
 }
 void fragment() {
  float k = shot + 20.0 * swarm;

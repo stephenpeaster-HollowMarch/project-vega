@@ -4,7 +4,9 @@ Permanent. Written December 30, 2026, at Stephen's request: "Can you make sure
 you save some permanent notes about how we should create the art for the game?
 I don't want you to lose this context, because I think we're on the right track
 here." Read this before EVERY picture, effect or animation. The approved look:
-`docs/art-style.jpg`.
+`docs/art-style.jpg`
+(flame, fireballs and explosion style approved; the three rows of burning enemies
+are new and still wait for his OK).
 
 ## The look, in Stephen's words
 - "This is the right art style." (the drawn flame, `art/effects/toon/jet-key.jpg`)
@@ -33,9 +35,12 @@ here." Read this before EVERY picture, effect or animation. The approved look:
 4. ANIMATE with `atlascloud:h3-developer-i2v` (about 20 cents for 4 seconds, 480p). Key picture as the first frame, `lastFrameUrl` for the end or, for a loop, the same picture again. Always say: hand drawn 2D anime effects animation, cel shaded, ink outlines, flat colours, camera completely still, the background stays one flat solid pure blue the whole time.
 5. LOOK at all pictures in a row before using them.
 6. CUT OUT and pack 16 to 20 of the best pictures on one sheet: `tools/art/toon_fire.py` (key, size, bleed), `tools/art/gunfire_sheet.py`, `tools/art/ash_sheet.py`. Fast moments get more pictures, slow ones fewer.
-7. IN THE GAME: one drawing stepped from picture to picture, never melted together. It stands on the road, has a shadow, throws light, is sorted with the others. One big drawn shape beats many small overlapping ones.
-8. FILM IT in the real game, enlarge it, compare with `docs/art-style.jpg`, fix, then all checks.
-The heroines have their own method on top of this: `docs/animation-method.md`.
+7. INTERLOCKED, NEVER PASTED ON (Stephen, December 30: "This is the sort of cut and paste and uninterlocked world that I'm trying to avoid"). Every effect has a real place and depth on the road. What stands in front of it hides it, fire in a crowd burns between the ranks and is only partly seen. Test it in the thickest crowd (wave 3), not only on the empty road.
+8. IN THE GAME: one drawing stepped from picture to picture, never melted together. It stands on the road, has a shadow, throws light, is sorted with the others. One big drawn shape beats many small overlapping ones.
+9. FILM IT in the real game, enlarge it, compare with `docs/art-style.jpg`, fix, then all checks.
+The heroines have their own method on top of this: `docs/animation-method.md`. For them
+the frames of a clip are never used, every pose is drawn again. Effects may use
+their clip pictures (the approved flame does).
 
 ## Prompts that gave the approved results
 Explosion: "One big explosion for a stylized cel shaded anime arcade game, hand drawn look like in a premium 2D animated action series. Chunky rounded fire clouds with clean bold shapes, dark brown ink outlines, flat layers of colour in clear steps: white-yellow in the hot centre, golden yellow, orange, deep orange at the rims, then a few round puffs of dark plum-grey smoke with one lighter step on their upper edges. Curling cartoon flame tips, a few drawn sparks and small rock chips flying outward. NOT realistic, no photo texture, no noise, no soft photographic fire, no lens blur. ... The background is one flat solid pure blue #0030FF everywhere, right up to the outline. No glow on the background, no shadow, no ground, no text."
