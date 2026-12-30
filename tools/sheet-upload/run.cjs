@@ -20,7 +20,8 @@ server.listen(0,'127.0.0.1',async()=>{
   try {
     browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']})
     const quarters=['q0','q1','q2','q3']
-    const orders=process.argv[3]==='trim' ? [['vega_old','nyx_old','vega_new','nyx_new'],['nyx_new','vega_new','nyx_old','vega_old']]
+    const orders=process.argv[3]==='mips' ? [[0],[0]]
+      : process.argv[3]==='trim' ? [['vega_old','nyx_old','vega_new','nyx_new'],['nyx_new','vega_new','nyx_old','vega_old']]
       : process.argv[3]==='films' ? [[0],[1]]
       : process.argv[3]==='train-pack' ? [[1],[2]]
       : ['overdrive','train','stance','film-warm'].includes(process.argv[3]) ? [[0],[1],[1],[0]]
@@ -35,6 +36,7 @@ server.listen(0,'127.0.0.1',async()=>{
     for(const order of orders){
       const page=await browser.newPage({viewport:{width:270,height:480}})
       await page.addInitScript({path:path.join(__dirname,"measure.js")})
+      if(process.argv[3]==='mips') await page.addInitScript({path:path.join(__dirname,'../phone-profile/mips/levels.js')})
       const trace=process.argv[3]==='film-warm' && process.env.FILM_TRACE
       if(['overdrive','stance','film-warm'].includes(process.argv[3])){
         const scripts=['../overdrive-cost/events.js']
