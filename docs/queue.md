@@ -74,7 +74,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 28. Some of the boss's sword and melee attacks do not look like they hit the troops. Go through all of them until every blow visibly connects (Stephen, note in the game, December 29).
     - Stephen, second note, December 29: the left to right swipe does not look like it hits us. The sword should really come across the area of damage, he may have to lunge forward and across the lanes. Mockups first, for discussion.
     - CHOSEN December 29: "Lunge": he lunges forward, the blade sweeps flat through the troops, lane by lane, and they fly one after the other when it reaches them (mockups branch, sweep).
-29. Fire looks flat: the fire effect, the runners' explosions, everything with fire. And the light should fall on the world around it more naturally (Stephen, note in the game, December 29).
+29. DONE. Fire looks flat: the fire effect, the runners' explosions, everything with fire. And the light should fall on the world around it more naturally (Stephen, note in the game, December 29).
     - The flat fire he meant is the WEAPON UPGRADE (fire core), and the runner explosions too (Stephen, December 29). Both filmed in the cinematic style.
     - HE CHOSE (December 29): cinematic fireball, real rolling fire like in a film with dark smoke (mockups: booms, the left one). Filmed, used for runners, shells and traps, standing in the world and not on top of it.
     - Second note, December 29 (wave 1, VEGA, 62 s): this fire still looks super flat and terrible. Film real fire, options first.
@@ -94,7 +94,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
     - From the same note, done with item 24: no "Woohoo, we did it", no "woohoo" at the coins, and the old victory animation is gone after every boss (it broke Vega's costume).
 38. DONE. On level 2 the jackpot sound goes off a lot for no clear reason, probably a bug (Stephen, note in the game, December 29).
 39. DONE. DEV option "No defeat": she still loses soldiers and health, but there is never a game over while it is on (Stephen, December 29).
-40. The cabinet's button and joystick look too perfect and clean, and disconnected from the rest of the machine. Tie them into it visually: same wear, same light (Stephen, note in the game, December 29). Mockups first.
+40. DONE. The cabinet's button and joystick look too perfect and clean, and disconnected from the rest of the machine. Tie them into it visually: same wear, same light (Stephen, note in the game, December 29). Mockups first.
     - HE CHOSE (December 29): worn original (mockups: controls, the top one).
 41. DONE. On PC the shooting is hardly audible at the start of wave 1, and there seems to be a sound missing when items are being shot. The sound effects feel off in general (Stephen, note in the game, December 29).
 42. DONE. While a weapon power-up is running (fire, lightning, rockets), runners die by themselves, no tap needed. The tough ones at the back still need a tap (Stephen, note in the game, December 29).
@@ -107,8 +107,8 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
     - Second note, December 29: grey box and colour distortions around almost every power-up in overdrive. Leave out the exact shape of the object, no rectangles.
 48. DONE. "These enemies should start smaller and get bigger as they move towards the player" (Stephen, note in the game, wave 2, December 29; his picture is with note 1798593863932-5).
 49. DONE. With "No defeat" on the game froze, because every enemy tried to finish her. The final blow must make her invincible until she has troops again, and this repeats (Stephen, December 29).
-50. "Settings" in the pause menu. In it "Game": change the difficulty, turn the cutscenes off. Beside "Game" there is "Sound": one volume slider for the music and one for the sound effects (Stephen, December 29).
-51. A weapon power-up on the road that is not picked up quickly blinks and then disappears, with a sound for the blinking and one for the disappearing (Stephen, note in the game, December 29).
+50. DONE. "Settings" in the pause menu. In it "Game": change the difficulty, turn the cutscenes off. Beside "Game" there is "Sound": one volume slider for the music and one for the sound effects (Stephen, December 29).
+51. DONE. A weapon power-up on the road that is not picked up quickly blinks and then disappears, with a sound for the blinking and one for the disappearing (Stephen, note in the game, December 29).
 52. DONE. The first boss's giant laser across all lanes fires a little faster, there is too much time to react. General rule: the time to react to boss attacks gets shorter with the difficulty, Easy is the most generous, Medium and Hard give less and less (Stephen, December 29).
 53. DONE. The music cannot be heard over the sound effects in wave 1. The whole sound needs a better balance (Stephen, note in the game, December 29).
 54. DONE. A power-up she already has, like "fewer traps", is not offered again after the next boss (Stephen, note in the game, December 29).
@@ -118,7 +118,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 57. DONE. Raiders who make it across the line never cost health while she has soldiers left. Only direct hits cost health. A runner costs health only if she stands in his lane and fails to kill him. Runners kill far more troops than ordinary raiders who get across (Stephen, note in the game, December 29).
 58. The barricade shield: never red, when it is about to go it blinks in a yellowish colour. It looks too low poly, it must be a high fidelity, high resolution, well rendered 3D object (mockups first). And it slowly loses strength by itself during the level until it is gone (Stephen, note in the game, December 29).
 59. DONE. The gray prices need 3D coins travelling around the numbers too, today they stand still (Stephen, note in the game, December 29).
-60. Nyx's black hole: her gun first charges for two brief seconds, with an energy charging sound, and then unleashes the shot (Stephen, note in the game, December 29).
+60. DONE. Nyx's black hole: her gun first charges for two brief seconds, with an energy charging sound, and then unleashes the shot (Stephen, note in the game, December 29).
 61. DONE. The new UNLEASH button looks terrible: too big, low resolution, cheap light (Stephen, note in the game, December 29). High quality light and effects. Painted designs first, he chooses, then filmed. The code-drawn lightning is out.
     - HE CHOSE (December 29): energy glass, the middle one of three. Slanted like her panel, blue edge, amber energy inside.
 62. DONE. The line that just stays on the screen during the boss fight is visually confusing (Stephen, note in the game, December 29, wave 1, VEGA, 33 s). Take it away.
@@ -129,7 +129,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
     - COINS IN A NORMAL SIZE (Stephen): in the mockup they are far too big. Small beside Vega, about as wide as her hand, and many more of them.
     - THE RUN-UP STAYS (Stephen): first the score races up, played up a bit, dramatic, together with a ranking. Only then it crumbles into coins.
 66. DONE. For every coin that flies into her body: the same coin sound that is heard when she gets soldiers or power-ups (Stephen, note in the game, December 29, wave 2, 15 s).
-67. It looks like Vega stands on top of the danger ring, not inside it. It should gently rotate around her and be a 3D object as well (Stephen, note in the game, December 29, wave 2, VEGA, 44 s).
+67. DONE. It looks like Vega stands on top of the danger ring, not inside it. It should gently rotate around her and be a 3D object as well (Stephen, note in the game, December 29, wave 2, VEGA, 44 s).
     - None of three new rings. He likes the CURRENT look of the danger area effects, but they need to be red and really animated, and she must appear INSIDE. Stay close to the style that is in the game (December 29).
 68. DONE. The overdrive box is always this UNLEASH button. It fills up as she earns overdrive, until it is full (Stephen, note in the game, December 29).
 69. DONE. Prices she cannot pay: no coins around them, the number plain gray, not sparkling. If she walks through such a lane the announcer (the voice of the game over screen) says "Not enough coins" (Stephen, note in the game, December 29; replaces 59).

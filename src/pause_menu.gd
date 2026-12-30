@@ -13,7 +13,7 @@ const PAGES:={
  "sound":["MUSIC","EFFECTS","BACK"]}
 const TITLES:={"":"PAUSED","settings":"SETTINGS","game":"GAME","sound":"SOUND"}
 const TINTS:={"RESUME":Crt.GREEN,"END RUN":Crt.RED,"BACK":Crt.GREEN}
-const BAR:=Rect2(268,0,222,30) # where a slider lies in its row
+const BAR:=Rect2(290,0,206,30) # where a slider lies in its row
 var game
 var page:=""
 var row:=0
@@ -119,7 +119,7 @@ func draw(on:CanvasItem):
    "DIFFICULTY": value=["EASY","MEDIUM","HARD"][game.level]
    "CUTSCENES": value="ON" if game.films else "OFF"
    "SHAKE": value=["FULL","LOW","OFF"][game.shake_step]
-  Crt.item(on,place(i),name,value,TINTS.get(name,Crt.CYAN),32 if page=="game" else 38,i==row,clock)
+  Crt.item(on,place(i),name,value,TINTS.get(name,Crt.CYAN),32 if page=="game" else 30 if page=="sound" and name!="BACK" else 38,i==row,clock)
   if name in ["MUSIC","EFFECTS"]: slider(on,place(i),volume(name),i==row,clock)
 
 # Glowing blocks, like the level meter of an old machine.
