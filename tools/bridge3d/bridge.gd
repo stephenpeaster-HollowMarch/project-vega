@@ -1060,6 +1060,8 @@ var spine:Node3D
 var nyx_feet:RefCounted
 var film:RefCounted
 var nyx_film:RefCounted
+# Keep the last unarmed sheet cached across weapon pickup for same-hero retries.
+var retry_sheet:Texture2D
 var wrecks:RefCounted
 # How far up the road she stands.
 var row:=731.0
@@ -1992,9 +1994,11 @@ func sync(b:Battle,x:float,formation):
  if b.hero==Battle.Hero.VEGA:
   film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
   vega_muzzle=film.tip
+  if film.bare: retry_sheet=film.bare_sheet
  else:
   nyx_film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
   nyx_tip=nyx_film.tip
+  if nyx_film.bare: retry_sheet=nyx_film.bare_sheet
  # No defeat: she blinks while nothing can touch her.
  for each in [film,nyx_film]: each.quad.visible=not b.shielded or fposmod(t*7,1)<.62
  sync_threats(b)
