@@ -12,7 +12,8 @@ const MOST:=48
 # he is 846.7 of it tall.
 const PLACE:={Battle.Spot.SHOULDER:Vector2(292,236),Battle.Spot.KNEE:Vector2(328,658),Battle.Spot.HEAD:Vector2(512,232),Battle.Spot.STUMP:Vector2(196,420),
  Battle.Spot.FAR_SHOULDER:Vector2(738,238),Battle.Spot.FOOT:Vector2(262,880),Battle.Spot.FAR_FOOT:Vector2(772,880),Battle.Spot.CORE:Vector2(626,520)}
-const GLASS:=[Vector2(470,440),Vector2(655,760)]
+# On the glass, never past its rim: where, how large, how turned, from which round.
+const GLASS:=[[Vector2(560,440),1.02,.4,1],[Vector2(618,742),.76,2.3,2],[Vector2(650,335),.50,1.2,2],[Vector2(505,585),.50,4.0,2]]
 const SIZE:=.165 # of his height, half as wide as the frame
 var batch:=MultiMesh.new()
 var used:=0
@@ -63,8 +64,8 @@ func sync(b:Battle,at:Vector3,tall:float,guard:bool,lamps):
    var fresh:float=b.sights-b.spot_hit if b.aiming() and spot==b.last_spot else 9.0
    put(2,on_him(at,tall,PLACE[spot]),unit*.86*lerpf(.4,1,pop(fresh,.12)),spot*1.7,1)
   # The glass cracks a step further with every round.
-  for k in b.bout_round:
-   put(2,on_him(at,tall,GLASS[k]),unit*[1.5,2.0][k],[.4,2.3][k],.92,1)
+  for one in GLASS:
+   if b.bout_round>=one[3]: put(2,on_him(at,tall,one[0]),unit*one[1],one[2],.94,1)
  # Their rounds break on the shield.
  if b.shot_number!=shot:
   shot=b.shot_number
