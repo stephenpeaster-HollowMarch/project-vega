@@ -72,6 +72,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 26. DONE. When the boss says "This isn't over" and rises, he takes no damage until he is really attacking again (Stephen, two notes in the game, December 29).
 27. DONE. While the overdrive ability is running, runners in range die by themselves, no tap needed (Stephen, note in the game, December 29).
 28. Some of the boss's sword and melee attacks do not look like they hit the troops. Go through all of them until every blow visibly connects (Stephen, note in the game, December 29).
+    - THE CHOP AND THE CHARGE are the first moves made by docs/animation-method.md: two versions each, video, pop-up.
     - Stephen, second note, December 29: the left to right swipe does not look like it hits us. The sword should really come across the area of damage, he may have to lunge forward and across the lanes. Mockups first, for discussion.
     - CHOSEN December 29: "Lunge": he lunges forward, the blade sweeps flat through the troops, lane by lane, and they fly one after the other when it reaches them (mockups branch, sweep).
 29. DONE. Fire looks flat: the fire effect, the runners' explosions, everything with fire. And the light should fall on the world around it more naturally (Stephen, note in the game, December 29).
@@ -136,6 +137,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 69. DONE. Prices she cannot pay: no coins around them, the number plain gray, not sparkling. If she walks through such a lane the announcer (the voice of the game over screen) says "Not enough coins" (Stephen, note in the game, December 29; replaces 59).
 70. DONE. The items look like they hover over the bridge. They must stand in the center of the conveyor belt as they travel down (Stephen, note in the game, December 29).
 - KEEP: the way the front row of enemies dies now is good. Do not change it for the time being (Stephen, December 29).
+71. All character art and animations follow his method from now on: docs/animation-method.md (Stephen, December 29). His message about it broke off after "Treat the parts about me as", he was asked to send the rest.
 
 Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798598528599-4.
 
