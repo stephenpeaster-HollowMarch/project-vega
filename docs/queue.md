@@ -16,6 +16,7 @@ Rules
 - NOTHING IS STILL. Whatever is on the screen moves, turns, breathes, glints, also when it is gray, locked or waiting.
 - EVERYTHING IS 3D or looks it from every side: solid, finished, never flat pieces, never low poly, never pasted on.
 - HIGH FIDELITY, HIGH RESOLUTION. Drop dead gorgeous. If it would look poor beside a true AAA game, it is not finished.
+- CARTOON, NEVER REALISM (Stephen, December 30). Cel shaded like the characters: drawn shapes, clean edges, flat layers of colour. High fidelity means better drawing and smoother animation, never a look like a real photo or film.
 - ONE WORLD. Everything shares the same light, throws shadows, stands on the ground, passes in front of and behind other things.
 - LIVELY, ENGAGING, ADDICTIVE: an arcade game that makes you want to keep playing, and very polished at the same time.
 - NO EFFECT MADE OF CODE LINES OR BOXES. Glow, lightning, fire, smoke and sparks are painted or filmed, with real light. What was painted or filmed looks good, what was quickly drawn by code looked cheap.
@@ -153,6 +154,9 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
     - 2 faster start and 3 the freezes (with Codex). 4 Nyx sharper, same poses. 5 Hive Queen and Thresher to the Dreadnought's level. 6 the Dreadnought's chop and charge really hit.
     - 7 music for each wave (three ideas for wave 2 are ready). 8 the last cheap effects: bullet trails, shell casings, red cubes. 9 playtests with new people (needs him). 10 a reason to come back.
 73. DONE. Vega stands nearer to the lens than the pickups, so she must be in front of their health bars (Stephen, in the chat, December 30). The bars hang in the 3D world now: heroines and troops cover them.
+74. CARTOON, NOT REALISM (Stephen, in the chat, December 30, about the fireball at the boss's chop): "While I do want better graphics, I don't necessarily want realism per se. The explosion looks like a real fireball that I would see in real life. That's not what I'm going for. I want to keep our cartoonish aesthetics, but just have higher fidelity animations."
+    - Redraw the explosion as a cel shaded one with ink edges and many frames. Then go through every other filmed or photo-like effect (fire weapon, burning enemies, smoke, dust) by the same rule.
+75. The same for the flamethrower upgrade of the guns (Stephen, in the chat, December 30): "It looks too realistic from a realism perspective. I want excellent graphics, but within the art style of the game." Done together with 74: explosion first, then the fire weapon, both in one drawn style.
 
 Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798598528599-4.
 

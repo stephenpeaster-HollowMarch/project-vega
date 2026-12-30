@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, blen
 uniform sampler2D film : source_color, filter_linear, repeat_disable;
 uniform sampler2D plain : filter_linear, repeat_disable;
 uniform vec4 box;
+uniform float dust; // 1 when his film also throws up white dust, which stays behind the troops
 uniform float over; // 0 hidden, 1 while the blow lasts
 const float TILT = 0.2443461;
 void vertex() {
@@ -12,7 +13,7 @@ void vertex() {
  VERTEX = vec3(p.x, p.y * cos(TILT), -p.y * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.10;
 }
 vec3 at_film(vec2 at) { at = clamp(at, vec2(0.002), vec2(0.998)); return texture(film, vec2(at.x, at.y * 0.66667)).rgb; }
-float cream(vec3 c) { return smoothstep(0.42, 0.62, c.b) * smoothstep(0.55, 0.75, c.g) * smoothstep(0.75, 0.92, c.r); }
+float cream(vec3 c) { return smoothstep(0.42, 0.62, c.b) * smoothstep(0.55, 0.75, c.g) * smoothstep(mix(0.75, 0.93, dust), mix(0.92, 0.97, dust), c.r); }
 void fragment() {
  vec3 c = at_film(UV);
  ALBEDO = c * 1.08;
@@ -27,6 +28,6 @@ void fragment() {
   }
   float rim = core * smoothstep(0.62, 0.85, c.r);
   float body = texture(plain, vec2(clamp(UV.x, 0.002, 0.998) * 0.5, 0.66667 + clamp(UV.y, 0.002, 0.998) * 0.33333)).r;
-  ALPHA = rim * smoothstep(0.10, 0.90, body) * over;
+  ALPHA = rim * smoothstep(0.10, 0.90, body) * over * mix(1.0, 1.0 - smoothstep(0.93, 1.0, UV.y), dust);
  }
 }

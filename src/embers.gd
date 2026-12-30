@@ -6,10 +6,14 @@ extends MultiMeshInstance2D
 const RING:=220
 const PARTS:=16
 enum Style { SQUAD, LEAD, PLASMA, LEAD_PLASMA, HIT }
+# Painted trails, flashes and hits, and brass that is solid (tools/bridge3d/brass.gd).
+# Off: the drawn ones, until Stephen has seen the others.
+static var painted:=false
 var batch:=MultiMesh.new()
 var paint:=ShaderMaterial.new()
 var next:=0
 var last:=-1.0
+var dressed:=false
 
 func _init():
  show_behind_parent=true
@@ -46,6 +50,10 @@ func tick(now:float):
  if now<last: clear()
  last=now
  paint.set_shader_parameter("clock",now)
+ if painted!=dressed:
+  dressed=painted
+  paint.set_shader_parameter("painted",1.0 if painted else 0.0)
+  if painted: paint.set_shader_parameter("art",load("res://assets/ui/gunfire.png"))
 
 # size: how large things look where the round lands, 1 at the front row.
 func fire(from:Vector2,to:Vector2,born:float,flight:float,seed_id:int,style:int,size:float,tint:Color):

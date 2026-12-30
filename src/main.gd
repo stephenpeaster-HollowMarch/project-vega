@@ -801,6 +801,14 @@ func fling_soldiers():
      each=6
      for k in 3: spot.call(zone.rect.get_center().x+(k-1)*60,725,240.0,absf(k-1)*.04)
     elif b.special.kind in ["chop","charge"]:
+     var middle:float=zone.rect.get_center().x
+     if battlefield.sword.lands:
+      # Down the lane under the blade, or outward from his feet, nearest first.
+      each=3
+      for k in 5:
+       if b.special.kind=="chop": spot.call(middle,690+k*32.0,150.0,.12+k*.03)
+       else: spot.call(middle+(k-2)*44,700+absi(k-2)*24.0,150.0,.07+absi(k-2)*.04)
+      continue
      each=1 if b.special.kind=="charge" else 2
      for k in 3: spot.call(zone.rect.get_center().x,700+k*36.0,200.0,k*.03)
     elif zone.has("rect"): spot.call(zone.rect.get_center().x,745,240.0)
@@ -857,6 +865,9 @@ func shake_at(seconds:float)->Vector2:
  for hit in [[b.last_strike,.55,1.0 if b.last_dodge!=b.last_strike else .35],[b.boss_at+.72 if b.boss>0 else -10.0,.6,.85],[jolted_at,.28,.42]]:
   var age:float=seconds-hit[0]
   if age>=0 and age<hit[1]: trauma=maxf(trauma,hit[2]*(1-age/hit[1]))
+ if in_3d() and battlefield.sword.lands and b.special and b.swords() and b.special.kind in ["chop","charge"]:
+  var hit:float=seconds-b.special_at
+  if hit>=0 and hit<.5: trauma=maxf(trauma,1-hit/.5)
  if b.special and b.sky():
   # Her landing cracks the bridge, the drones make it hum.
   var hit:float=seconds-b.special_at

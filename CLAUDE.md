@@ -25,9 +25,10 @@ Stephen's rule, December 29, 2026. No exceptions, for stills, video, mockups and
 - NOTHING IS STILL. Whatever is on the screen moves, turns, breathes, glints, also when it is gray, locked or waiting.
 - EVERYTHING IS 3D or looks it from every side: solid, finished, never flat pieces, never low poly, never pasted on.
 - HIGH FIDELITY, HIGH RESOLUTION. Drop dead gorgeous. If it would look poor beside a true AAA game, it is not finished.
+- CARTOON, NEVER REALISM (Stephen, December 30). Cel shaded like the characters: drawn shapes, clean edges, flat layers of colour. High fidelity means better drawing and smoother animation, never the look of a photo or a real film.
 - ONE WORLD. Everything shares the same light, throws shadows, stands on the ground, passes in front of and behind other things.
 - LIVELY, ENGAGING, ADDICTIVE: an arcade game that makes you want to keep playing, and very polished at the same time.
-- NO EFFECT MADE OF CODE LINES OR BOXES. Painted or filmed, with real light.
+- NO EFFECT MADE OF CODE LINES OR BOXES. Painted, or animated in the game's drawn style, with light on its surroundings.
 - NO SHORTCUTS PAST THE MOCKUP, also for small things. Shown at full size first.
 - JUDGED AT FULL PC SIZE, next to the best thing in the game. Nothing is stretched.
 Before anything goes in: does it move, is it 3D, is it sharp, does it take light and throw a shadow, is it fun?

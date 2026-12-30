@@ -24,6 +24,15 @@ var last:=-1.0
 var held:=false
 var forward:=0.0 # 0 at his place, 1 at the front line
 var aside:=0.0 # metres toward the lane he strikes
+# Chop and charge land in the middle of the troops: he lunges right into them,
+# the blade lies over them, blade and bodies stand still for a blink, the nearest
+# fly first, and the camera glances over so she and the blow are both in view.
+# Off: the staging until December 30.
+static var lands:=false
+const STILL:={"chop":.12,"charge":.07}
+const TOUCH:=31/RATE # when the blade is really in the ground
+func blow_of(kind:String)->float: return TOUCH if lands and kind=="chop" else BLOW[kind]
+var glance:=0.0 # 0 the camera is with her, 1 halfway to the lane he strikes
 const LUNGE:=.85
 var over:=0.0
 var edge:=MeshInstance3D.new()
@@ -110,13 +119,15 @@ func choose(b)->Array:
   var left:float=cycle.ticks_left/60.0
   var been:float=(cycle.warned-cycle.ticks_left)/60.0
   if cycle.kind=="charge": return ["charge" if left<STAMP else "wait",-1.0]
-  if left>BLOW[cycle.kind]-HOLD[cycle.kind]: return [cycle.kind,minf(been,HOLD[cycle.kind])]
-  return [cycle.kind,BLOW[cycle.kind]-left]
+  if left>blow_of(cycle.kind)-HOLD[cycle.kind]: return [cycle.kind,minf(been,HOLD[cycle.kind])]
+  return [cycle.kind,blow_of(cycle.kind)-left]
  var since:float=b.time-b.special_at
  if cycle and b.swords() and b.special_at>b.down_at and since>=0:
   if cycle.kind=="charge":
    if since<BACK: return ["charge",-1.0]
-  elif BLOW[cycle.kind]+since<length(cycle.kind)-.06: return [cycle.kind,BLOW[cycle.kind]+since]
+  else:
+   if lands and cycle.kind=="chop": since=maxf(0,since-STILL.chop)
+   if blow_of(cycle.kind)+since<length(cycle.kind)-.06: return [cycle.kind,blow_of(cycle.kind)+since]
  return ["charge" if b.boss_y<Battle.LINE-1 and gone>Battle.DOWN_TIME+Battle.WALKS_AFTER else "wait",-1.0]
 
 # How far he leaves his place, and to which side.
@@ -125,6 +136,7 @@ func step(b):
  forward=0
  aside=0
  over=0
+ glance=0
  if not b.swords() or not cycle: return
  var since:float=b.time-b.special_at
  var warn:bool=b.special_on and cycle.phase==cycle.Phase.WARNING
@@ -136,6 +148,12 @@ func step(b):
    var near:=smoothstep(.2,1.0,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,2.2,since)
    forward=.42*near
    aside=lane*near
+   if lands:
+    # The last step carries him into the crowd just as the blade comes down.
+    forward=.42*near+.50*smoothstep(.30,.03,left) if warn else .92*(1-smoothstep(.85,1.9,since))
+    aside=(lane+.4)*near
+    over=smoothstep(.10,.0,left) if warn else 1-smoothstep(.60,.85,since)
+    glance=smoothstep(.75,.25,left) if warn else 1-smoothstep(.75,1.5,since)
   "sweep":
    forward=LUNGE*(smoothstep(.35,1.1,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,1.9,since))
    # The blade lies over the troops for as long as it is down among them.
@@ -143,6 +161,10 @@ func step(b):
   "charge":
    aside=lane*(1-smoothstep(RUSH,STAMP,left) if warn else 1-smoothstep(.5,BACK,since))
    forward=pow(1-clampf(left/RUSH,0,1),1.6)*.94 if warn else .94*(1-smoothstep(.35,BACK,since))
+   if lands:
+    # He ploughs on through the front rows before he stops.
+    forward=pow(1-clampf(left/RUSH,0,1),1.6) if warn else lerpf(1.0,1.18,smoothstep(0,.16,since))*(1-smoothstep(.6,BACK+.2,since))
+    glance=smoothstep(.85,.35,left) if warn else 1-smoothstep(.75,1.5,since)
 var lane:=0.0
 
 # at: where his feet are. tall: his height in metres.
@@ -173,6 +195,7 @@ func show(b,at:Vector3,tall:float):
  paint.set_shader_parameter("film",film)
  paint.set_shader_parameter("plain",film)
  var c:Dictionary=clips[shown]
+ paint.set_shader_parameter("dust",1.0 if lands and shown=="chop" else 0.0)
  paint.set_shader_parameter("box",Vector4(c.left*tall,(c.top-c.high)*tall,c.wide*tall,c.high*tall))
  paint.set_shader_parameter("burn",maxf(0,1-b.down_for()/.22)*.9)
  quad.position=at
@@ -184,3 +207,4 @@ func show(b,at:Vector3,tall:float):
   edge_paint.set_shader_parameter("plain",film)
   edge_paint.set_shader_parameter("box",paint.get_shader_parameter("box"))
   edge_paint.set_shader_parameter("over",over)
+  edge_paint.set_shader_parameter("dust",1.0 if shown=="chop" else 0.0)

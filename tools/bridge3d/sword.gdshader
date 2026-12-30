@@ -6,6 +6,7 @@ render_mode unshaded, cull_disabled, depth_prepass_alpha;
 uniform sampler2D film : source_color, filter_linear, repeat_disable;
 uniform sampler2D plain : filter_linear, repeat_disable; // the same film, for the outline
 uniform vec4 box; // left, bottom, width and height, in metres from his feet
+uniform float dust; // 1 when dust lies at his feet: it thins out toward the floor, which would cut it off
 uniform float burn; // white-hot when he is hit hard
 uniform vec4 surge : source_color;
 varying vec3 lamp;
@@ -34,7 +35,7 @@ void fragment() {
   vec2 w = vec2(0.008);
   float soft = (outline(UV) * 2.0 + outline(UV + w) + outline(UV - w) + outline(UV + vec2(w.x, -w.y)) + outline(UV - vec2(w.x, -w.y))) / 6.0;
   ALBEDO = vec3(0.055, 0.076, 0.16);
-  ALPHA = soft * 0.40;
+  ALPHA = soft * 0.40 * mix(1.0, smoothstep(0.2, 3.2, rise), dust);
  } else {
   vec2 at = clamp(UV, vec2(0.002), vec2(0.998));
   vec3 c = texture(film, vec2(at.x, at.y * 0.66667)).rgb;
@@ -43,6 +44,6 @@ void fragment() {
   c = mix(c, vec3(1.0, 0.90, 0.84), burn);
   c += surge.rgb * surge.a * (0.25 + 0.7 * dot(c, vec3(0.3, 0.59, 0.11)));
   ALBEDO = c;
-  ALPHA = smoothstep(0.10, 0.90, outline(UV));
+  ALPHA = smoothstep(0.10, 0.90, outline(UV)) * mix(1.0, smoothstep(0.0, 1.3, rise), dust);
  }
 }

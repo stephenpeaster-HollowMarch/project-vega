@@ -123,6 +123,7 @@ func follow(x:float,dt:float):
  last_x=x
  # Bound the lead during reversals so the player never outruns the view.
  var goal:=(x-270)*STRAFE
+ if sword and sword.glance>0: goal=lerpf(goal,(goal+sword.lane)*.5,sword.glance)
  recover=4.6 if holding else maxf(0,recover-dt*9)
  var slack:=maxf(1.85,recover)
  var pace:=0.0 if holding else 5.0 if recover>1.85 else 13.0
@@ -331,6 +332,7 @@ func init_goods():
  joiners=preload("res://stage/joiners.gd").new(self,soldier_quad(1.0))
  coins=preload("res://stage/coins.gd").new(self)
  signs=preload("res://stage/signs.gd").new(self)
+ brass=preload("res://stage/brass.gd").new(self)
  jet=preload("res://stage/jet.gd").new(self)
 
 # Past here a raider got through. It did not fall.
@@ -345,6 +347,12 @@ static func good_kind(item:Battle.Conveyor.Pickup,lane:int)->int:
 
 # Screen height of a pickup standing on this row.
 # Where the number floats: this many metres above the lid.
+var brass:RefCounted # empty shells
+# One leaves the cannon on her shoulder and flies out to the side.
+func eject(when:float,seed_id:int):
+ var side:=-1.0 if film.state.begins_with("left") else 1.0
+ var luck:=[fposmod(seed_id*.7549,1.0),fposmod(seed_id*.5698,1.0),fposmod(seed_id*.3247,1.0)]
+ brass.throw(hero.position+Vector3(.62*side,4.15,.35),Vector3(side*(2.3+1.9*luck[0]),4.4+2.6*luck[1],.5+1.5*luck[2]),when,seed_id)
 var signs:RefCounted # the pickups' bars
 # Where a pickup's foot is on its belt.
 func good_foot(lane:int,row:float)->Vector3: return world(supply_x(lane,row),row)+Vector3.UP*.1
@@ -2059,7 +2067,8 @@ func sync(b:Battle,x:float,formation):
  if thresher: thresher.burn(siege,b.time)
  coins.sync(b,self,hero.position+Vector3.UP*3.1)
  lamps.sync(b,self,her_muzzle(b))
- siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint,barrier.paint]+barrier.steel+([thresher.paint] if thresher else [])+coins.inks()+troops.inks+([sword.paint] if sword else []))
+ brass.tick(b.time)
+ siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint,barrier.paint]+barrier.steel+([thresher.paint] if thresher else [])+coins.inks()+brass.inks+troops.inks+([sword.paint] if sword else []))
  brace_squad(b,t)
  var hole:=world(270,b.WELL_ROW)
  march.set_shader_parameter("well",Vector4(hole.x,5.2,hole.z,preload("res://src/well.gd").opening(b)))
