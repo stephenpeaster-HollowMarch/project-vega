@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""One joined film for the duel, from Stephen's three clips: the charge, the broken
+"""(Writes into art/bosses/duel/film. Move both film_duel files to tools/bridge3d/films to put them in the game.)
+One joined film for the duel, from Stephen's three clips: the charge, the broken
 attack, the attack that lands. Many key pictures, so the browser can jump at once.
 No sound: the game makes it. Give it the 1080p versions of the SAME drafts and
 everything still fits (picture numbers and places are shares of the picture).
@@ -29,7 +30,7 @@ for n in range(62,153):
 hit=[33,34,35,36]; white=Image.new('RGB',(W,H),(255,252,240)); out+=[cut(at(landed,n)) for n in hit]+[white]
 for i,n in enumerate(range(58,115)): p=cut(at(landed,n)); out.append(Image.blend(p,white,.75*(1-i/5)) if i<5 else p)
 marks=[95,191,287,287+91,len(out)]; print('cuts',marks,[round(m/24,4) for m in marks])
-ff=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','%dx%d'%(W,H),'-r','24','-i','-','-an','-c:v','libx264','-preset','slow','-crf','23','-g','12','-force_key_frames',','.join('%.4f'%(m/24) for m in marks[:-1]),'-pix_fmt','yuv420p','-movflags','+faststart','-f','mp4','tools/bridge3d/films/film_duel_charge.bin'],stdin=subprocess.PIPE)
+ff=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','%dx%d'%(W,H),'-r','24','-i','-','-an','-c:v','libx264','-preset','slow','-crf','23','-g','12','-force_key_frames',','.join('%.4f'%(m/24) for m in marks[:-1]),'-pix_fmt','yuv420p','-movflags','+faststart','-f','mp4','art/bosses/duel/film/film_duel_charge.bin'],stdin=subprocess.PIPE)
 for p in out: ff.stdin.write(p.tobytes())
 ff.stdin.close(); assert ff.wait()==0
-Image.open('assets/duel/marks.png').convert('RGBA').save('tools/bridge3d/films/film_duel_marks.bin','WEBP',quality=88)
+Image.open('assets/duel/marks.png').convert('RGBA').save('art/bosses/duel/film/film_duel_marks.bin','WEBP',quality=88)
