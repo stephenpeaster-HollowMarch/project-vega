@@ -58,6 +58,7 @@ server.listen(0,'127.0.0.1',async()=>{
       }
     })
     const trace=process.env.TRACE_RUN==='1'
+    const memory=process.env.MEMORY_RUN==="1" ? await require("./memory.cjs")(browser,page,cdp) : null
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     page.on('console',msg=>{
@@ -75,7 +76,8 @@ server.listen(0,'127.0.0.1',async()=>{
     if(trace){
       const end=await page.waitForEvent('console',{predicate:m=>m.text().startsWith('BBEND ')||m.text().includes('SCRIPT ERROR'),timeout:7200000})
       console.error(end.text())
-      assert.equal(end.text(),'BBEND Bridge secured')
+      assert.equal(end.text(),memory?'BBEND memory':'BBEND Bridge secured')
+      if(memory) await memory()
       assert.deepEqual(errors,[])
       return
     }

@@ -59,3 +59,15 @@ replace('func _ready():\n RenderingServer.frame_post_draw.connect(trace_frame)',
  RenderingServer.frame_pre_draw.connect(func(): trace_render=Time.get_ticks_usec())
  RenderingServer.frame_post_draw.connect(trace_frame)''')
 p.write_text(s)
+
+# Select independently of normal one-run frame tracing.
+import os
+if os.environ.get("MEMORY_RUN") == "1":
+    s = s[:s.index('func trace_frame():')] + Path(__file__).with_name('memory.gd').read_text() + '\n' + s[s.index('func _ready():'):]
+    replace('func begin_run():', '''func begin_run():
+ cycles+=1
+ trace_done=false
+ board_handled=false
+ menu_handled=false
+ next_sample=0''')
+    p.write_text(s)
