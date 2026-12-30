@@ -20,7 +20,8 @@ server.listen(0,'127.0.0.1',async()=>{
   try {
     browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']})
     const quarters=['q0','q1','q2','q3']
-    const orders=process.argv[3]==='films' ? [[0],[1]]
+    const orders=process.argv[3]==='trim' ? [['vega_old','nyx_old','vega_new','nyx_new'],['nyx_new','vega_new','nyx_old','vega_old']]
+      : process.argv[3]==='films' ? [[0],[1]]
       : process.argv[3]==='train-pack' ? [[1],[2]]
       : ['overdrive','train','stance'].includes(process.argv[3]) ? [[0],[1],[1],[0]]
       : process.argv[3]==='soldiers' ? [[1,3,4,-3,-4],[-4,-3,4,3,1]]
