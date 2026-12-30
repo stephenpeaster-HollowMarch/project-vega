@@ -306,6 +306,7 @@ func fireworks(t:float,until:float):
 
 # Her rank stands in the light, a star turns behind it.
 func hold_star(at:Vector3,age:float,grown:float,solid:float):
+ if solid<=.02 or not showing: return
  star.material_override.set_shader_parameter("still",solid)
  put(star,at-LENS*.6,300.0/metre*grown,300.0/metre*grown,age*.55,false)
 
