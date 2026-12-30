@@ -231,7 +231,7 @@ const REELS:=4.0 # so long he is open after a broken attack
 var duels:=false # off for older recordings
 var duel:=Duel.new()
 var duel_soon:=false # the test menu does not wait for his first blow
-func dueling()->bool: return duels and aiming()
+func dueling()->bool: return duels and aiming() and result=="" # her last life: down she goes, no film over it
 func tick_duel(dt:float):
  match duel.tick(dt):
   "broken": bonus_points+=PASS_POINTS

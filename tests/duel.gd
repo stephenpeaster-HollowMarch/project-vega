@@ -88,6 +88,14 @@ func _init():
     lost+=c.wounds
    assert(lost==1 and c.health==lives-1,"missed one: %d lives"%lost)
    assert(c.recruits<120 and c.bout_round==0 and c.ward==Battle.Ward.UP)
+ # Her last life lost in it: she goes down at once, nothing hangs over it.
+ var d:=fight(1)
+ until(d,60,func(): return d.dueling())
+ d.health=1
+ for n in 600:
+  if d.result!="": break
+  d.tick(DT)
+ assert(d.result!="" and not d.dueling())
  # A tap at nothing, and one from an old recording.
  var e:=fight(1)
  until(e,60,func(): return e.dueling())
