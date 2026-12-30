@@ -62,6 +62,7 @@ Rules
 27. DONE. While the overdrive ability is running, runners in range die by themselves, no tap needed (Stephen, note in the game, December 29).
 28. Some of the boss's sword and melee attacks do not look like they hit the troops. Go through all of them until every blow visibly connects (Stephen, note in the game, December 29).
     - Stephen, second note, December 29: the left to right swipe does not look like it hits us. The sword should really come across the area of damage, he may have to lunge forward and across the lanes. Mockups first, for discussion.
+    - CHOSEN December 29: "Lunge": he lunges forward, the blade sweeps flat through the troops, lane by lane, and they fly one after the other when it reaches them (mockups branch, sweep).
 29. Fire looks flat: the fire effect, the runners' explosions, everything with fire. And the light should fall on the world around it more naturally (Stephen, note in the game, December 29).
 30. The gate the enemies come out of: more detailed, higher resolution, more interesting (Stephen, note in the game, December 29). Mockups first.
 31. DONE. No banner across the screen that announces wave 2 and the name of the enemy, it goes right into the wave (Stephen, note in the game, December 29).
@@ -71,15 +72,25 @@ Rules
 35. DONE. Take the switch to 2D out completely, there is no way back from it (Stephen, December 29).
 36. DONE. DEV menu: after a selection show clearly that it was selected and ask "Are you sure?" yes or no before it happens (Stephen, December 29).
 37. Score and jackpot after a boss (Stephen, December 29, note in the game): the score runs up until it reaches the high score, the game says whether it is a new high score for you or not, then the score rumbles, shakes and explodes into a stream of coins with a jackpot sound. The better the score and the rank, the more extreme the effect. DISCUSS FIRST: show him the sequence before building it.
+    - Second note, December 29: the coins of today look pasted on. They have to belong to the world: lit, with shadows, bouncing on the road.
     - From the same note, done with item 24: no "Woohoo, we did it", no "woohoo" at the coins, and the old victory animation is gone after every boss (it broke Vega's costume).
 38. DONE. On level 2 the jackpot sound goes off a lot for no clear reason, probably a bug (Stephen, note in the game, December 29).
 39. DONE. DEV option "No defeat": she still loses soldiers and health, but there is never a game over while it is on (Stephen, December 29).
 40. The cabinet's button and joystick look too perfect and clean, and disconnected from the rest of the machine. Tie them into it visually: same wear, same light (Stephen, note in the game, December 29). Mockups first.
 41. DONE. On PC the shooting is hardly audible at the start of wave 1, and there seems to be a sound missing when items are being shot. The sound effects feel off in general (Stephen, note in the game, December 29).
 42. DONE. While a weapon power-up is running (fire, lightning, rockets), runners die by themselves, no tap needed. The tough ones at the back still need a tap (Stephen, note in the game, December 29).
-43. While the boss dies, Nyx's gun still fires: the muzzle flash stays visible. It must not (Stephen, note in the game, December 29).
+43. DONE. While the boss dies, Nyx's gun still fires: the muzzle flash stays visible. It must not (Stephen, note in the game, December 29).
+44. DONE. The x2 power-up must be purple. And the diamonds do not look 3D and do not seem to rotate like the other power-ups (Stephen, note in the game, December 29).
+    - CHOSEN December 29: the left design, a big cut diamond floating over a machine foot with prongs. Film a full turn.
+45. DONE. After Yes or No in the DEV menu you are back in the DEV menu, so more can be chosen (Stephen, December 29).
+46. The level music changes in wave 2 (Stephen, note in the game, December 29). Options to choose from first.
+47. In overdrive there is a boxy, awkward box around the power-ups, where the colour effect leaves them out. It must not show (Stephen, note in the game, December 29).
+48. "These enemies should start smaller and get bigger as they move towards the player" (Stephen, note in the game, wave 2, December 29; his picture is with note 1798593863932-5).
+49. DONE. With "No defeat" on the game froze, because every enemy tried to finish her. The final blow must make her invincible until she has troops again, and this repeats (Stephen, December 29).
+50. "Settings" in the pause menu. In it "Game": change the difficulty, turn the cutscenes off. Beside "Game" there is "Sound": one volume slider for the music and one for the sound effects (Stephen, December 29).
+51. A weapon power-up on the road that is not picked up quickly blinks and then disappears, with a sound for the blinking and one for the disappearing (Stephen, note in the game, December 29).
 
-Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798593388009-7.
+Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798594351171-7.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).

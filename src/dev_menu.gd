@@ -38,6 +38,8 @@ const ASK:=[["Yes",GREEN,"yes",0],["No",Color.WHITE,"no",0]]
 var wanted:=[] # the row that waits for an answer
 var asked_on:="home"
 var no_defeat:=false # stays on from run to run until it is switched off
+var notice:=""
+var noticed_at:=-10.0
 var in_use:=-1 # which mortar sound the game uses now
 
 func open():
@@ -89,9 +91,12 @@ func take(i:int):
   return
  var row:Array=rows()[i]
  if row[2].begins_with("page:"): turn(row[2].substr(5))
- elif row[2]=="no": turn(asked_on)
+ elif row[2]=="no": turn("home")
  elif row[2]=="yes":
-  turn(asked_on)
+  # Back to the start, so more can be chosen. A line there says what was done.
+  turn("home")
+  notice=wanted[0]+" - done"
+  noticed_at=clock
   chosen.emit(wanted[2],wanted[3])
  elif row[2] in ["close","comment"]: chosen.emit(row[2],row[3])
  else:
@@ -115,4 +120,6 @@ func _draw():
  for i in n:
   var row:Array=rows()[i]
   Crt.item(self,cell(i),row[0],">" if row[2].begins_with("page:") else "ON" if row[2]=="mortar" and row[3]==in_use or row[2]=="unbeaten" and no_defeat else "OFF" if row[2]=="unbeaten" else "",row[1],38 if n<=8 else 25,i==picked,clock)
+ var age:=clock-noticed_at
+ if page=="home" and age<2.6: Crt.text(self,Vector2(270,262),notice,24,Color(GREEN,1-smoothstep(2.0,2.6,age)),1)
  if page!="home" and page!="sure": Crt.item(self,back(),"Back","",Color.WHITE,38 if n<=8 else 25,picked==n,clock)

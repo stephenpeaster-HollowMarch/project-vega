@@ -41,7 +41,9 @@ func run():
   assert(g.dev.visible and g.dev.page=="home" and g.b.recruits==squad)
   press(g,g.dev.cell(5).get_center())
   press(g,g.dev.cell(0).get_center())
-  assert(not g.dev.visible and g.b.recruits==g.b.cap() and g.dev_used)
+  assert(g.dev.visible and g.dev.page=="home" and g.b.recruits==g.b.cap() and g.dev_used)
+  press(g,g.dev.cell(7).get_center())
+  assert(not g.dev.visible)
   for wave in 3:
    g.dev_choice("wave",wave)
    assert(g.b.stage==wave and g.b.boss<=0)
@@ -66,7 +68,15 @@ func run():
  g.b.recruits=0
  g.b.health=1
  for i in 5: g.b.hurt(3,270)
- assert(g.b.health==1 and g.b.result=="" and g.b.unbeaten)
+ assert(g.b.health==1 and g.b.result=="" and g.b.unbeaten and g.b.shielded)
+ # Nothing touches her until she has a squad again, and nothing stops the clock.
+ for i in 300:
+  g.b.tick(1.0/60)
+  assert(g.b.wounds==0 and g.b.health>=1)
+ g.b.recruits=20
+ g.b.tick(1.0/60)
+ assert(not g.b.shielded)
+ g.b.recruits=0
  g.dev_choice("unbeaten",0)
  g.b.hurt(3,270)
  assert(g.b.result=="Vega fell")

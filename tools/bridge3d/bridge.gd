@@ -283,12 +283,13 @@ const GOODS_TALL:=[4.7,5.1,5.0,4.6,4.0,4.3,4.6,4.9,5.7,5.0,5.6,6.5]
 const CAGE:=9
 const OPEN:=12
 const OPEN_TIME:=1.0
+const VAULT:=Color(.70,.40,1.0)
 var beams:=MultiMesh.new()
 var beam_paint:=ShaderMaterial.new()
 var joiners:RefCounted
 var barrier:RefCounted
 var freed_at:=-1.0
-const GEM_TINTS:=[Color("ff9a2b"),Color("2fe07a"),Color("3d8bff"),Color("ff2f4f"),Color("f4f8ff")]
+const GEM_TINTS:=[Color("ff9a2b"),Color("2fe07a"),Color("3d8bff"),Color("ff63d2"),Color("f4f8ff")] # never red, red hurts
 func init_goods():
  var st:=SurfaceTool.new()
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -371,7 +372,7 @@ func drop_lid(slot:int,item:Battle.Conveyor.Pickup,lane:int,pos:Vector3,seconds:
  var spin:=Basis(Vector3.BACK,turn)
  var middle:=Vector3(side,high+lerpf(size*.5,tall*.17,fall),.5)
  goods.set_instance_transform(slot,Transform3D(spin.scaled(Vector3.ONE*size),pos+middle-spin*Vector3(0,size*.5,0)))
- goods.set_instance_color(slot,Color(1,1,1,1-smoothstep(.62,1,age/OPEN_TIME)))
+ goods.set_instance_color(slot,Color(VAULT if item.effect==Battle.Conveyor.DOUBLE else Color.WHITE,1-smoothstep(.62,1,age/OPEN_TIME)))
  goods.set_instance_custom_data(slot,Color(LID,0,0,0))
 
 # Where each pickup stands in the picture: middle and half size.
@@ -409,6 +410,9 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
  var kind:=good_kind(item,lane)
  var tint:=Color.WHITE
  if item.gem: tint=GEM_TINTS[item.tier()]
+ # The doubling vault is purple, the shader repaints its gold.
+ var twice:=item.effect==Battle.Conveyor.DOUBLE and not item.gem and not item.trap
+ if twice: tint=VAULT
  if item.blocked: tint=Color("7d8794")
  var struck:float=clampf(1-(seconds-item.hit_at)/.10,0,1)
  var size:float=GOODS_TALL[kind]*(1+.05*struck)
@@ -420,7 +424,7 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
   # The glass one leaves its foot standing, a little over half its height.
   if lane==0: size*=BASE_TALL
   goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size*(1+.10*maxf(0,1-gone*5))),pos))
-  goods.set_instance_color(slot,Color(1,1,1,1-smoothstep(.62,1,gone)))
+  goods.set_instance_color(slot,Color(tint if twice else Color.WHITE,1-smoothstep(.62,1,gone)))
   goods.set_instance_custom_data(slot,Color(kind-CAGE+OPEN,maxf(0,1-gone*5),0,0))
   return
  goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3(size,size,size)),pos+Vector3.UP*bob))
@@ -1919,7 +1923,8 @@ func sync(b:Battle,x:float,formation):
  row=formation.row
  hero.position=actor_world(x,row)
  alternate.position=hero.position
- var kick:=pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
+ var beaten:bool=b.is_down() or b.result!="" or b.stage>0 and b.time-b.cleared_at<1
+ var kick:=0.0 if beaten else pow(maxf(0,b.flash/Battle.FLASH_TIME),2)
  # The hidden skeleton only steers the soft shadow under her, so it need not
  # move on every frame.
  if absf(t-posed_at)>=RIG_PACE or posed_for!=b.hero:
@@ -1953,6 +1958,8 @@ func sync(b:Battle,x:float,formation):
  else:
   nyx_film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
   nyx_tip=nyx_film.tip
+ # No defeat: she blinks while nothing can touch her.
+ for each in [film,nyx_film]: each.quad.visible=not b.shielded or fposmod(t*7,1)<.62
  sync_threats(b)
  pose_boss(b)
  shade_boss(b)

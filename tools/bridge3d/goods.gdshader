@@ -3,8 +3,8 @@ render_mode unshaded, cull_disabled, depth_prepass_alpha;
 #include "light.gdshaderinc"
 varying vec3 lamp;
 varying vec3 hue;
-// Every pickup is one quad that faces the lens. The first sheet has twelve turns
-// of a cut diamond and the broken capsule and vault. The second one has the six
+// Every pickup is one quad that faces the lens. The first sheet has the cut
+// diamond, 36 pictures of half a turn, and the broken capsule and vault. The second one has the six
 // machines filmed on a turntable, 36 pictures for a full turn.
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D turns : source_color, filter_linear_mipmap, repeat_disable;
@@ -20,6 +20,12 @@ const vec2 WHOLE = vec2(4096.0, 3840.0);
 const vec4 FILMS[6] = { vec4(0.0, 231.0, 17.0, 0.315), vec4(768.0, 278.0, 14.0, -0.361), vec4(1536.0, 223.0, 18.0, -0.370), vec4(2048.0, 232.0, 17.0, -0.329), vec4(2816.0, 127.0, 32.0, -0.325), vec4(3328.0, 192.0, 21.0, 0.353) };
 const float SHOTS = 36.0;
 const float TURNS_A_SECOND = 0.22;
+const vec2 GEM = vec2(227.0, 300.0);
+const float GEM_TURNS = 0.40; // half turns a second
+vec2 gem_at(float n, vec2 at) {
+ n = mod(n, SHOTS);
+ return (vec2(mod(n, 9.0), floor(n / 9.0)) * GEM + clamp(at, vec2(0.006), vec2(0.994)) * GEM) / SIZE;
+}
 varying flat vec4 film; // row, width, pictures in a row, reach; no width: not filmed
 varying flat float shot;
 vec2 shot_at(float n, vec2 at) {
@@ -49,6 +55,7 @@ varying flat vec3 tint;
 varying flat float reach; // falls once it can no longer be shot
 varying vec2 local;
 varying float shade;
+bool gem_like() { return kind > 3.5 && kind < 8.5; }
 void vertex() {
  state = INSTANCE_CUSTOM;
  kind = floor(state.x + 0.5);
@@ -67,8 +74,8 @@ void vertex() {
   VERTEX.x *= cell.z / cell.w;
   UV = (cell.xy + UV * cell.zw) / SIZE;
  } else {
-  float turn = floor(fract(clock * 0.42 + state.w) * 12.0);
-  UV = (vec2(mod(turn, 6.0), floor(turn / 6.0)) * 341.0 + vec2(0.0, 512.0) + UV * 341.0) / SIZE;
+  shot = fract(clock * GEM_TURNS + state.w) * SHOTS;
+  VERTEX.x *= GEM.x / GEM.y;
  }
  float h = VERTEX.y;
  shade = UV2.x;
@@ -86,18 +93,26 @@ float star(vec2 p, vec2 at, float size, float blink) {
 vec3 rainbow(float t) { return 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.0, 0.33, 0.67))); }
 void fragment() {
  if (shade > 0.5) {
-  float soft = film.y > 0.5 ? textureLod(turns, shot_at(floor(shot), local), 2.0).a : textureLod(sheet, UV, 3.0).a;
+  float soft = film.y > 0.5 ? textureLod(turns, shot_at(floor(shot), local), 2.0).a : textureLod(sheet, gem_like() ? gem_at(floor(shot), local) : UV, 2.6).a;
   ALBEDO = vec3(0.02, 0.03, 0.08);
   ALPHA = soft * mix(0.58, 0.88, smoothstep(0.55, 1.0, local.y)) * reach;
  } else {
- vec4 c = film.y > 0.5 ? turning(local) : texture(sheet, UV);
+ vec4 c;
+ if (film.y > 0.5) c = turning(local);
+ else if (gem_like()) {
+  vec4 a = texture(sheet, gem_at(floor(shot), local));
+  vec4 b = texture(sheet, gem_at(floor(shot) + 1.0, local));
+  float t = smoothstep(0.25, 0.75, fract(shot));
+  float full = mix(a.a, b.a, t);
+  c = vec4(mix(a.rgb * a.a, b.rgb * b.a, t) / max(full, 0.001), full);
+ } else c = texture(sheet, UV);
  // The one in her sights has a bright line all around it.
  float line = 0.0;
  if (fract(state.x + 0.1) > 0.25) {
   float body = c.a;
   for (int k = 0; k < 10; k++) {
    vec2 way = vec2(cos(float(k) * 0.6283), sin(float(k) * 0.6283));
-   float near = film.y > 0.5 ? texture(turns, shot_at(floor(shot + 0.5), local + way * 0.0195 * vec2(256.0 / film.y, 1.0))).a : texture(sheet, UV + way * 5.5 / SIZE).a;
+   float near = film.y > 0.5 ? texture(turns, shot_at(floor(shot + 0.5), local + way * 0.0195 * vec2(256.0 / film.y, 1.0))).a : texture(sheet, gem_like() ? gem_at(floor(shot + 0.5), local + way * 5.0 / GEM) : UV + way * 5.5 / SIZE).a;
    line = max(line, near);
   }
   line = smoothstep(0.25, 0.75, line) * (1.0 - smoothstep(0.35, 0.9, body));
@@ -108,20 +123,26 @@ void fragment() {
   // The light inside breathes, and gutters as the shell gives way.
   float lit = smoothstep(0.45, 0.90, max(c.b, c.r)) * (1.0 - smoothstep(0.0, 0.10, abs(local.x - 0.5) - 0.30));
   float gutter = step(0.5, fract(sin(floor(clock * 22.0) * 7.3 + state.w * 40.0) * 91.7)) * state.z;
-  c.rgb *= mix(vec3(1.0), tint, 0.55);
+  if (tint.b > tint.g * 1.8) {
+   // The doubling vault: its gold becomes purple, the soldiers inside stay.
+   float gold = smoothstep(0.02, 0.22, c.r - c.b);
+   float shine = dot(c.rgb, vec3(0.45, 0.45, 0.10));
+   c.rgb = mix(c.rgb, tint * shine * 1.55 + vec3(0.55) * smoothstep(0.62, 0.95, shine), gold);
+  } else c.rgb *= mix(vec3(1.0), tint, 0.55);
   c.rgb *= 1.03 + (0.16 * beat - 0.30 * gutter) * lit * step(kind, 11.5);
   float sheen = smoothstep(0.05, 0.0, abs(fract(local.x * 0.5 + local.y * 0.30 - clock * 0.24 + state.w) - 0.5) - 0.010);
   c.rgb += sheen * 0.20 * c.a * step(kind, 11.5);
  } else if (kind > 3.5) {
-  float body = 1.0 - smoothstep(0.70, 0.76, local.y);
+  // Everything blue is the stone and takes the colour of its worth. The foot stays steel.
+  float body = smoothstep(0.05, 0.16, c.b - c.r);
   float lum = dot(c.rgb, vec3(0.3, 0.59, 0.11));
-  vec3 cut = tint * (0.25 + 1.15 * lum) + vec3(1.0) * smoothstep(0.72, 1.0, lum) * 0.85;
+  vec3 cut = tint * mix(0.16, 1.18, smoothstep(0.10, 0.66, lum)) + vec3(1.0) * smoothstep(0.60, 0.92, lum) * 0.75;
   if (kind > 7.5) {
    // Platinum throws colour from every facet.
    vec3 fire = rainbow(lum * 2.2 + local.x * 1.4 - clock * 0.5);
-   cut = c.rgb * 1.12 + fire * 0.34 * smoothstep(0.35, 0.9, lum);
+   cut = vec3(0.12 + 1.10 * lum) + fire * 0.34 * smoothstep(0.35, 0.9, lum);
   }
-  c.rgb = mix(c.rgb * mix(vec3(1.0), tint, 0.35), cut, body);
+  c.rgb = mix(c.rgb, cut, body);
   float glints = 0.0;
   for (int k = 0; k < 4; k++) {
    float f = float(k);
@@ -141,7 +162,7 @@ void fragment() {
   if (kind < 1.5) c.rgb = c.rgb * (0.92 + 0.35 * (0.5 + 0.5 * sin(clock * 11.0))) + vec3(0.35, 0.02, 0.0) * (0.5 + 0.5 * sin(clock * 11.0)) * c.a;
  }
  // Damage shows as heat, a hit as a white flash.
- vec3 heat = kind > 8.5 ? mix(vec3(0.45, 0.85, 1.0), vec3(1.0, 0.62, 0.15), east) : vec3(0.9, 0.22, 0.05);
+ vec3 heat = kind > 8.5 ? mix(vec3(0.45, 0.85, 1.0), tint.b > tint.g * 1.8 ? vec3(0.75, 0.45, 1.0) : vec3(1.0, 0.62, 0.15), east) : vec3(0.9, 0.22, 0.05);
  if (kind < 11.5) c.rgb += heat * state.z * (0.10 + 0.22 * beat);
  c.rgb = mix(c.rgb, vec3(1.0), max(state.y, 0.0) * 0.8);
  c.rgb = mix(vec3(dot(c.rgb, vec3(.3, .59, .11))) * vec3(.75, .85, 1.0), c.rgb, smoothstep(.1, 1.0, reach));

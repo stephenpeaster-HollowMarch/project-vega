@@ -789,6 +789,7 @@ func in_reticle(i:int,wide:float)->bool:
 # it to pick which soldiers are thrown.
 var hit_x:=270.0
 func hurt(count:int,at_x:float):
+ if shielded: return
  hit_x=at_x
  if recruits>0:
   var loss:=mini(recruits,ceili(count*powers.loss_scale()))
@@ -802,12 +803,18 @@ func hurt(count:int,at_x:float):
 
 # DEV, No defeat: she can lose everything but the last life.
 var unbeaten:=false
+# After what would have been the last blow nothing can touch her until she has
+# a squad again. Then the next last blow starts it over.
+var shielded:=false
+const SQUAD_BACK:=12
 func fall():
- if unbeaten: health=1
+ if unbeaten:
+  health=1
+  shielded=recruits<SQUAD_BACK
  else: result="Vega fell"
 
 func wound():
- if result!="" or wounds>0: return
+ if result!="" or wounds>0 or shielded: return
  health-=1
  wounds+=1
  if health<=0: fall()
@@ -1309,6 +1316,7 @@ func tick(dt: float):
  opened=false
  casualties=0
  wounds=0
+ if shielded and (recruits>=SQUAD_BACK or not unbeaten): shielded=false
  time += dt
  if opening!=Opening.NONE: tick_opening(dt)
  if not bare(): charge = minf(1, charge + dt * powers.charge_scale() / CHARGE_TIME)
@@ -1389,6 +1397,9 @@ func tick(dt: float):
   head += 1
   first_id+=1
   passed+=1
+  if shielded:
+   close_gaps()
+   continue
   if time-breach_at>.9:
    breach_count=0
    breach_from=time
@@ -1437,13 +1448,13 @@ func tick(dt: float):
   else:
    strike_left-=dt
    if strike_left<=.000001:
-    var loss:=strike_loss()
+    var loss:=0 if shielded else strike_loss()
     last_loss=loss
     recruits-=loss
     casualties+=loss
     hit_x=mark_x if stage==Boss.DREADNOUGHT else 74.0+196*strike_lane if stage==Boss.HIVE_QUEEN else (stand()+ (190.0 if gap_x<270 else -190.0))
     rail_time=0
-    if struck():
+    if struck() and not shielded:
      health-=1
      wounds+=1
     else:

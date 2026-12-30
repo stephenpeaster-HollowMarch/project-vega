@@ -67,6 +67,7 @@ func check_max():
  elif not b.fierce and b.recruits<b.cap()-20 or b.stage!=full_stage: was_full=false
  full_stage=b.stage
 
+var was_beaten:=false
 func check_milestone():
  var reached:int=b.recruits/MARK_STEP*MARK_STEP
  if reached<MARK_FIRST or reached<=mark: return
@@ -248,18 +249,6 @@ func try_mortar(which:int):
  sound.shell_lands(true)
  sound.mortar=now
 
-# A word on the screen that the test menu did what was asked.
-var done_word:=Node2D.new()
-var done_text:=""
-var done_at:=-10.0
-func say_done(words:String):
- done_text=words.to_upper()
- done_at=Time.get_ticks_msec()*.001
-func draw_done():
- var age:=Time.get_ticks_msec()*.001-done_at
- if age>1.6: return
- Crt.text(done_word,Vector2(270,250),done_text,30,Color(Crt.GREEN,1-smoothstep(1.2,1.6,age)),1)
-
 func dev_choice(what:String,value:int):
  if what=="ask":
   sound.play("ui_pick",-4)
@@ -271,21 +260,20 @@ func dev_choice(what:String,value:int):
   if save_records: FileAccess.open("user://mortar.txt",FileAccess.WRITE).store_string(str(value))
   sound.play("powerup",-6)
   return
- sound.play("ui_move",-4)
- dev.hide()
+ sound.play("ui_move" if what in ["close","comment"] else "powerup",-4)
+ if what in ["close","comment"]: dev.hide()
  feedback.last=0
  if what=="comment":
   feedback.open(self)
   return
  if what=="close": return
  dev_used=true
- if dev.wanted.size()>0: say_done(dev.wanted[0])
  match what:
   "unbeaten":
    dev.no_defeat=not dev.no_defeat
    b.unbeaten=dev.no_defeat
    if dev.no_defeat: b.health=maxi(1,b.health)
-   say_done("No defeat on" if dev.no_defeat else "No defeat off")
+   dev.notice="No defeat on" if dev.no_defeat else "No defeat off"
   "fill":
    b.recruits=b.cap()
    b.health=5
@@ -464,8 +452,6 @@ func _ready():
  still.draw.connect(draw_pause)
  still.hide()
  add_child(still)
- done_word.draw.connect(draw_done)
- add_child(done_word)
  move_child(dev,-1)
  get_tree().physics_frame.connect(wake)
  RenderingServer.frame_post_draw.connect(note_work)
@@ -552,7 +538,6 @@ func note_work(): busy_us=Time.get_ticks_usec()-woke_us if woke_us>0 else 0
 
 func _process(_dt):
  if paused: still.queue_redraw()
- if done_text!="": done_word.queue_redraw()
  # The menu redraws its own canvas. Advance the hidden 3D warmup too.
  if menu.visible and battlefield and battlefield.warm_frames>=0: queue_redraw()
  if finish_time>=0 and not dev.visible and not feedback.modal.visible and not feedback.capturing:
@@ -732,6 +717,11 @@ func _physics_process(dt):
   formation.follow(x,b.recruits)
   reactions.capture(b,x,formation)
   if battlefield: reactions.gunfire.capture(b,x,battlefield)
+  # He is beaten: her gun falls silent at once, or the last blow would hold its
+  # muzzle flash on the screen.
+  var beaten:bool=b.is_down() or b.result!="" or b.stage>0 and b.time-b.cleared_at<1
+  if beaten and not was_beaten: embers.clear()
+  was_beaten=beaten
   queue_redraw()
 
 # The lesson waits for the first shell to land while its walker still stands.
