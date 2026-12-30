@@ -2,7 +2,8 @@ const {chromium}=require('playwright')
 const fs=require('node:fs')
 const path=require('node:path')
 const [root,earlyFile]=process.argv.slice(2)
-const early=fs.readFileSync(earlyFile,'utf8')
+const special=earlyFile==='nyx'
+const early=special?'':fs.readFileSync(earlyFile,'utf8')
 const http=require('node:http')
 const server=http.createServer((req,res)=>{
   const name=req.url.slice(1).split('?')[0]
@@ -24,12 +25,12 @@ async function run(){
   const context=await browser.newContext({viewport:{width:270,height:480}})
   try{
     let kept=null
-    for(const mode of ['train','plain','early']){
+    for(const mode of special?['nyx']:['train','plain','early']){
       const page=await context.newPage()
       const errors=[]
       page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
       page.on('console',m=>{if(/ERROR|Failed to load/.test(m.text())){errors.push(m.text());console.error(m.text())}})
-      const capture=fs.readFileSync(path.join(__dirname,'capture.js'),'utf8')
+      const capture=fs.readFileSync(path.join(__dirname,special?'../specials/web.js':'capture.js'),'utf8')
       await page.addInitScript({content:`(()=>{const delay=${Number(process.env.POSE_DELAY||600)},kept=${JSON.stringify(kept)},enabled=${mode==='early'};\nlet issued=0
         const gl=WebGL2RenderingContext.prototype
         const rawLink=gl.linkProgram
@@ -40,7 +41,7 @@ async function run(){
       if(trace){
         await client.send('Tracing.start',{categories:'devtools.timeline,blink.user_timing,v8',transferMode:'ReturnAsStream'})
       }
-      const end=page.waitForEvent('console',{predicate:m=>/BBDONE|BBFAIL|ERROR/.test(m.text()),timeout:150000})
+      const end=page.waitForEvent('console',{predicate:m=>/BBDONE|BBFAIL|ERROR/.test(m.text()),timeout:special?900000:150000})
       await page.goto(`http://127.0.0.1:${server.address().port}/index.html`,{waitUntil:'commit'})
       const message=(await end).text()
       if(message!=='BBDONE'||errors.length)throw Error(message+errors.join(','))

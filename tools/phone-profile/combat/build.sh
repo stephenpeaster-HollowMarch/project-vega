@@ -19,6 +19,9 @@ if [[ ${2:-poses} == films ]]; then
 elif [[ ${2:-poses} == effects ]]; then
   sed '/^ for wave in 3:/,$d' tools/phone-profile/combat/probe.gd.inc >"$d/src/pose_probe.gd"
   cat tools/phone-profile/combat/effects.gd.inc >>"$d/src/pose_probe.gd"
+elif [[ ${2:-poses} == nyx ]]; then
+  cat tools/phone-profile/specials/web.gd.inc >"$d/src/pose_probe.gd"
+  sed -n '/^func setup(/,/^func trial(/{ /^func trial(/!p; }' tools/phone-profile/specials/nyx.gd.inc >>"$d/src/pose_probe.gd"
 else
   cp tools/phone-profile/combat/probe.gd.inc "$d/src/pose_probe.gd"
 fi

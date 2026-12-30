@@ -48,3 +48,68 @@ Both queued slots and swallowed counts increase together.
 | 210 | 194 | 24–28 | 137–167 |
 | 320 | 295 | 38–40 | 195–224 |
 | 420 | 387 | 51–52 | 273–327 |
+
+## Browser submissions
+
+Use the disposable stage described above. Run only one export at a time.
+
+```bash
+bash tools/phone-profile/combat/build.sh build/boot508 nyx
+# Assign out to the directory printed by the builder
+CHROMIUM=/usr/bin/chromium node tools/phone-profile/combat/run.cjs "$out/web" nyx >"$out/web.json"
+node tools/phone-profile/specials/test-web.cjs
+python3 tools/phone-profile/specials/web.py "$out/web.json"
+```
+
+This uses the original battle script, formation, 3D bridge, well and
+bolts with the arcade gradient. Six warm-up draws precede the lead-in.
+The squad has 60 recruits at activation. The stage's existing
+ALLIES_SHOWN limit is 24. Raider slots include gaps until the simulation
+retires them. The probe does not change either policy. HUD, sound, input,
+screen shake and other main-scene layers are outside this fixture.
+
+The script columns are elapsed microseconds within the tick (including
+activation), formation plus bridge sync, and well setup (including
+projection). Their sum excludes deferred canvas drawing, driver work
+after setup and presentation. A long interval can include scheduling,
+garbage collection or waits. Do not interpret it as exclusive CPU time.
+
+WebGL counters span each measured step through frame_post_draw.
+Draw counts cover arrays and elements including instanced calls.
+Instances count submissions across passes. Buffer bytes count data
+supplied to bufferData and bufferSubData by target, including typed
+array offsets and lengths. Numeric size-only storage requests are
+separate. These are API payloads, not measured bus traffic. Texture
+calls count uncompressed image and subimage calls without estimating
+their byte sizes. Link calls are program requests. Blits alone cannot
+identify which passes read the screen.
+
+### First Chromium SwiftShader capture at 270×480
+
+All 532 draws of the fixture completed. The following are per-frame
+medians, except the individual peak and blast rows. Array and uniform
+refer to WebGL buffer targets 34962 and 35345. Columns use independent
+medians and may not sum to the median total.
+
+| Frames | Draw calls | Array bytes | Uniform bytes | Script ms |
+|---|---:|---:|---:|---:|
+| −60 to −1 | 27 | 53,888 | 8,672 | 3.6 |
+| 0 to 119 | 86 | 89,664 | 9,744 | 3.55 |
+| 120 to 159 | 148 | 119,920 | 9,744 | 2.9 |
+| 160 peak | 326 | 206,816 | 9,744 | 2.4 |
+| 160 to 350 | 111 | 100,768 | 9,744 | 2.7 |
+| 351 blast | 30 | 70,400 | 9,744 | 4.3 |
+| 352 to 401 | 30 | 60,160 | 9,744 | 2.85 |
+| 402 to 471 | 27 | 53,888 | 8,672 | 2.8 |
+
+At frame 160, array writes rose to 303 from 122 one frame earlier.
+Frames 160 and 161 had 309 instanced calls each. New program links
+occurred only at tap (3) and frame 20 (5). Investigate the additive
+bolts first. Their opening burst draws three antialiased polylines
+per branch, including forks. Attribution requires a separate draw
+trace because other stage work also changes at landing.
+
+The three longest measured script intervals were frame 19 (35 ms,
+32.6 in tick), −5 (21.8 ms, 21.2 in sync) and 348 (18.5 ms, 17.8
+in sync). One software run cannot establish the underlying causes or
+phone performance. At blast the live count fell from 262 to 27.
