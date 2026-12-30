@@ -43,6 +43,9 @@
     return start.call(this,when,offset,...args)
   }
   window.loopTrace={
+    phase(name,begin,end){
+      if(row && !row.starts.length) (row.phases??=[]).push([name,begin-requested,end-begin])
+    },
     begin(name,expected){
       row={name,expected,starts:[]}
       requested=performance.now()

@@ -114,3 +114,57 @@ Five of six maximum boundary frame gaps improved. One menu gap rose from
 83 to 87 ms. Keep this optional pending full-game pause, pitch, overlapping
 playback and device tests. This isolated probe cannot measure overall time
 from deployment to the first playable frame.
+
+## Isolating the first boss start
+
+Use the same disposable single-threaded loop export as above. No game
+loader is replaced. From this directory, supply the absolute Web folder
+and a fresh output directory on a filesystem with room for three loader
+copies. The test uses muted local Chromium, Node with Playwright and
+Python 3.
+
+```bash
+set -eu
+out=$(mktemp -d)
+CHROMIUM=/usr/bin/chromium bash start.sh "$web" "$out"
+python3 phases.py "$out"
+```
+
+Three instrumented loaders run in forward and reverse order. Stock copies
+each channel at registration and again during source preparation. Reuse
+shares the registered AudioBuffer between fresh long-sample sources.
+Direct additionally passes the existing Float32Array views of single-thread
+Wasm memory to copyToChannel during registration. That API copies the
+samples synchronously. The destination retains no Wasm view. This saves
+two temporary arrays per stereo registration. Keep the loader pinned.
+Shared-memory builds, other loaders and other browsers need separate review.
+
+The trace divides the interval from requesting a track until entry to
+Web Audio start into four parts. Before registration includes engine-side
+work and scheduling. Registration measures the JavaScript registration
+function. Get-buffer measures source buffer preparation. Remaining time
+includes graph setup and any unclassified gaps. Timers include scheduling
+noise and possible garbage collection. The totals measure neither sound
+at the speaker nor actual gameplay latency. Channel digests are collected
+in separate stock and direct runs to avoid affecting timings.
+
+### Measurements on the 5f2f9c2 probe
+
+Two unthrottled, muted Chromium launches per variant in reverse pairs.
+Numbers are milliseconds for the boss track, always after menu and battle.
+
+| Loader | Before registration | Registration | Get buffer | Request to start | Restart delay |
+|---|---:|---:|---:|---:|---:|
+| Stock | 247 / 259 | 182 / 211 | 67 / 32 | 516 / 505 | 21 / 30 |
+| Reuse | 229 / 245 | 229 / 265 | 0 / 0 | 459 / 513 | 1 / 1 |
+| Direct | 269 / 257 | 19 / 84 | 0 / 0 | 290 / 344 | 1 / 10 |
+
+Reuse eliminated buffer preparation but registration variability exceeded
+that saving in the second pair. Direct reduced registration in both runs.
+The largest remaining interval for Direct came before JS registration.
+Menu and battle first starts also improved in both comparisons against
+stock. All twelve channel digests matched across stock and direct. The
+isolated probe skips to near the end after startup. Keep Direct optional
+pending real gameplay transitions, overlap, pause, pitch and device checks.
+For local integration tests only, `start.loader(source_bytes, "direct")`
+returns the candidate loader text without timing hooks.
