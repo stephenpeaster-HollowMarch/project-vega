@@ -2,7 +2,7 @@ const {chromium}=require('playwright')
 const fs=require('node:fs')
 const path=require('node:path')
 const [root,earlyFile]=process.argv.slice(2)
-const special=['nyx','vega','buffers'].includes(earlyFile)
+const special=['nyx','vega','buffers','screen'].includes(earlyFile)
 const early=special?'':fs.readFileSync(earlyFile,'utf8')
 const http=require('node:http')
 const server=http.createServer((req,res)=>{
@@ -31,6 +31,7 @@ async function run(){
       page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
       page.on('console',m=>{if(/ERROR|Failed to load/.test(m.text())){errors.push(m.text());console.error(m.text())}})
       let capture=fs.readFileSync(path.join(__dirname,special?'../specials/web.js':'capture.js'),'utf8')
+      if(mode==='screen')capture=fs.readFileSync(path.join(__dirname,'../specials/screen.js'),'utf8')
       if(mode==='buffers')capture+='\n'+fs.readFileSync(path.join(__dirname,'../specials/buffers.js'),'utf8')
       await page.addInitScript({content:`(()=>{const delay=${Number(process.env.POSE_DELAY||600)},kept=${JSON.stringify(kept)},enabled=${mode==='early'};\nlet issued=0
         const gl=WebGL2RenderingContext.prototype

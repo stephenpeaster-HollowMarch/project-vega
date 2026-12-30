@@ -222,3 +222,60 @@ live count would omit survivors. The largest observed slot count was
 24,576 bytes per upload within that range. Before adoption, test crossing
 512 slots, allocation hitches, depth passes and parity against full-size
 runs. This estimate is for API bytes only. No runtime changes were made.
+
+## Fullscreen passes
+
+Build the same `buffers` pack. Run the browser command with `screen` as
+the last argument and pass its JSON to `specials/screen.py`. The trace
+records framebuffer transitions at draws, copy-region uniforms, bound
+color attachments, multisample storage requests and blit arguments.
+A bound texture can be unused. Classification also requires the copy
+program's two normalized rectangles and the return to the resolved FBO.
+Pass records group consecutive draws targeting the same FBO.
+
+In Chromium SwiftShader at 270×480, Godot Compatibility with 4× 3D MSAA,
+all 189 samples had one color+depth resolve from a four-sample target
+and one final color transfer to the default framebuffer. Both blits use
+the whole viewport. The intervening display draw flips Y. The 57 inactive
+samples had no screen copy. All 55 active Vega samples and 77 active Nyx
+samples added exactly one full color copy draw and a return to the main
+target for the effect. This includes Nyx's charge and shockwave. Counting
+only blitFramebuffer would miss the copy. No extra MSAA resolve occurred.
+
+For each active sample the extra copy covers 129,600 pixels. At RGBA8
+that represents 518,400 bytes of color each way before the effect reads
+it. At 720×1280 the corresponding figure is 3,686,400 bytes each way.
+These are logical sizes, not measured GPU traffic or phone timing.
+
+### Engine cross-check
+
+Line numbers refer to the [4.7.2-stable source](https://github.com/godotengine/godot/tree/4.7.2-stable/drivers/gles3).
+
+- rasterizer_scene_gles3.cpp 3030–3041 resolves color and depth.
+- rasterizer_canvas_gles3.cpp 429–436 requests an uncached screen texture
+  with an empty region. Line 529 dispatches the copy.
+- storage/texture_storage.cpp 3657–3689 expands an empty region to the
+  full target and calls copy_to_and_from_rect.
+- effects/copy_effects.cpp 172–181 sets both rectangles and draws a quad.
+- rasterizer_gles3.cpp 439–469 handles the display quad. The final Web
+  transfer is observed separately at the WebGL boundary.
+
+### Local work worth testing
+
+Keep the full copy for parity. Nyx's lens samples displaced coordinates
+even outside the disc, then global violet tint, flash and glow extend
+beyond it. In src/well.gdshader 64–78 only the streak noise and its
+angle calculation are candidates for a local branch. The band is
+intended to vanish outside elliptical distance 2.7r. At radius 112
+the unclipped ellipse spans about 21% of the 540×960 layout. Keep
+the exponential glow and displaced sample outside that branch. Check
+reversed smoothstep edge behavior and exact pixel parity before relying
+on this bound. Divergence may erase any savings on mobile GPUs.
+
+Vega's src/dark_world.gdshader 17–20 samples the original pixel. The
+expanding edge extends 46 layout pixels beyond reach. An early return
+of the original sample outside reach + 46 could skip the color math
+during entry, subject to the same parity checks. Reach grows to 1,308
+at 0.575 seconds (30 + 2300t² + 900t), already beyond a 540×960
+diagonal. Most of the five seconds still needs the full effect.
+Neither proposal changes production code or promises a speedup.
