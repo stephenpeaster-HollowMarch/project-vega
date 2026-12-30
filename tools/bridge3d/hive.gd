@@ -7,7 +7,8 @@ extends RefCounted
 const Battle:=preload("res://src/battle.gd")
 const Siege:=preload("res://stage/siege.gd")
 const MOST:=40
-const GREEN:=Color(.42,1.0,.16)
+static var GREEN:Color:
+ get: return [Color(.42,1.0,.16),Color(1.0,.16,.14),Color(.70,.28,1.0)][Siege.venom]
 const SPAN:=3.16 # metres from wing tip to wing tip at scale one
 const CLIMB:=.95 # seconds until she is out of sight
 const DROP:=.30
@@ -64,7 +65,12 @@ func _init(parent:Node3D,effects,boss):
 
 static func cell(x:float,y:float,w:float,h:float)->Color: return Color((x+2)/2048,(y+2)/1024,(w-4)/2048,(h-4)/1024)
 # Acid in ink and flat greens (tools/art/acid_sheet.py), with the other drawn beams.
-static func sheet_of()->Texture2D: return load("res://stage/hive_toon.png") if Siege.cel else preload("res://stage/hive.png")
+static func sheet_of()->Texture2D:
+ if Siege.venom>0: return load("res://stage/hive_%s.png"%["crimson","violet"][Siege.venom-1])
+ return load("res://stage/hive_toon.png") if Siege.cel else preload("res://stage/hive.png")
+# The mark stays red as long as the spot is deadly.
+func still(at:Vector3,wide:float,left:float):
+ if Siege.venom>0: siege.mark(at,wide,wide*.8,Color(-1,1,1,1),Color(Siege.RED,smoothstep(0,.10,left)))
 static func splash(i:int)->Color: return cell((i%8)*256,(i/8)*200,256,200)
 static func drone(i:int)->Color: return cell(i*180,600,180,166)
 static func blob(i:int)->Color: return cell(1440+i*72,600,72,184)
@@ -145,6 +151,7 @@ func plunge(b:Battle,spot:Callable,gone:float,left:float,waits:bool):
    shade_ink.set_shader_parameter("blur",lerpf(.045,.004,near))
   return
  siege.cover(land,Vector2(wide*.5,wide*.4),false,1.0)
+ still(land,wide,left)
  if noted!=b.special_at:
   noted=b.special_at
   siege.scar(land,b.special_at,wide*1.05,wide*.55,true)
@@ -161,6 +168,7 @@ func rain(b:Battle,spot:Callable,gone:float,left:float,waits:bool):
   var wide:float=zone.radius*b.ACROSS*2
   if not waits:
    siege.cover(at,Vector2(wide*.5,wide*.4),false,1.0)
+   still(at,wide,left)
    if noted!=b.special_at: pools.append([at,b.special_at+.012*i,wide*1.45,POOL])
    continue
   warn_of(b,at,wide,gone-.35-.10*i,left)
@@ -241,8 +249,9 @@ func stings(b:Battle,spot:Callable,gone:float,left:float,waits:bool):
    var age:float=b.time-b.special_at
    var thin:=smoothstep(0,.10,left)
    siege.cover(at,Vector2(wide*.5,wide*.4),false,1.0)
+   still(at,wide,left)
    siege.beam(at,lens,1.25*thin*(1+.5*exp(-age*14)),b.time,Color(GREEN,1))
-   siege.stand(at+Siege.UP*.5,wide*1.3*thin,wide*1.0*thin,0,Color(-1,3,0,0),Color(.7,1,.4,.9))
+   siege.stand(at+Siege.UP*.5,wide*1.3*thin,wide*1.0*thin,0,Color(-1,3,0,0),Color(Siege.venom_bright(),.9))
    siege.stand(lens,2.4*thin,2.4*thin,0,Color(-1,3,0,0),Color(GREEN,1))
    siege.burn(at,wide*1.7,1.2*thin)
    if noted!=b.special_at:

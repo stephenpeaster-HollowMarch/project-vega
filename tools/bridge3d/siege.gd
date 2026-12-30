@@ -165,11 +165,17 @@ var green:=0.0 # the Queen's own colour
 var tints:=PackedVector3Array()
 const FLAME:=Color(1.0,.32,.10)
 const ACID:=Color(.26,.95,.12)
+# Green means safe (docs/color-rules.md), so what comes from the Queen may not be.
+# 0 as it was, 1 crimson, 2 violet. Whichever it is, the red mark then stays on
+# the road until the danger is over. Off until Stephen has picked.
+static var venom:=0
+static func acid()->Color: return [ACID,Color(1.0,.10,.12),Color(.62,.20,1.0)][venom]
+static func venom_bright()->Color: return [Color(.75,1,.50),Color(1,.62,.42),Color(.90,.66,1)][venom]
 func burn(at:Vector3,reach:float,strength:float,tint:=Color(0,0,0,0)): shine(at+UP*1.2,at+UP*1.2,reach,strength,tint)
 # A line of light from one end to the other, for the beams.
 func shine(from:Vector3,to:Vector3,reach:float,strength:float,tint:=Color(0,0,0,0)):
  if strength<=.02 or fires.size()>=FIRES*2: return
- if tint.a<=0: tint=ACID if green>.5 else FLAME
+ if tint.a<=0: tint=acid() if green>.5 else FLAME
  tints.append(Vector3(tint.r,tint.g,tint.b))
  fires.append(Vector4(from.x,from.y,from.z,reach))
  fires.append(Vector4(to.x,to.y,to.z,strength))
@@ -278,7 +284,7 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
   var age:float=b.time-s[1]
   if age<0: continue
   lay(s[0],s[2]*1.02,s[2]*.86,picture(CRATER),Color(1,1,1,1-smoothstep(SCAR-.9,SCAR,age)),.05)
-  lay(s[0],s[2]*2.0,s[2]*1.9,Color(-1,3,0,0),(Color(.35,1,.14,.95*(1-smoothstep(.10,1.1,age))) if green>.5 else Color(1,.86,.62,.55*(1-smoothstep(.02,.35,age)))) if s[5] else Color(1,.50,.16,.95*(1-smoothstep(.05,.75,age))),.07)
+  lay(s[0],s[2]*2.0,s[2]*1.9,Color(-1,3,0,0),(Color(acid(),.95*(1-smoothstep(.10,1.1,age))) if green>.5 else Color(1,.86,.62,.55*(1-smoothstep(.02,.35,age)))) if s[5] else Color(1,.50,.16,.95*(1-smoothstep(.05,.75,age))),.07)
   burn(s[0],s[2]*1.5,1.7*exp(-age*3.0)*smoothstep(0,.03,age+.012))
  if b.boss>0 and b.special_on and b.stage==0:
   match b.special.kind:
@@ -294,7 +300,7 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
  for s in scars:
   # The bite of the impact: a short warm glow on the spot, never the screen.
   var age:float=b.time-s[1]
-  if age>=0 and age<.22: stand(s[0]+UP*s[2]*.5+Vector3(0,0,1),s[2]*3.4,s[2]*3.4,0,Color(-1,3,0,0),(Color(.75,1,.50,1-age/.22) if green>.5 else Color(1,.93,.80,.8*(1-age/.22))) if s[5] else Color(1,.80,.46,1-age/.22))
+  if age>=0 and age<.22: stand(s[0]+UP*s[2]*.5+Vector3(0,0,1),s[2]*3.4,s[2]*3.4,0,Color(-1,3,0,0),(Color(venom_bright(),1-age/.22) if green>.5 else Color(1,.93,.80,.8*(1-age/.22))) if s[5] else Color(1,.80,.46,1-age/.22))
  for s in scars:
   if b.time>=s[1]: dust(s[0],s[2],b.time-s[1],fposmod(s[0].x*.37,1.0),false,s[5])
  for s in scars:

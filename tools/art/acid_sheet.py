@@ -17,4 +17,12 @@ for k in range(8):
     # The same green as the splash.
     m=q[...,3]>0; g=q[...,1][m]/255; q[m,0]=np.clip(q[m,0]*(.40+.55*np.clip((g-.78)/.2,0,1)),0,255); q[m,1]=np.clip(q[m,1]*1.16,0,255); q[m,2]*=.55
     s[602:782,1441+k*72:1511+k*72]=size(q,70,180)
-Image.fromarray(bleed(s).astype('uint8')).save(R+'tools/bridge3d/hive_toon.png',optimize=True)
+Image.fromarray(bleed(s.copy()).astype('uint8')).save(R+'tools/bridge3d/hive_toon.png',optimize=True)
+# The same drawings in other colours: green means safe in this game (docs/color-rules.md).
+RAMPS={'crimson':[(.10,(38,4,14)),(.20,(74,6,20)),(.44,(168,14,30)),(.67,(236,40,34)),(.88,(255,176,96)),(1,(255,236,190))],'violet':[(.10,(20,4,40)),(.20,(44,8,82)),(.44,(104,28,176)),(.67,(172,66,248)),(.88,(240,176,255)),(1,(255,236,255))]}
+for name,ramp in RAMPS.items():
+    q=s.copy()
+    for y0,y1,x0,x1 in ((0,600,0,2048),(600,800,1440,2016)):
+        c=q[y0:y1,x0:x1]; L=(c[...,0]*.3+c[...,1]*.59+c[...,2]*.11)/255; at=[r[0] for r in ramp]
+        for k in range(3): c[...,k]=np.interp(L,at,[r[1][k] for r in ramp])
+    Image.fromarray(bleed(q).astype('uint8')).save(R+f'tools/bridge3d/hive_{name}.png',optimize=True)
