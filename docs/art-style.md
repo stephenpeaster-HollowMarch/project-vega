@@ -8,6 +8,23 @@ here." Read this before EVERY picture, effect or animation. The approved look:
 (flame, fireballs and explosion style approved; the three rows of burning enemies
 are new and still wait for his OK).
 
+## RULE NUMBER ONE: ONE LIVING CARTOON WORLD (asked for by Stephen, December 30)
+
+The heart of it: the game is a hand drawn cartoon that is REALLY HAPPENING in one
+place. Nothing is laid on top of the picture. Everything is IN the world, touches
+what is around it, and changes it. Drawn like a cartoon, behaves like it is real.
+
+Everything we add must do all six:
+1. IT HAS A PLACE. It stands at a real spot on the road. What is in front hides it, it hides what is behind. In a crowd it is between them and only partly seen.
+2. IT COMES FROM SOMEWHERE AND GOES SOMEWHERE. Fire leaves the barrel, crosses the road, dives in among them. Nothing just appears.
+3. IT TOUCHES THINGS, AND THEY ANSWER. Whoever is hit reacts to exactly that: fire burns them to ash, a blow throws them, a blast knocks them over.
+4. IT SHARES THE LIGHT. It throws light on what is near, stands in the same sun, has a shadow.
+5. IT LEAVES A MARK. Ash, smoke, scorched road, embers. Then the mark fades.
+6. IT IS DRAWN BY THE SAME HAND. Ink outline, flat steps of colour, clean shapes, like the heroines. Never a photo, never real film.
+
+The test, before he sees it: freeze the picture in the thickest crowd. If it could be
+lifted off like a sticker, it is not finished.
+
 ## The look, in Stephen's words
 - "This is the right art style." (the drawn flame, `art/effects/toon/jet-key.jpg`)
 - "I like this fire effect." (the rolling fireballs, `art/effects/toon/puffs.jpg`)

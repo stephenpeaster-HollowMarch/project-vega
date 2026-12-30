@@ -21,6 +21,9 @@ Stephen's rule, December 29, 2026. No exceptions, for stills, video, mockups and
 5. **Run the whole [art check](docs/art-check.md)**, including the second look by a fresh reviewer. Three failed tries: put it on hold and tell Stephen.
 6. Stephen approves new character art before it goes in the game.
 
+## Art rule number one (Stephen, December 30): ONE LIVING CARTOON WORLD
+Drawn like a cartoon, behaves like it is real. Nothing is laid on top of the picture, everything is in the world. Whatever we add (1) has a real place and depth, is hidden by what stands in front, (2) comes from somewhere and goes somewhere, (3) touches things and they answer to exactly that, (4) shares the light and has a shadow, (5) leaves a mark that fades, (6) is drawn by the same hand: ink outline, flat steps of colour. Test: freeze it in the thickest crowd. If it could be lifted off like a sticker, it is not finished. More in `docs/art-style.md`.
+
 ## The core goals (Stephen, December 29). Everything is measured against these
 - NOTHING IS STILL. Whatever is on the screen moves, turns, breathes, glints, also when it is gray, locked or waiting.
 - EVERYTHING IS 3D or looks it from every side: solid, finished, never flat pieces, never low poly, never pasted on.
