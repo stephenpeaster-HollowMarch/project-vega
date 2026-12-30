@@ -90,3 +90,25 @@ This trace alone cannot assign it all to transcoding. Prioritize avoiding
 repeat loads over optimizing the WebGL call count. The unarmed sheet
 leaves cache on weapon pickup and returns at step 8, making a bounded
 single-sheet retry cache worth testing against its memory cost.
+
+## Single unarmed sheet cache
+
+Re-export the stage with the current check.gd. Use the same settings as
+above, with a separate output directory and no tracing.
+
+```bash
+retry=$(mktemp -d build/retry.XXXXXX)
+for trial in stock1 retry_cache1 retry_cache2 stock2; do
+  FILM_MODE=${trial%?} node tools/film-residency/run.cjs "$d/build/web" >"$retry/$trial.log"
+done
+python3 tools/film-residency/retry.py "$retry"
+```
+
+The probe keeps a strong reference to the last unarmed texture after
+posing. The next unarmed commander replaces that reference. Godot can
+satisfy the same path from cache after pickup without changing film state.
+All 25 viewport hashes matched in four fresh 4× launches. Sampled peak
+rose from 54.65 to 58.17 MiB. Vega's first unarmed frame after retry took
+244.6 / 216.1 ms to submit on stock and 0.8 / 0.2 ms cached. Through
+readback it took 389.8 / 331.3 ms versus 30.6 / 42.7 ms. These are isolated
+pose costs. Check the whole retry and memory on device before rollout.

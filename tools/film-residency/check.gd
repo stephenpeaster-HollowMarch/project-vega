@@ -6,11 +6,12 @@ var alternate:=Node3D.new()
 var film
 var nyx_film
 var mode:String
+var retry_sheet:Texture2D
 var b:={"hero":0}
 
 func _ready():
  mode=JavaScriptBridge.get_interface("window").filmMode
- var script=Stock if mode=="stock" else Candidate
+ var script=Stock if mode in ["stock","retry_cache"] else Candidate
  add_child(hero)
  add_child(alternate)
  film=script.new(hero)
@@ -39,7 +40,8 @@ func sample(who:int,action:String):
  f.proud=1.2 if action in ["victory","run"] else 5.0 if action=="exit" else -1.0
  if action=="preload": f.get_ready()
  f.pose(8,.8 if action=="run" else 0,0,0,-1,-1)
- if mode=="stock":
+ if mode=="retry_cache" and f.bare: retry_sheet=f.bare_sheet
+ if mode in ["stock","retry_cache"]:
   hero.visible=who==0
   alternate.visible=not hero.visible
  else:
