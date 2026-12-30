@@ -20,3 +20,15 @@ Stephen's rule, December 29, 2026. No exceptions, for stills, video, mockups and
 4. **Compare the result with the sheet at full size before anyone sees it**: jacket, top, skirt or shorts, legs, boots, gloves, hair, weapon shape, weapon direction, hands. If anything differs, fix it first.
 5. **Run the whole [art check](docs/art-check.md)**, including the second look by a fresh reviewer. Three failed tries: put it on hold and tell Stephen.
 6. Stephen approves new character art before it goes in the game.
+
+## The core goals (Stephen, December 29). Everything is measured against these
+- NOTHING IS STILL. Whatever is on the screen moves, turns, breathes, glints, also when it is gray, locked or waiting.
+- EVERYTHING IS 3D or looks it from every side: solid, finished, never flat pieces, never low poly, never pasted on.
+- HIGH FIDELITY, HIGH RESOLUTION. Drop dead gorgeous. If it would look poor beside a true AAA game, it is not finished.
+- ONE WORLD. Everything shares the same light, throws shadows, stands on the ground, passes in front of and behind other things.
+- LIVELY, ENGAGING, ADDICTIVE: an arcade game that makes you want to keep playing, and very polished at the same time.
+- NO EFFECT MADE OF CODE LINES OR BOXES. Painted or filmed, with real light.
+- NO SHORTCUTS PAST THE MOCKUP, also for small things. Shown at full size first.
+- JUDGED AT FULL PC SIZE, next to the best thing in the game. Nothing is stretched.
+Before anything goes in: does it move, is it 3D, is it sharp, does it take light and throw a shadow, is it fun?
+

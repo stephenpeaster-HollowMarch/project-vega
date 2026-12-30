@@ -25,7 +25,7 @@ func _init(parent:Node3D):
  for shade in [true,false]:
   var paint:=ShaderMaterial.new()
   paint.shader=preload("res://stage/coins.gdshader")
-  paint.set_shader_parameter("sheet",preload("res://stage/coins.png"))
+  paint.set_shader_parameter("sheet",preload("res://assets/arcade/coins.png"))
   paint.set_shader_parameter("shade",shade)
   paint.set_shader_parameter("fly",FLY)
   paint.render_priority=-1 if shade else 0

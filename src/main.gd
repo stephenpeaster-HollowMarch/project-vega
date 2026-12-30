@@ -1971,7 +1971,7 @@ func draw_front():
  var urgent:=eta<=1.0
  var tint:=RED if urgent else GOLD
  var y:=Battle.LINE
- if not in_3d() or eta<=2.0:
+ if not in_3d():
   draw_line(Vector2(5,y),Vector2(535,y),tint if eta<=2.0 else RED,4 if urgent else 2)
  if b.strike_left>0:
   draw_strike()
@@ -2412,11 +2412,11 @@ func _draw():
    ko_at=battlefield.boss_focus
    ko_wide=maxf(70,battlefield.boss_reach)
   var blazing:bool=playing and b.result=="" and b.hero==Battle.Hero.VEGA and b.boost>0
-  dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4),battlefield.goods_boxes(b) if blazing else PackedVector4Array(),battlefield.marks_from() if blazing else 2000.0)
+  dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4),battlefield.goods_shapes(b) if blazing else {},battlefield.marks_from() if blazing else 2000.0)
   storm.show_at(Battle.OVERDRIVE_TIME-b.boost,clampf(b.boost/dark_world.LAST,0,1) if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)),dark_world.pulse(Battle.OVERDRIVE_TIME-b.boost))
   embers.visible=playing and b.result==""
   embers.tick(b.time)
-  well.show_for(b,battlefield,battlefield.on_glass(battlefield.muzzle_world(x,b.hero)),playing and b.result=="",battlefield.goods_boxes(b) if b.well_open() else PackedVector4Array(),battlefield.marks_from() if b.well_open() else 2000.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4))
+  well.show_for(b,battlefield,battlefield.on_glass(battlefield.muzzle_world(x,b.hero)),playing and b.result=="",battlefield.goods_shapes(b) if b.well_open() else {},battlefield.marks_from() if b.well_open() else 2000.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4))
   attacks.show_for(b,battlefield,playing and b.result=="")
   last_stand.show_at(falling,PILOTS[selected],Vector2(battlefield.actor_x(x,formation.row),formation.row-(64 if selected==1 else 0)))
   battlefield.scatter(reactions.hits if playing and b.result=="" else PackedVector4Array(),b.time)

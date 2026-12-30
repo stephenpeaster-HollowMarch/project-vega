@@ -4,8 +4,7 @@ extends RefCounted
 # bursts into coins (stage/coins.gd). They rain on the road and then stream into
 # her. Later the prices hang above the power gates.
 # Everything follows the battle clock, so a break holds it.
-const SHEET:=preload("res://assets/arcade/gold.png")
-const WIDTHS:=[85,54,82,81,89,82,83,81,84,83]
+const COINS:=preload("res://assets/arcade/coins.png") # 32 pictures of half a turn, gold and silver
 const RUN:=2.95 # seconds after he fell: the counter starts
 const HIT:=4.95 # it stops, and begins to shake
 const BURST:=5.9
@@ -31,39 +30,36 @@ func gray_of(sheet:Texture2D)->Texture2D:
 static func rnd(i:int,salt:float)->float: return fposmod(sin(i*12.9898+salt*78.233)*43758.5453,1.0)
 
 func coin(canvas,at:Vector2,size:float,turn:float,pays:=true,alpha:=1.0):
- var frame:=int(fposmod(turn,1.0)*16)%16
- canvas.draw_texture_rect_region(SHEET,Rect2(at-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(frame*64,256 if pays else 320,64,64),Color(1,1,1,alpha))
+ var frame:=int(fposmod(turn,1.0)*32)%32
+ canvas.draw_texture_rect_region(COINS,Rect2(at-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(frame%8*128,frame/8*128+(0 if pays else 512),128,128),Color(1,1,1,alpha))
 
 func breadth(value:int,high:float)->float:
  var wide:=0.0
- for letter in str(value): wide+=WIDTHS[int(letter)]*high/122*.98
+ for letter in spread(value): wide+=(BROAD[int(letter)] if letter!="," else 44)*high*1.12/160*.95
  return wide
 
 func number(canvas,at:Vector2,value:int,high:float,pays:=true):
- var pen:=at.x-breadth(value,high)*.5
- for letter in str(value):
-  var n:=int(letter)
-  var wide:float=WIDTHS[n]*high/122
-  canvas.draw_texture_rect_region(SHEET,Rect2(pen,at.y-high*.5,wide,high),Rect2(n*100+(100-WIDTHS[n])*.5,3 if pays else 131,WIDTHS[n],122))
-  pen+=wide*.98
+ digits(canvas,at,value,high*1.12,0,-1.0,0 if pays else 2)
 
-# A price in the air, coins circling it. One she cannot pay is dull stone.
+# A price in the air, coins circling it. One she cannot pay is silver, and just
+# as alive: it hovers, turns and glints like the others.
 func price(canvas,at:Vector2,value:int,high:float,pays:bool,clock:float):
- if pays: at.y+=sin(clock*2.4)*high*.05
- var reach:=Vector2(breadth(value,high)*.5+high*.26,high*.30)
- if pays: canvas.reactions.glow(canvas,at,Vector2(reach.x*3.2,high*2.4),Color(1,.72,.18,.55+.12*sin(clock*5)))
+ at.y+=sin(clock*2.4)*high*.05
+ var reach:=Vector2(breadth(value,high)*.5+high*.30,high*.32)
+ var glow:=Color(1,.72,.18,.55+.12*sin(clock*5)) if pays else Color(.62,.76,1,.26+.08*sin(clock*3))
+ canvas.reactions.glow(canvas,at,Vector2(reach.x*3.2,high*2.4),glow)
  for front in 2:
   if front: number(canvas,at,value,high,pays)
-  for i in 4:
-   var angle:=(clock*1.7 if pays else .5)+i*TAU/4
+  for i in 5:
+   var angle:=clock*(1.7 if pays else 1.15)+i*TAU/5
    if (sin(angle)>0)!=(front==1): continue
-   coin(canvas,at+Vector2(cos(angle)*reach.x,sin(angle)*reach.y+high*.12),high*(.44+.09*sin(angle)),clock*1.3+i*.27 if pays else i*.3+.05,pays)
- if not pays: return
- for i in 5:
+   var spot:=at+Vector2(cos(angle)*reach.x,sin(angle)*reach.y+high*.12)
+   coin(canvas,spot,high*(.50+.13*sin(angle)),clock*(1.1 if pays else .8)+i*.27,pays,1.0 if front else .92)
+ for i in 6 if pays else 3:
   var beat:=fposmod(clock*.9+rnd(i,3),1.0)
   var spot:=at+Vector2((rnd(i,1)-.5)*reach.x*2.1,(rnd(i,2)-.5)*high*1.2)
   var arm:=high*.17*sin(PI*beat)
-  for turn in [Vector2.RIGHT,Vector2.DOWN]: canvas.draw_line(spot-turn*arm,spot+turn*arm,Color(1,.97,.8,.9),1.6,true)
+  for turn in [Vector2.RIGHT,Vector2.DOWN]: canvas.draw_line(spot-turn*arm,spot+turn*arm,Color(1,.97,.8,.9) if pays else Color(.9,.96,1,.8),1.6,true)
 
 # What is hers so far: counts up while the coins arrive and down as she pays.
 func purse(canvas,b,age:float):
@@ -127,7 +123,7 @@ func spread(value:int)->String:
  return out
 
 # broken: 0 whole, 1 cracked. flown: seconds since it burst.
-func digits(canvas,at:Vector2,value:int,tall:float,broken:float,flown:=-1.0):
+func digits(canvas,at:Vector2,value:int,tall:float,broken:float,flown:=-1.0,look:=0):
  var k:=tall/160.0
  var text:=spread(value)
  var wide:=0.0
@@ -144,7 +140,7 @@ func digits(canvas,at:Vector2,value:int,tall:float,broken:float,flown:=-1.0):
   for row in (2 if broken>0 else 1):
    var ink:=Color(1,1,1,1.0 if row==0 else broken)
    if flown<0:
-    canvas.draw_texture_rect_region(DIGITS,Rect2(at+Vector2(middle-68*k,-80*k),Vector2(136,160)*k),Rect2(kind*136,row*160,136,160),ink)
+    canvas.draw_texture_rect_region(DIGITS,Rect2(at+Vector2(middle-68*k,-80*k),Vector2(136,160)*k),Rect2(kind*136,(row if look==0 else look)*160,136,160),ink)
     continue
    if row==0: continue
    # Six pieces of every digit fly apart, turning.

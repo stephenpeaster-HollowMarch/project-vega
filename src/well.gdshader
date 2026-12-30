@@ -9,8 +9,7 @@ uniform float spread = 5000.0; // the ring that brings the violet, in layout pix
 uniform float beat;
 uniform vec2 her = vec2(270.0, 600.0);
 // Pickups and the green and red on the floor keep their daylight.
-uniform vec4 goods[14];
-uniform int goods_count;
+#include "res://src/goods_mask.gdshaderinc"
 uniform float marks_from = 2000.0;
 varying vec2 at;
 void vertex() { at = VERTEX - vec2(80.0, 500.0); }
@@ -41,12 +40,7 @@ void fragment() {
  float lum = dot(c, vec3(0.30, 0.59, 0.11));
  float most = max(c.r, max(c.g, c.b));
  float sat = (most - min(c.r, min(c.g, c.b))) / max(most, 0.001);
- float plain = 0.0;
- for (int i = 0; i < goods_count; i++) {
-  vec2 g = abs(at - goods[i].xy) / (goods[i].zw * 0.94);
-  g *= g;
-  plain = max(plain, 1.0 - smoothstep(0.72, 1.0, dot(g, g)));
- }
+ float plain = goods_shape(at);
  // What the hole already bends belongs to the hole.
  plain *= smoothstep(r * 1.5 + 20.0, r * 2.3 + 40.0, d);
  plain = max(plain, smoothstep(marks_from - 6.0, marks_from + 6.0, at.y) * max(clamp((c.g - max(c.r, c.b)) * 9.0 - 0.15, 0.0, 1.0), clamp((c.r - max(c.g, c.b)) * 7.0 - 0.45, 0.0, 1.0)));

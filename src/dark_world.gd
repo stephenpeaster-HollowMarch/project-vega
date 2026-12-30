@@ -19,16 +19,13 @@ func _init():
 static func pulse(since:float)->float: return pow(1-fposmod(since*TEMPO,1.0),2.4)
 
 # since: seconds in overdrive. left: seconds until it ends.
-# goods: a box round every pickup. marks: the highest row with a floor mark.
-func show_at(since:float,left:float,hero:Vector2,goods:=PackedVector4Array(),marks:=2000.0):
+# goods: where every pickup is, see goods_shapes in bridge.gd. marks: the highest row with a floor mark.
+func show_at(since:float,left:float,hero:Vector2,goods:={},marks:=2000.0):
  strength=0.0 if left<=0 else minf(1,left/LAST)
  visible=strength>0
  if not visible: return
  paint.set_shader_parameter("hero",hero)
- var boxes:=goods.duplicate()
- boxes.resize(14)
- paint.set_shader_parameter("goods",boxes)
- paint.set_shader_parameter("goods_count",mini(14,goods.size()))
+ for key in goods: paint.set_shader_parameter(key,goods[key])
  paint.set_shader_parameter("marks_from",marks)
  paint.set_shader_parameter("reach",30+2300*since*since+900*since)
  paint.set_shader_parameter("power",strength*.97)

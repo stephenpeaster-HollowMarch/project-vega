@@ -12,6 +12,17 @@ Rules
 - Codex works on speed, memory and size only, never on how things look.
 - RED IS ONLY FOR THINGS THAT HURT YOU (Stephen, December 29). Nothing good, nothing to pick up, is ever red.
 
+## The core goals (Stephen, December 29). Everything is measured against these
+- NOTHING IS STILL. Whatever is on the screen moves, turns, breathes, glints, also when it is gray, locked or waiting.
+- EVERYTHING IS 3D or looks it from every side: solid, finished, never flat pieces, never low poly, never pasted on.
+- HIGH FIDELITY, HIGH RESOLUTION. Drop dead gorgeous. If it would look poor beside a true AAA game, it is not finished.
+- ONE WORLD. Everything shares the same light, throws shadows, stands on the ground, passes in front of and behind other things.
+- LIVELY, ENGAGING, ADDICTIVE: an arcade game that makes you want to keep playing, and very polished at the same time.
+- NO EFFECT MADE OF CODE LINES OR BOXES. Glow, lightning, fire, smoke and sparks are painted or filmed, with real light. What was painted or filmed looks good, what was quickly drawn by code looked cheap.
+- NO SHORTCUTS PAST THE MOCKUP. Every new look, also a small one, is shown to Stephen at full size before it goes in.
+- JUDGED AT FULL PC SIZE, next to the best thing in the game. If it is weaker, it does not go in. Nothing is stretched.
+Before anything goes in: does it move, is it 3D, is it sharp, does it take light and throw a shadow, is it fun?
+
 ## In work
 10. DONE. Anime cutscene when a boss dies, 10 seconds at most. The boss shouts something as he falls. Cel shaded like the game, strictly from the reference sheets, can be skipped. Storyboard first.
    - Stephen, December 29: it plays on his final, real defeat, after phase 2, and it is dramatic. One version for Vega and one for Nyx. Built only from the character sheets, the boss sheets and the other references, so every detail matches the game.
@@ -71,6 +82,7 @@ Rules
 32. DONE. On Medium and Hard one of the power-ups you can buy is "fewer traps", it lowers the traps by a sensible percentage (Stephen, note in the game, December 29).
 33. DONE. Whoever stands in the power-up lane when a trap comes through always takes some damage, to her and to her troops (Stephen, note in the game, December 29).
 34. The steamroller in wave 3 looks far too low resolution. It needs a high definition, polished one (Stephen, note in the game, December 29). Mockups first.
+    - CHOSEN December 29: the furnace drum, ribbed steel with glowing hot slits, thick rings (mockups branch, vehicles).
 35. DONE. Take the switch to 2D out completely, there is no way back from it (Stephen, December 29).
 36. DONE. DEV menu: after a selection show clearly that it was selected and ask "Are you sure?" yes or no before it happens (Stephen, December 29).
 37. DONE. Score and jackpot after a boss (Stephen, December 29, note in the game): the score runs up until it reaches the high score, the game says whether it is a new high score for you or not, then the score rumbles, shakes and explodes into a stream of coins with a jackpot sound. The better the score and the rank, the more extreme the effect. DISCUSS FIRST: show him the sequence before building it.
@@ -88,6 +100,7 @@ Rules
 45. DONE. After Yes or No in the DEV menu you are back in the DEV menu, so more can be chosen (Stephen, December 29).
 46. The level music changes in wave 2 (Stephen, note in the game, December 29). Options to choose from first.
 47. In overdrive there is a boxy, awkward box around the power-ups, where the colour effect leaves them out. It must not show (Stephen, note in the game, December 29).
+    - Second note, December 29: grey box and colour distortions around almost every power-up in overdrive. Leave out the exact shape of the object, no rectangles.
 48. "These enemies should start smaller and get bigger as they move towards the player" (Stephen, note in the game, wave 2, December 29; his picture is with note 1798593863932-5).
 49. DONE. With "No defeat" on the game froze, because every enemy tried to finish her. The final blow must make her invincible until she has troops again, and this repeats (Stephen, December 29).
 50. "Settings" in the pause menu. In it "Game": change the difficulty, turn the cutscenes off. Beside "Game" there is "Sound": one volume slider for the music and one for the sound effects (Stephen, December 29).
@@ -96,11 +109,18 @@ Rules
 53. DONE. The music cannot be heard over the sound effects in wave 1. The whole sound needs a better balance (Stephen, note in the game, December 29).
 54. DONE. A power-up she already has, like "fewer traps", is not offered again after the next boss (Stephen, note in the game, December 29).
 55. The train in wave 3 looks boxy, unfinished and pasted together from flat pieces. It must be a solid, finished 3D object (Stephen, second note in the game, December 29). Together with 34, mockups first.
+    - CHOSEN December 29: the furnace locomotive, burning mouth with steel teeth, chains, side cannons, smoke. A real, solid 3D model.
 56. DONE. The box at the bottom right that shows what is building up is REPLACED by the UNLEASH button when it is ready. The button shakes slightly, pulses from time to time, and now and then a jolt of energy runs across it (Stephen, note in the game, December 29).
 57. DONE. Raiders who make it across the line never cost health while she has soldiers left. Only direct hits cost health. A runner costs health only if she stands in his lane and fails to kill him. Runners kill far more troops than ordinary raiders who get across (Stephen, note in the game, December 29).
 58. The barricade shield: never red, when it is about to go it blinks in a yellowish colour. It looks too low poly, it must be a high fidelity, high resolution, well rendered 3D object (mockups first). And it slowly loses strength by itself during the level until it is gone (Stephen, note in the game, December 29).
+59. DONE. The gray prices need 3D coins travelling around the numbers too, today they stand still (Stephen, note in the game, December 29).
+60. Nyx's black hole: her gun first charges for two brief seconds, with an energy charging sound, and then unleashes the shot (Stephen, note in the game, December 29).
+61. The new UNLEASH button looks terrible: too big, low resolution, cheap light (Stephen, note in the game, December 29). High quality light and effects. Painted designs first, he chooses, then filmed. The code-drawn lightning is out.
+    - HE CHOSE (December 29): energy glass, the middle one of three. Slanted like her panel, blue edge, amber energy inside.
+62. The line that just stays on the screen during the boss fight is visually confusing (Stephen, note in the game, December 29, wave 1, VEGA, 33 s). Take it away.
+63. Enemies spawn and pour straight THROUGH the larger enemies that hang back, and can be seen through their bodies (Stephen, note in the game, December 29, wave 2, VEGA, 112 s). They must run around them, and a body must cover what is behind it.
 
-Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798595907557-4.
+Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798596842977-4.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).

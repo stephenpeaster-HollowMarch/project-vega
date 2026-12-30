@@ -71,17 +71,14 @@ void vertex() {
  hue = cast;
 }
 void fragment() {
- vec2 cell = (vec2(mod(frame, 8.0), floor(frame / 8.0)) + clamp(UV, vec2(0.01), vec2(0.99))) * vec2(0.125, 0.25);
+ vec2 cell = (vec2(mod(frame, 8.0), floor(frame / 8.0)) + clamp(UV, vec2(0.01), vec2(0.99))) * vec2(0.125, 0.125);
  if (shade) {
   float soft = textureLod(sheet, cell, 3.0).a;
   ALBEDO = vec3(0.05, 0.05, 0.12);
   ALPHA = soft * 0.55 * (1.0 - gone);
  } else {
   vec4 c = texture(sheet, cell);
-  // All gold here: the pink rings of the arcade coin would turn the rain pink.
-  float pink = clamp((min(c.r, c.b) - c.g) * 4.0, 0.0, 1.0);
   float lum = dot(c.rgb, vec3(0.35, 0.50, 0.15));
-  c.rgb = mix(c.rgb, vec3(1.0, 0.74, 0.22) * (0.25 + 1.15 * lum), max(pink, 0.35));
   c.rgb = c.rgb * 1.12 + vec3(1.0, 0.92, 0.65) * glint * (0.35 + 0.6 * lum);
   vec2 n = clamp(vec2(UV.x * 2.0 - 1.0, 1.0 - 2.0 * UV.y), -1.0, 1.0);
   ALBEDO = lamplit(sunlit(c.rgb, n * 0.6), lamp * 0.35, hue, n);

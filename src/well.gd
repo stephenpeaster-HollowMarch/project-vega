@@ -26,7 +26,7 @@ static func opening(b)->float:
  if not b.well_open(): return 0.0
  return smoothstep(b.WELL_LAND,b.WELL_LAND+.35,b.time-b.well_at)
 
-func show_for(b,scene,muzzle:Vector2,playing:bool,goods:=PackedVector4Array(),marks:=2000.0,her:=Vector2(270,620)):
+func show_for(b,scene,muzzle:Vector2,playing:bool,goods:={},marks:=2000.0,her:=Vector2(270,620)):
  var since:float=b.time-b.well_at
  var after:float=b.time-b.blast_at
  visible=playing and b.hero==Battle.Hero.NYX and (b.well_open() or after>=0 and after<AFTER)
@@ -48,10 +48,7 @@ func show_for(b,scene,muzzle:Vector2,playing:bool,goods:=PackedVector4Array(),ma
  var ran:=maxf(0,since-b.WELL_LAND) if b.well_open() else 9.0
  paint.set_shader_parameter("spread",20+2300*ran*ran+900*ran)
  paint.set_shader_parameter("beat",pow(1-fposmod(ran*2.2,1.0),2.4))
- var boxes:=goods.duplicate()
- boxes.resize(14)
- paint.set_shader_parameter("goods",boxes)
- paint.set_shader_parameter("goods_count",mini(14,goods.size()))
+ for key in goods: paint.set_shader_parameter(key,goods[key])
  paint.set_shader_parameter("marks_from",marks)
  paint.set_shader_parameter("her",her)
  centre=at

@@ -377,19 +377,44 @@ func drop_lid(slot:int,item:Battle.Conveyor.Pickup,lane:int,pos:Vector3,seconds:
  goods.set_instance_color(slot,Color(VAULT if item.effect==Battle.Conveyor.DOUBLE else Color.WHITE,1-smoothstep(.62,1,age/OPEN_TIME)))
  goods.set_instance_custom_data(slot,Color(LID,0,0,0))
 
-# Where each pickup stands in the picture: middle and half size.
-const GOODS_WIDE:=[.92,.92,.92,.92,.80,.80,.80,.80,.80]
-func goods_boxes(b:Battle)->PackedVector4Array:
- var out:=PackedVector4Array()
- if not b.belt: return out
- for lane in [0,2]:
-  for item in b.belt.tracks[lane]:
-   if item.hp<=0 or item.y<236 or item.y>OUT_OF_REACH+22 or out.size()==14: continue
-   var kind:=good_kind(item,lane)
-   var tall:=good_height(item,lane,item.y)
-   var wide:float=tall*(GOODS_WIDE[kind] if kind<CAGE else .45 if lane==0 else .67)
-   out.append(Vector4(screen_x(supply_x(lane,item.y),item.y),item.y-tall*.5,wide*.5,tall*.5+3))
- return out
+# Where each pickup is in the finished picture, and which of its pictures shows:
+# overdrive and the black hole leave out exactly that shape.
+const SHAPES:=20
+func goods_shapes(_b:Battle)->Dictionary:
+ var what:=PackedVector4Array()
+ var turn:=PackedVector4Array()
+ var from:=PackedVector2Array()
+ # The nearest are the last ones.
+ for i in range(goods.visible_instance_count-1,-1,-1):
+  if what.size()==SHAPES: break
+  var place:=goods.get_instance_transform(i)
+  var state:=goods.get_instance_custom_data(i)
+  var kind:=roundf(state.r)
+  var east:=1.0 if place.origin.x>=0 else 0.0
+  var wide:=0.0
+  if kind<4: wide=GOODS_FRAME[int(kind)]
+  elif kind<9: wide=227.0/300
+  elif kind<12: wide=[127.0,192.0][int(east)]/256
+  elif kind<15: wide=[375.0/273,405.0/531][int(east)]
+  else: wide=187.0/234
+  var spots:Array[Vector2]=[]
+  for corner in [Vector2(-.5,1),Vector2(.5,1),Vector2(-.5,0)]:
+   var up:float=corner.y
+   var local:=Vector3(corner.x*wide,up*cos(ANGLE),-up*sin(ANGLE))+Vector3(0,sin(ANGLE),cos(ANGLE))*.35
+   spots.append(on_glass(place*local))
+  var across:=spots[1]-spots[0]
+  var down:=spots[2]-spots[0]
+  var size:=across.cross(down)
+  if absf(size)<4: continue
+  what.append(Vector4(kind,state.a,goods.get_instance_color(i).a,east))
+  turn.append(Vector4(down.y,-down.x,-across.y,across.x)/size)
+  from.append(spots[0])
+ var count:=what.size()
+ what.resize(SHAPES)
+ turn.resize(SHAPES)
+ from.resize(SHAPES)
+ return {goods_what=what,goods_turn=turn,goods_from=from,goods_count=count,goods_clock=goods_paint.get_shader_parameter("clock"),goods_sheet=goods_paint.get_shader_parameter("sheet"),goods_turns=goods_paint.get_shader_parameter("turns")}
+const GOODS_FRAME:=[231.0/256,278.0/256,223.0/256,232.0/256] # width of the machines beside their height
 
 # The highest row in the picture that any danger mark reaches.
 func marks_from()->float:

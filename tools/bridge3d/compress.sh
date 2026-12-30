@@ -5,7 +5,7 @@
 set -e
 cd "$1"
 grep -q import_etc2_astc project.godot || sed -i 's/^\[rendering\]$/[rendering]\ntextures\/vram_compression\/import_s3tc_bptc=true\ntextures\/vram_compression\/import_etc2_astc=true/' project.godot
-for file in stage/*_*-*-*-*-*.png.import stage/*_*-*-*-*-*.jpg.import stage/island.png.import stage/allies_hit.png.import stage/allies_cheer.png.import stage/gate.png.import stage/coins.png.import stage/vega_hip.png.import stage/nyx_hip.png.import stage/vega_play.png.import stage/vega_scene.png.import stage/nyx_play.png.import stage/nyx_scene.png.import stage/goods.png.import stage/turns.png.import stage/join.png.import stage/barriers.png.import stage/siege.png.import stage/hive.png.import stage/yard.png.import stage/troops.png.import stage/march2.png.import stage/march3.png.import stage/vega_bare.png.import stage/nyx_bare.png.import stage/vega_drop.png.import stage/nyx_drop.png.import; do
+for file in stage/*_*-*-*-*-*.png.import stage/*_*-*-*-*-*.jpg.import stage/island.png.import stage/allies_hit.png.import stage/allies_cheer.png.import stage/gate.png.import assets/arcade/coins.png.import stage/vega_hip.png.import stage/nyx_hip.png.import stage/vega_play.png.import stage/vega_scene.png.import stage/nyx_play.png.import stage/nyx_scene.png.import stage/goods.png.import stage/turns.png.import stage/join.png.import stage/barriers.png.import stage/siege.png.import stage/hive.png.import stage/yard.png.import stage/troops.png.import stage/march2.png.import stage/march3.png.import stage/vega_bare.png.import stage/nyx_bare.png.import stage/vega_drop.png.import stage/nyx_drop.png.import; do
  [ -f "$file" ] || continue
  sed -i "s/^compress\/mode=.*/compress\/mode=${TEXTURE_MODE:-4}/; s/^mipmaps\/generate=.*/mipmaps\/generate=true/; s/^compress\/rdo_quality_loss=.*/compress\/rdo_quality_loss=${RDO:-1.0}/; s/^detect_3d\/compress_to=.*/detect_3d\/compress_to=0/" "$file"
 done
@@ -16,7 +16,7 @@ for file in stage/vega_*-*-*-*-*.import stage/nyx_*-*-*-*-*.import; do
  sed -i "s/^process\/size_limit=.*/process\/size_limit=32/" "$file"
 done
 # Paintings that are only shown flat travel as WebP, a fraction of the size.
-for file in assets/arcade/{cabinet,coin-turn,select}.png.import assets/arcade/stages.jpg.import assets/{vega-menu,nyx-menu,nyx-faces,vega-faces}.png.import assets/ui/{vega,nyx}_{ready,unleash}.png.import; do
+for file in assets/arcade/{cabinet,coin-turn,select}.png.import assets/arcade/stages.jpg.import assets/{vega-menu,nyx-menu,nyx-faces,vega-faces}.png.import assets/ui/{vega,nyx}_{ready,unleash,unleash_glass,unleash_light}.png.import; do
  [ -f "$file" ] || continue
  sed -i "s/^compress\/mode=.*/compress\/mode=1/; s/^compress\/lossy_quality=.*/compress\/lossy_quality=0.88/" "$file"
 done
