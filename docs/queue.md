@@ -121,6 +121,9 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 63. DONE. Enemies spawn and pour straight THROUGH the larger enemies that hang back, and can be seen through their bodies (Stephen, note in the game, December 29, wave 2, VEGA, 112 s). They must run around them, and a body must cover what is behind it.
 64. DONE. When the boss kneels his knee hovers over the ground, it must touch the ground (Stephen, note in the game, December 29, wave 1, VEGA, 126 s).
 65. The score breaking up and the coins still do not look good enough. Discuss how to get the output of a top, professionally made game: high resolution, well animated, high fidelity graphics, everything in one setting working together (Stephen, note in the game, December 29, wave 2, VEGA, 8 s). Films and options first.
+    - HE CHOSE (December 29): the coin flood (mockups branch, burst-options.jpg, the middle one). The solid 3D gold digits crumble from the bottom up into a waterfall of real 3D coins that splashes on the road, piles up and rolls toward her.
+    - COINS IN A NORMAL SIZE (Stephen): in the mockup they are far too big. Small beside Vega, about as wide as her hand, and many more of them.
+    - THE RUN-UP STAYS (Stephen): first the score races up, played up a bit, dramatic, together with a ranking. Only then it crumbles into coins.
 66. DONE. For every coin that flies into her body: the same coin sound that is heard when she gets soldiers or power-ups (Stephen, note in the game, December 29, wave 2, 15 s).
 67. It looks like Vega stands on top of the danger ring, not inside it. It should gently rotate around her and be a 3D object as well (Stephen, note in the game, December 29, wave 2, VEGA, 44 s).
 

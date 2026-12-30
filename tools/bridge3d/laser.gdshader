@@ -15,7 +15,7 @@ void fragment() {
   // A pylon's shadow.
   float edge = smoothstep(1.0, 0.5, abs(UV.x - 0.5) * 2.0) * (1.0 - UV.y);
   // The train's is one long solid block.
-  if (kind.b > 0.2) edge = smoothstep(1.0, 0.7, abs(UV.x - 0.5) * 2.0) * smoothstep(1.0, 0.86, UV.y);
+  if (kind.b > 0.2) edge = 1.35 * smoothstep(0.0, 0.10, UV.x) * smoothstep(1.0, 0.45, UV.x) * smoothstep(1.0, 0.80, UV.y);
   ALBEDO = vec3(0.02, 0.03, 0.06) * edge * 0.6;
   ALPHA = 0.6 * edge * on;
  } else if (kind.a < 0.9) {
