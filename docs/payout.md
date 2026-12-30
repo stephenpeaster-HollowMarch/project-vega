@@ -18,7 +18,10 @@ Counter 2.0 s, shaking 1.0 s, burst 1.35 s, coins fly 1.65 s. About 6 s, one pea
 3. The burst sounds the same for every rank, only louder or softer.
 4. It pays a number. Nothing to look at and be glad about.
 
-## Proposal: three locks
+## REJECTED December 30 (his words in the queue, 104): the score that cracks in steps
+He wants a real chest, close to Vampire Survivors.
+
+### The rejected proposal
 1. The score races up as today, but the rank stays hidden.
 2. The golden score cracks open once: a first wave of coins, bronze light, first tune. For a C that is the end.
 3. Silence, it shakes again. Second crack: silver light, the tune climbs, twice the coins (B).
