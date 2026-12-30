@@ -27,6 +27,11 @@ var plates:=0
 var cuts:=[{},{}] # the glowing groove of each saw: from, to, when
 var rolling:=[] # lanes of the last throw
 var thrown_at:=-10.0
+# His furnace breathes the same drawn fire as her fire upgrade (stage/jet.gd).
+# Off until Stephen has seen it.
+static var drawn:=false
+var furnace:RefCounted
+var world:Node3D
 var flames:=[] # middle, half width, when it began, when it ended
 var rammed:=Vector3.ZERO
 var ram_at:=-10.0
@@ -37,6 +42,8 @@ var post:=Vector3.ZERO
 func _init(parent:Node3D,effects,boss):
  siege=effects
  thresher=boss
+ world=parent
+ if drawn: furnace=preload("res://stage/jet.gd").new(parent)
  siege.guests.append(perform)
  var ink:=ShaderMaterial.new()
  ink.shader=preload("res://stage/hive.gdshader")
@@ -97,6 +104,7 @@ func spray(at:Vector3,size:float,now:float,id:int,tint:=Color.WHITE,angle:=0.0):
  card(at+Siege.UP*size*.34*cos(angle)+Vector3(0,0,.3),size*200/174,size,angle,sparks(int(now*22+id*3)%8),tint)
 
 func perform(b:Battle,spot:Callable):
+ if furnace: furnace.begin()
  used=0
  plates=0
  if b.time<seen:
@@ -122,6 +130,7 @@ func perform(b:Battle,spot:Callable):
    var cool:float=1-(b.time-cut.when)/1.8
    siege.spill(cut.from,cut.to,2.2,cool)
    siege.spill(cut.from,cut.to,.7,cool*cool)
+ if furnace: furnace.finish()
  batch.visible_instance_count=used
  node.visible=used>0
  steel.visible_instance_count=plates
@@ -193,6 +202,11 @@ func stoke(b:Battle,spot:Callable,gone:float,left:float,waits:bool):
   flames=[middle,zone.rect.size.x*.5,b.special_at,b.special_at+b.special.YARD[1].active/60.0]
  var out:=smoothstep(0,.16,age)*smoothstep(0,.14,left)
  var target:Vector3=spot.call(middle,735)+Vector3(0,1.0,0)
+ siege.stand(belly,4.5*out,4.5*out,0,Color(-1,3,0,0),Color(1,.8,.4,1))
+ siege.shine(belly,target,9,1.5*out)
+ if furnace:
+  furnace.pour(world,belly,target-Vector3(0,.4,0),age,left,b.time)
+  return
  var tip:=belly.lerp(target,maxf(.15,smoothstep(0,.16,age)))
  var v:=tip-belly
  var flat:=Vector2(v.x,v.dot(Siege.UP))
@@ -200,8 +214,6 @@ func stoke(b:Battle,spot:Callable,gone:float,left:float,waits:bool):
  var long:=flat.length()*1.16
  # Nearer to the lens than the road under it, so nothing cuts the jet off.
  card((belly+tip)*.5+Vector3(0,0,1.5),long*.80*(.6+.4*out),long,angle,jet(int(b.time*20)%8),Color(1,1,1,out))
- siege.stand(belly,4.5*out,4.5*out,0,Color(-1,3,0,0),Color(1,.8,.4,1))
- siege.shine(belly,target,9,1.5*out)
 
 func burn(b:Battle,spot:Callable):
  if flames.size()<4: return
@@ -210,8 +222,9 @@ func burn(b:Battle,spot:Callable):
  if age<0 or over>DIES: return
  var dies:=smoothstep(0,DIES,over)
  var half:float=flames[1]
+ if furnace: lick(b,spot,half)
  # Far rows first. The fire runs from under him towards the lens.
- for r in 4:
+ for r in (0 if furnace else 4):
   var row:=[610.0,672.0,734.0,800.0][r] as float
   var lit:=smoothstep(0,.18,age-.05*r)
   if lit<=0: continue
@@ -225,6 +238,19 @@ func burn(b:Battle,spot:Callable):
  for k in 3:
   var t:=fposmod(b.time*.8+k/3.0,1)
   if age>.35: siege.puff(spot.call(flames[0]+(k-1)*half*.5,640)+Siege.UP*(5.0+6.0*t),2.6+2.2*t,.25+.75*t,fposmod(k*.37,1),Color(.34,.29,.28))
+
+# Tongues of fire all over the burning strip, each its own.
+func lick(b:Battle,spot:Callable,half:float):
+ var first:=floorf(b.time*30.0)
+ for k in 26:
+  var n:=first-k
+  var born:=n/30.0
+  var u:=(b.time-born)/.80
+  if u>1 or born<flames[2]+.08 or born>flames[3]: continue
+  var luck:=[fposmod(n*.7549,1.0),fposmod(n*.5698,1.0),fposmod(n*.3247,1.0)]
+  var at:Vector3=spot.call(flames[0]+(luck[0]-.5)*half*1.15,600.0+210.0*luck[1])
+  var tall:=lerpf(3.8,6.2,luck[2])
+  furnace.licks.append([at.z,at+Siege.UP*tall*.487,tall*(-1.0 if luck[2]>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
 
 # He scrapes the road with one foot, and steam shoots out of his pipes.
 func scrape(b:Battle,gone:float,left:float,waits:bool):

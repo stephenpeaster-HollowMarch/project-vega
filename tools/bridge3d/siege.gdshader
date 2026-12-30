@@ -4,6 +4,9 @@ render_mode unshaded, cull_disabled, depth_draw_never;
 // and the shadows and rings that show where a shell is about to land.
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
+// Beams and gathered power in ink and flat steps of colour instead of glow.
+uniform float cel = 0.0;
+uniform sampler2D power : source_color, filter_linear_mipmap, repeat_disable;
 varying flat vec4 cut;  // where the picture sits in the sheet, or -1, shape, progress, seed
 varying flat vec4 tint;
 varying float foot;  // height over the road, or high for anything lying on it
@@ -110,6 +113,38 @@ void fragment() {
    float glow = clamp(vein * (0.2 + 1.2 * heat) * smoothstep(2.6, 1.0, cut.z) + exp(-cut.z * 5.0) * (1.0 - d), 0.0, 1.0);
    ALBEDO = mix(vec3(0.060, 0.045, 0.045), mix(vec3(0.85, 0.12, 0.02), vec3(1.0, 0.86, 0.45), heat), glow);
    ALPHA = burnt * mix(0.72, 1.0, glow) * (1.0 - smoothstep(1.9, 2.8, cut.z)) * tint.a;
+  } else if (cel > 0.5 && cut.y > 8.5 && cut.y < 9.5) {
+   // The great beam, drawn by hand (tools/art/power_sheet.py): eight pictures.
+   p.x /= mix(mix(0.42, 1.0, cut.w), 1.0, UV.y);
+   float k = mod(floor(clock * 14.0), 8.0);
+   vec2 q = vec2(clamp(p.x * 0.5 + 0.5, 0.01, 0.99), fract(UV.y * cut.z));
+   vec4 c = textureGrad(power, vec2((k + q.x) / 8.0, clamp(q.y, 0.002, 0.998) * 0.4), dFdx(UV) * vec2(0.125, 0.4 * cut.z), dFdy(UV) * vec2(0.125, 0.4 * cut.z));
+   ALBEDO = c.rgb;
+   ALPHA = c.a * tint.a * step(abs(p.x), 1.0);
+  } else if (cel > 0.5 && cut.y > 6.5 && cut.y < 7.5) {
+   // Gathered power, drawn by hand, another picture fourteen times a second.
+   float k = mod(floor(clock * 14.0), 8.0);
+   vec4 c = texture(power, vec2((mod(k, 4.0) + clamp(UV.x, 0.004, 0.996)) * 0.25, 0.4 + (floor(k * 0.25) + clamp(UV.y, 0.004, 0.996)) * 0.3));
+   ALBEDO = c.rgb;
+   ALPHA = c.a * tint.a;
+  } else if (cel > 0.5 && cut.y > 5.5 && cut.y < 6.5) {
+   // Where it ran: charred road with a torn edge and glowing cracks, all in flat steps.
+   vec2 q = vec2(UV.x * 26.0, p.y * 2.6);
+   float since = (cut.z - UV.x) * 1.3 + cut.w;
+   float n = mist(q * 1.3) * 0.6 + mist(q * 3.1) * 0.4;
+   float reach = abs(p.y) + (n - 0.5) * 0.75;
+   float w = fwidth(p.y) * 1.6;
+   float char_ = (1.0 - smoothstep(0.80 - w, 0.80 + w, reach)) * step(UV.x, cut.z);
+   float soot = (1.0 - smoothstep(0.62 - w, 0.62 + w, reach));
+   float crack = abs(mist(q * 0.9 + 7.0) - 0.5);
+   float cw = fwidth(crack) * 1.3;
+   float heat = exp(-since * 0.7);
+   float open = 0.075 * heat + 0.012;
+   vec3 c = mix(vec3(0.28, 0.21, 0.20), vec3(0.13, 0.09, 0.11), soot);
+   c = mix(c, vec3(0.86, 0.20, 0.05), (1.0 - smoothstep(open - cw, open + cw, crack)) * soot);
+   c = mix(c, vec3(1.0, 0.74, 0.22), (1.0 - smoothstep(open * 0.45 - cw, open * 0.45 + cw, crack)) * soot * step(0.12, heat));
+   ALBEDO = c;
+   ALPHA = char_ * (1.0 - smoothstep(3.1, 4.2, cut.w)) * 0.94 * tint.a;
   } else if (cut.y > 8.5) {
    // The great beam: plasma racing down a column, white inside, ragged red outside.
    float run = clock * 9.0;

@@ -21,6 +21,8 @@ const PACE:=[.012,.012,.016,.02,.025,.04,.05,.05,.05,.05,.06,.06,.07,.08,.09,.09
 # Explosions drawn like the rest of the game (tools/art/toon_fire.py).
 # Others to choose from: 1 a round burst, 2 a wide ground blast.
 static var look:=0
+# Beams in ink and flat colour. Off until Stephen has seen them.
+static var cel:=false
 var art:Texture2D=preload("res://stage/siege.png") if look==0 else load("res://stage/siege_%s.png"%["b","c"][look-1])
 var batch:=MultiMesh.new()
 var paint:=ShaderMaterial.new()
@@ -50,6 +52,8 @@ func _init(parent:Node3D):
  batch.visible_instance_count=0
  paint.shader=preload("res://stage/siege.gdshader")
  paint.set_shader_parameter("sheet",art)
+ paint.set_shader_parameter("cel",1.0 if cel else 0.0)
+ if cel: paint.set_shader_parameter("power",load("res://stage/power.png"))
  paint.render_priority=2
  node.multimesh=batch
  node.material_override=paint
@@ -65,6 +69,7 @@ func _init(parent:Node3D):
  var ink:=ShaderMaterial.new()
  ink.shader=paint.shader
  ink.set_shader_parameter("sheet",art)
+ ink.set_shader_parameter("cel",1.0 if cel else 0.0)
  ring_ink=ink
  ink.render_priority=-1
  ring_node.multimesh=rings
@@ -410,7 +415,7 @@ func sweep(b:Battle,eye:Vector3,grown:float):
  # His whole visor flares, with a long streak of light across it.
  var flare:=grown*(2.9+3.6*exp(-since*7.0))
  stand(eye,flare,flare,0,Color(-1,7,0,0),Color.WHITE)
- stand(eye,flare*.20,flare*3.4,PI*.5,Color(-1,3,0,0),Color(1,.80,.70,1))
+ if not cel: stand(eye,flare*.20,flare*3.4,PI*.5,Color(-1,3,0,0),Color(1,.80,.70,1))
  # One ring of pressure leaves him as it fires.
  if since<.4:
   var out:=since/.4
@@ -461,7 +466,10 @@ func needle(at:Vector3,way:Vector2,wide:float,long:float,tint:Color):
  stand(at,wide,long,way.angle()-PI*.5,Color(-1,8,0,0),tint)
 func place_beam(from:Vector3,to:Vector3,wide:float,tint:Color):
  var along:=from-to
- place(Basis(along.cross(LENS).normalized()*wide,along,LENS),(from+to)*.5,Color(-1,9,0,0),tint)
+ # The drawn one carries its coils and licks outside the beam, so it is wider.
+ if cel: wide*=1.75
+ var tiles:=maxf(1.0,roundf(along.length()/(wide*2.4)))
+ place(Basis(along.cross(LENS).normalized()*wide,along,LENS),(from+to)*.5,Color(-1,9,tiles,0.0 if wide>4 else 1.0),tint)
 # The strip the last beam cut: middle, depth, how far it got, when.
 var sear:=[]
 const COOL:=4.2

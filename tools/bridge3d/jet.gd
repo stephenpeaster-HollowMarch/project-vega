@@ -102,7 +102,7 @@ func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float):
   var row:=first_row.lerp(to,deep)
   var at:=Vector3(row.x+(rnd(n,21)-.5)*lerpf(3.0,9.0,sqrt(deep)),0,row.z)
   var tall:=lerpf(3.4,6.6,rnd(n,23))
-  licks.append([at.z,at+UP*tall*.42,tall*(-1.0 if rnd(n,25)>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
+  licks.append([at.z,at+UP*tall*.487,tall*(-1.0 if rnd(n,25)>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
  # The highest flames where the stream dives in.
  for k in 6:
   var n:=floorf(now*9.0)-k
@@ -110,7 +110,7 @@ func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float):
   if u<0 or u>1 or n/9.0<now-since+.10: continue
   var spot:=first_row.lerp(to,.30+.5*rnd(n,33))
   var tall:=lerpf(6.5,9.5,rnd(n,34))
-  licks.append([spot.z,Vector3(spot.x+(rnd(n,31)-.5)*3.6,0,spot.z)+UP*tall*.42,tall*.8*(-1.0 if rnd(n,35)>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
+  licks.append([spot.z,Vector3(spot.x+(rnd(n,31)-.5)*3.6,0,spot.z)+UP*tall*.487,tall*.8*(-1.0 if rnd(n,35)>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
 
 static func rnd(i:float,salt:float)->float: return fposmod(sin(i*12.9898+salt*78.233)*43758.5453,1.0)
 
@@ -190,6 +190,16 @@ func sync(b,stage,muzzle:Vector3):
   spent=now
  if now<spent: spent=-10.0
  smoke(muzzle,now)
+ node.visible=not puffs.is_empty()
+ fill(batch,puffs)
+ fill(lick_batch,licks)
+
+# For whoever else breathes this fire: begin, pour and lick, finish.
+func begin():
+ puffs.clear()
+ licks.clear()
+ stream.hide()
+func finish():
  node.visible=not puffs.is_empty()
  fill(batch,puffs)
  fill(lick_batch,licks)
