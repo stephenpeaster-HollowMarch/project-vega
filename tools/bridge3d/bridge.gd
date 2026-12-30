@@ -400,7 +400,7 @@ func goods_shapes(_b:Battle)->Dictionary:
   var spots:Array[Vector2]=[]
   for corner in [Vector2(-.5,1),Vector2(.5,1),Vector2(-.5,0)]:
    var up:float=corner.y
-   var local:=Vector3(corner.x*wide,up*cos(ANGLE),-up*sin(ANGLE))+Vector3(0,sin(ANGLE),cos(ANGLE))*.35
+   var local:=Vector3(corner.x*wide,up*cos(ANGLE),-up*sin(ANGLE))+(cam.global_position-place.origin).normalized()*.35
    spots.append(on_glass(place*local))
   var across:=spots[1]-spots[0]
   var down:=spots[2]-spots[0]
@@ -445,8 +445,8 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
  if item.blocked: tint=Color("7d8794")
  var struck:float=clampf(1-(seconds-item.hit_at)/.10,0,1)
  var size:float=GOODS_TALL[kind]*(1+.05*struck)
- # Hovering machines bob. Pods stand on the belt.
- var bob:=0.0 if kind>=CAGE else .10*sin(seconds*2.6+i*1.7)
+ # Everything stands on the belt, the middle of its foot on the middle of the lane.
+ pos.z+=.16*size
  if item.hp<=0:
   # Broken open: the empty cage stands a moment, then fades.
   var gone:=(seconds-item.broken_at)/OPEN_TIME
@@ -456,7 +456,7 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
   goods.set_instance_color(slot,Color(tint if twice else Color.WHITE,1-smoothstep(.62,1,gone)))
   goods.set_instance_custom_data(slot,Color(kind-CAGE+OPEN,maxf(0,1-gone*5),0,0))
   return
- goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3(size,size,size)),pos+Vector3.UP*bob))
+ goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3(size,size,size)),pos))
  # Past the last row a shot can reach, a pickup turns into a faint ghost.
  tint.a=lerpf(1,.13,smoothstep(OUT_OF_REACH-6,OUT_OF_REACH+22,item.y))
  goods.set_instance_color(slot,tint)

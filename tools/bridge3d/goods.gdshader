@@ -45,6 +45,8 @@ varying flat vec4 state; // kind, struck, damage, phase
 varying flat vec3 tint;
 varying flat float reach; // falls once it can no longer be shot
 varying vec2 local;
+varying vec2 ground; // where on the belt, in sizes, from the front of its foot
+const float FOOT_DEEP = 0.16; // from the front of the foot to its middle
 varying float shade;
 bool gem_like() { return kind > 3.5 && kind < 8.5; }
 void vertex() {
@@ -68,10 +70,24 @@ void vertex() {
   shot = fract(clock * GEM_TURNS + state.w) * SHOTS;
   VERTEX.x *= GEM.x / GEM.y;
  }
- float h = VERTEX.y;
  shade = UV2.x;
- if (shade > 0.5) VERTEX = vec3(VERTEX.x + SUN.x * h * 0.8, 0.004, SUN.y * h * 0.8 - 0.09) + vec3(0.0, sin(TILT), cos(TILT)) * 0.8 / length(MODEL_MATRIX[1].xyz);
- else VERTEX = vec3(VERTEX.x, h * cos(TILT), -h * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.35;
+ if (shade > 0.5) {
+  // The shadow's sheet is larger than the picture: all around the foot.
+  local = vec2(UV.x * 1.6 - 0.3, UV.y * 1.4);
+  VERTEX.xy = vec2(VERTEX.x * 1.6, 1.0 - local.y);
+  if (kind > 11.5) {
+   vec4 cell = CAGES[kind > 14.5 ? 4 : 2 + int(east + 0.5)];
+   UV = (cell.xy + local * cell.zw) / SIZE;
+  }
+ }
+ float h = VERTEX.y;
+ // In front of the belt for the eye, but on its spot: only ever moved straight
+ // toward the lens, or it would slide outward and hover.
+ vec3 to_eye = normalize(CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz);
+ if (shade > 0.5) {
+  VERTEX = vec3(VERTEX.x + SUN.x * h * 0.8, 0.004, SUN.y * h * 0.8 - 0.09 - FOOT_DEEP) + to_eye * 0.8 / length(MODEL_MATRIX[1].xyz);
+  ground = VERTEX.xz - to_eye.xz * 0.8 / length(MODEL_MATRIX[1].xyz);
+ } else VERTEX = vec3(VERTEX.x, h * cos(TILT), -h * sin(TILT)) + to_eye * 0.35;
  vec3 cast;
  lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);
  hue = cast;
@@ -85,8 +101,12 @@ vec3 rainbow(float t) { return 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.0, 0.33, 0.6
 void fragment() {
  if (shade > 0.5) {
   float soft = film.y > 0.5 ? textureLod(turns, shot_at(floor(shot), local), 2.0).a : textureLod(sheet, gem_like() ? gem_at(floor(shot), local) : UV, 2.6).a;
+  if (local.x < 0.0 || local.x > 1.0 || local.y > 1.0) soft = 0.0;
+  // Dark right under the foot, so it stands on the belt.
+  float broad = film.y > 0.5 ? film.y / 256.0 : gem_like() ? 0.70 : 0.55;
+  float under = 1.0 - smoothstep(0.55, 1.15, length((ground - vec2(0.03, -FOOT_DEEP + 0.02)) / vec2(broad * 0.46, 0.21)));
   ALBEDO = vec3(0.02, 0.03, 0.08);
-  ALPHA = soft * mix(0.58, 0.88, smoothstep(0.55, 1.0, local.y)) * reach;
+  ALPHA = max(soft * mix(0.58, 0.88, smoothstep(0.55, 1.0, local.y)), under * 0.82) * reach;
  } else {
  vec4 c;
  if (film.y > 0.5) c = turning(local);

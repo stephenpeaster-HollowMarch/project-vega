@@ -129,7 +129,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 67. It looks like Vega stands on top of the danger ring, not inside it. It should gently rotate around her and be a 3D object as well (Stephen, note in the game, December 29, wave 2, VEGA, 44 s).
 68. DONE. The overdrive box is always this UNLEASH button. It fills up as she earns overdrive, until it is full (Stephen, note in the game, December 29).
 69. DONE. Prices she cannot pay: no coins around them, the number plain gray, not sparkling. If she walks through such a lane the announcer (the voice of the game over screen) says "Not enough coins" (Stephen, note in the game, December 29; replaces 59).
-70. The items look like they hover over the bridge. They must stand in the center of the conveyor belt as they travel down (Stephen, note in the game, December 29).
+70. DONE. The items look like they hover over the bridge. They must stand in the center of the conveyor belt as they travel down (Stephen, note in the game, December 29).
 
 Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798598528599-4.
 
