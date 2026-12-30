@@ -7,9 +7,9 @@ const RING:=220
 const PARTS:=16
 enum Style { SQUAD, LEAD, PLASMA, LEAD_PLASMA, HIT }
 # Painted trails, flashes and hits, and brass that is solid (tools/bridge3d/brass.gd).
-# Off: the drawn ones, until Stephen has seen the others.
+# Which one is his choice, the others stay for comparison.
 # Which look: 0 today, 1 slim tracers, 2 chunky bolts, 3 manga ink.
-static var look:=0
+static var look:=1 # slim, Stephen's pick, December 30
 static var painted:bool:
  get: return look>0
 var batch:=MultiMesh.new()
