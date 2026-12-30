@@ -37,40 +37,70 @@ func run():
  # The button does nothing before the coin. After it, one slap starts again.
  var a=fresh(file)
  a.open(0,21350,false)
+ wait(a,a.BACK+1)
+ tap(a,a.on_cabinet(a.BUTTON))
  wait(a,1)
- tap(a,Vector2(270,800))
- wait(a,1)
- assert(calls.again==0 and a.show==a.Show.CONTINUE)
- tap(a,a.COIN)
- assert(heard.has("coin"))
- tap(a,Vector2(270,800))
- wait(a,.2)
- assert(calls.again==0) # the coin is still falling
+ assert(calls.again==0 and a.show==a.Show.CONTINUE and a.coin_at<0)
+ wait(a,2)
+ tap(a,a.on_cabinet(a.PANEL_COIN))
+ wait(a,a.SLIDE*.8)
+ assert(heard.has("coin") and not a.paid())
+ assert(calls.again==0) # the coin is still on its way
  wait(a,16) # and the clock has stopped
- assert(a.show==a.Show.CONTINUE)
- tap(a,Vector2(270,800))
- # First she gets back on her feet and shouts, then the game starts.
+ assert(a.show==a.Show.CONTINUE and a.paid())
+ tap(a,a.on_cabinet(a.BUTTON))
+ # First she gets back on her feet and shouts, then it dives into the glass.
  wait(a,1)
  assert(calls.again==0 and a.act==a.Act.RISE)
  assert(not a.reels[a.Act.PANT].is_playing())
  wait(a,a.RISE_TIME)
- assert(calls.again==1 and a.show==a.Show.OFF and heard.has("slap") and heard.has("vega_back"))
+ assert(calls.again==1 and a.show==a.Show.DIVE and a.shown()==a.Show.CONTINUE and heard.has("slap") and heard.has("vega_back"))
+ wait(a,a.PLUNGE+.1)
+ assert(a.show==a.Show.OFF)
  # A second tap skips it.
  a.open(1,21350,false)
- wait(a,1)
- tap(a,a.COIN)
- wait(a,1)
- tap(a,Vector2(270,800))
+ wait(a,a.BACK+1)
+ tap(a,seen(a,Vector2(208,250)))
+ wait(a,1.2)
+ tap(a,a.on_cabinet(a.BUTTON))
  wait(a,1.2)
  assert(a.act==a.Act.RISE and calls.again==1)
  tap(a,Vector2(270,400))
- assert(calls.again==2 and a.show==a.Show.OFF)
+ assert(calls.again==2 and a.show==a.Show.DIVE)
+ wait(a,a.PLUNGE+.1)
  calls.again=1
  assert(not a.handle(InputEventScreenTouch.new()))
+ # Every button is on the monitor, a finger finds it there, and so does the stick.
+ a.open(0,21350,false)
+ wait(a,a.BACK+3)
+ assert(a.keys().size()==5)
+ var full:=Rect2(Vector2.ZERO,a.GLASS.size).grow(-8)
+ for k in a.keys():
+  assert(full.encloses(a.key_box(k)))
+  for other in a.keys(): assert(k==other or not a.key_box(k).intersects(a.key_box(other)))
+ var levels:=[]
+ a.leveled.connect(func(v): levels.append(v))
+ var notes:=[0]
+ a.comment.connect(func(): notes[0]+=1)
+ tap(a,seen(a,a.key_box(a.Key.HARD).get_center()))
+ assert(a.level==2 and levels==[2] and a.coin_at<0)
+ a.nudge(Vector2i.DOWN)
+ assert(a.focus==a.Key.HARD)
+ a.nudge(Vector2i.LEFT)
+ tap(a,a.on_cabinet(a.BUTTON))
+ assert(a.level==1 and a.focus==-1 and a.press_at<0 and a.coin_at<0)
+ a.nudge(Vector2i.DOWN)
+ a.nudge(Vector2i.DOWN)
+ assert(a.focus==a.Key.NOTE)
+ tap(a,a.on_cabinet(a.BUTTON))
+ assert(notes[0]==1)
+ tap(a,seen(a,a.key_box(a.Key.HOME).get_center()))
+ assert(calls.leave==1 and a.show==a.Show.OFF)
+ calls.leave=0
  # No coin: ten seconds, then the cabinet asks for three letters.
  a.open(0,21350,false)
  heard.clear()
- wait(a,a.COUNT+.1)
+ wait(a,a.BACK+a.COUNT+.1)
  # The announcer asks, counts to nothing and calls it. Then she sulks.
  assert(heard.has("a_continue") and heard.has("a_over"))
  for n in 10: assert(heard.has("a_%d"%n))
@@ -126,7 +156,7 @@ func run():
  a.open(1,99999,true,false)
  assert(a.row==-1 and not a.typing)
  wait(a,2)
- tap(a,Vector2(60,30))
+ tap(a,seen(a,a.key_box(a.Key.HOME).get_center()))
  assert(calls.leave==1 and a.show==a.Show.OFF)
  # The menu on the monitor: commander, difficulty, and START dives in.
  var picked:=[]
@@ -221,22 +251,21 @@ func run():
  assert(a.name_beat()==0)
  # A comment can be left from every screen, and after a fall there are buttons
  # for the menu and another difficulty. None of them pays or skips anything.
- var notes:=[0]
- a.comment.connect(func(): notes[0]+=1)
- tap(a,a.note_chip().get_center())
+ notes[0]=0
+ tap(a,seen(a,a.key_box(a.Key.NOTE).get_center()))
  a.open(0,500,false)
- wait(a,1)
- tap(a,a.note_chip().get_center())
+ wait(a,a.BACK+3)
+ tap(a,seen(a,a.key_box(a.Key.NOTE).get_center()))
  picked.clear()
- tap(a,a.hard_chip(0).get_center())
+ tap(a,seen(a,a.key_box(a.Key.EASY).get_center()))
  assert(notes[0]==2 and picked==[0] and a.level==0 and a.coin_at<0 and a.show==a.Show.CONTINUE)
  var gone:int=calls.leave
- tap(a,a.menu_chip().get_center())
+ tap(a,seen(a,a.key_box(a.Key.HOME).get_center()))
  assert(calls.leave==gone+1 and a.show==a.Show.OFF)
  a.open(1,99999,true,false)
  wait(a,2)
- tap(a,a.note_chip().get_center())
- tap(a,a.hard_chip(2).get_center())
+ tap(a,seen(a,a.key_box(a.Key.NOTE).get_center()))
+ tap(a,seen(a,a.key_box(a.Key.HARD).get_center()))
  assert(notes[0]==3 and a.level==2 and a.show==a.Show.BOARD)
  print("Passed coin, button, countdown, initials, table and dive checks.")
  quit()

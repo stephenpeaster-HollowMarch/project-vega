@@ -566,7 +566,7 @@ func _process(_dt):
  show_cabinet()
  # Her countdown waits while a comment is being written.
  arcade.set_process(not feedback.modal.visible and not feedback.capturing)
- sound.hall=arcade.show in [arcade.Show.MENU,arcade.Show.BOARD]
+ sound.hall=arcade.show in [arcade.Show.MENU,arcade.Show.BOARD,arcade.Show.CONTINUE]
  if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   feedback.frame(b)
   if in_3d() and quality.frame(_dt,busy_us/1e6):

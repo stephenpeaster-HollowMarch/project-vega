@@ -1,9 +1,10 @@
 extends CanvasLayer
 
-# The game lives in an arcade cabinet. When she is down the countdown runs: tap
-# the coin, hear it drop, slap the button. Let it run out and the picture pulls
-# back to the cabinet, with the high scores on its monitor. A new game dives
-# back into the glass.
+# The game lives in an arcade cabinet. When she is down you take a step back: the
+# last picture shrinks into the monitor, and there the countdown runs. Tap the
+# coin, see it go into the machine, slap the button, and it dives back into the
+# glass. Let it run out and the high scores come up on the same monitor. Every
+# button is on the monitor too; the stick and the green button work them as well.
 signal again
 signal leave
 signal comment
@@ -34,13 +35,12 @@ const TYPE:=preload("res://assets/barlow/BarlowCondensed-BlackItalic.ttf")
 const ORDER:=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?!.-^v:+><"
 enum Show { OFF, CONTINUE, BOARD, DIVE, MENU }
 const COUNT:=11.4 # the announcer asks first, then counts from nine
-const DROP:=.42 # the coin on its way into the slot
+const BACK:=1.55 # the step back before the countdown begins
 const PULL:=1.25 # seconds to step back from the glass
 const PLUNGE:=.95
 # The glass on the cabinet picture, and how large the picture hangs.
 const GLASS:=Rect2(304,204,416,548)
 const HANG:=.94
-const START:=Rect2(120,690,300,250)
 # On the cabinet the coin hovers over the panel and drops into the slot below.
 const PANEL_COIN:=Vector2(673,862) # these are places on the cabinet
 const SLOT:=Vector2(497,1013)
@@ -51,7 +51,6 @@ const AIMS:=.52
 const GONE:=.82
 const SLIDE:=.92 # and the machine has counted it
 const SLOT_TALL:=39.0
-const COIN:=Vector2(270,622)
 const BUTTON:=Vector2(512,858)
 const ABOVE:=694.0 # how much of the cabinet's picture lies above the hood
 const TALL_ART:=2412.0
@@ -61,7 +60,6 @@ func on_coin(at:Vector2)->bool: return at.distance_to(on_cabinet(PANEL_COIN))<76
 
 var show:int=Show.OFF
 var page:=Control.new() # behind her
-var body:=Control.new() # Vega herself, bent by her breath
 var front:=Control.new() # everything before her
 var pen:Control=page
 var cut_out:=ShaderMaterial.new()
@@ -110,7 +108,6 @@ func _init():
  soft.gradient.offsets=PackedFloat32Array([0,.35,.7,1])
  soft.gradient.colors=PackedColorArray([Color(1,1,1,1),Color(1,1,1,.55),Color(1,1,1,.14),Color(1,1,1,0)])
  cut_out.shader=preload("res://src/reel.gdshader")
- body.material=cut_out
  for i in 3:
   var reel:=VideoStreamPlayer.new()
   reel.loop=i==0
@@ -149,7 +146,6 @@ func _init():
  faint.add_child(lamp)
  add_child(faint)
  inside.draw.connect(paint_glass)
- var bent:=ShaderMaterial.new()
  bent.shader=preload("res://src/glass.gdshader")
  glass.material=bent
  glass.draw.connect(show_glass)
@@ -157,18 +153,29 @@ func _init():
  wood.set_shader_parameter("pane",Vector4(GLASS.position.x/1024,(GLASS.position.y+ABOVE)/TALL_ART,GLASS.size.x/1024,GLASS.size.y/TALL_ART))
  case.material=wood
  case.draw.connect(show_case)
- for part in [page,body,glass,case,front]:
+ for part in [page,glass,case,front]:
   part.set_anchors_preset(Control.PRESET_FULL_RECT)
   part.mouse_filter=Control.MOUSE_FILTER_IGNORE
   add_child(part)
  page.draw.connect(paint_back)
- body.draw.connect(paint_body)
  front.draw.connect(paint_front)
  hide()
 
 # counts: runs that used the test menu are shown, but never enter the table.
 var counts:=true
+# The last picture of the game. It is what the monitor shows while you step back.
+var photo:Texture2D
+var bent:=ShaderMaterial.new()
+func snap():
+ photo=null
+ if DisplayServer.get_name()=="headless" or not is_inside_tree(): return
+ var image:=get_viewport().get_texture().get_image()
+ if image and not image.is_empty(): photo=ImageTexture.create_from_image(image)
+
 func open(who:int,points:int,victory:bool,ranked:=true):
+ snap()
+ from_floor=false
+ focus=-1
  counts=ranked
  hero=who
  score=points
@@ -216,10 +223,20 @@ func open_menu(who:int,hardness:int,pull:=false):
  turn(Show.MENU)
  if pull: sound.call("zoom_out",-4)
 
+# What the monitor shows. While it dives it keeps what was on it.
+var last_shown:int=Show.MENU
+func shown()->int:
+ if show==Show.DIVE: return last_shown
+ if photo and (show==Show.CONTINUE and age<BACK*.80 or show==Show.BOARD and not from_floor and age<PULL*.62): return Show.OFF
+ return show
+var from_floor:=false # the scores come up after the countdown
+
 func attract()->bool: return picking or coin_at>=0 or fmod(age,ATTRACT+SCORES_FOR)<ATTRACT
 
 func turn(to:int):
+ if to==Show.DIVE: last_shown=show
  show=to
+ focus=-1
  age=0
  press_at=-1
  redraw()
@@ -231,8 +248,9 @@ func board():
  spot=0
  if typing:
   for i in 3: typed[i]=ABC.find(table.initials[i])
+ from_floor=show==Show.CONTINUE
  turn(Show.BOARD)
- sound.call("zoom_out",-4)
+ if not from_floor: sound.call("zoom_out",-4)
 
 func close():
  show=Show.OFF
@@ -244,16 +262,16 @@ func close():
  hide()
 
 func redraw():
- for part in [page,body,glass,case,front]: part.queue_redraw()
- var lit:=show in [Show.BOARD,Show.MENU,Show.DIVE] and visible
+ for part in [page,glass,case,front]: part.queue_redraw()
+ var lit:=show!=Show.OFF and visible
  tube.render_target_update_mode=SubViewport.UPDATE_ALWAYS if lit else SubViewport.UPDATE_DISABLED
  faint.render_target_update_mode=tube.render_target_update_mode
  if lit:
   # Keep lettering above the animated tube without rebuilding it each frame.
   var state:=Vector3i.ZERO
   if showing_title():
-   state=Vector3i(2,hero,level+3*name_beat()) if picking else Vector3i(1,int(fmod(clock,1.0)<.62),0)
-  if state!=label_state:
+   state=Vector3i(2,hero,level+3*name_beat()) if picking else Vector3i(1,int(fmod(clock,1.0)<.62),focus)
+  if state!=label_state or not showing_title():
    label_state=state
    labels.queue_redraw()
   inside.queue_redraw()
@@ -266,14 +284,13 @@ func _process(dt):
  if show==Show.OFF: return
  clock+=dt
  age+=dt
- if show!=Show.CONTINUE: spring(dt)
+ spring(dt)
  match show:
   Show.CONTINUE:
+   ring()
    play_continue()
   Show.BOARD,Show.MENU:
-   if coin_at>=0 and not rang and clock-coin_at>=AIMS:
-    rang=true
-    sound.call("coin",2)
+   ring()
    if show==Show.MENU and not picking and paid():
     picking=true
     came_at=clock
@@ -283,19 +300,28 @@ func _process(dt):
     hush.call()
     sound.call(NAMES[hero]+"_pick",2)
    if press_at>=0 and age-press_at>.30:
-    to_menu=show==Show.MENU and attract()
-    turn(Show.DIVE)
-    sound.call("zoom_in",-3)
-    again.emit()
+    dive()
   Show.DIVE:
    if age>=PLUNGE: close()
  redraw()
+
+func ring():
+ if coin_at>=0 and not rang and clock-coin_at>=AIMS:
+  rang=true
+  sound.call("coin",2)
+
+# Back into the glass, and the game runs again.
+func dive():
+ to_menu=show==Show.MENU and attract()
+ turn(Show.DIVE)
+ sound.call("zoom_in",-3)
+ again.emit()
 
 # She waits while the announcer counts. A coin and the button bring her back
 # to her feet; nobody pays, and she sulks.
 const NAMES:=["vega","nyx"]
 # The old clip covers startup of the next one. Stop its looping decoder
-# on the same tick that paint_body switches to the new texture.
+# on the same tick that the monitor switches to the new texture.
 func covering_start()->bool:
  return act!=Act.PANT and show==Show.CONTINUE and age-act_at<.12
 
@@ -304,29 +330,27 @@ func play_continue():
   reels[Act.PANT].stop()
  match act:
   Act.PANT:
-   if beeped==11 and age>.25:
+   if beeped==11 and age>BACK+.1:
     beeped=10
     sound.call("a_continue",1)
    var left:=number()
-   if coin_at<0 and left<beeped and age>1.4 and age<COUNT and beeped<=10:
+   if coin_at<0 and left<beeped and age>BACK+1.4 and age<BACK+COUNT and beeped<=10:
     beeped=left
     sound.call("a_%d"%left,1)
     sound.call("tick",-9,1.0+.035*(9-left))
    if press_at>=0 and age-press_at>.2: perform(Act.RISE)
-   elif coin_at<0 and age>=COUNT:
+   elif coin_at<0 and age>=BACK+COUNT:
     sound.call("a_over",1)
     perform(Act.SULK)
   Act.RISE:
    cue(0,FIST_AT,NAMES[hero]+"_back",2)
-   if age-act_at>RISE_TIME:
-    close()
-    again.emit()
+   if age-act_at>RISE_TIME: dive()
   Act.SULK:
    cue(0,THUD_AT,"stomp",-4,1.3)
    cue(1,CROSSED_AT,NAMES[hero]+"_nofair",2)
    if age-act_at>SULK_TIME: board()
 var held_at:=9 # what the clock showed when the coin went in
-func number()->int: return clampi(ceili(COUNT-age)-1,0,9)
+func number()->int: return clampi(ceili(COUNT-age+BACK)-1,0,9)
 
 # Every tap and key while one of these screens is up. The dive lets play begin.
 func handle(e:InputEvent)->bool:
@@ -334,37 +358,46 @@ func handle(e:InputEvent)->bool:
  var at:=Vector2(-1,-1)
  if (e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT) and e.pressed: at=e.position
  var go:bool=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_SPACE]
- if show!=Show.CONTINUE and stick(e): return true
+ if stick(e): return true
  # Whoever is in a hurry taps once more and the coin is in.
- if show!=Show.CONTINUE and coin_at>=0 and not paid() and (go or at.x>=0):
+ if coin_at>=0 and not paid() and (go or at.x>=0):
   coin_at=clock-SLIDE-.001
   if not rang: sound.call("coin",2)
   rang=true
   return true
- if show==Show.CONTINUE: tap_continue(at,go)
+ if show==Show.CONTINUE: tap_continue(at,go,e)
  elif show==Show.MENU: tap_menu(at,go,e)
  else: tap_board(at,go,e)
  return true
 
-func tap_continue(at:Vector2,go:bool):
+func tap_continue(at:Vector2,go:bool,e:InputEvent):
  # Whoever has seen it can tap it away.
  var tapped:=go or at.x>=0
- if act!=Act.RISE and press_at<0 and tap_chips(at): return
- if act!=Act.PANT:
-  if tapped and age-act_at>.8:
-   if act==Act.SULK: board()
-   else:
-    close()
-    again.emit()
+ if act==Act.RISE:
+  if tapped and age-act_at>.8: dive()
   return
- if age<.35 or press_at>=0: return
+ if age<BACK*.8 or press_at>=0: return
+ if stick_keys(e) or tap_buttons(at,go): return
+ if act==Act.SULK:
+  if tapped and age-act_at>.8: board()
+  return
  if coin_at<0:
-  if go or at.distance_to(COIN)<118:
+  if go or on_coin(at) or on_monitor(at):
    held_at=number()
-   coin_at=age
-   sound.call("coin",2)
-  elif START.has_point(at): knock()
- elif age-coin_at>DROP and (go or START.has_point(at)): press()
+   insert()
+  elif on_button(at): knock()
+ elif paid() and (go or on_button(at) or on_monitor(at)): press()
+
+func on_monitor(at:Vector2)->bool: return at.x>=0 and Rect2(place()+GLASS.position*zoom(),GLASS.size*zoom()).has_point(at)
+func stick_keys(e:InputEvent)->bool:
+ if not e is InputEventKey or not e.pressed or e.echo: return false
+ match e.keycode:
+  KEY_LEFT,KEY_A: key_lean(Vector2i.LEFT)
+  KEY_RIGHT,KEY_D: key_lean(Vector2i.RIGHT)
+  KEY_UP,KEY_W: key_lean(Vector2i.UP)
+  KEY_DOWN,KEY_S: key_lean(Vector2i.DOWN)
+  _: return false
+ return true
 
 # No coin, no game. Returns true once the machine has its credit.
 func paid()->bool: return coin_at>=0 and clock-coin_at>SLIDE
@@ -385,40 +418,74 @@ func press():
  sound.call("slap",2)
  slapped.emit()
 
-# The buttons on the screen: back to the menu, a comment, another difficulty.
-func edge()->float: return -Tall.lift()
-func menu_chip()->Rect2: return Rect2(8,712,112,46) if show==Show.CONTINUE else Rect2(10,10+edge(),122,44)
-func note_chip()->Rect2: return Rect2(8,768,112,46) if show==Show.CONTINUE else Rect2(396,10+edge(),134,44)
-func hard_chip(i:int)->Rect2: return Rect2(424,712+i*56,108,46) if show==Show.CONTINUE else Rect2(86+i*126,66+edge(),116,40)
-func tap_chips(at:Vector2)->bool:
- if at.x<0: return false
- if note_chip().grow(5).has_point(at):
-  sound.call("ui_move",-3)
-  comment.emit()
+# The buttons of the machine are on its monitor: the difficulty, back to the menu,
+# a comment. A finger taps them, or the stick chooses and the green button hits.
+enum Key { EASY, MEDIUM, HARD, HOME, NOTE }
+var focus:=-1
+func keys()->Array:
+ match show:
+  Show.CONTINUE,Show.BOARD:
+   if typing or show==Show.BOARD and age<PULL*.8 or act==Act.RISE and show==Show.CONTINUE: return []
+   return [Key.EASY,Key.MEDIUM,Key.HARD,Key.HOME,Key.NOTE]
+  Show.MENU: return [Key.NOTE]
+ return []
+func key_box(k:int)->Rect2:
+ if k<Key.HOME: return Rect2(26+k*123,440,118,46)
+ if show==Show.MENU: return Rect2(18,414,82,40) if picking else Rect2(128,500,160,38)
+ return Rect2(26 if k==Key.HOME else 210,492,180,44)
+func use(k:int):
+ focus=-1
+ match k:
+  Key.HOME:
+   sound.call("ui_back",-2)
+   close()
+   leave.emit()
+  Key.NOTE:
+   sound.call("ui_move",-3)
+   comment.emit()
+  _:
+   if k!=level: harden(k)
+   else: sound.call("ui_move",-5,.9)
+func tap_buttons(at:Vector2,go:bool)->bool:
+ if focus>=0 and focus in keys() and (go or at.x>=0 and on_button(at)):
+  pushed_at=clock
+  use(focus)
   return true
- if show==Show.MENU: return false
- if menu_chip().grow(5).has_point(at):
-  sound.call("ui_back",-2)
-  close()
-  leave.emit()
-  return true
- for i in 3:
-  if hard_chip(i).grow(4).has_point(at):
-   if i!=level: harden(i)
+ if at.x<0 or not on_monitor(at): return false
+ var on_glass:=on_tube(at)
+ for k:int in keys():
+  if key_box(k).grow(3).has_point(on_glass):
+   use(k)
    return true
  return false
-func draw_chips():
- chip(note_chip(),"COMMENT")
- if show==Show.MENU: return
- chip(menu_chip(),"MENU")
- for i in 3:
-  var hue:Color=[Color("7ee6a1"),Color("ffc64a"),Color("ff5a5a")][i]
-  var r:=hard_chip(i)
-  pen.draw_rect(r,Color(.03,.02,.08,.82))
-  if i==level: pen.draw_rect(r,Color(hue,.34))
-  pen.draw_rect(r,hue if i==level else Color(hue,.5),false,3 if i==level else 2)
-  label(r,["EASY","MEDIUM","HARD"][i],Color.WHITE if i==level else Color(hue,.8))
-
+# The stick walks over the buttons. Up and off the top row it lets go of them.
+func choose(way:Vector2i):
+ var list:=keys()
+ if list.is_empty(): return
+ sound.call("ui_move",-5,.9)
+ if list.size()==1:
+  focus=list[0] if focus<0 and way.y>0 else -1
+  return
+ if focus<0: focus=level if way.y>=0 else -1
+ elif focus<Key.HOME:
+  if way.x!=0: focus=posmod(focus+way.x,3)
+  elif way.y>0: focus=Key.HOME if focus==0 else Key.NOTE
+  else: focus=-1
+ elif way.x!=0: focus=Key.HOME+Key.NOTE-focus
+ elif way.y<0: focus=Key.EASY if focus==Key.HOME else Key.HARD
+func draw_buttons():
+ for k:int in keys():
+  var r:=key_box(k)
+  var hue:Color=[Color("7ee6a1"),Color("ffc64a"),Color("ff5a5a"),Color("ff5ad0"),Color("ff5ad0")][k]
+  var mine:=k==level
+  pen.draw_rect(r,Color(.03,.02,.08,.86))
+  if mine: pen.draw_rect(r,Color(hue,.34))
+  pen.draw_rect(r,hue if mine or k>=Key.HOME else Color(hue,.5),false,3 if mine else 2)
+  var word:String=["EASY","MEDIUM","HARD","MENU","NOTE" if show==Show.MENU and picking else "COMMENT"][k]
+  label(r,word,Color.WHITE if mine else Color("ffd2f2") if k>=Key.HOME else Color(hue,.8))
+  if k==focus:
+   var beat:=.5+.5*sin(clock*6)
+   pen.draw_rect(r.grow(3+beat),Color("fff27a"),false,3)
 func tap_board(at:Vector2,go:bool,e:InputEvent):
  if age<PULL*.8 or press_at>=0: return
  if typing:
@@ -442,9 +509,9 @@ func tap_board(at:Vector2,go:bool,e:InputEvent):
      return
   if on_button(at) or done_box().grow(8).has_point(on_glass): enter()
   return
- if tap_chips(at): return
- if coin_at<0 and (go or on_coin(at) or Rect2(90,600,360,110).has_point(at)): insert()
- elif go or on_button(at) or Rect2(90,600,360,110).has_point(at):
+ if stick_keys(e) or tap_buttons(at,go): return
+ if coin_at<0 and (go or on_coin(at) or on_monitor(at)): insert()
+ elif go or on_button(at) or on_monitor(at):
   if paid(): press()
   elif coin_at<0: sound.call("ui_back",-4,.8)
 
@@ -454,7 +521,7 @@ var picking:=false # the coin is in, she chooses
 var came_at:=-9.0
 func tap_menu(at:Vector2,go:bool,e:InputEvent):
  if press_at>=0 or age<.3: return
- if tap_chips(at): return
+ if tap_buttons(at,go): return
  if e is InputEventKey and e.pressed and not e.echo:
   match e.keycode:
    KEY_LEFT,KEY_A: key_lean(Vector2i.LEFT)
@@ -548,7 +615,10 @@ func nudge(way:Vector2i):
    sound.call("ui_move",-5,.9)
   else: turn_letter(way.y)
   return
- if show!=Show.MENU or press_at>=0: return
+ if press_at>=0 or show==Show.DIVE or show==Show.CONTINUE and age<BACK*.8: return
+ if show!=Show.MENU:
+  choose(way)
+  return
  if not picking:
   sound.call("ui_back",-6,.8)
   return
@@ -643,7 +713,6 @@ func glow(at:Vector2,wide:Vector2,tint:Color): pen.draw_texture_rect(soft,Rect2(
 var view:=Transform2D.IDENTITY
 var far:=0.0 # 0 with the nose on the glass, 1 a step back
 var clear:=0.0 # how much of the running game shows through the glass
-var shrinking:=false # the last picture still hangs on the monitor
 func place()->Vector2:
  if far>1: return Vector2(270,lerpf(450,480,far-1))-GLASS.get_center().lerp(Vector2(512,378),far-1)*zoom()
  return Vector2(270,480).lerp(Vector2(270,450),far)-GLASS.get_center()*zoom()
@@ -657,13 +726,17 @@ func whole()->float: return minf(.80,(960+2*Tall.spare)/1570.0)
 
 func aim_view():
  view=Transform2D.IDENTITY
- shrinking=false
  match show:
-  Show.CONTINUE: return
-  Show.BOARD:
-   far=1-pow(1-clampf(age/PULL,0,1),3)
+  Show.CONTINUE:
+   # A step back from the machine, all the way. The coin is in: over to the controls.
+   far=2*smoothstep(0,1,pow(clampf(age/BACK,0,1),.8))
+   # Once you have seen the whole machine, or the coin is in, over to the controls.
+   far=minf(far,lerpf(2,1,smoothstep(BACK+1.5,BACK+2.5,age)))
+   if paid(): far=minf(far,lerpf(2,1,smoothstep(0,.85,clock-coin_at-SLIDE)))
    clear=0
-   shrinking=age<PULL*.55 and not won
+  Show.BOARD:
+   far=lerpf(2,1,smoothstep(0,.9,age)) if from_floor else 1-pow(1-clampf(age/PULL,0,1),3)
+   clear=0
   Show.MENU:
    far=2.0 if from_afar else 2-2*pow(1-clampf(age/(PULL*1.3),0,1),3)
    # The coin is in: over to the controls.
@@ -674,71 +747,65 @@ func aim_view():
    clear=clampf(age/PLUNGE*1.6,0,1)
  var size:=zoom()
  var corner:=place()+GLASS.position*size
- if shrinking:
-  var fit:=GLASS.size.y/960.0
-  view=Transform2D(0,Vector2.ONE*size*fit,0,corner+Vector2((GLASS.size.x-540*fit)*.5*size,0))
- else: view=Transform2D(0,Vector2.ONE*size,0,corner)
+ view=Transform2D(0,Vector2.ONE*size,0,corner)
 
 func paint_back():
  pen=page
  aim_view()
- if show!=Show.CONTINUE: pen.draw_rect(Rect2(place()+GLASS.position*zoom(),GLASS.size*zoom()).grow(6),Color(.012,.010,.030,1-clear))
- pen.draw_set_transform_matrix(view)
- if show==Show.CONTINUE: scene_back(age)
- elif shrinking: scene_back(COUNT-.01)
-
-func paint_body():
- pen=body
- if show!=Show.CONTINUE and not shrinking: return
- pen.draw_set_transform_matrix(view)
- var picture:=reels[act].get_video_texture()
- var from:Vector2=STAND[hero][0]
- var since:=age-act_at if show==Show.CONTINUE else 9.0
- # The next clip takes a moment to start: until then the last one stays.
- if covering_start(): picture=reels[Act.PANT].get_video_texture()
- elif act==Act.RISE:
-  var wide:=WIDE/RISE_SIZE
-  from-=STAND[hero][1]*wide
-  # The camera steps back so her fist stays on the screen.
-  var back:=lerpf(1,minf(1,(556+Tall.spare)/648),smoothstep(.5,1.5,since))
-  var feet:=Vector2(270,572)
-  if picture: pen.draw_texture_rect(picture,Rect2(feet+(from-feet)*back,Vector2.ONE*wide*back),false)
-  return
- if picture: pen.draw_texture_rect(picture,Rect2(from,Vector2.ONE*WIDE),false)
+ pen.draw_rect(Rect2(place()+GLASS.position*zoom(),GLASS.size*zoom()).grow(6),Color(.012,.010,.030,1-clear))
 
 func paint_front():
  pen=front
- pen.draw_set_transform_matrix(view)
- if show==Show.CONTINUE:
-  scene_front(age)
-  return
- if shrinking:
-  scene_front(COUNT-.01)
-  # It gives way to the scores.
-  pen.draw_rect(Rect2(-400,-200,1340,1400),Color(.01,.01,.03,smoothstep(PULL*.2,PULL*.55,age)))
  draw_cabinet()
 
 func showing_title()->bool:
  return show==Show.MENU and attract() or show==Show.DIVE and to_menu
 
+# The game's last picture, exactly where it was on the screen, then growing toward
+# the edges of the monitor while you step back.
+func draw_photo():
+ var tall:=GLASS.size.y/(1010.0+2*Tall.spare)*(960.0+2*Tall.spare)
+ var wide:=tall*photo.get_width()/photo.get_height()
+ var grown:=lerpf(1,minf(1.22,GLASS.size.x/wide),smoothstep(0,.8,far))
+ pen.draw_texture_rect(photo,Rect2(Vector2.ZERO,GLASS.size),false,Color(.22,.20,.30))
+ pen.draw_texture_rect(photo,Rect2(GLASS.size*.5-Vector2(wide,tall)*grown*.5,Vector2(wide,tall)*grown),false)
+ # The channel changes: the picture collapses to a line.
+ var left:=(BACK*.80 if show==Show.CONTINUE else PULL*.62)-age
+ if left<.10:
+  var shut:=1-clampf(left/.10,0,1)
+  pen.draw_rect(Rect2(-10,-10,436,284*shut),dark(1))
+  pen.draw_rect(Rect2(-10,558-284*shut,436,284*shut),dark(1))
+  pen.draw_rect(Rect2(0,272,416,4),Color(1,1,1,shut))
+
 func paint_glass():
+ if show==Show.OFF: return
  pen=inside
  pen.draw_rect(Rect2(-20,-20,460,590),dark(1))
  var keep:=view
  view=Transform2D.IDENTITY
- if showing_title(): draw_title(1)
- else: draw_scores(1)
+ match shown():
+  Show.OFF: if photo: draw_photo()
+  Show.CONTINUE: scene_back()
+  _:
+   if showing_title(): draw_title(1)
+   else: draw_scores(1)
+ # The new picture jumps up bright.
+ var fresh:=age-(BACK*.80 if show==Show.CONTINUE else PULL*.62)
+ if photo and fresh>=0 and fresh<.16 and show in [Show.CONTINUE,Show.BOARD] and not from_floor: pen.draw_rect(Rect2(0,0,416,548),Color(.9,.95,1,.7*pow(1-fresh/.16,2)))
  view=keep
 
 func show_case():
- if show==Show.CONTINUE: return
  wood.set_shader_parameter("tube",faint.get_texture())
- wood.set_shader_parameter("power",0.0 if shrinking else 1-.7*clear)
+ wood.set_shader_parameter("power",smoothstep(0,.6,far)*(1-.7*clear) if show!=Show.DIVE else 1-.7*clear)
  wood.set_shader_parameter("clock",clock)
  case.draw_texture_rect(CABINET,Rect2(place()-Vector2(0,ABOVE)*zoom(),Vector2(1024,TALL_ART)*zoom()),false)
 
 func show_glass():
- if show==Show.CONTINUE or shrinking or clear>=1: return
+ if clear>=1: return
+ # With the nose on the glass there is no glass. It bends as you step away.
+ var real:=smoothstep(.05,.8,far) if show!=Show.DIVE else 1.0
+ bent.set_shader_parameter("bend",.075*real)
+ bent.set_shader_parameter("real",real)
  glass.draw_texture_rect(tube.get_texture(),Rect2(place()+GLASS.position*zoom(),GLASS.size*zoom()),false,Color(1,1,1,1-clear))
 
 # From a place on the screen to the same place in the bent picture.
@@ -758,7 +825,7 @@ func draw_cabinet():
  pen.draw_texture_rect_region(CABINET,Rect2(sheet.position.x,sheet.position.y-900,sheet.size.x,901),Rect2(0,0,1024,3))
  pen.draw_texture_rect_region(CABINET,Rect2(sheet.position.x,sheet.end.y-1,sheet.size.x,900),Rect2(0,TALL_ART-3,1024,3))
  draw_stick()
- if show in [Show.BOARD,Show.MENU,Show.DIVE]:
+ if show!=Show.OFF:
   # The button on the panel begs to be hit. It is the same one at every distance,
   # also while the picture rushes into the glass.
   var near:=size/HANG
@@ -768,8 +835,7 @@ func draw_cabinet():
   var lit:=paid() or typing or show==Show.DIVE
   if lit: glow(hit,Vector2(90,56)*near*(1+.08*beat),Color(.25,1,.25,.55+.35*beat))
   push_button(Rect2(hit-Vector2(72.8,62.4)*size,Vector2(145.6,124.8)*size),lit)
- if show in [Show.BOARD,Show.MENU] and far>.9:
-  if not (typing or show==Show.MENU and press_at>=0): draw_chips()
+ if show in [Show.BOARD,Show.MENU,Show.CONTINUE] and far>.9 and not (show==Show.CONTINUE and act!=Act.PANT):
   if not typing and not paid():
    # The coin floats in front of the panel, then arcs into its slot.
    if coin_at<0: spin_coin(on_cabinet(PANEL_COIN),46*size/HANG,0)
@@ -785,10 +851,6 @@ func draw_cabinet():
     glow(lamp,Vector2(9,14)*size,Color(.75,1,.72,.95*bright))
     glow(lamp,Vector2(30,34)*size*(.9+.3*bright),Color(.25,1,.40,.34*bright))
 
-func chip(r:Rect2,word:String):
- pen.draw_rect(r,Color(.03,.02,.08,.82))
- pen.draw_rect(r,Color("ff5ad0"),false,2)
- label(r,word,Color("ffd2f2"))
 # A word that always fits its box.
 func label(r:Rect2,word:String,tint:Color):
  var size:=minf(26,(r.size.x-14)/(.80*word.length()))
@@ -809,19 +871,30 @@ func draw_title(alpha:float):
  var which:=turn>>1
  if turn%2==0: pen.draw_texture_rect_region(TITLES,Rect2(0,0,416,548),Rect2(14+which*557,30,529,697),fade)
  else: pen.draw_texture_rect_region(TITLES_NYX,Rect2(0,0,416,548),Rect2(which*529,0,529,697),fade)
- for i in 26: pen.draw_rect(Rect2(0,300+i*10,416,11),dark(alpha*.94*smoothstep(0,16,i)))
+ for i in 26: pen.draw_rect(Rect2(0,270+i*11,416,12),dark(alpha*.94*smoothstep(0,16,i)))
  pen.draw_rect(Rect2(0,fmod(clock*60,640)-60,416,46),Color(1,1,1,.035*alpha))
 
 func paint_labels():
- if label_state.x==0: return
+ if show==Show.OFF: return
  pen=labels
+ match shown():
+  Show.OFF: return
+  Show.CONTINUE:
+   scene_words()
+   return
+  Show.BOARD:
+   draw_buttons()
+   return
+ if label_state.x==0: return
  if label_state.x==2:
   select_labels()
+  draw_buttons()
   return
  var alpha:=1.0
- solid(Vector2(208,344),"BULLET",70,Color(1,1,1,alpha),Color(.72,.94,1,alpha),Color(.85,.10,.55,alpha))
- solid(Vector2(208,412),"BELLES",70,Color(1,.96,.52,alpha),Color(1,.64,.10,alpha),Color(.75,.19,.03,alpha))
- if label_state.y: text(Vector2(208,492),"INSERT COIN",36,Color("8ffcff",alpha))
+ solid(Vector2(208,312),"BULLET",70,Color(1,1,1,alpha),Color(.72,.94,1,alpha),Color(.85,.10,.55,alpha))
+ solid(Vector2(208,380),"BELLES",70,Color(1,.96,.52,alpha),Color(1,.64,.10,alpha),Color(.75,.19,.03,alpha))
+ if label_state.y: text(Vector2(208,456),"INSERT COIN",34,Color("8ffcff",alpha))
+ draw_buttons()
 
 # Choose your belle: the list on the left, the chosen one full size beside it.
 const SELECT:=preload("res://assets/arcade/select.png")
@@ -886,7 +959,30 @@ var alive_at:=-1.0
 func alive()->bool:
  if idles[hero].is_playing() and idles[hero].stream_position>.06: alive_at=clock
  return clock-alive_at<.15 and clock-chosen_at>.30
+# She kneels on the monitor, out of breath. The same film as ever, on the glass now.
+func paint_reel():
+ var since:=age-act_at if show==Show.CONTINUE else 9.0
+ var picture:=reels[act].get_video_texture()
+ # The next clip takes a moment to start: until then the last one stays.
+ if covering_start(): picture=reels[Act.PANT].get_video_texture()
+ if picture==null: return
+ var from:Vector2=STAND[hero][0]
+ var wide:=WIDE
+ var back:=1.0
+ var feet:=Vector2(270,572)
+ var sink:=0.0
+ if act==Act.RISE and not covering_start():
+  wide=WIDE/RISE_SIZE
+  from-=STAND[hero][1]*wide
+  # The camera steps back so her fist stays on the monitor.
+  back=lerpf(1,.72,smoothstep(.5,1.5,since))
+  sink=92*smoothstep(.5,1.5,since)
+ idol.draw_texture_rect(picture,Rect2(SCENE*(feet+Vector2(0,sink)+(from-feet)*back),Vector2.ONE*wide*back*SCENE.get_scale().x),false)
+# From the old full picture to the monitor.
+const SCENE:=Transform2D(Vector2(.86,0),Vector2(0,.86),Vector2(-24,-116))
+
 func paint_idol():
+ if shown()==Show.CONTINUE: return paint_reel()
  if not picking or not showing_title() or not alive(): return
  var picture:=idles[hero].get_video_texture()
  if picture: idol.draw_texture_rect(picture,Rect2(250-366*704/1800.0,438-366,366*704/900.0,366),false)
@@ -923,23 +1019,25 @@ func draw_scores(alpha:float):
   text(Vector2(d.get_center().x,d.position.y+6),"OK",42,Color.WHITE)
   return
  for i in table.rows.size():
-  var y:=128+i*33.0
+  var y:=122+i*28.6
   var shown:=clampf((age-PULL*.6-i*.06)/.12,0,1) if show==Show.BOARD and row<0 else 1.0
   var tint:Color=RAINBOW[i]
   var mine:=i==row
   if mine and fmod(clock,.5)<.25: tint=Color.WHITE
   tint.a=alpha*shown
-  text(Vector2(84,y),str(i+1),30,tint,2)
-  text(Vector2(106,y),table.rows[i][0],30,tint,0)
-  text(Vector2(388,y),str(table.rows[i][1]),30,tint,2)
+  text(Vector2(84,y),str(i+1),27,tint,2)
+  text(Vector2(106,y),table.rows[i][0],27,tint,0)
+  text(Vector2(388,y),str(table.rows[i][1]),27,tint,2)
   if mine:
-   text(Vector2(14,y),">",30,tint,0)
- if row<0 and show!=Show.MENU and not won: text(Vector2(208,464),"YOU "+str(score),30,Color("ffd2f2",alpha))
- if fmod(clock,1.0)<.62: text(Vector2(208,500),"PRESS START" if paid() else "INSERT COIN",32,Color("8ffcff",alpha))
+   text(Vector2(14,y),">",27,tint,0)
+ # Her score and what to do take turns under the table.
+ var yours:=row<0 and show!=Show.MENU and not won and fmod(clock,4.0)<1.5
+ if yours: text(Vector2(208,410),"YOU "+str(score),28,Color("ffd2f2",alpha))
+ elif fmod(clock,1.0)<.62: text(Vector2(208,410 if show!=Show.MENU else 450),"PRESS START" if paid() else "INSERT COIN",28,Color("8ffcff",alpha))
 
-# The countdown. t: seconds on this screen.
-func scene_back(t:float):
- var beat:=fmod(t,1.0)
+# The countdown on the monitor: a neon floor, her, and the question above her.
+func scene_back():
+ pen.draw_set_transform_matrix(SCENE)
  for i in 24:
   var f:=i/24.0
   pen.draw_rect(Rect2(-500,-900+i*59.0,1540,60),Color("0c0618").lerp(Color("4a1260"),smoothstep(.45,1,f)))
@@ -948,40 +1046,37 @@ func scene_back(t:float):
  for i in 20:
   var k:=fmod(i+clock*.35,20.0)/20.0
   var y:=505+pow(k,2.3)*560
-  pen.draw_line(Vector2(-500,y),Vector2(1040,y),Color(1,.36,.86,.10+.45*k),1.3)
- for i in range(-22,23): pen.draw_line(Vector2(270+i*15,505),Vector2(270+i*170,1070),Color(1,.36,.86,.26),1.3)
- var top:=62-Tall.spare*.55
- var gone:=smoothstep(0,.5,age-act_at) if act==Act.RISE and show==Show.CONTINUE else 0.0
- if act==Act.SULK: text(Vector2(270,top+20),"GAME OVER",66,Color("ff5a78"))
- elif gone<1:
-  # It swells and shrinks slowly, asking.
-  var swell:=1+.07*sin(clock*3.4)
-  var hue:=Color("7ff6ff").lerp(Color.WHITE,.35+.35*sin(clock*3.4))
-  text(Vector2(196,top+20-24*swell),"CONTINUE?",46*swell,Color(hue,1-gone))
-  digit(str(number() if coin_at<0 else held_at),Vector2(430,top+22),(.45 if coin_at>=0 else .75+.25*pow(1-beat,2))*(1-gone),.54*(1.0 if coin_at>=0 else 1+.14*pow(1-beat,6)))
- glow(Vector2(270,560),Vector2(250,30),Color(0,0,0,.8))
-
-func scene_front(t:float):
- var inserted:=coin_at>=0
+  pen.draw_line(Vector2(-500,y),Vector2(1040,y),Color(1,.36,.86,.10+.45*k),1.6)
+ for i in range(-22,23): pen.draw_line(Vector2(270+i*15,505),Vector2(270+i*170,1070),Color(1,.36,.86,.26),1.6)
+ glow(Vector2(270,560+(92*smoothstep(.5,1.5,age-act_at) if act==Act.RISE and show==Show.CONTINUE else 92.0 if act==Act.RISE else 0.0)),Vector2(250,30),Color(0,0,0,.8))
  for i in 26:
   var p:=fmod(i*.618+clock*(.10+.05*(i%3)),1.0)
   pen.draw_rect(Rect2(fmod(i*97.0,540)+16*sin(clock+i),560-p*430,2.6,2.6),Color(1,.6+.12*(i%3),.3,.8*(1-p)))
- var since:=t-coin_at if inserted else -1.0
- if act!=Act.RISE and press_at<0: draw_chips()
- if act==Act.SULK: return
- if since<DROP: draw_coin(clampf(since/DROP,0,1))
- draw_button(since)
+ pen.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func scene_words():
+ var beat:=fmod(maxf(0,age-BACK),1.0)
+ var gone:=smoothstep(0,.5,age-act_at) if act==Act.RISE and show==Show.CONTINUE else 1.0 if act==Act.RISE else 0.0
+ if act==Act.SULK: text(Vector2(208,34),"GAME OVER",44,Color("ff5a78"))
+ elif gone<1:
+  # It swells and shrinks slowly, asking.
+  var swell:=1+.05*sin(clock*3.4)
+  var hue:=Color("7ff6ff").lerp(Color.WHITE,.35+.35*sin(clock*3.4))
+  text(Vector2(166,58-19*swell),"CONTINUE?",38*swell,Color(hue,1-gone))
+  digit(str(number() if coin_at<0 else held_at),Vector2(352,40),(.45 if coin_at>=0 else .75+.25*pow(1-beat,2))*(1-gone),.40*(1.0 if coin_at>=0 else 1+.14*pow(1-beat,6)))
+ if act==Act.RISE: return
+ for i in 10: pen.draw_rect(Rect2(0,396+i*16,416,17),dark(.72*smoothstep(0,6,i)))
+ if act==Act.PANT and fmod(clock,1.0)<.62: text(Vector2(208,402),"PRESS START" if paid() else "INSERT COIN",32,Color("8ffcff") if not paid() else Color("a8ff9a"))
+ draw_buttons()
 
 func digit(n:String,at:Vector2,bright:float,grow:float):
  var size:=300
  var wide:=TYPE.get_string_size(n,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
- pen.draw_set_transform_matrix(view*Transform2D(0,Vector2.ONE*grow,0,at))
+ pen.draw_set_transform_matrix(Transform2D(0,Vector2.ONE*grow,0,at))
  for ring in [[44,Color(1,.05,.2,.10)],[30,Color(1,.08,.24,.18)],[18,Color(1,.15,.3,.85)],[8,Color("ffd0d8")]]:
   pen.draw_string_outline(TYPE,Vector2(-wide*.5,100),n,HORIZONTAL_ALIGNMENT_LEFT,-1,size,ring[0],Color(ring[1],ring[1].a*bright))
  pen.draw_string(TYPE,Vector2(-wide*.5,100),n,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color("1c0826"))
- pen.draw_set_transform_matrix(view)
-
-func draw_coin(go:float): spin_coin(COIN+Vector2(0,go*go*150),74*(1-.62*go),go)
+ pen.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 # From the panel to the slot, edge first, and in. What is inside is not drawn.
 func feed_coin(since:float,size:float):
@@ -1035,18 +1130,3 @@ func push_button(place:Rect2,lit:bool):
  var since:=clock-pushed_at
  if since>=0 and since<DOWN+HOLD+UP: deep=clampf(since/DOWN,0,1) if since<DOWN+HOLD else 1-(since-DOWN-HOLD)/UP
  pen.draw_texture_rect_region(BUTTONS,place,Rect2(roundi(deep*4)*341,300 if lit else 0,341,300))
-
-func draw_button(since:float):
- var lit:=since>=DROP
- var flash:=exp(-(since-DROP)*5) if lit else 0.0
- var pulse:=.5+.5*sin((since-DROP)*7) if lit else 0.0
- var middle:=Vector2(270,806)
- if lit: glow(middle,Vector2(230,150)*(1+.10*pulse),Color(.3,1,.28,.55+.3*pulse))
- else: glow(middle+Vector2(0,44),Vector2(160,60),Color(0,0,0,.6))
- var size:=.86+.015*pulse+.07*flash
- push_button(Rect2(middle-Vector2(170.5,150)*size,Vector2(341,300)*size),lit)
- if flash>.02:
-  for k in 22:
-   var spot:=middle+Vector2.from_angle(k*2.4)*(60+230*(1-flash)*(.6+.2*(k%3)))*Vector2(1,.6)
-   pen.draw_rect(Rect2(spot,Vector2(6,6)),Color(Color("fff096") if k%2 else Color("96ff8c"),flash))
- text(Vector2(270,914),"START",34,Color("eaffde") if lit else Color(.75,.75,.85,.5))
