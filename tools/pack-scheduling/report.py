@@ -8,7 +8,7 @@ def trial(root, label, checkpoints):
     lines = (root / (label + '.log')).read_text().splitlines()
     assert not any('ERROR' in line for line in lines)
     result, = [json.loads(s[9:]) for s in lines if s.startswith('BBRESULT ')]
-    assert result['variant'] == label[:-1] and result['audio'][0] == 'running'
+    assert result['variant'] == label.rstrip('0123456789') and result['audio'][0] == 'running'
     frames = [json.loads(s) for s in (root / (label + '.jsonl')).read_text().splitlines()]
     for prev, frame in zip(frames, frames[1:]):
         assert frame[0] - prev[0] == sum(frame[6:9]) > 0
@@ -20,7 +20,7 @@ def trial(root, label, checkpoints):
     assert sum(' BBSLICE ' in s for s in lines) == 163
     assert [int(s.split()[3]) for s in lines if ' BBSTEP 1 ' in s] == [0,1,2]
     start, = [float(s.split()[2]) for s in lines if ' BBBEGIN ' in s]
-    target = 10 if label.startswith('delay') else 0
+    target = 10 if label.startswith(('delay','inflate')) else 0
     assert target <= start < target + .2
     def stamp(prefix):
         t, = [int(s.split()[0]) for s in lines if s.split(' ',1)[1].startswith(prefix)]
