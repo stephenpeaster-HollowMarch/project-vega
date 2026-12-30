@@ -16,6 +16,9 @@ if [[ ${2:-poses} == films ]]; then
   cat tools/phone-profile/combat/films.gd.inc >>"$d/src/pose_probe.gd"
   sed -i '/^func choose(b)/i var probe_key:=""
 /^func choose(b)/a\ if probe_key!="": return [probe_key,-1.0]' "$d/stage/sword.gd"
+elif [[ ${2:-poses} == effects ]]; then
+  sed '/^ for wave in 3:/,$d' tools/phone-profile/combat/probe.gd.inc >"$d/src/pose_probe.gd"
+  cat tools/phone-profile/combat/effects.gd.inc >>"$d/src/pose_probe.gd"
 else
   cp tools/phone-profile/combat/probe.gd.inc "$d/src/pose_probe.gd"
 fi

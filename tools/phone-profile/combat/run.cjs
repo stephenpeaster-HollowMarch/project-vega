@@ -35,11 +35,29 @@ async function run(){
         const rawLink=gl.linkProgram
         gl.linkProgram=function(p){issued++;return rawLink.call(this,p)}
         ${early}\n${capture}\n})()`})
+      const trace=mode==='early' && process.env.POSE_TRACE
+      const client=trace && await context.newCDPSession(page)
+      if(trace){
+        await client.send('Tracing.start',{categories:'devtools.timeline,blink.user_timing,v8',transferMode:'ReturnAsStream'})
+      }
       const end=page.waitForEvent('console',{predicate:m=>/BBDONE|BBFAIL|ERROR/.test(m.text()),timeout:150000})
       await page.goto(`http://127.0.0.1:${server.address().port}/index.html`,{waitUntil:'commit'})
       const message=(await end).text()
       if(message!=='BBDONE'||errors.length)throw Error(message+errors.join(','))
       const report=await page.evaluate(()=>window.report())
+      if(trace){
+        const complete=new Promise(resolve=>client.once('Tracing.tracingComplete',resolve))
+        await client.send('Tracing.end')
+        const {stream}=await complete
+        const fd=fs.openSync(trace,'wx',0o600)
+        try{
+          for(;;){
+            const {data,eof,base64Encoded}=await client.send('IO.read',{handle:stream})
+            fs.writeFileSync(fd,data,base64Encoded?'base64':'utf8')
+            if(eof)break
+          }
+        }finally{fs.closeSync(fd);await client.send('IO.close',{handle:stream})}
+      }
       console.log(JSON.stringify({mode,...report}))
       if(mode==='train')kept=await page.evaluate(()=>window.saved())
       await page.close()

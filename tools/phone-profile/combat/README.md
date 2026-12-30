@@ -119,3 +119,46 @@ submitted 174 and hit all 11 at entry. All ten hashes matched across
 all six pages. Even with no misses, rise2 took 1299 ms over three draws
 versus 1255 ms plain. Measure queue progress on real hardware and
 separate decode from drawing. Do not insert a delay based on this test.
+
+## Elemental attacks and payout
+
+Pass `effects` after `build/boot508` to build.sh, then run the same Node
+and Python commands with the new output directory. This fixture invokes
+the stage and attack overlay directly. It supplies ten hit positions,
+checks the fire jet, lightning hit window, score text, 820 coin instances
+and three visible gates. Each state advances twice by 1/60 s. The second
+frame checks immediate reuse. The sequence shares programs, so zero
+misses for lightning after fire cannot predict starting with lightning.
+The payout jumps between timestamps and does not measure sustained FPS.
+
+Chromium with SwiftShader, 270×480, default delay of 4680 ms on the
+two comparison pages. Every sampled frame matched across all three pages.
+
+| First frame | Misses plain / early | Link wait ms plain / early | Sync through post-draw ms plain / early |
+|---|---:|---:|---:|
+| Fire | 17 / 5 | 26.2 / 7.5 | 357 / 663 |
+| Lightning | 0 / 0 | 0 / 0 | 43 / 18 |
+| Score | 6 / 6 | 9.5 / 9.8 | 104 / 176 |
+| Coins | 11 / 11 | 17.2 / 29.2 | 237 / 367 |
+| Flood | 0 / 0 | 0 / 0 | 7 / 15 |
+| Gates | 0 / 0 | 0 / 0 | 23 / 8 |
+
+Every second frame had zero misses. Early submission reached 170 links
+at entry, including 158 startup links. The 22 misses were all first
+requests for saved entries 170 through 191 (zero-based). The nominal
+120 ms spacing underestimates real queue time here. Counting submissions
+at first use is more informative than estimating them from wall time.
+
+For a diagnostic repeat, prefix the Node command with
+`POSE_DELAY=16000 POSE_TRACE="$out/trace.json"`. The optional Chromium
+trace covers only the early page and requires a fresh local file. Keep
+it out of Git. Markers `pose-start-N` and `pose-end-N` bracket each
+zero-based sample before readback. Tracing adds overhead.
+
+With the longer diagnostic delay, all 192 submissions preceded entry.
+All 34 late requests hit and the 12 hashes matched across all six pages.
+First fire still measured 636 ms on the traced page versus 296 ms on
+the untraced plain page. One FireAnimationFrame spanned the entire
+marked interval. This trace cannot separate engine, driver and probe
+costs. Only the early page searches the saved shader list on each link.
+Do not infer a phone stall cause, speedup or production delay from this.
