@@ -10,8 +10,9 @@ def p95(values):
     return ordered[int(len(ordered)*.95)]
 
 
-def trial(path,mode):
-    lines=(path/(mode+'.log')).read_text().splitlines()
+def trial(path,mode,label=None):
+    label=label or mode
+    lines=(path/(label+'.log')).read_text().splitlines()
     assert not any('ERROR' in line for line in lines)
     result,=[json.loads(s[9:]) for s in lines if s.startswith('BBRESULT ')]
     assert result['mode']==mode and result['audio'][0]=='running'
@@ -19,7 +20,7 @@ def trial(path,mode):
     assert result['count']==(163 if mode in ('audio','both') else 0)
     slices=[int(s.split()[3])/1000 for s in lines if ' BBSLICE ' in s]
     assert len(slices)==result['count']
-    frames=[json.loads(s) for s in (path/(mode+'.jsonl')).read_text().splitlines()]
+    frames=[json.loads(s) for s in (path/(label+'.jsonl')).read_text().splitlines()]
     assert frames[0][0]==0 and frames[-1][2]>=32
     for a,b in zip(frames,frames[1:]):
         assert b[0]-a[0]==sum(b[6:9]) and b[1]==0
@@ -35,7 +36,7 @@ def trial(path,mode):
              'other':p95(f[7]-f[9]-f[10] for f in active)/1000,
              'draw':p95(f[8] for f in active)/1000,
              'wall_s':next(f[0] for f in frames if f[2]>=32)/1e6}
-    print(path.name,mode,len(active),' '.join(f'{k}={v:.1f}' for k,v in metrics.items()),
+    print(path.name,label,len(active),' '.join(f'{k}={v:.1f}' for k,v in metrics.items()),
           'slice sum/p95',round(sum(slices),1),p95(slices) if slices else '-')
     return metrics,(result['bytes'],audio),samples
 
