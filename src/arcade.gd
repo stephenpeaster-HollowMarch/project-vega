@@ -43,7 +43,15 @@ const HANG:=.94
 const START:=Rect2(120,690,300,250)
 # On the cabinet the coin hovers over the panel and drops into the slot below.
 const PANEL_COIN:=Vector2(673,862) # these are places on the cabinet
-const SLOT:=Vector2(503,985)
+const SLOT:=Vector2(497,1013)
+const WINDOW:=Vector2(521,1013) # the little lamp beside the slot
+# The coin's way into the machine: it flies over, aims, and is pushed in.
+const FLIES:=.62
+const AIMS:=.80
+const GONE:=1.18
+const SLIDE:=1.32 # and the machine has counted it
+const STOOP:=2.35 # how close we bend down to the slot
+const SLOT_TALL:=39.0
 const COIN:=Vector2(270,622)
 const BUTTON:=Vector2(512,858)
 const ABOVE:=694.0 # how much of the cabinet's picture lies above the hood
@@ -66,6 +74,8 @@ var table:Scores
 var clock:=0.0
 var age:=0.0 # since this screen came up
 var coin_at:=-1.0
+var stooping:=0.0 # 0 standing, 1 at the slot
+var rang:=false # the coin has hit the metal
 var press_at:=-1.0
 var pushed_at:=-10.0 # on the clock that never stands still
 var hero:=0
@@ -134,6 +144,8 @@ func _init():
  glass.draw.connect(show_glass)
  wood.shader=preload("res://src/cabinet.gdshader")
  wood.set_shader_parameter("pane",Vector4(GLASS.position.x/1024,(GLASS.position.y+ABOVE)/TALL_ART,GLASS.size.x/1024,GLASS.size.y/TALL_ART))
+ wood.set_shader_parameter("door",preload("res://assets/arcade/door.png"))
+ wood.set_shader_parameter("door_box",Vector4(392.0/1024,1622.0/TALL_ART,240.0/1024,296.0/TALL_ART))
  case.material=wood
  case.draw.connect(show_case)
  for part in [page,body,glass,case,front]:
@@ -244,10 +256,15 @@ func _process(dt):
  clock+=dt
  age+=dt
  if show!=Show.CONTINUE: spring(dt)
+ var paying:bool=show in [Show.BOARD,Show.MENU] and coin_at>=0 and clock-coin_at<GONE+.12
+ stooping=move_toward(stooping,1.0 if paying else 0.0,dt/(.60 if paying else .75))
  match show:
   Show.CONTINUE:
    play_continue()
   Show.BOARD,Show.MENU:
+   if coin_at>=0 and not rang and clock-coin_at>=AIMS:
+    rang=true
+    sound.call("coin",2)
    if show==Show.MENU and not picking and paid():
     picking=true
     came_at=clock
@@ -306,6 +323,12 @@ func handle(e:InputEvent)->bool:
  if (e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT) and e.pressed: at=e.position
  var go:bool=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_SPACE]
  if show!=Show.CONTINUE and stick(e): return true
+ # Whoever is in a hurry taps once more and the coin is in.
+ if show!=Show.CONTINUE and coin_at>=0 and not paid() and (go or at.x>=0):
+  coin_at=clock-SLIDE-.001
+  if not rang: sound.call("coin",2)
+  rang=true
+  return true
  if show==Show.CONTINUE: tap_continue(at,go)
  elif show==Show.MENU: tap_menu(at,go,e)
  else: tap_board(at,go,e)
@@ -332,11 +355,12 @@ func tap_continue(at:Vector2,go:bool):
  elif age-coin_at>DROP and (go or START.has_point(at)): press()
 
 # No coin, no game. Returns true once the machine has its credit.
-func paid()->bool: return coin_at>=0 and clock-coin_at>DROP
+func paid()->bool: return coin_at>=0 and clock-coin_at>SLIDE
 func insert():
  if coin_at>=0: return
  coin_at=clock
- sound.call("coin",2)
+ rang=false
+ sound.call("tick",-6,1.5)
 
 # Without a coin it only goes down and comes back.
 func knock():
@@ -563,12 +587,17 @@ var far:=0.0 # 0 with the nose on the glass, 1 a step back
 var clear:=0.0 # how much of the running game shows through the glass
 var shrinking:=false # the last picture still hangs on the monitor
 func place()->Vector2:
- if far>1: return Vector2(270,lerpf(450,480,far-1))-GLASS.get_center().lerp(Vector2(512,378),far-1)*zoom()
- return Vector2(270,480).lerp(Vector2(270,450),far)-GLASS.get_center()*zoom()
+ if stooping<=0: return stand()
+ var bend:=smoothstep(0,1,stooping)
+ return (stand()+SLOT*upright()).lerp(Vector2(270,470),bend)-SLOT*zoom()
+func stand()->Vector2:
+ if far>1: return Vector2(270,lerpf(450,480,far-1))-GLASS.get_center().lerp(Vector2(512,378),far-1)*upright()
+ return Vector2(270,480).lerp(Vector2(270,450),far)-GLASS.get_center()*upright()
 const Tall:=preload("res://src/tall.gd")
 # far: 0 with the nose on the glass, 1 at the controls, 2 back far enough to
 # see the whole machine under its sign.
-func zoom()->float:
+func zoom()->float: return upright() if stooping<=0 else lerpf(upright(),STOOP,smoothstep(0,1,stooping))
+func upright()->float:
  if far>1: return lerpf(HANG,whole(),far-1)
  return lerpf((1010.0+2*Tall.spare)/GLASS.size.y,HANG,far)
 func whole()->float: return minf(.80,(960+2*Tall.spare)/1570.0)
@@ -653,6 +682,7 @@ func show_case():
  wood.set_shader_parameter("tube",faint.get_texture())
  wood.set_shader_parameter("power",0.0 if shrinking else 1-.7*clear)
  wood.set_shader_parameter("clock",clock)
+ wood.set_shader_parameter("stoop",smoothstep(1.0,1.35,zoom()))
  case.draw_texture_rect(CABINET,Rect2(place()-Vector2(0,ABOVE)*zoom(),Vector2(1024,TALL_ART)*zoom()),false)
 
 func show_glass():
@@ -694,9 +724,18 @@ func draw_cabinet():
    chip(Rect2(408,10,122,44),"NOTE")
   if not typing and not paid():
    # The coin floats in front of the panel, then arcs into its slot.
-   var fly:=clampf((clock-coin_at)/DROP,0,1) if coin_at>=0 else 0.0
-   var at:=on_cabinet(PANEL_COIN.lerp(SLOT,fly)-Vector2(0,sin(fly*PI)*76))
-   spin_coin(at,46*(1-.72*fly*fly)*size/HANG,fly)
+   if coin_at<0: spin_coin(on_cabinet(PANEL_COIN),46*size/HANG,0)
+   else: feed_coin(clock-coin_at,size)
+  if coin_at>=0:
+   # Its lamp says thank you.
+   var thanks:=(clock-coin_at-GONE)
+   if thanks>0:
+    var bright:=exp(-thanks*1.6)
+    var lamp:=on_cabinet(WINDOW)
+    # Green behind the glass, brightest in the middle, and a little of it around.
+    pen.draw_rect(Rect2(lamp-Vector2(12,17.5)*size,Vector2(24,35)*size),Color(.05,.62,.20,minf(.88,bright*1.3)))
+    glow(lamp,Vector2(9,14)*size,Color(.75,1,.72,.95*bright))
+    glow(lamp,Vector2(30,34)*size*(.9+.3*bright),Color(.25,1,.40,.34*bright))
 
 func chip(r:Rect2,word:String):
  pen.draw_rect(r,Color(.03,.02,.08,.82))
@@ -870,6 +909,37 @@ func digit(n:String,at:Vector2,bright:float,grow:float):
  pen.draw_set_transform_matrix(view)
 
 func draw_coin(go:float): spin_coin(COIN+Vector2(0,go*go*150),74*(1-.62*go),go)
+
+# From the panel to the slot, edge first, and in. What is inside is not drawn.
+func feed_coin(since:float,size:float):
+ var small:=SLOT_TALL*.5*size
+ var fly:=smoothstep(0,1,clampf(since/FLIES,0,1))
+ var r:=lerpf(46*size/HANG,small,fly*fly)
+ # The spin runs out just as it turns its edge to the machine.
+ const EDGE:=21.0 # of 64 drawings: seen from the side, a narrow oval
+ var frame:=int(fposmod(EDGE+(1-fly)*(1-fly)*150,64))
+ var narrow:=small*cos(EDGE/64.0*PI)
+ var mouth:=on_cabinet(SLOT)
+ var ready:=mouth+Vector2(narrow*1.45+4*size,0)
+ var at:=on_cabinet(PANEL_COIN).lerp(ready,fly)-Vector2(0,sin(fly*PI)*70*size)
+ # It taps the slot, waits a blink, and goes in with a push.
+ at.x-=3*size*smoothstep(FLIES,AIMS,since)
+ at.x-=narrow*2.6*pow(clampf((since-AIMS)/(GONE-AIMS),0,1),1.5)
+ if since>=GONE: return
+ if since<AIMS: glow(at,Vector2.ONE*r*1.75,Color(1,.76,.36,.26*(1-.5*fly)))
+ var left:=at.x-r*1.02
+ var hidden:=maxf(0,mouth.x-left) if since>FLIES else 0.0
+ var wide:=r*2.04
+ if hidden>=wide: return
+ var cell:=Rect2((frame%8)*208,(frame/8)*208,208,208)
+ # Its shadow lies on the steel plate.
+ if since>FLIES*.8: pen.draw_circle(at+Vector2(3,5)*size,r*.75,Color(0,0,0,.28*(1-hidden/wide)),true,-1,true)
+ pen.draw_texture_rect_region(COIN_TURN,Rect2(left+hidden,at.y-r*1.02,wide-hidden,wide),Rect2(cell.position.x+208*hidden/wide,cell.position.y,208*(1-hidden/wide),208))
+ # A spark where gold scrapes over steel.
+ if hidden>0 and since>AIMS:
+  for i in 5:
+   var way:=Vector2.from_angle(-1.2+i*.55+sin(since*90+i)*.3)
+   pen.draw_line(mouth+way*4*size,mouth+way*(9+5*sin(since*70+i*2))*size,Color(1,.9,.55,.85),1.4*size,true)
 
 func spin_coin(at:Vector2,r:float,go:float):
  var k0:=r/74.0

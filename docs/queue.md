@@ -50,6 +50,7 @@ Rules
     - December 29: built (src/jackpot.gd, shop rules in src/battle.gd). Purse by rank S 160, A 110, B 80, C 50, a quarter more after the second boss. Two rows of gates after the first boss, three after the second. Prices 45 to 120, a second one of the same kind costs half as much again. Coins left over come along to the next shop. Running through a gray gate buys nothing.
 17. The big banner when the overdrive or the black hole is ready goes away, it hides too much. Her voice line announces it, the glowing UNLEASH button stays (Stephen, December 29). DONE.
 18. Cabinet: after pressing, the green button turned into a smaller, static button. It must stay the same button and only go down, lit or not depending on what is going on (Stephen, December 29). DONE: assets/arcade/button.png, every step cut from the same painting.
+19. Cabinet: the coin door has a blurred after image around the slot. Clean it. And the coin should really go into the machine, animated (Stephen, December 29). DONE: door repainted from itself, coin flies over, turns its edge, slides in, the lamp turns green. The lamp waits in amber now, red is for danger.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).

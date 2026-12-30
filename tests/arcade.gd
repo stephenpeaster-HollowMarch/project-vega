@@ -105,7 +105,7 @@ func run():
  assert(a.show==a.Show.BOARD)
  tap(a,a.on_cabinet(a.PANEL_COIN))
  tap(a,a.on_cabinet(a.BUTTON))
- wait(a,.5)
+ wait(a,a.SLIDE+.1)
  assert(a.show==a.Show.BOARD)
  tap(a,a.on_cabinet(a.BUTTON))
  wait(a,.4)
@@ -146,7 +146,7 @@ func run():
  wait(a,.5)
  assert(a.show==a.Show.MENU and not a.picking)
  tap(a,a.on_cabinet(a.PANEL_COIN))
- wait(a,.6)
+ wait(a,a.SLIDE+.1)
  assert(a.picking)
  var vega=a.label_state
  wait(a,.1)
@@ -170,7 +170,7 @@ func run():
  a.open_menu(0,1,true)
  wait(a,.5)
  tap(a,a.on_cabinet(a.PANEL_COIN))
- wait(a,.6)
+ wait(a,a.SLIDE+.1)
  var pull:=func(by:Vector2,down:bool):
   var e:=InputEventScreenTouch.new()
   e.position=a.stick_home()+by
@@ -198,8 +198,8 @@ func run():
  wait(a,a.ATTRACT+1)
  assert(not a.attract() and a.label_state==Vector3i.ZERO)
  tap(a,glass.call(Vector2(208,200)))
- assert(a.coin_at>=0)
- wait(a,.6)
+ assert(a.coin_at>=0 and not a.paid())
+ wait(a,a.SLIDE+.1)
  assert(a.picking and a.attract() and a.show==a.Show.MENU)
  print("Passed coin, button, countdown, initials, table and dive checks.")
  quit()
