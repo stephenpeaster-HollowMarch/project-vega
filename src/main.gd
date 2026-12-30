@@ -409,6 +409,7 @@ func release_steering():
 func lift_finger(index:int):
  fingers.erase(index)
  if index!=steering_touch: return
+ tap_to_move()
  steering_touch=-1
  hold_point=Vector2.INF
  if not fingers.is_empty():
@@ -601,6 +602,7 @@ func _process(_dt):
  cutscene.advance(_dt)
  duel_view.wait(paused or dev.visible or feedback.modal.visible)
  duel_view.advance(b if playing else null,_dt)
+ press_time+=_dt
  show_cabinet()
  # Her countdown waits while a comment is being written.
  arcade.set_process(not feedback.modal.visible and not feedback.capturing)
@@ -1150,6 +1152,7 @@ func take(e):
  if e is InputEventScreenTouch: touch_seen=true
  if e is InputEventScreenTouch and not e.pressed: lift_finger(e.index)
  if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and not e.pressed and e.device!=InputEvent.DEVICE_ID_EMULATION:
+  if mouse_steering: tap_to_move()
   mouse_steering=false
  if feedback.capturing: return
  if dev.visible:
@@ -1216,15 +1219,19 @@ func take(e):
     fingers.erase(e.index)
     fingers[e.index]=e.position
     steering_touch=e.index
+    pressed_at(e.position)
    steer(e.position,true)
  elif e is InputEventScreenDrag:
   if fingers.has(e.index): fingers[e.index]=e.position
+  if e.index==steering_touch and press_at.is_finite(): press_far=maxf(press_far,e.position.distance_to(press_at))
   if e.index==steering_touch: steer(e.position,false)
  elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
   if playing and b.result=="" and e.position.y<95: return
+  pressed_at(e.position)
   mouse_steering=e.position.y<866 and not (in_3d() and b.powers.strikes>0 and ORBITAL_BUTTON.has_point(e.position))
   steer(e.position,true)
  elif e is InputEventMouseMotion and mouse_steering:
+  if press_at.is_finite(): press_far=maxf(press_far,e.position.distance_to(press_at))
   steer(e.position,false)
  elif e is InputEventKey and e.pressed and not e.echo:
   if not playing or b.result != "":
@@ -1617,7 +1624,11 @@ func walker_at(pos:Vector2):
   # He is fast, so he is easier to hit, and most of all just ahead of him.
   var fast:=not Battle.hangs_back(foe)
   var from:Vector2=battlefield.foe_screen(foe)+(Vector2(0,14) if fast else Vector2.ZERO)
-  var away:=pos.distance_to(from)/(82.0 if fast else 58.0)
+  var reach:=82.0 if fast else 58.0
+  # While she is locked onto a mortar most taps mean the front line: only a tap
+  # right on another one counts, and one on the same enemy hardly at all.
+  if b.fierce and b.marked>=0: reach=30.0 if foe.id==b.marked else 60.0 if fast else 46.0
+  var away:=pos.distance_to(from)/reach
   if away<best:
    best=away
    found=foe
@@ -1625,7 +1636,50 @@ func walker_at(pos:Vector2):
 
 # A tap anywhere ahead of her, as far down as the front line reaches. The
 # strip she steers with stays free.
+func move_line()->float: return clampf(formation.row-128,500,662)
+
+# TAP TO MOVE (Stephen, December 30: playtesters want it, beside holding and
+# dragging, which stays as it is). A short tap on the road around her sends her
+# to that spot. Lower down, where a thumb rests, it only means left and right.
+const TAP_LONG:=.26
+const TAP_WANDER:=15.0
+const LOWEST_TAP:=826.0
+var press_at:=Vector2.INF
+var press_time:=0.0
+var press_far:=0.0
+var step_to:=Vector2.INF
+var step_at:=-10.0
+func pressed_at(pos:Vector2):
+ press_at=pos
+ press_time=0
+ press_far=0
+func tap_to_move():
+ var pos:=press_at
+ press_at=Vector2.INF
+ if not pos.is_finite() or not in_3d() or not playing or b.result!="" or not b.fierce or b.bare() and b.entering() or b.aiming(): return
+ if press_time>TAP_LONG or press_far>TAP_WANDER or hold_point.is_finite() or choosing_gate(): return
+ # Without a lock nothing else wants the strip right ahead of her.
+ if pos.y<(move_line() if b.marked>=0 else Formation.ROW_TOP-16) or pos.y>LOWEST_TAP: return
+ formation.goal=roundf(clampf(pos.x,Formation.MIN_X,Formation.MAX_X))
+ formation.goal_row=roundf(clampf(pos.y,Formation.ROW_TOP,Formation.ROW_LOW))
+ step_to=Vector2(formation.goal,formation.goal_row)
+ step_at=b.time
+ sound.play("ui_move",-14,1.5)
+const SIGN:=preload("res://assets/duel/marks.png")
+func sign_at(kind:int,at:Vector2,wide:float,turn:float,tint:Color,flat:=1.0):
+ draw_set_transform(at,turn,Vector2(wide/512,wide/512*flat))
+ draw_texture_rect_region(SIGN,Rect2(-256,-256,512,512),Rect2(kind%2*512,kind/2*512,512,512),tint)
+ draw_set_transform(Vector2.ZERO)
+# A ring on the road where she is going, gone when she is there.
+func draw_step():
+ var age:float=b.time-step_at
+ if age<0 or age>.55 or not step_to.is_finite(): return
+ var at:Vector2=battlefield.on_glass(battlefield.actor_world(step_to.x,step_to.y))
+ sign_at(1,at,lerpf(120,62,smoothstep(0,.16,age)),0,Color(.45,.85,1,.9*(1-smoothstep(.25,.55,age))),.36)
+
 func front_tap(pos:Vector2)->bool:
+ # The whole road down to her head is the front line, the rest is for her feet.
+ if b.fierce: return pos.y>95 and pos.y<move_line()
  var front:=470.0
  if b.head<b.threats.size(): front=maxf(front,battlefield.enemy_screen(270,b.threats[b.head]).y+45)
  return pos.y>100 and pos.y<minf(front,640)
@@ -1717,6 +1771,9 @@ func draw_switch():
 
 # Back-line enemies wear a target ring. Marked ones wear a lock.
 func draw_marks():
+ if b.fierce:
+  draw_signs()
+  return
  for foe in b.foes.active:
   if not Battle.can_mark(foe): continue
   var fast:=not Battle.hangs_back(foe)
@@ -1742,6 +1799,50 @@ func draw_marks():
    var row:float=clampf(battlefield.enemy_screen(270,b.threats[b.head]).y if b.head<b.threats.size() else 380.0,300,430)
    label(270,row,"TAP FRONT LINE TO SWITCH BACK" if touch_seen else "CLICK FRONT LINE TO SWITCH BACK",15,Color("9fe8ff",.75+.25*beat))
   elif not locked and foe.y>(200 if not fast else 130): label(at.x,at.y-r-9,"TAP" if touch_seen else "CLICK",15,tint)
+
+# TAP pulses with light until he is tapped. Then the frame snaps shut in the blue
+# of her side, LOCKED stands there and nothing asks for another tap (Stephen,
+# December 30: his wife kept tapping).
+const AIM_BLUE:=Color("52d6ff")
+var locked_id:=-1
+var locked_at:=-10.0
+func draw_signs():
+ if b.marked!=locked_id:
+  locked_id=b.marked
+  locked_at=b.time
+ for foe in b.foes.active:
+  if not Battle.can_mark(foe): continue
+  var fast:=not Battle.hangs_back(foe)
+  var at:Vector2=battlefield.foe_screen(foe)
+  var r:float=lerpf(26,56,clampf((foe.y-115)/545.0,0,1)) if fast else 36.0
+  if foe.id!=b.marked:
+   # Two beats a second, the light a little ahead of the size.
+   var beat:float=pow(.5+.5*sin(b.time*12.5),1.6)
+   var lit:float=pow(.5+.5*sin(b.time*12.5+.5),1.6)
+   reactions.glow(self,at,Vector2.ONE*r*(4.0+2.2*lit),Color(1,.80,.28,.30+.55*lit))
+   sign_at(0,at,r*2.5*(1+.20*beat),0,Color.WHITE.lerp(Color(1.25,1.2,1.0),lit))
+   if foe.y>(200 if not fast else 130): big_word("TAP" if touch_seen else "CLICK",at-Vector2(0,r*1.55+9),(20.0 if fast else 18.0)*(1+.16*beat),Color("ffe27a").lerp(Color.WHITE,lit*.7))
+   continue
+  var age:float=b.time-locked_at
+  var snap:=1-pow(1-clampf(age/.16,0,1),3)
+  reactions.glow(self,at,Vector2.ONE*r*4.2,Color(AIM_BLUE,.38+.5*(1-clampf(age/.3,0,1))))
+  # A thin beam from her barrel shows where everyone is firing.
+  var from:Vector2=battlefield.muzzle(x,b.hero)
+  draw_line(from,at,Color(AIM_BLUE,.16),11,true)
+  draw_line(from,at,Color(AIM_BLUE,.5),2.5,true)
+  var cool:=Color(.42,.95,1.9)
+  sign_at(0,at,r*lerpf(4.6,2.15,snap),PI/4*snap,cool)
+  if age<.32: sign_at(1,at,r*lerpf(1.6,5.0,age/.32),0,Color(1,1,1,1-age/.32))
+  if foe.y>(200 if not fast else 130): big_word("LOCKED",at-Vector2(0,r*1.45+9),lerpf(26,16,snap),AIM_BLUE.lerp(Color.WHITE,1-clampf(age/.35,0,1)))
+  if not fast:
+   var row:float=clampf(battlefield.enemy_screen(270,b.threats[b.head]).y if b.head<b.threats.size() else 380.0,300,430)
+   label(270,row,"TAP FRONT LINE TO SWITCH BACK" if touch_seen else "CLICK FRONT LINE TO SWITCH BACK",15,Color("9fe8ff",.75+.2*sin(b.time*5)))
+
+func big_word(text:String,at:Vector2,size:float,tint:Color):
+ var tall:=roundi(size)
+ var wide:=display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,tall).x
+ draw_string_outline(display_font,at-Vector2(wide*.5,0),text,HORIZONTAL_ALIGNMENT_LEFT,-1,tall,7,INK)
+ draw_string(display_font,at-Vector2(wide*.5,0),text,HORIZONTAL_ALIGNMENT_LEFT,-1,tall,tint)
 
 # Time stands still and the words type themselves in, left to right.
 # The grade and the words sit on their own layer above everything else.
@@ -2554,6 +2655,7 @@ func _draw():
  if playing and b.result=="" and in_3d() and b.fierce and b.stage>0: draw_knockout(b.time-b.cleared_at)
  if playing and b.result=="" and in_3d():
   draw_threat_marks()
+  draw_step()
   if not choosing_gate(): draw_marks()
   draw_switch()
   draw_line_alarm()
