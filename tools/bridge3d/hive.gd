@@ -38,7 +38,7 @@ func _init(parent:Node3D,effects,boss):
  siege.guests.append(perform)
  var ink:=ShaderMaterial.new()
  ink.shader=preload("res://stage/hive.gdshader")
- ink.set_shader_parameter("sheet",preload("res://stage/hive.png"))
+ ink.set_shader_parameter("sheet",sheet_of())
  ink.render_priority=1
  batch.transform_format=MultiMesh.TRANSFORM_3D
  batch.use_colors=true
@@ -54,7 +54,7 @@ func _init(parent:Node3D,effects,boss):
  # The shadow lies under everybody's feet, so it is drawn before them.
  var flat:=MultiMesh.new()
  shade_ink.shader=preload("res://stage/shade.gdshader")
- shade_ink.set_shader_parameter("sheet",preload("res://stage/hive.png"))
+ shade_ink.set_shader_parameter("sheet",sheet_of())
  shade_ink.render_priority=0
  shade.mesh=siege.batch.mesh
  shade.material_override=shade_ink
@@ -63,6 +63,8 @@ func _init(parent:Node3D,effects,boss):
  parent.add_child(shade)
 
 static func cell(x:float,y:float,w:float,h:float)->Color: return Color((x+2)/2048,(y+2)/1024,(w-4)/2048,(h-4)/1024)
+# Acid in ink and flat greens (tools/art/acid_sheet.py), with the other drawn beams.
+static func sheet_of()->Texture2D: return load("res://stage/hive_toon.png") if Siege.cel else preload("res://stage/hive.png")
 static func splash(i:int)->Color: return cell((i%8)*256,(i/8)*200,256,200)
 static func drone(i:int)->Color: return cell(i*180,600,180,166)
 static func blob(i:int)->Color: return cell(1440+i*72,600,72,184)
