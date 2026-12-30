@@ -1993,11 +1993,23 @@ var cheer:=-1.0
 # After a boss, in seconds, for her and for the troops around her.
 var proud:=-1.0
 var after:=0
-func get_ready(who:int): (film if who==0 else nyx_film).get_ready()
+
+# Keep the selected sheet in ResourceLoader's cache between the two
+# celebrations. The film still releases its own reference as she moves.
+var next_celebration:Texture2D
+var celebration_hero:=-1
+func get_ready(who:int):
+ var active_film=film if who==0 else nyx_film
+ active_film.get_ready()
+ next_celebration=active_film.hip_sheet
+ celebration_hero=who
+
 const RIG_PACE:=.049
 var posed_at:=-10.0
 var posed_for:=-1
 func sync(b:Battle,x:float,formation):
+ if next_celebration!=null and (b.stage!=1 or b.hero!=celebration_hero or b.result!=""):
+  next_celebration=null
  # Sample simulation time so pausing and opening Comment freeze every pose.
  var t:=float(b.time)
  var rig:=feet if b.hero==Battle.Hero.VEGA else nyx_feet
