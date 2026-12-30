@@ -54,3 +54,33 @@ were −698 ms and +255 ms. Keep the existing game path. Warming during
 active combat risks a new hitch. A follow-up should identify the five
 remaining programs and separate decoder startup from other draws
 before evaluating a loading-screen change on hardware.
+
+## Identify the programs
+
+Run against the same exported fixture. Keep the trace local because
+it contains generated shader sources. Use fresh files on each run.
+
+```bash
+set -o pipefail
+d=$(tail -1 build/combat.XXXXXX/path)
+out=$(mktemp -d)
+CHROMIUM=/usr/bin/chromium FILM_TRACE="$out/links" \
+  node tools/sheet-upload/run.cjs "$d/build/web" film-warm | tee "$out/rows"
+python3 tools/film-warmup/results.py "$out/rows"
+python3 tools/film-warmup/links.py "$out/links" "$out/rows"
+```
+
+The optional hook records sources at shaderSource and resolves attached
+shader objects at linkProgram without querying the driver. Compare the
+full vertex and fragment source pairs as multisets across pages, including
+duplicate counts, then classify by material identifiers. The assertions
+are specific to 9bd18e5. Use uninstrumented runs for timing comparisons.
+
+All four pages linked the same eleven distinct programs. The six moved
+by warmup match sword.gdshader. All five still linked at entry match
+siege.gdshader. Bridge.land_sword schedules four siege bursts when
+down_at changes, including this fixture's first transition. The remaining
+links therefore belong to effects rendering. This identifies the programs
+but says nothing about how long video decoding took. Before warming
+either material in production, test whether ordinary preceding gameplay
+has already drawn those effects and measure first playback separately.

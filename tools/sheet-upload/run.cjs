@@ -35,7 +35,13 @@ server.listen(0,'127.0.0.1',async()=>{
     for(const order of orders){
       const page=await browser.newPage({viewport:{width:270,height:480}})
       await page.addInitScript({path:path.join(__dirname,"measure.js")})
-      if(['overdrive','stance','film-warm'].includes(process.argv[3])) await page.addInitScript({path:path.join(__dirname,'../overdrive-cost/events.js')})
+      const trace=process.argv[3]==='film-warm' && process.env.FILM_TRACE
+      if(['overdrive','stance','film-warm'].includes(process.argv[3])){
+        const scripts=['../overdrive-cost/events.js']
+        // The trace wraps trackStart/End, so install both in a single ordered script.
+        if(trace) scripts.push('../film-warmup/trace.js')
+        await page.addInitScript({content:scripts.map(p=>fs.readFileSync(path.join(__dirname,p),'utf8')).join('\n')})
+      }
       await page.addInitScript(order=>window.sheetOrder=order,order)
       const cdp=await page.context().newCDPSession(page)
       await cdp.send('Emulation.setCPUThrottlingRate',{rate:['films','film-warm'].includes(process.argv[3])?1:4})
@@ -50,6 +56,7 @@ server.listen(0,'127.0.0.1',async()=>{
       await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'commit'})
       assert.equal((await end).text(),'BBDONE')
       assert.deepEqual(errors,[])
+      if(trace) fs.appendFileSync(trace,JSON.stringify(await page.evaluate(()=>window.linkTrace))+"\n")
       await page.close()
     }
   } catch(e){console.error(e);process.exitCode=1}
