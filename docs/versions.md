@@ -3,6 +3,9 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## NEXT UPDATE (not live yet)
+- The Dreadnought no longer collapses when he fires his missiles: he plants his legs wide, stays upright, and they launch from his shoulders
+
 ## December 30, 6:07 PM
 - The levels are longer and ramp up more slowly: the first wave takes 92 seconds instead of 72, the later ones 66 instead of 52
 - Raiders, their armor and the special enemies start thin and grow over the whole wave. In the first wave the first special enemy comes much later

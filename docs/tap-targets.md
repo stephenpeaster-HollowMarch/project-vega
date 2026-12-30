@@ -81,3 +81,10 @@ Then the same machine for the Hive Queen and the Thresher.
 - Download: about 1 to 2 MB a shot, loaded during phase 1, kept on the phone. Not there in time: today's shield round plays instead.
 - It gets old after ten fights: under 10 s, three different attacks, places of the targets vary, no card and no text.
 
+## How the film gets into the game (December 30, after his first draft)
+- His film (Kling 4.5): art/bosses/duel/film/charge-draft.bin, 24 pictures a second, 480 by 848. Shots start at pictures 3, 98 and 194 of 289. Hit spots for every picture: film/spots.json, made with tools/art/duel/track.py. The 1080p version of the SAME draft fits the same numbers.
+- On the web the browser plays it, as with the defeat film. Targets, tracers, hits and splinters are drawn on a second canvas over the video: duel_view.gd hands over a list of drawing commands, so there is one logic for both.
+- Measured by Codex (552, 4x throttled emulation): new source at the cut 68 ms, at worst 224; two players swapped 42 / 75; ONE JOINED FILM 33 / 34. So: one joined file, the "all hit" ending right after the charge, the "landed" ending behind it, reached by a jump inside a white flash.
+- When all targets of a shot are hit early the film jumps to the next shot, also inside a flash.
+- A shot is 3.9 s long: targets of one shot must all be closed before it ends. Start: chest and shoulder. Charge: collar, shoulder, knee. Blow: face, stump.
+
