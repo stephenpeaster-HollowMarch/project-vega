@@ -3,6 +3,10 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 11:05 AM
+- Overdrive on Vega: new drawn lightning that strikes the road beside her, lights it and leaves small burn marks. The pale glow and the rings around her are gone
+- Leaderboard name: up goes toward A, down goes toward Z
+
 ## December 30, 10:31 AM
 - New UNLEASH button: the glass is gray and a golden liquid fills it from the left, violet for Nyx. It sloshes when she runs
 - When it is ready, the button jumps up bigger, pulses, and drawn lightning breaks out of the glass

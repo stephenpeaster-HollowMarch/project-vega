@@ -614,8 +614,9 @@ func arrow(i:int,way:int)->Rect2: return Rect2(46+i*114,178 if way<0 else 366,96
 func done_box()->Rect2: return Rect2(128,456,160,54)
 var spot:=0 # the letter the stick is on
 
+# Up is toward A, down toward Z (Stephen, December 30).
 func turn_letter(way:int):
- typed[spot]=posmod(typed[spot]-way,ABC.length())
+ typed[spot]=posmod(typed[spot]+way,ABC.length())
  sound.call("ui_move",-3,1.0+.04*typed[spot]/12.0)
 
 func enter():

@@ -31,7 +31,7 @@ func show_at(since:float,left:float,hero:Vector2,goods:={},marks:=2000.0):
  paint.set_shader_parameter("power",strength*.97)
  paint.set_shader_parameter("beat",pulse(since))
 
-# The slam of the name, drawn over the world. The storm draws the rest.
+# The slam of the name, drawn over the world. surge.gd draws her lightning.
 func draw_over(canvas,since:float,left:float,font:Font,text:="OVERDRIVE",tints:=[Color("3a1500"),Color("ff8a1f"),Color("fff4c8"),Color(1,.93,.7)],row:=330.0):
  if left<=0: return
  # The name lands with the shockwave.

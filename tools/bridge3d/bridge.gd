@@ -334,7 +334,7 @@ func init_goods():
  signs=preload("res://stage/signs.gd").new(self)
  brass=preload("res://stage/brass.gd").new(self)
  jet=preload("res://stage/jet.gd").new(self)
- if Surge.look>0: power=Surge.new(self)
+ power=Surge.new(self)
 
 # Past here a raider got through. It did not fall.
 const LAST_ROW:=706.0

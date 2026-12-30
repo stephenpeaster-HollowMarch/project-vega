@@ -93,7 +93,7 @@ func run():
  assert(a.spot==1)
  a.nudge(Vector2i.UP)
  a.nudge(Vector2i.UP)
- assert(a.typed[1]==posmod(middle+2,a.ABC.length()))
+ assert(a.typed[1]==posmod(middle-2,a.ABC.length()))
  tap(a,seen(a,a.done_box().get_center()))
  var name_now:String=a.table.rows[2][0]
  assert(a.table.rows[2][1]==21350 and a.table.rows[2][2] and not a.typing and name_now.length()==3 and name_now!="AAA")

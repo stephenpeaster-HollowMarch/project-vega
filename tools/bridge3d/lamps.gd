@@ -64,7 +64,7 @@ func sync(b,s,muzzle:Vector3):
  if struck>=0 and struck<1.2: tube(s.world(270,330),s.world(270,520),13.0,1.7*exp(-struck*3.6),ORBIT)
  # Overdrive: her stream of fire warms both sides of the road.
  if b.hero==0 and b.boost>0:
-  tube(muzzle,s.world(270,360)+Vector3.UP*2,7.0,.8*smoothstep(0,.4,b.boost)*(.86+.14*sin(b.time*53)),GOLD if preload("res://stage/surge.gd").look>0 else FIRE,.7)
+  tube(muzzle,s.world(270,360)+Vector3.UP*2,7.0,.8*smoothstep(0,.4,b.boost)*(.86+.14*sin(b.time*53)),GOLD,.7)
  # The gates and the train carry their own red.
  var h=b.obstacle
  if h and h.active(b.time):
