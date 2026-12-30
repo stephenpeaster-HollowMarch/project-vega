@@ -1727,7 +1727,7 @@ func prewarm():
  if showing: thresher.roll(world(270,600),0,0,0,0)
  else: thresher.hide()
  thresher.drum_node.scale=Vector3.ONE*(.002 if showing else 1.0)
- for thing in [thresher.root,walkers[0].root,runners[0].root,gates[0],wall]:
+ for thing in [thresher.root,walkers[0].root,runners[0].root,gates[0],wall.root]:
   thing.visible=showing
   thing.position=world(270,600)
   thing.scale=Vector3.ONE*(.002 if showing else 1.0)
@@ -1822,8 +1822,7 @@ var walkers:Array[Stalker]=[]
 var runners:Array[Stalker]=[]
 var gates:Array[Node3D]=[]
 var gate_paints:Array[ShaderMaterial]=[]
-var wall:MeshInstance3D
-var wall_paint:=ShaderMaterial.new()
+var wall:RefCounted
 
 func panel(size:Vector2,paint:ShaderMaterial)->MeshInstance3D:
  var quad:=QuadMesh.new()
@@ -1860,11 +1859,8 @@ func init_threats():
   gate.hide()
   gates.append(gate)
   gate_paints.append(paint)
- wall=panel(Vector2(ROAD_HALF*2-.3,4.4),wall_paint)
- wall_paint.set_shader_parameter("tint",Color("4fe3ff"))
- wall_paint.set_shader_parameter("cells",12.0)
- add_child(wall)
- wall.hide()
+ wall=preload("res://stage/wall.gd").new(self,ROAD_HALF)
+ wall.light.set_shader_parameter("paint",preload("res://stage/wall_glass.jpg"))
 
 # Tall enough to stand clear above the horde from the back of the road.
 const WALKER_TALL:=14.0
@@ -1927,12 +1923,22 @@ func sync_threats(b:Battle):
   gate_paints[i].set_shader_parameter("tint",Battle.Powers.LIST[b.powers.offers[i]].tint if b.can_pay(i) else Color("9599a6"))
   gate_paints[i].set_shader_parameter("clock",b.time)
   gate_paints[i].set_shader_parameter("strength",.34 if not b.can_pay(i) else 1.25 if i==b.lane else .62)
- wall.visible=b.powers.wall>0
- if wall.visible:
-  var left:float=b.powers.wall/(Battle.Powers.WALL_HP*b.powers.count(Battle.Powers.BARRICADE))
-  wall.position=foe_world(270,Battle.Powers.WALL_Y+6)+Vector3.UP*2.2
-  wall_paint.set_shader_parameter("clock",b.time)
-  wall_paint.set_shader_parameter("tint",Color("ff5a4a").lerp(Color("4fe3ff"),smoothstep(.1,.6,left)))
+ wall.sync(foe_world(270,Battle.Powers.WALL_Y+6),b.powers.wall/maxf(1,Battle.Powers.WALL_HP*b.powers.count(Battle.Powers.BARRICADE)),wall_hits(b),b.time)
+
+# Where raiders push against the barricade: place, height, force and how far the
+# wave of light around each blow has run.
+func wall_hits(b:Battle)->PackedVector4Array:
+ var hits:=PackedVector4Array()
+ if b.powers.wall<=0: return hits
+ for i in range(b.head,mini(b.threats.size(),b.head+40)):
+  if b.threats[i]<Battle.Powers.WALL_Y-26: break
+  var id:int=b.first_id+i-b.head
+  if b.gone.has(id): continue
+  var spot:=foe_world(b.enemy_x(id,true),Battle.Powers.WALL_Y)
+  var beat:=fposmod(b.time*1.7+id*.618,1.0)
+  hits.append(Vector4(spot.x,spot.y+1.6+.5*sin(id*2.4),1.0-.5*beat,beat))
+  if hits.size()==6: break
+ return hits
 
 func gate_row(b:Battle)->float: return lerpf(262,742,pow(b.gate_progress(),1.7))
 

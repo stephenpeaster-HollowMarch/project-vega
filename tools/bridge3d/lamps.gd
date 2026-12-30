@@ -37,6 +37,10 @@ func sync(b,s,muzzle:Vector3):
  if b.brewing():
   var full:float=(b.time-b.brew_at)/b.WELL_BREW
   lamp(muzzle,5.0+5.0*full,1.7*full*full*(.85+.15*sin(b.time*47)),HOLE)
+ # The barricade shines on the road and on everybody beside it.
+ if s.wall and s.wall.root.visible and s.wall.glow>.05:
+  var row:Vector3=s.wall.root.position
+  tube(row+Vector3(-6.5,2.2,.3),row+Vector3(6.5,2.2,.3),5.5,.62*s.wall.glow,s.wall.tint,.35)
  # The hole pulls the light of the whole road into violet.
  if b.well_open():
   var open:float=smoothstep(b.WELL_LAND,b.WELL_LAND+.35,b.time-b.well_at)

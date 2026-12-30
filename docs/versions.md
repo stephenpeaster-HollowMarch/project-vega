@@ -3,6 +3,9 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## Next update
+- Barricade: a real 3D energy wall with glowing pylons, glass of light, power boxes and cables. It wears down by itself, blinks yellow before it goes, and lights up where enemies push against it. New sounds when it goes up and down
+
 ## December 29, 10:22 PM
 - Pause menu: SETTINGS with two pages. GAME: difficulty (counts at once), cutscenes on or off, shake. SOUND: one slider for the music, one for the effects
 - Nyx's black hole: her cannon first charges for two seconds, sucks in light, hums louder and louder, then fires

@@ -17,6 +17,7 @@ const STRIKES:=3
 const WALL_Y:=585.0
 const WALL_HP:=190.0
 const WALL_RETURN:=16.0
+const WALL_LIFE:=42.0 # seconds it lasts when nobody pushes
 const JOIN_TIME:=.7
 
 # Easy has hardly any traps, so there the last one is never offered.

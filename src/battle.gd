@@ -400,6 +400,8 @@ func tick_powers(dt:float):
    powers.wall-=45
    break
  powers.wall-=minf(pushing,60)*.5*dt
+ # It runs down by itself too (Stephen, December 29).
+ if wears: powers.wall-=Powers.WALL_HP*powers.count(Powers.BARRICADE)/Powers.WALL_LIFE*dt
  if powers.wall<=0:
   powers.wall=0
   powers.wall_down_at=time
@@ -1021,6 +1023,7 @@ var blast_at:=-10.0
 # recordings go on without it.
 const WELL_BREW:=2.0
 var brews:=false
+var wears:=false # the barricade loses strength by itself
 var brew_at:=-10.0
 func brewing()->bool: return brew_at>=0 and time-brew_at<WELL_BREW
 func well_open()->bool: return fierce and time-well_at<WELL_BLAST and time>=well_at

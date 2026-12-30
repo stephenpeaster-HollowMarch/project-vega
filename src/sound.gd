@@ -371,6 +371,15 @@ func listen(b):
    duck=16
  if b.hero==Battle.Hero.VEGA and b.boost<=.5 and seen.boost>.5: play("od_end",-8)
  seen.boost=b.boost
+ # The barricade: locks into the road, blinks at the end, collapses.
+ var stands:bool=b.powers.wall>0
+ if stands!=seen.get("wall",false):
+  seen.wall=stands
+  if b.result=="": play("wall_up" if stands else "wall_down",-2)
+ if stands and b.powers.wall<.24*b.Powers.WALL_HP*b.powers.count(b.Powers.BARRICADE):
+  var beat:=int(b.time*2.6)
+  if beat!=seen.get("wall_beat",-1): play("core_blink",-9,.72)
+  seen.wall_beat=beat
  if b.brew_at!=seen.get("brew",-10.0):
   seen.brew=b.brew_at
   if b.brew_at>0:
