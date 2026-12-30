@@ -14,6 +14,7 @@ export CHROMIUM=/usr/bin/chromium CPU_RATE=1
 unset LOCAL_ONLY MEMORY_RUN SPLIT_PROBE AUDIO_PROBE DETACHED
 out=$(mktemp -d)/web
 bash "$t/build.sh" "$d" "$out"
+node "$t/recovery.cjs" "$out/split"
 logs=$(mktemp -d)
 for label in normal late stock1 split1 split2 stock2; do
   dir=split
@@ -91,3 +92,19 @@ earlier across two starts per variant. Repeat on physical hardware
 before projecting any benefit to players. Apply only the wave-pack
 commit and copy the control-cost tools as described above to avoid
 changing the baseline shader.
+
+## Interrupted transfers
+
+The loader retries a failed chunk twice with 250 and 500 ms backoff for
+network errors, timeouts, short bodies, HTTP 408/429 and server errors.
+Other HTTP errors end the attempt immediately. A failed batch settles
+before recovery can start. An online event or window.wavePacks.retry()
+resumes missing chunks only. A failed inflation invalidates all chunks.
+A permanent failure still holds the diagnostic until recovery is triggered.
+
+The Chromium recovery check uses intercepted local requests and a mock
+filesystem sink. Three dropped requests for the second chunk of wave 2
+followed by a simulated online event, plus one HTTP 503 for wave 3,
+produced both original decompressed pack digests. All 70 unaffected
+chunks were requested once. This checks transfer and inflation only.
+The campaign timings above predate the retry changes.
