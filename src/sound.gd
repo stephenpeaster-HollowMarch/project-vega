@@ -393,6 +393,10 @@ func listen(b):
    play("trap",-3)
    rung_at=-10.0
  if b.wounds: play("hurt",-2)
+ # She walked through a gate she cannot pay.
+ if b.shop and b.missed_at==b.time:
+  play("a_broke",2)
+  duck=maxf(duck,8)
  if b.result!="" and seen.result=="":
   seen.result=b.result
   if b.result=="Bridge secured":

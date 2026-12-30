@@ -75,6 +75,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
     - Stephen, second note, December 29: the left to right swipe does not look like it hits us. The sword should really come across the area of damage, he may have to lunge forward and across the lanes. Mockups first, for discussion.
     - CHOSEN December 29: "Lunge": he lunges forward, the blade sweeps flat through the troops, lane by lane, and they fly one after the other when it reaches them (mockups branch, sweep).
 29. Fire looks flat: the fire effect, the runners' explosions, everything with fire. And the light should fall on the world around it more naturally (Stephen, note in the game, December 29).
+    - Second note, December 29 (wave 1, VEGA, 62 s): this fire still looks super flat and terrible. Film real fire, options first.
 30. DONE. The gate the enemies come out of: more detailed, higher resolution, more interesting (Stephen, note in the game, December 29). Mockups first.
     - Second note, December 29: too low poly, polished like a true AAA game, options to choose from.
     - CHOSEN December 29: the war fortress (mockups branch): two armored towers built into the rock, half raised blast door with yellow black teeth, tunnel with red lights going into the depth, steam.
@@ -120,14 +121,17 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 62. DONE. The line that just stays on the screen during the boss fight is visually confusing (Stephen, note in the game, December 29, wave 1, VEGA, 33 s). Take it away.
 63. DONE. Enemies spawn and pour straight THROUGH the larger enemies that hang back, and can be seen through their bodies (Stephen, note in the game, December 29, wave 2, VEGA, 112 s). They must run around them, and a body must cover what is behind it.
 64. DONE. When the boss kneels his knee hovers over the ground, it must touch the ground (Stephen, note in the game, December 29, wave 1, VEGA, 126 s).
-65. The score breaking up and the coins still do not look good enough. Discuss how to get the output of a top, professionally made game: high resolution, well animated, high fidelity graphics, everything in one setting working together (Stephen, note in the game, December 29, wave 2, VEGA, 8 s). Films and options first.
+65. DONE. The score breaking up and the coins still do not look good enough. Discuss how to get the output of a top, professionally made game: high resolution, well animated, high fidelity graphics, everything in one setting working together (Stephen, note in the game, December 29, wave 2, VEGA, 8 s). Films and options first.
     - HE CHOSE (December 29): the coin flood (mockups branch, burst-options.jpg, the middle one). The solid 3D gold digits crumble from the bottom up into a waterfall of real 3D coins that splashes on the road, piles up and rolls toward her.
     - COINS IN A NORMAL SIZE (Stephen): in the mockup they are far too big. Small beside Vega, about as wide as her hand, and many more of them.
     - THE RUN-UP STAYS (Stephen): first the score races up, played up a bit, dramatic, together with a ranking. Only then it crumbles into coins.
 66. DONE. For every coin that flies into her body: the same coin sound that is heard when she gets soldiers or power-ups (Stephen, note in the game, December 29, wave 2, 15 s).
 67. It looks like Vega stands on top of the danger ring, not inside it. It should gently rotate around her and be a 3D object as well (Stephen, note in the game, December 29, wave 2, VEGA, 44 s).
+68. DONE. The overdrive box is always this UNLEASH button. It fills up as she earns overdrive, until it is full (Stephen, note in the game, December 29).
+69. DONE. Prices she cannot pay: no coins around them, the number plain gray, not sparkling. If she walks through such a lane the announcer (the voice of the game over screen) says "Not enough coins" (Stephen, note in the game, December 29; replaces 59).
+70. The items look like they hover over the bridge. They must stand in the center of the conveyor belt as they travel down (Stephen, note in the game, December 29).
 
-Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798597588676-8.
+Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798598528599-4.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).

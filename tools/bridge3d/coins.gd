@@ -1,42 +1,72 @@
 extends RefCounted
 
-# The coins of the jackpot, in the world: they land between the soldiers, pass
-# behind and in front of them and throw shadows. Two draw calls for all of them.
+# What a fallen boss pays, solid and in the world: the score in golden digits,
+# her rank, and the flood of struck coins they crumble into. The coins land on
+# the road, pile up, throw shadows, pass behind and in front of the soldiers and
+# fly into her. All of it follows the battle clock (src/jackpot.gd).
 const Jackpot:=preload("res://src/jackpot.gd")
-const MANY:=[340,180,95,45] # for S, A, B and C
+const MODELS:=preload("res://stage/gold.glb")
+const MANY:=[820,480,260,120] # for S, A, B and C
 const FLY:=.55
+const CRUMBLE:=1.05 # seconds from the foot of the digits to their head
+const COIN:=.46 # metres across, about as wide as her hand
+const METALS:=[Vector3(1.0,.68,.24),Vector3(.86,.90,.98),Vector3(.95,.50,.26),Vector3(.50,.54,.62)] # gold, silver, bronze, steel
+const UP:=Vector3(0,.9703,-.2419)
+const LENS:=Vector3(0,.2419,.9703)
+var shapes:={}
 var mesh:=MultiMesh.new()
 var nodes:Array[MultiMeshInstance3D]=[]
+var digits:Array[MeshInstance3D]=[]
+var paint:=ShaderMaterial.new()
+var letter:=MeshInstance3D.new()
+var letter_paint:=ShaderMaterial.new()
 var from:=Vector3.ZERO
+var metre:=20.0 # layout pixels to a metre, where the score hangs
 var filled:=-1.0
+var written:=""
+var changed:=PackedFloat64Array()
+var front:={} # triangles of the front of each digit, to let coins break out of
 
 func _init(parent:Node3D):
- var st:=SurfaceTool.new()
- st.begin(Mesh.PRIMITIVE_TRIANGLES)
- for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
-  st.set_uv(uv)
-  st.add_vertex(Vector3(uv.x-.5,.5-uv.y,0))
+ var models:=MODELS.instantiate()
+ for part in models.find_children("*","MeshInstance3D",true,false): shapes[String(part.name)]=part.mesh
+ models.free()
+ var sky:=preload("res://stage/gold_sky.png")
+ for ink in [paint,letter_paint]:
+  ink.shader=preload("res://stage/digit.gdshader")
+  ink.set_shader_parameter("mirror",sky)
+ for n in 11:
+  var piece:=MeshInstance3D.new()
+  piece.material_override=paint
+  digits.append(piece)
+ letter.material_override=letter_paint
+ for piece in digits+[letter]:
+  piece.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  piece.hide()
+  parent.add_child(piece)
+ changed.resize(11)
  mesh.transform_format=MultiMesh.TRANSFORM_3D
- mesh.use_colors=true
- mesh.use_custom_data=true
- mesh.mesh=st.commit()
+ mesh.mesh=shapes["coin"]
  mesh.instance_count=MANY[0]
  mesh.visible_instance_count=0
  for shade in [true,false]:
-  var paint:=ShaderMaterial.new()
-  paint.shader=preload("res://stage/coins.gdshader")
-  paint.set_shader_parameter("sheet",preload("res://assets/arcade/coins.png"))
-  paint.set_shader_parameter("shade",shade)
-  paint.set_shader_parameter("fly",FLY)
-  paint.render_priority=-1 if shade else 0
+  var ink:=ShaderMaterial.new()
+  ink.shader=preload("res://stage/coin_shade.gdshader") if shade else preload("res://stage/coins.gdshader")
+  if not shade:
+   ink.set_shader_parameter("mirror",sky)
+   ink.set_shader_parameter("relief",preload("res://stage/coin_relief.png"))
+  ink.set_shader_parameter("fly",FLY)
+  ink.render_priority=-1 if shade else 0
   var node:=MultiMeshInstance3D.new()
   node.multimesh=mesh
-  node.material_override=paint
+  node.material_override=ink
   node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   node.custom_aabb=AABB(Vector3(-60,-5,-160),Vector3(120,60,190))
   node.hide()
   parent.add_child(node)
   nodes.append(node)
+
+func inks()->Array: return [paint,letter_paint,nodes[1].material_override]
 
 static func rnd(i:int,salt:float)->float: return fposmod(sin(i*12.9898+salt*78.233)*43758.5453,1.0)
 
@@ -46,31 +76,135 @@ func hang(stage):
  for step in 60:
   if stage.on_glass(from).y<=Jackpot.SCORE_AT.y: break
   from.y+=.25
+ metre=stage.on_glass(from+Vector3.RIGHT).x-stage.on_glass(from).x
+
+# A place on the picture, as metres from the middle of the score, facing the lens.
+func at_glass(p:Vector2)->Vector3: return from+(Vector3.RIGHT*(p.x-Jackpot.SCORE_AT.x)+UP*(Jackpot.SCORE_AT.y-p.y))/metre
+
+func shape_of(sign:String)->Mesh: return shapes["comma" if sign=="," else sign]
+
+# Sets the digits side by side, `tall` layout pixels high, and never wider than the screen.
+func write(value:int,tall:float,middle:Vector2,tilt:float,age:float,wild:float):
+ var text:=Jackpot.spread(value)
+ var wide:=0.0
+ for sign in text: wide+=shape_of(sign).get_aabb().size.x+.05
+ var size:=minf(tall,492/wide)
+ var pen:=-wide*.5
+ if text.length()!=written.length(): changed.fill(-1)
+ for n in digits.size():
+  var piece:=digits[n]
+  piece.visible=n<text.length()
+  if not piece.visible: continue
+  var sign:=text[n]
+  var body:=shape_of(sign)
+  if n>=written.length() or written[n]!=sign: changed[n]=age
+  piece.mesh=body
+  var broad:float=body.get_aabb().size.x+.05
+  var across:=(pen+broad*.5)*size
+  pen+=broad
+  # A digit that changes rolls over like the wheel of a counter.
+  # The fastest ones only tremble, or they would never stand up.
+  var roll:=(-.95 if n<text.length()-2 else -.30)*pow(1-clampf((age-changed[n])/.085,0,1),2)
+  var spot:=middle+Vector2(across*cos(tilt),across*sin(tilt)+sin(age*57+n*2.1)*wild)
+  var facing:=Basis(Vector3.RIGHT,UP,LENS)*Basis(Vector3.BACK,-tilt)*Basis(Vector3.UP,.16*sin(age*1.9)+across*-.0009)*Basis(Vector3.RIGHT,roll)
+  piece.transform=Transform3D(facing.scaled_local(Vector3.ONE*size/metre),at_glass(spot))
+ written=text
+
+func triangles(sign:String)->Array:
+ if front.has(sign): return front[sign]
+ var data:=shape_of(sign).surface_get_arrays(0)
+ var spots:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+ var ways:PackedVector3Array=data[Mesh.ARRAY_NORMAL]
+ var order:PackedInt32Array=data[Mesh.ARRAY_INDEX]
+ var found:=[]
+ var sum:=0.0
+ for i in range(0,order.size(),3):
+  if ways[order[i]].z<.98 or ways[order[i+1]].z<.98 or ways[order[i+2]].z<.98: continue
+  var a:=spots[order[i]]
+  var b:=spots[order[i+1]]
+  var c:=spots[order[i+2]]
+  sum+=(b-a).cross(c-a).length()
+  found.append([a,b,c,sum])
+ front[sign]=found
+ return found
+
+# A spot on the front of a digit, evenly spread.
+func spot_on(sign:String,i:int)->Vector3:
+ var all:=triangles(sign)
+ var want:float=rnd(i,1)*all[-1][3]
+ for t in all:
+  if t[3]<want: continue
+  var u:=sqrt(rnd(i,2))
+  var v:=rnd(i,3)
+  return t[0]*(1-u)+t[1]*u*(1-v)+t[2]*u*v
+ return Vector3.ZERO
 
 func fill(b,stage):
  filled=b.cleared_at
- hang(stage)
  var many:int=MANY[b.ranks[-1]]
  mesh.visible_instance_count=many
- var stream:float=lerpf(.25,1.15,many/float(MANY[0]))
+ var text:=Jackpot.spread(b.banked)
+ var heart:Vector3=stage.actor_world(270,590)
+ var grown:=sqrt(many/float(MANY[0]))
+ var reach:=5.2*grown
  for i in many:
-  var close:=i%19==7 # a few come right at the lens
-  var row:float=lerpf(880,960,rnd(i,2)) if close else lerpf(470,850,pow(rnd(i,2),.75))
-  var land:Vector3=stage.actor_world(lerpf(20,520,rnd(i,1)),row)
-  var flight:=lerpf(.62,1.05,rnd(i,3))+(.15 if close else 0.0)
-  var born:=stream*float(i)/many
-  var leave:float=maxf(Jackpot.CALL-Jackpot.BURST+(Jackpot.HOP-Jackpot.CALL-FLY)*rnd(i,5),born+flight+.18)
-  mesh.set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*lerpf(.95,1.30,rnd(i,4))),land))
-  mesh.set_instance_custom_data(i,Color(born,flight,lerpf(3.0,8.5,rnd(i,6)),leave))
-  mesh.set_instance_color(i,Color(0,rnd(i,7),rnd(i,8),rnd(i,9)))
+  var n:=i%text.length()
+  if text[n]==",": n=(n+1)%text.length()
+  var spot:=spot_on(text[n],i)
+  var start:=digits[n].transform*(spot-Vector3(0,0,rnd(i,4)*.28))
+  # The lump it sits in goes when the line has reached it (digit.gdshader).
+  var born:float=(spot.y+.5+.065+.07)/1.25*CRUMBLE+.05*rnd(i,5)
+  var angle:=TAU*rnd(i,6)
+  var out:=reach*pow(rnd(i,7),.72)
+  var rest:=heart+Vector3(cos(angle)*out*1.25,0,sin(angle)*out*.62)
+  # The pile: highest in the middle. What falls last lies on top.
+  var hill:=1.15*grown*exp(-pow(out/(reach*.42),2))
+  var layer:=clampf(born/CRUMBLE*.75+.25*rnd(i,8),0,1)
+  rest.y=.05+hill*layer
+  var deep:=(1-layer)*clampf(hill/.35,0,1)
+  var flight:=sqrt(2*maxf(.4,start.y-rest.y)/25.0)*lerpf(1.0,1.18,rnd(i,9))
+  # The top of the pile leaves first.
+  var latest:float=Jackpot.HOP-Jackpot.BURST-FLY
+  var leave:=maxf(lerpf(Jackpot.CALL-Jackpot.BURST,latest,clampf((1-layer)*.7+.3*rnd(i,10),0,1)),born+flight+.12)
+  mesh.set_instance_transform(i,Transform3D(Basis(start,Vector3(born,flight,minf(leave,latest)),Vector3(COIN*lerpf(.92,1.08,rnd(i,11)),rnd(i,12),deep)),rest))
 
 func sync(b,stage,chest:Vector3):
  var age:float=Jackpot.shown(b)
  var on:bool=b.shop and b.fierce and b.stage>0 and b.result=="" and not b.ranks.is_empty() and age>=Jackpot.RUN and age<Jackpot.HOP+1.0
- if on and filled!=b.cleared_at: fill(b,stage)
+ var since:=age-Jackpot.BURST
+ var gone:=since/CRUMBLE*1.25-.07
+ var whole:=on and gone<1.15
+ letter.visible=whole and age>=Jackpot.HIT+.12
+ if not whole:
+  for piece in digits: piece.hide()
+ else:
+  if filled!=b.cleared_at or since<0: hang(stage)
+  var force:float=Jackpot.power(b)
+  var u:=clampf((age-Jackpot.RUN)/(Jackpot.HIT-Jackpot.RUN),0,1)
+  var strain:=clampf((age-Jackpot.HIT)/(Jackpot.BURST-Jackpot.HIT),0,1)
+  # It flies in from far away, grows while it races, stops with a blow, and
+  # then it can hardly hold together.
+  var come:=1-pow(1-clampf((age-Jackpot.RUN)/.35,0,1),3)
+  var tall:=lerpf(20,lerpf(78,112,u*u),come)*(1+.30*exp(-maxf(0,age-Jackpot.HIT)*9)*float(age>=Jackpot.HIT))
+  var shake:=Vector2(sin(age*83),cos(age*97))*(pow(strain,1.4)*(4+8*force)+(1.6*u if age<Jackpot.HIT else 0.0))*(1-smoothstep(0,.25,since))
+  if since<0 or written=="": write(Jackpot.counted(b,age),tall,Jackpot.SCORE_AT+shake,sin(age*61)*.035*pow(strain,1.6)*(1+force),age,1.4*u if age<Jackpot.HIT else 0.0)
+  for ink in [paint,letter_paint]:
+   ink.set_shader_parameter("clock",age)
+   ink.set_shader_parameter("heat",smoothstep(.25,1,strain))
+   ink.set_shader_parameter("line",gone if since>=0 else -1.0)
+  if letter.visible:
+   # Her rank falls out of the sky like a stamp.
+   var rank:int=b.ranks[-1]
+   var fall:=clampf((age-Jackpot.HIT-.12)/.17,0,1)
+   var after:=maxf(0,age-Jackpot.HIT-.29)
+   letter.mesh=shape_of(b.GRADES[rank])
+   letter_paint.set_shader_parameter("metal",METALS[rank])
+   var big:float=lerpf(430,96,fall*fall)*(1+.22*exp(-after*11)*cos(after*34)*float(fall>=1))
+   var facing:=Basis(Vector3.RIGHT,UP,LENS)*Basis(Vector3.BACK,.5*(1-fall))*Basis(Vector3.UP,.30*sin(age*2.3)*float(fall>=1)+1.2*(1-fall))
+   letter.transform=Transform3D(facing.scaled_local(Vector3.ONE*big/metre),at_glass(Vector2(270,Jackpot.SCORE_AT.y-128*lerpf(.4,1,fall))+shake*.6)+LENS*(1-fall)*9)
+ if on and since>=0 and filled!=b.cleared_at: fill(b,stage)
  for node in nodes:
-  node.visible=on and age>=Jackpot.BURST
+  node.visible=on and since>=0
   if not node.visible: continue
-  node.material_override.set_shader_parameter("clock",age-Jackpot.BURST)
-  node.material_override.set_shader_parameter("from",from)
+  node.material_override.set_shader_parameter("clock",since)
   node.material_override.set_shader_parameter("her",chest)

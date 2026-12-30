@@ -2354,8 +2354,8 @@ func sunbreak_controls():
   var p:=Vector2(100+i*29,933)
   hud.draw_colored_polygon(PackedVector2Array([p,p+Vector2(8,-17),p+Vector2(32,-17),p+Vector2(24,0)]),tint if i<b.health else Color("3d455c"))
  label_on(hud,180,909,PILOTS[selected],16,BLUE)
- # Ready: the button takes this place (ready_call.gd).
- if ready and b.fierce:
+ # The button stands here, always (ready_call.gd).
+ if b.fierce:
   hud.draw_set_transform(Vector2.ZERO)
   return
  var button:=PackedVector2Array([Vector2(312,865),Vector2(532,865),Vector2(532,929),Vector2(510,953),Vector2(267,953),Vector2(312,865)])

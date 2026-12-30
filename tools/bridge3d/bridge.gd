@@ -2007,7 +2007,7 @@ func sync(b:Battle,x:float,formation):
  if thresher: thresher.burn(siege,b.time)
  coins.sync(b,self,hero.position+Vector3.UP*3.1)
  lamps.sync(b,self,her_muzzle(b))
- siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint,barrier.paint]+barrier.steel+([thresher.paint] if thresher else [])+troops.inks+([sword.paint] if sword else []))
+ siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint,barrier.paint]+barrier.steel+([thresher.paint] if thresher else [])+coins.inks()+troops.inks+([sword.paint] if sword else []))
  brace_squad(b,t)
  var hole:=world(270,b.WELL_ROW)
  march.set_shader_parameter("well",Vector4(hole.x,5.2,hole.z,preload("res://src/well.gd").opening(b)))

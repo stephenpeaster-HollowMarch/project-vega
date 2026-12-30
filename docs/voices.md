@@ -25,6 +25,6 @@ Nyx's lines so far: nyx_back "Ha! Round two, baby!", nyx_nofair "Tch! No fair!",
 cheer_nyx "Yes!".
 nyx.ogg is her gun, not a voice.
 
-Announcer lines so far: a_continue "Continue?", a_9 to a_0, a_over "Game over!".
+Announcer lines so far: a_continue "Continue?", a_9 to a_0, a_over "Game over!", a_broke "Not enough coins!".
 
 Dreadnought: dread_over "This isn't over."
