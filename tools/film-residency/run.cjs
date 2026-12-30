@@ -19,6 +19,8 @@ server.listen(0,'127.0.0.1',async()=>{
     const page=await browser.newPage({viewport:{width:270,height:480},deviceScaleFactor:Number(process.argv[3]||1)})
     await page.addInitScript(mode=>{window.filmMode=mode},process.env.FILM_MODE||'stock')
     if(process.env.TRACE_UPLOAD==="1") await page.addInitScript({path:path.join(__dirname,"upload.js")})
+    const capture=process.env.CAPTURE_DIR
+    if(capture) await page.addInitScript({path:path.join(__dirname,'capture.js')})
     const errors=[]
     const session=await page.context().newCDPSession(page)
     await session.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.CPU_RATE||4)})
@@ -32,6 +34,18 @@ server.listen(0,'127.0.0.1',async()=>{
     await page.goto('http://127.0.0.1:'+server.address().port+'/')
     await done
     assert.deepEqual(errors,[])
+    if(capture) for(const name of ['play','scene']) {
+      const encoded=await page.evaluate(key=>{
+        const levels=window.vegaBlocks[key]
+        if(levels?.length!==12) throw Error('Expected 12 BC7 levels for '+key)
+        return levels.map(bytes=>{
+          let s=''
+          for(let i=0;i<bytes.length;i+=16384) s+=String.fromCharCode(...bytes.subarray(i,i+16384))
+          return btoa(s)
+        })
+      },name)
+      fs.writeFileSync(path.join(capture,name+'.bin'),Buffer.concat(encoded.map(x=>Buffer.from(x,'base64'))))
+    }
   } catch(e) {
     console.error(e)
     process.exitCode=1
