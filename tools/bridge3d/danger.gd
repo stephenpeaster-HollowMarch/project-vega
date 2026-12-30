@@ -6,8 +6,7 @@ extends RefCounted
 const TALL:=7.5
 var zones:Array[MeshInstance3D]=[]
 var paints:Array[ShaderMaterial]=[]
-var walls:Array[MeshInstance3D]=[]
-var curtains:Array[ShaderMaterial]=[]
+var walls:=[] # the far and the near half of each
 var tube:ArrayMesh
 var box:ArrayMesh
 var parent:Node3D
@@ -112,31 +111,34 @@ func add(center:Vector3,half:Vector2,ready:float,strip:bool,seconds:float,safe:=
   zone.material_override=paint
   zone.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   parent.add_child(zone)
-  var curtain:=ShaderMaterial.new()
-  curtain.shader=preload("res://stage/holo.gdshader")
-  curtain.render_priority=3
-  var wall:=MeshInstance3D.new()
-  wall.material_override=curtain
-  wall.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-  parent.add_child(wall)
-  walls.append(wall)
-  curtains.append(curtain)
+  var pair:=[]
+  for near in 2:
+   var curtain:=ShaderMaterial.new()
+   curtain.shader=preload("res://stage/holo.gdshader")
+   # Behind the crowd and her, and in front of both (film.gd is drawn at 4).
+   curtain.render_priority=5 if near else -1
+   curtain.set_shader_parameter("near",float(near))
+   var wall:=MeshInstance3D.new()
+   wall.material_override=curtain
+   wall.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+   parent.add_child(wall)
+   pair.append(wall)
+  walls.append(pair)
   zones.append(zone)
   paints.append(paint)
  var zone:=zones[used]
  var paint:=paints[used]
- var wall:=walls[used]
- var curtain:=curtains[used]
  used+=1
- wall.visible=not safe
- wall.mesh=box if strip else tube
- wall.position=center+Vector3.UP*.1
- # It rises out of the road as the lock appears.
- wall.scale=Vector3(half.x,TALL*(.62 if strip else 1.0)*smoothstep(0,.16,ready),half.y)
- curtain.set_shader_parameter("clock",seconds)
- curtain.set_shader_parameter("ready",clampf(ready,0,1))
- curtain.set_shader_parameter("strip",1.0 if strip else 0.0)
- curtain.set_shader_parameter("span",half)
+ for wall in walls[used-1]:
+  wall.visible=not safe
+  wall.mesh=box if strip else tube
+  wall.position=center+Vector3.UP*.1
+  # It rises out of the road as the lock appears.
+  wall.scale=Vector3(half.x,TALL*(.62 if strip else 1.0)*smoothstep(0,.16,ready),half.y)
+  wall.material_override.set_shader_parameter("clock",seconds)
+  wall.material_override.set_shader_parameter("ready",clampf(ready,0,1))
+  wall.material_override.set_shader_parameter("strip",1.0 if strip else 0.0)
+  wall.material_override.set_shader_parameter("span",half)
  zone.show()
  zone.position=center+Vector3.UP*.17
  zone.scale=Vector3(half.x*2,1,half.y*2)
@@ -149,4 +151,4 @@ func add(center:Vector3,half:Vector2,ready:float,strip:bool,seconds:float,safe:=
 func finish():
  for i in range(used,zones.size()):
   zones[i].hide()
-  walls[i].hide()
+  for wall in walls[i]: wall.hide()

@@ -330,6 +330,7 @@ func init_goods():
  supplies.add_child(glow)
  joiners=preload("res://stage/joiners.gd").new(self,soldier_quad(1.0))
  coins=preload("res://stage/coins.gd").new(self)
+ jet=preload("res://stage/jet.gd").new(self)
 
 # Past here a raider got through. It did not fall.
 const LAST_ROW:=706.0
@@ -1937,6 +1938,26 @@ func muzzle(x:float,pilot:int)->Vector2:
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle
  return on_glass(actor_world(x,row)+tip)
 
+# Everything that blows up: filmed fire that stands on the road, in the light and
+# the order of the world.
+func blow_up(b:Battle):
+ for event in b.foes.blasts:
+  var age:float=b.time-event.at
+  if age<0 or age>1.2: continue
+  var turned:=int(event.at*10)%2==1
+  match event.kind:
+   0: siege.blast(actor_world(event.x,event.y),12.5,age,turned)
+   1: siege.blast(foe_world(event.x,event.y),12.0,age,turned)
+   2,3: siege.blast(foe_world(event.x,event.y),9.5 if event.kind==2 else 8.0,age,turned)
+   4,5:
+    var lane:=0 if event.x<200 else 2
+    var spot:=world(supply_x(lane,event.y),event.y)
+    siege.blast(spot,15.0 if event.kind==4 else 23.0,age,turned)
+    if event.kind==5: siege.blast(spot+Vector3.UP*3.5,15.0,age-.10,not turned)
+ siege.batch.visible_instance_count=siege.used
+ siege.node.visible=siege.used>0
+
+var jet:RefCounted
 # Seconds since a troop milestone, for her little jump. Negative is off.
 var hop:=-1.0
 # Light of a new power on her and the squad.
@@ -2004,6 +2025,8 @@ func sync(b:Battle,x:float,formation):
  siege.lights_clock(b.time)
  if titan: siege.sync(b,actor_world,titan,boss.scale.x)
  barrier.burn(siege,b.time)
+ blow_up(b)
+ jet.sync(b,self,muzzle_world(hero.position.x/STRAFE+270,b.hero))
  if thresher: thresher.burn(siege,b.time)
  coins.sync(b,self,hero.position+Vector3.UP*3.1)
  lamps.sync(b,self,her_muzzle(b))

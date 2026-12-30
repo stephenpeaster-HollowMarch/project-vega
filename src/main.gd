@@ -1479,18 +1479,10 @@ func draw_threats():
   var tip:Vector2=battlefield.on_glass(from.lerp(to,f)+Vector3.UP*sin(f*PI)*13.0)
   reactions.glow(self,tip,Vector2.ONE*(48+40*f),Color("ff7a1e",.9))
   draw_circle(tip,5+5*f,Color("fff3c4"),true,-1,true)
+ # A big trap going off lights the whole screen. The fire is in the world (bridge.gd).
  for event in b.foes.blasts:
   var age:float=b.time-event.at
-  match event.kind:
-   0: boom(deck_point(event.x,event.y,1.5),age,.65,88,Color("ff6a1e"),Color("3f7bff") if event.hurt else Color("8c93a8"),30,event.at*10)
-   1: boom(battlefield.on_glass(battlefield.foe_world(event.x,event.y)+Vector3.UP*2),age,.65,96,Color("ff5a1e"),Color("3f7bff"),34,event.at*10)
-   2,3: boom(battlefield.on_glass(battlefield.foe_world(event.x,event.y)+Vector3.UP*2.5),age,.6,74 if event.kind==2 else 60,Color("ff7a1e"),Color("d23344"),26,event.at*10)
-   4: boom(battlefield.supply_target(0 if event.x<200 else 2,event.y),age,.75,150,Color("ff5a1e"),Color("3f7bff"),36,event.at*10)
-   5:
-    var core:Vector2=battlefield.supply_target(0 if event.x<200 else 2,event.y)
-    if age<.16: draw_rect(Tall.whole(),Color(1,.35,.2,.5*(1-age/.16)))
-    boom(core,age,.95,235,Color("ff3a12"),Color("3f7bff"),40,event.at*10)
-    boom(core+Vector2(0,-60),age-.10,.8,150,Color("ffb02e"),Color("e0202c"),70,event.at*7)
+  if event.kind==5 and age<.16: draw_rect(Tall.whole(),Color(1,.35,.2,.5*(1-age/.16)))
  var since:float=b.time-b.orbital_at
  if since>=0 and since<1.15:
   var hit:float=since-Battle.ORBITAL_TIME

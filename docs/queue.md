@@ -75,6 +75,8 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
     - Stephen, second note, December 29: the left to right swipe does not look like it hits us. The sword should really come across the area of damage, he may have to lunge forward and across the lanes. Mockups first, for discussion.
     - CHOSEN December 29: "Lunge": he lunges forward, the blade sweeps flat through the troops, lane by lane, and they fly one after the other when it reaches them (mockups branch, sweep).
 29. Fire looks flat: the fire effect, the runners' explosions, everything with fire. And the light should fall on the world around it more naturally (Stephen, note in the game, December 29).
+    - The flat fire he meant is the WEAPON UPGRADE (fire core), and the runner explosions too (Stephen, December 29). Both filmed in the cinematic style.
+    - HE CHOSE (December 29): cinematic fireball, real rolling fire like in a film with dark smoke (mockups: booms, the left one). Filmed, used for runners, shells and traps, standing in the world and not on top of it.
     - Second note, December 29 (wave 1, VEGA, 62 s): this fire still looks super flat and terrible. Film real fire, options first.
 30. DONE. The gate the enemies come out of: more detailed, higher resolution, more interesting (Stephen, note in the game, December 29). Mockups first.
     - Second note, December 29: too low poly, polished like a true AAA game, options to choose from.
@@ -93,6 +95,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 38. DONE. On level 2 the jackpot sound goes off a lot for no clear reason, probably a bug (Stephen, note in the game, December 29).
 39. DONE. DEV option "No defeat": she still loses soldiers and health, but there is never a game over while it is on (Stephen, December 29).
 40. The cabinet's button and joystick look too perfect and clean, and disconnected from the rest of the machine. Tie them into it visually: same wear, same light (Stephen, note in the game, December 29). Mockups first.
+    - HE CHOSE (December 29): worn original (mockups: controls, the top one).
 41. DONE. On PC the shooting is hardly audible at the start of wave 1, and there seems to be a sound missing when items are being shot. The sound effects feel off in general (Stephen, note in the game, December 29).
 42. DONE. While a weapon power-up is running (fire, lightning, rockets), runners die by themselves, no tap needed. The tough ones at the back still need a tap (Stephen, note in the game, December 29).
 43. DONE. While the boss dies, Nyx's gun still fires: the muzzle flash stays visible. It must not (Stephen, note in the game, December 29).
@@ -127,9 +130,11 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
     - THE RUN-UP STAYS (Stephen): first the score races up, played up a bit, dramatic, together with a ranking. Only then it crumbles into coins.
 66. DONE. For every coin that flies into her body: the same coin sound that is heard when she gets soldiers or power-ups (Stephen, note in the game, December 29, wave 2, 15 s).
 67. It looks like Vega stands on top of the danger ring, not inside it. It should gently rotate around her and be a 3D object as well (Stephen, note in the game, December 29, wave 2, VEGA, 44 s).
+    - None of three new rings. He likes the CURRENT look of the danger area effects, but they need to be red and really animated, and she must appear INSIDE. Stay close to the style that is in the game (December 29).
 68. DONE. The overdrive box is always this UNLEASH button. It fills up as she earns overdrive, until it is full (Stephen, note in the game, December 29).
 69. DONE. Prices she cannot pay: no coins around them, the number plain gray, not sparkling. If she walks through such a lane the announcer (the voice of the game over screen) says "Not enough coins" (Stephen, note in the game, December 29; replaces 59).
 70. DONE. The items look like they hover over the bridge. They must stand in the center of the conveyor belt as they travel down (Stephen, note in the game, December 29).
+- KEEP: the way the front row of enemies dies now is good. Do not change it for the time being (Stephen, December 29).
 
 Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798598528599-4.
 

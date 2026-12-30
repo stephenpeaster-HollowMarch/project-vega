@@ -4,7 +4,6 @@ extends RefCounted
 # the lightning that jumps through the crowd, the rockets and their blasts.
 # Red stays reserved for what hurts her, so nothing here is red.
 const SHEET:=preload("res://assets/arcade/cores.png")
-const JET:=preload("res://assets/arcade/flame.png")
 const TINTS:=[Color("ffa42e"),Color("4fe6ff"),Color("5dff9a")]
 var dice:=RandomNumberGenerator.new()
 
@@ -39,7 +38,8 @@ func draw(canvas,b,scene,x:float,boom:Texture2D):
  if left>.22 or fposmod(now*5,1)<.6: ring(canvas,feet,44,Color(tint,.95),3.2,left)
  var muzzle:Vector2=scene.muzzle(x,b.hero)
  match c.arm:
-  c.FIRE: fire(canvas,b,scene,c,muzzle,now,since)
+  # The fire itself flies through the world (stage/jet.gd).
+  c.FIRE: canvas.reactions.glow(canvas,muzzle,Vector2.ONE*150,Color(1,.72,.25,.55*smoothstep(0,.35,c.HOLD-since)))
   c.BOLT: lightning(canvas,b,scene,c,muzzle,now)
   c.ROCKETS: rockets(canvas,b,scene,c,muzzle,now,boom)
 
@@ -76,30 +76,6 @@ func road(canvas,b,scene,c,now:float):
   var t:=fposmod(now*.7+i*.37,1.0)
   var spot:Vector2=ground+Vector2(sin(i*2.4+now)*38,-96*t)
   canvas.draw_circle(spot,2.3*(1-t),Color(tint.lerp(Color.WHITE,.4),(1-t)*shown),true,-1,true)
-
-func goal(b,scene,c,back:float)->Vector2:
- if b.boss>0: return scene.boss_focus
- var front:float=b.threats[b.head] if b.head<b.threats.size() else 380.0
- return scene.enemy_screen(b.beam_x(),clampf(front-back,260,600))
-
-func fire(canvas,b,scene,c,muzzle:Vector2,now:float,since:float):
- var to:=goal(b,scene,c,150)
- var way:Vector2=to-muzzle
- var far:float=maxf(way.length(),150)*1.12*smoothstep(0,.25,since)*(.96+.04*sin(now*31))
- var fade:float=smoothstep(0,.35,c.HOLD-since)
- var frame:=int(now*22)%12
- canvas.reactions.glow(canvas,muzzle,Vector2.ONE*150,Color(1,.72,.25,.7*fade))
- canvas.reactions.glow(canvas,muzzle.lerp(to,.8),Vector2(far*1.5,far*1.0),Color(1,.45,.10,.42*fade))
- canvas.draw_set_transform(muzzle,way.angle()+PI*.5,Vector2.ONE)
- canvas.draw_texture_rect_region(JET,Rect2(-far*.56,-far,far*1.12,far*1.02),Rect2(frame%4*256,frame/4*256,256,256),Color(1,1,1,fade))
- canvas.draw_set_transform(Vector2.ZERO)
- # Raiders it caught burn a moment longer.
- var age:float=now-c.hit_at
- if age<.2 and b.boss<=0:
-  for i in mini(9,c.hits.size()):
-   var at:Vector2=scene.enemy_screen(c.hits[i].x,c.hits[i].y)
-   var size:=lerpf(26,74,smoothstep(250,610,at.y))*(1.1-age*2)
-   canvas.draw_texture_rect_region(JET,Rect2(at-Vector2(size*.5,size*.85),Vector2(size,size)),Rect2((frame+i*5)%4*256,(frame+i*5)%12/4*256,256,256),Color(1,1,1,.9))
 
 # A jagged line that keeps its two ends.
 func bolt(canvas,a:Vector2,z:Vector2,bow:float,thick:float,alpha:float,forks:=1):
