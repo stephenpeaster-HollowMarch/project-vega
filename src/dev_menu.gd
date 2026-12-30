@@ -16,7 +16,7 @@ const PAGES:={
   ["Raider horde",RED,"spawn",0],["Mortar walker",RED,"spawn",1],["Bomb runner",RED,"spawn",2],["Laser gates",RED,"spawn",3],["War train",RED,"spawn",4],
   ["Hazard barrel",RED,"spawn",5],["Bursting reactor",RED,"spawn",6],["Soldier cage",GOLD,"spawn",7],["Double cage",GOLD,"spawn",8],["Heart",GREEN,"spawn",9],
   ["Skill orb",VIOLET,"spawn",10],["Gem",BLUE,"spawn",11],["Power gates",VIOLET,"spawn",12],
-  ["Fire core",GOLD,"spawn",13],["Lightning core",GOLD,"spawn",14],["Rocket core",GOLD,"spawn",15],["Laser soldier",BLUE,"spawn",16],["Mortar soldier",BLUE,"spawn",17]]],
+  ["Fire core",GOLD,"spawn",13],["Lightning core",GOLD,"spawn",14],["Rocket core",GOLD,"spawn",15]]],
  "sound":["MORTAR SOUND",[["Deep thump",GREEN,"mortar",0],["Robot cannon",GREEN,"mortar",1],["Plasma shot",GREEN,"mortar",2],["Howitzer",GREEN,"mortar",3],["Old one",Color.WHITE,"mortar",4]]],
  "wave":["WAVES",[["Wave 1",GREEN,"wave",0],["Wave 2",GREEN,"wave",1],["Wave 3",GREEN,"wave",2],["She goes down",RED,"fall",0]]],
  "boss":["BOSSES",[["Dreadnought",RED,"page:dread",0],["Hive Queen",VIOLET,"page:queen",0],["Thresher",GOLD,"page:thresher",0]]],

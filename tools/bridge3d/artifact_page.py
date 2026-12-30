@@ -1,6 +1,5 @@
 import sys
 p=sys.argv[1]; s=open(p).read()
-pieces=int(sys.argv[2]) if len(sys.argv)>2 else 2 # how many files the game was split into
 s=s.replace('"ensureCrossOriginIsolationHeaders":true','"ensureCrossOriginIsolationHeaders":false')
 s=s.replace('<title>Bullet Belles</title>','<title>Bullet Belles</title>\n<meta name="claude:search" content="A playable build of Bullet Belles, a portrait 3D squad shooter. Steer Vega across a sea bridge, recruit blue soldiers from the side conveyors, hold back a red robot horde and beat the giant Dreadnought boss. Drag to move, tap the ability at the lower right, and send marked screenshots with Comment.">')
 s=s.replace('<script src="index.js"></script>','''<script>
@@ -32,21 +31,100 @@ s=s.replace('<script src="index.js"></script>','''<script>
    await db.doc('comments/' + id + '-shot' + i).set({ part: i, png: screenshot.slice(i * size, (i + 1) * size) });
   return new Response(JSON.stringify({ id: id % 100000 }), { status: 200, headers: { 'Content-Type': 'application/json' } });
  }
- // The engine and the game are larger than one file may be here, so each ships in parts.
+ // The engine and the game come in pieces named by their content. This device
+ // keeps them, so only the first start loads them, and after an update only the
+ // pieces that changed. Without room to keep them everything still loads.
+ const PIECES = "PIECES_JSON";
+ const wanted = [...PIECES.parts.map((p) => p[0]), PIECES.engine[0], ...Object.values(PIECES.films).map((f) => f[0])];
+ const shelf = new Promise((done) => {
+  try {
+   const open = indexedDB.open('bullet-belles', 1);
+   open.onupgradeneeded = () => open.result.createObjectStore('pieces');
+   open.onsuccess = () => done(open.result);
+   open.onerror = open.onblocked = () => done(null);
+   setTimeout(() => done(null), 3000);
+  } catch (error) { done(null); }
+ });
+ const ask = (mode, work) => shelf.then((db) => db && new Promise((done) => {
+  try {
+   const deal = db.transaction('pieces', mode), request = work(deal.objectStore('pieces'));
+   if (mode === 'readonly') { request.onsuccess = () => done(request.result); request.onerror = () => done(null); }
+   else { deal.oncomplete = () => done(true); deal.onerror = deal.onabort = () => done(null); }
+  } catch (error) { done(null); }
+ }));
+ // What the player sees: how much is here, and that it only happens once.
+ const total = PIECES.parts.reduce((sum, p) => sum + p[1], 0) + PIECES.engine[1];
+ let here = 0, fresh = 0;
+ window.belleLoad = { total, get here() { return here; }, get fresh() { return fresh; }, marks: {} };
+ const show = () => {
+  const bar = document.getElementById('status-progress'), text = document.getElementById('bbLoad');
+  if (bar) { bar.max = total; bar.value = here; }
+  if (text) text.textContent = here >= total ? 'START' : Math.floor(100 * here / total) + '%';
+ };
+ const waiting = []; let busy = 0;
+ const turn = () => new Promise((go) => { if (busy < 6) { busy++; go(); } else waiting.push(go); });
+ const next = () => { if (waiting.length) waiting.shift()(); else busy--; };
+ async function piece(key, size, file, counts) {
+  const kept = await ask('readonly', (s) => s.get(key));
+  if (kept && kept.size === size) { if (counts) { here += size; show(); } return kept; }
+  await turn();
+  try {
+   for (let go = 0; ; go++) {
+    let got = 0;
+    try {
+     const answer = await real(file);
+     if (!answer.ok) throw new Error('Could not load ' + file);
+     const chunks = [];
+     if (answer.body) {
+      const reader = answer.body.getReader();
+      for (;;) {
+       const { done, value } = await reader.read();
+       if (done) break;
+       chunks.push(value); got += value.length;
+       if (counts) { here += value.length; fresh += value.length; show(); }
+      }
+     } else { const all = await answer.arrayBuffer(); chunks.push(all); got = all.byteLength; if (counts) { here += got; fresh += got; show(); } }
+     if (got !== size) throw new Error(file + ' is not complete');
+     const blob = new Blob(chunks);
+     ask('readwrite', (s) => s.put(blob, key));
+     return blob;
+    } catch (error) {
+     if (counts) { here -= got; fresh -= got; show(); }
+     if (go >= 3) throw error;
+     await new Promise((r) => setTimeout(r, 600 * (go + 1)));
+    }
+   }
+  } finally { next(); }
+ }
+ // Everything starts to load at once, before the engine asks for it.
+ const engine = typeof DecompressionStream === 'function' ? piece(PIECES.engine[0], PIECES.engine[1], PIECES.engine[0], true) : null;
+ const game = Promise.all(PIECES.parts.map((p) => piece(p[0], p[1], p[0], true)));
+ game.then(() => { window.belleLoad.marks.loaded = performance.now(); }).catch(() => {});
+ if (engine) engine.catch(() => {});
+ // What an update no longer uses makes room again, once the game is running.
+ setTimeout(() => ask('readonly', (s) => s.getAllKeys()).then((keys) => {
+  const old = (keys || []).filter((k) => !wanted.includes(k));
+  if (old.length) ask('readwrite', (s) => { old.forEach((k) => s.delete(k)); });
+ }), 60000);
  window.fetch = async (input, init) => {
   const url = String(input && input.url || input);
   if (url.endsWith('/playtest')) {
    try { return await saveComment(init && init.body || await input.text()); }
    catch (error) { console.warn('Comment not saved', error); return new Response('{}', { status: 500 }); }
   }
-  const pack = url.endsWith('index.pck');
-  if (!pack && !url.endsWith('index.wasm')) return real(input, init);
-  const type = pack ? 'application/octet-stream' : 'application/wasm';
-  const parts = await Promise.all((pack ? PIECES : ['engine0.bin', 'engine1.bin']).map((p) => real(p).then((r) => {
-   if (!r.ok) throw new Error('Could not load ' + p);
-   return r.arrayBuffer();
-  })));
-  return new Response(new Blob(parts, { type }), { status: 200, headers: { 'Content-Type': type } });
+  if (url.endsWith('index.pck')) {
+   const head = Uint8Array.from(atob(PIECES.head), (c) => c.charCodeAt(0));
+   return new Response(new Blob([head, ...await game]), { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
+  }
+  if (url.endsWith('index.wasm')) {
+   const type = { status: 200, headers: { 'Content-Type': 'application/wasm' } };
+   if (engine) return new Response((await engine).stream().pipeThrough(new DecompressionStream('gzip')), type);
+   const halves = await Promise.all(['engine0.bin', 'engine1.bin'].map((p) => real(p).then((r) => r.arrayBuffer())));
+   return new Response(new Blob(halves), type);
+  }
+  const film = Object.keys(PIECES.films).find((f) => url.endsWith(f));
+  if (film) return new Response(await piece(PIECES.films[film][0], PIECES.films[film][1], film, false), { status: 200, headers: { 'Content-Type': 'video/mp4' } });
+  return real(input, init);
  };
 }
 </script>
@@ -61,5 +139,12 @@ assert s.count('initial-scale=1.0">')==1
 s=s.replace('initial-scale=1.0">','initial-scale=1.0, viewport-fit=cover">')
 assert s.count('</body>')==1
 s=s.replace('</body>',notes+'\n\t</body>')
-s=s.replace('PIECES',str(['game%d.bin'%i for i in range(pieces)]))
+import json,os
+assert s.count('"PIECES_JSON"')==1
+s=s.replace('"PIECES_JSON"',json.dumps(json.load(open(os.path.join(os.path.dirname(p),'pieces.json')))))
+# Its own bar shows what really arrives. The engine's counter knows nothing of the pieces.
+a=s.index("\t\t\t'onProgress': function (current, total) {"); z=s.index('\t\t}).then(() => {',a)
+s=s[:a]+s[z:]
+s=s.replace('<progress id="status-progress"></progress>','<progress id="status-progress"></progress><div id="bbLoad"></div>')
+s=s.replace('\t\t</style>','#status-progress{appearance:none;-webkit-appearance:none;height:16px;border:3px solid #7ff6ff;background:#0b051f;border-radius:0;color:#ffe14a}#status-progress::-webkit-progress-bar{background:#0b051f}#status-progress::-webkit-progress-value{background:#ffe14a}#status-progress::-moz-progress-bar{background:#ffe14a}#bbLoad{position:absolute;left:0;right:0;bottom:calc(10% + 30px);text-align:center;color:#ffe14a;font:22px/1 BellesPixel,ui-monospace,monospace;text-shadow:0 2px 0 #000,0 0 10px #000}\n\t\t</style>',1)
 open(p,'w').write(s)
