@@ -18,7 +18,7 @@ def body(path):
     red=(a[...,0]-a[...,1]>60)&(a[...,0]>90)|(a.sum(2)<230); ys=np.where(red.sum(1)>6)[0]; floor=ys.max(); return im,g,floor
 cols=len(VIEWS) if ONE else 3; rows=1 if ONE else 2; CW=760; CH=760; W=CW*cols+80; HB=430; H=130+rows*(CH+44)+HB+30
 out=Image.new('RGB',(W,H),BG); d=ImageDraw.Draw(out)
-d.text((40,34),'DREADNOUGHT',font=F(52),fill=INK); d.text((470,48),'PHASE 1, UNDAMAGED, NO SHIELD' if ONE else 'PHASE 2, PLASMA SWORD AND ENERGY SHIELD',font=F(34),fill=(176,44,52))
+d.text((40,34),'DREADNOUGHT',font=F(52),fill=INK); d.text((40+d.textlength('DREADNOUGHT',font=F(52))+34,48),'PHASE 1, UNDAMAGED, NO SHIELD' if ONE else 'PHASE 2, PLASMA SWORD AND ENERGY SHIELD',font=F(34),fill=(176,44,52))
 for i,(p,name) in enumerate(VIEWS):
     im,g,floor=body(p); x=40+(i%cols)*CW; y=130+(i//cols)*(CH+44); s=CW/1024
     im=Image.fromarray((np.asarray(im).astype(float)+(np.array(BG)-g)).clip(0,255).astype('uint8')).resize((CW,CW),Image.LANCZOS)
