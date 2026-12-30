@@ -59,3 +59,63 @@ also differ in instrumentation and system load. Do not add waiting time
 to the game. Check the submission queue at the time combat starts.
 Thresher at 1 s still took 185 ms to submit versus 183 ms in the control
 despite five hits, so profile non-link work separately.
+
+## Shield films
+
+For the same prepared stage, use the films argument and the new output
+folder. The builder hard-links the unchanged Web runtime beside a new
+pack to limit temporary storage. Keep the generated runtime files read-only.
+The two temporary stage edits are restored when the builder exits.
+
+```bash
+bash tools/phone-profile/combat/build.sh build/boot508 films
+# Set out to the printed directory
+CHROMIUM=/usr/bin/chromium node tools/phone-profile/combat/run.cjs "$out/web" build/early.js >"$out/films"
+python3 tools/phone-profile/combat/check.py "$out/films"
+```
+
+The probe prepares ten shield players during twelve gun-phase frames.
+That work occurs before the simulated menu boundary, so it does not
+count as late work here. The probe enters the sword phase once and
+overrides only the film choice in the disposable copy, playing each
+shield clip at normal speed in SHIELDED order. No attack choreography
+or tap input is simulated. Each interval includes the clip change and
+all draws until playback passes 30 ms, the correct video texture is
+bound and the quad is visible. Elapsed time spans multiple frames and
+does not isolate the decoder or represent one frame's cost. Each
+comparison requires identical callbacks, playback position (rounded
+to six decimals) and full framebuffer hash across three pages.
+
+### Initial film run
+
+The standard window used 600 ms plus 120 ms for each of 11 late
+programs on the comparison pages. Learning and plain each recorded
+163 initial misses and 11 late misses. Early recorded zero initial and
+six late misses. All six were first requests for saved entries 168–173
+(zero-based), the tail of the list. All late misses occurred in rise2.
+No other clip triggered another miss. This pattern is consistent with
+the staggered queue still running when the first draw needs the programs.
+
+| Clip | Callbacks | Plain / early elapsed ms | Plain / early miss_ms |
+|---|---:|---:|---:|
+| rise2 | 3 | 875 / 1093 | 23.5 / 12.3 |
+| guard | 4 | 423 / 339 | 0 / 0 |
+| march | 4 | 338 / 449 | 0 / 0 |
+| chop | 4 | 318 / 701 | 0 / 0 |
+| sweep | 4 | 362 / 499 | 0 / 0 |
+| charge | 4 | 404 / 377 | 0 / 0 |
+| wait | 4 | 352 / 393 | 0 / 0 |
+| lift | 4 | 332 / 471 | 0 / 0 |
+| drop | 4 | 368 / 353 | 0 / 0 |
+| shatter | 4 | 357 / 459 | 0 / 0 |
+
+All ten sampled frames matched, at 33.333 ms into rise2 and 50 ms into
+the other clips. Timing includes software rendering and extra diagnostic
+work on the early page. These data do not show a playback speedup.
+
+The diagnostic repeat with POSE_DELAY=6000 counted raw link submissions
+before the first film. Plain submitted 163 and missed 11 at entry. Early
+submitted 174 and hit all 11 at entry. All ten hashes matched across
+all six pages. Even with no misses, rise2 took 1299 ms over three draws
+versus 1255 ms plain. Measure queue progress on real hardware and
+separate decode from drawing. Do not insert a delay based on this test.

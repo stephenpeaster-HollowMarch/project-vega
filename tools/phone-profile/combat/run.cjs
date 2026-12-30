@@ -30,10 +30,15 @@ async function run(){
       page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
       page.on('console',m=>{if(/ERROR|Failed to load/.test(m.text())){errors.push(m.text());console.error(m.text())}})
       const capture=fs.readFileSync(path.join(__dirname,'capture.js'),'utf8')
-      await page.addInitScript({content:`(()=>{const delay=${Number(process.env.POSE_DELAY||600)},kept=${JSON.stringify(kept)},enabled=${mode==='early'};\n${early}\n${capture}\n})()`})
-      const end=page.waitForEvent('console',{predicate:m=>/BBDONE|ERROR/.test(m.text()),timeout:150000})
+      await page.addInitScript({content:`(()=>{const delay=${Number(process.env.POSE_DELAY||600)},kept=${JSON.stringify(kept)},enabled=${mode==='early'};\nlet issued=0
+        const gl=WebGL2RenderingContext.prototype
+        const rawLink=gl.linkProgram
+        gl.linkProgram=function(p){issued++;return rawLink.call(this,p)}
+        ${early}\n${capture}\n})()`})
+      const end=page.waitForEvent('console',{predicate:m=>/BBDONE|BBFAIL|ERROR/.test(m.text()),timeout:150000})
       await page.goto(`http://127.0.0.1:${server.address().port}/index.html`,{waitUntil:'commit'})
-      if((await end).text()!=='BBDONE'||errors.length)throw Error(errors.join(','))
+      const message=(await end).text()
+      if(message!=='BBDONE'||errors.length)throw Error(message+errors.join(','))
       const report=await page.evaluate(()=>window.report())
       console.log(JSON.stringify({mode,...report}))
       if(mode==='train')kept=await page.evaluate(()=>window.saved())
