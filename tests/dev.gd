@@ -33,7 +33,7 @@ func run():
   assert(g.dev.visible)
   play(g,30)
   assert(g.b.time==time)
-  press(g,g.dev.cell(4).get_center())
+  press(g,g.dev.cell(5).get_center())
   assert(not g.dev.visible and g.b.recruits==g.b.cap() and g.dev_used)
   for wave in 3:
    g.dev_choice("wave",wave)

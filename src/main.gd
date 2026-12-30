@@ -187,6 +187,7 @@ func begin_run():
  b.shop=b.fierce
  b.guns=b.fierce
  b.drops=b.fierce
+ b.fair=b.fierce
  if battlefield: battlefield.follow(270,10)
  x = 270
  formation=Formation.new()
@@ -236,6 +237,13 @@ func open_dev():
  queue_redraw()
 
 func dev_choice(what:String,value:int):
+ if what=="mortar":
+  # Hear it at once: the shot, then the shell coming down.
+  sound.mortar=value
+  if save_records: FileAccess.open("user://mortar.txt",FileAccess.WRITE).store_string(str(value))
+  sound.play(sound.MORTARS[value],sound.MORTAR_LOUD[value])
+  get_tree().create_timer(1.1).timeout.connect(func(): sound.shell_lands(true))
+  return
  sound.play("ui_move",-4)
  dev.hide()
  feedback.last=0
@@ -432,6 +440,7 @@ func _ready():
  get_tree().physics_frame.connect(wake)
  RenderingServer.frame_post_draw.connect(note_work)
  if save_records and FileAccess.file_exists("user://muted.txt"): sound.set_muted(true)
+ if save_records and FileAccess.file_exists("user://mortar.txt"): sound.mortar=clampi(int(FileAccess.get_file_as_string("user://mortar.txt")),0,4)
  if save_records and FileAccess.file_exists("user://shake.txt"): shake_step=clampi(int(FileAccess.get_file_as_string("user://shake.txt")),0,2)
  arcade.table=arcade.Scores.new("user://scores.json" if save_records else "")
  arcade.sound=func(n,v:=0.0,p:=1.0): sound.play(n,v,p)
@@ -564,6 +573,7 @@ func select(index: int):
  b.shop=b.fierce
  b.guns=b.fierce
  b.drops=b.fierce
+ b.fair=b.fierce
  playing = false
  x = 270
  queue_redraw()
@@ -1996,18 +2006,6 @@ func draw_rank():
  draw_string(display_font,Vector2(-width*.5,54),letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(tint.lerp(Color.WHITE,hit),fade))
  draw_set_transform(Vector2.ZERO)
 
-func draw_stage_banner():
- # The gates come first, then the warning for the wave behind them.
- var age:float=b.since_clear()-(6.9 if b.hazards else 0.0)-(b.rows()-1)*Battle.ROW_TIME
- var rest:=2.0 if b.hazards else Battle.STAGE_REST
- if b.stage==0 or age<.7 or age>=rest+.6: return
- var fade:=smoothstep(.7,1.0,age)*(1-smoothstep(rest,rest+.6,age))
- draw_rect(Rect2(0,344,540,126),Color(INK,.9*fade))
- for edge in [344,467]: draw_rect(Rect2(270-250*fade,edge,500*fade,3),Color("8ff04a",fade))
- label(270,388,"WAVE %d"%(b.stage+1),42,Color(Color.WHITE,fade))
- label(270,420,("THE " if b.stage==2 else "")+"%s IS COMING"%Battle.BOSS_NAMES[b.stage],21,Color("8ff04a",fade))
- label(270,450,"%d ALLIES CARRY OVER   /   %s"%[b.carried,"+%d HP"%b.healed if b.healed else "FULL HP"],17,Color(GOLD,fade))
-
 # Red deck with one green strip. The strip runs from the drum's gap to her row.
 func draw_roll():
  var f:float=1-b.strike_left/b.strike_time
@@ -2415,7 +2413,6 @@ func _draw():
   target_panel(0)
   target_panel(2)
  if playing and b.result=="" and in_3d(): draw_threats()
- if in_3d() and playing and b.result=="": draw_stage_banner()
  draw_front()
  if playing and b.result=="": reactions.paint(self,b)
  if not in_3d():

@@ -55,6 +55,16 @@ Rules
 21. When you die: buttons on the screen to go back to the menu or to change the difficulty (Stephen, December 29). DONE, also on GAME OVER and the score table.
 22. A comment button on the cabinet screen too: he wants to be able to leave a comment from every menu (Stephen, December 29). DONE.
 23. No camera zoom when the coin goes in, the coin animation itself stays (Stephen, December 29). DONE.
+24. After the boss kill film (Stephen, December 29): take out the "Woohoo, we did it" line and the celebration animation that play afterwards, the film does that job. When the film ends, go back into the game with the troops still cheering (the same cheering sound as in the film if possible), then back to the action. The blue soldiers should pump their fists and clap. The heroine stands in a pose with her hip popped out and the weapon on her shoulder when the game comes back.
+25. The mortar sound is too puny. BUILT, he still has to choose: DEV, Sounds, four options and the old one (tools/audio/punch.py). He wants more options that hit harder, to choose from (Stephen, comment on the page, wave 1, December 29).
+26. DONE. When the boss says "This isn't over" and rises, he takes no damage until he is really attacking again (Stephen, two notes in the game, December 29).
+27. DONE. While the overdrive ability is running, runners in range die by themselves, no tap needed (Stephen, note in the game, December 29).
+28. Some of the boss's sword and melee attacks do not look like they hit the troops. Go through all of them until every blow visibly connects (Stephen, note in the game, December 29).
+29. Fire looks flat: the fire effect, the runners' explosions, everything with fire. And the light should fall on the world around it more naturally (Stephen, note in the game, December 29).
+30. The gate the enemies come out of: more detailed, higher resolution, more interesting (Stephen, note in the game, December 29). Mockups first.
+31. DONE. No banner across the screen that announces wave 2 and the name of the enemy, it goes right into the wave (Stephen, note in the game, December 29).
+
+Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798591504281-1.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).

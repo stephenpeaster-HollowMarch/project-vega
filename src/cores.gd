@@ -96,7 +96,7 @@ func strike(b,ids:Array):
 func scorch(b):
  hits=[]
  hit_at=b.time
- b.boss=maxf(1,b.boss-pool*b.toughness()*.7)
+ if not b.armored(): b.boss=maxf(1,b.boss-pool*b.toughness()*.7)
  pool=0
 
 func burn(b):

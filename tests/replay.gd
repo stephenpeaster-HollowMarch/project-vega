@@ -28,6 +28,7 @@ func _init():
   b.shop=record.state.get("shop",false)
   b.guns=record.state.get("guns",false)
   b.drops=record.state.get("drops",false)
+  b.fair=record.state.get("fair",false)
   if int(record.state.get("opening",0))>0: b.open_run(int(record.state.opening)==1)
  b.rails_enabled=record.state.has("rails")
  var reach:=float(record.state.get("reach",Formation.OLD_REACH))

@@ -20,6 +20,7 @@ func _init():
   b.yard=n%5!=3
   b.guns=n%5!=2
   b.drops=n%4!=2
+  b.fair=n%4!=1
   b.shop=n%3!=1
   var sturdy:bool=n%5<3 # most runs keep her alive to see all three waves
   var next:=0.0

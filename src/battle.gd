@@ -65,6 +65,11 @@ var guns:=false # off for older recordings
 # Big robots drop weapon cores, and the third wave has its own killers. Off for older recordings.
 var drops:=false
 var cores:=preload("res://src/cores.gd").new()
+# He cannot be hurt again before he really attacks, and overdrive takes runners
+# down by itself. Off for older recordings.
+var fair:=false
+var drew_blade:=false
+func armored()->bool: return fair and swords() and not drew_blade
 func tank_fell(foe):
  if drops: cores.fall(self,foe.x,foe.y)
 # The test menu shows unfinished moves before they are approved.
@@ -121,6 +126,7 @@ func open_special(light:=false):
  special.mercy=[36,18,4][level]
 
 func open_melee():
+ drew_blade=true
  special_on=true
  special_stage=stage
  special=melee
@@ -196,6 +202,7 @@ func go_down():
  if belt: belt.set_empty(true)
 
 func rise_again():
+ drew_blade=false
  bout=Bout.SWORD
  boss_max*=SWORD_HP
  boss=boss_max
@@ -335,7 +342,7 @@ func land_orbital():
  foes.active.clear()
  foes.shells.clear()
  # It never lands the last blow, so every boss falls to the squad.
- if boss>0: boss=maxf(1,boss-ORBITAL_BOSS)
+ if boss>0 and not armored(): boss=maxf(1,boss-ORBITAL_BOSS)
 
 func tick_powers(dt:float):
  if not hazards: return
@@ -894,6 +901,7 @@ var rush_lane:=1
 func lined_up(foe:Foes.Foe)->bool: return absf(stand()-Foes.lane_at(foe.x))<=Foes.LINED_UP
 const MARK_FROM:=175.0
 const RUNNER_FROM:=118.0
+const OVER_FROM:=165.0 # where overdrive reaches a runner
 # Stored in a recording when a tap on the front line calls everyone back.
 const RELEASE:=254
 # From here on it is a power-up: its place in the lane, the right lane after the left.
@@ -1022,7 +1030,7 @@ func burst_well():
   boss_push=clampf(boss_y-BOSS_START,0,WELL_PUSH)
   boss_y=maxf(BOSS_START,boss_y-WELL_PUSH)
   # It never lands the last blow.
-  boss=maxf(1,boss-boss_max*WELL_BITE)
+  if not armored(): boss=maxf(1,boss-boss_max*WELL_BITE)
  boost=REPULSE_TIME
  if belt: sync_targets()
 
@@ -1146,6 +1154,7 @@ func cache_window()->CacheWindow:
 func has_target()->bool:
  # Everyone holds their fire: he does not move any more.
  if is_down(): return false
+ if armored() and aim_lane()==1 and head>=threats.size() and foes.active.is_empty(): return false
  # She fires as soon as anyone is on the bridge. Rounds that fall short do no harm.
  if fierce and (head<threats.size() or not foes.active.is_empty()): return true
  if fierce and marked_foe(): return true
@@ -1254,7 +1263,7 @@ func shoot():
   impact_count=hit
   close_gaps()
   damage = maxi(0,damage-ceili(hit*toughness())) if assault else damage-hit
-  if boss > 0 and not is_down():
+  if boss > 0 and not is_down() and not armored():
    damage+=roundi(damage*rails*RAIL_PERCENT/100.0)
    # Her railgun pierces boss armor, making up for a skill without damage.
    if stages>1 and hero==Hero.NYX: damage=roundi(damage*RAILGUN)
@@ -1333,6 +1342,14 @@ func tick(dt: float):
  tick_well(dt)
  tick_powers(dt)
  if drops: cores.tick(self,dt)
+ # Overdrive: no runner gets past her stream of fire.
+ if fair and hero==Hero.VEGA and boost>0:
+  for foe in foes.active.duplicate():
+   if foe.kind!=Foes.Kind.RUNNER or foe.y<OVER_FROM: continue
+   foes.active.erase(foe)
+   foes.burst(2,foe.x,foe.y,time,false)
+   kills+=1
+   if marked==foe.id: marked=-1
  if opening==Opening.NONE:
   tick_foes(dt)
   tick_obstacle()

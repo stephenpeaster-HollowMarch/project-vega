@@ -190,6 +190,7 @@ func describe(game)->Dictionary:
   state.shop=b.shop
   state.guns=b.guns
   state.drops=b.drops
+  state.fair=b.fair
   state.opening=b.opened_as
   state.manual=b.manual
   state.foes=b.foes.snapshot()

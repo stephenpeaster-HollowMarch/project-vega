@@ -11,12 +11,13 @@ const GREEN:=Color("7dff9a")
 const VIOLET:=Color("d79bff")
 # Page: title, then rows of [text, tint, action, value].
 const PAGES:={
- "home":["DEV MENU",[["Comment",BLUE,"comment",0],["Spawn",GOLD,"page:spawn",0],["Waves",GREEN,"page:wave",0],["Bosses",RED,"page:boss",0],["Fill all",VIOLET,"fill",0],["Back",Color.WHITE,"close",0]]],
+ "home":["DEV MENU",[["Comment",BLUE,"comment",0],["Spawn",GOLD,"page:spawn",0],["Waves",GREEN,"page:wave",0],["Bosses",RED,"page:boss",0],["Sounds",BLUE,"page:sound",0],["Fill all",VIOLET,"fill",0],["Back",Color.WHITE,"close",0]]],
  "spawn":["SPAWN",[
   ["Raider horde",RED,"spawn",0],["Mortar walker",RED,"spawn",1],["Bomb runner",RED,"spawn",2],["Laser gates",RED,"spawn",3],["War train",RED,"spawn",4],
   ["Hazard barrel",RED,"spawn",5],["Bursting reactor",RED,"spawn",6],["Soldier cage",GOLD,"spawn",7],["Double cage",GOLD,"spawn",8],["Heart",GREEN,"spawn",9],
   ["Skill orb",VIOLET,"spawn",10],["Gem",BLUE,"spawn",11],["Power gates",VIOLET,"spawn",12],
   ["Fire core",GOLD,"spawn",13],["Lightning core",GOLD,"spawn",14],["Rocket core",GOLD,"spawn",15]]],
+ "sound":["MORTAR SOUND",[["Deep thump",GREEN,"mortar",0],["Robot cannon",GREEN,"mortar",1],["Plasma shot",GREEN,"mortar",2],["Howitzer",GREEN,"mortar",3],["Old one",Color.WHITE,"mortar",4]]],
  "wave":["WAVES",[["Wave 1",GREEN,"wave",0],["Wave 2",GREEN,"wave",1],["Wave 3",GREEN,"wave",2],["She goes down",RED,"fall",0]]],
  "boss":["BOSSES",[["Dreadnought",RED,"page:dread",0],["Hive Queen",VIOLET,"page:queen",0],["Thresher",GOLD,"page:thresher",0]]],
  "dread":["DREADNOUGHT",[["Whole fight",RED,"boss",0],["Sword phase",GREEN,"sword",0],["Final blow",GREEN,"film",0],["Twin lasers",GREEN,"move",3],["Missile rain",GREEN,"move",0],["Visor laser",GREEN,"move",1],["Cannon volley",GREEN,"move",2],["All three",GREEN,"move",-1]]],
@@ -41,8 +42,8 @@ func open():
 func rows()->Array: return PAGES[page][1]
 
 # One list, tighter when it is long. The way back is its last row.
-func pitch()->float: return 76.0 if rows().size()<=6 else 54.0 if rows().size()<=13 else 46.0
-func top()->float: return 330.0 if rows().size()<=6 else 150.0 if rows().size()<=13 else 136.0
+func pitch()->float: return 76.0 if rows().size()<=7 else 54.0 if rows().size()<=13 else 46.0
+func top()->float: return 330.0 if rows().size()<=7 else 150.0 if rows().size()<=13 else 136.0
 func cell(i:int)->Rect2: return Crt.row(top(),pitch(),i)
 func back()->Rect2: return cell(rows().size())
 func count()->int: return rows().size()+int(page!="home")
@@ -93,5 +94,5 @@ func _draw():
  Crt.title(self,PAGES[page][0],(200.0 if n<=6 else 70.0)-preload("res://src/tall.gd").spare*.4,64 if n<=6 else 50)
  for i in n:
   var row:Array=rows()[i]
-  Crt.item(self,cell(i),row[0],">" if row[2].begins_with("page:") else "",row[1],38 if n<=6 else 25,i==picked,clock)
- if page!="home": Crt.item(self,back(),"Back","",Color.WHITE,38 if n<=6 else 25,picked==n,clock)
+  Crt.item(self,cell(i),row[0],">" if row[2].begins_with("page:") else "",row[1],38 if n<=7 else 25,i==picked,clock)
+ if page!="home": Crt.item(self,back(),"Back","",Color.WHITE,38 if n<=7 else 25,picked==n,clock)

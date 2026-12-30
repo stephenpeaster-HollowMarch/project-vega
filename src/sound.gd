@@ -140,6 +140,14 @@ func jackpot(b):
  paid_until=age
 var last_ring:=0.0
 
+# The mortar's shot: DEV, Sounds, has them all until one is chosen. The last is the old one.
+const MORTARS:=["mortar_a","mortar_b","mortar_c","mortar_d","mortar"]
+const MORTAR_LOUD:=[-3,-3,-3,-3,-9]
+var mortar:=3
+func shell_lands(hurt:bool):
+ if mortar==4: play("boom",-6 if hurt else -16,1.0,.08)
+ else: play("mortar_hit",-3 if hurt else -8,1.0,.07)
+
 # A new line cuts off the last one.
 func cut_off(names:Array):
  for voice in voices:
@@ -345,7 +353,7 @@ func listen(b):
   seen.orbital=b.orbital_at
   play("orbital",-2)
   duck=9
- if b.foes.shells.size()>seen.shells: play("mortar",-9)
+ if b.foes.shells.size()>seen.shells: play(MORTARS[mortar],MORTAR_LOUD[mortar],1.0,.05)
  seen.shells=b.foes.shells.size()
  # A runner sets out: three bells, lower for the left lane, higher for the right.
  for foe in b.foes.active:
@@ -355,7 +363,8 @@ func listen(b):
  for event in b.foes.blasts:
   if event.at<=seen.blast: continue
   seen.blast=event.at
-  play("boom",-6 if event.hurt and b.wounds>0 else -16,1.0,.08)
+  if event.kind==0: shell_lands(event.hurt and b.wounds>0)
+  else: play("boom",-6 if event.hurt and b.wounds>0 else -16,1.0,.08)
   # Something on the belt that should have been left alone.
   if event.kind in [4,5] and event.hurt:
    play("trap",-3)
