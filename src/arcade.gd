@@ -575,16 +575,14 @@ func draw_stick():
  var size:=k*24.5*(1+.07*lean.y)
  # The screen is behind it, so its shadow falls toward us.
  for s in 5: glow(foot+Vector2(lean.x*(6+7*s),10+11*s)*k,Vector2(20+3*s,11)*k,Color(0,0,0,.34-.05*s))
- var side:=(ball-foot).normalized().orthogonal()*7*k
- for s in 6:
-  var a:=lerpf(-1,1,s/6.0)
-  var b:=lerpf(-1,1,(s+1)/6.0)
-  var tone:Color=[Color("3a3842"),Color("6d6a78"),Color("a5a2b0"),Color("6d6a78"),Color("45434e"),Color("2b2a32")][s].lerp(screen_tint(),.16)
-  pen.draw_colored_polygon(PackedVector2Array([foot+side*a,foot+side*b,ball+side*b*.9,ball+side*a*.9]),tone)
+ # The worn steel shaft, round by the light painted on it.
+ var side:=(ball-foot).normalized().orthogonal()*7.2*k
+ var cut:=PackedVector2Array([Vector2(204,158),Vector2(276,158),Vector2(276,2),Vector2(204,2)])
+ for s in 4: cut[s]/=KNOB.get_size()
+ pen.draw_polygon(PackedVector2Array([foot-side,foot+side,ball+side*.9,ball-side*.9]),PackedColorArray([Color.WHITE]),cut,KNOB)
  # While there is a choice to make, it asks for a hand.
  if picking and not held and press_at<0: glow(ball,Vector2.ONE*(46+10*sin(clock*4))*k,Color(.55,.85,1,.22+.10*sin(clock*4)))
  pen.draw_texture_rect_region(KNOB,Rect2(ball-Vector2.ONE*size,Vector2.ONE*size*2),Rect2(0,0,160,160))
- pen.draw_texture_rect_region(KNOB,Rect2(ball-Vector2.ONE*size,Vector2.ONE*size*2),Rect2(160,0,160,160),screen_tint())
 
 func harden(value:int):
  level=value
@@ -768,9 +766,7 @@ func draw_cabinet():
   # It lights up for a coin, and to confirm the letters.
   var lit:=paid() or typing or show==Show.DIVE
   if lit: glow(hit,Vector2(90,56)*near*(1+.08*beat),Color(.25,1,.25,.55+.35*beat))
-  if not lit:
-   for s in 4: glow(hit+Vector2(0,26+10*s)*near,Vector2(58-3*s,16)*near,Color(0,0,0,.30-.05*s))
-  push_button(Rect2(hit-Vector2(58,54)*near,Vector2(116,102)*near),lit)
+  push_button(Rect2(hit-Vector2(72.8,62.4)*size,Vector2(145.6,124.8)*size),lit)
  if show in [Show.BOARD,Show.MENU] and far>.9:
   if not (typing or show==Show.MENU and press_at>=0): draw_chips()
   if not typing and not paid():

@@ -3,6 +3,12 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 29, 10:06 PM
+- Fire weapon: a real stream of filmed fire that flies down the road between the enemies and turns to smoke. Whoever it hits keeps burning for a moment
+- Explosions of runners, shells and traps: filmed rolling fire with dark smoke. They stand in the world now
+- Danger ring: strong red, turning faster, and she stands inside it, with the front half passing in front of her
+- The game downloads a little faster
+
 ## December 29, 9:51 PM
 - New score show: the score races up in solid gold, the rank stamps in, then everything crumbles into a flood of real 3D coins. They pile up on the road and fly into her
 - One bell for every coin she catches
