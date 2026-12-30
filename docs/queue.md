@@ -145,6 +145,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
     - d. The ONE animation he sees most: Vega running and shooting, seen from behind. Two versions the playbook's way, checked moving in the real game.
     - e. Video from the game: today's, A, B at full speed, A and B at half speed. One pop-up, the recommended first, with "Something is off".
       d BUILT, switched off (film.gd stance "a" or "b"): she stands and fires 75 % of the time, so it is the firing stance, not the run. A planted, B from the hip. e: the video is with him.
+    - HIS ANSWER, December 30: "I like her current neutral stance, which allows her to move around, and I like the over-the-shoulder carry. Did I ask you to change this?" A and B are DROPPED. KEEP her neutral stance, how she moves and the over-the-shoulder carry. If she is ever redrawn: the SAME pose and motion, only a better drawing, and only after he says yes.
     - NO SECOND ANIMATION before he has picked the first.
 
 Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798598528599-4.
