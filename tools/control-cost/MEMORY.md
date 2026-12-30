@@ -53,3 +53,31 @@ on the last return, insufficient to explain the whole increase.
 Repeat with audio processing active and compare equivalent durations
 with the inspector detached to isolate harness effects before calling
 this a game leak. This is not a physical phone memory measurement.
+
+## Use running audio for the repeat-play baseline
+
+Reuse the same export and environment above, changing only the audio mode
+for the second launch. Keep suspension as a separate stress case.
+
+```bash
+AUDIO_PROBE=observe node "$t/run.cjs" "$d/build/web" >build/active.jsonl 2>build/active.log
+python3 "$t/audio_report.py" build/repeat.jsonl build/repeat.log build/active.jsonl build/active.log
+```
+
+The audio clock advanced at all 96 checkpoints. Each victory matched
+the suspended test at 283.38 seconds and 278 recruits. The earlier
+suspended run used the suspension shim but predates clock logging.
+The active run also recorded process categories. Values are PSS in MiB.
+
+| Menu | Suspended total | Active total | Active renderer | Active GPU | Active audio service |
+|---|---:|---:|---:|---:|---:|
+| 1 | 3724.12 | 2394.07 | 1127.18 | 1115.82 | 23.14 |
+| 2 | 5274.08 | 2515.77 | 1236.73 | 1128.75 | 23.11 |
+| 3 | 6722.58 | 2489.48 | 1209.71 | 1130.64 | 23.07 |
+
+The roughly 1.5 GiB per return growth did not recur with audio running.
+The active session added 122 MiB then released 26 MiB between menus.
+Sampled peaks still rose from 2461 to 2619 to 2712 MiB. JS heap usage
+at menu increased from 67 to 136 MiB. Check retained JS with inspector
+logging disabled before attributing that growth to game code. One pair
+of desktop sessions cannot establish the cause or predict phone usage.

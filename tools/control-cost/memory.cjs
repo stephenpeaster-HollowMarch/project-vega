@@ -20,10 +20,13 @@ module.exports=async function(browser,page,cdp){
     pending=pending.then(async()=>{
       const {processInfo}=await proc.send('SystemInfo.getProcessInfo')
       let pss=0
-      for(const {id} of processInfo){
+      const byType={}
+      for(const {id,type} of processInfo){
         try {
           const info=fs.readFileSync('/proc/'+id+'/smaps_rollup','utf8')
-          pss+=Number(info.match(/^Pss:\s+(\d+)/m)[1])
+          const kib=Number(info.match(/^Pss:\s+(\d+)/m)[1])
+          pss+=kib
+          byType[type]=(byType[type]||0)+kib
         } catch(e){
           if(!['ENOENT','ESRCH'].includes(e.code)) throw e
           pss=null
@@ -31,8 +34,8 @@ module.exports=async function(browser,page,cdp){
         }
       }
       const heap=await cdp.send('Runtime.getHeapUsage')
-      const wasm=await page.evaluate(()=>window.wasmCapacity)
-      console.log(JSON.stringify({sample,pss,wasm,js:heap.usedSize,backing:heap.backingStorageSize}))
+      const [wasm,audio]=await page.evaluate(()=>[window.wasmCapacity,window.audioSample?.()])
+      console.log(JSON.stringify({sample,pss,byType,wasm,audio,js:heap.usedSize,backing:heap.backingStorageSize}))
     })
   })
   return async()=>{

@@ -34,7 +34,8 @@ server.listen(0,'127.0.0.1',async()=>{
       window.AudioContext=class extends Native {
         constructor(...args){
           super(...args)
-          this.onstatechange=()=>console.log('BBSTATE',this.state)
+          window.audioSample=()=>[this.state,this.currentTime]
+          this.addEventListener('statechange',()=>console.log('BBSTATE',this.state))
           if(suspend) this.suspend()
         }
         resume(){return suspend ? Promise.resolve() : super.resume()}
