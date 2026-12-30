@@ -3,7 +3,7 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
-## December 30, 10:25 AM
+## December 30, 10:12 AM
 - Hive Queen: her beams, acid and dive are crimson instead of green, and the red circles stay until the danger is over
 - No more fire explosion on you from blows that are not fire, like claws, saws and acid
 - Dreadnought, second phase: 25% more health on Medium, 50% more on Hard
