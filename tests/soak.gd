@@ -28,6 +28,11 @@ func _init():
   b.wears=n%3==0
   b.rally=n%2==0
   b.warded=n%2==0
+  b.elites=n%3!=0
+  if b.elites:
+   b.recruits=12
+   b.heavies.join(b,0,1+n%3)
+   b.heavies.join(b,1,1+n%4)
   b.shop=n%3!=1
   var sturdy:bool=n%5<3 # most runs keep her alive to see all three waves
   var next:=0.0

@@ -116,6 +116,7 @@ var lesson=preload("res://src/lesson.gd").new()
 var freeze_view=preload("res://src/freeze_view.gd").new()
 var pending_mark:=-1
 var pending_spot:=-1
+var pending_volley:=-1 # which kind of special soldiers fires together
 var pending_release:=false
 var pending_pick:=-1 # a tapped power-up, by its place on the belts
 # The last change of target, for the call-out, and where the finger was.
@@ -193,6 +194,7 @@ func begin_run():
  b.rally=b.fierce
  b.walks_in=b.fierce
  b.warded=b.fierce
+ b.elites=b.fierce
  b.unbeaten=dev.no_defeat
  if battlefield: battlefield.follow(270,10)
  x = 270
@@ -337,6 +339,7 @@ func dev_spawn(what:int):
    b.obstacle.begin(2 if what==4 else mini(b.stage,1),now,randi())
   12: b.coins=maxi(b.coins,90); b.gate_no=0; b.powers.draw(randi()); b.powers.fair(b.coins,b.stage); b.cleared_at=now-b.rest(); b.stage_from=now+b.GATE_REST; b.boss_at=maxf(b.boss_at,b.stage_from+10)
   13,14,15: b.cores.clear(); b.cores.drop(b,what-13,270,230)
+  16,17: b.heavies.join(b,what-16)
   _: dev_pickup(what)
 
 func dev_pickup(what:int):
@@ -618,6 +621,7 @@ func select(index: int):
  b.rally=b.fierce
  b.walks_in=b.fierce
  b.warded=b.fierce
+ b.elites=b.fierce
  b.unbeaten=dev.no_defeat
  playing = false
  x = 270
@@ -687,7 +691,9 @@ func _physics_process(dt):
    var picked:=place>Battle.PICK and place<=Battle.RELEASE
    if place==0 and pending_release: place=Battle.RELEASE+1
    if pending_spot>=0: place=Battle.PLACES+pending_spot+1
+   if pending_volley>=0: place=b.heavies.TAP+pending_volley+1
    pending_spot=-1
+   pending_volley=-1
    pending_mark=-1
    pending_release=false
    pending_pick=-1
@@ -696,6 +702,7 @@ func _physics_process(dt):
     var had:int=b.cracks
     b.mark(place-1)
     if b.cracks>had: shoot_spot()
+   elif place==b.heavies.TAP+1 or place==b.heavies.TAP+2: b.mark(place-1)
    elif place>0:
     b.mark(place-1)
     var chosen=b.marked_foe()

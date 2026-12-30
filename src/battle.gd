@@ -65,6 +65,9 @@ var guns:=false # off for older recordings
 # Big robots drop weapon cores, and the third wave has its own killers. Off for older recordings.
 var drops:=false
 var cores:=preload("res://src/cores.gd").new()
+# Laser and mortar soldiers in the squad. Off for older recordings.
+var elites:=false
+var heavies:=preload("res://src/heavies.gd").new()
 # He cannot be hurt again before he really attacks, and overdrive takes runners
 # down by itself. Off for older recordings.
 var fair:=false
@@ -719,6 +722,7 @@ func advance_stage():
  # Barrels belong to the second wave alone. Its killers come at full pace.
  if hazards and fierce and stage==2: belt.trap_every=tune.traps+1
  cores.clear()
+ heavies.clear()
  if drops and stage==2: foes.begin(stage_from,killer_pace())
  if hazards and stage==1:
   foes.begin(stage_from,tune.pace)
@@ -1072,6 +1076,9 @@ static func special_foe(foe:Foes.Foe)->bool: return foe.kind in [Foes.Kind.WALKE
 static func can_mark(foe:Foes.Foe)->bool: return special_foe(foe) and foe.y>=(MARK_FROM if hangs_back(foe) else RUNNER_FROM)
 
 func mark(index:int):
+ if elites and index>=heavies.TAP and index<heavies.TAP+2:
+  heavies.volley(self,index-heavies.TAP)
+  return
  if index>=PLACES and index<RELEASE and aiming():
   poke(index-PLACES)
   return
@@ -1572,6 +1579,7 @@ func tick(dt: float):
  tick_well(dt)
  tick_powers(dt)
  if drops: cores.tick(self,dt)
+ if elites: heavies.tick(self,dt)
  # Overdrive or a weapon core: no runner gets past her fire.
  if fair and hero==Hero.VEGA and boost>0 or bites and cores.arm>=0:
   for foe in foes.active.duplicate():

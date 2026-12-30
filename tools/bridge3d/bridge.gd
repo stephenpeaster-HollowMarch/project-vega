@@ -1467,8 +1467,12 @@ func brace_squad(battle:Battle,t:float):
   push.z=minf(push.z,4.2)
   shoved[i]=push
 
+const Heavies:=preload("res://stage/heavies.gd")
+var heavies:Heavies
 func sync_allies(b:Battle,formation,t:float):
  last_formation=formation
+ if not heavies: heavies=Heavies.new(self)
+ heavies.muster(b)
  var count:=mini(b.recruits,ALLIES_SHOWN)
  allies.visible_instance_count=count
  if count==0: return
@@ -1486,7 +1490,7 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+11]=pos.z
   packed[base+12]=maxf(formation.jogging[rank],hurry[i])
   packed[base+13]=fposmod(formation.stride[rank]+hurry[i]*t*1.7+i*.37+t*.035*sin(i*7.31),1.0)
-  packed[base+14]=i
+  packed[base+14]=i+64*int(heavies.kinds.get(i,0))
   # Allies may crowd the commander. Anyone in front of her turns see-through.
   packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero.position.x)))
   packed[base+15]=minf(maxf(packed[base+15],.34),1-.42*endangered(pos))
@@ -1498,6 +1502,7 @@ func sync_allies(b:Battle,formation,t:float):
   base+=16
  buffers[1]=packed
  allies.buffer=packed
+ heavies.sync(b,self,t)
 
 # INTERLOCKED, NEVER PASTED ON (Stephen, December 30). The raiders are painted far
 # to near and leave no depth behind. While there is fire or a blast on the road

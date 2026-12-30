@@ -35,18 +35,21 @@ varying vec2 across; // where on the body, from its middle
 
 void vertex() {
  across = vec2(UV.x * 2.0 - 1.0, 0.9 - 1.8 * UV.y);
- float unit = friendly ? INSTANCE_CUSTOM.z : newest - float(INSTANCE_ID);
+ // The squad's sheet: rifleman, laser soldier, mortar soldier, two rows each.
+ float sort_of = friendly ? floor(INSTANCE_CUSTOM.z / 64.0) : 0.0;
+ float unit = friendly ? INSTANCE_CUSTOM.z - 64.0 * sort_of : newest - float(INSTANCE_ID);
  float seed = fract(sin(unit * 12.9898) * 43758.547);
  float phase = friendly ? INSTANCE_CUSTOM.y : fract(seed + clock * 1.25);
  float frame = floor(fract(phase) * 8.0);
  float row = friendly ? INSTANCE_CUSTOM.x : 0.0;
  joy = 0.0;
- if (friendly && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) joy = step(seed * 0.35, glee) * step(glee, glee_end - seed * 0.7);
+ if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) joy = step(seed * 0.35, glee) * step(glee, glee_end - seed * 0.7);
  if (joy > 0.5) {
   row = step(0.5, fract(seed * 7.3));
   frame = floor(fract(clock * mix(1.75, 2.1, row) + seed * 5.0) * 8.0);
  }
- UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) * 0.5 : UV.y);
+ if (friendly && joy < 0.5) UV = vec2((UV.x + frame) / 8.0, (UV.y + row + 2.0 * sort_of) / 6.0);
+ else UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) * 0.5 : UV.y);
  // Face the camera's fixed pitch. The sheets keep 9.4% below the soles.
  float h = VERTEX.y - 0.094;
  shade = UV2.x;
