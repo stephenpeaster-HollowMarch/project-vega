@@ -82,6 +82,7 @@ func show_frame(name:String,index:int,kick:=0.0):
  paint.set_shader_parameter("rect",cut)
  paint.set_shader_parameter("sway",Vector2(0,1))
  paint.set_shader_parameter("fine",2.0)
+ paint.set_shader_parameter("plait",Vector4.ZERO)
  # Recoil presses her down and back a touch. The boots stay put.
  paint.set_shader_parameter("box",Vector4(frame[4]*unit,-(frame[5]+frame[3])*unit,frame[2]*unit,frame[3]*unit*(1-.012*kick)))
  paint.set_shader_parameter("glow",kick)
@@ -117,51 +118,36 @@ func stand_proud(effort:float)->bool:
  show_frame("back",step)
  return true
 
-# Her stance while she fires (docs/animation-method.md): every pose drawn from the
-# master picture, held for its own time. Between two drawings she leans on
-# towards the next one, so nothing jumps. Empty: the old film frames.
-var stance:=""
+# Her neutral stance, the one Stephen likes, drawn sharp from her master picture.
+# One drawing of her body and one of her braid. The braid swings and she breathes
+# in the same rhythm as the film frames it replaces. Off: the film frames.
+var sharp:=false
 var stance_sheet:Texture2D
-var stance_data:Dictionary={}
+var stance:Dictionary={}
+const SWING:=2.0 # seconds there and back
 func stand(now:float,kick:float)->bool:
- if stance=="" or who!="vega": return false
+ if not sharp or who!="vega": return false
  if stance_sheet==null:
   stance_sheet=load("res://stage/vega_stance.png")
-  stance_data=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_stance.json"))
- var clip:Dictionary=stance_data[stance]
- var many:int=clip.beat.size()
- var whole:=0.0
- for beat in clip.beat: whole+=beat
- var t:=fposmod(now*60,whole)
- var i:=0
- while t>=clip.beat[i]:
-  t-=clip.beat[i]
-  i+=1
- # Where her head is right now, on a round path through all poses.
- var f:float=t/clip.beat[i]
- var a:=i if f>=.5 else posmod(i-1,many)
- var half_a:float=clip.beat[a]*.5
- var half_b:float=clip.beat[(a+1)%many]*.5
- var u:float=(t-half_a)/(half_a+half_b) if f>=.5 else (t+half_a)/(half_a+half_b)
- var points:=[]
- for k in 4:
-  var at:Array=clip.path[posmod(a-1+k,many)]
-  points.append(Vector2(at[0],at[1]))
- var goal:Vector2=points[1].cubic_interpolate(points[2],points[0],points[3],clampf(u,0,1))
- var frame:Array=clip.at[i]
- var unit:float=TALL/PIXELS*frame[6]
- var size:=Vector2(stance_data.size[0],stance_data.size[1])
- var is_at:=Vector2(clip.heads[i][0],clip.heads[i][1])
- var tall:=clampf(goal.y/is_at.y,.95,1.05)*(1-.008*kick)
- var lean:=clampf(goal.x/goal.y-is_at.x/is_at.y,-.09,.09)
+  stance=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_stance.json"))
+ var unit:float=TALL/float(stance.tall)
+ var size:=Vector2(stance.size[0],stance.size[1])
+ var at:Array=stance.body
+ var plait:Array=stance.braid
+ var turn:=now*TAU/SWING
+ var root_swing:=.5-.5*cos(turn)
+ var tip_swing:=.5-.5*cos(turn-.95)
+ var breath:=1-.011*root_swing-.010*kick
  paint.set_shader_parameter("sheet",stance_sheet)
- paint.set_shader_parameter("rect",Vector4(frame[0]/size.x,frame[1]/size.y,frame[2]/size.x,frame[3]/size.y))
- paint.set_shader_parameter("box",Vector4(frame[4]*unit,-(frame[5]+frame[3])*unit,frame[2]*unit,frame[3]*unit))
- paint.set_shader_parameter("sway",Vector2(lean,tall))
+ paint.set_shader_parameter("rect",Vector4(at[0]/size.x,at[1]/size.y,at[2]/size.x,at[3]/size.y))
+ paint.set_shader_parameter("box",Vector4(at[4]*unit,-(at[5]+at[3])*unit,at[2]*unit,at[3]*unit))
+ paint.set_shader_parameter("plait",Vector4(plait[0]/size.x,plait[1]/size.y,plait[2]/size.x,plait[3]/size.y))
+ paint.set_shader_parameter("plait_at",Vector4((plait[4]-at[4])/at[2],(plait[5]-at[5])/at[3],plait[2]/float(at[2]),plait[3]/float(at[3])))
+ paint.set_shader_parameter("bend",Vector2(-root_swing,-tip_swing)*118.0/at[2])
+ paint.set_shader_parameter("sway",Vector2(.004*sin(turn),breath))
  paint.set_shader_parameter("fine",4.0)
  paint.set_shader_parameter("glow",kick)
- var end:=Vector2(clip.tips[i][0],clip.tips[i][1])*unit
- tip=Vector3(end.x+lean*end.y,end.y*tall,TIPS[who][0].z)
+ tip=Vector3(stance.tip[0]*unit,stance.tip[1]*unit*breath,TIPS[who][0].z)
  return true
 
 func enter(next:String):

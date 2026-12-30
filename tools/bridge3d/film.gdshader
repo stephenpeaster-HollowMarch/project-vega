@@ -8,6 +8,9 @@ uniform vec4 box;  // left, bottom, width and height on the ground, in metres
 uniform float glow;
 uniform float fine = 2.0; // larger drawings need softer steps
 uniform vec2 sway = vec2(0.0, 1.0); // between two drawings: how far she leans on, how tall she is
+uniform vec4 plait; // her braid, its own drawing in the sheet, none when empty
+uniform vec4 plait_at; // where it hangs, in parts of her picture
+uniform vec2 bend; // how far its root and its tip swing
 uniform float burn; // white-hot at the moment of a direct hit
 uniform vec3 heat : source_color;
 uniform vec4 surge : source_color;
@@ -31,6 +34,14 @@ void vertex() {
  lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);
  hue = cast;
 }
+vec4 braid(vec2 p, vec2 gx, vec2 gy) {
+ float s = clamp((p.y - plait_at.y) / plait_at.w, 0.0, 1.0);
+ float off = mix(bend.x, bend.y, s) * pow(s, 1.25);
+ float down = s * (1.0 + 0.30 * abs(mix(bend.x, bend.y, s)) * s);
+ vec2 q = vec2((p.x - off - plait_at.x) / plait_at.z, down);
+ if (p.y < plait_at.y || q.x < 0.0 || q.x > 1.0 || q.y > 1.0) return vec4(0.0);
+ return textureGrad(sheet, plait.xy + q * plait.zw, gx, gy);
+}
 void fragment() {
  if (shade > 0.5) {
   float soft = textureLod(sheet, UV, 2.0 + 0.5 * clamp(rise, 0.0, 4.0)).a;
@@ -38,6 +49,12 @@ void fragment() {
   ALPHA = soft * mix(0.74, 0.40, smoothstep(0.0, 1.6, rise));
  } else {
  vec4 c = texture(sheet, UV);
+ if (plait.z > 0.0) {
+  vec2 p = (UV - rect.xy) / rect.zw;
+  c.rgb *= 1.0 - 0.30 * braid(p + vec2(0.030, -0.006), dFdx(UV), dFdy(UV)).a;
+  vec4 over = braid(p, dFdx(UV), dFdy(UV));
+  c = vec4(mix(c.rgb, over.rgb, over.a), max(c.a, over.a));
+ }
  // Muzzle light warms the side that faces it.
  ALBEDO = c.rgb + heat * glow * c.rgb * 0.8;
  ALBEDO = mix(ALBEDO, vec3(1.0, .86, .82), burn);
