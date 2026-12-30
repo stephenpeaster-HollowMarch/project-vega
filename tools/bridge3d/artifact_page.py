@@ -13,6 +13,34 @@ s=s.replace('<script src="index.js"></script>','''<script>
   return Math.max(.5, Math.min(density, window.belleSharp * 960 / tall));
  } });
  const real = window.fetch.bind(window);
+ // The recorder, see docs/optimization.md: when each step of the start was
+ // done, and every frame of a fight. Only for the owner, on the owner's devices.
+ const marks = [['page', performance.now()]];
+ const slow = [];
+ const device = { agent: navigator.userAgent, screen: innerWidth + 'x' + innerHeight, density, cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0, line: (navigator.connection || {}).effectiveType || '' };
+ try { new PerformanceObserver((list) => { for (const e of list.getEntries()) if (slow.length < 600) slow.push([Math.round(e.startTime), Math.round(e.duration), (e.scripts || []).slice(0, 3).map((s) => [s.invoker, s.sourceFunctionName, Math.round(s.duration)].join(' ').slice(0, 90))]); }).observe({ type: PerformanceObserver.supportedEntryTypes.includes('long-animation-frame') ? 'long-animation-frame' : 'longtask', buffered: true }); } catch (error) {}
+ let drawer = null, sent = 0;
+ const run = Date.now();
+ const save = (body) => { const n = ++sent; if (drawer && n <= 80) drawer.doc('traces/' + run + '-' + String(n).padStart(2, '0')).set({ ...body, device, at: new Date().toISOString() }).catch(() => {}); };
+ window.belleTrace = {
+  on: false,
+  mark(name) { marks.push([name, performance.now()]); },
+  put(json, frames) { const body = JSON.parse(json); body.page_ms = performance.now(); body.slow = slow.splice(0); body.frames = frames; save(body); },
+  begin() { try { navigator.wakeLock.request('screen').then((l) => { window.belleTrace.awake = l; }, () => {}); } catch (error) {} },
+  done() { if (window.belleTrace.awake) window.belleTrace.awake.release().catch(() => {}); const t = document.getElementById('bbToast'); if (t) { t.textContent = 'Speed test done. Thank you!'; t.classList.add('on', 'ok'); setTimeout(() => t.classList.remove('on'), 6000); } },
+ };
+ for (const name of ['instantiate', 'instantiateStreaming']) {
+  const before = WebAssembly[name];
+  if (before) WebAssembly[name] = (...all) => { window.belleTrace.mark('compile'); const out = before.apply(WebAssembly, all); out.then(() => window.belleTrace.mark('compiled'), () => {}); return out; };
+ }
+ Promise.resolve(window.claude ? window.claude.use('user') : null).then((u) => u && u.isOwner()).then(async (mine) => {
+  if (mine !== true) return;
+  drawer = await store;
+  window.belleTrace.on = !!drawer;
+  const wait = () => { if (!marks.some((m) => m[0] === 'drawn')) return setTimeout(wait, 1000);
+   setTimeout(() => save({ kind: 'start', marks: marks.map((m) => [m[0], Math.round(m[1])]), total, fresh, slow: slow.splice(0) }), 4000); };
+  wait();
+ }).catch(() => {});
  const store = (window.claude ? window.claude.use('db') : Promise.resolve(null)).catch(() => null);
  // Playtest notes stay with this page instead of leaving for another server.
  async function saveComment(body) {
@@ -99,7 +127,7 @@ s=s.replace('<script src="index.js"></script>','''<script>
  // Everything starts to load at once, before the engine asks for it.
  const engine = typeof DecompressionStream === 'function' ? piece(PIECES.engine[0], PIECES.engine[1], PIECES.engine[0], true) : null;
  const game = Promise.all(PIECES.parts.map((p) => piece(p[0], p[1], p[0], true)));
- game.then(() => { window.belleLoad.marks.loaded = performance.now(); }).catch(() => {});
+ game.then(() => { window.belleLoad.marks.loaded = performance.now(); window.belleTrace.mark('loaded'); }).catch(() => {});
  if (engine) engine.catch(() => {});
  // What an update no longer uses makes room again, once the game is running.
  setTimeout(() => ask('readonly', (s) => s.getAllKeys()).then((keys) => {
@@ -113,10 +141,12 @@ s=s.replace('<script src="index.js"></script>','''<script>
    catch (error) { console.warn('Comment not saved', error); return new Response('{}', { status: 500 }); }
   }
   if (url.endsWith('index.pck')) {
+   window.belleTrace.mark('pack asked');
    const head = Uint8Array.from(atob(PIECES.head), (c) => c.charCodeAt(0));
    return new Response(new Blob([head, ...await game]), { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
   }
   if (url.endsWith('index.wasm')) {
+   window.belleTrace.mark('engine asked');
    const type = { status: 200, headers: { 'Content-Type': 'application/wasm' } };
    if (engine) return new Response((await engine).stream().pipeThrough(new DecompressionStream('gzip')), type);
    const halves = await Promise.all(['engine0.bin', 'engine1.bin'].map((p) => real(p).then((r) => r.arrayBuffer())));

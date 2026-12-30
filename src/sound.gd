@@ -200,7 +200,7 @@ func cut_off(names:Array):
   if voice.playing and voice.stream and names.any(func(n): return sample(n)==voice.stream): voice.stop()
 
 func play(name:String,volume:=0.0,pitch:=1.0,wobble:=.0):
- if muted or not is_inside_tree(): return
+ if muted or still or not is_inside_tree(): return
  if clock-float(last_play.get(name,-10.0))<float(GAPS.get(name,.03)): return
  last_play[name]=clock
  var pick:AudioStreamPlayer=voices[0]
@@ -219,6 +219,7 @@ func music(name:String):
  track=name
  if name!="" and not players[name].playing: players[name].play()
 
+var still:=false # only in the speed test: nothing plays at all
 func set_muted(value:bool):
  muted=value
  AudioServer.set_bus_mute(0,muted)
@@ -236,6 +237,8 @@ func _process(dt:float):
   if was<2.5 and ending>=2.5: hooray()
   if ending>3.4: ending=-1.0
  duck=move_toward(duck,0,dt*9)
+ for name in players:
+  if players[name].stream_paused!=still: players[name].stream_paused=still
  for name in players:
   var player:AudioStreamPlayer=players[name]
   if not player.playing: continue

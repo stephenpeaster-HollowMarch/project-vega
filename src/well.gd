@@ -11,6 +11,8 @@ var paint:=ShaderMaterial.new()
 var bolts=preload("res://src/bolts.gd").new()
 var centre:=Vector2.ZERO
 var wide:=0.0
+var left_out:=false # only in the speed test
+var no_bolts:=false
 
 func _init():
  show_behind_parent=true
@@ -65,3 +67,5 @@ func show_for(b,scene,muzzle:Vector2,playing:bool,goods:={},marks:=2000.0,her:=V
  paint.set_shader_parameter("open",opening(b))
  paint.set_shader_parameter("blast",after if after>=0 and after<AFTER else -1.0)
  paint.set_shader_parameter("clock",b.time)
+ if no_bolts: bolts.hide()
+ if left_out: hide()

@@ -2073,6 +2073,7 @@ func blow_up(b:Battle):
 var jet:RefCounted
 const Surge:=preload("res://stage/surge.gd")
 var power:Surge
+var no_storm:=false # only in the speed test
 # Seconds since a troop milestone, for her little jump. Negative is off.
 var hop:=-1.0
 # Light of a new power on her and the squad.
@@ -2159,6 +2160,8 @@ func sync(b:Battle,x:float,formation):
  if thresher: thresher.burn(siege,b.time)
  coins.sync(b,self,hero.position+Vector3.UP*3.1)
  if power: power.sync(b,self,her_muzzle(b))
+ if power and no_storm:
+  for layer in [power.behind,power.before,power.floor_marks]: layer.visible_instance_count=0
  lamps.sync(b,self,her_muzzle(b))
  brass.tick(b.time)
  siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint,barrier.paint]+barrier.steel+([thresher.paint] if thresher else [])+coins.inks()+brass.inks+troops.inks+([sword.paint] if sword else []))

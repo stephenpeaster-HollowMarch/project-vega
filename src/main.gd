@@ -27,6 +27,8 @@ var history := PackedByteArray()
 var pending_skill := false
 var pending_orbital:=false
 var quality=preload("res://src/quality.gd").new()
+var recorder=preload("res://src/recorder.gd").new()
+var speed_test=preload("res://src/speed_test.gd").new()
 var sound=preload("res://src/sound.gd").new()
 var slams=preload("res://src/slams.gd").new()
 var last_stand=preload("res://src/last_stand.gd").new()
@@ -273,6 +275,9 @@ func dev_choice(what:String,value:int):
  if what=="close": return
  dev_used=true
  match what:
+  "speed":
+   dev.hide()
+   speed_test.begin(self)
   "unbeaten":
    dev.no_defeat=not dev.no_defeat
    b.unbeaten=dev.no_defeat
@@ -414,6 +419,7 @@ func fit_screen():
  hud.queue_redraw()
 
 func _ready():
+ recorder.mark("ready")
  get_window().content_scale_aspect=Window.CONTENT_SCALE_ASPECT_KEEP_WIDTH
  get_viewport().size_changed.connect(fit_screen)
  display_font.base_font=ThemeDB.fallback_font
@@ -426,6 +432,7 @@ func _ready():
   battlefield = load("res://stage/bridge.gd").new()
   add_child(battlefield)
   quality.apply(get_viewport())
+ recorder.mark("stage")
 
  add_child(menu)
  menu.deploy.connect(func(): menu.hide(); select(0); steer(Vector2(270,700),true))
@@ -483,6 +490,8 @@ func _ready():
  if cabinet_menu: arcade.open_menu(0,level)
  sound.music("menu")
  fit_screen()
+ recorder.mark("built")
+ RenderingServer.frame_post_draw.connect(func(): recorder.mark("drawn"),CONNECT_ONE_SHOT)
 
 func play_again():
  menu.hide()
@@ -575,9 +584,14 @@ func _process(_dt):
  sound.hall=arcade.show in [arcade.Show.MENU,arcade.Show.BOARD,arcade.Show.CONTINUE]
  if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   feedback.frame(b)
-  if in_3d() and quality.frame(_dt,busy_us/1e6):
+  if recorder.wanted() and in_3d(): recorder.frame(self)
+  if in_3d() and not speed_test.on and quality.frame(_dt,busy_us/1e6):
    quality.apply(get_viewport())
    reactions.gunfire.density=quality.sparks()
+ else:
+  recorder.rest()
+  # A fight that is over is a calm moment to hand the rest over.
+  if recorder.many>120 and recorder.test=="" and recorder.wanted(): recorder.hand_over(self)
 
 var selected := 0
 var level:int=Battle.Level.MEDIUM
@@ -653,6 +667,7 @@ func _physics_process(dt):
     release_steering()
     cutscene.start(selected)
   if cutscene.holds(): return
+  speed_test.tick(self)
   if battlefield:
    if not steer_keys.is_empty():
     var climb:=int(steer_keys.has(KEY_DOWN) or steer_keys.has(KEY_S))-int(steer_keys.has(KEY_UP) or steer_keys.has(KEY_W))
@@ -1086,6 +1101,10 @@ func _input(e):
  take(e)
 
 func take(e):
+ # The speed test plays by itself. Only a tap on the bar at the top ends it.
+ if speed_test.on:
+  if e is InputEventScreenTouch and e.pressed and e.position.y<60: speed_test.finish(self)
+  return
  if e is InputEventKey and not e.pressed:
   steer_keys.erase(e.keycode)
  if e is InputEventScreenTouch: touch_seen=true
@@ -2340,6 +2359,7 @@ func sync_hud():
 
 func draw_hud():
  if not hud.visible: return
+ if speed_test.on: hud.draw_string(display_font,Vector2(0,112),speed_test.title(),HORIZONTAL_ALIGNMENT_CENTER,540,20,GOLD)
  sunbreak_header()
  sunbreak_controls()
 
@@ -2454,8 +2474,12 @@ func _draw():
    ko_at=battlefield.boss_focus
    ko_wide=maxf(70,battlefield.boss_reach)
   var blazing:bool=playing and b.result=="" and b.hero==Battle.Hero.VEGA and b.boost>0
+  dark_world.left_out=speed_test.off("screen")
+  well.left_out=dark_world.left_out
+  well.no_bolts=speed_test.off("sparks")
+  battlefield.no_storm=well.no_bolts
   dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4),battlefield.goods_shapes(b) if blazing else {},battlefield.marks_from() if blazing else 2000.0)
-  embers.visible=playing and b.result==""
+  embers.visible=playing and b.result=="" and not speed_test.off("sparks")
   embers.tick(b.time)
   well.show_for(b,battlefield,battlefield.on_glass(battlefield.muzzle_world(x,b.hero)),playing and b.result=="",battlefield.goods_shapes(b) if b.well_open() else {},battlefield.marks_from() if b.well_open() else 2000.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4))
   attacks.show_for(b,battlefield,playing and b.result=="")

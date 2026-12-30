@@ -6,6 +6,7 @@ const LAST:=.55 # seconds for daylight to come back
 const TEMPO:=2.5 # beats per second of the overdrive track
 var paint:=ShaderMaterial.new()
 var strength:=0.0
+var left_out:=false # only in the speed test
 
 func _init():
  show_behind_parent=true
@@ -22,7 +23,7 @@ static func pulse(since:float)->float: return pow(1-fposmod(since*TEMPO,1.0),2.4
 # goods: where every pickup is, see goods_shapes in bridge.gd. marks: the highest row with a floor mark.
 func show_at(since:float,left:float,hero:Vector2,goods:={},marks:=2000.0):
  strength=0.0 if left<=0 else minf(1,left/LAST)
- visible=strength>0
+ visible=strength>0 and not left_out
  if not visible: return
  paint.set_shader_parameter("hero",hero)
  for key in goods: paint.set_shader_parameter(key,goods[key])

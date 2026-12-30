@@ -18,7 +18,7 @@ const PAGES:={
   ["Skill orb",VIOLET,"spawn",10],["Gem",BLUE,"spawn",11],["Power gates",VIOLET,"spawn",12],
   ["Fire core",GOLD,"spawn",13],["Lightning core",GOLD,"spawn",14],["Rocket core",GOLD,"spawn",15]]],
  "sound":["MORTAR SOUND",[["Deep thump",GREEN,"mortar",0],["Robot cannon",GREEN,"mortar",1],["Plasma shot",GREEN,"mortar",2],["Howitzer",GREEN,"mortar",3],["Old one",Color.WHITE,"mortar",4]]],
- "wave":["WAVES",[["Wave 1",GREEN,"wave",0],["Wave 2",GREEN,"wave",1],["Wave 3",GREEN,"wave",2],["She goes down",RED,"fall",0]]],
+ "wave":["WAVES",[["Wave 1",GREEN,"wave",0],["Wave 2",GREEN,"wave",1],["Wave 3",GREEN,"wave",2],["She goes down",RED,"fall",0],["Speed test",GOLD,"speed",0]]],
  "boss":["BOSSES",[["Dreadnought",RED,"page:dread",0],["Hive Queen",VIOLET,"page:queen",0],["Thresher",GOLD,"page:thresher",0]]],
  "dread":["DREADNOUGHT",[["Whole fight",RED,"boss",0],["Sword phase",GREEN,"sword",0],["Final blow",GREEN,"film",0],["Twin lasers",GREEN,"move",3],["Missile rain",GREEN,"move",0],["Visor laser",GREEN,"move",1],["Cannon volley",GREEN,"move",2],["All three",GREEN,"move",-1]]],
  "queen":["HIVE QUEEN",[["Whole fight",VIOLET,"boss",1],["Sky dive",GREEN,"hive",0],["Acid rain",GREEN,"hive",1],["Laser drones",GREEN,"hive",2]]],
