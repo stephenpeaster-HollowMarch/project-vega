@@ -3,6 +3,12 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 3:02 PM
+- A recorder on your own devices: how long each step of the start takes, and every single frame of a fight. Only for you, guests are never recorded
+- New in the test menu: DEV, Waves, Speed test. The game plays the same scene 18 times by itself, each time with one suspect switched off, about two and a half minutes
+- After an update your phone now loads about 14 MB instead of the whole game
+- Nothing in the pictures or in the fight has changed
+
 ## December 30, 2:51 PM
 - Faster start: the game stays on your device now. The first start still loads everything once, after that it opens from the device
 - After an update only the parts that changed are loaded again, not the whole game
