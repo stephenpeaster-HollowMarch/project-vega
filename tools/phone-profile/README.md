@@ -166,3 +166,51 @@ enemy trim as metadata can remove the round trip. Compare every level
 and the trim with the existing runtime result, check shared uses of
 the base atlas and measure pack growth before considering a change.
 Validate on hardware because waits may simply move to a later call.
+
+## Wave 2 and 3 payload inventory
+
+Use a fresh output folder and the same Web export used for the traces.
+The splitter writes another copy of the game in pieces. The audit validates
+the header and every piece digest against the original pack.
+
+```sh
+git show 542048b:tools/bridge3d/split_pack.py >build/split_pack.py
+mkdir -p build/chunks
+python3 build/split_pack.py "$stage/build/web" build/chunks
+python3 -B tools/phone-profile/waves.py "$stage/build/web/index.pck" build/chunks/pieces.json build/pack.jsonl
+```
+
+All four pages read the same 14 later-wave model and texture entries by
+the first draw. Neither audio entry appeared. Times are the ranges of
+stage read windows over four pages, with the same caveats as above.
+
+| Gameplay group | Candidate bytes | Entry sizes touched at boot | Window ms |
+|---|---:|---:|---:|
+| Wave 3 Thresher | 7,293,390 | 7,293,390 | 301–619 |
+| Wave 2 Queen | 5,255,356 | 5,240,417 | 195–384 |
+| Wave 3 train | 4,284,178 | 4,239,543 | 147–188 |
+
+These 16,832,924 bytes represent 9.56% of this local 176,090,460-byte
+pack. They occupy eight mixed pieces out of 64. Zero pieces contain
+only these candidates. The existing loader assembles the full pack.
+Skipping any of the eight would omit unrelated entries. Moving only
+the files would also break current static preloads. No measured startup
+saving or production download reduction follows from this inventory.
+
+- Train first for an isolated experiment. hazards.gd selects the train
+  at stage 2. barrier.gd preloads the locomotive and wagon scenes,
+  each with a dedicated texture. Include h_train.ogg, keep warning,
+  laser and barrier assets shared. See ../train-cost for the earlier
+  isolated late mount. Check train spawn in the developer menu too.
+- Thresher has the largest window. Its scene, color and normal maps,
+  drum skin and cap, and yard.png belong together. Keep drum.ogg
+  because sound.gd also uses it during charge. Keep hive.gdshader
+  shared with yard.gd. Retain the shared fire textures.
+- Queen uses the scene, color texture, hive.png and hive_crimson.png,
+  plus queen.ogg. Both hive variants are static preloads even though
+  venom selects one. Preserve both and the current selection.
+- Before testing either boss separately, account for bridge.gd constructors
+  (1251–52, 1291–92), prewarm (1789), visibility, fall, lighting and
+  effect references even outside fights. Verify direct wave entry, boss
+  shortcuts, retry and regular transitions, including the first attack.
+  Keep all shared materials and remaps available. No game edits here.
