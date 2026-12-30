@@ -23,6 +23,7 @@ func press(g,at:Vector2):
   twin.pressed=down
   g._input(twin)
 
+const Crt:=preload("res://src/crt.gd")
 func on_page(g,name:String): assert(g.dev.visible and g.dev.page==name,"on "+g.dev.page+" instead of "+name)
 
 # Walks through every list with taps: nothing overlaps or leaves the screen,
@@ -50,6 +51,7 @@ func every_list(g)->int:
     var box:Rect2=g.dev.cell(k)
     assert(box.position.y>=last-.01 and box.position.y>150 and box.end.y<=945 and box.size.y>=60,"%s %d %s"%[list[0],k,box])
     last=box.end.y
+   for one in g.dev.rows(): assert(Crt.LEFT+g.dev.letters()*(1.25+.80*one[0].length())<=Crt.RIGHT+6,"cut off: "+one[0])
    if list[0]!="home":
     press(g,g.dev.back().get_center())
     on_page(g,g.dev.PARENT.get(list[0],"home"))

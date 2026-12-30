@@ -24,12 +24,10 @@ s=s.replace('<script src="index.js"></script>','''<script>
  const save = (body) => { const n = ++sent; if (drawer && n <= 80) drawer.doc('traces/' + run + '-' + String(n).padStart(2, '0')).set({ ...body, device, at: new Date().toISOString() }).catch(() => {}); };
  window.belleTrace = {
   on: false,
-  // His starts take turns: the bridge in the first picture, or part by part after it.
-  trial: (() => { try { const n = +(localStorage.getItem('belle-starts') || 0) + 1; localStorage.setItem('belle-starts', n); return location.hash === '#late' ? 'late' : location.hash === '#plain' ? 'plain' : n % 2 ? 'late' : 'plain'; } catch (error) { return 'plain'; } })(),
-  costs: null,
-  note(json) { this.costs = JSON.parse(json); },
-  mark(name) { marks.push([name, performance.now()]); },
-  put(json, frames) { const body = JSON.parse(json); body.page_ms = performance.now(); body.slow = slow.splice(0); body.frames = frames; save(body); },
+  // The owner's starts take turns, so both ways are measured on the same phone.
+  trial: (() => { try { const n = +(localStorage.getItem('belle-starts') || 0) + 1; localStorage.setItem('belle-starts', n); return location.hash === '#early' ? 'early' : location.hash === '#plain' ? 'plain' : n % 3 ? 'early' : 'plain'; } catch (error) { return 'plain'; } })(),
+  mark(name) { marks.push([name, performance.now()]); if (name === 'drawn') { early.drawn(this.trial === 'early'); setTimeout(remember, 10000); } },
+  put(json, frames) { const body = JSON.parse(json); body.page_ms = performance.now(); body.slow = slow.splice(0); body.programs = { ...early.sum, late: early.sum.late.splice(0) }; body.frames = frames; save(body); },
   begin() { try { navigator.wakeLock.request('screen').then((l) => { window.belleTrace.awake = l; }, () => {}); } catch (error) {} },
   done() { if (window.belleTrace.awake) window.belleTrace.awake.release().catch(() => {}); const t = document.getElementById('bbToast'); if (t) { t.textContent = 'Speed test done. Thank you!'; t.classList.add('on', 'ok'); setTimeout(() => t.classList.remove('on'), 6000); } },
  };
@@ -42,7 +40,7 @@ s=s.replace('<script src="index.js"></script>','''<script>
   drawer = await store;
   window.belleTrace.on = !!drawer;
   const wait = () => { if (!marks.some((m) => m[0] === 'drawn')) return setTimeout(wait, 1000);
-   setTimeout(() => save({ kind: 'start', trial: window.belleTrace.trial, costs: window.belleTrace.costs, marks: marks.map((m) => [m[0], Math.round(m[1])]), total, fresh, slow: slow.splice(0) }), 9000); };
+   setTimeout(() => save({ kind: 'start', trial: window.belleTrace.trial, programs: { ...early.sum, late: undefined }, marks: marks.map((m) => [m[0], Math.round(m[1])]), total, fresh, slow: slow.splice(0) }), 9000); };
   wait();
  }).catch(() => {});
  const store = (window.claude ? window.claude.use('db') : Promise.resolve(null)).catch(() => null);
@@ -63,7 +61,7 @@ s=s.replace('<script src="index.js"></script>','''<script>
    await db.doc('comments/' + id + '-shot' + i).set({ part: i, png: screenshot.slice(i * size, (i + 1) * size) });
   return new Response(JSON.stringify({ id: id % 100000 }), { status: 200, headers: { 'Content-Type': 'application/json' } });
  }
- // The engine and the game come in pieces named by their content. This device
+EARLY_SHADERS // The engine and the game come in pieces named by their content. This device
  // keeps them, so only the first start loads them, and after an update only the
  // pieces that changed. Without room to keep them everything still loads.
  const PIECES = "PIECES_JSON";
@@ -128,6 +126,10 @@ s=s.replace('<script src="index.js"></script>','''<script>
    }
   } finally { next(); }
  }
+ ask('readonly', (s) => s.get('programs')).then((kept) => early.start(kept, PIECES.engine[0], window.belleTrace.trial === 'early')).catch(() => {});
+ let written = 0;
+ const remember = () => { if (early.count() === written) return; const all = early.memory(); if (all) { written = early.count(); ask('readwrite', (s) => s.put(all, 'programs')); } };
+ document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); });
  // Everything starts to load at once, before the engine asks for it.
  const engine = typeof DecompressionStream === 'function' ? piece(PIECES.engine[0], PIECES.engine[1], PIECES.engine[0], true) : null;
  const game = Promise.all(PIECES.parts.map((p) => piece(p[0], p[1], p[0], true)));
@@ -135,7 +137,7 @@ s=s.replace('<script src="index.js"></script>','''<script>
  if (engine) engine.catch(() => {});
  // What an update no longer uses makes room again, once the game is running.
  setTimeout(() => ask('readonly', (s) => s.getAllKeys()).then((keys) => {
-  const old = (keys || []).filter((k) => !wanted.includes(k));
+  const old = (keys || []).filter((k) => k !== 'programs' && !wanted.includes(k));
   if (old.length) ask('readwrite', (s) => { old.forEach((k) => s.delete(k)); });
  }), 60000);
  window.fetch = async (input, init) => {
@@ -174,6 +176,8 @@ s=s.replace('initial-scale=1.0">','initial-scale=1.0, viewport-fit=cover">')
 assert s.count('</body>')==1
 s=s.replace('</body>',notes+'\n\t</body>')
 import json,os
+assert s.count('EARLY_SHADERS')==1
+s=s.replace('EARLY_SHADERS',pathlib.Path(__file__).with_name('early_shaders.js').read_text())
 assert s.count('"PIECES_JSON"')==1
 s=s.replace('"PIECES_JSON"',json.dumps(json.load(open(os.path.join(os.path.dirname(p),'pieces.json')))))
 # Its own bar shows what really arrives. The engine's counter knows nothing of the pieces.

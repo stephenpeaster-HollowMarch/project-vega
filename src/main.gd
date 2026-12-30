@@ -29,7 +29,6 @@ var pending_orbital:=false
 var quality=preload("res://src/quality.gd").new()
 var recorder=preload("res://src/recorder.gd").new()
 var speed_test=preload("res://src/speed_test.gd").new()
-var warm_up=preload("res://src/warm_up.gd").new()
 var sound=preload("res://src/sound.gd").new()
 var slams=preload("res://src/slams.gd").new()
 var last_stand=preload("res://src/last_stand.gd").new()
@@ -493,7 +492,6 @@ func _ready():
  if cabinet_menu: arcade.open_menu(0,level)
  sound.music("menu")
  fit_screen()
- if cabinet_menu and recorder.page!=null and recorder.page.trial=="late": warm_up.begin(battlefield,battlefield.camera)
  recorder.mark("built")
  RenderingServer.frame_post_draw.connect(func(): recorder.mark("drawn"),CONNECT_ONE_SHOT)
 
@@ -572,12 +570,6 @@ func wake():
 func note_work(): busy_us=Time.get_ticks_usec()-woke_us if woke_us>0 else 0
 
 func _process(_dt):
- if warm_up.busy:
-  if arcade.show==arcade.Show.MENU and not arcade.picking: warm_up.step()
-  else: warm_up.finish()
-  if not warm_up.busy:
-   recorder.mark("warm")
-   recorder.page.note(JSON.stringify(warm_up.costs))
  if paused: still.queue_redraw()
  # The menu redraws its own canvas. Advance the hidden 3D warmup too.
  if menu.visible and battlefield and battlefield.warm_frames>=0: queue_redraw()

@@ -41,3 +41,9 @@ A quiet piece of a wave: 163 frames, middle 16.7 ms, one frame of 51 ms.
 ### Second real start on his phone (3:08 PM): 7.2 s, 0 MB loaded (was 77 s)
 Page 0.2, bytes from the device 0.2, engine compiled 0.55, game's own code begins 2.0, stage built 3.3, menus built 3.5, first picture 7.2.
 The app keeps the pieces. Cause 1 is proven and fixed. Target 5 s: 2.2 s to go, the largest step is built -> drawn, 3.7 s.
+
+### The first picture: a wrong suspect, then the cause
+- Suspect: the 3D bridge drawn unseen behind the cabinet. Switched off: 5.2 s instead of 5.3. NOT the cause, taken out again.
+- Every call to the graphics interface timed: 133 programs are built one after the other inside the first picture, 4.4 of 5.6 s. They are built whether anything uses them or not.
+- Cure (tools/bridge3d/early_shaders.js): the device remembers the sources and hands them over all at once while the engine loads; those met later in fights follow while the menu stands. Test machine, taking turns: 8.9 and 8.4 s before, 7.2 and 7.3 s with it, 153 of 153 ready, same picture.
+- On the phone: every third start goes the old way, the recordings will say.

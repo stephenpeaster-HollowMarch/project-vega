@@ -119,11 +119,17 @@ func _draw():
  if asking():
   Crt.title(self,wanted[0].to_upper(),170.0-up,46)
   Crt.text(self,Vector2(270,258),"ARE YOU SURE?" if page=="sure" else said(),30,Color.WHITE if page=="sure" else GREEN,1)
- else: Crt.title(self,PAGES[page][0],96.0-up,56)
- var size:=minf(38,pitch()*.5)
+ else: Crt.title(self,PAGES[page][0],96.0-up,minf(56,410.0/(PAGES[page][0].length()*.80)))
+ var size:=letters()
  for i in n:
   var row:Array=rows()[i]
   Crt.item(self,cell(i),row[0],">" if row[2].begins_with("page:") else "ON" if row[2]=="mortar" and row[3]==in_use or row[2]=="unbeaten" and no_defeat else "OFF" if row[2]=="unbeaten" else "",row[1],size,i==picked,clock)
  if count()>n: Crt.item(self,back(),"Back","",Color.WHITE,size,picked==n,clock)
+
+# One size for the whole list, small enough for its longest row.
+func letters()->float:
+ var longest:=1
+ for row in rows(): longest=maxi(longest,row[0].length())
+ return minf(minf(38,pitch()*.5),(Crt.RIGHT-Crt.LEFT)/(longest*.80+1.3))
 
 func said()->String: return ("IS ON NOW" if no_defeat else "IS OFF NOW") if wanted[2]=="unbeaten" else "IS READY"

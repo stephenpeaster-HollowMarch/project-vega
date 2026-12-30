@@ -13,7 +13,7 @@ const COIN:=.46 # metres across, about as wide as her hand
 const METALS:=[Vector3(1.0,.68,.24),Vector3(.86,.90,.98),Vector3(.95,.50,.26),Vector3(.50,.54,.62)] # gold, silver, bronze, steel
 const UP:=Vector3(0,.9703,-.2419)
 # In steps: dull steel at first, then every crack turns the score into the next metal.
-const LADDER:=[Vector3(.50,.54,.62),Vector3(.95,.50,.26),Vector3(.86,.90,.98),Vector3(1.0,.68,.24),Vector3(1.0,.66,.22)]
+const LADDER:=[Vector3(.50,.54,.62),Vector3(.95,.50,.26),Vector3(.66,.72,.84),Vector3(1.0,.68,.24),Vector3(1.0,.66,.22)]
 const LENS:=Vector3(0,.2419,.9703)
 var shapes:={}
 var mesh:=MultiMesh.new()

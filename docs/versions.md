@@ -3,6 +3,14 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 3:27 PM
+- Test menu repaired: every finger tap counted twice, so a tap went straight through to whatever stood on the next page. Now it counts once
+- Back always goes one level up, No returns to the list you came from, Yes says that it is ready and offers "Play now" or "More options"
+- "Spawn" is now two roomy lists, Enemies and Pickups. Nothing is cut off or crowded
+- "Speed test" is in the first list now
+- Spawning also works at the very start of a level
+- Second starts: the programs for the graphics chip are built in the background while the game loads. Two of three starts use it, the third the old way, to compare on your phone
+
 ## December 30, 3:02 PM
 - A recorder on your own devices: how long each step of the start takes, and every single frame of a fight. Only for you, guests are never recorded
 - New in the test menu: DEV, Waves, Speed test. The game plays the same scene 18 times by itself, each time with one suspect switched off, about two and a half minutes
