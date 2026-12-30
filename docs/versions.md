@@ -3,6 +3,13 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 3:40 PM
+- The small hitch at the end of every overdrive is tackled: the game no longer copies the whole battle music in memory when it starts again
+- The same for every other sound, which caused tiny jolts several times a second
+- From the next update on your phone loads only a few MB. This one loads about 58 MB once more, because the game is cut into finer pieces
+- The speed test is short now, about 40 seconds
+- Nothing in the pictures, the sounds or the fight has changed
+
 ## December 30, 3:27 PM
 - Test menu repaired: every finger tap counted twice, so a tap went straight through to whatever stood on the next page. Now it counts once
 - Back always goes one level up, No returns to the list you came from, Yes says that it is ready and offers "Play now" or "More options"

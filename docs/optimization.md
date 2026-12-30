@@ -47,3 +47,20 @@ The app keeps the pieces. Cause 1 is proven and fixed. Target 5 s: 2.2 s to go, 
 - Every call to the graphics interface timed: 133 programs are built one after the other inside the first picture, 4.4 of 5.6 s. They are built whether anything uses them or not.
 - Cure (tools/bridge3d/early_shaders.js): the device remembers the sources and hands them over all at once while the engine loads; those met later in fights follow while the menu stands. Test machine, taking turns: 8.9 and 8.4 s before, 7.2 and 7.3 s with it, 153 of 153 ready, same picture.
 - On the phone: every third start goes the old way, the recordings will say.
+
+### The speed test on his phone (December 30, 3:29 PM, 18 takes, 60 pictures a second is the most his screen shows)
+Longest picture in ms, first use / later uses:
+| | first | later |
+|---|---|---|
+| overdrive begins | 575 | 23 to 31 |
+| overdrive ends (0.4 s before the end) | 45 | 39 to 49, every time |
+| black hole, charging | 110 | 24 to 28 |
+| black hole, open | 66 | 29 to 43 |
+Middle everywhere 16 to 17. Switched off one at a time: screen colours, lightning and bullets, fewer pixels: no difference. Sound off: the slowest 5 percent fall from 22-23 to 19-20 ms.
+- CAUSE 2, first use: programs built one after the other. The page wrote down 11 of them in the half second of the first overdrive, 3 at the first black hole. Same cure as for the start, it works from the second session on. To be shown by the next recording.
+- CAUSE 3, every start of a sound: the engine's web part copies the whole recording (index.js, _duplicateAudioBuffer), 40 MB for the 115 s of battle music, exactly when overdrive ends. Now they share it: 31 copies instead of 819 in the same scene, loudness unchanged. To be shown by the next recording.
+- Not explained: one single gap of more than 655 ms in take vega/8, with hardly any work of our own in it. Seen once. Watch it.
+- The old notes with 26 to 35 percent late in the black hole are from December 28 and 29. The test does not show that any more. Real fights will say.
+
+### After an update
+30 MB were loaded again although hardly anything had changed: code and pictures shared pieces. Code has its own small pieces now (53 pieces).
