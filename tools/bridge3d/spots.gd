@@ -10,7 +10,9 @@ const UP:=Vector3(0,.9703,-.2419)
 const MOST:=48
 # On the picture he was filmed from, 1024 wide. His soles are at 512, 948, and
 # he is 846.7 of it tall.
-const PLACE:={Battle.Spot.SHOULDER:Vector2(292,236),Battle.Spot.KNEE:Vector2(328,658),Battle.Spot.CHEST:Vector2(513,404),Battle.Spot.CORE:Vector2(847,426)}
+const PLACE:={Battle.Spot.SHOULDER:Vector2(292,236),Battle.Spot.KNEE:Vector2(328,658),Battle.Spot.HEAD:Vector2(512,232),Battle.Spot.STUMP:Vector2(196,420),
+ Battle.Spot.FAR_SHOULDER:Vector2(738,238),Battle.Spot.FOOT:Vector2(262,880),Battle.Spot.FAR_FOOT:Vector2(772,880),Battle.Spot.CORE:Vector2(626,520)}
+const GLASS:=[Vector2(470,440),Vector2(655,760)]
 const SIZE:=.165 # of his height, half as wide as the frame
 var batch:=MultiMesh.new()
 var used:=0
@@ -56,11 +58,13 @@ func sync(b:Battle,at:Vector3,tall:float,guard:bool,lamps):
  used=0
  var unit:=SIZE*tall
  if guard:
-  for k in mini(b.cracks,b.spots().size()):
-   var spot:int=b.spots()[k]
+  for spot in b.broken_spots:
    if spot==Battle.Spot.CORE: continue
-   var fresh:float=b.sights-b.spot_hit if b.aiming() and k==b.cracks-1 else 9.0
+   var fresh:float=b.sights-b.spot_hit if b.aiming() and spot==b.last_spot else 9.0
    put(2,on_him(at,tall,PLACE[spot]),unit*.86*lerpf(.4,1,pop(fresh,.12)),spot*1.7,1)
+  # The glass cracks a step further with every round.
+  for k in b.bout_round:
+   put(2,on_him(at,tall,GLASS[k]),unit*[1.5,2.0][k],[.4,2.3][k],.92,1)
  # Their rounds break on the shield.
  if b.shot_number!=shot:
   shot=b.shot_number

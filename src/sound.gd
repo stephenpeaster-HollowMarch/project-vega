@@ -474,21 +474,21 @@ var hush:=0.0
 func shield_sounds(b):
  if not b.warded or not b.swords(): return
  var was:Dictionary=seen.get("ward",{"state":0,"cracks":0,"spot":-1,"late":false,"ticks":0,"up":false,"shot":0,"warn":false})
- var now:={"state":b.ward,"cracks":b.cracks,"spot":b.open_spot(),"late":b.spot_missed>=0,"ticks":floori(b.spot_left()*5),"up":b.shield_held(),"shot":b.shot_number,"warn":b.special_on}
+ var now:={"state":b.ward,"cracks":b.cracks+10*b.bout_round,"spot":b.open_spot(),"late":b.spot_missed>=0,"ticks":floori(b.spot_left()*5),"up":b.shield_held(),"shot":b.shot_number,"warn":b.special_on}
  seen.ward=now
  if now.state==b.Ward.SIGHTS and was.state!=now.state: play("freeze",-2,1.1)
  if was.state==b.Ward.SIGHTS and now.state==b.Ward.UP: play("lock",-4,1.2)
  if now.spot>=0 and was.spot!=now.spot: play("lock",-3,1.35)
  elif now.spot>=0 and now.ticks<was.ticks: play("tick",-5,1.0+.12*(5-now.ticks))
  if now.cracks>was.cracks:
-  if b.cracks>=b.spots().size():
+  if b.shattering():
    play("d_blast",0,1.1)
    play("wall_down",1,1.35)
    play("jackpot",-7,1.1)
    duck=10
   else:
    play("cannons",-3,1.25)
-   play("gem",-2,.9+.18*b.cracks)
+   play("gem",-2,.8+.09*(b.cracks+2*b.bout_round))
  if now.late and not was.late:
   play("hurt",-3,.8)
   play("boom",-6,.9)

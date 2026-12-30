@@ -1859,9 +1859,11 @@ func pose_boss(b:Battle):
    if not spots: spots=Spots.new(self)
    # In and out in real seconds, on the clock of the spots.
    var close:=smoothstep(0,.75,b.sights) if b.aiming() else 0.0
-   if b.aiming() and b.cracks>=b.spots().size(): close=1.0
-   if not b.aiming(): close=1-smoothstep(0,.55,b.time-left_him)
-   else: left_him=b.time
+   if b.aiming() and b.cracks>=b.spots().size(): close=1.0 if b.last_round() else 1-smoothstep(.2,b.SIGHTS_OUT,b.sights-b.spot_hit)
+   if not b.aiming(): close=(1-smoothstep(0,.55,b.time-left_him))*from_close
+   else:
+    left_him=b.time
+    from_close=close
    if close!=near_him or close>0:
     near_him=close
     aim_lens()
@@ -1880,6 +1882,7 @@ const Sword:=preload("res://stage/sword.gd")
 const Spots:=preload("res://stage/spots.gd")
 var spots:Spots
 var left_him:=-10.0
+var from_close:=0.0
 # Which weak spot is under a finger, or -1. The lit one is easy to hit.
 func on_shield(u:float,v:float)->Vector2: return on_glass(Spots.on_him(boss.position,BOSS_HEIGHT*boss.scale.x,Vector2(lerpf(660,900,u),lerpf(270,790,v))))
 func spot_on_glass(spot:int)->Vector2: return on_glass(Spots.on_him(boss.position,BOSS_HEIGHT*boss.scale.x,Spots.PLACE[spot]))

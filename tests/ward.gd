@@ -75,31 +75,32 @@ func _init():
    assert(open_for<600)
   assert(b.time-clock<.25*open_for*DT,"time did not slow down")
   assert(lost>0 and lost<30 and b.ward==Battle.Ward.UP and b.cracks==1,"late: %d"%lost)
-  # The next try goes on where it stopped, and all of them break it.
-  guard=0
-  while not b.aiming() and guard<3600: keep(b); b.tick(DT); guard+=1
-  assert(b.aiming())
+  # The next try goes on where it stopped. Three rounds, each after another blow.
   var tapped:=0
+  var seen:={0:true}
   guard=0
-  while b.aiming() and guard<900:
+  while b.ward!=Battle.Ward.BROKEN and guard<9000:
    keep(b)
    if b.open_spot()>=0:
     b.mark(Battle.PLACES+b.open_spot())
     tapped+=1
+   seen[b.bout_round]=true
    b.tick(DT)
    guard+=1
-  assert(tapped==b.spots().size()-1 and b.ward==Battle.Ward.BROKEN,"it did not break")
+  var all:=0
+  for list in Battle.SPOTS[level]: all+=list.size()
+  assert(tapped==all-1 and seen.size()==3 and b.ward==Battle.Ward.BROKEN,"it did not break: %d of %d"%[tapped,all])
   var had:float=b.boss
   for i in 180: keep(b); b.tick(DT)
   assert(b.boss<had,"he cannot be hurt")
-  # He raises the next one, but not for ever.
-  b.boss=b.boss_max
+  # On hard he raises a second one, otherwise he stays open.
   guard=0
-  while b.ward!=Battle.Ward.UP and guard<3600: keep(b); b.boss=b.boss_max; b.tick(DT); guard+=1
-  assert(b.ward==Battle.Ward.UP and b.wards==2 and b.cracks==0)
-  assert(not b.warding())
-  guard=0
-  while not b.warding() and guard<600: keep(b); b.tick(DT); guard+=1
-  assert(b.warding(),"the second one never stood")
+  while b.ward!=Battle.Ward.UP and guard<2400: keep(b); b.boss=b.boss_max; b.tick(DT); guard+=1
+  if Battle.WARDS[level]==1: assert(b.ward==Battle.Ward.BROKEN)
+  else:
+   assert(b.ward==Battle.Ward.UP and b.wards==2 and b.cracks==0 and b.bout_round==0 and not b.warding())
+   guard=0
+   while not b.warding() and guard<600: keep(b); b.tick(DT); guard+=1
+   assert(b.warding(),"the second one never stood")
  print("ward ok")
  quit()

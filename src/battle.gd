@@ -199,8 +199,14 @@ var go_soon:=false # the test menu skips his first round
 # them all and it shatters: now he can be hurt, until he raises the next one.
 # Too slow, and he strikes back. What is cracked stays cracked.
 enum Ward { OFF, UP, SIGHTS, BROKEN }
-enum Spot { SHOULDER, KNEE, CHEST, CORE }
-const SPOTS:=[[Spot.SHOULDER,Spot.KNEE,Spot.CORE],[Spot.SHOULDER,Spot.KNEE,Spot.CORE],[Spot.SHOULDER,Spot.KNEE,Spot.CHEST,Spot.CORE]]
+enum Spot { SHOULDER, KNEE, HEAD, STUMP, FAR_SHOULDER, FOOT, FAR_FOOT, CORE }
+# Three rounds, one after each of his blows, every time in other places. The
+# glass cracks a step further with each. The last spot of the last round is the
+# source of the shield (Stephen: "there should be a few rounds of having to do this").
+const SPOTS:=[
+ [[Spot.SHOULDER,Spot.KNEE],[Spot.HEAD,Spot.STUMP],[Spot.FAR_SHOULDER,Spot.FOOT,Spot.CORE]],
+ [[Spot.SHOULDER,Spot.KNEE],[Spot.HEAD,Spot.STUMP],[Spot.FAR_SHOULDER,Spot.FOOT,Spot.CORE]],
+ [[Spot.SHOULDER,Spot.KNEE,Spot.FAR_SHOULDER],[Spot.HEAD,Spot.FOOT,Spot.STUMP],[Spot.FAR_FOOT,Spot.SHOULDER,Spot.CORE]]]
 const SPOT_TIME:=[3.0,2.5,2.0] # real seconds for each, easy, medium, hard
 const SIGHTS_IN:=.9 # the camera comes closer before the first one opens
 const SPOT_GAP:=.38
@@ -210,7 +216,7 @@ const WARD_BACK:=3.9 # after a blow began: his film is over and the shield stand
 const WARD_LOOK:=5.0 # and now the spots
 const LIFT:=1.6 # how long he takes to raise it
 const OPEN_TIME:=[18.0,15.0,12.0]
-const WARDS:=[2,2,3] # so many shields he has
+const WARDS:=[1,1,2] # so many shields he has
 const WARD_BLOW:=.10 # what a late tap costs the squad
 const GRAZE:=.12 # he strikes and holds the shield low: hardly anything gets past
 const WARD_HP:=.95 # the shield already takes its time
@@ -220,7 +226,9 @@ var ward:=Ward.OFF
 var ward_at:=-10.0 # when it broke
 var ward_up_at:=0.0 # when the next one stands
 var wards:=0 # how many he has raised
-var cracks:=0 # spots already hit on this shield
+var cracks:=0 # spots already hit in this round
+var bout_round:=0 # which of the three
+var broken_spots:=[] # all that are cracked, for the eye
 var sights:=0.0 # real seconds since time slowed down
 var spot_from:=0.0 # when the open spot lit up, in the same seconds
 var spot_hit:=-10.0
@@ -232,7 +240,10 @@ func warding()->bool: return swords() and (ward==Ward.SIGHTS or ward==Ward.UP an
 func shield_held()->bool: return ward==Ward.UP and not special_on and time>=raised_at()
 func raised_at()->float: return maxf(ward_up_at,special_at+WARD_BACK if special_at>down_at else 0.0)
 func aiming()->bool: return ward==Ward.SIGHTS
-func spots()->Array: return SPOTS[level]
+func spots()->Array: return SPOTS[level][bout_round]
+func last_round()->bool: return bout_round==SPOTS[level].size()-1
+# All of them hit: the glass goes.
+func shattering()->bool: return aiming() and last_round() and cracks>=spots().size()
 # The one that is lit now, or -1.
 func open_spot()->int:
  return spots()[cracks] if aiming() and cracks<spots().size() and sights>=spot_from and spot_missed<0 else -1
@@ -242,10 +253,11 @@ func poke(spot:int):
  last_spot=spot
  spot_hit=sights
  cracks+=1
+ if not broken_spots.has(spot): broken_spots.append(spot)
  spot_from=sights+SPOT_GAP
  bonus_points+=PASS_POINTS
  if cracks==spots().size():
-  ward_at=time
+  if last_round(): ward_at=time
   spot_from=sights+SIGHTS_OUT
 func tick_ward(dt:float):
  match ward:
@@ -266,10 +278,16 @@ func tick_ward(dt:float):
      ward=Ward.UP
      lull=maxf(lull,1.2)
    elif cracks>=spots().size():
-    if sights>=spot_from:
+    if sights<spot_from: pass
+    elif last_round():
      ward=Ward.BROKEN
      ward_at=time
      lull=maxf(lull,3.4)
+    else:
+     ward=Ward.UP
+     bout_round+=1
+     cracks=0
+     lull=maxf(lull,1.2)
    elif sights-spot_from>=SPOT_TIME[level]:
     # He was quicker. It costs soldiers, never a life.
     spot_missed=sights
@@ -283,6 +301,8 @@ func tick_ward(dt:float):
     ward=Ward.UP
     wards+=1
     cracks=0
+    bout_round=0
+    broken_spots=[]
     ward_up_at=time+LIFT
     struck_since=false
     lull=maxf(lull,2.6)
@@ -330,6 +350,8 @@ func rise_again():
   ward_up_at=0
   wards=1
   cracks=0
+  bout_round=0
+  broken_spots=[]
   struck_since=false
  if belt:
   belt.set_empty(false)

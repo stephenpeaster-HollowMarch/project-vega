@@ -123,7 +123,7 @@ func ward_film(b)->Array:
  var gone:float=b.down_for()
  if gone<length("rise2")-.06: return ["rise2",gone]
  if b.aiming():
-  if b.cracks>=b.spots().size(): return ["shatter",b.sights-b.spot_hit]
+  if b.shattering(): return ["shatter",b.sights-b.spot_hit]
   return ["guard",-1.0]
  if b.ward==Battle.Ward.BROKEN:
   var since:float=Battle.SIGHTS_OUT+b.time-b.ward_at
