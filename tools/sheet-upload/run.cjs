@@ -20,7 +20,8 @@ server.listen(0,'127.0.0.1',async()=>{
   try {
     browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']})
     const quarters=['q0','q1','q2','q3']
-    const orders=process.argv[3]==='train-pack' ? [[1],[2]]
+    const orders=process.argv[3]==='films' ? [[0],[1]]
+      : process.argv[3]==='train-pack' ? [[1],[2]]
       : ['overdrive','train'].includes(process.argv[3]) ? [[0],[1],[1],[0]]
       : process.argv[3]==='soldiers' ? [[1,3,4,-3,-4],[-4,-3,4,3,1]]
       : process.argv[3]==='turns'
@@ -36,7 +37,7 @@ server.listen(0,'127.0.0.1',async()=>{
       if(process.argv[3]==='overdrive') await page.addInitScript({path:path.join(__dirname,'../overdrive-cost/events.js')})
       await page.addInitScript(order=>window.sheetOrder=order,order)
       const cdp=await page.context().newCDPSession(page)
-      await cdp.send('Emulation.setCPUThrottlingRate',{rate:4})
+      await cdp.send('Emulation.setCPUThrottlingRate',{rate:process.argv[3]==='films'?1:4})
       const errors=[]
       page.on('pageerror',e=>errors.push(e.message))
       page.on('console',m=>{
