@@ -149,8 +149,10 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
     - NO SECOND ANIMATION before he has picked the first.
 72. THE PRIORITY LIST (Stephen, December 30: "Once you finish that, work on the rest of the priorities without stopping. And without my direct contribution for a while."). No pop-ups until he writes again. New looks are built switched off and collected for him, speed and fixes he asked for go in. Order:
     - 1 Vega sharper: SAME neutral stance, movement and shoulder carry (his pick, December 30), shown beside today's before it goes in. Then her run, fall and victory the same way.
+      Built and switched off (`film.sharp`): the stance and the whole run, same poses, December 30. To show him. Still to draw: fall, victory, hop.
     - 2 faster start and 3 the freezes (with Codex). 4 Nyx sharper, same poses. 5 Hive Queen and Thresher to the Dreadnought's level. 6 the Dreadnought's chop and charge really hit.
     - 7 music for each wave (three ideas for wave 2 are ready). 8 the last cheap effects: bullet trails, shell casings, red cubes. 9 playtests with new people (needs him). 10 a reason to come back.
+73. DONE. Vega stands nearer to the lens than the pickups, so she must be in front of their health bars (Stephen, in the chat, December 30). The bars hang in the 3D world now: heroines and troops cover them.
 
 Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798598528599-4.
 

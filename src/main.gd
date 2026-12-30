@@ -1236,11 +1236,9 @@ func draw_holograms(lane:int):
   var k:float=battlefield.holo_unit(item.y)
   var wide:=maxf(26,3.0*k)
   var tall:=maxf(4,.36*k)
-  var bar:=Rect2(row[1].x-wide*.5,item.y+.35*k,wide,tall)
   var left:float=float(item.hp)/item.maximum
   var struck:float=clampf(1-(b.time-item.hit_at)/.12,0,1)
-  draw_rect(bar.grow(2),Color(INK,.92*row[3]))
-  draw_rect(Rect2(bar.position,Vector2(wide*left,tall)),Color(row[2].lerp(Color.WHITE,.6*struck),row[3]))
+  battlefield.signs.bar(battlefield.good_foot(lane,item.y),k,.35,Vector2(wide,tall)/k,left,struck,Color(row[2],row[3]))
  for row in shown:
   var item=row[0]
   var k:float=battlefield.holo_unit(item.y)
@@ -2375,6 +2373,7 @@ func _draw():
  sync_hud()
  var accent = [GOLD,VIOLET][selected]
  if in_3d():
+  battlefield.signs.clear()
   battlefield.shake(shake_at(b.time) if not paused else Vector2.ZERO)
   # The knockout has the first moments. She celebrates once the smoke clears.
   var won_for:float=finish_time if b.result=="Bridge secured" and finish_time>=0 else b.time-b.cleared_at if b.stage>0 and b.result=="" else -1.0

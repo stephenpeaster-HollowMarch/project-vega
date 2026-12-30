@@ -330,6 +330,7 @@ func init_goods():
  supplies.add_child(glow)
  joiners=preload("res://stage/joiners.gd").new(self,soldier_quad(1.0))
  coins=preload("res://stage/coins.gd").new(self)
+ signs=preload("res://stage/signs.gd").new(self)
  jet=preload("res://stage/jet.gd").new(self)
 
 # Past here a raider got through. It did not fall.
@@ -344,6 +345,9 @@ static func good_kind(item:Battle.Conveyor.Pickup,lane:int)->int:
 
 # Screen height of a pickup standing on this row.
 # Where the number floats: this many metres above the lid.
+var signs:RefCounted # the pickups' bars
+# Where a pickup's foot is on its belt.
+func good_foot(lane:int,row:float)->Vector3: return world(supply_x(lane,row),row)+Vector3.UP*.1
 const HOLO_AT:=2.65
 func holo_unit(row:float)->float: return SCALE*(ZOOM+(row-480)*SLOPE)
 

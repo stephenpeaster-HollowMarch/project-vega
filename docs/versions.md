@@ -3,6 +3,10 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 30, 8:05 AM
+- The health bars of the pickups hang in the 3D world: Vega, Nyx and the troops stand in front of them
+- A little less work for the graphics when the Dreadnought sweeps his sword
+
 ## December 30, 12:44 AM
 - Every round leaves the cannon exactly where its muzzle is at that moment, also while the heroine moves
 - The boss film follows the volume sliders
