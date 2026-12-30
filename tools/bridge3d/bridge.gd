@@ -1021,6 +1021,7 @@ func allocate(batch:MultiMesh,slot:int,n:int):
 
 var march:ShaderMaterial
 var support:ShaderMaterial
+const GLEE:=5.4 # how long they cheer
 var feet:RefCounted
 var spine:Node3D
 var nyx_feet:RefCounted
@@ -1443,7 +1444,9 @@ func soldier(friendly:bool)->ArrayMesh:
  material.set_shader_parameter("sheet",ImageTexture.create_from_image(image))
  material.set_shader_parameter("friendly",friendly)
  material.render_priority=2 if friendly else 1
- if friendly: support=material
+ if friendly:
+  support=material
+  material.set_shader_parameter("party",preload("res://stage/allies_cheer.png"))
  else: march=material
  mesh.surface_set_material(0,material)
  return mesh
@@ -1902,6 +1905,10 @@ var runway:RefCounted
 var drop
 var row_was:=0.0
 var cheer:=-1.0
+# After a boss, in seconds, for her and for the troops around her.
+var proud:=-1.0
+var after:=0
+func get_ready(who:int): (film if who==0 else nyx_film).get_ready()
 const RIG_PACE:=.049
 var posed_at:=-10.0
 var posed_for:=-1
@@ -1924,11 +1931,15 @@ func sync(b:Battle,x:float,formation):
  march.set_shader_parameter("clock",t)
  support.set_shader_parameter("clock",t)
  support.set_shader_parameter("recoil",kick)
+ support.set_shader_parameter("glee",proud if proud>=0 and (after==2 or proud<GLEE) else -1.0)
+ support.set_shader_parameter("glee_end",1e6 if after==2 else GLEE)
  support.set_shader_parameter("surge",surge)
  var climbing:=clampf(absf(row-row_was)*.6,0,1)
  row_was=row
  for each in [film,nyx_film]:
   each.bare=b.bare()
+  each.proud=proud
+  each.after=after
   each.stride=climbing
  runway.sync(b,self)
  drop.sync(b,actor_world(Battle.WEAPON_SPOT.x,Battle.WEAPON_SPOT.y),hero.position+Vector3.UP*3.2)

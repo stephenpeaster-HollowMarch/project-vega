@@ -69,6 +69,9 @@ var cores:=preload("res://src/cores.gd").new()
 # down by itself. Off for older recordings.
 var fair:=false
 var drew_blade:=false
+# A trap in her lane always hurts, fewer of them can be bought, and a weapon core
+# takes runners down by itself. Off for older recordings.
+var bites:=false
 func armored()->bool: return fair and swords() and not drew_blade
 func tank_fell(foe):
  if drops: cores.fall(self,foe.x,foe.y)
@@ -307,6 +310,7 @@ func since_row()->float: return since_clear()-gate_no*ROW_TIME
 func price(at:int)->int: return powers.price(powers.offers[at],stage) if shop else 0
 func can_pay(at:int)->bool: return price(at)<=coins
 func new_row():
+ powers.disarms=bites and level!=Level.EASY
  powers.draw(hash([kills,roundi(time*60),recruits,gate_no]))
  powers.fair(coins,stage)
 func since_clear()->float: return time-cleared_at-rest()
@@ -794,13 +798,19 @@ func hurt(count:int,at_x:float):
  else:
   health-=1
   wounds+=1
-  if health<=0: result="Vega fell"
+  if health<=0: fall()
+
+# DEV, No defeat: she can lose everything but the last life.
+var unbeaten:=false
+func fall():
+ if unbeaten: health=1
+ else: result="Vega fell"
 
 func wound():
  if result!="" or wounds>0: return
  health-=1
  wounds+=1
- if health<=0: result="Vega fell"
+ if health<=0: fall()
 
 func foe_value(share:float,extra:int)->int: return ceili((extra+recruits*share)*tune.strike)
 
@@ -1062,14 +1072,19 @@ func sync_targets():
  cache_hp=drum.hp if drum else 0
  cache_max=drum.maximum if drum else 1
 
+# A trap goes off: under her fire, or because it rolled into her.
+func spring(item,at_lane:int):
+ var at:=74.0+196*at_lane
+ item.hp=0
+ trap_hit=time
+ foes.burst(5 if item.deadly else 4,at,item.y,time,true)
+ hurt(item.cost,at)
+ if (item.deadly or item.bites) and recruits+casualties>0: wound()
+
 func hit_pickup(damage:int):
  var item:=belt.hit(fired_lane,damage,time)
  if item.trap:
-  if item.hp==0:
-   trap_hit=time
-   foes.burst(5 if item.deadly else 4,74.0+196*fired_lane,item.y,time,true)
-   hurt(item.cost,74.0+196*fired_lane)
-   if item.deadly and recruits+casualties>0: wound()
+  if item.hp==0: spring(item,fired_lane)
   sync_targets()
   return
  if item.hp==0 and opening!=Opening.NONE:
@@ -1308,7 +1323,14 @@ func tick(dt: float):
    # Easy keeps the first wave free of traps. Later ones see very few.
    belt.peaceful=level==Level.EASY and stage==0
    belt.set_empty(stage>0 and time<stage_from-REFILL or is_down())
+  belt.bites=bites
+  belt.share=powers.trap_share()
   belt.advance(time,recruits)
+  if bites:
+   for side in [0,2]:
+    if absf(stand()-(74.0+196*side))<70:
+     var trap=belt.biter(side)
+     if trap: spring(trap,side)
   sync_targets()
  charge_rail(dt)
  flash -= dt
@@ -1342,8 +1364,8 @@ func tick(dt: float):
  tick_well(dt)
  tick_powers(dt)
  if drops: cores.tick(self,dt)
- # Overdrive: no runner gets past her stream of fire.
- if fair and hero==Hero.VEGA and boost>0:
+ # Overdrive or a weapon core: no runner gets past her fire.
+ if fair and hero==Hero.VEGA and boost>0 or bites and cores.arm>=0:
   for foe in foes.active.duplicate():
    if foe.kind!=Foes.Kind.RUNNER or foe.y<OVER_FROM: continue
    foes.active.erase(foe)
@@ -1382,7 +1404,7 @@ func tick(dt: float):
    wounds+=1
    health -= 1
    if health <= 0:
-    result = "Vega fell"
+    fall()
     return
  if head == threats.size():
   threats.clear()

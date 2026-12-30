@@ -109,7 +109,7 @@ func sample(name:String)->AudioStream:
 
 # Some recordings are much hotter than others. This brings them level, measured
 # against the music: pickups a little above it, wins more, danger clearly.
-const TRIM:={"vega_pick":-7,"nyx_pick":-7,"od_start":-11,"od_end":-11,"hurt":-6,"vega_ready":-7,"nyx_ready":-7,"h_laser":-6,"h_train":-6,"freed":-6,"warning":-3,"vega_win1":-6,"vega_win2":-6,"vega_win3":-6,"nyx_win1":-6,"nyx_win2":-6,"nyx_win3":-6,"cheer_vega":-5,"cheer_nyx":-5,"trap":-3,"well_in":-5,"well_storm":-5,"well_shot":-5,"well_out":-4,"orbital":-4,"d_beam":-4,"d_blast":-3}
+const TRIM:={"vega_pick":-7,"nyx_pick":-7,"od_start":-11,"od_end":-11,"hurt":-6,"vega_ready":-7,"nyx_ready":-7,"h_laser":-6,"h_train":-6,"freed":-6,"warning":-3,"cheer_vega":-5,"cheer_nyx":-5,"trap":-3,"well_in":-5,"well_storm":-5,"well_shot":-5,"well_out":-4,"orbital":-4,"d_beam":-4,"d_blast":-3}
 var core_seen:=[-100.0,-100.0,-100.0,-100.0]
 func core(c):
  if c.dropped_at>core_seen[0]: play("d_launch",-12,1.5)
@@ -131,7 +131,7 @@ func jackpot(b):
  if age<Jackpot.BURST or age>Jackpot.HOP+1:
   paid_until=0
   return
- for beat in [[Jackpot.BURST,"gem",0,1.0],[Jackpot.BURST+.02,"boom",-14,1.5],[Jackpot.BURST+.45,"coin",-8,.8],[Jackpot.BURST+.6,"coin",-7,.95],[Jackpot.BURST+.75,"coin",-9,.86],[Jackpot.HOP,["vega_woohoo","nyx_woohoo"][b.hero],3,1.0]]:
+ for beat in [[Jackpot.BURST,"gem",0,1.0],[Jackpot.BURST+.02,"boom",-14,1.5],[Jackpot.BURST+.45,"coin",-8,.8],[Jackpot.BURST+.6,"coin",-7,.95],[Jackpot.BURST+.75,"coin",-9,.86]]:
   if paid_until<beat[0] and age>=beat[0]: play(beat[1],beat[2],beat[3])
  var ring:=age-Jackpot.CALL-Jackpot.FLIGHT
  if ring>0 and age<Jackpot.HOP and age-last_ring>=.055 or last_ring>age:
@@ -187,7 +187,7 @@ func _process(dt:float):
   for beat in [[.35,-8,1.1],[.62,-7,.95],[.85,-6,1.05],[1.03,-5,.9],[1.25,1,.62],[1.42,-3,.8]]:
    if was<beat[0] and ending>=beat[0]: play("boom",beat[1],beat[2])
   if was<1.55 and ending>=1.55: play("win",-1)
-  if was<3.15 and ending>=3.15: win_line(seen.get("hero",0),2)
+  if was<2.5 and ending>=2.5: hooray()
   if ending>3.4: ending=-1.0
  duck=move_toward(duck,0,dt*9)
  for name in players:
@@ -244,10 +244,14 @@ func listen(b):
   play("drum",-6,.9)
  if b.shot_number!=seen.shot:
   seen.shot=b.shot_number
-  if b.hero==Battle.Hero.NYX: play("nyx",-15,1.0,.05)
-  else: play("vega",-19,1.0 if b.boost<=0 else .80,.07)
-  if b.firing_squad>0: play("squad",-30+9*sqrt(minf(300,b.firing_squad)/300.0),1.0,.09)
-  if b.impact_count>0: play("pop",-19+minf(5,b.impact_count*.4),1.0,.16)
+  if b.hero==Battle.Hero.NYX: play("nyx",-12,1.0,.05)
+  else: play("vega",-11,1.0 if b.boost<=0 else .80,.07)
+  if b.firing_squad>0: play("squad",-25+8*sqrt(minf(300,b.firing_squad)/300.0),1.0,.09)
+  if b.impact_count>0: play("pop",-10+minf(5,b.impact_count*.4),1.0,.16)
+  # Every round on something on the belt rings, higher as it gives way. A trap rings dull.
+  var struck=b.belt.last_hit if b.belt else null
+  if struck and struck.hit_at==b.time and struck.hp>0:
+   play("clink",-12,.55 if struck.trap else .85+.6*(1-float(struck.hp)/struck.maximum),.02)
  if b.belt and b.fierce and b.gained>1 and b.belt.last_hit and b.belt.last_hit.effect>0 or b.gained>0 and b.belt and b.fierce and b.belt.last_hit and b.belt.last_hit.effect==-1:
   if b.belt.last_hit.effect==-1:
    play("double",-3)
@@ -257,7 +261,8 @@ func listen(b):
   play("freed",-22+minf(6,b.gained*.2),1.0,.05)
  elif b.gained>0 and not (b.powers.count(5)>0 and b.gained==1 and b.fired_lane==1): climb(-6 if b.opened else -10)
  elif b.scored>0:
-  play("gem",-7)
+  # Only a big one gets the full chime, or a full squad never stops ringing.
+  if b.scored>=500 or not b.fierce: play("gem",-7)
   climb(-10)
  elif b.bonus!="":
   play("heart" if "HP" in b.bonus else "gem",-4)
@@ -266,7 +271,7 @@ func listen(b):
   seen.obstacle=b.obstacle.born
   play("h_train" if b.obstacle.train else "h_laser",-3)
   play("warning",-6,.8)
- if b.obstacle_passed>=0 and b.time-b.obstacle_passed<.001: play("gem",-4,1.12)
+ if b.obstacle_passed>=0 and b.time-b.obstacle_passed<.001: play("blip",-9,.9)
  if b.special and b.special_on:
   if b.special.serial!=seen.get("special",-1):
    seen.special=b.special.serial
@@ -299,7 +304,8 @@ func listen(b):
   for beat in [[.35,-8,1.1],[.62,-7,.95],[.85,-6,1.05],[1.03,-5,.9],[1.25,1,.62],[1.42,-3,.8]]:
    if not preload("res://src/knockout.gd").filmed and gone>=beat[0] and knocked_at+beat[0]>heard: play("boom",beat[1],beat[2])
   if gone>=1.4 and knocked_at+1.4>heard and not (preload("res://src/knockout.gd").filmed and preload("res://src/knockout.gd").told): play("win",-1)
-  if gone>=3.15 and knocked_at+3.15>heard: win_line(b.hero,b.stage-1)
+  var from:=.4 if preload("res://src/knockout.gd").filmed else 2.5
+  if gone>=from and knocked_at+from>heard: hooray()
   heard=b.time
   if gone<2.4: duck=maxf(duck,16)
   if gone>3.4: knocked_at=-1.0
@@ -405,11 +411,11 @@ func thaw():
  icy=false
  play("lock",-2,1.25)
 
-# What she shouts as she turns round after a boss. One fixed voice for each
-# hero, see docs/voices.md.
-func win_line(hero:int,boss:int):
- play("%s_win%d"%[["vega","nyx"][hero],clampi(boss,0,2)+1],4)
- duck=14
+# The troops cheer when a boss is down. It is the crowd from the end of his
+# film, carried on, so the film runs into the game without a seam.
+func hooray():
+ play("cheering",-3)
+ duck=10
 
 func milestone(count:int,hero:=0):
  # She cheers as she leaves the ground.

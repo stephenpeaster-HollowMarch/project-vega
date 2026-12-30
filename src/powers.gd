@@ -2,7 +2,7 @@ extends RefCounted
 
 # Powers picked at the gates between waves. They last for the run and stack,
 # so later waves can simply offer more of them. Add a row to add a power.
-enum { BARRICADE, SPREAD, ORBITAL, ARMOR, BREAKER, REINFORCE, OVERCHARGE }
+enum { BARRICADE, SPREAD, ORBITAL, ARMOR, BREAKER, REINFORCE, OVERCHARGE, DISARM }
 const LIST:=[
  {"name":"BARRICADE","hint":"Wall holds the rush","tint":Color("4fe3ff")},
  {"name":"SPREAD SHOT","hint":"Fire hits wider","tint":Color("ffc24a")},
@@ -10,13 +10,18 @@ const LIST:=[
  {"name":"ALLY ARMOR","hint":"Lose fewer allies","tint":Color("6aa8ff")},
  {"name":"BOSS BREAKER","hint":"+25% boss damage","tint":Color("ff8a3c")},
  {"name":"REINFORCE","hint":"Allies keep joining","tint":Color("6affa0")},
- {"name":"OVERCHARGE","hint":"Skill charges faster","tint":Color("c08bff")}]
-const PRICES:=[75,90,120,60,60,45,45]
+ {"name":"OVERCHARGE","hint":"Skill charges faster","tint":Color("c08bff")},
+ {"name":"FEWER TRAPS","hint":"40% fewer traps","tint":Color("c8ff5a")}]
+const PRICES:=[75,90,120,60,60,45,45,60]
 const STRIKES:=3
 const WALL_Y:=585.0
 const WALL_HP:=190.0
 const WALL_RETURN:=16.0
 const JOIN_TIME:=.7
+
+# Easy has hardly any traps, so there the last one is never offered.
+var disarms:=false
+func choices()->int: return LIST.size() if disarms else DISARM
 
 var owned:=PackedInt32Array()
 var offers:=PackedInt32Array()
@@ -35,7 +40,7 @@ func count(power:int)->int: return owned[power]
 func draw(seed_value:int):
  var rng:=RandomNumberGenerator.new()
  rng.seed=seed_value
- var pool:=range(LIST.size())
+ var pool:=range(choices())
  offers.clear()
  for i in 3: offers.append(pool.pop_at(rng.randi_range(0,pool.size()-1)))
 
@@ -46,7 +51,7 @@ func price(power:int,wave:int)->int:
 # At least one of the three must be within reach, if anything at all is.
 func fair(coins:int,wave:int):
  var best:=-1
- for power in LIST.size():
+ for power in choices():
   if best<0 or price(power,wave)<price(best,wave): best=power
  for power in offers:
   if price(power,wave)<=coins: return
@@ -60,6 +65,7 @@ func take(lane:int)->int:
  offers.clear()
  return power
 
+func trap_share()->float: return pow(.6,owned[DISARM])
 func loss_scale()->float: return pow(.62,owned[ARMOR])
 # A wide volley also lands more rounds on something as big as a boss.
 func boss_scale()->float: return 1+.25*owned[BREAKER]+.12*owned[SPREAD]

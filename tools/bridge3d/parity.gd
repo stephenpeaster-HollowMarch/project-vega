@@ -210,6 +210,8 @@ func run():
   game.select(pilot)
   game.steer(Vector2(270,700),true)
   var ref=Battle.new(pilot,true)
+  ref.fair=game.b.fair
+  ref.bites=game.b.bites
   var checkpoints=0
   var stands=[]
   for i in 7200:
@@ -248,6 +250,8 @@ func run():
    if ref.result!="":break
   assert(game.history.size()>0 and ref.result!="")
   var replay=Battle.new(pilot,true)
+  replay.fair=ref.fair
+  replay.bites=ref.bites
   var tick=0
   for code in game.history:
    replay.lane=(code-48)%3
@@ -310,12 +314,7 @@ func run():
  assert(game.b.lane==2)
  game._physics_process(1.0/60)
  var saved=game.b
- game.set_break(true)
- touch.position=Game.VIEW_BUTTON.get_center()
- game._input(touch)
- assert(not game.in_3d() and game.b==saved and game.history.size()==1)
- assert(game.paused)
- game.set_break(false)
+ # There is no way out of 3D any more.
  var key=InputEventKey.new()
  key.pressed=true
  key.keycode=KEY_G

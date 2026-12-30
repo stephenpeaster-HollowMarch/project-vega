@@ -51,5 +51,21 @@ func _init():
   b.foes.active[0].y=200
   for i in 12: step(b)
   assert(b.foes.active.is_empty()==on)
+ # And with a weapon core, but the tough ones at the back stay.
+ for on in [true,false]:
+  var b=Battle.new(0,true)
+  b.opening=Battle.Opening.NONE
+  b.drops=true
+  b.bites=on
+  for i in 60: step(b)
+  b.foes.active.clear()
+  b.cores.drop(b,2,250,300)
+  b.cores.take(b)
+  b.cores.next=b.time+99
+  b.foes.enlist(b.Foes.Kind.RUNNER,b.time,100000,330.0,0)
+  b.foes.enlist(b.Foes.Kind.WALKER,b.time,100000,200.0,0)
+  for foe in b.foes.active: if foe.kind==b.Foes.Kind.RUNNER: foe.y=200
+  for i in 12: step(b)
+  assert(b.foes.active.size()==(1 if on else 2))
  print("Passed fair boss and overdrive runner checks.")
  quit()

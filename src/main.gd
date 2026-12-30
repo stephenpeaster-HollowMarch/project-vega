@@ -34,8 +34,8 @@ var knock=preload("res://src/knock.gd").new()
 # The pause list, from the top.
 const PAUSE_TOP:=404.0
 const PAUSE_ROW:=76.0
-const SOUND_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*3,540,PAUSE_ROW)
-const SHAKE_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*4,540,PAUSE_ROW)
+const SOUND_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*2,540,PAUSE_ROW)
+const SHAKE_BUTTON:=Rect2(0,PAUSE_TOP+PAUSE_ROW*3,540,PAUSE_ROW)
 const Crt:=preload("res://src/crt.gd")
 const Edge:=preload("res://src/edge.gd")
 var cutscene:=preload("res://src/cutscene.gd").new()
@@ -55,6 +55,8 @@ var marked_at:=-10.0
 
 # A full squad gets the same slam with a word instead of a number.
 var was_full:=false
+# Once a wave. Losing a few and filling up again is nothing to ring bells for.
+var full_stage:=0
 func check_max():
  var full:bool=b.recruits>=b.cap()
  if full and not was_full and (b.time-marked_at>MARK_TIME*.5 or b.time-marked_at<.05):
@@ -62,7 +64,8 @@ func check_max():
   mark=b.cap()
   marked_at=b.time
   sound.milestone(300,selected)
- elif b.recruits<b.cap()-20: was_full=false
+ elif not b.fierce and b.recruits<b.cap()-20 or b.stage!=full_stage: was_full=false
+ full_stage=b.stage
 
 func check_milestone():
  var reached:int=b.recruits/MARK_STEP*MARK_STEP
@@ -145,7 +148,6 @@ var menu = preload("res://src/title.gd").new()
 const HOME = Rect2(9,4,130,49)
 
 var battlefield
-const GRAPHICS=Rect2(224,2,132,55)
 var steering_touch := -1
 # Every finger that began on the playfield, newest last, at its latest position.
 var fingers:Dictionary={}
@@ -188,6 +190,8 @@ func begin_run():
  b.guns=b.fierce
  b.drops=b.fierce
  b.fair=b.fierce
+ b.bites=b.fierce
+ b.unbeaten=dev.no_defeat
  if battlefield: battlefield.follow(270,10)
  x = 270
  formation=Formation.new()
@@ -236,13 +240,36 @@ func open_dev():
  dev.open()
  queue_redraw()
 
+# The shot and the shell coming down, before he decides.
+func try_mortar(which:int):
+ var now:int=sound.mortar
+ sound.mortar=which
+ sound.play(sound.MORTARS[which],sound.MORTAR_LOUD[which])
+ sound.shell_lands(true)
+ sound.mortar=now
+
+# A word on the screen that the test menu did what was asked.
+var done_word:=Node2D.new()
+var done_text:=""
+var done_at:=-10.0
+func say_done(words:String):
+ done_text=words.to_upper()
+ done_at=Time.get_ticks_msec()*.001
+func draw_done():
+ var age:=Time.get_ticks_msec()*.001-done_at
+ if age>1.6: return
+ Crt.text(done_word,Vector2(270,250),done_text,30,Color(Crt.GREEN,1-smoothstep(1.2,1.6,age)),1)
+
 func dev_choice(what:String,value:int):
+ if what=="ask":
+  sound.play("ui_pick",-4)
+  if value>=0: try_mortar(value)
+  return
  if what=="mortar":
-  # Hear it at once: the shot, then the shell coming down.
   sound.mortar=value
+  dev.in_use=value
   if save_records: FileAccess.open("user://mortar.txt",FileAccess.WRITE).store_string(str(value))
-  sound.play(sound.MORTARS[value],sound.MORTAR_LOUD[value])
-  get_tree().create_timer(1.1).timeout.connect(func(): sound.shell_lands(true))
+  sound.play("powerup",-6)
   return
  sound.play("ui_move",-4)
  dev.hide()
@@ -252,7 +279,13 @@ func dev_choice(what:String,value:int):
   return
  if what=="close": return
  dev_used=true
+ if dev.wanted.size()>0: say_done(dev.wanted[0])
  match what:
+  "unbeaten":
+   dev.no_defeat=not dev.no_defeat
+   b.unbeaten=dev.no_defeat
+   if dev.no_defeat: b.health=maxi(1,b.health)
+   say_done("No defeat on" if dev.no_defeat else "No defeat off")
   "fill":
    b.recruits=b.cap()
    b.health=5
@@ -376,11 +409,6 @@ func _notification(what):
 func in_3d() -> bool:
  return battlefield != null and battlefield.visible
 
-func toggle_graphics():
- battlefield.visible=not battlefield.visible
- queue_redraw()
-
-const VIEW_BUTTON=Rect2(0,PAUSE_TOP+PAUSE_ROW*2,540,PAUSE_ROW)
 var display_font:=FontVariation.new()
 # Follows the window: how much taller it is than the layout.
 func fit_screen():
@@ -436,11 +464,14 @@ func _ready():
  still.draw.connect(draw_pause)
  still.hide()
  add_child(still)
+ done_word.draw.connect(draw_done)
+ add_child(done_word)
  move_child(dev,-1)
  get_tree().physics_frame.connect(wake)
  RenderingServer.frame_post_draw.connect(note_work)
  if save_records and FileAccess.file_exists("user://muted.txt"): sound.set_muted(true)
  if save_records and FileAccess.file_exists("user://mortar.txt"): sound.mortar=clampi(int(FileAccess.get_file_as_string("user://mortar.txt")),0,4)
+ dev.in_use=sound.mortar
  if save_records and FileAccess.file_exists("user://shake.txt"): shake_step=clampi(int(FileAccess.get_file_as_string("user://shake.txt")),0,2)
  arcade.table=arcade.Scores.new("user://scores.json" if save_records else "")
  arcade.sound=func(n,v:=0.0,p:=1.0): sound.play(n,v,p)
@@ -521,6 +552,7 @@ func note_work(): busy_us=Time.get_ticks_usec()-woke_us if woke_us>0 else 0
 
 func _process(_dt):
  if paused: still.queue_redraw()
+ if done_text!="": done_word.queue_redraw()
  # The menu redraws its own canvas. Advance the hidden 3D warmup too.
  if menu.visible and battlefield and battlefield.warm_frames>=0: queue_redraw()
  if finish_time>=0 and not dev.visible and not feedback.modal.visible and not feedback.capturing:
@@ -574,6 +606,8 @@ func select(index: int):
  b.guns=b.fierce
  b.drops=b.fierce
  b.fair=b.fierce
+ b.bites=b.fierce
+ b.unbeaten=dev.no_defeat
  playing = false
  x = 270
  queue_redraw()
@@ -665,6 +699,7 @@ func _physics_process(dt):
   if in_3d() and b.fierce and knock.stops and b.stage>0 and b.time-b.cleared_at<.001:
    knock.hold=knockout.HOLD
    knockout.filmed=false
+   battlefield.get_ready(selected)
    film_due=b.stage==1
    dev_finish=false
   if b.time-b.cleared_at>=4.14 and b.time-b.cleared_at<4.16 and b.stage>0: jolted_at=b.time
@@ -1006,7 +1041,7 @@ func take(e):
   if e is InputEventKey and e.pressed and not e.echo:
    var way:=int(e.keycode in [KEY_DOWN,KEY_S])-int(e.keycode in [KEY_UP,KEY_W])
    if way!=0:
-    pause_row=posmod(pause_row+way,5)
+    pause_row=posmod(pause_row+way,4)
     sound.play("ui_move",-3)
     queue_redraw()
     return
@@ -1015,18 +1050,16 @@ func take(e):
     var press:=InputEventMouseButton.new()
     press.button_index=MOUSE_BUTTON_LEFT
     press.pressed=true
-    press.position=[RESUME,EXIT_RUN,VIEW_BUTTON,SOUND_BUTTON,SHAKE_BUTTON][pause_row].get_center()
+    press.position=[RESUME,EXIT_RUN,SOUND_BUTTON,SHAKE_BUTTON][pause_row].get_center()
     e=press
   if (click and e.pressed or e is InputEventMouseMotion) and e.position.y>=PAUSE_TOP:
    var over:=int((e.position.y-PAUSE_TOP)/PAUSE_ROW)
-   if over<5 and over!=pause_row:
+   if over<4 and over!=pause_row:
     pause_row=over
     queue_redraw()
   if pause_key or (click and e.pressed and RESUME.has_point(e.position)):
    sound.play("ui_pick",-4)
    set_break(false)
-  elif battlefield and click and e.pressed and VIEW_BUTTON.has_point(e.position):
-   toggle_graphics()
   elif click and e.pressed and SOUND_BUTTON.has_point(e.position): toggle_sound()
   elif click and e.pressed and SHAKE_BUTTON.has_point(e.position): next_shake()
   elif click and e.pressed and EXIT_RUN.has_point(e.position):
@@ -1048,10 +1081,6 @@ func take(e):
   return
  if (not playing or b.result!="") and ((click and e.pressed and HOME.has_point(e.position)) or (e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE)):
   go_to_menu()
-  return
- if playing and b.result=="" and battlefield and ((click and e.pressed and not in_3d() and GRAPHICS.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_G)):
-  toggle_graphics()
-  get_viewport().set_input_as_handled()
   return
  var note_area:=Rect2(417,0,123,55) if in_3d() and b.result=="" else COMMENT
  if playing and ((click and e.pressed and note_area.has_point(e.position)) or (e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_C)):
@@ -1278,7 +1307,8 @@ func draw_pickups(lane:int):
   var top:=panel.position.y
   var width:=panel.size.x
   var text_color:=Color.WHITE if aimed else tint
-  var opacity:=smoothstep(220,240,item.y)*(1.0-smoothstep(600,672,item.y))*smoothstep(0,30,minf(p.x,540-p.x))
+  # A trap stays marked until it is past her.
+  var opacity:=smoothstep(220,240,item.y)*(1.0-(smoothstep(690,730,item.y) if item.bites else smoothstep(600,672,item.y)))*smoothstep(0,30,minf(p.x,540-p.x))
   if opacity<=0: continue
   if item.trap and not b.fierce: skull(Vector2(px,item.y-56*battlefield.supply_scale(item.y)*(battlefield.ZOOM+(item.y-480)*battlefield.SLOPE)),opacity)
   if not selected_item:
@@ -2353,13 +2383,15 @@ func _draw():
   battlefield.shake(shake_at(b.time) if not paused else Vector2.ZERO)
   # The knockout has the first moments. She celebrates once the smoke clears.
   var won_for:float=finish_time if b.result=="Bridge secured" and finish_time>=0 else b.time-b.cleared_at if b.stage>0 and b.result=="" else -1.0
-  if b.fierce: battlefield.cheer=won_for-knockout.DONE if won_for>=knockout.DONE else -1.0
+  if b.fierce:
+   battlefield.cheer=-1.0
+   battlefield.after=2 if b.result!="" else 0 if knockout.filmed else 1
+   battlefield.proud=-1.0 if won_for<0 else won_for-.15 if knockout.filmed else won_for-knockout.DONE
   else: battlefield.cheer=won_for
   var falling:=finish_time if playing and finish_time>=0 and b.result!="" and b.result!="Bridge secured" else -1.0
   battlefield.fallen_for=falling
   var hopping:float=b.time-marked_at-MARK_FALL
   battlefield.hop=hopping if mark%100==0 and mark>0 else -1.0
-  if b.shop and jackpot.hopping(b)>=0: battlefield.hop=jackpot.hopping(b)
   var lifted:float=triumph.surge(b.time-b.picked_at)
   battlefield.surge=Color(Battle.Powers.LIST[b.picked].tint,lifted*.9)
   battlefield.sync(b,x,formation)
@@ -2441,12 +2473,7 @@ func _draw():
   if playing and b.result=="":
    draw_rect(PAUSE,Color("23445d"))
    label(59,36,"Pause",19,BLUE)
-   if battlefield:
-    label(166,36,"%02ds" % int(b.time-b.prologue),19,GOLD)
-    draw_rect(GRAPHICS,Color("23445d"))
-    label(290,36,"Use 3D",18,BLUE)
-   else:
-    label(242,36,"BREAKWATER / %02ds" % int(b.time-b.prologue),17,GOLD)
+   label(242,36,"BREAKWATER / %02ds" % int(b.time-b.prologue),17,GOLD)
   else:
    label(158,34,"BREAKWATER   /   %02ds" % int(b.time-b.prologue),16,GOLD)
   label(270,79,"%s  %d/5       SQUAD  %d       KILLS  %d" % [PILOTS[selected],b.health,b.recruits,b.kills],19)
@@ -2509,7 +2536,7 @@ func draw_pause():
  Crt.veil(still)
  Crt.title(still,"PAUSED",256)
  var clock:=Time.get_ticks_msec()*.001
- var rows:=[["RESUME","",Crt.GREEN],["END RUN","",Crt.RED],["VIEW","3D" if in_3d() else "2D",Crt.CYAN],["SOUND","OFF" if sound.muted else "ON",Crt.CYAN],["SHAKE",["FULL","LOW","OFF"][shake_step],Crt.CYAN]]
+ var rows:=[["RESUME","",Crt.GREEN],["END RUN","",Crt.RED],["SOUND","OFF" if sound.muted else "ON",Crt.CYAN],["SHAKE",["FULL","LOW","OFF"][shake_step],Crt.CYAN]]
  for i in rows.size(): Crt.item(still,Crt.row(PAUSE_TOP,PAUSE_ROW,i),rows[i][0],rows[i][1],rows[i][2],38,i==pause_row,clock)
 
 # The fight is over. Advance only the presentation clock until results open.

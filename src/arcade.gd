@@ -884,7 +884,11 @@ func draw_select():
  for i in ROSTER: tile(i,slot_box(i))
 
 # The film shows the same cut of her as the painting, so they swap unseen.
-func alive()->bool: return idles[hero].is_playing() and idles[hero].stream_position>.06 and clock-chosen_at>.30
+# Where the film starts over it keeps its last picture for a moment.
+var alive_at:=-1.0
+func alive()->bool:
+ if idles[hero].is_playing() and idles[hero].stream_position>.06: alive_at=clock
+ return clock-alive_at<.15 and clock-chosen_at>.30
 func paint_idol():
  if not picking or not showing_title() or not alive(): return
  var picture:=idles[hero].get_video_texture()

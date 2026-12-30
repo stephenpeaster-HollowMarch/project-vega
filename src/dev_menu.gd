@@ -11,7 +11,7 @@ const GREEN:=Color("7dff9a")
 const VIOLET:=Color("d79bff")
 # Page: title, then rows of [text, tint, action, value].
 const PAGES:={
- "home":["DEV MENU",[["Comment",BLUE,"comment",0],["Spawn",GOLD,"page:spawn",0],["Waves",GREEN,"page:wave",0],["Bosses",RED,"page:boss",0],["Sounds",BLUE,"page:sound",0],["Fill all",VIOLET,"fill",0],["Back",Color.WHITE,"close",0]]],
+ "home":["DEV MENU",[["Comment",BLUE,"comment",0],["Spawn",GOLD,"page:spawn",0],["Waves",GREEN,"page:wave",0],["Bosses",RED,"page:boss",0],["Sounds",BLUE,"page:sound",0],["Fill all",VIOLET,"fill",0],["No defeat",GOLD,"unbeaten",0],["Back",Color.WHITE,"close",0]]],
  "spawn":["SPAWN",[
   ["Raider horde",RED,"spawn",0],["Mortar walker",RED,"spawn",1],["Bomb runner",RED,"spawn",2],["Laser gates",RED,"spawn",3],["War train",RED,"spawn",4],
   ["Hazard barrel",RED,"spawn",5],["Bursting reactor",RED,"spawn",6],["Soldier cage",GOLD,"spawn",7],["Double cage",GOLD,"spawn",8],["Heart",GREEN,"spawn",9],
@@ -33,20 +33,27 @@ func _init():
  size=Vector2(540,960)
  hide()
 
+# Nothing happens at the first touch: it names what was chosen and asks.
+const ASK:=[["Yes",GREEN,"yes",0],["No",Color.WHITE,"no",0]]
+var wanted:=[] # the row that waits for an answer
+var asked_on:="home"
+var no_defeat:=false # stays on from run to run until it is switched off
+var in_use:=-1 # which mortar sound the game uses now
+
 func open():
  page="home"
  picked=0
  show()
  queue_redraw()
 
-func rows()->Array: return PAGES[page][1]
+func rows()->Array: return ASK if page=="sure" else PAGES[page][1]
 
 # One list, tighter when it is long. The way back is its last row.
-func pitch()->float: return 76.0 if rows().size()<=7 else 54.0 if rows().size()<=13 else 46.0
-func top()->float: return 330.0 if rows().size()<=7 else 150.0 if rows().size()<=13 else 136.0
+func pitch()->float: return 76.0 if rows().size()<=8 else 54.0 if rows().size()<=13 else 46.0
+func top()->float: return 330.0 if rows().size()<=7 else 300.0 if rows().size()==8 else 150.0 if rows().size()<=13 else 136.0
 func cell(i:int)->Rect2: return Crt.row(top(),pitch(),i)
 func back()->Rect2: return cell(rows().size())
-func count()->int: return rows().size()+int(page!="home")
+func count()->int: return rows().size()+int(page!="home" and page!="sure")
 
 func _process(dt):
  if not visible: return
@@ -56,7 +63,8 @@ func _process(dt):
 func handle(e:InputEvent)->bool:
  if e is InputEventKey and e.pressed:
   if e.keycode==KEY_ESCAPE:
-   if page=="home": chosen.emit("close",0)
+   if page=="sure": turn(asked_on)
+   elif page=="home": chosen.emit("close",0)
    else: turn("home")
   elif e.keycode in [KEY_DOWN,KEY_S]: picked=posmod(picked+1,count())
   elif e.keycode in [KEY_UP,KEY_W]: picked=posmod(picked-1,count())
@@ -81,7 +89,16 @@ func take(i:int):
   return
  var row:Array=rows()[i]
  if row[2].begins_with("page:"): turn(row[2].substr(5))
- else: chosen.emit(row[2],row[3])
+ elif row[2]=="no": turn(asked_on)
+ elif row[2]=="yes":
+  turn(asked_on)
+  chosen.emit(wanted[2],wanted[3])
+ elif row[2] in ["close","comment"]: chosen.emit(row[2],row[3])
+ else:
+  wanted=row
+  asked_on=page
+  chosen.emit("ask",row[3] if row[2]=="mortar" else -1)
+  turn("sure")
 
 func turn(to:String):
  page=to
@@ -91,8 +108,11 @@ func turn(to:String):
 func _draw():
  Crt.veil(self)
  var n:=rows().size()
- Crt.title(self,PAGES[page][0],(200.0 if n<=6 else 70.0)-preload("res://src/tall.gd").spare*.4,64 if n<=6 else 50)
+ if page=="sure":
+  Crt.title(self,wanted[0].to_upper(),170.0-preload("res://src/tall.gd").spare*.4,46)
+  Crt.text(self,Vector2(270,262),"ARE YOU SURE?",30,Color.WHITE,1)
+ else: Crt.title(self,PAGES[page][0],(200.0 if n<=6 else 70.0)-preload("res://src/tall.gd").spare*.4,64 if n<=6 else 50)
  for i in n:
   var row:Array=rows()[i]
-  Crt.item(self,cell(i),row[0],">" if row[2].begins_with("page:") else "",row[1],38 if n<=7 else 25,i==picked,clock)
- if page!="home": Crt.item(self,back(),"Back","",Color.WHITE,38 if n<=7 else 25,picked==n,clock)
+  Crt.item(self,cell(i),row[0],">" if row[2].begins_with("page:") else "ON" if row[2]=="mortar" and row[3]==in_use or row[2]=="unbeaten" and no_defeat else "OFF" if row[2]=="unbeaten" else "",row[1],38 if n<=8 else 25,i==picked,clock)
+ if page!="home" and page!="sure": Crt.item(self,back(),"Back","",Color.WHITE,38 if n<=8 else 25,picked==n,clock)

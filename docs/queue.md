@@ -55,16 +55,31 @@ Rules
 21. When you die: buttons on the screen to go back to the menu or to change the difficulty (Stephen, December 29). DONE, also on GAME OVER and the score table.
 22. A comment button on the cabinet screen too: he wants to be able to leave a comment from every menu (Stephen, December 29). DONE.
 23. No camera zoom when the coin goes in, the coin animation itself stays (Stephen, December 29). DONE.
-24. After the boss kill film (Stephen, December 29): take out the "Woohoo, we did it" line and the celebration animation that play afterwards, the film does that job. When the film ends, go back into the game with the troops still cheering (the same cheering sound as in the film if possible), then back to the action. The blue soldiers should pump their fists and clap. The heroine stands in a pose with her hip popped out and the weapon on her shoulder when the game comes back.
+24. DONE. After the boss kill film (Stephen, December 29): take out the "Woohoo, we did it" line and the celebration animation that play afterwards, the film does that job. When the film ends, go back into the game with the troops still cheering (the same cheering sound as in the film if possible), then back to the action. The blue soldiers should pump their fists and clap. The heroine stands in a pose with her hip popped out and the weapon on her shoulder when the game comes back.
+    - CHOSEN December 29: pose A for both, seen from behind, looking back over her shoulder. Nyx holds her gun lower, by the handle on top, not on the shoulder. The heroines keep EXACTLY their size from the game. Smooth, filmed movement, never like cut out paper.
 25. The mortar sound is too puny. BUILT, he still has to choose: DEV, Sounds, four options and the old one (tools/audio/punch.py). He wants more options that hit harder, to choose from (Stephen, comment on the page, wave 1, December 29).
 26. DONE. When the boss says "This isn't over" and rises, he takes no damage until he is really attacking again (Stephen, two notes in the game, December 29).
 27. DONE. While the overdrive ability is running, runners in range die by themselves, no tap needed (Stephen, note in the game, December 29).
 28. Some of the boss's sword and melee attacks do not look like they hit the troops. Go through all of them until every blow visibly connects (Stephen, note in the game, December 29).
+    - Stephen, second note, December 29: the left to right swipe does not look like it hits us. The sword should really come across the area of damage, he may have to lunge forward and across the lanes. Mockups first, for discussion.
 29. Fire looks flat: the fire effect, the runners' explosions, everything with fire. And the light should fall on the world around it more naturally (Stephen, note in the game, December 29).
 30. The gate the enemies come out of: more detailed, higher resolution, more interesting (Stephen, note in the game, December 29). Mockups first.
 31. DONE. No banner across the screen that announces wave 2 and the name of the enemy, it goes right into the wave (Stephen, note in the game, December 29).
+32. DONE. On Medium and Hard one of the power-ups you can buy is "fewer traps", it lowers the traps by a sensible percentage (Stephen, note in the game, December 29).
+33. DONE. Whoever stands in the power-up lane when a trap comes through always takes some damage, to her and to her troops (Stephen, note in the game, December 29).
+34. The steamroller in wave 3 looks far too low resolution. It needs a high definition, polished one (Stephen, note in the game, December 29). Mockups first.
+35. DONE. Take the switch to 2D out completely, there is no way back from it (Stephen, December 29).
+36. DONE. DEV menu: after a selection show clearly that it was selected and ask "Are you sure?" yes or no before it happens (Stephen, December 29).
+37. Score and jackpot after a boss (Stephen, December 29, note in the game): the score runs up until it reaches the high score, the game says whether it is a new high score for you or not, then the score rumbles, shakes and explodes into a stream of coins with a jackpot sound. The better the score and the rank, the more extreme the effect. DISCUSS FIRST: show him the sequence before building it.
+    - From the same note, done with item 24: no "Woohoo, we did it", no "woohoo" at the coins, and the old victory animation is gone after every boss (it broke Vega's costume).
+38. DONE. On level 2 the jackpot sound goes off a lot for no clear reason, probably a bug (Stephen, note in the game, December 29).
+39. DONE. DEV option "No defeat": she still loses soldiers and health, but there is never a game over while it is on (Stephen, December 29).
+40. The cabinet's button and joystick look too perfect and clean, and disconnected from the rest of the machine. Tie them into it visually: same wear, same light (Stephen, note in the game, December 29). Mockups first.
+41. DONE. On PC the shooting is hardly audible at the start of wave 1, and there seems to be a sound missing when items are being shot. The sound effects feel off in general (Stephen, note in the game, December 29).
+42. DONE. While a weapon power-up is running (fire, lightning, rockets), runners die by themselves, no tap needed. The tough ones at the back still need a tap (Stephen, note in the game, December 29).
+43. While the boss dies, Nyx's gun still fires: the muzzle flash stays visible. It must not (Stephen, note in the game, December 29).
 
-Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798591504281-1.
+Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798593388009-7.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).

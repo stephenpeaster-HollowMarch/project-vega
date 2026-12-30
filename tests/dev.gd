@@ -33,7 +33,14 @@ func run():
   assert(g.dev.visible)
   play(g,30)
   assert(g.b.time==time)
+  # It asks first. No goes back, yes does it.
+  var squad:int=g.b.recruits
   press(g,g.dev.cell(5).get_center())
+  assert(g.dev.visible and g.dev.page=="sure" and g.b.recruits==squad)
+  press(g,g.dev.cell(1).get_center())
+  assert(g.dev.visible and g.dev.page=="home" and g.b.recruits==squad)
+  press(g,g.dev.cell(5).get_center())
+  press(g,g.dev.cell(0).get_center())
   assert(not g.dev.visible and g.b.recruits==g.b.cap() and g.dev_used)
   for wave in 3:
    g.dev_choice("wave",wave)
@@ -54,5 +61,14 @@ func run():
    play(g,360)
    g.dev_choice("spawn",0)
    play(g,30)
+ # No defeat: she loses soldiers and health, and the run goes on.
+ g.dev_choice("unbeaten",0)
+ g.b.recruits=0
+ g.b.health=1
+ for i in 5: g.b.hurt(3,270)
+ assert(g.b.health==1 and g.b.result=="" and g.b.unbeaten)
+ g.dev_choice("unbeaten",0)
+ g.b.hurt(3,270)
+ assert(g.b.result=="Vega fell")
  print("Passed every spawn, wave, boss and fill button for both commanders.")
  quit()

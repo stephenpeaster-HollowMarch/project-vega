@@ -5,7 +5,7 @@
 set -e
 cd "$1"
 grep -q import_etc2_astc project.godot || sed -i 's/^\[rendering\]$/[rendering]\ntextures\/vram_compression\/import_s3tc_bptc=true\ntextures\/vram_compression\/import_etc2_astc=true/' project.godot
-for file in stage/*_*-*-*-*-*.png.import stage/*_*-*-*-*-*.jpg.import stage/island.png.import stage/allies_hit.png.import stage/vega_play.png.import stage/vega_scene.png.import stage/nyx_play.png.import stage/nyx_scene.png.import stage/goods.png.import stage/turns.png.import stage/join.png.import stage/barriers.png.import stage/siege.png.import stage/hive.png.import stage/yard.png.import stage/troops.png.import stage/march2.png.import stage/march3.png.import stage/vega_bare.png.import stage/nyx_bare.png.import stage/vega_drop.png.import stage/nyx_drop.png.import; do
+for file in stage/*_*-*-*-*-*.png.import stage/*_*-*-*-*-*.jpg.import stage/island.png.import stage/allies_hit.png.import stage/allies_cheer.png.import stage/vega_hip.png.import stage/nyx_hip.png.import stage/vega_play.png.import stage/vega_scene.png.import stage/nyx_play.png.import stage/nyx_scene.png.import stage/goods.png.import stage/turns.png.import stage/join.png.import stage/barriers.png.import stage/siege.png.import stage/hive.png.import stage/yard.png.import stage/troops.png.import stage/march2.png.import stage/march3.png.import stage/vega_bare.png.import stage/nyx_bare.png.import stage/vega_drop.png.import stage/nyx_drop.png.import; do
  [ -f "$file" ] || continue
  sed -i "s/^compress\/mode=.*/compress\/mode=${TEXTURE_MODE:-4}/; s/^mipmaps\/generate=.*/mipmaps\/generate=true/; s/^compress\/rdo_quality_loss=.*/compress\/rdo_quality_loss=${RDO:-1.0}/; s/^detect_3d\/compress_to=.*/detect_3d\/compress_to=0/" "$file"
 done

@@ -20,9 +20,17 @@ const HOP_HIGH:=1.35
 var hop:=-1.0
 var stride:=0.0 # how fast she moves up or down the road, 0 to 1
 var clips:Dictionary={}
-var sizes:=[Vector2.ONE,Vector2.ONE,Vector2.ONE]
+var sizes:=[Vector2.ONE,Vector2.ONE,Vector2.ONE,Vector2.ONE]
 var bare:=false # no weapon yet
 var bare_sheet:Texture2D # only held while she needs it
+var hip_sheet:Texture2D # and so is this one
+# After a boss: hip out, weapon at rest, a look back over her shoulder. Then she
+# swings it up and is ready again. Filmed at the size she has in play.
+var proud:=-1.0
+var after:=0 # 0 his film just ended, 1 there was none, 2 the last boss: she stays
+const HIP_UNTIL:=[3.3,3.3,1e9]
+const TURN_RATE:=48.0 # how fast she drops into it when no film led there
+var moved_on:=false
 var quad:=MeshInstance3D.new()
 var paint:=ShaderMaterial.new()
 var state:="idle"
@@ -37,8 +45,8 @@ func _init(parent:Node3D,name_of:="vega"):
  who=name_of
  tip=TIPS[who][0]
  var data:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://stage/%s_film.json"%who))
- for page in 3:
-  var part:Dictionary=data[["play","scene","bare"][page]]
+ for page in 4:
+  var part:Dictionary=data[["play","scene","bare","hip"][page]]
   sizes[page]=Vector2(part.size[0],part.size[1])
   for name in part.clips: clips[name]={"page":page,"frames":part.clips[name]}
  var st:=SurfaceTool.new()
@@ -66,7 +74,8 @@ func show_frame(name:String,index:int,kick:=0.0):
  # Only the commander on the field takes up texture memory.
  if sheets.is_empty(): sheets=[load("res://stage/%s_play.png"%who),load("res://stage/%s_scene.png"%who)]
  if page==2 and bare_sheet==null: bare_sheet=load("res://stage/%s_bare.png"%who)
- paint.set_shader_parameter("sheet",bare_sheet if page==2 else sheets[page])
+ if page==3: get_ready()
+ paint.set_shader_parameter("sheet",hip_sheet if page==3 else bare_sheet if page==2 else sheets[page])
  var cut:=Vector4(frame[0]/size.x,frame[1]/size.y,frame[2]/size.x,frame[3]/size.y)
  # An eighth value means the same pixels seen in a mirror.
  if frame.size()>7: cut=Vector4(cut.x+cut.z,cut.y,-cut.z,cut.w)
@@ -74,6 +83,37 @@ func show_frame(name:String,index:int,kick:=0.0):
  # Recoil presses her down and back a touch. The boots stay put.
  paint.set_shader_parameter("box",Vector4(frame[4]*unit,-(frame[5]+frame[3])*unit,frame[2]*unit,frame[3]*unit*(1-.012*kick)))
  paint.set_shader_parameter("glow",kick)
+
+func get_ready():
+ if hip_sheet==null: hip_sheet=load("res://stage/%s_hip.png"%who)
+
+# False once she is back in her stance, or as soon as she has to run.
+func stand_proud(effort:float)->bool:
+ if proud<0:
+  moved_on=false
+  return false
+ if effort>.35 and after!=2: moved_on=true
+ if moved_on:
+  hip_sheet=null
+  return false
+ var rise:int=clips.back.frames.size()
+ var into:=0.0 if after==0 else rise/TURN_RATE
+ if proud<into:
+  show_frame("back",rise-1-int(proud*TURN_RATE))
+  return true
+ if proud<HIP_UNTIL[after]:
+  # Out and back, and it always arrives at the frame the way back starts from.
+  var many:int=clips.hip.frames.size()
+  var left:float=(HIP_UNTIL[after] if after!=2 else 600.0)-proud
+  var step:=int(fposmod(left*RATE*.5,2*many-2))
+  show_frame("hip",many-1-step if step<many else step-many+1)
+  return true
+ var step:=int((proud-HIP_UNTIL[after])*RATE)
+ if step>=rise:
+  moved_on=true
+  return false
+ show_frame("back",step)
+ return true
 
 func enter(next:String):
  state=next
@@ -90,6 +130,11 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   # Two short white blinks as the last blow lands, then her own colours.
   paint.set_shader_parameter("burn",.9 if fall<.07 or (fall>.16 and fall<.23) else 0.0)
   show_frame("fall",int(clampf(fall/FALL_TIME,0,1)*(clips.fall.frames.size()-1)))
+  return
+ if stand_proud(effort):
+  paint.set_shader_parameter("burn",0.0)
+  tip=TIPS[who][0]
+  enter("idle")
   return
  if cheer>=0 and cheer<WIN_TIME:
   paint.set_shader_parameter("burn",0.0)

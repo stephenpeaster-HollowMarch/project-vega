@@ -28,6 +28,7 @@ class Pickup:
  var deadly:=false
  # With a full squad, soldiers have nowhere to go, so the item pays score.
  var gem:=false
+ var bites:=false
  var cost:=0
  var skill_percent:=25
  var lap:=-1
@@ -43,7 +44,7 @@ class Pickup:
 
  func caption()->String:
   if gem: return "+%d PTS"%points()
-  if trap: return "−%d  −1 HP"%cost if deadly else "−%d"%cost
+  if trap: return "−%d  −1 HP"%cost if deadly or bites else "−%d"%cost
   if blocked:
    match effect:
     DOUBLE: return "×2 EMPTY"
@@ -132,6 +133,20 @@ func set_maxed(on:bool):
 
 static func pays(item:Pickup)->bool: return not item.trap and (item.effect>0 or item.effect==DOUBLE)
 
+# Current rules: a trap always costs her a life as well as soldiers, whether it
+# is shot or rolls into her. Powers thin them out by a fixed pattern.
+var bites:=false
+var share:=1.0
+const BITE_Y:=690.0
+const BITE_DEEP:=36.0
+func thinned(turn:int)->bool: return share<1 and (turn*37)%100>=roundi(share*100)
+
+# The trap that has just reached whoever stands in this lane.
+func biter(lane:int)->Pickup:
+ for item:Pickup in tracks[lane]:
+  if item.trap and item.hp>0 and item.y>=BITE_Y and item.y<BITE_Y+BITE_DEEP: return item
+ return null
+
 func is_trap(lap:int,i:int,lane:int,seconds:float)->bool:
  if seconds<traps_from or seconds>=traps_until: return false
  return (lap*ROWS+i+(2 if lane==2 else 0))%trap_every==0
@@ -196,8 +211,9 @@ func advance(seconds:float,squad:int):
     # A full squad still has to watch what it shoots. Repairs stay honest.
     var turn:=lap*ROWS+i+(3 if lane==2 else 0)
     item.trap=item.trap or maxed and turn%maxi(3,trap_every-1)==1
-    if item.effect==HEAL or closed or peaceful or easing: item.trap=false
+    if item.effect==HEAL or closed or peaceful or easing or thinned(turn): item.trap=false
     item.deadly=item.trap and turn%3==0
+    item.bites=item.trap and bites
    item.maximum=(1+item.effect*2 if lane==0 else ARMOR[i])
    item.hp=item.maximum if squad<most or maxed else 0
    item.gem=maxed and pays(item)

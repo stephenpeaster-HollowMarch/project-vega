@@ -7,6 +7,11 @@ uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
 uniform float newest;
 uniform bool friendly;
+// A boss is down: half of them pump a fist, the others clap.
+uniform sampler2D party : source_color, filter_linear_mipmap, repeat_disable;
+uniform float glee = -1.0;
+uniform float glee_end;
+varying flat float joy;
 uniform float recoil;
 // The second wave marches in the Queen's colors.
 // A new power runs through the ranks as light.
@@ -33,12 +38,18 @@ void vertex() {
  float phase = friendly ? INSTANCE_CUSTOM.y : fract(seed + clock * 1.25);
  float frame = floor(fract(phase) * 8.0);
  float row = friendly ? INSTANCE_CUSTOM.x : 0.0;
+ joy = 0.0;
+ if (friendly && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) joy = step(seed * 0.35, glee) * step(glee, glee_end - seed * 0.7);
+ if (joy > 0.5) {
+  row = step(0.5, fract(seed * 7.3));
+  frame = floor(fract(clock * mix(1.75, 2.1, row) + seed * 5.0) * 8.0);
+ }
  UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) * 0.5 : UV.y);
  // Face the camera's fixed pitch. The sheets keep 9.4% below the soles.
  float h = VERTEX.y - 0.094;
  shade = UV2.x;
  rise = h;
- if (friendly) h -= recoil * 0.012 * (1.0 - row);
+ if (friendly) h -= recoil * 0.012 * (1.0 - row) * (1.0 - joy);
  VERTEX = vec3(VERTEX.x, h * cos(TILT), -h * sin(TILT));
  if (shade > 0.5) {
   // The same frame laid along the ground. Far ranks need none.
@@ -72,11 +83,14 @@ void vertex() {
 
 void fragment() {
  if (shade > 0.5) {
-  float soft = textureLod(sheet, UV, 2.2 + 1.6 * clamp(rise, 0.0, 1.0)).a;
+  float blur = 2.2 + 1.6 * clamp(rise, 0.0, 1.0);
+  float soft = joy > 0.5 ? textureLod(party, UV, blur).a : textureLod(sheet, UV, blur).a;
   ALBEDO = vec3(0.055, 0.076, 0.16);
   ALPHA = soft * mix(0.74, 0.44, smoothstep(0.0, 0.5, rise)) * shown * (1.0 - haze * 2.4) * (1.0 - held);
  } else {
- vec4 c = texture(sheet, UV);
+ vec4 c;
+ if (joy > 0.5) c = texture(party, UV);
+ else c = texture(sheet, UV);
  if (friendly) c.rgb += surge.rgb * surge.a * (0.35 + 0.9 * dot(c.rgb, vec3(0.3, 0.59, 0.11)));
  if (!friendly) c.rgb += vec3(0.46, 0.14, 0.85) * (weak * (0.22 + 0.16 * sin(clock * 9.0)) + held * 0.30) * (0.35 + dot(c.rgb, vec3(0.4)));
  vec2 n = clamp(across * vec2(2.3, 0.8), -1.0, 1.0);

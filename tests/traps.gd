@@ -1,0 +1,72 @@
+extends SceneTree
+
+# A trap in her lane always costs soldiers and a life, shot or not. In another
+# lane it costs nothing. "Fewer traps" takes about 40 percent of them away.
+const Battle:=preload("res://src/battle.gd")
+const Conveyor:=preload("res://src/conveyor.gd")
+
+func ready_battle(on:bool):
+ var b=Battle.new(0,true)
+ b.set_level(1)
+ b.set_fierce(true)
+ b.opening=Battle.Opening.NONE
+ b.bites=on
+ b.boss_at=INF
+ b.recruits=100
+ return b
+
+func roll(b,lane:int)->Array:
+ # Put one trap just above her and let it come.
+ b.belt.peaceful=true
+ var item=b.belt.tracks[2][0]
+ for i in b.belt.tracks[2].size():
+  if b.belt.tracks[2][i].y>560 and b.belt.tracks[2][i].y<668: item=b.belt.tracks[2][i]
+ item.trap=true
+ item.bites=b.bites
+ item.hp=50
+ item.maximum=50
+ item.cost=9
+ b.lane=lane
+ var squad:int=b.recruits
+ b.health=5
+ var lost:=0
+ for i in 200:
+  b.foes.active.clear()
+  b.threats.clear()
+  b.head=0
+  b.tick(1.0/60)
+  lost+=b.casualties
+ return [lost,5-b.health]
+
+func _init():
+ for on in [true,false]:
+  var b=ready_battle(on)
+  for i in 60: b.tick(1.0/60)
+  var hit:=roll(b,2)
+  if on: assert(hit[0]>0 and hit[1]==1,"it rolled through her")
+  else: assert(hit[0]==0 and hit[1]==0)
+  b=ready_battle(on)
+  for i in 60: b.tick(1.0/60)
+  hit=roll(b,1)
+  assert(hit[0]==0 and hit[1]==0)
+ # Bought once and twice.
+ var counts:=[]
+ for bought in 3:
+  var belt:=Conveyor.new()
+  belt.share=pow(.6,bought)
+  var many:=0
+  for turn in range(0,2000,5): if not belt.thinned(turn): many+=1
+  counts.append(many)
+ assert(counts[0]==400 and absf(counts[1]-240)<12 and absf(counts[2]-144)<20,str(counts))
+ # Never on offer in Easy, on offer now and then otherwise.
+ var powers:=Battle.Powers.new()
+ var seen:=0
+ for i in 300:
+  powers.disarms=i%2==0
+  powers.draw(i)
+  if powers.offers.has(Battle.Powers.DISARM):
+   assert(powers.disarms)
+   seen+=1
+ assert(seen>30)
+ print("Passed trap checks.")
+ quit()
