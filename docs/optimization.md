@@ -71,3 +71,10 @@ Middle everywhere 16 to 17. Switched off one at a time: screen colours, lightnin
 - What is left in a fight: single pictures of 250 to 580 ms, nearly all of it our own work, at moments where 72 programs were met for the first time (10, 5, 15, 21, 10 and 11 in the six pieces). They are remembered now. The next session must show them gone. An update that changes shaders brings some of them back once: think of a rehearsal behind the menu.
 - Two pictures of 288 and 130 ms in overdrive with hardly any work of our own, just before the boss came. Not explained yet, the second riddle of this kind.
 - Everyday: his screen runs at up to 100 pictures a second, middle 10 to 15 ms, the slowest 5 percent 17 to 24 ms, overdrive against the boss 34 ms with up to 322 things drawn. That is the next steady cost to look at.
+
+### His phone, December 30, 4:52 and 5:21 PM: the comparison is decided
+- Menus built -> first picture: programs ahead 1,375 ms (153 of 178 known, right after an update) and 833 ms, the old way 5,458 ms. Whole start with an update 9.7 s and 8.8 s, the old way 11.9 s although nothing had to be loaded.
+- In the fight the old way also has the long pictures again: 634, 586 and more than 655 ms.
+- So the comparison is over: from the next update EVERY start builds ahead (#plain still forces the old way for tests).
+- Open: from "loaded" to "stage" takes 3.3 to 5.6 s on his phone now, 1.8 to 2.4 s earlier. That is the next thing to look at, together with engine -> code (Codex: A and B).
+

@@ -16,16 +16,30 @@ SHOT 3 (8 to 12 s), camera at eye height in front of him, he fills the picture a
 
 Hard cuts between the shots, no fades. The robot keeps the same size, proportions, colours and damage in all shots, the sword always stays on the same arm and always has the same length. No shield, no explosions, no gunfire, no people, no soldiers, no text, no music, no speech, no 3D render look, no photorealism.
 
-## Video 2, attack broken (add picture 7)
-Vertical 9:16 hand drawn 2D anime action film, cel shaded, bold dark ink outlines, flat steps of colour, bright daylight. One single character, the giant red war robot of @Image1, @Image2 and @Image3 with the plasma sword of @Image4 growing out of the torn stump of his right arm, no hands, no fingers, no sword handle. The place is the concrete bridge of @Image5.
+HIS DRAFT OF VIDEO 1 (December 30, art/bosses/duel/film/charge-draft.bin, 12.0 s, 480 by 848, cuts at 0.083, about 3.9 and 8.04): kept. Cut off the first two pictures.
 
-ONE SHOT (0 to 6 s), camera low above the road in front of him. It opens as in @Image6: he is close and thrusts his sword at the lens. In the first half second the thrust is knocked aside, the blade misses to the left and drives deep into the concrete beside the camera, stone chips and orange sparks fly. He loses his balance, staggers back two heavy steps and crashes down on one knee, his cannon arm swings out to the right, ending exactly as in @Image7. There he stays, head low, chest heaving, thin smoke rising from his armour, trying to pull the blade out of the road. The camera pulls back a little and settles. Sound: loud metal impact, cracking concrete, groaning metal.
+## Both endings start from the last picture of his film
+Upload in this order: @Image1 = 1-front, @Image2 = 2-sword-side, @Image3 = 4-sword-close-up, @Image4 = 8-last-moment, and only for video 2 @Image5 = 7-attack-broken.
 
-The robot keeps the same size, proportions, colours and damage. No shield, no people, no soldiers, no text, no music, no speech, no 3D render look, no photorealism.
+## Video 2, attack broken, 8 seconds
+Vertical 9:16 hand drawn 2D anime action film, cel shaded, bold dark ink outlines, flat steps of colour, bright daylight. One single character, the giant red war robot of @Image1 and @Image2: two whole curved golden horns, orange eyes, green gem, three yellow chevrons on the chest. His right arm ends in a torn metal stump behind a round red collar, out of the stump grows one broad straight plasma sword exactly as in @Image3. No hands, no fingers, no sword handle. His left arm ends in a burnt out grey gatling cannon that never fires. The place is the concrete bridge of @Image5.
 
-## Video 3, the blow lands
-Vertical 9:16 hand drawn 2D anime action film, cel shaded, bold dark ink outlines, flat steps of colour. One single character, the giant red war robot of @Image1, @Image2 and @Image3 with the plasma sword of @Image4 growing out of the torn stump of his right arm, no hands, no fingers, no sword handle. The place is the concrete bridge of @Image5.
+ONE SHOT, no cuts, camera low above the road in front of him, slowly pulling back.
+0 to 1.5 s: it opens exactly as in @Image4, he is close and drives his sword at the lens. Heavy gunfire from below hits him: drawn yellow orange explosions with dark outlines burst on his sword arm, his shoulder and his chest, plates of red armour break off and fly past the camera. His head snaps back.
+1.5 to 3.5 s: the thrust is knocked aside, the blade misses the camera to the left and drives deep into the concrete, chips and orange sparks fly, cracks run through the road.
+3.5 to 6 s: he loses his balance, staggers back two heavy steps, another explosion bursts on his knee, and he crashes down on one knee, his cannon arm swings out to the right, ending exactly as in @Image5.
+6 to 8 s: he stays down on one knee, head low, heavy smoke rising from fresh black holes in his armour, lightning flickers over his body, his eyes flicker and slowly light up again. Camera holds still.
+Sound: heavy impacts, cracking concrete, groaning metal.
 
-ONE SHOT (0 to 5 s), seen through the eyes of the one he strikes. It opens exactly as in @Image6. The slow motion ends with a jolt: he drives the sword forward, the white hot blade fills the whole picture, a hard white flash. When it fades the camera has been thrown down onto the road and looks steeply up at him, slightly tilted. He stands over us, pulls the blade back, sparks falling from it, and looks down with blazing eyes. Sound: a huge impact, then ringing silence and one heavy step.
+He keeps the same size, proportions and colours, and his sword. He is damaged but not destroyed, he keeps both horns and both arms. No shield, no people, no soldiers, no text, no music, no speech, no 3D render look, no photorealism.
 
-The robot keeps the same size, proportions, colours and damage. No shield, no blood, no people, no soldiers, no text, no music, no speech, no 3D render look, no photorealism.
+## Video 3, the blow lands, 6 seconds
+Vertical 9:16 hand drawn 2D anime action film, cel shaded, bold dark ink outlines, flat steps of colour, bright daylight. One single character, the giant red war robot of @Image1 and @Image2: two whole curved golden horns, orange eyes, green gem, three yellow chevrons on the chest. His right arm ends in a torn metal stump behind a round red collar, out of the stump grows one broad straight plasma sword exactly as in @Image3. No hands, no fingers, no sword handle. His left arm ends in a burnt out grey gatling cannon that never fires. The place is a concrete bridge over a turquoise sea with green mountains behind it, as in @Image4.
+
+Everything is seen through the eyes of the one he strikes, the camera is the victim.
+SHOT 1 (0 to 1.5 s): it opens exactly as in @Image4. The slow motion ends with a jolt, he swings the sword at full speed right through the camera, the white hot blade sweeps across the whole picture from left to right, for a moment everything is white and orange.
+SHOT 2 (1.5 to 4 s): hard cut. The camera has been thrown onto its back and lies on the road, tilted, looking steeply up at him against the sky, it shakes and slowly comes to rest. He towers over us, his foot stamps down beside the camera and cracks the concrete, dust and glowing sparks rain down.
+SHOT 3 (4 to 6 s): same angle. He pulls the sword back to his side, leans down to the camera, his eyes flare up, then he turns away and strides off to the right.
+Sound: a huge impact, then muffled ringing silence, one heavy step.
+
+He keeps the same size, proportions, colours and damage. No shield, no blood, no people, no soldiers, no text, no music, no speech, no 3D render look, no photorealism.

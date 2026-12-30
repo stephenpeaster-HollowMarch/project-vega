@@ -25,7 +25,7 @@ s=s.replace('<script src="index.js"></script>','''<script>
  window.belleTrace = {
   on: false,
   // The owner's starts take turns, so both ways are measured on the same phone.
-  trial: (() => { try { const n = +(localStorage.getItem('belle-starts') || 0) + 1; localStorage.setItem('belle-starts', n); return location.hash === '#early' ? 'early' : location.hash === '#plain' ? 'plain' : n % 3 ? 'early' : 'plain'; } catch (error) { return 'plain'; } })(),
+  trial: location.hash === '#plain' ? 'plain' : 'early', // measured on his phone, December 30: first picture 0.8 to 1.4 s instead of 5.5
   mark(name) { marks.push([name, performance.now()]); if (name === 'drawn') { early.drawn(this.trial === 'early'); setTimeout(remember, 10000); } },
   put(json, frames) { const body = JSON.parse(json); body.page_ms = performance.now(); body.slow = slow.splice(0); body.programs = { ...early.sum, late: early.sum.late.splice(0) }; body.frames = frames; save(body); },
   begin() { try { navigator.wakeLock.request('screen').then((l) => { window.belleTrace.awake = l; }, () => {}); } catch (error) {} },
