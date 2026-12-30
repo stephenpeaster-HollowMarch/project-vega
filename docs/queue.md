@@ -140,6 +140,7 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 71. HIS PLAYBOOK for all character art and animation (Stephen, December 29): docs/animation-method.md and docs/animation-prompts.md. His steps, in this order:
     - a. What went wrong with what he turned down, in a few plain sentences. b. What is done differently, five short points.
     - c. The best pictures of Vega, he taps one: the MASTER PICTURE. None: two new designs on different ideas.
+      a and b DONE. c CHOSEN December 29: number 2, "ready to fight" = art/characters/vega/master.jpg.
     - d. The ONE animation he sees most: Vega running and shooting, seen from behind. Two versions the playbook's way, checked moving in the real game.
     - e. Video from the game: today's, A, B at full speed, A and B at half speed. One pop-up, the recommended first, with "Something is off".
     - NO SECOND ANIMATION before he has picked the first.
