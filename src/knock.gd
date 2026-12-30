@@ -256,7 +256,9 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
  canvas.draw_set_transform(Vector2.ZERO)
 
 func draw_blast(canvas,age:float):
- if canvas.b.artillery() or canvas.fire(center+Vector2(0,24),330*heavy(),age): return
+ # Fire only where the blow is fire. The Queen's and the Thresher's have their own
+ # dust, acid and craters (art rule number one, point 3).
+ if canvas.b.artillery() or (canvas.b.boss>0 and canvas.b.stage>0) or canvas.fire(center+Vector2(0,24),330*heavy(),age): return
  var t:=age/.42
  if t>=1: return
  var fade:=1-t

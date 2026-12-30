@@ -3,7 +3,7 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
-## December 30, 9:40 AM
+## December 30, 9:25 AM
 - New bullets, your pick "Slim": thin glowing tracers, sharp muzzle flashes and metal sparks where they hit. Nyx and her troops have them in violet and blue
 - Real brass shells that tumble, bounce on the road, lie there for a moment and throw a shadow
 

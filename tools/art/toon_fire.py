@@ -17,6 +17,11 @@ def main():
         for n in ('rises','fades'): subprocess.run(['ffmpeg','-v','error','-y','-i',A+f'boom-{n}.mp4',f'{t}/{n}%03d.png'],check=True)
         PICKS=[('rises',n) for n in (3,8,14,20,26,32,38,45,54,68)]+[('fades',n) for n in (14,24,32,39,46,54,64,74,84,96)]
         sheet=np.asarray(Image.open(P+'siege.png').convert('RGBA')).astype(float).copy(); C=384; sheet[:1536,:1920]=0
+        # Smoke and dust in four ages, light above, dark below: they break apart, they never fade.
+        m=key(Image.open(A+'smoke.jpg')); H,Wd=m.shape[:2]; sheet[1600:1984,1270:2038]=0
+        for k in range(8):
+            x0,y0=k%4*Wd//4,k//4*H//2; c=m[y0:y0+H//2,x0:x0+Wd//4]; ys,xs=np.nonzero(c[...,3]>120); r=int(max(np.ptp(xs),np.ptp(ys))/2)+6; cx,cy=(xs.min()+xs.max())//2,(ys.min()+ys.max())//2
+            pad=np.zeros((c.shape[0]+2*r,c.shape[1]+2*r,4)); pad[r:-r,r:-r]=c; q=pad[cy:cy+2*r,cx:cx+2*r]; w=[150,186,188,188][k%4]; o=(192-w)//2; sheet[1600+k//4*192+o:1600+k//4*192+o+w,1270+k%4*192+o:1270+k%4*192+o+w]=size(q,w,w)
         for k,(n,f) in enumerate(PICKS):
             a=key(Image.open(f'{t}/{n}{f:03d}.png')); w=round(C*.80); q=size(a,w,w); x=k%5*C+(C-w)//2; ground=round(.88*C); y=k//5*C+ground-round(.872*w); top=max(k//5*C,y); sheet[top:y+w,x:x+w]=q[top-y:][:y+w-top]
     Image.fromarray(bleed(sheet).astype('uint8')).save(P+'siege.png',optimize=True)

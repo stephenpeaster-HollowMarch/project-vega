@@ -123,8 +123,11 @@ func missile(at:Vector3,way:Vector3,long:float,clock:float,id:float):
 
 func puff(at:Vector3,wide:float,age:float,seed_id:float,tint:=Color(1,1,1)):
  if age<0 or age>1: return
- tint.a=.85*(1-smoothstep(.35,1,age))
- stand(at,wide*(.55+.75*age),wide*(.55+.75*age),seed_id*TAU+age*.5,picture(PUFF),tint)
+ # Drawn in four ages: it opens up and breaks apart, it never turns to glass.
+ var dark:=tint.get_luminance()<.5
+ var k:=0 if age<.12 else 1 if age<.45 else 2 if age<.74 else 3
+ var size:=wide*(.62+.75*sqrt(age))
+ stand(at,size*(-1.0 if fposmod(seed_id*7.0,1.0)>.5 else 1.0),size,(fposmod(seed_id*3.0,1.0)-.5)*1.1+age*.35,picture(Rect2(1270+k*192,1792 if dark else 1600,192,192)),Color.WHITE if dark else tint)
 
 func frame_at(age:float)->int:
  if age<0: return PACE.size()
