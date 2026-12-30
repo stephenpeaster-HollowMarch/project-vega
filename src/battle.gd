@@ -302,7 +302,7 @@ const GATE_AT:=6.0
 # First the knockout, then a slow celebration.
 const CHEER_REST:=6.6
 const REFILL:=2.5 # the belts fill again just before the next wave
-func rest()->float: return (CHEER_REST if fierce else 0.0)+(SHOP_REST if shop else 0.0)
+func rest()->float: return (CHEER_REST if fierce else 0.0)+((SHOW_REST if payout else SHOP_REST) if shop else 0.0)
 # The coin shop. A fallen boss pays by rank, then the power gates cost coins,
 # two rows of them after the first boss and three after the second.
 var shop:=false
@@ -311,6 +311,10 @@ var coins_won:=0
 var gate_no:=0 # which row of gates is coming
 var missed_at:=-10.0 # she ran through one she could not pay
 const SHOP_REST:=1.4 # the coins need a moment
+# The rules of December 29: the score counts up, shakes and bursts, runners take
+# more troops, and only what hits her costs a life. Off for older recordings.
+var payout:=false
+const SHOW_REST:=2.5
 const ROWS:=[1,2,3]
 const ROW_TIME:=6.0
 const PURSE:=[160,110,80,50] # for S, A, B and C
@@ -877,7 +881,11 @@ func tick_foes(dt:float):
     foes.active.erase(foe)
     foes.burst(1,foe.x,foe.y,time,true)
     var beside:=absf(270+(foe.x-270)*132.0/72-stand())<58
-    hurt(foe_value(.12,3),270+(foe.x-270)*132.0/72)
+    # Runners tear a real hole into the squad. Without a squad only whoever
+    # stands in his lane has something to lose.
+    if payout:
+     if recruits>0 or beside: hurt(foe_value(.20,6),270+(foe.x-270)*132.0/72)
+    else: hurt(foe_value(.12,3),270+(foe.x-270)*132.0/72)
     if fierce and beside and wounds==0: wound()
  for shell:Foes.Shell in foes.shells.duplicate():
   if time<shell.lands: continue
@@ -887,7 +895,7 @@ func tick_foes(dt:float):
   foes.burst(0,shell.x,shell.y,time,close)
   if fierce:
    # Shrapnel always finds someone. A direct hit also wounds the commander.
-   hurt(foe_value(.13 if close else .05,3),shell.x)
+   if recruits>0 or close or not payout: hurt(foe_value(.13 if close else .05,3),shell.x)
    if close and recruits+casualties>0: wound()
   elif close: hurt(foe_value(.16,4),shell.x)
 

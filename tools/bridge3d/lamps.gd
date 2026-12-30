@@ -8,6 +8,8 @@ const FIRE:=Color(1.0,.42,.12)
 const HARM:=Color(1.0,.16,.10)
 const BOLT:=Color(.24,.80,1.0)
 const HOLE:=Color(.62,.24,1.0)
+const Jackpot:=preload("res://src/jackpot.gd")
+const GOLD:=Color(1.0,.70,.22)
 const ORBIT:=Color(1.0,.32,.90)
 const CORES:=[Color(1.0,.58,.14),Color(.24,.86,1.0),Color(.30,1.0,.55)]
 var waiting:=[] # strength first, the strongest get the places
@@ -38,6 +40,14 @@ func sync(b,s,muzzle:Vector3):
   lamp(s.world(270,b.WELL_ROW)+Vector3.UP*2.5,13.0,1.15*open*(.92+.08*sin(b.time*17)),HOLE)
  var after:float=b.time-b.blast_at
  if after>=0 and after<1.2: lamp(s.world(270,b.WELL_ROW)+Vector3.UP*2.5,20.0,2.0*exp(-after*3.4),HOLE)
+ # The jackpot turns the whole bridge to gold.
+ if b.shop and b.fierce and b.stage>0 and not b.ranks.is_empty():
+  var age:float=Jackpot.shown(b)
+  var force:float=Jackpot.power(b)
+  var gold:=0.0
+  if age>=Jackpot.RUN and age<Jackpot.BURST: gold=.45*smoothstep(0,.3,age-Jackpot.RUN)+.9*force*pow(clampf((age-Jackpot.HIT)/(Jackpot.BURST-Jackpot.HIT),0,1),1.5)*(.8+.2*sin(age*47))
+  elif age>=Jackpot.BURST and age<Jackpot.HOP: gold=(2.6*exp(-(age-Jackpot.BURST)*2.6)+.5)*force*(1-smoothstep(Jackpot.HOP-.6,Jackpot.HOP,age))+.12
+  lamp(s.coins.from,16.0+14*force,gold,GOLD)
  # The strike from orbit.
  var struck:float=b.time-b.orbital_at-b.ORBITAL_TIME
  if struck>=0 and struck<1.2: tube(s.world(270,330),s.world(270,520),13.0,1.7*exp(-struck*3.6),ORBIT)

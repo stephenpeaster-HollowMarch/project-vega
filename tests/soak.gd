@@ -23,6 +23,7 @@ func _init():
   b.fair=n%4!=1
   b.bites=n%2==0
   b.swift=n%4<2
+  b.payout=n%3==0
   b.shop=n%3!=1
   var sturdy:bool=n%5<3 # most runs keep her alive to see all three waves
   var next:=0.0

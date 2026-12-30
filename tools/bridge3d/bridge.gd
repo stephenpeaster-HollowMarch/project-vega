@@ -287,6 +287,7 @@ const VAULT:=Color(.70,.40,1.0)
 var beams:=MultiMesh.new()
 var beam_paint:=ShaderMaterial.new()
 var joiners:RefCounted
+var coins:RefCounted
 var barrier:RefCounted
 var freed_at:=-1.0
 const GEM_TINTS:=[Color("ff9a2b"),Color("2fe07a"),Color("3d8bff"),Color("ff63d2"),Color("f4f8ff")] # never red, red hurts
@@ -328,6 +329,7 @@ func init_goods():
  glow.multimesh=beams
  supplies.add_child(glow)
  joiners=preload("res://stage/joiners.gd").new(self,soldier_quad(1.0))
+ coins=preload("res://stage/coins.gd").new(self)
 
 # Past here a raider got through. It did not fall.
 const LAST_ROW:=706.0
@@ -1965,10 +1967,12 @@ func sync(b:Battle,x:float,formation):
  # No defeat: she blinks while nothing can touch her.
  for each in [film,nyx_film]: each.quad.visible=not b.shielded or fposmod(t*7,1)<.62
  sync_threats(b)
+ light_fort(b)
  pose_boss(b)
  shade_boss(b)
  siege.lights_clock(b.time)
  if titan: siege.sync(b,actor_world,titan,boss.scale.x)
+ coins.sync(b,self,hero.position+Vector3.UP*3.1)
  lamps.sync(b,self,her_muzzle(b))
  siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint,barrier.paint]+troops.inks+([sword.paint] if sword else []))
  brace_squad(b,t)
@@ -2007,60 +2011,30 @@ func sync(b:Battle,x:float,formation):
  marker.mesh.material.albedo_color=Color("b98cff") if b.hero==Battle.Hero.NYX else Color("ffba45")
 
 # Distances for the facade are specified in projected pixels at its base.
+# The war fortress they come out of. Its opening is as wide as the road.
+const FORT_TALL:=532.0/1152
+const FORT_SILL:=.9345 # how far down the painting its threshold lies
+const FORT_MOUTH:=.2425 # share of the painting that is the opening
+var fortress:=ShaderMaterial.new()
 func fort():
- var st:=surface()
- var base:=world(270,225)
  var u:=1.0/(SCALE*(ZOOM-255*SLOPE))
- var mouth:=half_width(225)
- var outer:=edge(225)
- var slate:=Color("253248")
- var steel:=Color("495d72")
- var ice:=Color("a7c5d4")
- var black:=Color("100f20")
- var amber:=Color("ff9429")
- var light:=Color("ffe09a")
- var red:=Color("ef3725")
- var blocks:=[
-  [0,28,-17,outer*2+24,65,18,steel],
-  [0,21,-4,mouth*2,45,6,black],
-  [0,44,1,mouth*2+10,11,7,slate],
-  [0,50,2,mouth*2+20,3,9,ice],
-  [0,39,6,mouth*2-12,2,2,red],
-  [0,56,-8,mouth*1.55,11,16,slate],
-  [0,63,-7,mouth*1.45,3,17,ice]]
- for side in [-1,1]:
-  var x:float=side*(mouth+4)
-  blocks.append_array([
-   [x,35,4,22,76,16,slate],[x,38,14,14,66,6,ice],[x,35,18,9,51,3,steel],
-   [x,7,19,20,17,5,slate],[x,38,21,3,22,2,amber],[x,74,3,18,6,20,steel],
-   [x,79,5,6,6,6,red],[x,80,9,4,3,2,light],
-   [side*(outer-8),22,1,14,55,12,ice],
-   [side*(outer-8),53,1,10,8,10,slate],
-   [side*(outer-8),70,0,2,34,3,steel],
-   [side*(outer-8),88,0,3,3,3,red],
-   [side*(mouth-15),16,3,6,33,6,steel],
-   [side*(mouth-15),15,7,2,22,3,red]])
-  for i in 4:
-   blocks.append([side*(mouth+19+i*9),39,1,6,11,3,slate])
-  for i in 3:
-   blocks.append([side*(mouth-31-i*16),45,7,10,3,3,light])
- for i in range(-4,5):
-  blocks.append([i*mouth*.146,56,2,mouth*.107,5,3,Color("78d4ff")])
- for i in 3:
-  var w:float=mouth*(.72-i*.14)
-  var h:float=34-i*7
-  var lit:=Color("633444") if i>0 else Color("aa473d")
-  blocks.append([0,h,1,2*w,2,2,lit])
-  for side in [-1,1]:
-   blocks.append([side*w,h*.5,1,2,h,2,lit])
-   blocks.append([side*(w-4),h-4,2,5,2,2,red])
- for side in [-1,1]:
-  for i in 4:
-   blocks.append([side*(mouth+4),19+9*i,20,12,1,3,slate])
- for block in blocks:
-  plate(st,base+Vector3(block[0],block[1],block[2])*u,Vector3(block[3],block[4],block[5])*u,block[6],.24,0)
- st.index()
- place(st.commit(),Vector3.ZERO)
+ var wide:=half_width(225)*2*u*1.06/FORT_MOUTH
+ var quad:=QuadMesh.new()
+ quad.size=Vector2(wide,wide*FORT_TALL)
+ fortress.shader=preload("res://stage/fortress.gdshader")
+ fortress.set_shader_parameter("paint",preload("res://stage/gate.png"))
+ fortress.render_priority=-1
+ quad.material=fortress
+ var node:=place(quad,world(270,225)+Vector3(0,wide*FORT_TALL*(FORT_SILL-.5),0))
+ node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+# It lights up when a runner sets out or a boss is about to come.
+func light_fort(b:Battle):
+ var alarm:=smoothstep(0,1.5,b.boss_countdown()) if b.boss<=0 else 1-smoothstep(1.5,3.5,b.time-b.boss_at)
+ for foe in b.foes.active:
+  if foe.kind==Battle.Foes.Kind.RUNNER: alarm=maxf(alarm,1-smoothstep(1.1,1.9,b.time-foe.born))
+ fortress.set_shader_parameter("clock",fposmod(b.time,600.0))
+ fortress.set_shader_parameter("alarm",clampf(alarm,0,1))
 
 func beam(st:SurfaceTool,x:float,y:float,x2:float,y2:float,w:float,h:float,c:Color):
  var a:=world(x,y)

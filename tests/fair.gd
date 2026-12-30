@@ -67,5 +67,37 @@ func _init():
   for foe in b.foes.active: if foe.kind==b.Foes.Kind.RUNNER: foe.y=200
   for i in 12: step(b)
   assert(b.foes.active.size()==(1 if on else 2))
+ # Health: a runner in another lane and a shell she dodged cost none, even
+ # without a squad. A runner in her own lane does.
+ for case in [["other",false],["own",true],["shell",false]]:
+  var b=Battle.new(0,true)
+  b.set_fierce(true)
+  b.opening=Battle.Opening.NONE
+  b.payout=true
+  b.lane=1
+  for i in 60: b.tick(1.0/60)
+  b.recruits=0
+  b.health=5
+  b.volley=INF
+  b.foes.active.clear()
+  b.threats.clear()
+  b.head=0
+  if case[0]=="shell":
+   var shell=b.foes.Shell.new()
+   shell.x=74.0
+   shell.y=b.stand_y
+   shell.from=Vector2(270,200)
+   shell.fired=b.time
+   shell.lands=b.time+.05
+   b.foes.shells.append(shell)
+  else:
+   b.foes.enlist(b.Foes.Kind.RUNNER,b.time,100000,270.0,1 if case[0]=="own" else 0)
+   b.foes.active[0].y=b.Foes.BURST_Y-1
+  for i in 12:
+   b.threats.clear()
+   b.head=0
+   b.volley=INF
+   b.tick(1.0/60)
+  assert((b.health<5)==case[1],str(case)+" "+str(b.health))
  print("Passed fair boss and overdrive runner checks.")
  quit()

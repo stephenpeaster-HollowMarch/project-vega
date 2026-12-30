@@ -193,6 +193,7 @@ func begin_run():
  b.fair=b.fierce
  b.bites=b.fierce
  b.swift=b.fierce
+ b.payout=b.fierce
  b.unbeaten=dev.no_defeat
  if battlefield: battlefield.follow(270,10)
  x = 270
@@ -594,6 +595,7 @@ func select(index: int):
  b.fair=b.fierce
  b.bites=b.fierce
  b.swift=b.fierce
+ b.payout=b.fierce
  b.unbeaten=dev.no_defeat
  playing = false
  x = 270
@@ -687,6 +689,9 @@ func _physics_process(dt):
    knock.hold=knockout.HOLD
    knockout.filmed=false
    battlefield.get_ready(selected)
+   jackpot.cut=0
+   jackpot.high=0
+   for row in arcade.table.rows: if row[2]: jackpot.high=maxi(jackpot.high,row[1])
    film_due=b.stage==1
    dev_finish=false
   if b.time-b.cleared_at>=4.14 and b.time-b.cleared_at<4.16 and b.stage>0: jolted_at=b.time
@@ -824,6 +829,11 @@ func shake_at(seconds:float)->Vector2:
   if ago>=0 and ago<.5: trauma=maxf(trauma,(.85 if event.hurt and knock.direct else .28)*(1-ago/.5))
  var strike:float=seconds-b.orbital_at-Battle.ORBITAL_TIME
  if strike>=0 and strike<.7: trauma=maxf(trauma,1-strike/.7)
+ if b.shop and b.stage>0 and not b.ranks.is_empty():
+  # The gold rattles the bridge, then it goes off.
+  var show:float=jackpot.shown(b)
+  if show>=jackpot.HIT and show<jackpot.BURST: trauma=maxf(trauma,.55*jackpot.power(b)*(show-jackpot.HIT)/(jackpot.BURST-jackpot.HIT))
+  elif show>=jackpot.BURST and show<jackpot.BURST+.8: trauma=maxf(trauma,(.25+.7*jackpot.power(b))*(1-(show-jackpot.BURST)/.8))
  var slam:float=seconds-marked_at-MARK_FALL
  trauma=maxf(trauma,maxf(slams.force(seconds),knock.force(seconds)))
  if slam>=0 and slam<.45: trauma=maxf(trauma,.95*(1-slam/.45))
@@ -921,6 +931,10 @@ func steer(pos: Vector2, pressed: bool):
   return
  # The ability strip only reacts to a press. A drag that began on the
  # playfield keeps steering when the thumb slides over it.
+ # A tap on the racing score sets it off at once.
+ if pressed and b.shop and b.stage>0 and pos.y>190 and pos.y<400 and jackpot.shown(b)>jackpot.RUN+.3 and jackpot.shown(b)<jackpot.BURST:
+  jackpot.skip(b)
+  return
  if in_3d() and pressed:
   var foe=walker_at(pos)
   if foe:
@@ -2002,7 +2016,7 @@ func draw_dive():
 # The grade for the wave stamps down while she celebrates.
 func draw_rank():
  var age:float=b.time-b.cleared_at-(4.0 if b.fierce else 1.35)
- if not b.fierce or b.stage==0 or age<0 or age>2.4 or b.ranks.is_empty(): return
+ if b.shop or not b.fierce or b.stage==0 or age<0 or age>2.4 or b.ranks.is_empty(): return
  var fall:=clampf(age/.14,0,1)
  var hit:=1-clampf((age-.14)/.4,0,1) if fall>=1 else 0.0
  # In the shop version the plate bursts into coins.
@@ -2278,7 +2292,7 @@ func sync_hud():
  hud.visible=playing and b.result=="" and in_3d()
  if not hud.visible: return
  var ready:bool=b.charge>=1
- var now:=[b.score(),int(b.time-b.prologue),b.recruits,int(b.charge*70),int(b.boost*10)+(int((b.time-b.blast_at)*10) if b.weak() else -1 if b.well_open() else 0),b.health,portrait.expression(b),selected,int(b.time*12) if ready else 0,b.boss>0,ceili(10*b.push_distance()) if ready and selected==1 and b.boss>0 else 0]
+ var now:=[jackpot.on_hud(b),int(b.time-b.prologue),b.recruits,int(b.charge*70),int(b.boost*10)+(int((b.time-b.blast_at)*10) if b.weak() else -1 if b.well_open() else 0),b.health,portrait.expression(b),selected,int(b.time*12) if ready else 0,b.boss>0,ceili(10*b.push_distance()) if ready and selected==1 and b.boss>0 else 0]
  if now==hud_state: return
  hud_state=now
  hud.queue_redraw()
@@ -2302,7 +2316,7 @@ func sunbreak_header():
   var p:=Vector2(42+dx,37)
   hud.draw_colored_polygon(PackedVector2Array([p,p+Vector2(5,-22),p+Vector2(14,-22),p+Vector2(9,0)]),Color.WHITE)
  label_on(hud,143,19,"SCORE" if b.fierce else "KILLS",14,BLUE)
- label_on(hud,143,43,b.score() if b.fierce else b.kills,23 if b.score()<100000 else 20)
+ label_on(hud,143,43,jackpot.on_hud(b) if b.fierce else b.kills,23 if b.score()<100000 else 20)
  label_on(hud,270,45,"%02d:%02d"%[int(b.time-b.prologue)/60,int(b.time-b.prologue)%60],34)
  label_on(hud,374,17,"SQUAD",14,BLUE)
  label_on(hud,374,46,b.recruits,27)
@@ -2340,6 +2354,10 @@ func sunbreak_controls():
   var p:=Vector2(100+i*29,933)
   hud.draw_colored_polygon(PackedVector2Array([p,p+Vector2(8,-17),p+Vector2(32,-17),p+Vector2(24,0)]),tint if i<b.health else Color("3d455c"))
  label_on(hud,180,909,PILOTS[selected],16,BLUE)
+ # Ready: the button takes this place (ready_call.gd).
+ if ready and b.fierce:
+  hud.draw_set_transform(Vector2.ZERO)
+  return
  var button:=PackedVector2Array([Vector2(312,865),Vector2(532,865),Vector2(532,929),Vector2(510,953),Vector2(267,953),Vector2(312,865)])
  if ready: hud.draw_polyline(button,Color(tint,.32+.14*sin(b.time*5)),10)
  hud.draw_colored_polygon(button,tint.darkened(.71) if ready or active else INK)

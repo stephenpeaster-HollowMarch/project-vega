@@ -64,14 +64,17 @@ Rules
     - Stephen, second note, December 29: the left to right swipe does not look like it hits us. The sword should really come across the area of damage, he may have to lunge forward and across the lanes. Mockups first, for discussion.
     - CHOSEN December 29: "Lunge": he lunges forward, the blade sweeps flat through the troops, lane by lane, and they fly one after the other when it reaches them (mockups branch, sweep).
 29. Fire looks flat: the fire effect, the runners' explosions, everything with fire. And the light should fall on the world around it more naturally (Stephen, note in the game, December 29).
-30. The gate the enemies come out of: more detailed, higher resolution, more interesting (Stephen, note in the game, December 29). Mockups first.
+30. DONE. The gate the enemies come out of: more detailed, higher resolution, more interesting (Stephen, note in the game, December 29). Mockups first.
+    - Second note, December 29: too low poly, polished like a true AAA game, options to choose from.
+    - CHOSEN December 29: the war fortress (mockups branch): two armored towers built into the rock, half raised blast door with yellow black teeth, tunnel with red lights going into the depth, steam.
 31. DONE. No banner across the screen that announces wave 2 and the name of the enemy, it goes right into the wave (Stephen, note in the game, December 29).
 32. DONE. On Medium and Hard one of the power-ups you can buy is "fewer traps", it lowers the traps by a sensible percentage (Stephen, note in the game, December 29).
 33. DONE. Whoever stands in the power-up lane when a trap comes through always takes some damage, to her and to her troops (Stephen, note in the game, December 29).
 34. The steamroller in wave 3 looks far too low resolution. It needs a high definition, polished one (Stephen, note in the game, December 29). Mockups first.
 35. DONE. Take the switch to 2D out completely, there is no way back from it (Stephen, December 29).
 36. DONE. DEV menu: after a selection show clearly that it was selected and ask "Are you sure?" yes or no before it happens (Stephen, December 29).
-37. Score and jackpot after a boss (Stephen, December 29, note in the game): the score runs up until it reaches the high score, the game says whether it is a new high score for you or not, then the score rumbles, shakes and explodes into a stream of coins with a jackpot sound. The better the score and the rank, the more extreme the effect. DISCUSS FIRST: show him the sequence before building it.
+37. DONE. Score and jackpot after a boss (Stephen, December 29, note in the game): the score runs up until it reaches the high score, the game says whether it is a new high score for you or not, then the score rumbles, shakes and explodes into a stream of coins with a jackpot sound. The better the score and the rank, the more extreme the effect. DISCUSS FIRST: show him the sequence before building it.
+    - APPROVED December 29 (mockups branch, jackpot): run-up toward the high score with a bar, then NEW HIGH SCORE, shaking and cracking, then it bursts into real coins that bounce on the road and stream into her. About 6 seconds, a tap skips it. Rank C a handful, S floods the bridge.
     - Second note, December 29: the coins of today look pasted on. They have to belong to the world: lit, with shadows, bouncing on the road.
     - From the same note, done with item 24: no "Woohoo, we did it", no "woohoo" at the coins, and the old victory animation is gone after every boss (it broke Vega's costume).
 38. DONE. On level 2 the jackpot sound goes off a lot for no clear reason, probably a bug (Stephen, note in the game, December 29).
@@ -93,8 +96,11 @@ Rules
 53. DONE. The music cannot be heard over the sound effects in wave 1. The whole sound needs a better balance (Stephen, note in the game, December 29).
 54. DONE. A power-up she already has, like "fewer traps", is not offered again after the next boss (Stephen, note in the game, December 29).
 55. The train in wave 3 looks boxy, unfinished and pasted together from flat pieces. It must be a solid, finished 3D object (Stephen, second note in the game, December 29). Together with 34, mockups first.
+56. DONE. The box at the bottom right that shows what is building up is REPLACED by the UNLEASH button when it is ready. The button shakes slightly, pulses from time to time, and now and then a jolt of energy runs across it (Stephen, note in the game, December 29).
+57. DONE. Raiders who make it across the line never cost health while she has soldiers left. Only direct hits cost health. A runner costs health only if she stands in his lane and fails to kill him. Runners kill far more troops than ordinary raiders who get across (Stephen, note in the game, December 29).
+58. The barricade shield: never red, when it is about to go it blinks in a yellowish colour. It looks too low poly, it must be a high fidelity, high resolution, well rendered 3D object (mockups first). And it slowly loses strength by itself during the level until it is gone (Stephen, note in the game, December 29).
 
-Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798594937962-3.
+Notes written inside the game are in the page's list "notes" (NOT "comments"). Last one read: 1798595907557-4.
 
 ## Later, he said so
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).

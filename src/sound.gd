@@ -126,21 +126,34 @@ func core(c):
  core_seen[1]=c.armed_at
  core_seen[2]=c.hit_at
 
-# Coins burst, clatter down, then ring into her purse, higher and higher.
+# The counter ticks faster and higher, a bell for the record, a stamp for the
+# rank, rattling gold, the jackpot, and then the coins ring into her purse.
 var paid_until:=-1.0
-func jackpot(b):
- var age:float=b.time-b.cleared_at
- if age<Jackpot.BURST or age>Jackpot.HOP+1:
-  paid_until=0
-  return
- for beat in [[Jackpot.BURST,"gem",0,1.0],[Jackpot.BURST+.02,"boom",-14,1.5],[Jackpot.BURST+.45,"coin",-8,.8],[Jackpot.BURST+.6,"coin",-7,.95],[Jackpot.BURST+.75,"coin",-9,.86]]:
-  if paid_until<beat[0] and age>=beat[0]: play(beat[1],beat[2],beat[3])
- var ring:=age-Jackpot.CALL-Jackpot.FLIGHT
- if ring>0 and age<Jackpot.HOP and age-last_ring>=.055 or last_ring>age:
-  last_ring=age
-  if ring>0: play("coin",-9,1.0+ring*1.5)
- paid_until=age
 var last_ring:=0.0
+var last_tick:=0.0
+func jackpot(b):
+ var age:float=Jackpot.shown(b)
+ if age<Jackpot.RUN or age>Jackpot.HOP+1 or b.ranks.is_empty():
+  paid_until=0
+  last_ring=0
+  last_tick=0
+  return
+ var force:float=Jackpot.power(b)
+ if age<Jackpot.HIT:
+  var u:float=(age-Jackpot.RUN)/(Jackpot.HIT-Jackpot.RUN)
+  if age-last_tick>=lerpf(.085,.042,u):
+   last_tick=age
+   play("blip",-5+3*u,.75+1.15*u)
+ var record:float=Jackpot.crossing(b)
+ if record<INF and paid_until<record and age>=record: play("hundred",0,1.12)
+ for beat in [[Jackpot.HIT,"lock",0,.8],[Jackpot.HIT+.02,"boom",-9,1.3],[Jackpot.HIT+.06,"rattle",-7+5*force,1.0],[Jackpot.BURST,"jackpot",-7+6*force,1.0],[Jackpot.BURST+.01,"boom",-8+8*force,.8]]:
+  if paid_until<beat[0] and age>=beat[0]: play(beat[1],beat[2],beat[3])
+ if age>Jackpot.HIT and age<Jackpot.BURST+1.2: duck=maxf(duck,7+6*force)
+ var ring:=age-Jackpot.CALL-Jackpot.FLIGHT
+ if ring>0 and age<Jackpot.HOP and age-last_ring>=.055:
+  last_ring=age
+  play("coin",-9,1.0+ring*.75)
+ paid_until=age
 
 # The mortar's shot: DEV, Sounds, has them all until one is chosen. The last is the old one.
 const MORTARS:=["mortar_a","mortar_b","mortar_c","mortar_d","mortar"]
