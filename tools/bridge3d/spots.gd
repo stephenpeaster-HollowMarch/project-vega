@@ -71,12 +71,12 @@ func sync(b:Battle,at:Vector3,tall:float,guard:bool,lamps):
   if guard and b.warding() and b.flash>0:
    dice.seed=shot
    for k in 2:
-    splashes.append([b.time,Vector2(dice.randf_range(650,915),dice.randf_range(260,800)),dice.randf_range(0,TAU),dice.randf_range(.36,.6)])
+    splashes.append([b.time,Vector2(dice.randf_range(430,705),dice.randf_range(330,850)),dice.randf_range(0,TAU),dice.randf_range(.36,.6)])
  for s in splashes.duplicate():
   var age:float=b.time-s[0]
   if age>.22 or age<0 or not guard: splashes.erase(s)
   else: put(3,on_him(at,tall,s[1]),unit*s[3]*lerpf(.45,1,pop(age,.10)),s[2],1 if age<.15 else .5,1)
- if not splashes.is_empty(): lamps.extra.append([on_him(at,tall,Vector2(780,520))+LENS,6.0,.55,Color(.35,.8,1),1.0])
+ if not splashes.is_empty(): lamps.extra.append([on_him(at,tall,Vector2(570,560))+LENS,6.0,.55,Color(.35,.8,1),1.0])
  if b.aiming(): aim(b,at,tall,unit,lamps)
  batch.visible_instance_count=used
 

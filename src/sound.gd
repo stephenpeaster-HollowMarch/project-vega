@@ -466,8 +466,8 @@ func listen(b):
 # He goes down, the music sinks, and for a moment it is over. Then his eyes
 # light up. One cue each: battle seconds after the fall, sound, volume, pitch.
 const RISING:=[[0.0,"boom",-2,.8],[.12,"d_blast",-3,.9],[2.75,"stomp",0,.72],[2.85,"boom",-9,.6],[5.75,"lock",-6,.6],[6.0,"d_charge",-9,.7],[8.6,"h_laser",-6,.8],[9.3,"stomp",-4,.8],[10.6,"d_beam",-6,.8],[10.85,"dread_over",3,1.0],[13.9,"h_laser",-9,1.2]]
-# With the shield the sword and the light on his arm come up a little earlier.
-const RISING_SHIELD:=[[0.0,"boom",-2,.8],[.12,"d_blast",-3,.9],[2.75,"stomp",0,.72],[2.85,"boom",-9,.6],[5.75,"lock",-6,.6],[6.0,"d_charge",-9,.7],[7.9,"h_laser",-6,.8],[8.35,"well_charge",-5,1.35],[9.4,"stomp",-4,.8],[10.85,"dread_over",3,1.0],[11.2,"clink",-6,.7],[11.6,"clink",-5,.8],[12.0,"clink",-4,.9],[12.5,"wall_up",-1,1.15],[12.7,"freeze",-8,1.5]]
+# The shield opens first and fast, then he gets up behind it and the sword grows.
+const RISING_SHIELD:=[[0.0,"boom",-2,.8],[.12,"d_blast",-3,.9],[2.75,"stomp",0,.72],[2.85,"boom",-9,.6],[5.75,"lock",-6,.6],[6.0,"d_charge",-9,.7],[6.4,"well_charge",-4,1.5],[7.2,"d_blast",-6,1.4],[7.75,"wall_up",0,1.15],[9.3,"stomp",-4,.8],[10.0,"stomp",-2,.75],[10.6,"h_laser",-5,.8],[10.85,"dread_over",3,1.0]]
 var hush:=0.0
 # The shield: it rings under their fire, the spots tick while they close, every
 # hit rings a step higher, and it goes down like a window.
