@@ -150,6 +150,49 @@ func stand(now:float,kick:float)->bool:
  tip=Vector3(stance.tip[0]*unit,stance.tip[1]*unit*breath,TIPS[who][0].z)
  return true
 
+# Her run, today's poses drawn sharp: eight drawings a stride, at today's speed.
+# Between two drawings her head glides on while the boots stay where they are.
+var run_sheet:Texture2D
+var run_cuts:Dictionary={}
+const STEPS:={
+ "right_in":[["steps",0],["right",5],["right",6]],
+ "right_out":[["right",1],["right",2],["steps",1],[]],
+ "left_in":[["steps",2],["left",5],["left",6]],
+ "left_out":[["left",1],["steps",3],[],[]]}
+func run_on(now:float,kick:float)->bool:
+ if not sharp or who!="vega": return false
+ if run_sheet==null:
+  run_sheet=load("res://stage/vega_run.png")
+  run_cuts=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_run.json"))
+ if state=="idle" or not (STEPS.has(state) or run_cuts.has(state)): return false
+ var cut:Array
+ var glide:=Vector2.ZERO
+ if state in ["right","left"]:
+  var cuts:Array=run_cuts[state]
+  var heads:Array=run_cuts.heads[state]
+  var many:=cuts.size()
+  var at:=fposmod(since*STRIDE*.5,many)
+  var step:=int(at)
+  cut=cuts[step]
+  var here:Array=heads[step]
+  var next:Array=heads[(step+1)%many]
+  glide=Vector2((next[0]-here[0])/here[1],next[1]/here[1]-1)*(at-step)
+ else:
+  # The step into the run and out of it, picture for picture as in the film.
+  var way:Array=STEPS[state][mini(int(since*STRIDE),STEPS[state].size()-1)]
+  if way.is_empty(): return stand(now,kick)
+  cut=run_cuts[way[0]][way[1]]
+ var unit:float=TALL/float(run_cuts.tall)
+ var size:=Vector2(run_cuts.size[0],run_cuts.size[1])
+ paint.set_shader_parameter("sheet",run_sheet)
+ paint.set_shader_parameter("rect",Vector4(cut[0]/size.x,cut[1]/size.y,cut[2]/size.x,cut[3]/size.y))
+ paint.set_shader_parameter("box",Vector4(cut[4]*unit,-(cut[5]+cut[3])*unit,cut[2]*unit,cut[3]*unit))
+ paint.set_shader_parameter("plait",Vector4.ZERO)
+ paint.set_shader_parameter("fine",3.0)
+ paint.set_shader_parameter("sway",Vector2(glide.x,(1+glide.y)*(1-.010*kick)))
+ paint.set_shader_parameter("glow",kick)
+ return true
+
 func enter(next:String):
  state=next
  since=0.0
@@ -233,7 +276,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   if index>=frames: index=span-index
  elif state=="right" or state=="left": index=int(fposmod(since*STRIDE,frames))
  else: index=mini(frames-1,int(since*STRIDE))
- show_frame(state,index,kick)
+ if state=="idle" or not run_on(now,kick): show_frame(state,index,kick)
  # The muzzle swings with the run.
  var reach:=0.0 if state=="idle" else 1.0 if state in ["right","left"] else .5
  var stand:Vector3=TIPS[who][0]
