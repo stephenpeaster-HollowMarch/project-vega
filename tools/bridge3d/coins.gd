@@ -204,7 +204,9 @@ func sync(b,stage,chest:Vector3):
    letter.transform=Transform3D(facing.scaled_local(Vector3.ONE*big/metre),at_glass(Vector2(270,Jackpot.SCORE_AT.y-128*lerpf(.4,1,fall))+shake*.6)+LENS*(1-fall)*9)
  if on and since>=0 and filled!=b.cleared_at: fill(b,stage)
  for node in nodes:
-  node.visible=on and since>=0
+  # fill caps departure at HOP - FLY. Both shaders collapse the mesh
+  # at arrival. Allow 1 ms for float rounding on the GPU.
+  node.visible=on and since>=0 and age<Jackpot.HOP+.001
   if not node.visible: continue
   node.material_override.set_shader_parameter("clock",since)
   node.material_override.set_shader_parameter("her",chest)
