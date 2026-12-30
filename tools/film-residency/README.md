@@ -271,3 +271,42 @@ Mean sampled peak PSS increased by 11.3 MiB for preconverted pages despite
 the smaller WASM heap. With only two samples per variant this is a warning
 to investigate the decoded pack lifetime before integration. The first
 launch overlapped a separate browser check during early loading.
+
+### Compress each BC7 page inside the package
+
+Use the same post-blocks.py staging directory. This variant requires the
+Zstandard CLI. It compresses each captured mip chain at level 12 and
+checks the round trip byte for byte before exporting. The test loader
+decompresses one page at a time using Godot's fixed-size Zstandard decode.
+The portable path still loads its Basis pages. Both packages use gzip on
+the wire as before.
+
+```bash
+pair="$d-zstd"
+ZSTD_PAGES=1 bash "$t/transfer.sh" "$d" "$pair"
+RESIDENT=1 node "$t/transfer.cjs" "$pair" >"$pair/cold.log"
+python3 "$t/transfer_report.py" <"$pair/cold.log"
+for i in stock1 blocks1 blocks2 stock2; do
+  CPU_RATE=1 FILM_MODE=${i%?} node "$t/run.cjs" "$pair/${i%?}/build/web" >"$pair/$i.log"
+done
+python3 "$t/compare_blocks.py" "$pair"/{stock1,blocks1,blocks2,stock2}.log
+```
+
+The summary reports candidate minus stock, pairing the first two launches
+and the last two in reverse order. The separate unthrottled sequence checks
+frame parity only. Do not mix its timings into the cold launch report.
+
+| Cold launch metric | Basis mean | BC7 + Zstd mean | Pair 1 change | Pair 2 change |
+| --- | ---: | ---: | ---: | ---: |
+| Navigation to sample (s) | 14.51 | 13.81 | −0.29 | −1.11 |
+| First pose submission (ms) | 1375.30 | 371.55 | −1051.70 | −955.80 |
+| PCK gzip (MiB) | 26.38 | 25.80 | −0.58 | −0.58 |
+| Decoded PCK (MiB) | 26.40 | 25.82 | −0.58 | −0.58 |
+| WASM high water (MiB) | 55.38 | 55.44 | +0.06 | +0.06 |
+| Peak PSS (MiB) | 611.37 | 602.14 | −8.41 | −10.04 |
+
+Both pairs avoided the earlier browser memory increase. The two paired
+measurements do not establish a general speedup for physical devices.
+Check a separately captured ASTC variant against its own stock baseline
+before considering mobile use. Keep the generic Basis package available.
+All 25 frame hashes and texture memory readings matched in all four parity runs.
