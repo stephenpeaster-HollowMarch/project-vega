@@ -56,4 +56,10 @@ func run():
  file.store_string(JSON.stringify({"build":"breakwater-03","hero":"VEGA","state":game.feedback.describe(game),"tick":game.history.size(),"inputs":game.history.get_string_from_ascii()},"",true,true))
  file.close()
  print("Recorded ",game.history.size()," ticks, ",game.b.result,", power ",game.b.picked)
+ # The fixture advances every tick in one frame. Stop outstanding voices
+ # before the tree is torn down and allow the mixer to drain.
+ for player in game.sound.get_children():
+  if player is AudioStreamPlayer: player.stop()
+ game.sound.set_process(false)
+ await create_timer(.3).timeout
  quit()
