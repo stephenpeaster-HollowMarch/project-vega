@@ -15,6 +15,16 @@ const server=http.createServer((req,res)=>{
   const types={'.js':'text/javascript','.wasm':'application/wasm','.html':'text/html'}
   res.setHeader('Content-Type',types[ext] || 'application/octet-stream')
   if(zipped) res.setHeader('Content-Encoding','gzip')
+  if(process.env.CHECK_AUDIO==='1' && name==='index.audio.worklet.js'){
+    const source=fs.readFileSync(src,'utf8')
+    const anchor='if (this.output.data_left() >= chunk) {'
+    assert.equal(source.split(anchor).length,2)
+    return res.end(source.replace(anchor,`
+      this.attempts=(this.attempts||0)+1
+      if(this.output.data_left()<chunk) this.misses=(this.misses||0)+1
+      if(this.attempts%256===0) this.port.postMessage({bbCounts:[currentTime,this.attempts,this.misses||0]})
+      ${anchor}`))
+  }
   res.setHeader('Content-Length',fs.statSync(src).size)
   fs.createReadStream(src).pipe(res)
 })
@@ -60,12 +70,36 @@ server.listen(0,'127.0.0.1',async()=>{
     })
     const trace=process.env.TRACE_RUN==='1'
     const memory=process.env.MEMORY_RUN==="1" ? await require("./memory.cjs")(browser,page,cdp) : null
+    if(process.env.CHECK_AUDIO==='1') await page.addInitScript(()=>{
+      window.AudioWorkletNode=class extends AudioWorkletNode {
+        constructor(...args){
+          super(...args)
+          if(args[1]!=='godot-processor') return
+          this.port.addEventListener('message',event=>{
+            if(!event.data.bbCounts) return
+            event.stopImmediatePropagation()
+            console.log('BBBUFFER',...event.data.bbCounts)
+          })
+          const log=console.log.bind(console)
+          console.log=(...items)=>{
+            if(items.join(' ').startsWith('BBTRACK battle')) log('BBCLOCK',this.context.currentTime)
+            log(...items)
+          }
+        }
+      }
+    })
+    const opening=process.env.OPENING_ONLY==='1'
+    if(process.env.AUDIO_TRIAL) await page.addInitScript(mode=>window.audioTrial=mode,process.env.AUDIO_TRIAL)
+    if(process.env.GL_TIMING==='1') await page.addInitScript({path:path.join(__dirname,'gl.js')})
+    let phases=0
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     page.on('console',msg=>{
       if(trace && msg.text().startsWith('BBFRAME ')) console.log(msg.text().slice(8))
+      if(msg.text().startsWith('BBPHASE ')) phases++
+      if(/^BB(PHASE|GL) /.test(msg.text())) console.error(msg.text())
       if(/ERROR/.test(msg.text())) errors.push(msg.text())
-      if(/BBMARK|BBSTATE|ERROR/.test(msg.text())) console.error(Date.now(),msg.text())
+      if(/BBMARK|BBSTATE|BBTRACK|BBPREP|BBCLOCK|BBBUFFER|ERROR/.test(msg.text())) console.error(Date.now(),msg.text())
     })
     await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'commit'})
     const wait=key=>page.waitForFunction(k=>window.marks?.[k],key,{timeout:150000})
@@ -73,6 +107,12 @@ server.listen(0,'127.0.0.1',async()=>{
       await wait(key)
       if(trace && key==='pick-ready') await page.keyboard.press('1')
       await page.keyboard.press('Enter')
+    }
+    if(opening){
+      await page.waitForEvent('console',{predicate:m=>phases>=8||m.text().includes('SCRIPT ERROR'),timeout:120000})
+      assert.deepEqual(errors,[])
+      assert(phases>=8)
+      return
     }
     if(trace){
       const end=await page.waitForEvent('console',{predicate:m=>m.text().startsWith('BBEND ')||m.text().includes('SCRIPT ERROR'),timeout:7200000})
