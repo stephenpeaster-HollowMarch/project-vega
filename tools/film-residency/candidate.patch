@@ -1,0 +1,25 @@
+diff --git a/tools/bridge3d/bridge.gd b/tools/bridge3d/bridge.gd
+index 5dedb62..d5c0dd1 100644
+--- a/tools/bridge3d/bridge.gd
++++ b/tools/bridge3d/bridge.gd
+@@ -2036,0 +2037,2 @@ func sync(b:Battle,x:float,formation):
++ if hero.visible and b.hero!=0: film.release_poses()
++ if alternate.visible and b.hero==0: nyx_film.release_poses()
+diff --git a/tools/bridge3d/film.gd b/tools/bridge3d/film.gd
+index f2764ca..6b1dc2f 100644
+--- a/tools/bridge3d/film.gd
++++ b/tools/bridge3d/film.gd
+@@ -67,0 +68,8 @@ func _init(parent:Node3D,name_of:="vega"):
++# A hidden commander can still pin the last sheet through the material.
++# Keep combat frames hot for swaps, release only the temporary poses.
++func release_poses():
++ if bare_sheet==null and hip_sheet==null: return
++ paint.set_shader_parameter("sheet",null)
++ bare_sheet=null
++ hip_sheet=null
++
+@@ -77,0 +86,4 @@ func show_frame(name:String,index:int,kick:=0.0):
++ elif hip_sheet!=null and paint.get_shader_parameter("sheet")==hip_sheet:
++  # An interrupted or final celebration can skip the usual exit. Leave
++  # an upcoming boss pose preloaded until it has actually been shown.
++  hip_sheet=null
