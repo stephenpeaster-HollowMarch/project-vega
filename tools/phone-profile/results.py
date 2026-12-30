@@ -8,7 +8,8 @@ rows = [json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines()]
 assert [r['warm'] for r in rows] == [False, True]
 for row in rows:
     marks = row['marks']
-    assert [m["name"] for m in marks] == ["start","issued","ready","stage","built","drawn"] + [f"raf{i}" for i in range(1,8)]
+    loader = ["wasm","runtime","fs","copy","main"] if "copy" in [m["name"] for m in marks] else []
+    assert [m["name"] for m in marks] == ["start","issued"] + loader + ["ready","stage","built","drawn"] + [f"raf{i}" for i in range(1,8)]
     assert len(row["uploads"]) == marks[-1]["uploads"]
     print('learned shader list:', row['warm'])
     print('interval end, wall ms, shader API ms, links, texture API ms, raw payload MiB, draws')

@@ -59,3 +59,46 @@ appear to be recompiling programs across frames.
 Dimensions alone cannot prove ownership. No deferral is approved by
 this test. Next separate pack copy and script initialization and trace
 resource identities before ranking menu dependencies.
+
+## Where pack copying ends
+
+Use the same export with the matching Godot 4.7.2 Web template.
+
+```sh
+BOOT_PACK=1 CHROMIUM=/usr/bin/chromium node tools/phone-profile/run.cjs "$stage/build/web" build/early.js >build/pack.jsonl
+python3 tools/phone-profile/results.py build/pack.jsonl
+python3 tools/phone-profile/pack.py build/pack.jsonl "$stage/build/web/index.pck"
+```
+
+Only the local server response changes. The probe timestamps the Wasm
+instantiation callback, runtime and filesystem initialization, the single
+copyToFS call and entry to callMain. It records requested read offsets
+through the first draw. Match the starting byte to the exact export's
+pack directory, grouping consecutive reads of the same entry. Counts
+include revisits. Reads of headers, padding and the index are excluded
+from the file groups. Reading and tracing incur overhead.
+
+| Interval in ms | Learning | Replaying |
+|---|---:|---:|
+| Wasm instantiated to filesystem init start | 9.3 | 12.4 |
+| Filesystem initialization | 107.7 | 75.3 |
+| Filesystem ready to pack available for copy | 2863.0 | 2673.5 |
+| Copy 176,090,460 bytes into filesystem | 129.6 | 168.0 |
+| Enter main to first main.gdc read | 1780.1 | 1809.9 |
+| First main.gdc read to game ready marker | 3132.1 | 3499.1 |
+
+The pack availability interval includes waiting for the local loader.
+Exclude it when considering already-resident data. The copy takes about
+3% of copy plus main-to-ready on this machine. Both pages saw 92 script
+read groups before ready. The intervals immediately following these
+groups sum to 712 / 626 ms. They include unrelated work and miss any
+parsing resumed after dependencies. Native parser time remains unknown.
+Do not allocate the reported phone interval by these ratios.
+
+Both pages next show a 1714 / 1025 ms interval beginning with the
+turns texture read and containing one texture submission. Another
+1909 / 1153 ms interval begins at allies.png.import and contains 35
+submissions. The latter is not a measure of reading a tiny import file.
+Instrument soldier image readback, mip generation and texture creation
+separately (bridge.gd soldier) before recommending a change. Neither
+interval is part of the copy. Leave production loading intact.

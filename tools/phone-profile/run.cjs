@@ -12,6 +12,9 @@ const server=http.createServer((req,res)=>{
   if(!fs.existsSync(src)) return res.writeHead(404).end()
   const types={'.js':'text/javascript','.wasm':'application/wasm','.html':'text/html'}
   res.setHeader('Content-Type',types[path.extname(name)] || 'application/octet-stream')
+  if(name==='index.js' && process.env.BOOT_PACK){
+    return res.end(require('./loader.cjs')(fs.readFileSync(src,'utf8')))
+  }
   if(name==='index.html'){
     const html=fs.readFileSync(src,'utf8')
     return res.end(html.replace('<script src="index.js">','<script>window.beginBoot()</script><script src="index.js">'))

@@ -1,9 +1,18 @@
 // Installed before early_shaders.js so its raw entry points are counted once.
 const totals = {}, uploads = [], marks = []
 let recording = true
+const reads = []
+window.bootPoint=(name,bytes)=>{
+  mark(name)
+  if(bytes) marks.at(-1).bytes=bytes
+}
+window.packRead=(stream,pos,len)=>{
+  if(stream.node.name==='index.pck') reads.push([performance.now(),pos,len,uploads.length])
+}
 function mark(name) {
   marks.push({name,ms:performance.now(),calls:structuredClone(totals),uploads:uploads.length})
   if(name==='drawn'){
+    window.packRead=null
     early.drawn(false)
     let n=0
     function follow(){
@@ -38,4 +47,4 @@ for(const name of ['linkProgram','compileShader','getShaderParameter','getProgra
     return result
   }
 }
-window.bootResult=()=>recording?null:{marks,uploads,stats:early.sum}
+window.bootResult=()=>recording?null:{marks,uploads,reads,stats:early.sum}
