@@ -49,6 +49,8 @@ func run():
    game._physics_process(1.0/60)
    assert(b.powers.strikes==had-1)
    continue
+  # The weak spots of the shield, half a second after each lights up.
+  if b.open_spot()>=0 and b.sights-b.spot_from>.5: game.pending_spot=b.open_spot()
   if b.charge>=1: press(game,Vector2(440,905))
   game._physics_process(1.0/60)
  assert(game.b.stage==2 and switched>=2 and game.lesson.done and game.b.picked>=0)
