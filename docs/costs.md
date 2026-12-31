@@ -35,3 +35,4 @@ download it (free) and look at the pictures.
 - December 30: one more try of the start picture, 3,360 tokens = $0.07. All eight pictures of this evening are rejected (shield at the muzzle). Together $0.54 for nothing usable, and three films of his.
 - December 30, the shield alone, by the art guide: 2 pictures at 3,360 tokens = $0.13. The first was symmetrical (rejected before anyone saw it), the second follows a template cut from the approved view: outline 99 percent the same.
 - December 30, duel pictures by the art guide: shield alone 3, front view 3, empty bridge 1 = 7 pictures at 3,360 tokens = 23,520 tokens = $0.47 (the line above about 2 shield pictures is included). All in use. Everything else is put together in code, for free.
+- December 30, blue soldier from behind: 2 pictures = 6,720 tokens = $0.13. In use.
