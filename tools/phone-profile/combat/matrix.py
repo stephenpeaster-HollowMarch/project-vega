@@ -10,11 +10,39 @@ SCISSOR = 'getParameter(0xc11)'
 EFFECTS = 'fire lightning score coins flood gates'.split()
 
 
+def check_sequence(rows, query, label):
+    # Each effect is independently sampled. Never carry a draw across readPixels.
+    summary = Counter()
+    for row in rows:
+        draws = 0
+        for phase, group in row['phases'].items():
+            events = group['sequence']
+            counts = Counter(key for key, _ in events)
+            for key, call in group['calls'].items():
+                if key.startswith(('drawArrays', 'drawElements')) or key == query:
+                    assert counts[key] == call['count']
+                    assert abs(sum(ms for k, ms in events if k == key) - call['total']) < 0.001
+                    # The phase logs are separate, so ordering requires a single phase.
+                    assert phase == 'render'
+            for key, ms in events:
+                if key.startswith(('drawArrays', 'drawElements')):
+                    draws += 1
+                elif key == query:
+                    group_name = 'after_draw' if draws else 'no_draw'
+                    summary[group_name] += 1
+                    summary[group_name + '_ms'] += ms
+                    if ms >= 5:
+                        print(row['effect'], label, 'draws_since_query_or_start', draws, 'ms', round(ms, 1))
+                    draws = 0
+    print(label, 'queries', {k: round(v, 1) for k, v in summary.items()})
+
+
 def check(runs):
     training, *trials = runs
     names = [r['trial'] for r in runs]
     placement = names == ['train', 'link1', 'block1', 'block2', 'link2']
-    assert placement or names == ['train', 'baseline', 'types', 'preflight', 'combined']
+    sequence = names == ['train', 'baseline'] and 'sequence' in training['rows'][0]['phases']['render']
+    assert sequence or placement or names == ['train', 'baseline', 'types', 'preflight', 'combined']
     assert training['mode'] == 'train' and training['initial'] == 158 and len(training['late']) == 34
     hashes = [s['hash'] for s in training['rows']]
     assert len(hashes) == len(set(hashes)) == 12
@@ -50,6 +78,9 @@ def check(runs):
             assert link_ms + block_ms <= waits[0] + 0.001
             if placement:
                 print(name, 'link_ms', round(link_ms, 1), 'block_ms', round(block_ms, 1))
+        if sequence:
+            check_sequence(r['rows'], TYPE, 'type')
+            check_sequence(r['rows'], LINK, 'link')
         totals = Counter()
         for i, row in enumerate(r['rows']):
             assert row['effect'] == EFFECTS[i//2] and (row['w'],row['h']) == (270,480)

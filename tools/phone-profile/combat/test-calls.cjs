@@ -51,3 +51,21 @@ assert.equal(gl.getShaderParameter(shader,0x8b81),0x8b81)
 assert.equal(gl.getShaderParameter({},0x8b4f),0x8b4f)
 assert.equal(gl.createShader(0),null)
 assert.equal(forwarded,2)
+
+const traceGL={
+  drawElementsInstanced(){clock+=3},
+  drawBuffers(){clock++},
+  getShaderParameter(s,p){clock+=5;return p}
+}
+const trace=meter(traceGL,()=>clock,true)
+trace.begin(clock)
+traceGL.drawBuffers()
+traceGL.drawElementsInstanced()
+trace.change('render')
+traceGL.getShaderParameter({secret:'not logged'},0x8b4f)
+const events=trace.end(clock)
+assert.equal(JSON.stringify(events.sync.sequence),'[["drawElementsInstanced",3]]')
+assert.equal(JSON.stringify(events.render.sequence),'[["getShaderParameter(0x8b4f)",5]]')
+trace.begin(clock)
+assert.equal(trace.end(clock).render.sequence.length,0)
+assert.equal(p.sync.sequence,undefined)

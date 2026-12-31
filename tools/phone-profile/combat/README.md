@@ -418,3 +418,31 @@ first fire took 793.6 and 649.8 ms versus 685.7 and 446.0 ms for link
 alone. The 12-sample totals also rose in both pairs. With substantial
 run variation and no demonstrated net win, skip this extra check.
 These software results do not establish performance on phones.
+
+### Shader type checks between draws
+
+Use the same effects build as the matrix. This mode starts one training
+browser and one restart, with normal validation and no extra GL queries.
+
+```bash
+POSE_SEQUENCE=1 CHROMIUM=/usr/bin/chromium \
+  node tools/phone-profile/combat/run.cjs "$out/web" build/boot508/early.js >"$out/sequence"
+python3 tools/phone-profile/combat/matrix.py "$out/sequence"
+```
+
+The call meter records selected API names and durations only. For each
+SHADER_TYPE or LINK_STATUS check the analyzer counts drawArrays and drawElements calls
+(including instanced variants) since the preceding check of the same kind or start
+of that sample. It checks counts and sums against the normal meter and
+requires all draws and measured queries to occur in the render phase. A
+zero count does not exclude prior frames, uploads, clears or other GPU
+work. The listing shows individual waits of at least 5 ms. The summary
+includes all checks. The test detects timing associations only.
+
+One Chromium SwiftShader restart matched the 12 training hashes and the
+192 request positions of the previous placement control. Nine type
+checks with intervening draws accounted for 48.4 ms versus 26.9 ms for
+59 without. All three type waits above 5 ms followed draws. Link status
+showed 62.2 ms for nine with intervening draws and 113.9 ms for 25
+without. Draws alone cannot explain the observed link waits. No device
+or production speedup is inferred from this instrumented run.
