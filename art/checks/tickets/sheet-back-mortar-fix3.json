@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: back-mortar",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "hands on the straps in the large views",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "back-mortar",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/back-mortar.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY the arms of four of the five large figures in the top row. The first large figure is right: both hands hold the two straps in front of the chest. Draw the arms of the second figure (three-quarter from the front) the same way: both elbows bent, each hand closed round a strap at the chest. The third figure, from the side: his arm is bent and his hand holds the strap at the chest. The fourth and the fifth figure, from the back: both upper arms hang down, the elbows are bent and the forearms go forward and vanish in front of the body, no hands are seen. Everything else stays untouched. No writing."
+}
