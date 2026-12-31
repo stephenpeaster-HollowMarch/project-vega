@@ -106,3 +106,19 @@ One version of the page may hold 256 MiB (268,435,456 bytes). The update with th
 0.3 MB over it and was refused. The unpacked spare engine for browsers before 2023 (39.5 MB) is gone, a small
 unpacker (tools/bridge3d/inflate.js) reads the packed one instead: 229 MB now. The build script warns from
 258 MB on. Next candidates when it gets tight: the 26 music tracks (47 MB), the three films (32 MB).
+
+## His phone, a whole run (December 31, 9:55 to 10:02 AM, the build of 9:52)
+7.2 minutes, 28,900 pictures, all three levels, Vega. Time per picture in ms.
+| Where | middle | 95 of 100 | 99 of 100 | longest | over 33 ms |
+|---|---|---|---|---|---|
+| Level 1 road / boss / sword / Overdrive | 10.9 / 12.2 / 16.5 / 10.6 | 20 / 21 / 22 / 21 | 30 / 31 / 34 / 43 | 630 / 203 / 53 / 475 | 0.8 to 1.4% |
+| Level 2 road / boss / gates / Overdrive | 16.2 / 16.1 / 16.3 / 15.1 | 26 / 23 / 20 / 23 | 41 / 33 / 44 / 35 | 181 / 169 / 258 / 47 | 0.9 to 2.8% |
+| Level 3 road / boss / gates / Overdrive | 14.3 / 16.3 / 16.6 / 15.8 | 22 / 33 / 19 / 22 | 34 / 50 / 26 / 39 | 378 / 191 / 176 / 49 | 0.3 to 4.8% |
+| Level 3 Overdrive against the boss | 26.6 | 54 | 71 | 84 | 30% |
+- Start: loaded 0.3 s, first picture 2.0 s, stage 6.5 s. Everything was on the phone already.
+- Graphics programs in the whole run: 15 late ones, 342 ms together. The night before: 244, 3,958 ms.
+- What is left, longest first: first Overdrive 503 ms of our own work in one picture, of that 138 ms five late programs;
+  once in level 3 340 ms, of that 173 ms programs (both before the list learned again at 10:19); opening the gates in
+  level 2 and 3, 264 and 202 ms of our own; the first boss coming, 75 to 158 ms three times.
+- The one of 630 ms has 7 ms of our own before and 14 after: not our work, the phone itself.
+- The boss death film runs at 24 pictures a second, its 41 ms are the film.

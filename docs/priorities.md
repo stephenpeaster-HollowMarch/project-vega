@@ -27,8 +27,9 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Next, no pick needed first
 5. [ ] **Every other blow visibly connects** (28): cannon butt, stomp, the Queen and the Thresher. Chop, charge and sweep are done.
-6. [ ] **No frame over 33 ms in special moves** (101, 103): his own measure. Two hitches before the boss (288 and 130 ms)
-       and one gap over 655 ms are not explained. Codex measures, I fix.
+6. [~] **No frame over 33 ms in special moves** (101, 103): his run of December 31 is measured (docs/optimization.md). Left:
+       the first Overdrive (503 ms), opening the gates in level 2 and 3 (264, 202 ms), the first boss coming (158 ms),
+       Overdrive against the last boss (30% over 33 ms). Codex finds the causes, I fix.
 7. [ ] **A check that keeps the fight smooth** (103), like start_weight.gd does for the start.
 8. [ ] **Drawn laser for the Dreadnought**, better than the one he turned down (81, 133).
 9. [ ] **One living world, effects still left** (78, 81): drone beams, sword blade, power gates, black hole, shield, pickup sparkle.
@@ -46,11 +47,11 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 20. [?] **A reason to come back** (72): proposal first.
 
 ## Waits for him
-His next phone recording against the faster start (100). His wife's ideas for the first boss (85). His ear for Nyx's sound (125).
+His wife's ideas for the first boss (85). His ear for Nyx's sound (125).
 His comments on the duel (110). Playtests with new people (72). Full screen on his phone, does it work.
 
 ## Team
-Codex: longest frame per piece of Vega in the menu, then 6 (unexplained hitches before the boss) and 7.
+Codex: what is unfinished when play starts at once, then the four causes of 6 on the browser, then 7.
 Muse: 18, how arcade games give different bosses different tap duels (asked December 31, 11:15 AM).
 
 ## Done, newest first
