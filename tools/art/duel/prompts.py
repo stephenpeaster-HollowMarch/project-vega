@@ -27,7 +27,7 @@ FILMS={
  "One wild, fast camera move. It starts at the high viewpoint of @Image1. The moment he launches, the camera drops down to knee height above the road and races backward in front of him, but he is faster and catches up with it. It looks up at him, tilts slightly to one side and shakes hard with every footstep. It always stays in front of him and never circles around him.",
  ["0.0-0.5 s: The video opens exactly as @Image1. At once he snaps down into a crouch like a bull, horns forward, eyes flaring. His sword slams into the road and throws up a burst of orange sparks.",
   "0.5-1.0 s: He explodes out of the crouch. The concrete under his feet shatters, a ring of dust and broken stone blasts outward behind him. One white impact frame. The camera drops to the road.",
-  "1.0-3.4 s: He sprints at full speed straight at the camera, body leaning far forward, about six huge running strides, three per second. Every foot smashes the road, cracks shoot toward the camera, stones fly past the lens. The sword drags beside him and cuts a glowing orange trench with a long tail of sparks. Speed lines tear past on both sides. He becomes much larger with every stride.",
+  "1.0-3.4 s: He sprints at full speed straight at the camera, body leaning far forward, seven huge running strides, three per second. Every foot smashes the road, cracks shoot toward the camera, stones fly past the lens. The sword drags beside him and cuts a glowing orange trench with a long tail of sparks. Speed lines tear past on both sides. He becomes much larger with every stride.",
   "3.4-4.4 s: He leaps off one foot, low and flat like a missile, the shield thrust forward with his whole weight behind it, the sword swinging back wide to the left side of the picture for a blow. Dust and stones trail behind him.",
   "4.4-5.0 s: He is on top of the camera. Horns, burning eyes and the edge of the glowing shield fill the whole picture and still come closer. The video ends in the middle of this movement, one instant before the impact."],
  "Sound effects: yes, loud and fast. 0.0 s a sharp metal snap and the hiss of the plasma sword. 0.5 s a massive explosion of concrete. 1.0-3.4 s pounding metal footsteps, three per second, each louder, with a screaming engine and the sword grinding through concrete. 3.4 s a rocket-like whoosh. 4.4 s a rising howl that cuts off hard on the last frame.",
@@ -68,6 +68,7 @@ Exactly four identical blue robot soldiers, reaching about up to his hips. Royal
  'torn-off limbs, a weapon in front of the camera, ').replace("a second sword, hands, fingers, people.","a second sword, human beings, blood.")}
 if __name__=='__main__':
     out=sys.argv[1] if len(sys.argv)>1 else None
+    FILMS['1-charge']=FILMS['1-charge'].replace(' except where the timeline asks for it.','').replace('no pause between two actions,','no pause between two actions.').replace('Slow motion happens only where the timeline names it.','There is no slow motion.')
     for k,t in FILMS.items():
         open(F+k+'/prompt.txt','w').write(t); print(k,len(t))
         if out: open(os.path.join(out,'film%s-prompt.txt'%k[0]),'w').write(t)
