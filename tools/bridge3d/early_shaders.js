@@ -13,7 +13,7 @@
   // When a program was met: 1 before the first picture, 2 while the bridge is built
   // behind the menu, 0 later, in a fight.
   let phase = 1, staged = false, context = null, asked = null;
-  const foreign = new Set();
+  const foreign = new Set(), handed = new Set();
   const key = (v, f, b, t) => v.length + '|' + f.length + '|' + JSON.stringify([b, t]) + v + f;
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, how) {
@@ -77,40 +77,45 @@
   };
   return {
    sum,
-   // What this device knows, and what the update brings along: the list learned by
-   // playing every scene once (learn_programs.cjs), so nothing is ever new to a fight.
-   // The first picture's come first, then the bridge's, all while the engine loads.
-   async start(kept, engine, on, shared) {
+   // What this device knows goes out at once, while the engine loads.
+   start(kept, engine, on) {
     this.engine = engine; this.on = on;
-    const ours = shared && shared.engine === engine, old = kept && kept.engine === engine ? kept : null;
-    const box = old || (ours ? { engine, how: shared.how, list: [] } : null);
-    this.kept = box;
+    const box = kept && kept.engine === engine ? kept : null;
+    this.kept = box; this.alien = !!(box && box.alien);
     if (!box || !on) return;
-    this.alien = !!(old && old.alien);
-    if (ours && !this.alien) {
-     const mine = new Map(box.list.map((one) => [key(one.v, one.f, one.b, one.t), one]));
-     for (const [v, f, b, t, first] of shared.list) {
-      const one = { v: shared.texts[v], f: shared.texts[f], b, t, first, idle: 0 }, k = key(one.v, one.f, one.b, one.t);
-      const own = mine.get(k);
-      if (!own) { box.list.push(one); foreign.add(k); sum.shared++; }
-      // An older record of this device does not know yet that it is needed so early.
-      else if (first && (!own.first || first < +own.first)) own.first = first;
-     }
-    }
-    if (!context) { asked = box.how; context = get.call(document.getElementById('canvas'), 'webgl2', box.how); }
-    if (!context) return;
-    sum.given = 0;
-    for (const one of box.list) if (+one.first === 1) { ahead(context, one); sum.given++; }
-    context.flush();
+    this.opened(box.how);
+    this.hand((one) => +one.first === 1);
    },
+   opened(how) { if (!context) { asked = how; context = get.call(document.getElementById('canvas'), 'webgl2', how); } sum.given = sum.given || 0; },
+   // What the update brings along: the list learned by playing every scene once
+   // (learn_programs.cjs), so nothing is ever new to a fight. Every line of text is
+   // in it once, the texts are lists of lines.
+   share(list) {
+    if (!list || !this.on || list.engine !== this.engine || this.alien) return;
+    if (!this.kept) this.kept = { engine: this.engine, how: list.how, list: [] };
+    const box = this.kept, mine = new Map(box.list.map((one) => [key(one.v, one.f, one.b, one.t), one])), texts = list.texts.map((t) => t.map((n) => list.lines[n]).join('\n'));
+    for (const [v, f, b, t, first] of list.list) {
+     const one = { v: texts[v], f: texts[f], b, t, first, idle: 0 }, k = key(one.v, one.f, one.b, one.t), own = mine.get(k);
+     if (!own) { box.list.push(one); foreign.add(k); sum.shared++; }
+     // An older record of this device does not know yet that it is needed so early.
+     else if (first && (!own.first || first < +own.first)) own.first = first;
+    }
+    this.opened(box.how);
+    this.hand((one) => +one.first === 1);
+    if (phase !== 1) this.feed((one) => +one.first === 2, 16, 0);
+    if (staged) this.feed((one) => !+one.first, 2, 60);
+   },
+   wants(one) { const k = key(one.v, one.f, one.b, one.t); return !learned.has(k) && !handed.has(k) && !(this.alien && foreign.has(k)); },
+   give(one) { handed.add(key(one.v, one.f, one.b, one.t)); ahead(context, one); sum.given++; },
+   hand(which) { if (!context) return; for (const one of this.kept.list) if (which(one) && this.wants(one)) this.give(one); context.flush(); },
    // The first picture is there: what comes now belongs to the bridge.
    // Handed over before it, they would hold the menu up (Codex, 1.6 s in the test browser).
-   drawn() { if (phase !== 1) return; phase = 2; this.feed((one) => +one.first === 2, 4, 20); },
+   drawn() { if (phase !== 1) return; phase = 2; this.feed((one) => +one.first === 2, 16, 0); },
    // So many at a time, so the menu keeps moving.
-   feed(wanted, many, pause) {
+   feed(which, many, pause) {
     if (!this.on || !this.kept || !context) return;
-    const fresh = (one) => !learned.has(key(one.v, one.f, one.b, one.t)), rest = this.kept.list.filter((one) => wanted(one) && !(this.alien && foreign.has(key(one.v, one.f, one.b, one.t))) && fresh(one));
-    const next = () => { for (let n = 0; n < many; n++) { const one = rest.shift(); if (!one) return; if (fresh(one)) { ahead(context, one); sum.given++; } } context.flush(); setTimeout(next, pause); };
+    const rest = this.kept.list.filter((one) => which(one) && this.wants(one));
+    const next = () => { let n = 0; while (n < many && rest.length) { const one = rest.shift(); if (this.wants(one)) { this.give(one); n++; } } context.flush(); if (rest.length) setTimeout(next, pause); };
     setTimeout(next, pause);
    },
    // The bridge stands. The rest follows a few at a time, so the fight has it ready.
@@ -130,11 +135,12 @@
     return asked && list.length ? { engine: this.engine, how: asked, list, alien: this.alien } : null;
    },
    count: () => learned.size,
-   // The same as a list to ship: every text once.
+   // The same as a list to ship: every line once.
    parcel() {
     const all = this.memory(); if (!all) return null;
-    const texts = [], at = new Map(), no = (x) => { if (!at.has(x)) { at.set(x, texts.length); texts.push(x); } return at.get(x); };
-    return { engine: all.engine, how: all.how, texts, list: all.list.map((one) => [no(one.v), no(one.f), one.b, one.t, one.first]) };
+    const book = () => { const list = [], at = new Map(); return { list, no: (x) => { if (!at.has(x)) { at.set(x, list.length); list.push(x); } return at.get(x); } }; };
+    const texts = book(), lines = book(), list = all.list.map((one) => [texts.no(one.v), texts.no(one.f), one.b, one.t, one.first]);
+    return { engine: all.engine, how: all.how, lines: lines.list, texts: texts.list.map((t) => t.split('\n').map(lines.no)), list };
    },
   };
  })();

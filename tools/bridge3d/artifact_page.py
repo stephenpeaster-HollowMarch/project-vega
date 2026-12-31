@@ -129,8 +129,7 @@ EARLY_SHADERS // The engine and the game come in pieces named by their content. 
  }
  // The list of the update is small. Old memory alone if it does not come.
  const shared = typeof DecompressionStream === 'function' ? real('programs.bin').then((r) => (r.ok ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json() : null)).catch(() => null) : null;
- const known = Promise.race([Promise.resolve(shared), new Promise((r) => setTimeout(r, 1500, null))]);
- Promise.all([ask('readonly', (s) => s.get('programs')).catch(() => null), known]).then(([kept, list]) => early.start(kept, PIECES.engine[0], window.belleTrace.trial === 'early', list)).catch(() => {});
+ ask('readonly', (s) => s.get('programs')).catch(() => null).then((kept) => { early.start(kept, PIECES.engine[0], window.belleTrace.trial === 'early'); return shared; }).then((list) => early.share(list)).catch(() => {});
  let written = 0;
  const remember = () => { if (early.count() === written) return; const all = early.memory(); if (all) { written = early.count(); ask('readwrite', (s) => s.put(all, 'programs')); } };
  document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); });

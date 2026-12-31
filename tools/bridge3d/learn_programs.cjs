@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
 const srv=http.createServer((q,r)=>{const f=path.join(dir,q.url==='/'?'index.html':q.url.split('?')[0].slice(1));if(!fs.existsSync(f)){r.writeHead(404);return r.end();}
  const t={'.html':'text/html','.js':'text/javascript','.png':'image/png'}[path.extname(f)]||'application/octet-stream';r.writeHead(200,{'Content-Type':t});r.end(fs.readFileSync(f));}).listen(0,'127.0.0.1',async()=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const W=192,H=340,k=W/540,up=(H/k-960)/2;
- let whole=null;const merge=(p)=>{if(!p)return;if(!whole){whole=p;return;}const at=new Map(whole.texts.map((x,i)=>[x,i])),no=(x)=>{if(!at.has(x)){at.set(x,whole.texts.length);whole.texts.push(x);}return at.get(x);},have=new Map(whole.list.map((l)=>[JSON.stringify(l.slice(0,4)),l]));for(const l of p.list){const n=[no(p.texts[l[0]]),no(p.texts[l[1]]),l[2],l[3],l[4]],j=JSON.stringify(n.slice(0,4)),o=have.get(j);if(o){if(n[4]&&(!o[4]||n[4]<o[4]))o[4]=n[4];}else{whole.list.push(n);have.set(j,n);}}};
+ let whole=null;const merge=(p)=>{if(!p)return;if(p.lines){p.texts=p.texts.map((t)=>t.map((n)=>p.lines[n]).join('\n'));delete p.lines;}if(!whole){whole=p;return;}const at=new Map(whole.texts.map((x,i)=>[x,i])),no=(x)=>{if(!at.has(x)){at.set(x,whole.texts.length);whole.texts.push(x);}return at.get(x);},have=new Map(whole.list.map((l)=>[JSON.stringify(l.slice(0,4)),l]));for(const l of p.list){const n=[no(p.texts[l[0]]),no(p.texts[l[1]]),l[2],l[3],l[4]],j=JSON.stringify(n.slice(0,4)),o=have.get(j);if(o){if(n[4]&&(!o[4]||n[4]<o[4]))o[4]=n[4];}else{whole.list.push(n);have.set(j,n);}}};
  const row=(n,i)=>{const h=Math.min(76,725/n);return 205+(725-n*h)*.3+(i+.5)*h;};
  await Promise.all([0,1].map(async(hero)=>{const c=await b.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await c.newPage();const log=[];p.on('pageerror',e=>log.push(e.message));
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');for(let i=0;i<160;i++){await p.waitForTimeout(500);if(await p.evaluate(()=>!document.getElementById('status')))break;}
@@ -27,4 +27,6 @@ const srv=http.createServer((q,r)=>{const f=path.join(dir,q.url==='/'?'index.htm
   for(const [q,m] of [[1,5],[2,5]])for(const i of [0,1,2,3])await go('boss'+q+i,[[HOME,4],[4,q],[m,i]],12);
   await go('fall',[[HOME,3],[5,3]],14);
   merge(await p.evaluate(()=>belleTrace.early.parcel()));if(log.length)console.log('ERR',log.slice(0,3));await c.close();}));
+ // Every line of text once, the texts as lists of lines: 9 MB become a small file.
+ const lines=[],at=new Map();whole.texts=whole.texts.map((t)=>t.split('\n').map((x)=>{if(!at.has(x)){at.set(x,lines.length);lines.push(x);}return at.get(x);}));whole.lines=lines;
  const z=zlib.gzipSync(JSON.stringify(whole),{level:9});fs.writeFileSync(path.join(dir,'programs.bin'),z);console.log('programs',whole.list.length,'texts',whole.texts.length,'bytes',z.length,'first',whole.list.filter(l=>l[4]===1).length,'bridge',whole.list.filter(l=>l[4]===2).length);await b.close();srv.close();});
