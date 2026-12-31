@@ -3,7 +3,7 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
-## NEXT UPDATE (being checked)
+## December 31, 8:05 AM
 - Dreadnought, second phase: he keeps his shield on while he fights with the sword. Once it is broken, the empty clamp stays on his arm.
 - Level 2: a hornet squadron flies in over your troops, twice. Tap every hornet before it drops its bomb. A miss costs soldiers, never a life.
 - After the treasure chest you can recruit special soldiers with your coins: heavy laser (85) and back mortar (65). Two join at once, and from then on some packs carry one, marked with a badge.
