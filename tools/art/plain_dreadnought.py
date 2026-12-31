@@ -25,8 +25,8 @@ HORN=horn(); print('horn points',HORN.sum())
 def low(z): c,s=np.cos(z),np.sin(z); return {'LeftShoulder':np.array([[1,0,0],[0,c,-s],[0,s,c]])}
 ONE=dict(up=(.3,-.95,.1),fore=(.3,-.7,1),out=.125,shift=.035,turns=low(-.35))
 TWO=dict(up=(.45,-.85,-.75),fore=(.3,-.4,1),out=.135,shift=-.005,turns=low(-.3))
-def shot(arm,view,size=900,alpha=.16):
-    b=build(**arm); S_,keep,parts,glass,m=b; S_=S_.copy(); S_[HORN]=skin(glob())[HORN]; s=Shot(VIEWS[view] if isinstance(view,str) else view,size); s.tris(S_[F[keep]],COL[keep])
+def shot(arm,view,size=900,alpha=.16,span=1.08):
+    b=build(**arm); S_,keep,parts,glass,m=b; S_=S_.copy(); S_[HORN]=skin(glob())[HORN]; s=Shot(VIEWS[view] if isinstance(view,str) else view,size,span=span); s.tris(S_[F[keep]],COL[keep])
     for i,(n,t,c) in enumerate(parts):
         c=(20,20,24) if n=='mount' else (120,124,134) if n in('stump','collar') else c
         s.tris(t,np.tile(np.array(c,float),(len(t),1)),lit=n in('stump','collar','mount','rim'),pid=2+i)
