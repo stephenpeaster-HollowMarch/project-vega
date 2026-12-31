@@ -2414,7 +2414,7 @@ func light_fort(b:Battle):
  fortress.set_shader_parameter("clock",fposmod(b.time,600.0))
  var fire:Vector2=barrier.fire(b.obstacle,b.time)
  fortress.set_shader_parameter("furnace",Vector2(fire.x/fort_half,fire.y))
- fortress.set_shader_parameter("alarm",clampf(maxf(alarm,fire.y*.6),0,1))
+ fortress.set_shader_parameter("alarm",clampf(maxf(maxf(alarm,fire.y*.6),.7*barrier.inside if b.obstacle.active(b.time) and not b.obstacle.train else 0.0),0,1))
 
 func beam(st:SurfaceTool,x:float,y:float,x2:float,y2:float,w:float,h:float,c:Color):
  var a:=world(x,y)

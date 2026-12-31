@@ -74,8 +74,8 @@ func sync(b,s,muzzle:Vector3):
   if not h.train:
    for gate in h.count:
     var reach:Vector2=h.span(gate)
-    var z:float=h.front(b.time)-h.gap*gate
-    if z>-150 and z<6: tube(Vector3(s.barrier.metres(reach.x),2.6,z),Vector3(s.barrier.metres(reach.y),2.6,z),6.0,.9*up,HARM,.6)
+    var z:float=s.barrier.spots[gate].x
+    if z>-150 and z<6: tube(Vector3(s.barrier.metres(reach.x),2.6,z),Vector3(s.barrier.metres(reach.y),2.6,z),6.0,.9*up*s.barrier.states[gate].x,HARM,.6)
  waiting.sort_custom(func(p,q): return p[0]>q[0])
  for w in waiting:
   if s.siege.fires.size()>=s.siege.FIRES*2: break

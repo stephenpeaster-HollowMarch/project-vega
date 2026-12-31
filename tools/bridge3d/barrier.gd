@@ -31,6 +31,11 @@ func _init(parent:Node3D,strafe:float):
 
 func metres(x:float)->float: return clampf((x-270)*across,-EDGE,EDGE)
 
+# Which post each corner belongs to: where it stands on the road, and where it stands
+# folded together in the tunnel. Corners left of `split` go with the first.
+const FOLDED:=1.7
+var posts:=[Vector2.ZERO,Vector2.ZERO]
+var split:=0.0
 # Four corners from the top left, clockwise, with a piece of the sheet.
 func face(st:SurfaceTool,a:Vector3,b:Vector3,c:Vector3,d:Vector3,cut:Rect2,tint:=Color.WHITE):
  var from:=cut.position/SIZE
@@ -38,6 +43,7 @@ func face(st:SurfaceTool,a:Vector3,b:Vector3,c:Vector3,d:Vector3,cut:Rect2,tint:
  st.set_color(tint)
  for corner in [[a,from],[b,Vector2(to.x,from.y)],[c,to],[a,from],[c,to],[d,Vector2(from.x,to.y)]]:
   st.set_uv(corner[1])
+  st.set_uv2(posts[0] if corner[0].x<=split else posts[1])
   st.add_vertex(corner[0])
 
 func upright(st:SurfaceTool,left:float,right:float,tall:float,z:float,cut:Rect2,tint:=Color.WHITE):
@@ -55,17 +61,24 @@ func build(h:Hazards):
    var left:=metres(reach.x)
    var right:=metres(reach.y)
    var z:float=-h.gap*gate
+   var both:=[Vector2(left,-FOLDED),Vector2(right,FOLDED)]
+   split=(left+right)*.5
    for x in [left,right]:
+    posts=[both[0],both[0]] if x==left else [both[1],both[1]]
     # Its shadow lies in front of the pylon.
     face(beams,Vector3(x-1.5,.03,z),Vector3(x+1.5,.03,z),Vector3(x+3.6,.03,z+3.4),Vector3(x+.6,.03,z+3.4),Rect2(Vector2.ZERO,SIZE),Color(0,0,0,.5))
     upright(st,x-1.75,x+1.75,7.6,z+.1,PYLON)
    # Red light spills onto the road under the beams.
+   posts=both
    face(beams,Vector3(left,.04,z-1.8),Vector3(right,.04,z-1.8),Vector3(right,.04,z+2.2),Vector3(left,.04,z+2.2),Rect2(Vector2.ZERO,SIZE),Color(1,0,0,.5))
    for k in 5:
     var y:=1.35+k*1.15
     face(beams,Vector3(left,y+.5,z),Vector3(right,y+.5,z),Vector3(right,y-.5,z),Vector3(left,y-.5,z),Rect2(Vector2.ZERO,SIZE))
  body.mesh=null if h.train else st.commit()
  light.mesh=beams.commit()
+ for part in [paint,laser]: part.set_shader_parameter("gap",h.gap)
+ for part in [body,light]: part.custom_aabb=AABB(Vector3(-20,-2,-240),Vector3(40,24,300))
+ laser.set_shader_parameter("train",h.train)
  built=h.born
 
 # The furnace locomotive and its wagon, whole models (art/models/README.md).
@@ -181,6 +194,38 @@ func set_out(h:Hazards,now:float):
  aside=sunk/(MOUTH_ROW-VANISH_ROW)
  ahead=Vector4(line_of(row+sunk),lerpf(FITS,1,smoothstep(MOUTH_ROW,end,row)),sunk/(45*(.56+(row+sunk-480)*.0017957)),smoothstep(MOUTH_ROW-4,MOUTH_ROW+22,row))
 
+# The laser gates roll out of the tunnel one behind the other, folded together and dark.
+# On the road the posts drive apart, then the lasers come on (Stephen, December 31).
+const FOLLOWS:=.38 # one gate after the other
+const SETTLES:=.7 # so long after the warning the first is where the rules have it
+var spots:=PackedVector4Array([Vector4.ZERO,Vector4.ZERO,Vector4.ZERO,Vector4.ZERO])
+var states:=PackedVector4Array([Vector4.ZERO,Vector4.ZERO,Vector4.ZERO,Vector4.ZERO])
+var inside:=0.0 # 1 while one is still in the tunnel
+func line_up(h:Hazards,now:float,here:float):
+ inside=0
+ for gate in h.count:
+  var starts:=FOLLOWS*gate
+  var ends:float=h.warn+SETTLES+FOLLOWS*gate
+  var age:float=now-h.born
+  var at:float=h.front(now)-h.gap*gate
+  if age>=ends:
+   spots[gate]=Vector4(at,1,0,1)
+   states[gate]=Vector4(1-smoothstep(here+.6,here+4,at),1,0,0)
+   continue
+  var span:=ends-starts
+  var u:=clampf((age-starts)/span,0,1)
+  var there:float=h.front(h.born+ends)-h.gap*gate
+  var end:=row_of(there)
+  var speed:float=(end-row_of(there-h.pace()*.01))/.01*span
+  var row:=DEEP_ROW*(2*u*u*u-3*u*u+1)+(end-DEEP_ROW)*1.5*(u*u*u-2*u*u+u)+end*(3*u*u-2*u*u*u)+speed*(u*u*u-u*u)
+  var sunk:=maxf(0,MOUTH_ROW-row)
+  var day:=smoothstep(MOUTH_ROW-3,MOUTH_ROW+10,row)
+  inside=maxf(inside,1-day)
+  spots[gate]=Vector4(line_of(row+sunk),lerpf(.70,1,smoothstep(MOUTH_ROW,end,row)),sunk/(45*(.56+(row+sunk-480)*.0017957)),smoothstep(.30,.68,u))
+  # They flicker twice before they hold.
+  var on:=smoothstep(.72,.90,u)
+  states[gate]=Vector4(on*(1.0 if u>.90 else .35+.65*float(fmod(u*31,1.0)>.45)),day,0,0)
+
 # For the painting of the fortress: where across the road its fire burns, and how bright.
 func fire(h:Hazards,now:float)->Vector2:
  if h==null or not h.train or not h.active(now) or train==null: return Vector2.ZERO
@@ -202,12 +247,12 @@ func sync(h:Hazards,now:float,here:float):
  root.visible=h!=null and h.active(now)
  if not root.visible: return
  if built!=h.born: build(h)
- var up:=smoothstep(0,.7,now-h.born)
+ if not h.train: line_up(h,now,here)
  for part in [paint,laser]:
   part.set_shader_parameter("clock",now)
-  part.set_shader_parameter("rise",up)
-  part.set_shader_parameter("here",1000.0 if h.train else here)
- root.position=Vector3(0,0,h.front(now))
+  part.set_shader_parameter("spots",spots)
+  part.set_shader_parameter("states",states)
+ root.position=Vector3.ZERO
  root.scale=Vector3.ONE
  if h.train:
   set_out(h,now)
