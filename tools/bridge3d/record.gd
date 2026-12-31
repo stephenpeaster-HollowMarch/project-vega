@@ -22,6 +22,7 @@ func run():
  game.select(0)
  game.steer(Vector2(270,700),true)
  var switched:=0
+ var heard:=0
  while game.b.result=="" and game.history.size()<20000:
   var b=game.b
   var tick:int=game.history.size()
@@ -61,10 +62,15 @@ func run():
   if b.charge>=1: press(game,Vector2(440,905))
   # The boss wants his tap as soon as he stands there.
   if b.wants_tap() and not game.pending_boss and tick%20==0:
+   # Nothing is drawn here, so the stage is asked for the place first.
+   game.battlefield.sync(b,game.x,game.formation)
    press(game,game.battlefield.boss_focus)
    assert(game.pending_boss,"the tap on the boss was not heard")
+   heard+=int(game.pending_boss)
   game._physics_process(1.0/60)
  print("Run ended: ",game.b.result," at ",snappedf(game.b.time,.1)," wave ",game.b.stage+1," round ",game.b.bout," shield ",game.b.ward,"/",game.b.bout_round," boss ",roundi(game.b.boss),"/",roundi(game.b.boss_max)," squad ",game.b.recruits," health ",game.b.health," down at ",snappedf(game.b.down_at,.1))
+ print("taps on bosses heard ",heard)
+ assert(heard>=2)
  print("stage %d switched %d lesson %s picked %d hired %s"%[game.b.stage,switched,game.lesson.done,game.b.picked,game.b.heavies.count])
  assert(game.b.stage==2 and switched>=2 and game.lesson.done and game.b.picked>=0)
  var file:=FileAccess.open(OS.get_cmdline_user_args()[0],FileAccess.WRITE)
