@@ -11,8 +11,9 @@ const srv=http.createServer((q,r)=>{const f=path.join(dir,q.url==='/'?'index.htm
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');for(let i=0;i<160;i++){await p.waitForTimeout(500);if(await p.evaluate(()=>!document.getElementById('status')))break;}
   const tap=async(x,y,w)=>{await p.touchscreen.tap(x*k,(y+up)*k);await p.waitForTimeout(w);};let n=0;const shot=async(t)=>{if(out)await p.screenshot({path:out+'/h'+hero+'_'+String(n++).padStart(2,'0')+'_'+t+'.jpg',type:'jpeg',quality:60});};
   await p.waitForTimeout(6000);await tap(368,776,5000);await shot('select');if(hero)await tap(400,420,2500);await tap(270,805,3000);await shot('level');await tap(270,805,7000);await shot('play');
+  // Every choice is confirmed with YES and then PLAY NOW, both in the same place.
   // page of the menu and row in it, rows on that page, seconds of play, overdrive afterwards
-  const HOME=11,go=async(name,steps,secs,power)=>{await tap(478,24-Math.max(0,up-14),1200);for(const [all,i] of steps)await tap(270,row(all,i),1000);await p.waitForTimeout(secs*500);await shot(name);if(power){await tap(420,905,secs*500);await shot(name+'_power');}else await p.waitForTimeout(secs*500);const c=await p.evaluate(()=>early.count());console.log(hero,name,c);};
+  const HOME=11,go=async(name,steps,secs,power)=>{await tap(478,24-Math.max(0,up-14),1200);for(const [all,i] of steps)await tap(270,row(all,i),1000);await tap(270,382,1200);await tap(270,382,400);await p.waitForTimeout(secs*500);await shot(name);if(power){await tap(420,905,secs*500);await shot(name+'_power');}else await p.waitForTimeout(secs*500);const c=await p.evaluate(()=>belleTrace.early.count());console.log(hero,name,c);};
   await go('fill',[[HOME,6]],6,true);
   for(const i of [1,2,3,4,5,6,7])await go('enemy'+i,[[HOME,1],[9,i]],5);
   for(const i of [1,3,5,6,7,8])await go('pickup'+i,[[HOME,2],[10,i]],4);
@@ -23,5 +24,5 @@ const srv=http.createServer((q,r)=>{const f=path.join(dir,q.url==='/'?'index.htm
   for(const i of [1,2])await go('wave'+i,[[HOME,3],[5,i]],10,true);
   for(const [q,m] of [[1,5],[2,5]])for(const i of [0,1,2,3])await go('boss'+q+i,[[HOME,4],[4,q],[m,i]],12);
   await go('fall',[[HOME,3],[5,3]],14);
-  merge(await p.evaluate(()=>early.parcel()));if(log.length)console.log('ERR',log.slice(0,3));await c.close();}
+  merge(await p.evaluate(()=>belleTrace.early.parcel()));if(log.length)console.log('ERR',log.slice(0,3));await c.close();}
  const z=zlib.gzipSync(JSON.stringify(whole),{level:9});fs.writeFileSync(path.join(dir,'programs.bin'),z);console.log('programs',whole.list.length,'texts',whole.texts.length,'bytes',z.length,'first',whole.list.filter(l=>l[4]===1).length,'bridge',whole.list.filter(l=>l[4]===2).length);await b.close();srv.close();});

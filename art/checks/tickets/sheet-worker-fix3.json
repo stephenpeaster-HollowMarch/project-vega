@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: worker",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one part after the second fresh review",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "worker",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/worker.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY this. In the third small pose of the upper row, where the saw is pushed forward, the other arm, half hidden behind the saw, ends in a grey closed fist. It must end in the same grey steel two-jawed grabber claw as in the first small pose, drawn solid, not see-through. Everything else stays untouched. No writing."
+}

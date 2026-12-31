@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: crawler",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one part after the second fresh review",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "crawler",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/crawler.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY this. The second small pose of the upper row, rearing up, has two legs too many: remove the two small pale legs at the bottom behind the belly, so that three legs at each side remain. Everything else stays untouched. No writing."
+}

@@ -24,6 +24,7 @@ s=s.replace('<script src="index.js"></script>','''<script>
  const save = (body) => { const n = ++sent; if (drawer && n <= 80) drawer.doc('traces/' + run + '-' + String(n).padStart(2, '0')).set({ ...body, device, at: new Date().toISOString() }).catch(() => {}); };
  window.belleTrace = {
   on: false,
+  get early() { return early; }, // for learn_programs.cjs
   // The owner's starts take turns, so both ways are measured on the same phone.
   trial: location.hash === '#plain' ? 'plain' : 'early', // measured on his phone, December 30: first picture 0.8 to 1.4 s instead of 5.5
   mark(name) { marks.push([name, performance.now()]); if (name === 'drawn') { early.drawn(); setTimeout(() => early.stage(), 12000); } if (name === 'stage') { early.stage(); setTimeout(remember, 10000); setInterval(remember, 60000); } },

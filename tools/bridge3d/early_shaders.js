@@ -87,10 +87,13 @@
     if (!box || !on) return;
     this.alien = !!(old && old.alien);
     if (ours && !this.alien) {
-     const mine = new Set(box.list.map((one) => key(one.v, one.f, one.b, one.t)));
+     const mine = new Map(box.list.map((one) => [key(one.v, one.f, one.b, one.t), one]));
      for (const [v, f, b, t, first] of shared.list) {
       const one = { v: shared.texts[v], f: shared.texts[f], b, t, first, idle: 0 }, k = key(one.v, one.f, one.b, one.t);
-      if (!mine.has(k)) { box.list.push(one); foreign.add(k); sum.shared++; }
+      const own = mine.get(k);
+      if (!own) { box.list.push(one); foreign.add(k); sum.shared++; }
+      // An older record of this device does not know yet that it is needed so early.
+      else if (first && (!own.first || first < +own.first)) own.first = first;
      }
     }
     if (!context) { asked = box.how; context = get.call(document.getElementById('canvas'), 'webgl2', box.how); }

@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: dreadnought-shield",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one part after the second fresh review",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "shield",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-shield.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY this. The third large figure, exactly from the side: the round grey lump inside the red ring between his body and the shield looks like a fist. It is the rusty gatling cannon that points straight at us: draw it as the round steel muzzle seen from the front, a flat round disc with six round barrel holes around one hole in the middle, exactly like the muzzle in the close-up of the cannon. Everything else stays untouched. No writing."
+}

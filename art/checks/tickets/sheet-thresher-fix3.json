@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: thresher",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one part after the second fresh review",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "thresher",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/thresher.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY this. The third small pose, swinging the fist, and the sixth small pose, broken on its knees, miss the long black crane struts outside the arms: add one black strut on each arm from the shoulder down to the forearm, as in the first small pose; in the broken pose one of them is snapped. The broken pose also wears the same yellow and black helmet with the iron breathing mask as the others, with dents and dark eyes, not a bare skull face. Everything else stays untouched. No writing."
+}
