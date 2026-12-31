@@ -15,8 +15,10 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Now
-1. [~] **DANGER in the power-up lanes** (141). His pick: "I like the arrows in C, but the danger in A." (arcade letters, arrows on the road) Built in, in the checks.
-2. [~] **Colour rules** (82). His "Yes, both", 10:56 AM: red loss number, danger marks stay. Checks passed, goes live next.
+1. [~] **Music for level 3** (143). His pick, 11:42 AM: Arcade Rock, distorted while an unleash move runs, a short silence
+       before the final boss, then a harder version for the fight. Build it, let him hear the versions, live.
+2. [~] **The announcer like in a big fighting game** (144): deep, powerful, arena echo, our own voice. Four versions by pop-up,
+       then all 13 lines.
 3. [~] **Reference sheets** (117, 130). 10 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
        nyx, brute. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
        vega: only his word on the braid (line 17). heavy-laser: kneeling and hit pose off (one hand on the cannon), far leg
@@ -27,8 +29,7 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 4. [ ] **Fire upgrade lights the road golden** (82): the approved colour table says golden, it is still orange red.
 
 ## Next, no pick needed first
-5. [~] His "Yes, put it in", 11:20 AM; switched on, in the checks with 1 and 2. **Chop and charge really land in the crowd** (28): built on December 30, switched off (sword.gd lands), never shown.
-       Then every other blow, Queen and Thresher too.
+5. [ ] **Every other blow visibly connects** (28): cannon butt, stomp, the Queen and the Thresher. Chop, charge and sweep are done.
 6. [ ] **No frame over 33 ms in special moves** (101, 103): his own measure. Two hitches before the boss (288 and 130 ms)
        and one gap over 655 ms are not explained. Codex measures, I fix.
 7. [ ] **A check that keeps the fight smooth** (103), like start_weight.gd does for the start.
@@ -40,7 +41,6 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 13. [ ] **Tidy up**: comments in the code that call live things "switched off", old notes in art-style.md and art/sheets/README.md.
 
 ## Needs his pick (pop-up, one at a time, picture or video first)
-14. [?] **Music for wave 3** (72): it still plays the track of wave 1.
 15. [?] **Drawn smoke and dust** (81), built, switched off.
 16. [?] **Crawler: six legs or eight** (130).
 17. [?] **Vega's braid on the sheet**: in front in the front views, down her back from the side, as in his original.
@@ -57,5 +57,6 @@ Codex: longest frame per piece of Vega in the menu, then 6 (unexplained hitches 
 Muse: 18, how arcade games give different bosses different tap duels (asked December 31, 11:15 AM).
 
 ## Done, newest first
+- December 31, 11:40 AM: DANGER call (141), colour rules (82), chop and charge land in the crowd (28).
 - December 31, 10:49 AM: no freeze when Vega's sharp pictures load (100, 101).
 - December 31, 10:19 AM: select screen (138), stick on every button (139).

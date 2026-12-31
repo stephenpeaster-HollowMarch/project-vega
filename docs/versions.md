@@ -3,6 +3,12 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 11:40 AM
+- DANGER flashes in the middle when raiders get through while you stand in a power-up lane, and green arrows on the road show which way to run. Gone as soon as you are back on the road.
+- The boss's chop and charge land in the crowd: he lunges in, the blade strikes the ground, a blink of stillness, then they fly.
+- During a boss blow the red danger area and the green safe strip stay on the road until the blow is over.
+- The small number for lost troops is red instead of gold.
+
 ## December 31, 10:49 AM
 - No short freeze when Vega's sharp pictures load: they come in eleven small pieces while you are in the menu, not all at the start of the fight. She looks exactly the same.
 - The light band over the names on the select screen costs less, for weaker phones.
