@@ -50,7 +50,7 @@ function diagnostics(){
     counts.set(idx,count)
     const {sample,ahead,miss,ms}=event
     if(miss)misses.push({idx,count})
-    order.push({idx,sample,ahead,miss,ms,check:event.check})
+    order.push({idx,sample,ahead,miss,ms,check:event.check,linkWaits:event.linkWaits})
   }
   return {order,completion:completion?.report(),analysisMs:performance.now()-start}
 }
@@ -61,7 +61,7 @@ proto.linkProgram=function(p){
   const ahead=issued-priorMisses
   const value=link.call(this,p)
   if(enabled){
-    const event={check:completion?.take(p.bbStand),sources:(p.bbParts||[]).map(s=>s.bbText),names:p.bbNames||[],out:p.bbOut||null,
+    const event={linkWaits:timer?.observe(p.bbStand),check:completion?.take(p.bbStand),sources:(p.bbParts||[]).map(s=>s.bbText),names:p.bbNames||[],out:p.bbOut||null,
       sample:origin?rows.length:-1,ahead,miss:priorMisses!==early.sum.misses}
     if(measureLookup){
       const t=performance.now()

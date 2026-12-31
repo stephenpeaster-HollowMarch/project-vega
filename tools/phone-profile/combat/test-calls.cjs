@@ -69,3 +69,20 @@ assert.equal(JSON.stringify(events.render.sequence),'[["getShaderParameter(0x8b4
 trace.begin(clock)
 assert.equal(trace.end(clock).render.sequence.length,0)
 assert.equal(p.sync.sequence,undefined)
+
+const programs={
+  getProgramParameter(p,key){clock+=p.cost;return key}
+}
+const linked=meter(programs,()=>clock,true,true)
+const slow={cost:8},fast={cost:1}
+assert.equal(linked.observe(slow),undefined)
+linked.begin(clock)
+const slowWaits=linked.observe(slow),fastWaits=linked.observe(fast)
+programs.getProgramParameter(fast,0x8b82)
+programs.getProgramParameter(slow,0x8b86)
+programs.getProgramParameter(slow,0x8b82)
+programs.getProgramParameter(fast,0x8b82)
+linked.end(clock)
+programs.getProgramParameter(slow,0x8b82)
+assert.deepEqual([...slowWaits],[8])
+assert.deepEqual([...fastWaits],[1,1])

@@ -5,7 +5,8 @@ const [root,earlyFile]=process.argv.slice(2)
 const special=['nyx','vega','buffers','screen'].includes(earlyFile)
 const early=special?'':fs.readFileSync(earlyFile,'utf8')
 const programs=require('./profile.cjs')
-const sequence=!special&&process.env.POSE_SEQUENCE==='1'
+const repeat=!special&&process.env.POSE_REPEAT==='1'
+const sequence=repeat||!special&&process.env.POSE_SEQUENCE==='1'
 const placement=!special&&process.env.POSE_PLACEMENT==='1'
 const matrix=sequence||placement||(!special&&process.env.POSE_MATRIX==='1')
 const persist=matrix||(!special&&process.env.POSE_PERSIST==='1')
@@ -35,7 +36,8 @@ async function run(){
   let context=browser&&await browser.newContext({viewport})
   try{
     let kept=null,trained=null
-    const trials=sequence?['train','baseline']:
+    const trials=repeat?['train','repeat1','repeat2','repeat3']:
+      sequence?['train','baseline']:
       placement?['train','link1','block1','block2','link2']:
       matrix?['train','baseline','types','preflight','combined']:special?[earlyFile]:['train','plain','early']
     for(const trial of trials){
@@ -64,7 +66,7 @@ async function run(){
       await page.addInitScript({content:`(()=>{const delay=${matrix?16000:Number(process.env.POSE_DELAY||600)},kept=${JSON.stringify(kept)},enabled=${mode==='early'};\nlet issued=0;const measureLookup=${process.env.POSE_LOOKUP==='1'}
         const gl=WebGL2RenderingContext.prototype
         ${meterSource}
-        const timer=${calls}?meter(gl,()=>performance.now(),${sequence}):null
+        const timer=${calls}?meter(gl,()=>performance.now(),${sequence},${repeat}):null
         ${typeTest?fs.readFileSync(path.join(__dirname,'type-test.js'),'utf8'):''}
         ${probe?fs.readFileSync(path.join(__dirname,'completion.js'),'utf8'):''}
         const completion=${probe}?completionProbe(gl,()=>performance.now(),${matrix||process.env.POSE_PREFLIGHT==='1'},${placement&&trial.startsWith('block')}):null

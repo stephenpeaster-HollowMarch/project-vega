@@ -1,5 +1,6 @@
 // Install before early_shaders.js saves native function references.
-function meter(proto,now,sequence=false){
+function meter(proto,now,sequence=false,perProgram=false){
+  const links=perProgram?new WeakMap():null
   let active=null,phase,stamp
   for(const [name,desc] of Object.entries(Object.getOwnPropertyDescriptors(proto))){
     const fn=desc.value
@@ -18,6 +19,10 @@ function meter(proto,now,sequence=false){
       finally{
         const ms=now()-t
         if(track)active[phase].sequence.push([key,ms])
+        if(links&&name==='getProgramParameter'&&param===0x8b82){
+          const waits=links.get(args[0])
+          if(waits)waits.push(ms)
+        }
         bucket.count++
         bucket.total+=ms
         bucket.max=Math.max(bucket.max,ms)
@@ -30,6 +35,12 @@ function meter(proto,now,sequence=false){
     stamp=t
   }
   return {
+    observe(program){
+      if(!links||!active||!program)return
+      const waits=[]
+      links.set(program,waits)
+      return waits
+    },
     begin(t){
       active={}
       for(const name of ['sync','arms','render'])active[name]={elapsed:0,calls:Object.create(null)}

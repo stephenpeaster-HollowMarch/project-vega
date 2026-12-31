@@ -446,3 +446,37 @@ checks with intervening draws accounted for 48.4 ms versus 26.9 ms for
 showed 62.2 ms for nine with intervening draws and 113.9 ms for 25
 without. Draws alone cannot explain the observed link waits. No device
 or production speedup is inferred from this instrumented run.
+
+### Repeat first-use link timings by program
+
+With the effects fixture, run one training session and three independent
+restarts copied from the same closed Chromium profile.
+
+```bash
+TMPDIR=/dev/shm POSE_REPEAT=1 CHROMIUM=/usr/bin/chromium \
+  node tools/phone-profile/combat/run.cjs "$out/web" build/boot508/early.js >"$out/repeat"
+python3 tools/phone-profile/combat/repeat.py "$out/repeat"
+```
+
+Choose a temporary directory with space for four browser profiles.
+The meter uses a WeakMap keyed by the actual stand-in WebGLProgram
+to associate LINK_STATUS durations with each request. No handle or
+shader source is exported. IDs are positions in this training list.
+The analyzer requires exactly one observed link check per effects
+program, reconciles timings against the frame's complete link sequence,
+and validates hashes, request order and zero misses on every restart.
+It ranks the 34 programs by median and flags those taking at least
+5 ms each time. The measured wall time can include prior queued work.
+The same draw order on each restart cannot isolate intrinsic shader cost.
+
+Three Chromium SwiftShader restarts matched all 12 frame hashes and 192
+request positions. No individual program's LINK_STATUS took 5 ms or
+more every time. All 17 first-fire link checks together took 28.6,
+45.1 and 37.8 ms. First fire took 386.8, 609.4 and 485.2 ms. The
+tracked render sequence was identical. The first SHADER_TYPE check
+after draw 25 took 128.0, 272.9 and 189.9 ms, after draw 27 it took
+44.0, 47.8 and 54.0 ms, and after draw 29 it took 38.4, 64.3 and
+58.9 ms. These three checks cover 54–63% of the sampled first frame.
+Profile the draw groups ending at 25, 27 and 29 before proposing
+another query cache. These measurements cannot identify GPU execution
+time or establish phone performance.
