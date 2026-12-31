@@ -1673,8 +1673,8 @@ func tick(dt: float):
    go_soon=false
    boss_y=360
    go_down()
- for i in range(head,threats.size()):
-  if not well_open() or time-well_at<WELL_LAND: threats[i] += dt * MARCH_SPEED
+ if not well_open() or time-well_at<WELL_LAND:
+  for i in range(head,threats.size()): threats[i] += dt * MARCH_SPEED
  if boss > 0:
   if is_down():
    if down_for()>=DOWN_TIME: rise_again()
