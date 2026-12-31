@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: vega",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "only the strip of heads, the two right ones beside the wrong ones",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/vega-heads.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this picture exactly as it is: every face, every expression, the hair, the braid, the jacket, every position and size, the light background. Correct ONLY the headset of the third and the fourth face. In the first and the second face the headset is right: ONE black ear cup with a round orange light sits on the ear at the RIGHT side of the picture, beside the braid, and its thin microphone comes from there toward the mouth; the ear at the left side of the picture is free, only the golden hoop earring hangs there. Draw the third and the fourth face the same way: remove the ear cup and the microphone at the left side, show the hair and the golden hoop there, and put the black ear cup with the orange light and the microphone at the right side of the face, beside the braid. The black band still runs over the hair. No writing."
+}
