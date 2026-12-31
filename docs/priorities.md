@@ -15,7 +15,7 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Now
-1. [~] **DANGER in the power-up lanes** (141). His pick, 11:05 AM: "C: Arrows on the road". Build in, test, live.
+1. [~] **DANGER in the power-up lanes** (141). His pick: "I like the arrows in C, but the danger in A." (arcade letters, arrows on the road) Built in, in the checks.
 2. [~] **Colour rules** (82). His "Yes, both", 10:56 AM: red loss number, danger marks stay. Checks passed, goes live next.
 3. [~] **Reference sheets** (117, 130). 10 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
        nyx, brute. In work: vega, heavy-laser, thresher. Then back-mortar, three Dreadnought states, crawler, two item sheets.

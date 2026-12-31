@@ -1875,6 +1875,7 @@ func draw_furnace():
  shape.append(shape[0])
  draw_polyline(shape,Color("ff8f86"),4,true)
 
+var danger_call:=preload("res://src/danger_call.gd").new()
 # Raiders got past her. The edges of the screen burn and the count of lost
 # soldiers grows in the middle for as long as the line is open.
 func draw_line_alarm():
@@ -1886,6 +1887,10 @@ func draw_line_alarm():
  var jolt:=1-clampf((b.time-b.breach_from)/.22,0,1)
  for edge in [[Vector2(-10,480),Vector2(230,1300)],[Vector2(550,480),Vector2(230,1300)]]:
   reactions.glow(self,edge[0],edge[1],Color("e0303a",(.60+.25*jolt)*fade))
+ # In a power-up lane DANGER and its arrows take the place of the number.
+ if in_3d() and danger_call.way(b)!=0:
+  danger_call.draw(self,b,battlefield,x)
+  return
  var text:="−%d"%b.breach_count
  var size:=int(lerpf(96,150,clampf(b.breach_count/30.0,0,1)))
  var wide:=display_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
@@ -2868,7 +2873,7 @@ func _draw():
   draw_gates()
   # Nothing hangs in front of him while his weak spots are open.
   if not b.aiming() and battlefield.near_him<.2:
-   slams.draw(self,b.time,b.time-marked_at<MARK_TIME)
+   slams.draw(self,b.time,b.time-marked_at<MARK_TIME or in_3d() and danger_call.way(b)!=0)
    draw_milestone()
   draw_rank()
   if b.shop: jackpot.draw(self,b,battlefield.on_glass(battlefield.actor_world(x,battlefield.row)+Vector3.UP*2.9) if in_3d() else Vector2(270,560),choosing_gate())
