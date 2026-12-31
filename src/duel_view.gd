@@ -176,7 +176,8 @@ func noises():
   # Only what the film really runs through, nothing that is jumped over.
   if now>=heard and now-heard<.2: for cue in CUES: if heard<FROM[cue[0]]+cue[1] and now>=FROM[cue[0]]+cue[1]: sound.play(cue[2],cue[3],cue[4])
  heard=now
- sound.duck=maxf(sound.duck,12)
+ # The song of the boss goes on, a little below the blows (Stephen, December 31, 171).
+ sound.duck=maxf(sound.duck,4)
  var count:=0
  for i in d.hits.size(): if d.age(i)>=0: count+=1
  if count>opened and d.part==Duel.Part.SHOT: sound.play("lock",-5,1.2+.1*count)

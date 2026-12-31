@@ -1006,7 +1006,7 @@ func fling_soldiers():
     elif b.special.kind=="sweep":
      # He mows them from one side to the other.
      each=1
-     for k in 14: spot.call(lerpf(24,516,(k+.5)/14),735,170.0,.05+k*.041)
+     for k in 14: spot.call(lerpf(24,516,(k+.5)/14),735,170.0,b.mows().x+b.mows().y*(k+.5)/14)
     elif b.special.kind=="blades":
      each=2
      for k in 4: spot.call(zone.rect.get_center().x,660+k*42.0,150.0,k*.14)
@@ -1051,7 +1051,11 @@ func hide_thrown():
   battlefield.fallen[body.slot]=body.at+battlefield.REFILL+.75
   if not body.place.is_finite(): body.place=battlefield.ally_place(body.slot)
 
-func mow(): knock.mowing=b.swords() and b.special and b.special.kind=="sweep" and b.special_on
+const RISES:=2.65 # seconds after the lost duel
+func mow():
+ knock.mowing=b.swords() and b.special and b.special.kind=="sweep" and b.special_on
+ knock.mow_from=b.mows().x
+ knock.mow_time=b.mows().y
 func throw_soldiers():
  var before:int=b.recruits+b.casualties
  mow()
@@ -1083,6 +1087,11 @@ func shake_at(seconds:float)->Vector2:
   elif show>=jackpot.BURST and show<jackpot.BURST+.8: trauma=maxf(trauma,(.25+.7*jackpot.power(b))*(1-(show-jackpot.BURST)/.8))
  var slam:float=seconds-marked_at-MARK_FALL
  trauma=maxf(trauma,maxf(slams.force(seconds),knock.force(seconds)))
+ # He comes down on his knee, and he stamps when he gets up.
+ if b.beaten_back():
+  var knee:float=b.time-b.ward_at
+  trauma=maxf(trauma,.9*(1-knee/.5))
+  if knee>=RISES: trauma=maxf(trauma,.55*(1-(knee-RISES)/.4))
  # A trap she shot shakes the picture a little (Stephen, December 31).
  var sting:float=seconds-knock.stung_at
  if sting>=0 and sting<.42: trauma=maxf(trauma,.72*(1-sting/.42))

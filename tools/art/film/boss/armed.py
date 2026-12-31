@@ -27,11 +27,15 @@ run,still=bake.run,bake.still
 # chop raised by 26, in the ground at 31, 90 long. Sweep drawn back by 28, off at 31, across in 14, 81 long.
 C={'chops':run('sc',13,37,24/26)+[('sc',37),('sc',38),('sc',39),('sc',40),('sc',41)]+run('sc',42,68,26/31)+run('wsc',26,50,24/22)+still('wsc',52,6),
  'chopc':run('sa',56,20,36/24)+still('sa',16,2)+[('sb',38),('sb',39),('sb',39),('sb',40),('sb',41)]+run('sb',42,70,28/31)+run('wbc',44,62,18/18)+still('wbc',62,10),
- 'sweeps':run('wsa',40,2,38/24)+still('wsa',2,1)+[('ws',44),('ws',45),('ws',46)]+run('ws',46,48,.67)+run('ws',49,55,6/11)+still('ws',57,9)+run('wsc',18,52,34/28)+still('wsc',52,2),
- 'sweepc':run('wb',0,26,26/28)+[('wb',36),('wb',37),('wb',38)]+run('wb',38,40,.67)+run('wb',40,47,7/11)+still('wb',50,6)+run('wbc',29,34,1)+run('wbc',44,62,18/21)+still('wbc',62,4),
+ 'sweeps':run('wsa',40,2,38/24)+still('wsa',2,1)+[('ws',44),('ws',45),('ws',46)]+[('ws',46),('ws',47)]+[('wsx',i) for i in range(9)]+[('ws',i) for i in range(51,57)]+still('ws',57,6)+run('wsc',18,52,34/28)+still('wsc',52,2),
+ 'sweepc':run('wb',0,26,26/28)+[('wb',36),('wb',37)]+[('wbx',i) for i in range(9)]+[('wb',i) for i in range(44,50)]+still('wb',50,6)+run('wbc',29,34,1)+run('wbc',44,62,18/21)+still('wbc',62,4),
+ # thrown back and on his knee, then up again: kneel.py, and the end of the film in which his shield burst
+ 'kneel':[('kneel',i) for i in range(64)]+run('sbreak',48,106,58/24),
  'waitc':[('idleb',i) for i in range(106)],'chargec':run('runb',0,106,1.15)}
-bake.C=C; bake.SRC=Src({**bake.SRC,'idleb':(1.0,384,711),'runb':(1.0,384,711)})
+bake.C=C; bake.SRC=Src({**bake.SRC,'idleb':(1.0,384,711),'runb':(1.0,384,711),'kneel':(1.0,384,711),'sbreak':(1.0,384,711)})
+AT['wsx'],AT['wbx']=AT['ws'],AT['wb']; finish.SC.update({p:1/AT[p][0][1] for p in ('wsx','wbx')})
 if __name__=='__main__':
     if sys.argv[1]=='count': print({k:len(v) for k,v in C.items()})
     if sys.argv[1]=='cut': finish.cut(sys.argv[2:])
     if sys.argv[1]=='bake': [bake.make(n) for n in sys.argv[2:]]
+    if sys.argv[1]=='sharp': bake.HD,bake.Q,bake.QV=True,1.0,'6'; [bake.make(n) for n in sys.argv[2:]] # needs hd.py first

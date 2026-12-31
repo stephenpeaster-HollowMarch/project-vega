@@ -103,8 +103,9 @@ func strike(lost:int,share:float,now:float,spots:Array,hit:Vector2,wounded:=true
 # The blade goes across the road from left to right. Everybody flies when it
 # reaches him, and the way it was going. There is no blast in the middle.
 var mowing:=false
+var mow_from:=.05
 var mow_time:=.42
-func mown_at(x:float)->float: return .05+mow_time*clampf((x-24)/492.0,0,1)
+func mown_at(x:float)->float: return mow_from+mow_time*clampf((x-24)/492.0,0,1)
 
 func heavy()->float: return clampf(sqrt(amount/30.0),.35,1.0)
 

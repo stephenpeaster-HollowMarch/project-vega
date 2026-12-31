@@ -1208,8 +1208,8 @@ func mark_special(b:Battle):
    var from:float=minf(cycle.hunt_from,cycle.hunt_to)
    var wide:float=absf(cycle.hunt_to-cycle.hunt_from)
    # At the rail on her side it reaches all the way out.
-   var left:float=(from-270)*STRAFE if from>cycle.LEFT+1 else -13.2
-   var right:float=(from+wide-270)*STRAFE if from+wide<cycle.LEFT+cycle.WIDTH-1 else 13.2
+   var left:float=(from-276)*STRAFE if from>cycle.LEFT+1 else -13.2
+   var right:float=(from+wide-264)*STRAFE if from+wide<cycle.LEFT+cycle.WIDTH-1 else 13.2
    var top:=world(270,maxf(440.0,boss_row-10)).z
    danger.add(Vector3((left+right)*.5,0,(top+near+4)*.5),Vector2((right-left)*.5,(near+4-top)*.5),f,true,b.time)
   "laser","scythe","magnet","sweep":
@@ -1295,6 +1295,7 @@ func _ready():
  queen=preload("res://stage/queen.gd").new(self)
  hive=preload("res://stage/hive.gd").new(self,siege,queen)
  sword=preload("res://stage/sword.gd").new(self)
+ siege.guests.append(sword.kneel_dust)
  titan=preload("res://stage/dreadnought.gd").new(boss,BOSS_HEIGHT,debris[0].mesh.surface_get_material(0))
  hero=Node3D.new()
  add_child(hero)
@@ -2131,7 +2132,7 @@ func land_sword(b:Battle):
    for k in 3: siege.scar(actor_world(270+sword.lane/Battle.ACROSS+(k-1)*46,735+absf(k-1)*14),b.special_at+k*.04,3.2)
   "sweep":
    # The blade burns a line across the road, just as fast as it goes by.
-   for k in 9: siege.scar(actor_world(44+k*56.5,712+10*sin(PI*k/8.0)),b.special_at+.05+.42*k/8.0,.75)
+   for k in 9: siege.scar(actor_world(44+k*56.5,712+10*sin(PI*k/8.0)),b.special_at+b.mows().x+b.mows().y*k/8.0,.75)
 
 # Squad killers, gates and the barricade.
 const Stalker=preload("res://stage/stalker.gd")

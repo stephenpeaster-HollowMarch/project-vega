@@ -149,7 +149,7 @@ func length(name:String)->float: return clips[name].frames/RATE
 # With the shield he rises on another film, and has four more.
 const SHIELDED:=["rise2","guard","march","chop","sweep","charge","wait","lift","drop","shatter"]
 const PLAIN:=["rise","wait","chop","sweep","charge"]
-const ARMED:=["rise2","guard","march","chops","sweeps","shatter","waitc","chopc","sweepc","chargec"]
+const ARMED:=["rise2","guard","march","chops","sweeps","shatter","kneel","waitc","chopc","sweepc","chargec"]
 func needed(b)->Array: return (ARMED if armed else SHIELDED) if b.warded else PLAIN
 
 func behind_shield(b)->bool: return b.warded and shown in ["guard","march","chops","sweeps"]
@@ -179,6 +179,10 @@ func choose(b)->Array:
  var pick:=plain_choice(b)
  return [dressed(b,pick[0]),pick[1]]
 func plain_choice(b)->Array:
+ # The shield is gone: he kneels where it threw him, and gets up again. The first picture
+ # waits behind the end of the duel, so he never stands there with the shield once more.
+ if armed and b.beaten_back(): return ["kneel",clampf(b.time-b.ward_at,0,length("kneel")-.06)]
+ if armed and b.keen and b.dueling() and b.duel.part>=b.duel.Part.BROKEN: return ["kneel",0.0]
  var gone:float=b.down_for()
  var lowered:=0.0
  if b.warded:
@@ -248,7 +252,7 @@ func step(b):
   "sweep":
    forward=LUNGE*(smoothstep(.35*tight,1.1*tight,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,1.9,since))
    # The blade lies over the troops for as long as it is down among them.
-   over=0.0 if warn else smoothstep(0,.05,since)*(1-smoothstep(SWING+.25,SWING+.45,since))
+   over=0.0 if warn else smoothstep(0,.05,since)*(1-smoothstep((SWING if not b.keen else .31)+.25,(SWING if not b.keen else .31)+.45,since))
   "charge":
    aside=lane*(1-smoothstep(RUSH,STAMP,left) if warn else 1-smoothstep(.5,BACK,since))
    forward=pow(1-clampf(left/RUSH,0,1),1.6)*.94 if warn else .94*(1-smoothstep(.35,BACK,since))
@@ -279,7 +283,7 @@ func show(b,at:Vector3,tall:float):
   player.speed_scale=.34 if b.aiming() else 1.0
  else:
   if not player.is_playing(): player.play()
-  player.paused=frozen or place>pick[1]+.03
+  player.paused=frozen and place>.03 or place>pick[1]+.03
   if pick[1]-place>.6: player.stream_position=pick[1]
   else: player.speed_scale=clampf(rate+(pick[1]-place)*(3.0 if rate==1 else 5.0),1.0,2.5 if rate==1 else 3.4)
  # The last picture stays until the new film has its first one.
@@ -304,3 +308,43 @@ func show(b,at:Vector3,tall:float):
   edge_paint.set_shader_parameter("box",paint.get_shader_parameter("box"))
   edge_paint.set_shader_parameter("over",over)
   edge_paint.set_shader_parameter("dust",1.0 if strikes(shown,"chop") else 0.0)
+
+# HE KNEELS: dust where he slides to a stop, smoke out of the torn shoulder, sparks at the
+# blade he leans on, and a burst of dust as he stamps back onto his feet.
+const KNEE:=Vector2(-.19,.05) # places on him, in his heights from the middle of his feet
+const TIP:=Vector2(-.36,.0)
+const SHOULDER:=Vector2(.21,.70)
+const HEEL:=Vector2(.18,.02)
+var knelt:=-10.0
+func kneel_dust(b,_spot):
+ if not b.beaten_back() or not quad.visible: return
+ var now:float=b.time-b.ward_at
+ var tall:=tall_now
+ var on:=func(p:Vector2,near:=.3)->Vector3: return at_feet+Vector3(p.x*tall,p.y*tall,near)
+ if knelt!=b.ward_at:
+  knelt=b.ward_at
+  parent.siege.scar(on.call(TIP),b.ward_at,3.2)
+ for k in 12:
+  # He slides back: the dust stays where he ripped the road open.
+  var age:float=(now-k*.032)/.95
+  var side:float=(-1.0 if k%2 else 1.0)
+  parent.siege.puff(on.call(Vector2(side*(.16+.02*(k%5)),.03+.02*(k%3)),.6+k*.16),tall*(.20+.03*(k%3)),age,fposmod(k*.37,1.0))
+ var smokes:float=1-smoothstep(3.0,3.5,now)
+ for k in 7:
+  var age:=fposmod(now*.62+k/7.0,1.0)
+  if now*.62+k/7.0<1.0 and k>2: continue
+  parent.siege.puff(on.call(SHOULDER+Vector2(.05*sin(k*2.4)+.05*age,.34*age),.35),tall*(.10+.11*age),age,fposmod(k*.61,1.0),Color(.30,.25,.27,.8*smokes))
+ if now<2.35:
+  var beat:=.75+.25*sin(now*37)*sin(now*23)
+  parent.siege.burn(on.call(TIP,.5),5.0,.9*beat)
+  for k in 5:
+   var life:=fposmod(now*1.9+k*.21,1.0)
+   var way:=Vector2(sin(k*12.9+floorf(now*1.9+k*.21)*3.1),1.0)
+   parent.siege.needle(on.call(TIP+Vector2(way.x*.10*life,.02+.16*life*(1-life*.7)),.7),way,tall*.010,tall*.045*(1-life),Color(1,.66,.25,1-life))
+ # He tears his knee out of the hole it made, and stamps.
+ for k in 11:
+  var age:float=(now-2.20-k*.035)/.85
+  parent.siege.puff(on.call(KNEE+Vector2(.045*sin(k*2.1),.035*cos(k*1.7)),.75),tall*(.24+.05*(k%3)),age,fposmod(k*.57,1.0))
+ for k in 14:
+  var age:float=(now-2.56-k*.018)/.75
+  parent.siege.puff(on.call(Vector2(-.24+.037*k,.02+.03*(k%3)),.7),tall*(.19+.04*(k%4)),age,fposmod(k*.43,1.0))
