@@ -3,6 +3,12 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 11:57 AM
+- Level 3 has its own music: Arcade Rock on the road, the same song distorted while you unleash, a short silence before the final boss, then a faster, harder version for the fight.
+- The two new versions are in the music lists too: ROCK ON FIRE and FINAL ROCK.
+- New announcer: deep and commanding, with much less echo.
+- Continue screen: he says Continue, a 10 flashes for a few seconds, then he counts down without rushing.
+
 ## December 31, 11:40 AM
 - DANGER flashes in the middle when raiders get through while you stand in a power-up lane, and green arrows on the road show which way to run. Gone as soon as you are back on the road.
 - The boss's chop and charge land in the crowd: he lunges in, the blade strikes the ground, a blink of stillness, then they fly.

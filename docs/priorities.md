@@ -15,9 +15,7 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Now
-1. [~] **Music for level 3** (143): "That's good", in the checks.
-1a. [~] **The last boss comes out** (146): silence, only his own menacing sounds, the action slows, then fight and music break in.
-2. [~] **The announcer on the continue screen** (144, 145): Commanding, less echo, flashing ten, calm count. In the checks.
+1. [~] **The last boss comes out** (146): silence, only his own menacing sounds, the action slows, then fight and music break in.
 3. [~] **Reference sheets** (117, 130). 10 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
        nyx, brute. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
        vega: only his word on the braid (line 17). heavy-laser: kneeling and hit pose off (one hand on the cannon), far leg
@@ -56,6 +54,7 @@ Codex: longest frame per piece of Vega in the menu, then 6 (unexplained hitches 
 Muse: 18, how arcade games give different bosses different tap duels (asked December 31, 11:15 AM).
 
 ## Done, newest first
+- December 31, 11:57 AM: music for level 3 (143), announcer and countdown (144, 145).
 - December 31, 11:40 AM: DANGER call (141), colour rules (82), chop and charge land in the crowd (28).
 - December 31, 10:49 AM: no freeze when Vega's sharp pictures load (100, 101).
 - December 31, 10:19 AM: select screen (138), stick on every button (139).
