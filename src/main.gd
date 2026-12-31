@@ -2199,25 +2199,29 @@ func draw_gates():
   var info:Dictionary=Battle.Powers.LIST[b.picked]
   triumph.draw_card(self,since,info.tint,display_font,info.name,info.hint,power_slot(b.picked),func(at,size,ink): power_icon(b.picked,at,size,ink))
  if not choosing_gate(): return
- var row:float=battlefield.gate_row(b)
+ var row:float=battlefield.gate_seen
  var spread:float=battlefield.pixels(row)
  for i in 3:
   var info:Dictionary=Battle.Powers.LIST[b.powers.offers[i]]
   var foot:=Vector3((i-1)*(battlefield.ROAD_HALF+battlefield.BELT_WIDTH*.5),0,battlefield.world(270,row).z)
   var middle:Vector2=battlefield.on_glass(foot+Vector3.UP*5.4)
   if middle.x<-90 or middle.x>630: continue
+  # Its picture and its price come on with its glass.
+  var lit:float=battlefield.gate_lit[i]
+  if lit<=0: continue
+  var pop:=lit*(1+.35*sin(PI*lit))
   var chosen:bool=i==b.lane
   var size:=clampf(spread*(6.4 if i==1 else 5.2),44,150)
   if b.shop:
    var pays:bool=b.can_pay(i)
-   power_icon(b.powers.offers[i],middle,size*(1.08+.05*sin(b.time*7) if chosen and pays else 1.0),Color(1,1,1,1.0 if chosen else .8),not pays)
+   power_icon(b.powers.offers[i],middle,pop*size*(1.08+.05*sin(b.time*7) if chosen and pays else 1.0),Color(1,1,1,1.0 if chosen else .8),not pays)
    if chosen: label(middle.x,middle.y+size*.5+18,info.name,int(clampf(spread*.8,13,20)),info.tint.lerp(Color.WHITE,.35) if pays else Color("b9bcc6"))
    # The price floats above the gate and never leaves the screen.
    var top:Vector2=battlefield.on_glass(foot+Vector3.UP*(battlefield.GATE_HIGH+2.3))
    var at:=Vector2(clampf(top.x,70,470) if i!=1 else top.x,maxf(top.y,176))
-   jackpot.price(self,at,b.price(i),clampf(spread*3.3,38,74)*(1.12 if chosen else 1.0),pays,b.time+i*.7)
+   jackpot.price(self,at,b.price(i),pop*clampf(spread*3.3,38,74)*(1.12 if chosen else 1.0),pays,b.time+i*.7)
    continue
-  power_icon(b.powers.offers[i],middle,size*(1.08+.05*sin(b.time*7) if chosen else 1.0),Color(1,1,1,1.0 if chosen else .72))
+  power_icon(b.powers.offers[i],middle,pop*size*(1.08+.05*sin(b.time*7) if chosen else 1.0),Color(1,1,1,1.0 if chosen else .72))
  if b.shop: return
  # Names sit in one fixed strip, so they stay readable while the gates move.
  draw_rect(Rect2(0,104,540,112),Color(INK,.96))

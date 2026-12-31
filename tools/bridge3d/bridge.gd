@@ -2199,16 +2199,14 @@ func sync_threats(b:Battle):
    actor.pose(age/.62,1,flash,Color(1,.25,.05,.55*beat),0)
  for i in range(used[0],walkers.size()): walkers[i].root.hide()
  for i in range(used[1],runners.size()): runners[i].root.hide()
- var showing:=not b.powers.offers.is_empty() and b.since_row()>=Battle.GATE_FROM
- var row:=gate_row(b)
+ var showing:=not b.powers.offers.is_empty() and b.since_row()>=Battle.GATE_FROM-GATES_COME
+ if showing: unfold(b)
  for i in 3:
   gates[i].visible=showing
   if not showing: continue
-  gates[i].position=world(270,row)
-  gates[i].position.x=(i-1)*(ROAD_HALF+BELT_WIDTH*.5)
   gate_paints[i].set_shader_parameter("tint",Battle.Powers.LIST[b.powers.offers[i]].tint if b.can_pay(i) else Color("9599a6"))
   gate_paints[i].set_shader_parameter("clock",b.time)
-  gate_paints[i].set_shader_parameter("strength",.34 if not b.can_pay(i) else 1.25 if i==b.lane else .62)
+  gate_paints[i].set_shader_parameter("strength",lerpf(.42,1,gate_lit[i])*(.34 if not b.can_pay(i) else 1.25 if i==b.lane else .62))
  wall.sync(foe_world(270,Battle.Powers.WALL_Y+6),b.powers.wall/maxf(1,Battle.Powers.WALL_HP*b.powers.count(Battle.Powers.BARRICADE)),wall_hits(b),b.time)
 
 # Where raiders push against the barricade: place, height, force and how far the
@@ -2227,6 +2225,42 @@ func wall_hits(b:Battle)->PackedVector4Array:
  return hits
 
 func gate_row(b:Battle)->float: return lerpf(262,742,pow(b.gate_progress(),1.7))
+
+# The gates of a new round come out of the tunnel (Stephen, December 31: they stood there
+# from one picture to the next). The middle one is as wide as the opening, the two others
+# hang on it by hinges, folded in behind it. On the road they swing out over the belts,
+# then the glass comes on, one after the other, and with it the prices.
+const GATES_COME:=1.3 # so long before the choice begins they set out
+const GATES_THERE:=.5 # and so long after it they stand as the rules have it
+var gate_lit:=[1.0,1.0,1.0]
+var gate_seen:=262.0 # the row they are drawn at
+func unfold(b:Battle):
+ var span:=GATES_COME+GATES_THERE
+ var u:=clampf((b.since_row()-Battle.GATE_FROM+GATES_COME)/span,0,1)
+ var size:=1.0
+ var lift:=0.0
+ var open:=1.0
+ gate_seen=gate_row(b)
+ if u<1:
+  var far:float=barrier.DEEP_ROW
+  var there:=GATES_THERE/(Battle.GATE_AT-Battle.GATE_FROM)
+  var end:=lerpf(262,742,pow(there,1.7))
+  var speed:=480*1.7*pow(there,.7)/(Battle.GATE_AT-Battle.GATE_FROM)*span
+  gate_seen=far*(2*u*u*u-3*u*u+1)+(end-far)*1.2*(u*u*u-2*u*u+u)+end*(3*u*u-2*u*u*u)+speed*(u*u*u-u*u)
+  size=lerpf(.72,1,smoothstep(SILL_ROW,end,gate_seen))
+  var sunk:=maxf(0,SILL_ROW-gate_seen)
+  lift=sunk/pixels(gate_seen+sunk)
+  # A heavy hinge: it gets going slowly and stops without bouncing.
+  open=smoothstep(.40,.80,u)
+ var at:=world(270,maxf(gate_seen,SILL_ROW))+Vector3.UP*lift
+ for i in 3:
+  gate_lit[i]=1.0 if u>=1 else smoothstep(0,.09,u-[.86,.77,.90][i])
+  var side:=i-1
+  var fold:=PI*(1-open)*side
+  var hinge:=Vector3(side*ROAD_HALF,0,-.75*(1-open) if side else 0.0)
+  var half:=Vector3(side*BELT_WIDTH*.5,0,0)
+  var turn:=Basis(Vector3.UP,fold)
+  gates[i].transform=Transform3D(turn.scaled(Vector3.ONE*size),at+(hinge+turn*half)*size)
 
 func muzzle(x:float,pilot:int)->Vector2:
  var tip:=nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle

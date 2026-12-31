@@ -626,5 +626,20 @@
   "game": "the laser gates roll out of the tunnel, filmed in the running game",
   "file": "lasers.mp4",
   "at": "2026-12-31 21:05"
+ },
+ "5ed0cf59c8f809d5eccb2ca1e4622b372897227c3c9e636c7fd7874730719628": {
+  "game": "how it appears today, from the running game",
+  "file": "gates_three.jpg",
+  "at": "2026-12-31 21:11"
+ },
+ "622d2151504fa34a9c230d0904f63842c627d78198b7f81d7f6b0139263c80af": {
+  "game": "how it appears today, from the running game",
+  "file": "wall_three.jpg",
+  "at": "2026-12-31 21:11"
+ },
+ "7a07755a9f1beafdc475d7b7e3ce37ba67e59d33668f6eec1399d2eb388d3f65": {
+  "game": "the power gates come out of the tunnel and unfold, filmed in the running game",
+  "file": "pgates.mp4",
+  "at": "2026-12-31 21:21"
  }
 }
