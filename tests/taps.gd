@@ -70,6 +70,18 @@ func walk():
  var pulled:float=g.formation.goal_row
  touch(Vector2(270,668),false)
  assert(g.formation.goal_row==pulled,"letting go after a drag counted as a tap")
+ # The weapon at the start floats above the road: a tap on it is enough to get it.
+ fresh()
+ g.b.open_run(true)
+ g.formation.row=Formation.ROW_LOW
+ g.formation.goal_row=Formation.ROW_LOW
+ for n in 600:
+  if not g.b.entering(): break
+  play(1)
+ assert(g.b.bare() and not g.b.entering())
+ tap(g.battlefield.on_glass(g.battlefield.actor_world(Battle.WEAPON_SPOT.x,Battle.WEAPON_SPOT.y)+Vector3.UP*2.6))
+ play(150)
+ assert(not g.b.bare(),"she did not run to the weapon, goal %.0f %.0f"%[g.formation.goal,g.formation.goal_row])
  print("taps ok: walking")
 
 func front():

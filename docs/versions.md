@@ -5,6 +5,7 @@ Stephen gets the same notes in the chat (his rule, December 29).
 
 ## NEXT UPDATE (not live yet)
 - Rockets end in a round explosion where they hit, on the boss, on flyers and in the crowd, no more mushrooms from the ground
+- A tap on the weapon at the start sends her straight to it, the same for the special cores of the big robots
 
 ## December 30, 7:23 PM
 - The game starts faster: the arcade cabinet appears first, the bridge is loaded behind it. On the test machine 3 seconds instead of 7

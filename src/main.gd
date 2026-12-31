@@ -1690,8 +1690,16 @@ func tap_to_move():
  press_at=Vector2.INF
  if not pos.is_finite() or not in_3d() or not playing or b.result!="" or not b.fierce or b.bare() and b.entering() or b.aiming(): return
  if press_time>TAP_LONG or press_far>TAP_WANDER or hold_point.is_finite() or choosing_gate(): return
+ # Whatever lies on the road for her: a tap on the thing itself sends her to it,
+ # though it floats higher than the strip for her feet.
+ for lying in ([Battle.WEAPON_SPOT] if b.bare() else [])+([b.cores.at] if b.drops and b.cores.lying else []):
+  if pos.distance_to(battlefield.on_glass(battlefield.actor_world(lying.x,lying.y)+Vector3.UP*2.6))<78:
+   go_to(lying)
+   return
  # Without a lock nothing else wants the strip right ahead of her.
  if pos.y<(move_line() if b.marked>=0 else Formation.ROW_TOP-16) or pos.y>LOWEST_TAP: return
+ go_to(pos)
+func go_to(pos:Vector2):
  formation.goal=roundf(clampf(pos.x,Formation.MIN_X,Formation.MAX_X))
  formation.goal_row=roundf(clampf(pos.y,Formation.ROW_TOP,Formation.ROW_LOW))
  step_to=Vector2(formation.goal,formation.goal_row)
