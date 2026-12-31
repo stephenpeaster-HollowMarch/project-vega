@@ -205,6 +205,7 @@ func describe(game)->Dictionary:
   state.slow=b.slow
   state.late_gates=b.late_gates
   state.one_ward=b.one_ward
+  state.grabs=b.grabs
   state.duels=b.duels
   state.unbeaten=b.unbeaten
   state.invincible=b.invincible

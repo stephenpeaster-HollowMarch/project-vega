@@ -42,6 +42,7 @@ func _init():
   b.slow=record.state.get("slow",false)
   b.late_gates=record.state.get("late_gates",false)
   b.one_ward=record.state.get("one_ward",false)
+  b.grabs=record.state.get("grabs",false)
   b.duels=record.state.get("duels",false)
   b.unbeaten=record.state.get("unbeaten",false)
   b.invincible=record.state.get("invincible",false)

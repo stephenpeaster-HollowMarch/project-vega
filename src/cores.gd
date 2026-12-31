@@ -66,11 +66,14 @@ func blink(now:float)->int:
  var t:=FADE*(1-fading(now))
  return int(t*2*(3.0+t*.66))
 
+# It lies straight ahead of her, however far back she stands.
+func ahead(b)->bool: return b.stand_y>=at.y and absf(b.stand()-at.x)<=REACH
+
 func left(now:float)->float: return clampf(1-(now-armed_at)/HOLD,0,1) if arm>=0 else 0.0
 
 func tick(b,dt:float):
  if lying:
-  if b.time-dropped_at>=FLY and b.on_spot(at.x,at.y,REACH): take(b)
+  if b.time-dropped_at>=FLY and (b.on_spot(at.x,at.y,REACH) or b.grabs and ahead(b)): take(b)
   elif b.time-dropped_at>=FLY+LIE:
    lying=false
    lost_at=b.time

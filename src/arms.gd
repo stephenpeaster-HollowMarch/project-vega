@@ -22,13 +22,6 @@ func draw(canvas,b,scene,x:float,boom:Texture2D):
  var c=b.cores
  var now:float=b.time
  if c.lying: road(canvas,b,scene,c,now)
- var lost:float=now-c.lost_at
- if lost>=0 and lost<.5:
-  # Gone: its light collapses and a last spark rises.
-  var spot:Vector2=scene.on_glass(scene.actor_world(c.at.x,c.at.y))-Vector2(0,48)
-  var fade:=1-lost/.5
-  canvas.reactions.glow(canvas,spot-Vector2(0,60*lost),Vector2(150*fade*fade+10,150+90*lost),Color(TINTS[c.kind],.9*fade))
-  capsule(canvas,spot,86*fade*fade,c.kind,now*2.4,fade)
  var since:float=now-c.armed_at
  if c.armed_at<=0: return
  var feet:Vector2=scene.on_glass(scene.actor_world(x,scene.row))
@@ -65,23 +58,7 @@ func road(canvas,b,scene,c,now:float):
    canvas.reactions.glow(canvas,back,Vector2.ONE*(58-6*i)*(.5+.5*u),Color(tint,.55*(1-i/7.0)))
   capsule(canvas,at,lerpf(26,86,t),c.kind,age*2.2)
   ring(canvas,ground,46*t,Color(tint,.7*t),2.4)
-  return
- var rest:float=age-c.FLY
- # It blinks before it goes.
- var shown:float=1.0 if c.fading(now)>=1 or c.blink(now)%2==0 else .16
- var land:float=maxf(0,1-rest/.3)
- canvas.draw_set_transform(ground,0,Vector2(1,.3))
- canvas.draw_circle(Vector2.ZERO,27,Color(.03,.03,.09,.38*shown),true,-1,true)
- canvas.draw_set_transform(Vector2.ZERO)
- canvas.reactions.glow(canvas,ground,Vector2(190,74),Color(tint,(.42+.10*sin(now*5)+.5*land)*shown))
- ring(canvas,ground,46+3*sin(now*4)+60*land,Color(tint,shown),2.8+3*land)
- var hover:Vector2=ground-Vector2(0,48+4*sin(now*2.6))
- canvas.reactions.glow(canvas,hover,Vector2.ONE*150,Color(tint,.50*shown))
- capsule(canvas,hover,86,c.kind,now*.42,shown)
- for i in 6:
-  var t:=fposmod(now*.7+i*.37,1.0)
-  var spot:Vector2=ground+Vector2(sin(i*2.4+now)*38,-96*t)
-  canvas.draw_circle(spot,2.3*(1-t),Color(tint.lerp(Color.WHITE,.4),(1-t)*shown),true,-1,true)
+ # Once it has landed it is a thing on the road (stage/pod.gd).
 
 # A jagged line that keeps its two ends.
 func bolt(canvas,a:Vector2,z:Vector2,bow:float,thick:float,alpha:float,forks:=1):

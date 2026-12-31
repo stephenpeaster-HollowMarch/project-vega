@@ -225,6 +225,7 @@ func run():
   ref.slow=game.b.slow
   ref.late_gates=game.b.late_gates
   ref.one_ward=game.b.one_ward
+  ref.grabs=game.b.grabs
   ref.duels=game.b.duels
   var checkpoints=0
   var stands=[]
@@ -279,6 +280,7 @@ func run():
   replay.slow=ref.slow
   replay.late_gates=ref.late_gates
   replay.one_ward=ref.one_ward
+  replay.grabs=ref.grabs
   replay.duels=ref.duels
   var tick=0
   for code in game.history:

@@ -1282,6 +1282,7 @@ func _ready():
  haze.gradient.offsets=PackedFloat32Array([0,.4,1])
  haze.gradient.colors=PackedColorArray([Color.WHITE,Color(1,1,1,.45),Color(1,1,1,0)])
  drop=preload("res://stage/drop.gd").new(self,haze)
+ pod=preload("res://stage/pod.gd").new(self)
  runway=preload("res://stage/runway.gd").new(self)
  init_threats()
  first_army=march.get_shader_parameter("sheet")
@@ -2082,6 +2083,7 @@ var surge:=Color(0,0,0,0)
 # Seconds since the last boss fell, for the victory spin. Negative is off.
 var runway:RefCounted
 var drop
+var pod:RefCounted
 var row_was:=0.0
 var close_up:=0.0
 const CLOSE_LOW:=3.3
@@ -2132,6 +2134,7 @@ func sync(b:Battle,x:float,formation):
   close_up=want
   aim_lens()
  runway.sync(b,self)
+ pod.sync(b,self,hero.position+Vector3.UP*2.9)
  drop.sync(b,actor_world(Battle.WEAPON_SPOT.x,Battle.WEAPON_SPOT.y),hero.position+Vector3.UP*3.2)
  film.paint.set_shader_parameter("surge",surge)
  film.hop=hop

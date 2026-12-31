@@ -220,6 +220,7 @@ const WARD_LOOK:=5.0 # and now the spots
 const LIFT:=1.6 # how long he takes to raise it
 const OPEN_TIME:=[18.0,15.0,12.0]
 const WARDS:=[1,1,2] # so many shields he had in older recordings
+var grabs:=false # a canister straight ahead of her jumps into her hands; off for older recordings
 var one_ward:=false # broken once, broken for good (Stephen); off for older recordings
 const WARD_BLOW:=.10 # what a late tap costs the squad
 const GRAZE:=.12 # he strikes and holds the shield low: hardly anything gets past

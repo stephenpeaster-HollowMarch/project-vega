@@ -92,5 +92,17 @@ func _init():
   for i in 60*8: step(c)
   ends.append("%d %s %.3f"%[c.kills,c.cores.snapshot(),c.time])
  assert(ends[0]==ends[1])
+ # Straight ahead of her it jumps into her hands, however far back she stands
+ # (Stephen, December 30: never a power-up over her). Not in older recordings.
+ for on in [true,false]:
+  for off in [0.0,80.0]:
+   var c=fresh(1)
+   c.grabs=on
+   c.stand_y=640
+   c.cores.drop(c,1,270,230)
+   c.stand_y=790
+   c.stand_x=c.cores.at.x+off
+   for i in 75: step(c)
+   assert((c.cores.arm==1)==(on and off==0.0),"%s %s"%[on,off])
  print("Cores passed: three arms, thrown, taken, running out, bosses and the third wave.")
  quit()
