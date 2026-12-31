@@ -40,3 +40,4 @@ download it (free) and look at the pictures.
 - December 31, full reference sheets: 29 pictures, almost all in 2k at 5,040 tokens = 144,480 tokens = $2.89. 18 sheets in use, the two for the items made from the game's own paintings for free.
 - December 31, the sheets after the fresh review: 18 corrections in 2k at 5,040 tokens = 90,720 tokens = $1.81. All in use. Balance now 442,784 tokens = $8.86.
 - December 31, seven last corrections on the sheets: 35,280 tokens = $0.71. Five in use.
+- December 31, headset on Vega's faces: 3 pictures, about $0.25. Two in use.

@@ -661,7 +661,7 @@ They are also in `prompts/`, one file each. Numbers 1 and 6 are close to what I 
 12. **Fresh reviewer,** with the enlarged parts beside the approved view. He describes first, then he learns what it should be.
 13. **Fatal: never goes out. Visible: repaired. Small: tell him.**
 14. **Pose or hold wrong: new guide. One part wrong: edit, ONE change.**
-15. **Three tries, then another METHOD,** not other words.
+15. **Three tries, then another METHOD,** not other words. **One small thing wrong on a big sheet:** cut that ONE drawing out, enlarge it to a square of 1024, give a right drawing as the second picture, say which side of the PICTURE, then paste it back (Vega's headset, December 31: wrong three times on the sheet, right at once alone).
 
 **Before a film**
 16. One shot, one film. Clean pictures, no numbers in them, exactly 9:16. The first picture already shows everything right. A change of state is a cut. One draft of the hardest shot first.
