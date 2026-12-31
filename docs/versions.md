@@ -3,6 +3,15 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## NEXT UPDATE (being checked)
+- Dreadnought, second phase: he keeps his shield on while he fights with the sword. Once it is broken, the empty clamp stays on his arm.
+- Level 2: a hornet squadron flies in over your troops, twice. Tap every hornet before it drops its bomb. A miss costs soldiers, never a life.
+- After the treasure chest you can recruit special soldiers with your coins: heavy laser (85) and back mortar (65). Two join at once, and from then on some packs carry one, marked with a badge.
+- Each kind has its own attack button above UNLEASH. It fills while you fight.
+- After recruiting there is one power gate instead of several, and at least one power there always fits your purse.
+- Hive Queen: her acid rain can be heard properly again.
+- The start of the special moves runs lighter, sound is no longer copied in memory without need.
+
 ## December 31, 4:48 AM
 - Traps never cost health any more. They only take soldiers: the mild ones about a tenth of your squad, the worst a bit over half. The number on the barrel says how many.
 - Fewer hitches the first time something is seen (UNLEASH, treasure chest, coins, boss): all effects are prepared behind the menu now. On the test machine 5 instead of 275 come late in a first session.

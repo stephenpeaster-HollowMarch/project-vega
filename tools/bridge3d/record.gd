@@ -28,6 +28,9 @@ func run():
   if tick%36==0:
    var lane:=1 if b.boss>0 or b.seconds_to_line()<1.9 else (0 if b.recruits<8 else 2)
    if not b.powers.offers.is_empty(): lane=b.powers.offers.find(2) if b.powers.offers.has(2) else 1
+   # Since she recruits there is one gate, and not every power fits what is left in the purse.
+   if not b.powers.offers.is_empty() and not b.can_pay(lane):
+    for other in 3: if b.can_pay(other): lane=other
    if lane!=1 and b.belt.focus[lane] and b.belt.focus[lane].trap: lane=1
    var spot:float=[70,225+tick%90,470][lane]
    if b.stage==2 and b.boss>0 and b.strike_left>0: spot=b.gap_x
@@ -49,11 +52,16 @@ func run():
    game._physics_process(1.0/60)
    assert(b.powers.strikes==had-1)
    continue
+  # She recruits once and goes on.
+  if game.b.barracks.open(b) and game.pending_hire<0 and tick%30==0:
+   var view=game.barracks_view
+   press(game,(view.card(0) if b.barracks.pays(b,0) else view.GO).get_center())
   # The weak spots of the shield, half a second after each lights up.
   if b.open_spot()>=0 and b.sights-b.spot_from>.5: game.pending_spot=b.open_spot()
   if b.charge>=1: press(game,Vector2(440,905))
   game._physics_process(1.0/60)
  print("Run ended: ",game.b.result," at ",snappedf(game.b.time,.1)," wave ",game.b.stage+1," round ",game.b.bout," shield ",game.b.ward,"/",game.b.bout_round," boss ",roundi(game.b.boss),"/",roundi(game.b.boss_max)," squad ",game.b.recruits," health ",game.b.health," down at ",snappedf(game.b.down_at,.1))
+ print("stage %d switched %d lesson %s picked %d hired %s"%[game.b.stage,switched,game.lesson.done,game.b.picked,game.b.heavies.count])
  assert(game.b.stage==2 and switched>=2 and game.lesson.done and game.b.picked>=0)
  var file:=FileAccess.open(OS.get_cmdline_user_args()[0],FileAccess.WRITE)
  file.store_string(JSON.stringify({"build":"breakwater-03","hero":"VEGA","state":game.feedback.describe(game),"tick":game.history.size(),"inputs":game.history.get_string_from_ascii()},"",true,true))
