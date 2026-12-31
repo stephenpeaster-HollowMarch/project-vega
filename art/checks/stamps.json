@@ -357,5 +357,10 @@
   "game": "test build Dec 31, recruit screen, laser and mortar soldiers",
   "file": "show_recruit.mp4",
   "at": "2026-12-31 09:09"
+ },
+ "c8b1440c890ebf78b73d04fd27ac85fca3b88be35ed0734c71418ff587c0d0a5": {
+  "game": "test build Dec 31, recruit screen, special soldiers, badges on packs",
+  "file": "show_recruit.mp4",
+  "at": "2026-12-31 09:52"
  }
 }
