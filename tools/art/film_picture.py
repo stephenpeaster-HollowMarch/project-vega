@@ -39,11 +39,11 @@ def place(bridge,out,foot=1500,tall=1060,x=540,with_shield=True,view=V+'p2-bare-
     # his own shape, shield and blade included, lies flat on the road, away from the sun at the upper left
     full=np.asarray(r)[...,3].copy()
     if with_shield: full=np.maximum(full,(shield(size)[1]*150).astype(np.uint8))
-    full[round(945*k):]=0; m=Image.fromarray(full); flat,lean=.30,.62; h2=round(945*k*flat)
-    m=m.crop((0,0,size,round(945*k))).transpose(Image.FLIP_TOP_BOTTOM).resize((size,h2),1); wide=size+round(h2*lean*1.6)
-    m=m.transform((wide,h2),Image.AFFINE,(1,-lean*1.6,0,0,1,0)); s2=Image.new('L',(W,H),0); s2.paste(m,(ox-round(20*k),round(foot-64*k))); s2=s2.filter(ImageFilter.GaussianBlur(3)).point(lambda v:255 if v>118 else round(v*2.16)); far=np.asarray(s2.filter(ImageFilter.GaussianBlur(1.2))).astype(float)/255*.52
-    for cx in (292,732): e(cx,926,128,26,235)
-    under=np.asarray(sh.resize((W,H),1).filter(ImageFilter.GaussianBlur(2))).astype(float)/255*.80
+    # The sun stands in front of him at the upper left, so it falls behind him to the right: one shape, one tone.
+    m=Image.fromarray(full).crop((0,0,size,round(945*k))); h2=round(945*k*.27); lean=1.55; m=m.resize((size,h2),1); wide=size+round(h2*lean)
+    m=m.transform((wide,h2),Image.AFFINE,(1,lean,-lean*h2,0,1,0)); s2=Image.new('L',(W,H),0); s2.paste(m,(ox,round(foot-22*k)-h2)); d=ImageDraw.Draw(s2)
+    for cx,w2 in ((292,122),(732,122)): d.ellipse([ox+(cx-w2)*k,oy+898*k,ox+(cx+w2+14)*k,oy+953*k],fill=255)   # under the soles
+    s2=s2.filter(ImageFilter.GaussianBlur(3)).point(lambda v:255 if v>118 else round(v*2.16)); far=np.asarray(s2.filter(ImageFilter.GaussianBlur(1.0))).astype(float)/255*.58; under=far
     sh=np.maximum(far,under)[...,None]; b=b*(1-sh*np.array([.86,.80,.66]))
     I=Image.fromarray(b.clip(0,255).astype(np.uint8)).convert('RGBA'); I.alpha_composite(Image.new('RGBA',(W,H)),(0,0)); L=Image.new('RGBA',(W,H)); L.paste(r,(ox,oy)); I.alpha_composite(L); b=np.asarray(I.convert('RGB')).astype(float)
     # the blade lights the road under it
