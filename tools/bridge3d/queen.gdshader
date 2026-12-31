@@ -7,6 +7,7 @@ uniform float clock;
 uniform float raise;
 uniform float sting;
 uniform float unit = 3.0;
+uniform float dark; // 1 deep in the tunnel: only what glows is seen
 
 vec2 spin(vec2 p, float a) { return vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a)); }
 
@@ -35,10 +36,10 @@ void vertex() {
 void fragment() {
  vec3 c = texture(skin, UV).rgb;
  float glow = clamp((c.g - max(c.r, c.b)) * 2.6, 0.0, 1.0);
- ALBEDO = c;
+ ALBEDO = c * (1.0 - 0.93 * dark);
  ROUGHNESS = 0.48;
  METALLIC = 0.2;
- RIM = 0.5;
+ RIM = 0.5 * (1.0 - dark);
  RIM_TINT = 0.5;
  EMISSION = c * glow * (0.75 + 0.25 * sin(clock * 5.0));
 }

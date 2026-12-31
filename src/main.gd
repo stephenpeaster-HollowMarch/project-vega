@@ -1062,16 +1062,17 @@ func shake_at(seconds:float)->Vector2:
  var slam:float=seconds-marked_at-MARK_FALL
  trauma=maxf(trauma,maxf(slams.force(seconds),knock.force(seconds)))
  if slam>=0 and slam<.45: trauma=maxf(trauma,.95*(1-slam/.45))
- for hit in [[b.last_strike,.55,1.0 if b.last_dodge!=b.last_strike else .35],[b.boss_at+.72 if b.boss>0 and not (b.fierce and b.stage==2) else -10.0,.6,.85],[jolted_at,.28,.42]]:
+ for hit in [[b.last_strike,.55,1.0 if b.last_dodge!=b.last_strike else .35],[b.boss_at+.72 if b.boss>0 and (not b.fierce or b.go_soon) else -10.0,.6,.85],[jolted_at,.28,.42]]:
   var age:float=seconds-hit[0]
   if age>=0 and age<hit[1]: trauma=maxf(trauma,hit[2]*(1-age/hit[1]))
  if Tunes.looms(b):
-  # The bridge feels each step of the last boss, and his roar.
-  var looked:float=(seconds-b.boss_at-Tunes.SLOW_FROM)*Tunes.SLOWNESS
-  for n in Tunes.STEPS.size():
-   var fell:float=looked-Tunes.STEPS[n]
-   if fell>=0 and fell<.5: trauma=maxf(trauma,(.34+.09*n)*(1-fell/.5))
-  var roar:float=looked-Tunes.STEPS[-1]-.3
+  # The bridge feels each step, and the roar.
+  var steps:Array=Tunes.STEPS[b.stage]
+  var looked:float=Tunes.looked(b,seconds-b.time)
+  for n in steps.size():
+   var fell:float=looked-steps[n]
+   if fell>=0 and fell<.5 and b.stage!=Battle.Boss.HIVE_QUEEN: trauma=maxf(trauma,(.34+.09*n)*(1-fell/.5))
+  var roar:float=looked-steps[-1]-.3
   if roar>0: trauma=maxf(trauma,.42*smoothstep(0,.4,roar))
  if in_3d() and battlefield.sword.lands and b.special and b.swords() and b.special.kind in ["chop","charge"]:
   var hit:float=seconds-b.special_at

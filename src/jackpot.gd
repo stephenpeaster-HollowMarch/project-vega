@@ -17,8 +17,9 @@ static func rank(b)->int: return b.ranks[-1] if not b.ranks.is_empty() else 3
 static func lid_at(b)->float: return b.CHEST_POPS+(60.0/130*4 if rank(b)==0 else 0.0) # top rank: fireworks first
 static func stop_at(b)->float: return b.CHEST_POPS+b.CHEST_PAYS[rank(b)]
 static func call_at(b)->float: return stop_at(b)+(2.9 if b.straight else 1.25) if b.showy else CALL
-# Straight to the chest: the score runs while it opens and pays.
-static func run_at(b)->float: return b.CHEST_OPENS if b.straight else RUN
+# Straight to the chest: the score comes when the lid is open, not before (Stephen,
+# December 31), and runs while it pays.
+static func run_at(b)->float: return lid_at(b)+.50 if b.straight else RUN
 static func full_at(b)->float: return stop_at(b) if b.straight else HIT
 # Bronze, silver, gold, platinum. The last one is the metal of her rank.
 const METALS:=[Vector3(.95,.47,.22),Vector3(.80,.86,.95),Vector3(1.0,.68,.24),Vector3(.62,.95,1.0)]

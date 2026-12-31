@@ -472,7 +472,7 @@ func listen(b):
  # The last boss comes out in silence and slow motion, only he is heard.
  if Tunes.looms(b) and seen.get("loomed",-10.0)!=b.boss_at:
   seen.loomed=b.boss_at
-  play("thresher_rise",3)
+  play(Tunes.RISES[b.stage],3)
  if b.boss>0 and not seen.boss:
   if not Tunes.looms(b): play(["stomp","queen","stomp"][b.stage],0)
   duck=8

@@ -15,7 +15,6 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Now
-1. [~] **The last boss comes out** (146): he said yes to the walk out of the gate. Goes live now.
 2. [~] **The end of a level** (147): boss down, straight to the chest; the score runs up during the celebration, bronze, silver, gold,
        platinum; then the rank, then the coins pour; real little fireworks with whistle and pop.
 3. [~] **Reference sheets** (117, 130). 11 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
@@ -57,6 +56,7 @@ Codex: what is unfinished when play starts at once, then the four causes of 6 on
 Muse: tap duels delivered (goes into 18); now menacing boss entrances.
 
 ## Done, newest first
+- December 31, 2:09 PM: the last boss walks out of the gate (146).
 - December 31, 1:22 PM: camera after a new game (148), clean sound (149), golden fire light (82).
 - December 31, 12:45 PM: every close blow looked at picture by picture (28): the Queen's dive, the saws and the Thresher's charge connect.
 - December 31, 12:11 PM: music for level 3 (143), announcer and countdown (144, 145).

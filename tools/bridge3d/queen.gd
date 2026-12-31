@@ -72,6 +72,13 @@ func pose(b:Battle,ground:Vector3,scale:float,lane_x:float,reach:float):
  last_pose=body.transform
  focus=body.position+Vector3(0,.14*HEIGHT*scale,.2*scale)
 
+# Arms wide, tail forward, the whole body trembling.
+func cry(force:float,now:float):
+ paint.set_shader_parameter("raise",-1.25*force)
+ paint.set_shader_parameter("sting",.6*force)
+ body.rotation+=Vector3(-.26*force,0,.03*force*sin(now*170))
+ last_pose=body.transform
+
 func fall(time:float):
  body.visible=time>=0 and time<.95
  if not body.visible: return

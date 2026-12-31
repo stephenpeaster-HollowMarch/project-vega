@@ -48,18 +48,22 @@ static func game()->Array: return LIST.filter(func(tune): return tune[3]=="game"
 # the same place in the song, the boss version runs that much faster.
 const ROCK:={"rock":1.0,"rockhot":1.0,"rockboss":1.08}
 const INSTEAD:={"swarm":"battle","rock":"battle","rockhot":"overdrive","rockboss":"boss"} # when one cannot be fetched
-# The last boss comes out in silence and in slow motion, only he makes a sound
+# Every boss comes out in silence and in slow motion, only he makes a sound
 # (Stephen, December 31). Battle seconds around his arrival.
-const FADES:=1.3 # his road's song ends this long before he is there
+const FADES:=1.3 # the song of the road ends this long before he is there
 const SLOW_FROM:=-.35
 const SLOW_TO:=1.15 # he stands: fight and music break in together
 const SLOWNESS:=4 # one battle tick in so many pictures: six seconds to look at
-# He walks out of the gate: when each foot comes down, in seconds to look at.
-# tools/audio/thresher_rise.py has the same numbers.
-const STEPS:=[.75,1.65,2.55,3.45,4.35]
+# They come out of the gate as the soldiers do. When each foot comes down, in seconds
+# to look at. The Queen flies: when she leaves the tunnel, when she shoots up, when
+# she hangs there. tools/audio/boss_entrances.py has the same numbers.
+const STEPS:=[[.95,2.05,3.15,4.25],[1.1,3.3,4.2],[.75,1.65,2.55,3.45,4.35]]
+const RISES:=["dread_rise","queen_rise","thresher_rise"]
+const BOSS_SONGS:=["boss","boss","rockboss"]
 static func looms(b)->bool:
  var age:float=b.time-b.boss_at
- return b.fierce and b.stage==2 and b.result=="" and age>=SLOW_FROM and age<SLOW_TO
+ return b.fierce and not b.go_soon and b.result=="" and age>=SLOW_FROM and age<SLOW_TO
+static func looked(b,ahead:=0.0)->float: return (b.time+ahead-b.boss_at-SLOW_FROM)*SLOWNESS
 
 # What a fight asks for right now.
 static func fight(b,own:bool)->String:
@@ -69,7 +73,7 @@ static func fight(b,own:bool)->String:
  if going and (b.hero==0 and b.boost>.4 or b.hero==1 and b.well_open()):
   return "rockhot" if last else "overdrive" if b.hero==0 else "well"
  if b.boss>0 or b.boss_countdown()>0:
-  if not last: return "boss"
+  if own or not b.fierce: return "boss"
   var age:float=b.time-b.boss_at
-  return "rock" if age<-FADES else "" if age<SLOW_TO else "rockboss"
+  return ["battle","swarm","rock"][b.stage] if age<-FADES else "" if age<SLOW_TO and not b.go_soon else BOSS_SONGS[b.stage]
  return "rock" if last else "swarm" if b.stage==1 else "battle"

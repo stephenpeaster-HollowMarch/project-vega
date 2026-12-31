@@ -3,6 +3,10 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 2:09 PM
+- The final boss walks out of the gate like the soldiers: a dark shape in the red tunnel, he stoops under the gate, takes five slow heavy steps that shake the bridge, and roars. Slow motion, no music, only his own sounds, then the fight and his song break in.
+- The power gates in level 2 and 3 no longer freeze for a moment when one is too expensive.
+
 ## December 31, 1:22 PM
 - Camera repaired: after a fall in the shield duel, or a jump from the DEV menu, a game starts with the normal camera again.
 - Sound repaired: no more static in busy fights, and the music gets more time in advance so it does not break up.

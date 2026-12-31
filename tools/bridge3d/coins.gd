@@ -228,12 +228,12 @@ func fill_chest(b,box,count:int):
 
 func with_chest(b,stage,her:Vector3,box):
  var age:float=b.chest_age()
- var on:bool=age>=Jackpot.run_at(b) and age<Jackpot.hop(b)+.4
+ var on:bool=age>=minf(Jackpot.run_at(b),Jackpot.lid_at(b)) and age<Jackpot.hop(b)+.4
  # The score crumbles when the chord falls, her rank when the coins are gone.
  var gone:float=(age-Jackpot.stop_at(b)-.18)/CRUMBLE*1.7-.07
  var fading:float=(age-Jackpot.call_at(b)-.30)/CRUMBLE*1.25-.07
  if b.straight: gone=(age-Jackpot.call_at(b)+.50)/CRUMBLE*1.7-.07 # it stands beside her rank until the coins leave
- var whole:=on and gone<1.15
+ var whole:=on and age>=Jackpot.run_at(b) and gone<1.15
  letter.hide()
  for piece in digits: if not whole: piece.hide()
  if whole:

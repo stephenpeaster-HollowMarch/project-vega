@@ -144,8 +144,10 @@ const HIM_CLOSE:=.86
 # grows, and is back for the fight.
 var looming:=0.0
 var loom_close:=.30
+var loom_spot:=Vector3.ZERO # the middle of him, and how tall he is
+var loom_tall:=1.0
 const LOOM_LOW:=.10
-static func loom_at(b,age:float)->float: return smoothstep(-.35,-.12,age)*(1-smoothstep(.86,1.20,age)) if b.fierce and b.result=="" else 0.0
+static func loom_at(b,age:float)->float: return smoothstep(-.35,-.12,age)*(1-smoothstep(.86,1.20,age)) if b.fierce and not b.go_soon and b.result=="" else 0.0
 func aim_lens():
  cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(FOV)*.5)*540.0/960.0*lerpf(1,.60,close_up)*lerpf(1,HIM_CLOSE,near_him)*lerpf(1,loom_close,looming)))
  var slide:=Vector2(0,-CLOSE_LOW*close_up)
@@ -153,9 +155,9 @@ func aim_lens():
   var way:Vector3=boss.position+Vector3.UP*BOSS_HEIGHT*boss.scale.x*.44-cam.global_position
   slide+=Vector2(way.dot(cam.global_basis.x),way.dot(cam.global_basis.y))*near_him
  if looming>0:
-  var way:Vector3=thresher.root.position+Vector3.UP*BOSS_HEIGHT*thresher.root.scale.y*.45-cam.global_position
+  var way:Vector3=loom_spot-cam.global_position
   # He fills the middle, her head stays at the lower edge.
-  slide+=Vector2(way.dot(cam.global_basis.x),way.dot(cam.global_basis.y)+LOOM_LOW*BOSS_HEIGHT*thresher.root.scale.y)*looming
+  slide+=Vector2(way.dot(cam.global_basis.x),way.dot(cam.global_basis.y)+LOOM_LOW*loom_tall)*looming
  cam.h_offset=jolt.x+slide.x
  cam.v_offset=jolt.y+slide.y
 
@@ -1736,12 +1738,34 @@ func pose_queen(b:Battle):
  var age:=b.time-b.boss_at
  var rise:=smoothstep(0,1.1,age)
  var anchor:=lerpf(TRENCH_END-3,boss_target(b.boss_visual_y())+24,rise)
- var size:=clampf(anchor-150,96,300)/(BOSS_HEIGHT*pixels(anchor))
+ var tall:=clampf(anchor-150,96,300)
+ var size:=tall/(BOSS_HEIGHT*pixels(anchor))
  var lane_x:=(b.dive_lane-1)*(ROAD_HALF+BELT_WIDTH*.5)
  # She drifts after the commander, so a dodge never leaves her off screen.
  var perch:=world(270,anchor)+Vector3(cam.position.x*.68,0,0)
+ var out:=1.0
+ var scream:=0.0
+ if b.fierce and not b.go_soon:
+  # Two lights and a hum deep in the tunnel. She glides out low over the road,
+  # hangs still, shoots up, throws her arms wide and screams.
+  age+=between
+  var beats:Array=Tunes.STEPS[1]
+  var looked:=(age-Tunes.SLOW_FROM)*Tunes.SLOWNESS
+  out=.10*smoothstep(0,beats[0],looked)+.52*smoothstep(beats[0]-.25,beats[1]-.35,looked)+.38*smoothstep(beats[1],beats[2],looked)
+  var road:=from_gate(anchor,tall,out,.92)
+  anchor=road.row
+  size=road.size
+  var dip:=smoothstep(beats[0]-.2,beats[0]+.5,looked)*(1-smoothstep(beats[1]-.1,beats[2]-.25,looked))
+  var leap:=smoothstep(beats[1],beats[2]-.2,looked)*(1-smoothstep(beats[2]+.5,beats[2]+1.6,looked))
+  perch=road.at+Vector3(cam.position.x*.68*road.deep+sin(looked*2.3)*.35*size*(1-out),(.55*leap-.30*dip)*size,0)
+  scream=smoothstep(beats[2]-.15,beats[2]+.15,looked)*(1-smoothstep(beats[2]+1.25,beats[2]+1.75,looked))
+  rise=1.0
+  queen.paint.set_shader_parameter("dark",1-road.light)
+  loom_on(b,age,perch+Vector3.UP*.35*size,size,out)
+ else: queen.paint.set_shader_parameter("dark",0.0)
  queen.strike_at=world(270,690)+Vector3(lane_x,0,0)
  queen.pose(b,perch,size*lerpf(.5,1,rise),lane_x,3.4)
+ if scream>0: queen.cry(scream,b.time+between)
  # Her dive takes over half the deck, whatever the row.
  hive.carry(b,size*lerpf(.5,1,rise),func(row:float)->float: return 300.0/(hive.SPAN*pixels(row)))
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
@@ -1791,15 +1815,34 @@ const Tunes:=preload("res://src/tunes.gd")
 const TUNNEL_ROW:=212.0
 const SILL_ROW:=226.0 # nearer than this the road carries him, before it the painted tunnel
 const TUNNEL_TALL:=27.0 # on screen, fits the opening
-func strides(looked:float)->float:
+func strides(steps:Array,looked:float)->float:
  # How many steps are done. A foot comes down, the weight settles, on he goes.
  var done:=0.0
- var from:=Tunes.STEPS[0]-.9
- for at in Tunes.STEPS:
+ var from:float=steps[0]-.9
+ for at in steps:
   var u:=clampf((looked-from)/(at-from),0,1)
   done+=lerpf(u,smoothstep(0,1,u),.6)
   from=at
  return done
+
+# Out of the tunnel to the place `anchor`, where he is `tall` on the screen. out runs
+# from 0 to 1. Deep in the tunnel he is lifted onto its painted floor.
+func from_gate(anchor:float,tall:float,out:float,narrow:=1.0)->Dictionary:
+ var row:=lerpf(TUNNEL_ROW,anchor,out)
+ var deep:=maxf(0,SILL_ROW-row)
+ var high:=lerpf(TUNNEL_TALL*narrow,tall,pow(out,1.25))
+ return {"row":row,"size":high/(BOSS_HEIGHT*pixels(row+deep)),"at":world(270,row+deep)+Vector3(0,deep/pixels(row+deep),0),
+  "deep":smoothstep(SILL_ROW,TRENCH_END,row),"light":smoothstep(.22,.55,out),"stoop":1-smoothstep(.38,.70,out)}
+
+# The picture closes in on whoever comes out.
+func loom_on(b:Battle,age:float,at:Vector3,size:float,out:float):
+ var loom:=loom_at(b,age)
+ if loom==0 and looming==0: return
+ loom_close=lerpf(.25,.46,out)
+ loom_spot=at+Vector3.UP*BOSS_HEIGHT*size*.45
+ loom_tall=BOSS_HEIGHT*size
+ looming=loom
+ aim_lens()
 
 func pose_thresher(b:Battle):
  var age:=b.time-b.boss_at+between
@@ -1808,21 +1851,21 @@ func pose_thresher(b:Battle):
  var tall:=clampf(anchor-148,96,300)
  var walk:=smoothstep(.6,1.1,age)*smoothstep(0,24,Battle.LINE-b.boss_motion_y())
  var paces:=age
+ var steps:Array=Tunes.STEPS[2]
  var out:=1.0 # how far he is on his way out of the gate
- if b.fierce:
+ var road:Dictionary
+ if b.fierce and not b.go_soon:
   var looked:=(age-Tunes.SLOW_FROM)*Tunes.SLOWNESS
-  var steps:=strides(looked)
-  out=clampf(steps/Tunes.STEPS.size(),0,1)
-  anchor=lerpf(TUNNEL_ROW,anchor,out)
-  tall=lerpf(TUNNEL_TALL,tall,pow(out,1.25))
+  var done:=strides(steps,looked)
+  out=clampf(done/steps.size(),0,1)
+  road=from_gate(anchor,tall,out)
+  anchor=road.row
   rise=1.0
   # The clip has four steps, a foot lands at an eighth of it.
-  var landed:float=.125+.25*(steps-1)
-  paces=(landed+maxf(0,age-Tunes.SLOW_TO)/thresher.CYCLE)*thresher.CYCLE
-  if age<Tunes.SLOW_TO: walk=1-.75*smoothstep(Tunes.STEPS[-1]+.1,Tunes.STEPS[-1]+.7,looked)
+  paces=(.125+.25*(done-1)+maxf(0,age-Tunes.SLOW_TO)/thresher.CYCLE)*thresher.CYCLE
+  if age<Tunes.SLOW_TO: walk=1-.75*smoothstep(steps[-1]+.1,steps[-1]+.7,looked)
   else: walk=lerpf(.25,1.0,smoothstep(0,.4,age-Tunes.SLOW_TO))*smoothstep(0,24,Battle.LINE-b.boss_motion_y())
-  loom_close=lerpf(.25,.46,out)
- var size:=tall/(BOSS_HEIGHT*pixels(maxf(anchor,SILL_ROW) if b.fierce else anchor))
+ var size:float=road.size if road else tall/(BOSS_HEIGHT*pixels(anchor))
  var since:=b.time-b.last_strike
  var wind:=0.0
  var throw:=0.0
@@ -1835,27 +1878,23 @@ func pose_thresher(b:Battle):
  var stagger:=0.0
  if b.interrupted_strike>0 and b.boost>0: stagger=sin(PI*(1-b.boost/Battle.REPULSE_TIME))
  boss_row=anchor
- var deep:=maxf(0,SILL_ROW-anchor)
  # He leans toward her side of the deck, so a dodge keeps him in view.
- var place:=world(270,anchor+deep)+Vector3(cam.position.x*.62*smoothstep(SILL_ROW,TRENCH_END,anchor),deep/pixels(anchor+deep),0)
+ var place:Vector3=road.at+Vector3(cam.position.x*.62*road.deep,0,0) if road else world(270,anchor)+Vector3(cam.position.x*.62,0,0)
  var way:Dictionary=yard.path(b,place,actor_world)
  if way.has("throw"): throw=maxf(throw,way.throw)
  if b.works() and b.special_on: wind=0.0
  if way.has("run"): walk=1.0
  thresher.pose(paces*absf(way.get("run",1.0)),way.get("at",place),size*way.get("size",1.0),rise,walk,wind,throw,stagger)
  if out<1:
-  thresher.emerge(1-smoothstep(.38,.70,out),smoothstep(.22,.55,out))
+  thresher.emerge(road.stoop,road.light)
  else: thresher.emerge(0,1)
- if b.fierce and age<Tunes.SLOW_TO+.1:
+ if road and age<Tunes.SLOW_TO+.1:
   # He stands, throws his arms wide and roars.
-  var roar:=(age-Tunes.SLOW_FROM)*Tunes.SLOWNESS-Tunes.STEPS[-1]
+  var roar:float=(age-Tunes.SLOW_FROM)*Tunes.SLOWNESS-steps[-1]
   thresher.act("open",smoothstep(.15,.75,roar)*(1-smoothstep(1.45,1.95,roar)))
  if way.has("act"): thresher.act(way.act,way.u,way.get("scrape",0.0))
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
- var loom:=loom_at(b,age)
- if loom!=looming:
-  looming=loom
-  aim_lens()
+ loom_on(b,age,place,size,out)
  boss_focus=on_glass(thresher.focus())
  var row:=drum_row(b)
  var spin:=row*.06+b.time*(9.0*wind+2.4*walk)
@@ -1871,7 +1910,7 @@ func pose_thresher(b:Battle):
  elif b.strike_left<=0: half=0.0
  # Between two throws of the drum he needs both hands and a clear road.
  if b.works() and (b.special_on or not way.is_empty()): lift=-5.5
- thresher.roll(world(270,row),spin,gap,half,lift-5.0*(1-(rise if not b.fierce else smoothstep(.95,1.4,age))))
+ thresher.roll(world(270,row),spin,gap,half,lift-5.0*(1-(rise if not road else smoothstep(.95,1.4,age))))
 
 func prewarm():
  if warm_frames<0: return
@@ -1918,7 +1957,7 @@ func pose_boss(b:Battle):
   sword.edge.visible=sword.rehearsing()
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
  # trench later, but that must never replay the entrance or its impact.
- queen.body.visible=b.boss>0 and b.stage==1
+ queen.body.visible=b.stage==1 and (b.boss>0 or Tunes.looms(b))
  if b.stage==2 and (b.boss>0 or Tunes.looms(b)):
   boss.visible=false
   pose_thresher(b)
@@ -1928,7 +1967,7 @@ func pose_boss(b:Battle):
   boss.visible=false
   pose_queen(b)
   return
- boss.visible=b.boss>0
+ boss.visible=b.boss>0 or b.stage==0 and Tunes.looms(b)
  if not boss.visible:
   # He is gone and the camera with him.
   if near_him>0:
@@ -1951,6 +1990,27 @@ func pose_boss(b:Battle):
  march_boss(b,age)
  boss.position=world(270,anchor)-Vector3.UP*size*(1.24*(1-rise)+.12*settle)
  boss.rotation=Vector3(.14*(1-rise)+.09*settle,0,sin(b.time*3)*.024)
+ var paces:=age
+ var lift:=0.0
+ var gate:Dictionary
+ if b.fierce and not b.go_soon and b.stage==0:
+  # He walks out of the gate like the soldiers, plants himself and raises both cannons.
+  age+=between
+  var steps:Array=Tunes.STEPS[0]
+  var looked:=(age-Tunes.SLOW_FROM)*Tunes.SLOWNESS
+  var done:=strides(steps,looked)
+  var out:=clampf(done/steps.size(),0,1)
+  var there:=boss_target(b.boss_visual_y())+53
+  gate=from_gate(there,clampf(there-BOSS_TOP,BOSS_FAR,BOSS_NEAR),out)
+  anchor=gate.row
+  size=gate.size
+  rise=1.0
+  paces=(.125+.25*(done-1)+maxf(0,age-Tunes.SLOW_TO)/titan.CYCLE)*titan.CYCLE
+  boss_drive[0]=(1-.8*smoothstep(steps[-1]+.1,steps[-1]+.7,looked)) if age<Tunes.SLOW_TO else lerpf(.2,1.0,smoothstep(0,.4,age-Tunes.SLOW_TO))*smoothstep(0,24,Battle.LINE-b.boss_motion_y())
+  lift=smoothstep(steps[-1]+.25,steps[-1]+.8,looked)*(1-smoothstep(steps[-1]+1.5,steps[-1]+2.1,looked))
+  boss.position=gate.at
+  boss.rotation=Vector3(0,0,0)
+  loom_on(b,age,gate.at,size,out)
  boss.scale=Vector3.ONE*size
  if sword.active(b):
   # The rest of the bridge keeps asking where he is, so the hidden body moves
@@ -1989,7 +2049,8 @@ func pose_boss(b:Battle):
   return
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
  boss_row=anchor
- titan.pose(age,boss_drive[0],boss_drive[1],boss_drive[2],boss_drive[3],kneel(b),aim_of(b))
+ titan.pose(paces,boss_drive[0],boss_drive[1],boss_drive[2],boss_drive[3],kneel(b),aim_of(b) if lift<=0 else {"yaw":0.0,"bow":-.22*lift,"lift":[1.25*lift,1.25*lift],"kick":[0.0,0.0]})
+ if gate: titan.emerge(gate.stoop,gate.light)
  # Track the visor until the chest clears the deck.
  boss_focus=on_glass(titan.place_of("Head") if rise<.5 else titan.chest())
 

@@ -9,6 +9,7 @@ var model:Node3D
 var ground:float
 var rest_hips:Vector3
 var parent:Node3D
+var hull:BaseMaterial3D
 
 func _init(boss:Node3D,height:float,skin:Material):
  parent=boss
@@ -17,6 +18,7 @@ func _init(boss:Node3D,height:float,skin:Material):
  attach(model,[WALK])
  var shape:MeshInstance3D=model.find_children("*","MeshInstance3D",true,false)[0]
  shape.material_override=skin
+ hull=skin
  var shadow:=ShaderMaterial.new()
  shadow.shader=preload("res://stage/cast.gdshader")
  shape.material_overlay=shadow
@@ -80,6 +82,14 @@ func pose(age:float,walk:float,brace:float,recoil:float,stagger:float,kneel:=0.0
    var name:String=["Right","Left"][i]
    turn(name+"Arm",side_axis,-.62*aim.lift[i]-.34*aim.kick[i])
    if aim.kick[i]>0: turn("Spine2",up,(-.16 if i else .16)*aim.kick[i])
+
+# He stoops under the lintel and comes out of the dark of the tunnel.
+func emerge(stoop:float,light:float):
+ hull.albedo_color=Color(1,1,1).lerp(Color(.10,.035,.035),1-light)
+ if stoop<=0: return
+ var side_axis:=(parent.global_basis*Vector3.RIGHT).normalized()
+ turn("Spine",side_axis,.62*stoop)
+ turn("Head",side_axis,-.42*stoop)
 
 const KNEE:=.13 # from the joint to the outside of its armor, in legs
 # He plants himself against the launch: a wide, low stance like a gunner, chest up,

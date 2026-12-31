@@ -69,7 +69,8 @@ func _init():
   assert(b.CHEST_LANDS>3.1 and b.CHEST_LANDS<3.6,"the chest comes right after the word")
   assert(is_equal_approx(b.rest(),b.CHEER_REST+b.SHOW_REST+b.CHEST_MORE[rank]-2.0))
   assert(Jackpot.hop(b)<b.rest() and Jackpot.hop(b)>b.rest()-.8,"the gates come %.2f, the coins are in at %.2f"%[b.rest(),Jackpot.hop(b)])
-  assert(Jackpot.run_at(b)>=b.CHEST_OPENS and Jackpot.full_at(b)<=Jackpot.stop_at(b) and Jackpot.call_at(b)<Jackpot.hop(b))
+  assert(Jackpot.run_at(b)>Jackpot.lid_at(b)+.3,"the score comes before the lid is open")
+  assert( Jackpot.full_at(b)<=Jackpot.stop_at(b) and Jackpot.call_at(b)<Jackpot.hop(b))
   b.wave_score=b.banked
   assert(Jackpot.counted(b,Jackpot.run_at(b))==Jackpot.first(b) and Jackpot.counted(b,Jackpot.full_at(b))==b.banked)
   assert(Jackpot.metal(b,Jackpot.run_at(b))==0 and Jackpot.metal(b,Jackpot.full_at(b))==3-rank)
