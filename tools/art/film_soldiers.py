@@ -2,6 +2,8 @@
 film_soldiers.py <picture> <out> x:foot:tall[:m] ...   m = mirrored"""
 import sys, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+import os
+FLAT,LEAN=(float(v) for v in os.environ.get('SUN','.27,1.55').split(','))
 def cut(f='art/characters/soldier/back-try2.jpg'):
     a=Image.open(f).convert('RGB'); W,H=a.size; s=a.copy(); K=(255,0,255)
     for p in ((2,2),(W-3,2),(2,H-3),(W-3,H-3),(W//2,H-6),(W//2,int(H*.86))): ImageDraw.floodfill(s,p,K,thresh=26)
@@ -14,7 +16,7 @@ if __name__=='__main__':
     for spec in sys.argv[3:]:
         v=spec.split(':'); x,foot,tall=map(float,v[:3]); k=tall/r.height; q=r.resize((round(r.width*k),round(tall)),1)
         if len(v)>3: q=q.transpose(Image.FLIP_LEFT_RIGHT)
-        ox,oy=round(x-q.width/2),round(foot-tall); m=q.getchannel('A'); h2=round(tall*.27); lean=1.55; m=m.resize((q.width,h2),1); wide=q.width+round(h2*lean)
+        ox,oy=round(x-q.width/2),round(foot-tall); m=q.getchannel('A'); h2=round(tall*FLAT); lean=LEAN; m=m.resize((q.width,h2),1); wide=q.width+round(h2*lean)
         m=m.transform((wide,h2),Image.AFFINE,(1,lean,-lean*h2,0,1,0)); s=Image.new('L',(W,H)); s.paste(m,(ox,round(foot-tall*.018)-h2)); d=ImageDraw.Draw(s)
         for cx in (.10,.86): d.ellipse([ox+(cx-.13)*q.width,foot-tall*.045,ox+(cx+.15)*q.width,foot+tall*.006],fill=255)
         s=s.filter(ImageFilter.GaussianBlur(2)).point(lambda v:255 if v>118 else round(v*2.16)).filter(ImageFilter.GaussianBlur(1)); w=np.asarray(s).astype(float)[...,None]/255*.58

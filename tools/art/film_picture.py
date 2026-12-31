@@ -3,6 +3,8 @@ cut(view) -> RGBA of him alone. place(bridge, view, shield, foot, tall, out)"""
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from collections import deque
+import os
+FLAT,LEAN=(float(v) for v in os.environ.get('SUN','.27,1.55').split(','))   # how long and how slanted the shadows are
 V='art/bosses/dreadnought/views/'
 def cut(f=V+'p2-bare-front.jpg'):
     a=Image.open(f).convert('RGB'); x=np.asarray(a).astype(float); bg=np.median(np.concatenate([x[:40].reshape(-1,3),x[-40:].reshape(-1,3)]),0)
@@ -41,7 +43,7 @@ def place(bridge,out,foot=1500,tall=1060,x=540,with_shield=True,view=V+'p2-bare-
     if with_shield: full=np.maximum(full,(shield(size)[1]*150).astype(np.uint8))
     full[round(585*k):,:round(262*k)]=0   # the plasma blade is light, it throws no shadow
     # The sun stands in front of him at the upper left, so it falls behind him to the right: one shape, one tone.
-    m=Image.fromarray(full).crop((0,0,size,round(945*k))); h2=round(945*k*.27); lean=1.55; m=m.resize((size,h2),1); wide=size+round(h2*lean)
+    m=Image.fromarray(full).crop((0,0,size,round(945*k))); h2=round(945*k*FLAT); lean=LEAN; m=m.resize((size,h2),1); wide=size+round(h2*lean)
     m=m.transform((wide,h2),Image.AFFINE,(1,lean,-lean*h2,0,1,0)); s2=Image.new('L',(W,H),0); s2.paste(m,(ox,round(foot-22*k)-h2)); d=ImageDraw.Draw(s2)
     for cx,w2 in ((292,122),(732,122)): d.ellipse([ox+(cx-w2)*k,oy+898*k,ox+(cx+w2+14)*k,oy+953*k],fill=255)   # under the soles
     s2=s2.filter(ImageFilter.GaussianBlur(3)).point(lambda v:255 if v>118 else round(v*2.16)); far=np.asarray(s2.filter(ImageFilter.GaussianBlur(1.0))).astype(float)/255*.58; under=far

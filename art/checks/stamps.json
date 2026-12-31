@@ -136,5 +136,17 @@
   ],
   "file": "w3.jpg",
   "at": "2026-12-31 02:15"
+ },
+ "f9f4ea430f4c9046341d5944f99b8087fbd3e2378a8799be3a12ec65079a9ec4": {
+  "ticket": "film-win-start",
+  "small": [],
+  "file": "w1.jpg",
+  "at": "2026-12-31 02:17"
+ },
+ "e1192a9c3b37f1ee684cae6eed00e532cb2bf0e406ace9ed0b29ee820530811b": {
+  "ticket": "film-lose-start",
+  "small": [],
+  "file": "l1.jpg",
+  "at": "2026-12-31 02:17"
  }
 }
