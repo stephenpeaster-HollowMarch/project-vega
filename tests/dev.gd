@@ -109,6 +109,7 @@ func did(g,row:Array,foes:int,was:bool):
    elif row[3] in [1,2]: assert(b.foes.active.size()==foes+1)
    elif row[3] in [3,4]: assert(b.obstacle.active(b.time) and b.obstacle.train==(row[3]==4))
    elif row[3]==12: assert(not b.powers.offers.is_empty())
+   elif row[3]==18: assert(b.squadrons and b.stage==1 and b.squadron.due<b.time+1.1)
    elif row[3]>=13: assert(b.cores.lying)
    else:
     var found:=false
