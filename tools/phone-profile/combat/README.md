@@ -210,3 +210,47 @@ animation callbacks occupied about 315, 9 and 6 ms of the marked window.
 The trace does not identify a single 920 ms script stall or attribute
 the remaining time to a specific cause. Only the early film restart was
 traced. These diagnostics cannot predict physical phone speedups.
+
+## Diagnostic overhead and request order
+
+The default combat probe captures shader source references and resolves
+saved-list indices only after the timed frames. No source text is
+included in the JSON. To compare against inline searching, run the
+effects pack twice with persistent profiles (each invocation trains
+fresh profiles). Prefix only the first invocation with `POSE_LOOKUP=1`.
+Save the outputs as `inline` and `deferred` and run:
+
+```bash
+python3 tools/phone-profile/combat/check.py "$out/inline"
+python3 tools/phone-profile/combat/check.py "$out/deferred"
+python3 tools/phone-profile/combat/lookup.py "$out/inline" "$out/deferred"
+```
+
+The control measures each list search in place and repeats the lookup
+after capture to detect changed indices. The analyzer requires the same
+12 frame hashes and request order across both early pages. It checks
+one request per trained program in this fixture and reconciles per-frame
+hit and miss counters. The `ahead` value counts raw link submissions
+before a request minus previous engine misses. A failed stand-in relink
+would inflate this estimate. The value does not indicate GPU completion
+or identify an exact list position once the helper skips learned keys.
+
+In the first Chromium SwiftShader pair, all 192 requests appeared in
+the same order. The control spent 2.0 ms scanning at startup and 2.8,
+0.4 and 4.8 ms during fire, score and coin links. The default probe
+did that analysis after sampling (6.6 ms total). It still records each
+event inline. Fire began with 172 vs 175 ahead submissions. The runs
+therefore differ in queue progress and cannot establish a speedup.
+Both missed all 11 coin links. The sequence jumps from combat to
+payout, so this does not establish actual player wait time.
+
+For a traced repeat, add POSE_TRACE as described above and run
+`python3 tools/phone-profile/combat/intervals.py "$out/trace.json"`.
+This intersects the marked samples with the union of animation callback
+intervals on the marking thread. Time inside callbacks includes possible
+waits. Time outside them can include other tasks. Neither is a measure
+of GPU execution. The inline coin outlier (887 ms) did not repeat.
+The traced coin sample covered 525 ms with 519 ms inside callbacks.
+The traced first fire sample spent 801 ms inside a callback despite
+zero misses and only 2.8 ms of measured list scans. The remaining cost
+is unresolved. No changes to the game or production shader helper.
