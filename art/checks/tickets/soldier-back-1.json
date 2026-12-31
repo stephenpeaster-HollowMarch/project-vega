@@ -1,0 +1,58 @@
+{
+ "scene": "the blue soldier from behind, a reference",
+ "purpose": "reference",
+ "his_yes": "We'll need to include references for the Blue Soldiers",
+ "method": "front painting for the look, 3D model for the back",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "soldier",
+   "state": "",
+   "side": "back"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/ref-front.jpg",
+   "take": "design, colours, drawing",
+   "ignore": "the view from the front, the empty hands"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/ref-back-model.jpg",
+   "take": "how his back is built",
+   "ignore": "shine, pose, rifle, facets"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "rifle",
+   "carried_by": "both hands, stock at his right shoulder (right in the picture)",
+   "touches": "right hand on the grip, left hand under the barrel, stock on the shoulder",
+   "points": "away from us",
+   "in_front": "his right shoulder and helmet may cover part of it",
+   "behind": "plain background"
+  }
+ ],
+ "look": [
+  {
+   "what": "head, shoulders, rifle",
+   "picture": [
+    0.1,
+    0.02,
+    0.9,
+    0.5
+   ],
+   "view": "art/characters/soldier/ref-front.jpg",
+   "there": [
+    0.02,
+    0.02,
+    0.98,
+    0.5
+   ]
+  }
+ ],
+ "set": [
+  "art/characters/soldier/ref-front.jpg"
+ ],
+ "prompt": "Draw the robot soldier of the FIRST picture, exactly this design, now seen exactly from behind, whole figure from the horns to the soles, standing firmly on both feet with his legs apart. He fires at something far away in front of him, away from us.\n\nHIS RIFLE: one blocky dark grey rifle with two bright cyan light strips. He holds it with BOTH hands: the stock is pressed against his right shoulder (at the right of the picture), his right hand closes round the grip, his left hand supports the rifle from below under the barrel. The rifle points straight away from us, so we see mostly its rear end above his right shoulder and only a little of it. Both elbows stick out to the sides, both dark grey hands with fingers are where they touch the rifle.\n\nHIS BACK is built like in the SECOND picture, a photograph of his rough 3D model: royal blue back plates meeting in a V over a dark grey middle, blue hip plates, blue thighs and shins, dark grey joints and soles. Take only the shapes of the back from it, not its shine, not its pose, not its rifle. The big round blue shoulder plates with a grey screw, the blue helmet with two short pointed horns seen from behind.\n\nThe drawing style of the FIRST picture: hand drawn cartoon, cel shaded, bold dark ink outlines, flat steps of colour, never shiny, never realistic. Plain light grey background. One soldier, two arms, two hands, two legs, one rifle. No text."
+}

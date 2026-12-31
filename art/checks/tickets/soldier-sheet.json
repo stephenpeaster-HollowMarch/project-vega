@@ -1,0 +1,28 @@
+{
+ "scene": "the blue soldier, his sheet",
+ "purpose": "reference",
+ "his_yes": "We'll need to include references for the Blue Soldiers",
+ "method": "existing sheet, painting plus the model of the game",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "soldier",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [],
+ "holds": [
+  {
+   "thing": "rifle",
+   "carried_by": "one hand hanging down in the two running pictures, both arms raised to the shoulder in the last one",
+   "touches": "the dark hand",
+   "points": "up while he runs, away from us in the last one",
+   "in_front": "nothing",
+   "behind": "his arm"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "exists already"
+}
