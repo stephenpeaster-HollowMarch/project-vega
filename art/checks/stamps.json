@@ -440,5 +440,32 @@
   "game": "not our art: Stephen's own screen recording of December 31 (queue 136), cut to the ad, to ask him about the mechanic",
   "file": "ad-ramp.mp4",
   "at": "2026-12-31 14:20"
+ },
+ "d1c4a591d0ad0bc64160810dccd677867c6358251f9f598a732708b377d94af9": {
+  "game": "game recording December 31, commit a749b50, film.sharp off and on, slowed to two thirds",
+  "file": "vega-sharp.mp4",
+  "at": "2026-12-31 14:36"
+ },
+ "165e2aa6a2960a0ddf43f9590f1e3dc9cb2eab0086c1dabeb41a48b3fff77a87": {
+  "ticket": "sheet-soldier-fix2",
+  "small": [
+   "soldier 2: Large heads have two horns, a yellow V and the grey hatch, but the five small poses have a short plain yellow visor band and a blue nub instead of the grey hatch.",
+   "soldier 4: Rifles are held by grip and front in all poses, but the lower middle pose's rifle has another light pattern and front end than the rifle close-up."
+  ],
+  "file": "soldier.jpg",
+  "at": "2026-12-31 14:43"
+ },
+ "abc4fd550ce17aa7215bdbd013b27fc7f539ae3cd2b859afb64316d01c455d20": {
+  "ticket": "sheet-hive-queen-fix2",
+  "small": [
+   "hive-queen 2: Purple armor over dark grey joints everywhere, but the first large view and small poses are dull greyish purple beside the bright purple other large views.",
+   "hive-queen 3: Green eyes, forehead gem and curved crown in all heads; two antennae in the first close-up box and in small pose one are grey instead of purple.",
+   "hive-queen 5: Broad shoulders, clawed hands and one scythe per forearm in large views; the crossed small pose shows no claws, only a grey knot between forearms.",
+   "hive-queen 12: Blades hang from forearm struts, but in the first, second and fourth small poses a closed fist sits on the pivot and reads as gripping it.",
+   "hive-queen 13: One blade on each forearm on a strut and pivot throughout; the crossed pose's mounting differs and cannot be followed clearly to each forearm.",
+   "set 1: Views agree with the approved drawing and model turns; only a thin green leftover sliver sits against the left edge of the first close-up box."
+  ],
+  "file": "hive-queen.jpg",
+  "at": "2026-12-31 14:43"
  }
 }

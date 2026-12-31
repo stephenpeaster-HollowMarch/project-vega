@@ -31,6 +31,7 @@ var after:=0 # 0 his film just ended, 1 there was none, 2 the last boss: she sta
 const HIP_UNTIL:=[3.3,3.3,1e9]
 const TURN_RATE:=48.0 # how fast she drops into it when no film led there
 var moved_on:=false
+const BACK_UNTIL:=48
 var quad:=MeshInstance3D.new()
 var paint:=ShaderMaterial.new()
 var state:="idle"
@@ -72,7 +73,7 @@ func show_frame(name:String,index:int,kick:=0.0):
  var unit:float=TALL/PIXELS*frame[6]
  var size:Vector2=sizes[page]
  # Only the commander on the field takes up texture memory.
- if sheets.is_empty(): sheets=[load("res://stage/%s_play.png"%who),load("res://stage/%s_scene.png"%who)]
+ if page<2 and sheets.is_empty(): sheets=[load("res://stage/%s_play.png"%who),load("res://stage/%s_scene.png"%who)]
  if page==2 and bare_sheet==null: bare_sheet=load("res://stage/%s_bare.png"%who)
  if page==3: get_ready()
  paint.set_shader_parameter("sheet",hip_sheet if page==3 else bare_sheet if page==2 else sheets[page])
@@ -112,16 +113,18 @@ func stand_proud(effort:float)->bool:
   show_frame("hip",many-1-step if step<many else step-many+1)
   return true
  var step:=int((proud-HIP_UNTIL[after])*RATE)
- if step>=rise:
+ # The last steps of the film lead into her old stance, the sharp one takes over there.
+ if step>=(BACK_UNTIL if sharp and who=="vega" else rise):
   moved_on=true
+  hip_sheet=null
   return false
  show_frame("back",step)
  return true
 
 # Her neutral stance, the one Stephen likes, drawn sharp from her master picture.
 # One drawing of her body and one of her braid. The braid swings and she breathes
-# in the same rhythm as the film frames it replaces. Off: the film frames.
-var sharp:=false
+# in the same rhythm as the film frames it replaced. His yes: December 31.
+var sharp:=true
 var stance_sheet:Texture2D
 var stance:Dictionary={}
 const SWING:=2.0 # seconds there and back
@@ -288,6 +291,12 @@ func enter(next:String):
 
 # speed: sideways motion from -1 to 1. effort: 0 standing, 1 running.
 func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,hurt:=-1.0):
+ # All her drawings are there before the first shot, not one by one in the fight.
+ if sharp and who=="vega" and run_sheet==null:
+  stand(now,0)
+  run_sheet=load("res://stage/vega_run.png")
+  run_cuts=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_run.json"))
+  fetch_fall()
  var dt:=now-last
  if dt<0 or dt>.5:
   enter("idle")

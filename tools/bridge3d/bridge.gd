@@ -222,6 +222,7 @@ func supply_target(lane:int,row:float=active_row)->Vector2:
 func supply_tracks():
  add_child(supplies)
  belt_rows.resize(ROWS)
+ shelf_positions.resize(ROWS*2)
  var metal:=Color("1a2338")
  var cyan:=Color("26eaff")
  for lane in [0,2]:
@@ -622,11 +623,17 @@ func init_mines():
  node.multimesh=mines
  supplies.add_child(node)
 
+var shelf_mask:=-1
+var shelf_first:=-1
+var shelf_order:=[]
+var shelf_positions:=PackedVector3Array()
 func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
  var counts:=[0,0]
  var traps:=0
  var jewels:=0
- var shelf:=[]
+ var present:=0
+ var first_row:=0
+ var lowest:=INF
  var nearest:=INF
  goods_paint.set_shader_parameter("clock",seconds)
  beam_paint.set_shader_parameter("clock",seconds)
@@ -644,6 +651,9 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
   if absf(y-ACTIVE_PAD)<nearest:
    nearest=absf(y-ACTIVE_PAD)
    active_row=belt_rows[i]
+  if y<lowest:
+   lowest=y
+   first_row=i
   if y<ENTRY+drain_time*Battle.Conveyor.SPEED: continue
   # Before becoming targetable, rise through the far deck. Keep the
   # actual belt clock and all targetable rows at their original positions.
@@ -658,7 +668,8 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
     var since:=seconds-item.broken_at
     if not show_goods or item.trap or item.gem or since<0 or since>OPEN_TIME or good_kind(item,lane)<CAGE: continue
     var at:=world(supply_x(lane,row),row)+Vector3.UP*.1
-    shelf.append([row,item,lane,i,at])
+    present|=1<<(2*i+side)
+    shelf_positions[2*i+side]=at
     if item.broken_at>freed_at:
      freed=maxf(freed,item.broken_at)
      joiners.free_all(item.broken_at,at,1 if lane==2 else -1,16 if item.effect==Battle.Conveyor.DOUBLE else item.effect)
@@ -666,7 +677,8 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
    var pos:=world(supply_x(lane,row),row)+Vector3.UP*(.1-3.9*(1-lift))
    if stock_goods:
     # Far to near, so nearer machines cover the ones behind.
-    shelf.append([row,item,lane,i,pos])
+    present|=1<<(2*i+side)
+    shelf_positions[2*i+side]=pos
     continue
    if item and item.gem:
     var struck:=clampf(1-(seconds-item.hit_at)/.12,0,1)
@@ -693,12 +705,24 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
    belts[side].set_instance_color(slot,Color.WHITE)
    belts[side].set_instance_custom_data(slot,state)
    counts[side]+=1
- shelf.sort_custom(func(a,b): return a[0]<b[0])
- for entry in shelf:
-  beam_count=stock(wares,entry[1],entry[2],entry[3],entry[4],seconds,beam_count)
+ # Rows move together. Their order changes only on wrap or slot changes.
+ # Rebuild from the original insertion order to preserve equal-depth ties.
+ if present!=shelf_mask or first_row!=shelf_first:
+  shelf_mask=present
+  shelf_first=first_row
+  shelf_order.clear()
+  for slot in ROWS*2:
+   if present & (1<<slot): shelf_order.append(slot)
+  shelf_order.sort_custom(func(a,b): return belt_rows[a>>1]<belt_rows[b>>1])
+ for slot in shelf_order:
+  var lane: int=(slot&1)*2
+  var i: int=slot>>1
+  var item:Battle.Conveyor.Pickup=items.tracks[lane][i]
+  var pos:=shelf_positions[slot]
+  beam_count=stock(wares,item,lane,i,pos,seconds,beam_count)
   wares+=1
-  if entry[1].hp<=0 and entry[2]==0:
-   drop_lid(wares,entry[1],entry[2],entry[4],seconds)
+  if item.hp<=0 and lane==0:
+   drop_lid(wares,item,lane,pos,seconds)
    wares+=1
  beams.visible_instance_count=beam_count
  goods.visible_instance_count=wares
