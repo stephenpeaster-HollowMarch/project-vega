@@ -324,3 +324,5 @@ Notes written inside the game are in the page's list "notes" (NOT "comments"). L
 IDEA FOR STEPHEN (Muse, December 31, research for 128, not a request of his): one shape, one price. Today every trap is the same red barrel and only the number on it says whether it takes a tenth or half of the squad. A bigger, meaner barrel for the big ones would show it from far away. Changes how existing things look, so only after his yes.
 
 IDEA FOR STEPHEN (Muse, December 31, for 96, not a request of his): once per run ONE golden recruit with a name. She or he stands out in the crowd by the shape of the helmet, and the end screen says the name again. People remember one name, not three hundred soldiers.
+
+IDEA FOR STEPHEN (Muse, December 31, for 110, not a request of his): the duel's rings show their own clock in clear stages while time runs out, like the sight in Virtua Cop 2, and look clearly struck the moment they are hit. And the shorter second duel is announced, so it never feels like cheating.
