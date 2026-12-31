@@ -5,7 +5,21 @@ const Battle=preload("res://src/battle.gd")
 func _init():
  call_deferred("run")
 
+const Coins=preload("res://stage/coins.gd")
+
+func check_coin_prefix():
+ for rank in Coins.MANY.size():
+  var many:int=Coins.MANY[rank]
+  var duration:float=Battle.CHEST_PAYS[rank]-(60.0/130*4 if rank==0 else 0.0)
+  assert(Coins.chest_prefix(many,0,duration)==ceili(many*.16))
+  assert(Coins.chest_prefix(many,duration,duration)==many)
+  # Include each coin even at the earliest possible birth with zero jitter.
+  for i in many:
+   var earliest:=0.0 if i<many*.16 else duration*(float(i)/many*.97)
+   assert(Coins.chest_prefix(many,earliest,duration)>i)
+
 func run():
+ check_coin_prefix()
  # Stable ID mapping even when the live queue drops its front ranks.
  var previous:=0
  for row in 128:

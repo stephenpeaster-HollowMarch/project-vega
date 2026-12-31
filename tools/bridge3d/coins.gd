@@ -168,6 +168,14 @@ func fill(b,stage):
   var leave:=maxf(lerpf(Jackpot.CALL-Jackpot.BURST,latest,clampf((1-layer)*.7+.3*rnd(i,10),0,1)),born+flight+.12)
   mesh.set_instance_transform(i,Transform3D(Basis(start,Vector3(born,flight,minf(leave,latest)),Vector3(COIN*lerpf(.92,1.08,rnd(i,11)),rnd(i,12),deep)),rest))
 
+# Keep the whole random burst. Later births have a nonnegative jitter,
+# so the earliest possible birth bounds the prefix needed by both passes.
+const BURST_SHARE:=.16
+const STREAM_SHARE:=.97
+static func chest_prefix(many:int,elapsed:float,duration:float)->int:
+ var fraction:=maxf(BURST_SHARE,(elapsed+.001)/(duration*STREAM_SHARE))
+ return mini(many,ceili(many*fraction))
+
 # Out of the chest: up and over the rim, to both sides, as long as it pays. They
 # pile up left and right of it, and in the end they all fly to her.
 func fill_chest(b,box):
@@ -180,7 +188,7 @@ func fill_chest(b,box):
  var latest:float=Jackpot.hop(b)-first-FLY
  for i in many:
   # A burst when the lid flies up, then an even stream to the last beat.
-  var born:float=.30*rnd(i,5) if i<many*.16 else lasts*(float(i)/many*.97+.03*rnd(i,5))
+  var born:float=.30*rnd(i,5) if i<many*BURST_SHARE else lasts*(float(i)/many*STREAM_SHARE+.03*rnd(i,5))
   var side:=1.0 if rnd(i,6)>.5 else -1.0
   var out:float=box.size*(.62+1.15*pow(rnd(i,7),.8))
   var hill:float=box.size*.30*exp(-pow((out-box.size*1.0)/(box.size*.42),2))*float(i)/many
@@ -229,8 +237,12 @@ func with_chest(b,stage,her:Vector3,box):
   letter.transform=Transform3D((Basis(Vector3.RIGHT,UP,LENS)*Basis(Vector3.UP,.35*sin(age*2.1)+3.0*exp(-chord*6))).scaled_local(Vector3.ONE*132.0/box.metre*maxf(.01,grown)),spot)
   letter.visible=fading<1.1
   box.hold_star(spot,age,grown,1-smoothstep(0,.5,fading))
- var since:float=age-Jackpot.lid_at(b)
- if on and since>=0 and filled!=b.cleared_at: fill_chest(b,box)
+ var first:float=Jackpot.lid_at(b)
+ var since:float=age-first
+ if on and since>=0:
+  if filled!=b.cleared_at: fill_chest(b,box)
+  var count:=chest_prefix(MANY[b.ranks[-1]],since,Jackpot.stop_at(b)-first)
+  if mesh.visible_instance_count!=count: mesh.visible_instance_count=count
  for node in nodes:
   node.visible=on and since>=0 and age<Jackpot.hop(b)+.001
   if not node.visible: continue
