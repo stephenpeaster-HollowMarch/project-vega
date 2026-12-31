@@ -2,7 +2,7 @@ const {chromium}=require('playwright')
 const fs=require('node:fs')
 const path=require('node:path')
 const [root,earlyFile]=process.argv.slice(2)
-const probe=fs.readFileSync(path.join(__dirname,'boot.js'),'utf8')
+const probe=fs.readFileSync(path.join(__dirname,process.env.BOOT_STAGE?'stage/probe.js':'boot.js'),'utf8')
 const early=fs.readFileSync(earlyFile,'utf8')
 const http=require('node:http')
 const server=http.createServer((req,res)=>{
