@@ -60,6 +60,11 @@ def request(call):
 def deliver(call):
     files = (call.get('tool_input') or {}).get('files') or []; book = load('stamps.json') if os.path.exists(at('stamps.json')) else {}
     for f in files:
+        # A film prompt only goes out with the stamp of film_check.py (docs/kling-prompts.md). Any file name, any ending.
+        if os.path.exists(f) and os.path.getsize(f) < 200000 and re.search(r'\.(txt|md|html?|json|rtf|csv)$|/[^./]+$', f, re.I):
+            words = open(f, errors='replace').read()
+            if re.search(r'@Image\s*1', words) and re.search(r'TIMELINE|AVOID|\bShot 1\b|9:16', words) and hashlib.sha256(open(f, 'rb').read()).hexdigest() not in book:
+                raise No('FILM PROMPT NOT CHECKED: %s. Read docs/kling-prompts.md, then film_check.py look, brief to a stranger, pass.' % os.path.basename(f))
         if not re.search(r'\.(jpe?g|png|webp|gif|mp4|webm|mov|zip)$', f, re.I): continue
         if not os.path.exists(f): raise No('Cannot find %s, so it cannot be checked.' % f)
         if hashlib.sha256(open(f, 'rb').read()).hexdigest() not in book: raise No('NOT CHECKED: %s. Run check.py brief, give it to a fresh reviewer, then check.py pass.' % os.path.basename(f))
@@ -79,6 +84,7 @@ def session():
 def remind():
     print('Queue (docs/queue.md), still open: ' + '; '.join('%s %s' % (n, x[:46]) for n, x in queue()) + '. A new request goes to the end of that file, finish what is in work first. Only "front of the line" jumps ahead.')
     print('Questions to Stephen: ALWAYS the pop-up with ready answers, one at a time, recommended first, with its picture or video sent in the step DIRECTLY before it, and only after it really arrived. NEVER a question in the text of a message.')
+    print('FILM PROMPTS (Kling, cutscenes, QTE): read docs/kling-prompts.md completely EVERY time, before writing and before giving one to Stephen. film_check.py look, a stranger, pass. One prompt at a time, copied from the stamped file, with its pictures and the APP settings (length!).')
     print('Art: docs/art-guide.md, the SHORT VERSION before every single picture. No approved view of this state from this side: stop, ask, make the reference. One picture, look, then the next. A fresh reviewer before he sees it. Never say "it is right", say what you see.')
 if __name__ == '__main__':
     mode = sys.argv[1] if len(sys.argv) > 1 else ''

@@ -16,6 +16,10 @@ Everything Stephen asks for is kept in [the queue](docs/queue.md), so nothing is
 3. My own look never counts as the check. Not at small size, not on a contact sheet.
 4. A picture whose POSE or HOLD is wrong is never the start of the next one. One wrong PART may be edited, one part at a time.
 
+## THE KLING RULE (Stephen, December 30). Before EVERY prompt for a cutscene or QTE
+"Please write a permanent rule that you always have to check that instructs you on how to correctly prompt for cutscenes and QTEs using Kling 4.5. Make this something you always check before giving me a prompt to pass over every single time."
+Read [docs/kling-prompts.md](docs/kling-prompts.md) completely, every time. Then `film_check.py look`, a stranger, `film_check.py pass`. Without the stamp a prompt does not go out, not as a file (the lock refuses it) and not pasted into the chat. One prompt at a time, with its pictures and the app settings, the length first.
+
 ## Art
 Read [the art guide](docs/art-guide.md), the short version at its end before every single picture. One list of rules, not four.
 
