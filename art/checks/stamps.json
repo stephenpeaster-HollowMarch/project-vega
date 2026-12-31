@@ -241,5 +241,19 @@
   "prompt": true,
   "file": "prompt.txt",
   "at": "2026-12-31 02:55"
+ },
+ "0d0dbba98abb7fb27e2789f9f16c42db6db39ef9572911f9d3c077cc78f2341f": {
+  "ticket": "film2-cut",
+  "small": [
+   "holds 2: The plate faces us on the red forearm, but only two grey strap stubs show and its right rim has a ragged dark red fringe from painting in.",
+   "dreadnought-breaking 1: Both gold horns, orange eyes and orange face plate are there, but I cannot make out the two small red fins between the horns.",
+   "dreadnought-breaking 9: Shoulder, grey disc, red forearm, collar and cannon can all be found, but the upper arm is squashed by foreshortening and hard to read.",
+   "dreadnought-breaking 11: No hand is drawn, though the knobbly red armour block at the far right end of the elbow could be taken for knuckles when enlarged.",
+   "dreadnought-breaking 13: The dark grey ring pieces and riveted plate stay on the forearm between pod and collar, but the plate looks stuck on and casts no shadow.",
+   "bridge 4: The fortress and its yellow black stripes show above the head, but hardly any red lamps can be seen inside the gate.",
+   "set 1: The added sword reads as a blade under the wires in the first five frames, though it is flat, lights nothing and thins to a sliver in the fifth. The added clamp plate stays in place through the glass frames, but it is smoother than its surroundings with a dark ragged right rim; a viewer of the moving film would hardly notice. Scene and robot agree with the start picture."
+  ],
+  "file": "film2-with-sword.mp4",
+  "at": "2026-12-31 04:06"
  }
 }
