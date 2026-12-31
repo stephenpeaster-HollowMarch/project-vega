@@ -12,6 +12,18 @@ const WARN:=.24 # share of its strength when it starts to blink
 const BLUE:=Color(.36,.80,1.0)
 const AMBER:=Color(1.0,.78,.26)
 const FALLS:=.75
+# Its halves come in from both sides of the bridge along the rail on the road and lock in
+# the middle (Stephen, December 31: nothing shoots up out of a smooth road). Broken, they
+# are drawn back the same way.
+const SLIDES:=.36 # seconds
+const RAILING:=13.2 # nothing of it is seen beyond, in metres
+var parts:=[] # [node, where it stands, which half it belongs to]
+func slide(out:float,knock:float):
+ for part in parts:
+  var x:float=part[1]+part[2]*(1-out)*(RAILING if part[2]<0 else RAILING-first_right)
+  part[0].position.x=x+part[2]*knock
+  part[0].visible=absf(x)<RAILING
+var first_right:=0.0 # the innermost post of the right half
 var root:=Node3D.new()
 var iron:=ShaderMaterial.new()
 var iron_box:=ShaderMaterial.new()
@@ -21,6 +33,7 @@ var down_at:=-100.0
 var stood:=false
 var strength:=0.0
 var ground:=Node3D.new()
+var strip:MeshInstance3D # the shadow of the whole rail
 var shade:=StandardMaterial3D.new()
 var glow:=0.0
 var tint:=BLUE
@@ -37,10 +50,12 @@ func piece(scene:PackedScene,ink:ShaderMaterial,size:float,at:Vector3,turn:=0.0)
  part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  part.transform=Transform3D(Basis(Vector3.UP,turn).scaled(Vector3.ONE*size),at)
  root.add_child(part)
+ parts.append([part,at.x,-1.0 if at.x<.1 else 1.0])
 
 func _init(parent:Node3D,half:float):
  var first:=-half+.75
  var step:=(half-.75)*2/(MANY-1)
+ first_right=first+step*(MANY/2+1)
  light.shader=preload("res://stage/wall_light.gdshader")
  light.render_priority=1
  for i in MANY:
@@ -77,6 +92,8 @@ func _init(parent:Node3D,half:float):
   dark.position=Vector3(first+step*i+.75,.03,.55) if i<MANY else Vector3(.3,.025,.35)
   dark.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   ground.add_child(dark)
+  if i<MANY: parts.append([dark,dark.position.x,-1.0 if i<=MANY/2 else 1.0])
+  else: strip=dark
  parent.add_child(ground)
  ground.hide()
  parent.add_child(root)
@@ -98,13 +115,14 @@ func sync(at:Vector3,left:float,hits:PackedVector4Array,now:float):
  if not root.visible:
   glow=0
   return
- # The pylons come out of the road with a hard stop, then the light runs up.
+ # The halves lock with a hard stop and a shudder, then the light runs up.
  var out:=1.0
  if stood:
-  var t:=clampf((now-up_at)/.34,0,1)
-  out=1-pow(1-t,3)*(1-.9*t)
- else: out=1-smoothstep(.35,1,gone)
- var lit:=smoothstep(.22,.62,now-up_at) if stood else 1-smoothstep(0,.28,gone)
+  out=pow(clampf((now-up_at)/SLIDES,0,1),1.35)
+ else: out=1-pow(clampf((gone-.25)/.75,0,1),1.6)
+ var rang:=now-up_at-SLIDES
+ slide(out,.10*sin(rang*70)*exp(-rang*16) if stood and rang>=0 and rang<.4 else 0.0)
+ var lit:=smoothstep(.34,.66,now-up_at) if stood else 1-smoothstep(0,.28,gone)
  var worn:=0.0
  var share:=.55+.45*smoothstep(0,.8,left)
  if stood and left<WARN:
@@ -114,9 +132,9 @@ func sync(at:Vector3,left:float,hits:PackedVector4Array,now:float):
   share=.72+.28*signf(sin(now*(9+16*t)))*(.4+.6*t)
  tint=BLUE.lerp(AMBER,worn) if stood else AMBER
  glow=lit*share
- root.position=at+Vector3(0,(out-1)*(TALL+.2),0)
+ root.position=at
+ strip.visible=out>=1
  ground.position=at
- shade.albedo_color=Color(1,1,1,out)
  for ink in [iron,iron_box]:
   ink.set_shader_parameter("glow",glow)
   ink.set_shader_parameter("tint",tint)

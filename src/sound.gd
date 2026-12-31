@@ -547,7 +547,13 @@ func listen(b):
  var stands:bool=b.powers.wall>0
  if stands!=seen.get("wall",false):
   seen.wall=stands
-  if b.result=="": play("wall_up" if stands else "wall_down",-2)
+  if b.result=="":
+   play("wall_up" if stands else "wall_down",-2)
+   if stands: seen.locks=b.time+.33
+ # Its two halves lock in the middle.
+ if b.time>=seen.get("locks",INF):
+  seen.locks=INF
+  if stands and b.result=="": play("lock",-1)
  if stands and b.powers.wall<.24*b.Powers.WALL_HP*b.powers.count(b.Powers.BARRICADE):
   var beat:=int(b.time*2.6)
   if beat!=seen.get("wall_beat",-1): play("core_blink",-9,.72)
