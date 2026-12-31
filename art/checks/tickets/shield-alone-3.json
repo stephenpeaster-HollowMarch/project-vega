@@ -1,0 +1,63 @@
+{
+ "scene": "the shield alone, a reference",
+ "purpose": "reference",
+ "his_yes": "Yes, that's right (Recommended): I start with ONE picture: the shield alone",
+ "method": "edit of one part, the lines on the rim",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "shield",
+   "side": "front",
+   "state": ""
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/hold/shield-try2.jpg",
+   "take": "everything: outline, place, size, bands, disc, glass, colours, background",
+   "ignore": "the dark lines on the rim"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/hold/ref-shield-crop.jpg",
+   "take": "only how the edges of the rim glow: thin white lines with a soft cyan glow",
+   "ignore": "the robot, its colours, everything else"
+  }
+ ],
+ "holds": [],
+ "look": [
+  {
+   "what": "whole shield",
+   "picture": [
+    0.05,
+    0.05,
+    0.95,
+    0.95
+   ],
+   "view": "art/bosses/dreadnought/hold/ref-shield-crop.jpg",
+   "there": [
+    0.02,
+    0.02,
+    0.98,
+    0.98
+   ]
+  },
+  {
+   "what": "rim and disc",
+   "picture": [
+    0.05,
+    0.05,
+    0.95,
+    0.5
+   ],
+   "view": "art/bosses/dreadnought/hold/ref-shield-crop.jpg",
+   "there": [
+    0.05,
+    0.03,
+    0.95,
+    0.5
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "Change only ONE thing in the FIRST picture: the thin lines on the rim of the shield. In the first picture the lines between the facets of the rim and round the outside of the rim are dark blue. Make all of them thin, bright white, glowing lines with a narrow soft cyan glow, exactly like the edges of the rim in the SECOND picture. The shield is made of light. The bands and the disc glow white in the same way. Only the one thin line where the glass meets the rim and the bands stays dark blue. Everything else stays exactly as it is in the first picture, line for line: the outline, the place, the size, the lean, the steps in both edges, the five bands, the oval disc with its ring, the even light blue glass, the flat facets, the flat solid pure green #00BA38 background. The glow does not spill onto the green. Take nothing else from the second picture: no robot, no arm, no cannon, nothing behind the glass. Hand drawn cartoon, flat steps of colour, no text."
+}

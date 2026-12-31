@@ -3,7 +3,7 @@
  "purpose": "reference",
  "his_yes": "Yes, that's right (Recommended): I start with ONE picture: the shield alone",
  "method": "exact template cut from the approved view in code, only repainted",
- "tries": 0,
+ "tries": 1,
  "subjects": [
   {
    "who": "shield",
@@ -54,5 +54,6 @@
   }
  ],
  "set": [],
- "prompt": "Repaint this picture cleanly, at the same size and in the same place. It is one energy shield, alone, on a flat green background. Keep its outline exactly as it is, line for line: the shield is NOT symmetrical. Its right edge is straight and upright, its left edge runs slanted down to the right, its top edge rises to the right and is slightly hollow, the small step on the left edge sits lower than the step on the right edge, and the blunt point at the bottom lies right of the middle. Keep the round white disc and the five glowing white bands exactly where they are. Make the drawing crisp: a thick pale cyan rim of clean flat facets with thin white edge lines, dark blue ink lines along the inside of the rim and along both sides of every band, one bold dark blue ink outline round the whole shield. The glass between the bands is one even, clear light blue. Remove every smudge, blurry spot and leftover shape from the rim. Hand drawn cartoon, cel shaded, flat steps of colour, never realistic. The background stays one flat solid pure green #00BA38. Nothing else in the picture, no text."
+ "prompt": "Repaint this picture cleanly, at the same size and in the same place. It is one energy shield, alone, on a flat green background. Keep its outline exactly as it is, line for line: the shield is NOT symmetrical. Its right edge is straight and upright, its left edge runs slanted down to the right, its top edge rises to the right and is slightly hollow, the small step on the left edge sits lower than the step on the right edge, and the blunt point at the bottom lies right of the middle. Keep the round white disc and the five glowing white bands exactly where they are. Make the drawing crisp: a thick pale cyan rim of clean flat facets with thin white edge lines, dark blue ink lines along the inside of the rim and along both sides of every band, one bold dark blue ink outline round the whole shield. The glass between the bands is one even, clear light blue. Remove every smudge, blurry spot and leftover shape from the rim. Hand drawn cartoon, cel shaded, flat steps of colour, never realistic. The background stays one flat solid pure green #00BA38. Nothing else in the picture, no text.",
+ "done": "outline right, edge lines dark instead of glowing white: one part edited in shield-alone-3"
 }
