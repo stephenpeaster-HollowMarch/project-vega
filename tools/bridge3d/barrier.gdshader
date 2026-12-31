@@ -7,14 +7,14 @@ uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
 uniform float gap = 27.0; // from one gate to the next, as built
 uniform vec4 spots[4]; // of each gate: its line on the road, size, floor of the tunnel, how far unfolded
-uniform vec4 states[4]; // lasers on, out in the daylight
+uniform vec4 states[4]; // lasers on, out in the daylight, how much still stands above the road
 varying float lit;
 void vertex() {
  // UV2 is where its post stands: on the road, and folded together in the tunnel.
  int gate = clamp(int(round(-VERTEX.z / gap)), 0, 3);
  vec4 spot = spots[gate];
  float post = mix(UV2.y, UV2.x, spot.w);
- VERTEX = vec3((post + VERTEX.x - UV2.x) * spot.y, VERTEX.y * spot.y + spot.z, spot.x + VERTEX.z + gap * float(gate));
+ VERTEX = vec3((post + VERTEX.x - UV2.x) * spot.y, VERTEX.y * spot.y * states[gate].z + spot.z, spot.x + VERTEX.z + gap * float(gate));
  lit = states[gate].y;
  vec3 cast;
  lamp_here = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);

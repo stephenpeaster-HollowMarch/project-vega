@@ -210,7 +210,8 @@ func line_up(h:Hazards,now:float,here:float):
   var at:float=h.front(now)-h.gap*gate
   if age>=ends:
    spots[gate]=Vector4(at,1,0,1)
-   states[gate]=Vector4(1-smoothstep(here+.6,here+4,at),1,0,0)
+   # Behind her they sink away, so no post stands before the camera (his word).
+   states[gate]=Vector4(1,1,1-smoothstep(here+.6,here+4,at),0)
    continue
   var span:=ends-starts
   var u:=clampf((age-starts)/span,0,1)
@@ -224,7 +225,7 @@ func line_up(h:Hazards,now:float,here:float):
   spots[gate]=Vector4(line_of(row+sunk),lerpf(.70,1,smoothstep(MOUTH_ROW,end,row)),sunk/(45*(.56+(row+sunk-480)*.0017957)),smoothstep(.30,.68,u))
   # They flicker twice before they hold.
   var on:=smoothstep(.72,.90,u)
-  states[gate]=Vector4(on*(1.0 if u>.90 else .35+.65*float(fmod(u*31,1.0)>.45)),day,0,0)
+  states[gate]=Vector4(on*(1.0 if u>.90 else .35+.65*float(fmod(u*31,1.0)>.45)),day,1,0)
 
 # For the painting of the fortress: where across the road its fire burns, and how bright.
 func fire(h:Hazards,now:float)->Vector2:

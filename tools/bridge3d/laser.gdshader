@@ -3,7 +3,7 @@ render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shado
 uniform float clock;
 uniform float gap = 27.0; // from one gate to the next, as built
 uniform vec4 spots[4]; // of each gate: its line on the road, size, floor of the tunnel, how far unfolded
-uniform vec4 states[4]; // lasers on, out in the daylight
+uniform vec4 states[4]; // lasers on, out in the daylight, how much still stands above the road
 uniform bool train; // the train brings its own place, only its shadow is drawn here
 varying vec4 kind;
 varying float on;
@@ -15,7 +15,7 @@ void vertex() {
  if (!train) {
   int gate = clamp(int(round(-VERTEX.z / gap)), 0, 3);
   vec4 spot = spots[gate];
-  VERTEX = vec3((mix(UV2.y, UV2.x, spot.w) + VERTEX.x - UV2.x) * spot.y, VERTEX.y * spot.y + spot.z, spot.x + VERTEX.z + gap * float(gate));
+  VERTEX = vec3((mix(UV2.y, UV2.x, spot.w) + VERTEX.x - UV2.x) * spot.y, VERTEX.y * spot.y * states[gate].z + spot.z, spot.x + VERTEX.z + gap * float(gate));
   on = states[gate].x;
   lit = states[gate].y;
  }
