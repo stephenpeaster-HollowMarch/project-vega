@@ -119,6 +119,7 @@ var lesson=preload("res://src/lesson.gd").new()
 var freeze_view=preload("res://src/freeze_view.gd").new()
 var pending_mark:=-1
 var pending_spot:=-1
+var pending_hornet:=-1
 var pending_hurry:=false # a tap on the chest
 var pending_volley:=-1 # which kind of special soldiers fires together
 var pending_release:=false
@@ -375,6 +376,14 @@ func dev_spawn(what:int):
   12: b.coins=maxi(b.coins,90); b.gate_no=0; b.powers.draw(randi()); b.powers.fair(b.coins,b.stage); b.cleared_at=now-b.rest(); b.stage_from=now+b.GATE_REST; b.boss_at=maxf(b.boss_at,b.stage_from+10)
   13,14,15: b.cores.clear(); b.cores.drop(b,what-13,270,230)
   16,17: b.heavies.join(b,what-16)
+  18:
+   # They belong to the second army: there they fly in at once.
+   if b.stage!=1 or b.boss>0: dev_jump(1,false)
+   b.squadrons=true
+   b.squadron.wave=b.stage
+   b.squadron.flights=0
+   b.squadron.due=b.time+1.0
+   b.stage_from=minf(b.stage_from,b.time)
   _: dev_pickup(what)
 
 func dev_pickup(what:int):
@@ -778,6 +787,8 @@ func _physics_process(dt):
    if place==0 and pending_release: place=Battle.RELEASE+1
    if pending_spot>=0: place=Battle.PLACES+pending_spot+1
    if pending_volley>=0: place=b.heavies.TAP+pending_volley+1
+   if pending_hornet>=0: place=b.squadron.TAP+pending_hornet+1
+   pending_hornet=-1
    if pending_hurry: place=Battle.HURRY+1
    pending_hurry=false
    pending_spot=-1
@@ -792,6 +803,7 @@ func _physics_process(dt):
     if b.cracks>had: shoot_spot()
    elif place==Battle.HURRY+1: b.mark(place-1)
    elif place==b.heavies.TAP+1 or place==b.heavies.TAP+2: b.mark(place-1)
+   elif b.squadrons and place>b.squadron.TAP and place<=b.squadron.TAP+5: b.mark(place-1)
    elif place>0:
     b.mark(place-1)
     var chosen=b.marked_foe()
@@ -1115,6 +1127,12 @@ func steer(pos: Vector2, pressed: bool):
  if pressed and b.shop and not b.showy and b.stage>0 and pos.y>190 and pos.y<400 and jackpot.shown(b)>jackpot.RUN+.3 and jackpot.shown(b)<jackpot.BURST:
   jackpot.skip(b)
   return
+ if in_3d() and pressed and b.squadrons:
+  var i:=hornet_at(pos)
+  if i>=0:
+   pending_hornet=i
+   hold_point=pos
+   return
  if in_3d() and pressed:
   var foe=walker_at(pos)
   if foe:
@@ -1723,6 +1741,55 @@ func sign_at(kind:int,at:Vector2,wide:float,turn:float,tint:Color,flat:=1.0):
  draw_set_transform(at,turn,Vector2(wide/512,wide/512*flat))
  draw_texture_rect_region(SIGN,Rect2(-256,-256,512,512),Rect2(kind%2*512,kind/2*512,512,512),tint)
  draw_set_transform(Vector2.ZERO)
+# The hornet squadron: the wide ring closes, gold, orange, red. Tapped in time
+# her whole squad fires at it.
+func hornet_at(pos:Vector2)->int:
+ var s=b.squadron
+ var found:=-1
+ var near:=74.0
+ for i in s.size():
+  if not s.is_open(i,b.time): continue
+  var gap:=pos.distance_to(battlefield.hornet_screen(b,i))
+  if gap<near:
+   near=gap
+   found=i
+ return found
+var hornets_heard:=[]
+func draw_hornets():
+ var s=b.squadron
+ if not b.squadrons or not s.on(b.time) or not battlefield: return
+ for i in s.size():
+  var age:float=b.time-s.opens(i)
+  var at:Vector2=battlefield.hornet_screen(b,i)
+  if s.shot[i]>=0:
+   var h:float=b.time-s.shot[i]
+   var k:=int(h*26)
+   if k<16: draw_texture_rect_region(battlefield.BURST,Rect2(at-Vector2.ONE*lerpf(80,118,clampf(h/.2,0,1)),Vector2.ONE*2*lerpf(80,118,clampf(h/.2,0,1))),Rect2(k%4*256,k/4*256,256,256),Color(1,1,1,1-smoothstep(.45,.62,h)))
+   if h<.24: sign_at(3,at,lerpf(70,170,clampf(h/.09,0,1)),h*.7+i,Color(1,1,1,1-smoothstep(.08,.24,h)))
+  elif s.bombs[i]>=0:
+   var h:float=b.time-s.bombs[i]
+   if h<.22: sign_at(0,at,82*(1+h),0,Color(1,.26,.22,1-h/.22))
+  elif age>=0:
+   var left:float=s.left(i,b.time)
+   var tint:=Color.WHITE if left>.5 else Color(1,.62,.30) if left>.25 else Color(1,.26,.22)
+   tint.a=smoothstep(0,.07,age)
+   sign_at(0,at,82*(1+2.2*pow(1-clampf(age/.22,0,1),2)),sin(b.time*3)*.2,tint)
+   if age>.14: sign_at(1,at,82*(.60+1.25*left),0,tint)
+ # What it does is heard, once each.
+ var now:=[s.began]
+ for i in s.size(): now.append(4 if s.landed[i] else 3 if s.bombs[i]>=0 else 2 if s.shot[i]>=0 else 1 if b.time>=s.opens(i) else 0)
+ if hornets_heard.size()!=now.size() or hornets_heard[0]!=now[0]: hornets_heard=[s.began]+range(s.size()).map(func(_i): return 0)
+ for i in range(1,now.size()):
+  if now[i]==hornets_heard[i]: continue
+  match now[i]:
+   1: sound.play("lock",-7,1.15+.08*i)
+   2:
+    sound.play("cannons",-5,1.25)
+    sound.play("crunch",-3,1.1)
+   3: sound.play("tick",-2,.5)
+   4: sound.play("boom",-1,.95)
+ hornets_heard=now
+
 # A ring on the road where she is going, gone when she is there.
 func draw_step():
  var age:float=b.time-step_at
@@ -2711,6 +2778,7 @@ func _draw():
  if playing and b.result=="" and in_3d():
   draw_threat_marks()
   draw_step()
+  draw_hornets()
   if not choosing_gate(): draw_marks()
   draw_switch()
   draw_line_alarm()

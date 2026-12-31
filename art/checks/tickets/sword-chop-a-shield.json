@@ -1,0 +1,67 @@
+{
+ "scene": "the sword fight in the game, shield whole",
+ "purpose": "film",
+ "method": "filmed between two key poses put together from approved parts",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "shield",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sword-keys/chop-up-shield.jpg",
+   "take": "the first picture, exactly",
+   "ignore": "nothing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sword-keys/chop-rest-shield.jpg",
+   "take": "the pose at the end",
+   "ignore": "nothing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "take": "his design, the arm at the right of the picture",
+   "ignore": "the gray background, the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "changes with the blow",
+   "in_front": "nothing",
+   "behind": "background, his legs, in the sweep the lower shield"
+  },
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm (right in the picture)",
+   "touches": "the round red collar",
+   "points": "to the left side of the picture",
+   "in_front": "the glass covers its rear half",
+   "behind": "his belly and right thigh"
+  },
+  {
+   "thing": "clamp",
+   "carried_by": "the left forearm, between pod and collar",
+   "touches": "the red forearm all round",
+   "points": "its round plate faces us",
+   "in_front": "the disc of the shield",
+   "behind": "the red forearm"
+  },
+  {
+   "thing": "shield",
+   "carried_by": "the clamp on the left forearm (right in the picture)",
+   "touches": "its disc lies on the round plate of the clamp",
+   "points": "its broad face toward us",
+   "in_front": "only the sword in the sweep",
+   "behind": "clamp, forearm, chest and left leg"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Hand-drawn 2D anime, cel shading, bold ink outlines, crimson red war robot with golden horns. Locked camera, no zoom, no pan, no cut. The background stays one flat pure green, no floor, no shadow, no dust, no text. From high above his head he lowers his plasma sword arm in one fast movement, outward on the left side of the picture and down, never across his body, until he stands calm and upright exactly as in the reference picture of the resting pose: the sword points down and to the left. He holds this pose until the end. His other arm, at the right side of the picture, NEVER leaves its place: the red forearm lies across the front of his body and carries the tall see-through blue energy shield with its white bands, the round disc on the clamp, the short brown cannon end sticks out at the left edge of the shield. Forearm, cannon and shield move only as one solid piece together with his chest. The shield keeps its exact shape, size and bands in every frame."
+}

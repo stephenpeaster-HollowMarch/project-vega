@@ -257,6 +257,7 @@ func run():
   ref.one_ward=game.b.one_ward
   ref.grabs=game.b.grabs
   ref.duels=game.b.duels
+  ref.squadrons=game.b.squadrons
   var checkpoints=0
   var stands=[]
   for i in 7200:
@@ -312,6 +313,7 @@ func run():
   replay.one_ward=ref.one_ward
   replay.grabs=ref.grabs
   replay.duels=ref.duels
+  replay.squadrons=ref.squadrons
   var tick=0
   for code in game.history:
    replay.lane=(code-48)%3

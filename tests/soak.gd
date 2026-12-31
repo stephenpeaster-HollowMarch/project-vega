@@ -35,6 +35,7 @@ func _init():
   b.one_ward=n%3!=0
   b.grabs=n%5!=1
   b.duels=n%4>1
+  b.squadrons=n%3==1
   if b.elites:
    b.recruits=12
    b.heavies.join(b,0,1+n%3)

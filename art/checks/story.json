@@ -30,5 +30,11 @@
  },
  "the blue soldier from behind, a reference": {
   "soldier": ""
+ },
+ "the sword fight in the game, shield whole": {
+  "dreadnought": "shield"
+ },
+ "the sword fight in the game, after the shield is broken": {
+  "dreadnought": "bare"
  }
 }

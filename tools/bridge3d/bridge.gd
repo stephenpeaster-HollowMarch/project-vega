@@ -1288,6 +1288,7 @@ func _ready():
  first_army=march.get_shader_parameter("sheet")
  wrecks=preload("res://stage/wreck.gd").new(self,first_army)
  troops=preload("res://stage/troops.gd").new(self,siege.batch.mesh)
+ hornets=preload("res://stage/hornets.gd").new(self,siege.batch.mesh,mines.mesh)
  thresher=preload("res://stage/thresher.gd").new(self,BOSS_HEIGHT)
  yard=preload("res://stage/yard.gd").new(self,siege,thresher)
  var ring:=TorusMesh.new()
@@ -1995,6 +1996,11 @@ func foe_height(foe,head:bool)->float:
 
 var lit_foe:=-1
 var lit_power:=0.0
+var hornets
+func hornet_screen(b:Battle,i:int)->Vector2:
+ var p:Vector3=hornets.body(b,i)
+ return on_glass(actor_world(p.x,p.y)+Vector3.UP*p.z)
+
 func sync_threats(b:Battle):
  var used:=[0,0]
  troops.dress(b.stage,march,wrecks.paint,first_army)
@@ -2162,6 +2168,7 @@ func sync(b:Battle,x:float,formation):
  pose_boss(b)
  shade_boss(b)
  siege.lights_clock(b.time)
+ hornets.sync(b,actor_world,siege)
  if titan: siege.sync(b,actor_world,titan,boss.scale.x)
  barrier.burn(siege,b.time)
  blow_up(b)
@@ -2175,7 +2182,7 @@ func sync(b:Battle,x:float,formation):
   for layer in [power.behind,power.before,power.floor_marks]: layer.visible_instance_count=0
  lamps.sync(b,self,her_muzzle(b))
  brass.tick(b.time)
- siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint,barrier.paint]+barrier.steel+([thresher.paint] if thresher else [])+coins.inks()+brass.inks+troops.inks+([sword.paint] if sword else []))
+ siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint,barrier.paint]+barrier.steel+([thresher.paint] if thresher else [])+coins.inks()+brass.inks+troops.inks+hornets.inks()+([sword.paint] if sword else []))
  brace_squad(b,t)
  var hole:=world(270,b.WELL_ROW)
  march.set_shader_parameter("well",Vector4(hole.x,5.2,hole.z,preload("res://src/well.gd").opening(b)))
