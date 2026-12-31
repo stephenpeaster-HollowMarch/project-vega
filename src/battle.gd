@@ -486,7 +486,11 @@ const GATE_AT:=6.0
 # First the knockout, then a slow celebration.
 const CHEER_REST:=6.6
 const REFILL:=2.5 # the belts fill again just before the next wave
-func rest()->float: return (CHEER_REST if fierce else 0.0)+((SHOW_REST if payout else SHOP_REST) if shop else 0.0)+(CHEST_MORE[ranks[-1]] if showy and shop and not ranks.is_empty() else 0.0)
+func rest()->float: return rest_before()+(barracks.LASTS if hires and shop and fierce else 0.0)
+func rest_before()->float: return (CHEER_REST if fierce else 0.0)+((SHOW_REST if payout else SHOP_REST) if shop else 0.0)+(CHEST_MORE[ranks[-1]] if showy and shop and not ranks.is_empty() else 0.0)
+# Special soldiers for coins. Off for older recordings and until he has seen it.
+var hires:=false
+var barracks:=preload("res://src/barracks.gd").new()
 # The treasure chest after a boss (docs/payout.md, Stephen, December 30). It
 # falls from the sky, a tap opens it, and the better the rank the longer and
 # brighter it pays. A tap shortens the real waiting, not only the picture.
@@ -506,8 +510,9 @@ func hurry():
  if age>=3.25 and age<CHEST_LANDS-.5: to=CHEST_LANDS-.5
  elif age>=CHEST_LANDS+.25 and age<CHEST_OPENS: to=CHEST_OPENS
  elif age>=CHEST_POPS+.5 and age<CHEST_POPS+CHEST_PAYS[ranks[-1]]: to=CHEST_POPS+CHEST_PAYS[ranks[-1]]
- if to<0: return
- var won:=to-age
+ if to>=0: skip(to-age)
+
+func skip(won:float):
  cleared_at-=won
  stage_from-=won
  boss_at-=won
@@ -538,7 +543,7 @@ const SHOW_REST:=2.5
 const ROWS:=[1,2,3]
 const ROW_TIME:=6.0
 const PURSE:=[160,110,80,50] # for S, A, B and C
-func rows()->int: return ROWS[mini(stage,2)] if shop else 1
+func rows()->int: return 1 if hires else ROWS[mini(stage,2)] if shop else 1
 func since_row()->float: return since_clear()-gate_no*ROW_TIME
 func price(at:int)->int: return powers.price(powers.offers[at],stage) if shop else 0
 func can_pay(at:int)->bool: return price(at)<=coins
@@ -1192,6 +1197,9 @@ func mark(index:int):
  if elites and index>=heavies.TAP and index<heavies.TAP+2:
   heavies.volley(self,index-heavies.TAP)
   return
+ if hires and index>=barracks.TAP and index<barracks.TAP+3:
+  barracks.tap(self,index-barracks.TAP)
+  return
  if squadrons and index>=squadron.TAP and index<squadron.TAP+5:
   squadron.hit(self,index-squadron.TAP)
   return
@@ -1420,6 +1428,7 @@ func hit_pickup(damage:int):
  elif item.hp==0:
   var before:=recruits
   recruits=item.total(before,cap())
+  if item.special>=0: heavies.join(self,item.special)
   gained=recruits-before
   opened=fired_lane==2
   if opened: cache_number+=1
@@ -1703,6 +1712,9 @@ func tick(dt: float):
  if drops: cores.tick(self,dt)
  if elites: heavies.tick(self,dt)
  if squadrons: squadron.tick(self)
+ if hires:
+  barracks.tick(self)
+  belt.inside=barracks.inside if barracks.owned() else Callable()
  # Overdrive or a weapon core: no runner gets past her fire.
  if fair and hero==Hero.VEGA and boost>0 or bites and cores.arm>=0:
   for foe in foes.active.duplicate():

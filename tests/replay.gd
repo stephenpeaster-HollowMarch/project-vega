@@ -45,6 +45,7 @@ func _init():
   b.grabs=record.state.get("grabs",false)
   b.duels=record.state.get("duels",false)
   b.squadrons=record.state.get("squadrons",false)
+  b.hires=record.state.get("hires",false)
   b.unbeaten=record.state.get("unbeaten",false)
   b.invincible=record.state.get("invincible",false)
   if int(record.state.get("opening",0))>0: b.open_run(int(record.state.opening)==1)

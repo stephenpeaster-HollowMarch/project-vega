@@ -100,6 +100,7 @@ func did(g,row:Array,foes:int,was:bool):
   "invincible": assert(b.invincible==g.dev.invincible)
   "unbeaten": assert(g.dev.no_defeat!=was and b.unbeaten==g.dev.no_defeat)
   "fall": assert(b.health==0 and b.result=="Vega fell")
+  "recruit": assert(b.hires and b.barracks.open(b) or b.time-b.cleared_at>b.rest_before()-1)
   "chest": assert(b.showy and b.ranks[-1]==row[3] and b.chest_age()>=0 and b.chest_age()<b.CHEST_LANDS)
   "move","hive","yard": assert(b.preview and b.only_move==row[3] and b.stage=={"move":0,"hive":1,"yard":2}[row[2]])
   "sword": assert(b.go_soon and b.stage==0)

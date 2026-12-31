@@ -315,3 +315,4 @@ Notes written inside the game are in the page's list "notes" (NOT "comments"). L
     - THE DUEL: "Yes, put it live" (pop-up, December 31).
     - THE NIGHT (Stephen, December 31, about 2:50 AM): "Going to bed. Please work through the nite, leverage CodeX and Metatron. Work through as many items as you can." The stop is lifted. Order: put the duel live, Relay and Codex's finished work, then the open items that need no word from him, and concept pictures ready for his morning.
     - LIVE December 31, 2:28 AM: the duel (110), canisters (127), warm boss films (98). Version 1798702076-1256. He plays it next: rhythm of the rings, sound, length of the win film.
+128. TRAPS NEVER COST HEALTH (Stephen, in the chat, December 31, about 3:05 AM): "Make it so traps never damage your health. They just take away varying degrees and numbers of troops."

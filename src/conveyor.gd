@@ -21,6 +21,8 @@ class Pickup:
  var hp:=0
  var maximum:=0
  var effect:=0
+ # A special soldier rides along: 0 laser, 1 mortar.
+ var special:=-1
  var blocked:=false
  # A trap costs squad members when shot, and nothing when left alone.
  var trap:=false
@@ -64,6 +66,7 @@ class Pickup:
 var tracks:=[[],[],[]]
 var focus:Array[Pickup]=[null,null,null]
 var last_hit:Pickup
+var inside:=Callable() # which packs hold a special soldier
 var smart_targets:=true
 # Assault rules price each untouched item from the squad's current damage per
 # shot, so a snowballing squad never finds rewards at beginner prices. The
@@ -246,6 +249,8 @@ func advance(seconds:float,squad:int):
    if closed and not easing and (lane==0 or item.effect>0 or item.effect==DOUBLE) and (lap*ROWS+i+lane*2)%aid!=0: item.hp=0
    if closed and no_heal and item.effect==HEAL: item.hp=0
    if not closed and not easing and not item.trap and not comes(lap*ROWS+i+(5 if lane==2 else 0),seconds,item.effect): item.hp=0
+   item.special=-1
+   if inside.is_valid() and lane==0 and item.hp>0 and not item.trap and not item.gem: item.special=inside.call(lap*ROWS+i)
    item.hit_at=-10
    item.broken_at=-10
    if empty: item.hp=0

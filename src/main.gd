@@ -120,6 +120,8 @@ var freeze_view=preload("res://src/freeze_view.gd").new()
 var pending_mark:=-1
 var pending_spot:=-1
 var pending_hornet:=-1
+var pending_hire:=-1
+var barracks_view:=preload("res://src/barracks_view.gd").new()
 var pending_hurry:=false # a tap on the chest
 var pending_volley:=-1 # which kind of special soldiers fires together
 var pending_release:=false
@@ -297,6 +299,15 @@ func dev_choice(what:String,value:int):
    finish_time=0
   "spawn": dev_spawn(value)
   "chest": dev_chest(value)
+  "recruit":
+   # Right behind the chest, with a full purse.
+   dev_chest(0)
+   b.hires=true
+   b.stage_from=b.cleared_at+b.GATE_REST+b.rest()
+   b.boss_at=b.stage_from+b.wave_length()
+   b.skip(b.rest_before()-(b.time-b.cleared_at)-.3)
+   b.coins=300
+   b.new_row()
   "film":
    dev_jump(0,true)
    b.second_wind=false
@@ -788,6 +799,8 @@ func _physics_process(dt):
    if pending_spot>=0: place=Battle.PLACES+pending_spot+1
    if pending_volley>=0: place=b.heavies.TAP+pending_volley+1
    if pending_hornet>=0: place=b.squadron.TAP+pending_hornet+1
+   if pending_hire>=0: place=b.barracks.TAP+pending_hire+1
+   pending_hire=-1
    pending_hornet=-1
    if pending_hurry: place=Battle.HURRY+1
    pending_hurry=false
@@ -803,6 +816,14 @@ func _physics_process(dt):
     if b.cracks>had: shoot_spot()
    elif place==Battle.HURRY+1: b.mark(place-1)
    elif place==b.heavies.TAP+1 or place==b.heavies.TAP+2: b.mark(place-1)
+   elif b.hires and place>b.barracks.TAP and place<=b.barracks.TAP+3:
+    var had:Array=b.barracks.bought.duplicate()
+    b.mark(place-1)
+    if b.barracks.bought!=had:
+     sound.play("cheering",-5,1.1)
+     sound.play("lock",-3,1.4)
+    elif place==b.barracks.TAP+3: sound.play("ui_move",-6,.9)
+    else: sound.play("ui_back",-6,.8)
    elif b.squadrons and place>b.squadron.TAP and place<=b.squadron.TAP+5: b.mark(place-1)
    elif place>0:
     b.mark(place-1)
@@ -1126,6 +1147,14 @@ func steer(pos: Vector2, pressed: bool):
   return
  if pressed and b.shop and not b.showy and b.stage>0 and pos.y>190 and pos.y<400 and jackpot.shown(b)>jackpot.RUN+.3 and jackpot.shown(b)<jackpot.BURST:
   jackpot.skip(b)
+  return
+ if in_3d() and b.barracks.open(b):
+  if pressed: pending_hire=barracks_view.hit(b,pos)
+  hold_point=pos
+  return
+ if in_3d() and pressed and b.elites and barracks_view.volley_at(b,pos)>=0:
+  if b.heavies.ready(barracks_view.volley_at(b,pos)): pending_volley=barracks_view.volley_at(b,pos)
+  hold_point=pos
   return
  if in_3d() and pressed and b.squadrons:
   var i:=hornet_at(pos)
@@ -2805,6 +2834,7 @@ func _draw():
   knock.draw_hero(self,b.time,display_font)
   battlefield.hurt_for=b.time-knock.at if knock.direct else -1.0
   draw_buttons()
+  if b.elites: barracks_view.buttons(self,b)
   draw_gates()
   # Nothing hangs in front of him while his weak spots are open.
   if not b.aiming() and battlefield.near_him<.2:
@@ -2812,6 +2842,7 @@ func _draw():
    draw_milestone()
   draw_rank()
   if b.shop: jackpot.draw(self,b,battlefield.on_glass(battlefield.actor_world(x,battlefield.row)+Vector3.UP*2.9) if in_3d() else Vector2(270,560),choosing_gate())
+  barracks_view.draw(self,b,jackpot,display_font,Tall.spare)
   show_lesson()
   draw_shell_warning()
  else:

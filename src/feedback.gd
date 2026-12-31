@@ -208,6 +208,7 @@ func describe(game)->Dictionary:
   state.grabs=b.grabs
   state.duels=b.duels
   state.squadrons=b.squadrons
+  state.hires=b.hires
   state.unbeaten=b.unbeaten
   state.invincible=b.invincible
   state.opening=b.opened_as
