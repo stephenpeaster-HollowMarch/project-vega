@@ -40,17 +40,18 @@ expect('14 asking for the state of a job', 'yes', hook('request', 'mcp__Rfab__ap
 pic = root + '/p.jpg'; open(pic, 'wb').write(b'x'); expect('15 a picture without a stamp to Stephen', 'NO', hook('deliver', 'SendUserFile', {'files': [pic]}), 'NOT CHECKED')
 expect('15 a text file to Stephen', 'yes', hook('deliver', 'SendUserFile', {'files': [root + '/a.md']}))
 # film prompts (docs/kling-prompts.md)
-film = root + '/film.txt'; open(film, 'w').write(open(REAL + '/art/bosses/duel/films/1-charge/prompt.txt').read())
+film = root + '/film.txt'; open(film, 'w').write(open(REAL + '/art/bosses/duel/films/template.txt').read())
 expect('20 a film prompt without a stamp', 'NO', hook('deliver', 'SendUserFile', {'files': [film]}), 'FILM PROMPT')
 def look(change=lambda x: x, review=None):
-    open(film, 'w').write(change(open(REAL + '/art/bosses/duel/films/1-charge/prompt.txt').read())); a = ['look', film]
+    open(film, 'w').write(change(open(REAL + '/art/bosses/duel/films/template.txt').read())); a = ['look', film]
     if review is not None: json.dump(review, open(root + '/fr.json', 'w')); a = ['pass', film, root + '/fr.json']
     r = subprocess.run([sys.executable, HERE + '/film_check.py', *a], capture_output=True, text=True, env=env); return ('yes' if r.returncode == 0 else 'NO'), r.stdout + r.stderr
 expect('20 no word about music', 'NO', look(lambda x: x.replace('Music:', 'Tune:')), 'Music')
 expect('20 no word about watermarks', 'NO', look(lambda x: x.replace('watermarks, ', '')), 'watermarks')
-expect('20 another length than the timeline', 'NO', look(lambda x: x.replace('One 5-second', 'One 30-second')), 'FORMAT says')
-expect('20 a gap in the timeline', 'NO', look(lambda x: x.replace('0.5-1.0 s:', '0.8-1.0 s:')), 'gap')
-expect('20 no pace', 'NO', look(lambda x: x.replace('PACE\n', 'MOOD\n')), 'PACE')
+expect('20 another length than the timeline', 'NO', look(lambda x: x.replace('5 seconds, vertical', '30 seconds, vertical')), 'first line says')
+expect('20 a gap in the timeline', 'NO', look(lambda x: x.replace('(0.5-1 seconds)', '(0.8-1 seconds)')), 'gap')
+expect('20 no concept', 'NO', look(lambda x: x.replace('(Video Concept)', '(Mood)')), 'Video Concept')
+expect('20 a beat without the camera', 'NO', look(lambda x: x.replace('The camera jolts with the blow.', '')), 'camera')
 seen = {'pictures': ['picture %d seen from high above, all of it' % i for i in range(3)], 'beats': ['beat %d shows him running at the camera' % i for i in range(5)]}
 expect('20 a review that found a visible fault', 'NO', look(review=dict(seen, faults=[{'grade': 'visible', 'quote': 'q', 'why': 'w', 'instead': 'i'}])), 'visible')
 expect('20 a review that skipped the beats', 'NO', look(review={'pictures': seen['pictures'], 'beats': [], 'faults': []}), 'beat')

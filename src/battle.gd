@@ -75,6 +75,9 @@ var drew_blade:=false
 # A trap in her lane always hurts, fewer of them can be bought, and a weapon core
 # takes runners down by itself. Off for older recordings.
 var bites:=false
+# Stephen, December 31: traps never cost health, only soldiers, some few, some
+# many. Off for older recordings.
+var mild:=false
 func armored()->bool: return warding() if warded else fair and swords() and not drew_blade
 func tank_fell(foe):
  if drops: cores.fall(self,foe.x,foe.y)
@@ -545,7 +548,16 @@ const ROW_TIME:=6.0
 const PURSE:=[160,110,80,50] # for S, A, B and C
 func rows()->int: return 1 if hires else ROWS[mini(stage,2)] if shop else 1
 func since_row()->float: return since_clear()-gate_no*ROW_TIME
-func price(at:int)->int: return powers.price(powers.offers[at],stage) if shop else 0
+func price(at:int)->int:
+ if not shop: return 0
+ var full:int=powers.price(powers.offers[at],stage)
+ # Behind the barracks stands one gate only: its cheapest power is hers for what is left.
+ if hires and full>coins and at==cheapest() and range(3).all(func(i): return powers.price(powers.offers[i],stage)>coins): return coins
+ return full
+func cheapest()->int:
+ var best:=0
+ for i in 3: if powers.price(powers.offers[i],stage)<powers.price(powers.offers[best],stage): best=i
+ return best
 func can_pay(at:int)->bool: return price(at)<=coins
 func new_row():
  powers.disarms=bites and level!=Level.EASY
@@ -1411,7 +1423,7 @@ func spring(item,at_lane:int):
  trap_hit=time
  foes.burst(5 if item.deadly else 4,at,item.y,time,true)
  hurt(item.cost,at)
- if (item.deadly or item.bites) and recruits+casualties>0: wound()
+ if not mild and (item.deadly or item.bites) and recruits+casualties>0: wound()
 
 func hit_pickup(damage:int):
  var item:=belt.hit(fired_lane,damage,time)
@@ -1669,6 +1681,7 @@ func tick(dt: float):
    var from:=prologue if stage==0 else stage_from
    belt.thin_out(SPARSE[mini(stage,2)],from,from+wave_length()*FULL_BELTS)
   belt.bites=bites
+  belt.mild=mild
   belt.share=powers.trap_share()
   belt.advance(time,recruits)
   if bites:

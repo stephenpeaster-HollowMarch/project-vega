@@ -77,7 +77,8 @@ func goal(b:Battle,scene)->Vector3:
 func sync(b:Battle,scene,t:float):
  used=0
  if b.elites:
-  beams(b,scene,t)
+  if b.heavies.sweeping(t): sweep(b,scene,t)
+  else: beams(b,scene,t)
   shells(b,scene,t)
  batch.visible_instance_count=used
 
@@ -104,6 +105,49 @@ func beams(b:Battle,scene,t:float):
  if out<1: return
  flat(to+LENS*.3+UP*.35,(1.7+.25*h.count[0])*(.88+.2*absf(sin(t*23))),.25*sin(t*17),2)
  scene.lamps.extra.append([to+LENS,6.0,.9*full,Color(.35,.82,1),1.0])
+
+# All lasers together: their beams meet in one ball of light over the squad, and
+# out of it one huge beam sweeps the whole road, there and back.
+var seared:=-10.0
+func sweep(b:Battle,scene,t:float):
+ var h=b.heavies
+ var age:float=t-h.volley_at[Heavies.LASER]
+ if seared<h.volley_at[Heavies.LASER]: seared=h.volley_at[Heavies.LASER]+Heavies.SWEEP_IN
+ var tips:=[]
+ for k in h.count[0]: if PLACES[0][k]<b.recruits: tips.append(tip(scene,0,k))
+ if tips.is_empty(): return
+ var heart:=Vector3.ZERO
+ for one in tips: heart+=one/tips.size()
+ heart+=Vector3(0,3.2,-1.2)
+ var grown:=smoothstep(0,Heavies.SWEEP_IN,age)
+ var fades:=1-smoothstep(Heavies.SWEEP-.22,Heavies.SWEEP,age)
+ for one in tips:
+  var way:Vector3=heart-one
+  var long:=way.length()
+  put(Basis(way,LENS.cross(way/long).normalized()*.9*fades,LENS),one+way*.5,Color(0,long/9.0,fposmod(t*3.4,1.0),.10))
+  flat(one+LENS*.2,1.3*fades,t*2,1)
+ flat(heart+LENS*.5,(1.0+3.4*grown+.4*sin(t*47))*fades,t*1.7,1)
+ flat(heart+LENS*.6,(.8+3.0*grown)*(.9+.2*absf(sin(t*29)))*fades,-t*2.3,2)
+ scene.lamps.extra.append([heart,16.0,1.5*grown*fades,Color(.35,.82,1),1.0])
+ if age<Heavies.SWEEP_IN: return
+ var out:=clampf((age-Heavies.SWEEP_IN)/.10,0,1)
+ var line:float=h.sweep_x(t)
+ var end:Vector3=scene.boss.position+Vector3.UP*scene.BOSS_HEIGHT*scene.boss.scale.x*.55+LENS*1.4 if b.boss>0 else scene.foe_world(line,205)+Vector3.UP*2.2
+ var whole:Vector3=(end-heart)*out
+ var far:=whole.length()
+ var along:=whole/far
+ var side:=LENS.cross(along).normalized()
+ var throb:=1+.07*sin(t*39)
+ for part in [[15.0,.40,2.1],[9.0,1.0,4.3],[4.8,1.0,6.0]]:
+  put(Basis(whole,side*part[0]*throb*fades,LENS),heart+whole*.5+LENS*.1*part[2],Color(0,far/22.0,fposmod(t*part[2],1.0),.03),Color(1,1,1,part[1]))
+ if out<1: return
+ flat(end+LENS*.8,(17.0+2.4*sin(t*33))*fades,.3*sin(t*19),2)
+ scene.lamps.extra.append([end+LENS*2,15.0,1.6*fades,Color(.35,.82,1),1.0])
+ # What it touches on the road goes up behind it.
+ if b.boss<=0 and t-seared>.13 and fades>.5:
+  seared=t
+  var row:=lerpf(250,470,fposmod(t*7.31,1.0))
+  scene.siege.burst(scene.foe_world(line,row)+Vector3.UP*.3,t,5.2)
 
 func shells(b:Battle,scene,t:float):
  for shell in b.heavies.shells:

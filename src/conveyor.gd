@@ -31,7 +31,9 @@ class Pickup:
  # With a full squad, soldiers have nowhere to go, so the item pays score.
  var gem:=false
  var bites:=false
+ var mild:=false
  var cost:=0
+ var harm:=1.0
  var skill_percent:=25
  var lap:=-1
  var hit_at:=-10.0
@@ -46,7 +48,7 @@ class Pickup:
 
  func caption()->String:
   if gem: return "+%d PTS"%points()
-  if trap: return "−%d  −1 HP"%cost if deadly or bites else "−%d"%cost
+  if trap: return "−%d"%cost if mild or not (deadly or bites) else "−%d  −1 HP"%cost
   if blocked:
    match effect:
     DOUBLE: return "×2 EMPTY"
@@ -65,6 +67,8 @@ class Pickup:
 
 var tracks:=[[],[],[]]
 var focus:Array[Pickup]=[null,null,null]
+var mild:=false # traps cost soldiers only, from a few to very many
+const HARM:=[.55,1.0,1.7,.8,2.4,1.3]
 var last_hit:Pickup
 var inside:=Callable() # which packs hold a special soldier
 var smart_targets:=true
@@ -242,6 +246,8 @@ func advance(seconds:float,squad:int):
     if item.effect==HEAL or closed or peaceful or easing or thinned(turn): item.trap=false
     item.deadly=item.trap and turn%3==0
     item.bites=item.trap and bites
+    item.mild=mild
+    item.harm=HARM[(turn*5+lap)%HARM.size()] if mild else 1.0
    item.maximum=(1+item.effect*2 if lane==0 else ARMOR[i])
    item.hp=item.maximum if squad<most or maxed else 0
    item.gem=maxed and pays(item)
@@ -266,7 +272,7 @@ func price(item:Pickup,lane:int,i:int,squad:int):
 func apply_price(item:Pickup,lane:int,i:int,squad:int):
  if item.trap:
   # A brief stray burst is forgiven. Standing there is not.
-  item.cost=roundi(trap_cost(squad,trap_scale)*(1.25 if item.deadly else 1.0))
+  item.cost=maxi(1,roundi(trap_cost(squad,trap_scale)*(1.25 if item.deadly else 1.0)*item.harm))
   item.maximum=TRAP_SHOTS*(1+mini(squad,4)+maxi(0,squad-4)/4)
   item.hp=item.maximum
   return

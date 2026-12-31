@@ -209,6 +209,7 @@ func begin_run():
  b.one_ward=b.fierce
  b.grabs=b.fierce
  b.duels=b.fierce
+ b.mild=b.fierce
  b.unbeaten=dev.no_defeat
  b.invincible=dev.invincible
  if battlefield: battlefield.follow(270,10)
@@ -726,6 +727,7 @@ func select(index: int):
  b.one_ward=b.fierce
  b.grabs=b.fierce
  b.duels=b.fierce
+ b.mild=b.fierce
  b.unbeaten=dev.no_defeat
  b.invincible=dev.invincible
  playing = false
@@ -2843,6 +2845,7 @@ func _draw():
   draw_rank()
   if b.shop: jackpot.draw(self,b,battlefield.on_glass(battlefield.actor_world(x,battlefield.row)+Vector3.UP*2.9) if in_3d() else Vector2(270,560),choosing_gate())
   barracks_view.draw(self,b,jackpot,display_font,Tall.spare)
+  if b.barracks.open(b): jackpot.purse(self,b,b.time-b.cleared_at)
   show_lesson()
   draw_shell_warning()
  else:

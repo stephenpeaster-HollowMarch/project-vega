@@ -2,11 +2,11 @@
 
 Stephen, December 30: "Please write a permanent rule that you always have to check that instructs you on how to correctly prompt for cutscenes and QTEs using Kling 4.5. Make this something you always check before giving me a prompt to pass over every single time."
 
-The proven example is `art/bosses/duel/films/1-charge/prompt.txt`. His words about its film: "It turned out much better." Start every new prompt from it (`tools/art/duel/prompts.py` keeps the shared blocks).
+The proven example is `art/bosses/duel/films/1-charge/prompt.txt`. His words about its film: "It turned out much better." Take the words that worked from it (`tools/art/duel/prompts.py` keeps the shared parts), but put them into the structure below.
 
 ## The steps, every time, none skipped
 1. Read this page. Look at every reference picture again, at full size.
-2. Write the prompt from the blocks below, as a FILE.
+2. Write the prompt in the structure below, as a FILE.
 3. `python3 tools/art/film_check.py look <prompt.txt>`: the machine check. Every fault is repaired.
 4. A STRANGER (fresh reviewer who did not write it) gets the text of `film_check.py brief <prompt.txt> <pictures...>` and answers in writing.
 5. `film_check.py pass <prompt.txt> <review.json>`. Without this stamp the file cannot be sent, the lock in tools/art/guard.py refuses it.
@@ -15,22 +15,26 @@ The proven example is `art/bosses/duel/films/1-charge/prompt.txt`. His words abo
 
 ## The settings, said in plain words with every prompt
 Kling ignores length and shape in the text. The APP decides. On December 30 the app stood at 30 seconds: 5 seconds of action were stretched to 30, and it was unusable.
-- Length in seconds, the same number as in FORMAT and at the end of the TIMELINE.
+- Length in seconds, the same number as in the first line and at the end of the last beat.
 - 9:16. 480p draft first, then render THAT draft in 1080p.
 - Multi-Ref, pictures in the order 1, 2, 3.
 
-## The blocks, in this order
-1. REFERENCES. Every picture gets one job, and what NOT to take from it. @Image1 is the exact opening picture. The sentence about the white label bar is always in it.
-2. FORMAT. Length, 9:16, 24 frames per second, one continuous shot or exactly where the cuts are.
-3. LOOK. Hand-drawn 2D anime, cel shading, ink outlines, colors by name, light and its direction, drawn effects.
-4. PACE. For action: "high-speed anime battle scene, not a slow walk", speed lines, smears, white impact frames. Says whether there is slow motion.
-5. THE CHARACTER. The whole design in words. Each arm by its side OF THE PICTURE, from the shoulder outward, what it carries, what touches what, where it points.
-6. THE PLACE.
-7. CAMERA. Where it starts (as in @Image1), how it moves, how it reacts to hits, what it never does.
-8. TIMELINE. Beats in seconds, from 0.0 to the end without a gap. One main action per beat. The last beat names the closing picture.
-9. SOUND. Sound effects yes or no, and which one at which second. Music yes or no. Voices yes or no.
-10. RULES. What must stay the same in every frame: the shield, the sword, the sides, the number of people.
-11. AVOID. The last line, short: subtitles, captions, text, logos, watermarks, user interface, collage, extra limbs. Nothing that the timeline asks for.
+## The structure, always this one (Stephen, December 31)
+He sent an example of a good prompt: "All of our prompts should follow this same structure plus whatever else kling 4.5 needs." Then he sent the template itself: [docs/kling-template.md](kling-template.md), READ IT TOO, every time, and fill it in. Every prompt has these parts, in this order, with the heading in round brackets exactly as written here. What we learned about Kling 4.5 sits inside them.
+
+1. **Opening, without a heading.** First words: length and shape: `5 seconds, vertical 9:16, 24 frames per second.` Then the pictures: every picture is named and gets one job. `@Image1 is the exact opening picture and the definitive reference for the design.` Then `Strictly preserve` with the full list: face, horns, armor, each arm, sword, shield, line art, colors. Then `Full-screen footage from the very first frame. Do not show concept art, the reference pictures or a collage.` The sentence about the white bar being only a label.
+2. **(Video Concept)** Two or three sentences: what the film is, its one big idea, how it is shown ("through the amount of movement of body AND camera"), how it opens and in what picture it ends.
+3. **(Character)** Kling 4.5 needs it: the whole design in words. Each arm by its side OF THE PICTURE, from the shoulder outward, what it carries, what touches what, where it points.
+4. **(Background and Lighting)** The place, the palette by color names, the light and its direction, what stands there and what does not.
+5. **(Camera Work and Animation)** One continuous shot, or exactly where the cuts are. Named camera moves (rapid dolly, low angle, orbit, whip pan, crash zoom), where the camera starts and what it never does. Hand-drawn 2D anime, cel shading, ink outlines. Smears, things that swing after the movement, sudden acceleration, brief slow motion at a peak yes or no, white impact frames. "Fixed camera is prohibited" stands here in every scene film.
+6. **The beats**, each its own paragraph: `(0-1.2 seconds) ...`. From 0 to the end without a gap, about one to one and a half seconds each. In EVERY beat, in this order: what the body does (with weight, which foot, which arm), what the camera does at the same moment, the change of speed, the one drawn effect, and the pose in which the beat ends. The first beat starts in the exact opening picture, the last beat names the closing picture.
+7. **(Must Stay the Same)** What holds in every frame: the shield, the sword, the sides, the number of figures.
+8. **(Music and Sound)** `Sound effects:` which one at which second. `Music:` yes or no. `Voices:` yes or no.
+9. **(Prohibited)** First what would ruin the figure: turning it into another one, doubling it, simplifying the design, parts that vanish or multiply, bent joints, feet that float. Then what would ruin the film: slow drift, limited movement. Then subtitles, text, logos, watermarks, collage, photorealism, 3D look. Nothing that the beats ask for.
+
+**Exception: figures for the game** (a robot on flat green that I cut out myself). Same structure and same beats, but "fixed camera, no zoom, no pan" and a flat green background, because the game moves the camera. No sound part.
+
+The template filled in as an example: `art/bosses/duel/films/template.txt` (our proven charge in this structure).
 
 ## What makes it ACTION
 - Something explosive happens within the first second. No long preparation.
@@ -41,7 +45,7 @@ Kling ignores length and shape in the text. The APP decides. On December 30 the 
 - End in the middle of the movement, one instant before the hit, when a target or the next film follows.
 
 ## What a QTE film needs besides
-- The places the player taps must be free and large while they are tapped. Say so in RULES.
+- The places the player taps must be free and large while they are tapped. Say so in (Must Stay the Same).
 - He stays in the picture and in front of the camera, his body never leaves the frame while targets are open.
 - Win and lose are their own films. A change of state (shield breaks) happens inside one film only when that is its whole story.
 - No heroine in the films. The game shows her.
@@ -51,7 +55,7 @@ Kling ignores length and shape in the text. The APP decides. On December 30 the 
 - "Camera low above the road" while the picture is seen from high above. LOOK at the picture before writing where the camera is.
 - A thing the text needs, but no picture shows (his sword in film 3): attach a picture of it.
 - "Soldiers fire" while no rifle is visible: say what is seen instead.
-- Asking in the timeline for something that stands under AVOID.
+- Asking in the timeline for something that stands under (Prohibited).
 - Sending four prompts at once, and older and newer versions side by side. He gets ONE, the valid one.
 - Drawing broken glass myself. Kling breaks things better: give it the start and the end picture.
 
@@ -69,3 +73,4 @@ Look at it four pictures a second, from start to end. Write down here what worke
 - The reviewer needs the approved view of every difficult part BESIDE the film picture, otherwise he judges the buried sword as a "tube".
 - Before film 4 (seven strangers needed): work out on the start picture WHAT STANDS BETWEEN camera and robot. A camera that sinks behind other figures hides him. And count the way: at 1.5 times his size he has gone only a third of the way to the camera, so three strides, not five. When two reviewers contradict each other, the plan is wrong, not the wording.
 - December 31, he rams the soldiers, 6 s, 480p draft: from 2.3 s on superb: sprint, line-drawn impact frame, four soldiers in the air, last stride from below. Exactly four soldiers, sword on the correct side, shield whole. WRONG: for half a second it showed the three reference pictures as a collage with their labels, although the text forbids it, then he stood still until 1.9 s. LESSON: count on the first two seconds being lost, never put anything needed there. Weak: in slow motion the soldiers hang almost still, and while he runs the shield arm swings out to the side (2.5 to 3.2 s). Repair: start at 2.3 s.
+- December 31, sword figures on green for the game (3 s, Kling 4.5 over the interface, start picture + end pose + design as references): chop with shield, chop and sweep without. The end pose is met exactly, clamp, cannon and shield hold in all three. The first 0.6 s are lost: a collage of the references, or he starts from another pose. The blow itself takes only 2 or 3 pictures. LESSON: cut the start off, use the end pose of one film as the start of the next.

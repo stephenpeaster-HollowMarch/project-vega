@@ -63,7 +63,7 @@ def deliver(call):
         # A film prompt only goes out with the stamp of film_check.py (docs/kling-prompts.md). Any file name, any ending.
         if os.path.exists(f) and os.path.getsize(f) < 200000 and re.search(r'\.(txt|md|html?|json|rtf|csv)$|/[^./]+$', f, re.I):
             words = open(f, errors='replace').read()
-            if re.search(r'@Image\s*1', words) and re.search(r'TIMELINE|AVOID|\bShot 1\b|9:16', words) and hashlib.sha256(open(f, 'rb').read()).hexdigest() not in book:
+            if re.search(r'@Image\s*1', words) and re.search(r'TIMELINE|AVOID|Video Concept|Prohibited|\bShot 1\b|9:16', words) and hashlib.sha256(open(f, 'rb').read()).hexdigest() not in book:
                 raise No('FILM PROMPT NOT CHECKED: %s. Read docs/kling-prompts.md, then film_check.py look, brief to a stranger, pass.' % os.path.basename(f))
         if not re.search(r'\.(jpe?g|png|webp|gif|mp4|webm|mov|zip)$', f, re.I): continue
         if not os.path.exists(f): raise No('Cannot find %s, so it cannot be checked.' % f)

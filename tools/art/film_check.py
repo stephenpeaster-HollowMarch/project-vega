@@ -5,37 +5,46 @@
  pass <prompt.txt> <review.json>        machine check + review, then the stamp"""
 import hashlib, json, os, re, sys, time
 ROOT = os.environ.get('ART_ROOT') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-BLOCKS = ['REFERENCES', 'FORMAT', 'LOOK', 'PACE', 'THE CHARACTER', 'THE PLACE', 'CAMERA', 'TIMELINE', 'SOUND', 'RULES', 'AVOID']
+# The structure Stephen asked for on December 31, with what Kling 4.5 needs inside it.
+BLOCKS = ['Video Concept', 'Character', 'Background and Lighting', 'Camera Work and Animation', 'Must Stay the Same', 'Music and Sound', 'Prohibited']
+BEAT = r'^\((\d+(?:\.\d+)?)\s*[-\u2013]\s*(\d+(?:\.\d+)?) seconds\) *(.*)$'
 def parts(t):
-    at = [(m.start(), b) for b in BLOCKS for m in [re.search(r'^%s\b' % b, t, re.M)] if m]; at.sort()
-    return {b: t[s:(at[i + 1][0] if i + 1 < len(at) else len(t))] for i, (s, b) in enumerate(at)}, [b for _, b in at]
-def beats(p): return [(float(a), float(b), x) for a, b, x in re.findall(r'^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?) s: (.*)$', p.get('TIMELINE', ''), re.M)]
+    at = [(m.start(), b) for b in BLOCKS for m in [re.search(r'^\(%s\)' % b, t, re.M)] if m]
+    m = re.search(BEAT, t, re.M)
+    if m: at.append((m.start(), 'Beats'))
+    at.sort(); p = {b: t[s:(at[i + 1][0] if i + 1 < len(at) else len(t))] for i, (s, b) in enumerate(at)}
+    p['Opening'] = t[:at[0][0]] if at else t
+    return p, [b for _, b in at]
+def beats(p): return [(float(a), float(b), x) for a, b, x in re.findall(BEAT, p.get('Beats', ''), re.M)]
 def faults(t):
-    p, order = parts(t); bad = ['block missing: ' + b for b in BLOCKS if b not in p]
-    if order != [b for b in BLOCKS if b in p]: bad.append('blocks in the wrong order: ' + ', '.join(order))
-    f = p.get('FORMAT', ''); m = re.search(r'(\d+)-second', f); long = int(m[1]) if m else 0
-    if not 3 <= long <= 45: bad.append('FORMAT: no length in seconds')
-    if '9:16' not in f: bad.append('FORMAT: 9:16 missing')
-    if not re.search(r'continuous shot|cut', f): bad.append('FORMAT: one continuous shot, or where are the cuts?')
+    p, order = parts(t); want = BLOCKS[:4] + ['Beats'] + BLOCKS[4:]; bad = ['part missing: (%s)' % b for b in want if b not in p]
+    if order != [b for b in want if b in p]: bad.append('parts in the wrong order: ' + ', '.join(order))
+    o = p['Opening']; m = re.match(r'\s*(\d+) seconds, vertical 9:16', o); long = int(m[1]) if m else 0
+    if not 3 <= long <= 45: bad.append('the first words must be the length and shape: "5 seconds, vertical 9:16"')
+    for w in ('Strictly preserve', 'Full-screen footage', 'only a label'):
+        if w not in o: bad.append('opening: "%s" is missing' % w)
+    c = p.get('Camera Work and Animation', '')
+    if not re.search(r'continuous shot|cut', c): bad.append('camera: one continuous shot, or where are the cuts?')
     b = beats(p)
-    if len(b) < 2: bad.append('TIMELINE: no beats like "0.0-0.5 s: ..."')
+    if len(b) < 2: bad.append('no beats like "(0-1.2 seconds) ..."')
     else:
-        if b[0][0] != 0: bad.append('TIMELINE does not start at 0.0')
-        bad += ['TIMELINE: gap or overlap at %s s' % b[i][0] for i in range(1, len(b)) if abs(b[i][0] - b[i - 1][1]) > .001]
-        if abs(b[-1][1] - long) > .001: bad.append('TIMELINE ends at %s s, FORMAT says %s' % (b[-1][1], long))
-        bad += ['beat %s-%s s is longer than 3 seconds' % (x, y) for x, y, _ in b if y - x > 3]
-        if not re.search(r'ends|closing', b[-1][2]): bad.append('the last beat does not name the closing picture')
-    s = p.get('SOUND', ''); bad += ['SOUND: "%s" missing' % w for w in ('Sound effects:', 'Music:', 'Voices:') if w not in s]
-    a = p.get('AVOID', '').lower(); bad += ['AVOID: "%s" missing' % w for w in ('subtitles', 'text', 'logos', 'watermarks') if w not in a]
-    asked = (p.get('TIMELINE', '') + s.split('Music:')[0] + p.get('CAMERA', '')).lower()
-    for w in [x.strip(' .\n') for x in a.replace('avoid:', '').split(',')]:
-        if w and w not in ('cuts', 'text', 'hands', 'numbers') and re.search(r'\b%s\b' % re.escape(w), asked): bad.append('AVOID forbids "%s", but the prompt asks for it' % w)
-    r = p.get('REFERENCES', ''); used = sorted({int(n) for n in re.findall(r'@Image(\d+)', t)})
+        if b[0][0] != 0: bad.append('the beats do not start at 0')
+        bad += ['beats: gap or overlap at %s seconds' % b[i][0] for i in range(1, len(b)) if abs(b[i][0] - b[i - 1][1]) > .001]
+        if abs(b[-1][1] - long) > .001: bad.append('the beats end at %s seconds, the first line says %s' % (b[-1][1], long))
+        bad += ['beat %s-%s is longer than 3 seconds' % (x, y) for x, y, _ in b if y - x > 3]
+        bad += ['beat %s-%s does not say what the camera does' % (x, y) for x, y, z in b if 'camera' not in z.lower()]
+        if not re.search(r'ends|closing', b[-1][2], re.I): bad.append('the last beat does not name the closing picture')
+    s = p.get('Music and Sound', ''); bad += ['sound: "%s" missing' % w for w in ('Sound effects:', 'Music:', 'Voices:') if w not in s]
+    a = p.get('Prohibited', '').lower(); bad += ['prohibited: "%s" missing' % w for w in ('subtitles', 'text', 'logos', 'watermarks') if w not in a]
+    asked = (p.get('Beats', '') + s.split('Music:')[0] + c).lower()
+    for w in [x.strip(' .\n') for x in re.split(r'[,.]', a.replace('(prohibited)', ''))]:
+        if w and w not in ('cuts', 'text', 'hands', 'numbers') and re.search(r'\b%s\b' % re.escape(w), asked): bad.append('prohibited is "%s", but the prompt asks for it' % w)
+    used = sorted({int(n) for n in re.findall(r'@Image(\d+)', t)})
     if used != list(range(1, len(used) + 1)) or not used: bad.append('the pictures are not numbered 1, 2, 3')
-    bad += ['@Image%d has no job in REFERENCES' % n for n in used if not re.search(r'@Image%d (is|shows|defines)' % n, r)]
-    if 'only a label' not in r: bad.append('REFERENCES: the sentence about the label bar is missing')
+    bad += ['@Image%d has no job in the opening' % n for n in used if not re.search(r'@Image%d (is|shows|defines)' % n, o)]
     if 'heavy steps' in asked: bad.append('"heavy steps" gives a slow walk')
-    if 'every' not in p.get('RULES', '') and 'always' not in p.get('RULES', '').lower(): bad.append('RULES: nothing that must stay the same')
+    k = p.get('Must Stay the Same', '').lower()
+    if 'every' not in k and 'always' not in k: bad.append('nothing is named that must stay the same')
     return bad
 def main(a):
     t = open(a[1]).read(); bad = faults(t)

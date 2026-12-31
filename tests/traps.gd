@@ -15,7 +15,7 @@ func ready_battle(on:bool):
  b.recruits=100
  return b
 
-func roll(b,lane:int)->Array:
+func roll(b,lane:int,deadly:=false)->Array:
  # Put one trap just above her and let it come.
  b.belt.peaceful=true
  var item=b.belt.tracks[2][0]
@@ -23,6 +23,9 @@ func roll(b,lane:int)->Array:
   if b.belt.tracks[2][i].y>560 and b.belt.tracks[2][i].y<668: item=b.belt.tracks[2][i]
  item.trap=true
  item.bites=b.bites
+ item.deadly=deadly
+ item.mild=b.mild
+ assert(item.caption().contains("HP")==(not b.mild and b.bites or deadly and not b.mild))
  item.hp=50
  item.maximum=50
  item.cost=9
@@ -49,6 +52,26 @@ func _init():
   for i in 60: b.tick(1.0/60)
   hit=roll(b,1)
   assert(hit[0]==0 and hit[1]==0)
+ # Since December 31 no trap costs health, not even the worst, only soldiers.
+ for deadly in [true,false]:
+  var b=ready_battle(true)
+  b.mild=true
+  for i in 60: b.tick(1.0/60)
+  var hit:=roll(b,2,deadly)
+  assert(hit[0]>0 and hit[1]==0,"a trap cost health")
+ # Some cost few, some many.
+ var costs:={}
+ var road:=Conveyor.new()
+ road.mixed=true
+ road.scaled=true
+ road.bites=true
+ road.mild=true
+ road.traps_from=0
+ for i in 900:
+  road.advance(i*.5,100)
+  for lane in [0,2]: for item in road.tracks[lane]: if item.trap and item.hp>0: costs[item.cost]=true
+ assert(costs.size()>=5 and costs.keys().max()>=3*costs.keys().min(),str(costs.keys()))
+ print("trap costs with 100 soldiers: ",costs.keys())
  # Bought once and twice.
  var counts:=[]
  for bought in 3:
