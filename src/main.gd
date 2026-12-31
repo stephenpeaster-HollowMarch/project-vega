@@ -664,6 +664,7 @@ func wake():
  woke_us=Time.get_ticks_usec()
 func note_work(): busy_us=Time.get_ticks_usec()-woke_us if woke_us>0 else 0
 
+var piece_wait:=0.0
 func _process(_dt):
  fetch_stage()
  if paused: still.queue_redraw()
@@ -683,6 +684,12 @@ func _process(_dt):
  # Her countdown waits while a comment is being written.
  arcade.set_process(not feedback.modal.visible and not feedback.capturing)
  sound.hall=arcade.show in [arcade.Show.MENU,arcade.Show.BOARD,arcade.Show.CONTINUE]
+ # While the cabinet stands still, Vega's pictures come in one by one.
+ if arcade.show==arcade.Show.MENU and arcade.hero==0 and arcade.press_at<0 and in_3d():
+  piece_wait+=_dt
+  if piece_wait>.30 and battlefield.warm_frames<0:
+   piece_wait=0
+   battlefield.film.fetch_piece()
  if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   feedback.frame(b)
   if recorder.wanted() and in_3d(): recorder.frame(self)

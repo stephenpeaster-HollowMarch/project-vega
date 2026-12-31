@@ -128,11 +128,12 @@ var sharp:=true
 var stance_sheet:Texture2D
 var stance:Dictionary={}
 const SWING:=2.0 # seconds there and back
+func fetch_stance():
+ stance_sheet=load("res://stage/vega_stance.png")
+ stance=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_stance.json"))
 func stand(now:float,kick:float)->bool:
  if not sharp or who!="vega": return false
- if stance_sheet==null:
-  stance_sheet=load("res://stage/vega_stance.png")
-  stance=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_stance.json"))
+ if stance_sheet==null: fetch_stance()
  var unit:float=TALL/float(stance.tall)
  var size:=Vector2(stance.size[0],stance.size[1])
  var at:Array=stance.body
@@ -155,8 +156,42 @@ func stand(now:float,kick:float)->bool:
 
 # Her run, today's poses drawn sharp: eight drawings a stride, at today's speed.
 # Between two drawings her head glides on while the boots stay where they are.
-var run_sheet:Texture2D
-var run_cuts:Dictionary={}
+# Run and fall are cut into rows (slice.py). In the menu they come in one by one, so
+# no single moment has to unpack them all. A row that is missing is fetched at once.
+var run_cuts:Dictionary=cuts_of("run")
+var fall_cuts:Dictionary=cuts_of("fall")
+var rows:Dictionary={}
+const PIECE_EVERY:=9 # pictures between two pieces
+var since_piece:=0
+static func cuts_of(name:String)->Dictionary: return JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_%s.json"%name))
+func row(name:String,index:int)->Texture2D:
+ var key:="%s_%d"%[name,index]
+ if not rows.has(key): rows[key]=load("res://stage/vega_%s.png"%key)
+ return rows[key]
+# The next piece she will need. False when everything is there.
+func fetch_piece()->bool:
+ if not sharp or who!="vega": return false
+ if bare_sheet==null:
+  bare_sheet=load("res://stage/vega_bare.png")
+  return true
+ if stance_sheet==null:
+  fetch_stance()
+  return true
+ for name in ["run","fall"]:
+  for i in (run_cuts if name=="run" else fall_cuts).rows.size():
+   if not rows.has("%s_%d"%[name,i]):
+    row(name,i)
+    return true
+ return false
+func lay(name:String,cuts:Dictionary,cut:Array):
+ var index:=0
+ while index+1<cuts.rows.size() and cut[1]>=cuts.rows[index+1][0]: index+=1
+ var top:float=cuts.rows[index][0]
+ var size:=Vector2(cuts.size[0],cuts.rows[index][1])
+ var unit:float=TALL/float(cuts.tall)
+ paint.set_shader_parameter("sheet",row(name,index))
+ paint.set_shader_parameter("rect",Vector4(cut[0]/size.x,(cut[1]-top)/size.y,cut[2]/size.x,cut[3]/size.y))
+ paint.set_shader_parameter("box",Vector4(cut[4]*unit,-(cut[5]+cut[3])*unit,cut[2]*unit,cut[3]*unit))
 const STEPS:={
  "right_in":[["steps",0],["right",5],["right",6]],
  "right_out":[["right",1],["right",2],["steps",1],[]],
@@ -164,9 +199,6 @@ const STEPS:={
  "left_out":[["left",1],["steps",3],[],[]]}
 func run_on(now:float,kick:float)->bool:
  if not sharp or who!="vega": return false
- if run_sheet==null:
-  run_sheet=load("res://stage/vega_run.png")
-  run_cuts=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_run.json"))
  if state=="idle" or not (STEPS.has(state) or run_cuts.has(state)): return false
  var cut:Array
  var glide:=Vector2.ZERO
@@ -185,11 +217,7 @@ func run_on(now:float,kick:float)->bool:
   var way:Array=STEPS[state][mini(int(since*STRIDE),STEPS[state].size()-1)]
   if way.is_empty(): return stand(now,kick)
   cut=run_cuts[way[0]][way[1]]
- var unit:float=TALL/float(run_cuts.tall)
- var size:=Vector2(run_cuts.size[0],run_cuts.size[1])
- paint.set_shader_parameter("sheet",run_sheet)
- paint.set_shader_parameter("rect",Vector4(cut[0]/size.x,cut[1]/size.y,cut[2]/size.x,cut[3]/size.y))
- paint.set_shader_parameter("box",Vector4(cut[4]*unit,-(cut[5]+cut[3])*unit,cut[2]*unit,cut[3]*unit))
+ lay("run",run_cuts,cut)
  paint.set_shader_parameter("plait",Vector4.ZERO)
  paint.set_shader_parameter("fine",3.0)
  paint.set_shader_parameter("sway",Vector2(glide.x,(1+glide.y)*(1-.010*kick)))
@@ -199,20 +227,6 @@ func run_on(now:float,kick:float)->bool:
 # Her fall in today's poses, drawn sharp: which drawing stands for which film
 # frame. The first three frames are still her stance.
 const FALLS:=[-1,-1,-1,0,0,1,1,1,2,2,3,3,4,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,8,9,10,11,11,11]
-var fall_sheet:Texture2D
-var fall_cuts:Dictionary={}
-func fetch_fall()->bool:
- if not sharp or who!="vega": return false
- if fall_sheet==null:
-  fall_sheet=load("res://stage/vega_fall.png")
-  fall_cuts=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_fall.json"))
- return true
-func lay(cut:Array):
- var unit:float=TALL/float(fall_cuts.tall)
- var size:=Vector2(fall_cuts.size[0],fall_cuts.size[1])
- paint.set_shader_parameter("sheet",fall_sheet)
- paint.set_shader_parameter("rect",Vector4(cut[0]/size.x,cut[1]/size.y,cut[2]/size.x,cut[3]/size.y))
- paint.set_shader_parameter("box",Vector4(cut[4]*unit,-(cut[5]+cut[3])*unit,cut[2]*unit,cut[3]*unit))
  paint.set_shader_parameter("plait",Vector4.ZERO)
  paint.set_shader_parameter("sway",Vector2(0,1))
  paint.set_shader_parameter("fine",3.0)
@@ -220,13 +234,13 @@ func lay(cut:Array):
 # The hop: she winds up, swings the cannon and holds it high.
 const HOPS:=[-1,-1,0,1,2,3,3,3]
 func leap(now:float,frame:int)->bool:
- if not fetch_fall(): return false
+ if not sharp or who!="vega": return false
  var pick:int=HOPS[clampi(frame,0,HOPS.size()-1)]
  if pick<0: return stand(now,0)
- lay(fall_cuts.hop[pick])
+ lay("fall",fall_cuts,fall_cuts.hop[pick])
  return true
 func sink(now:float,frame:float)->bool:
- if not fetch_fall(): return false
+ if not sharp or who!="vega": return false
  var at:=clampf(frame,0,FALLS.size()-1)
  var pick:int=FALLS[int(at)]
  if pick<0:
@@ -234,7 +248,7 @@ func sink(now:float,frame:float)->bool:
   # Her knees give a little before the weapon slips.
   paint.set_shader_parameter("sway",Vector2(-.004*at,1-.011*at))
   return true
- lay(fall_cuts.fall[pick])
+ lay("fall",fall_cuts,fall_cuts.fall[pick])
  # On her knees she breathes heavily, on the ground only faintly. Before that
  # every drawing goes on sinking until the next one takes over.
  var gone:=at-FALLS.find(pick)
@@ -291,12 +305,11 @@ func enter(next:String):
 
 # speed: sideways motion from -1 to 1. effort: 0 standing, 1 running.
 func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,hurt:=-1.0):
- # All her drawings are there before the first shot, not one by one in the fight.
- if sharp and who=="vega" and run_sheet==null:
-  stand(now,0)
-  run_sheet=load("res://stage/vega_run.png")
-  run_cuts=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_run.json"))
-  fetch_fall()
+ # What the menu had no time for comes in while she walks up, a piece at a time.
+ if since_piece>=PIECE_EVERY:
+  since_piece=0
+  fetch_piece()
+ since_piece+=1
  var dt:=now-last
  if dt<0 or dt>.5:
   enter("idle")
