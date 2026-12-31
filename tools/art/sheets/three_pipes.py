@@ -18,3 +18,9 @@ def view(x0, off, plate, back, line, mouths, swatch, pipe=None):
 view(1660, 0, [(222, 345), (246, 300), (400, 296), (400, 428), (216, 428), (196, 410)], [(214, 246), (326, 246), (326, 300), (240, 300), (222, 322)], [(206, 362), (246, 299), (352, 296)], [(82, 160, 24, 33, 20), (308, 110, 29, 36, 20), (546, 133, 32, 34, 0)], (425, 370))
 view(2260, 750, [(1052, 304), (1234, 304), (1234, 418), (1052, 418)], None, [(1040, 303), (1246, 303)], [(847, 125, 35, 40, 0), (1140, 105, 35, 38, 0), (1445, 127, 37, 41, 0)], (1255, 350), (1088, 1202, 246, 303))
 cv2.imwrite(R, a, [1, 95])
+# From the side: the black warning stripes of the shoulder, only on its yellow paint.
+a = cv2.imread(R); x0, y0 = 1230, 130; c = cv2.resize(a[y0:y0 + 200, x0:x0 + 270], None, fx=5, fy=5, interpolation=cv2.INTER_CUBIC); h = cv2.cvtColor(c, cv2.COLOR_BGR2HSV)
+paint = ((h[..., 0] > 12) & (h[..., 0] < 32) & (h[..., 1] > 110) & (h[..., 2] > 120)).astype(np.uint8); m = np.zeros(paint.shape, np.uint8)
+for p in ([(496, 432), (556, 424), (556, 560), (520, 545), (472, 500)], [(640, 432), (702, 432), (702, 470), (640, 575)], [(806, 430), (872, 440), (832, 585), (776, 585), (776, 540)]): cv2.fillPoly(m, [np.array(p, np.int32)], 1)
+w = cv2.GaussianBlur((cv2.morphologyEx(paint, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) * m).astype(np.float32), (0, 0), 1.6)[..., None]; d = c.astype(np.float32); dark = d.mean(2, keepdims=True) * .16 + np.array([34, 40, 42.]); c = np.clip(d * (1 - w) + dark * w, 0, 255).astype(np.uint8)
+a[y0:y0 + 200, x0:x0 + 270] = cv2.resize(c, (270, 200), interpolation=cv2.INTER_AREA); cv2.imwrite(R, a, [1, 95])

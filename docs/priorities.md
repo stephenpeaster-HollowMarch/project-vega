@@ -18,11 +18,16 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 1. [~] **DANGER in the power-up lanes** (141). His pick: "I like the arrows in C, but the danger in A." (arcade letters, arrows on the road) Built in, in the checks.
 2. [~] **Colour rules** (82). His "Yes, both", 10:56 AM: red loss number, danger marks stay. Checks passed, goes live next.
 3. [~] **Reference sheets** (117, 130). 10 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
-       nyx, brute. In work: vega, heavy-laser, thresher. Then back-mortar, three Dreadnought states, crawler, two item sheets.
+       nyx, brute. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
+       vega: only his word on the braid (line 17). heavy-laser: kneeling and hit pose off (one hand on the cannon), far leg
+       from the side solid. back-mortar: only the first view is like the original; fists low on the two rod handles in views
+       2 and 3 and the hands close-up, forearms and hands in the back views, tube mouth glows orange, two shells a side.
+       thresher: middle pipe a short stub, no opening from behind, as in the earlier drawing. Then the three Dreadnought
+       states, crawler, two item sheets.
 4. [ ] **Fire upgrade lights the road golden** (82): the approved colour table says golden, it is still orange red.
 
 ## Next, no pick needed first
-5. [ ] **Chop and charge really land in the crowd** (28): built on December 30, switched off (sword.gd lands), never shown.
+5. [?] Video sent December 31. **Chop and charge really land in the crowd** (28): built on December 30, switched off (sword.gd lands), never shown.
        Test with today's shield, film, show. Then every other blow, Queen and Thresher too.
 6. [ ] **No frame over 33 ms in special moves** (101, 103): his own measure. Two hitches before the boss (288 and 130 ms)
        and one gap over 655 ms are not explained. Codex measures, I fix.
