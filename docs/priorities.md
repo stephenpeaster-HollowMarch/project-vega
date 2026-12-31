@@ -44,6 +44,8 @@ NEXT, before 5, the cabinet, all in one go:
        [ ] **Boss 1 after his shield breaks: harder, and the way into the QTE** (168): more and faster melee, less damage while he
            cannot attack, three or more shield charges first, each harder to dodge, the last one impossible and that is the QTE.
            Failed: 10 to 20 seconds of fighting and charges, then the next chance. THE QTE ITSELF STAYS.
+           With 170: after a won QTE he is knocked back and kneels like at the end of the film, then melee hard and fast. The sweep
+           from left to right: sharp (he looked blurred) and fluid.
        [ ] **Walking through the reward gate** (169): normal before it, behind the glass she and the troops are seen in the light of its color.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
