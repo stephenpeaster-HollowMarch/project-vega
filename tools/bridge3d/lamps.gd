@@ -5,6 +5,8 @@ extends RefCounted
 # goods on the belts and the road. The bosses' own weapons come first, these
 # fill the places that are left (siege.gd holds eight at once).
 const FIRE:=Color(1.0,.42,.12)
+# Her own flame lights the road golden: gold is yours, red is danger (docs/color-rules.md).
+const GOLDEN:=Color(1.0,.74,.24)
 const HARM:=Color(1.0,.16,.10)
 const BOLT:=Color(.24,.80,1.0)
 const HOLE:=Color(.62,.24,1.0)
@@ -96,7 +98,7 @@ func arms(b,s,muzzle:Vector3):
  var age:float=b.time-c.hit_at
  var aim:Vector3=s.foe_world(b.beam_x(),clampf(front-60,260,600))+Vector3.UP*2
  match c.arm:
-  0: tube(muzzle,aim,9.5,1.5*fade*(.88+.12*sin(b.time*41)),FIRE,1.0)
+  0: tube(muzzle,aim,9.5,1.5*fade*(.88+.12*sin(b.time*41)),GOLDEN,1.0)
   1:
    var flash:=1-smoothstep(.10,.30,age)
    lamp(muzzle,3.2,.5*fade*(.7+.3*sin(b.time*67)),BOLT,0.0)

@@ -15,7 +15,8 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Now
-1. [~] **The last boss comes out** (146): silence, only his own menacing sounds, the action slows, then fight and music break in.
+1. [?] **The last boss comes out** (146): built, checked (web1798737336), video sent 12:33 PM: silence, slow motion, his sounds, and the camera
+       closes in. The pop-up went down with a restart: ask again, then live.
 3. [~] **Reference sheets** (117, 130). 10 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
        nyx, brute. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
        vega: only his word on the braid (line 17). heavy-laser: kneeling and hit pose off (one hand on the cannon), far leg
@@ -23,10 +24,9 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
        2 and 3 and the hands close-up, forearms and hands in the back views, tube mouth glows orange, two shells a side.
        thresher: middle pipe a short stub, no opening from behind, as in the earlier drawing. Then the three Dreadnought
        states, crawler, two item sheets.
-4. [ ] **Fire upgrade lights the road golden** (82): the approved colour table says golden, it is still orange red.
+4. [~] **Fire upgrade lights the road golden** (82): built, compared with today, goes into the next update.
 
 ## Next, no pick needed first
-5. [ ] **Every other blow visibly connects** (28): cannon butt, stomp, the Queen and the Thresher. Chop, charge and sweep are done.
 6. [~] **No frame over 33 ms in special moves** (101, 103): his run of December 31 is measured (docs/optimization.md). Left:
        the first Overdrive (503 ms), opening the gates in level 2 and 3 (264, 202 ms), the first boss coming (158 ms),
        Overdrive against the last boss (30% over 33 ms). Codex finds the causes, I fix.
@@ -52,9 +52,10 @@ His comments on the duel (110). Playtests with new people (72). Full screen on h
 
 ## Team
 Codex: what is unfinished when play starts at once, then the four causes of 6 on the browser, then 7.
-Muse: 18, how arcade games give different bosses different tap duels (asked December 31, 11:15 AM).
+Muse: tap duels delivered (goes into 18); now menacing boss entrances.
 
 ## Done, newest first
+- December 31, 12:45 PM: every close blow looked at picture by picture (28): the Queen's dive, the saws and the Thresher's charge connect.
 - December 31, 12:11 PM: music for level 3 (143), announcer and countdown (144, 145).
 - December 31, 11:40 AM: DANGER call (141), colour rules (82), chop and charge land in the crowd (28).
 - December 31, 10:49 AM: no freeze when Vega's sharp pictures load (100, 101).
