@@ -8,15 +8,31 @@ func _init():
 const Coins=preload("res://stage/coins.gd")
 
 func check_coin_prefix():
+ var parent:=Node3D.new()
+ var coins:=Coins.new(parent)
+ var b=Battle.new(Battle.Hero.VEGA,true)
+ b.showy=true
+ b.advance_stage()
+ var box={"size":3.0,"mouth":Vector3.UP,"place":Vector3.ZERO}
  for rank in Coins.MANY.size():
   var many:int=Coins.MANY[rank]
   var duration:float=Battle.CHEST_PAYS[rank]-(60.0/130*4 if rank==0 else 0.0)
   assert(Coins.chest_prefix(many,0,duration)==ceili(many*.16))
   assert(Coins.chest_prefix(many,duration,duration)==many)
+  b.ranks[-1]=rank
+  b.cleared_at+=1.0
+  var opening:=Coins.chest_prefix(many,0,duration)
+  var mouth:Vector3=box.mouth
+  coins.fill_chest(b,box,opening)
+  assert(coins.prepared==mini(many,maxi(opening,128)))
+  box.mouth+=Vector3.UP
+  coins.fill_chest(b,box,many)
+  assert(coins.prepared==many and coins.chest_mouth==mouth)
   # Include each coin even at the earliest possible birth with zero jitter.
   for i in many:
    var earliest:=0.0 if i<many*.16 else duration*(float(i)/many*.97)
    assert(Coins.chest_prefix(many,earliest,duration)>i)
+ parent.free()
 
 func run():
  check_coin_prefix()

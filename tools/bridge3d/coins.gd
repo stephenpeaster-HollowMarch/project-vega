@@ -178,26 +178,39 @@ static func chest_prefix(many:int,elapsed:float,duration:float)->int:
 
 # Out of the chest: up and over the rim, to both sides, as long as it pays. They
 # pile up left and right of it, and in the end they all fly to her.
-func fill_chest(b,box):
- filled=b.cleared_at
+var prepared:=0
+var chest_size:=0.0
+var chest_place:=Vector3.ZERO
+var chest_mouth:=Vector3.ZERO
+
+func fill_chest(b,box,count:int):
+ # Freeze the opening pose. The lid keeps moving while the stream builds.
+ if filled!=b.cleared_at:
+  filled=b.cleared_at
+  prepared=0
+  chest_size=box.size
+  chest_place=box.place
+  chest_mouth=box.mouth
  var many:int=MANY[b.ranks[-1]]
- mesh.visible_instance_count=many
+ # Amortize buffer uploads without preparing the whole stream on opening.
+ var limit:=mini(many,maxi(count,prepared+128))
  var first:float=Jackpot.lid_at(b)
  var lasts:float=Jackpot.stop_at(b)-first
  var leave:float=Jackpot.call_at(b)-first
  var latest:float=Jackpot.hop(b)-first-FLY
- for i in many:
+ for i in range(prepared,limit):
   # A burst when the lid flies up, then an even stream to the last beat.
   var born:float=.30*rnd(i,5) if i<many*BURST_SHARE else lasts*(float(i)/many*STREAM_SHARE+.03*rnd(i,5))
   var side:=1.0 if rnd(i,6)>.5 else -1.0
-  var out:float=box.size*(.62+1.15*pow(rnd(i,7),.8))
-  var hill:float=box.size*.30*exp(-pow((out-box.size*1.0)/(box.size*.42),2))*float(i)/many
-  var rest:Vector3=box.place+Vector3(side*out,.05+hill*(.4+.6*rnd(i,8)),box.size*(rnd(i,9)-.35)*.95)
-  if rnd(i,13)<.22: rest=box.place+Vector3((rnd(i,14)-.5)*box.size*1.5,.05,box.size*(.55+.65*rnd(i,15)))
-  var start:Vector3=box.mouth+Vector3((rnd(i,16)-.5)*box.size*.5,0,box.size*.05)
+  var out:float=chest_size*(.62+1.15*pow(rnd(i,7),.8))
+  var hill:float=chest_size*.30*exp(-pow((out-chest_size*1.0)/(chest_size*.42),2))*float(i)/many
+  var rest:Vector3=chest_place+Vector3(side*out,.05+hill*(.4+.6*rnd(i,8)),chest_size*(rnd(i,9)-.35)*.95)
+  if rnd(i,13)<.22: rest=chest_place+Vector3((rnd(i,14)-.5)*chest_size*1.5,.05,chest_size*(.55+.65*rnd(i,15)))
+  var start:Vector3=chest_mouth+Vector3((rnd(i,16)-.5)*chest_size*.5,0,chest_size*.05)
   var flight:=lerpf(.95,1.45,rnd(i,10))
   var goes:=maxf(lerpf(leave,latest,clampf((1-float(i)/many)*.7+.3*rnd(i,11),0,1)),born+flight+.10)
   mesh.set_instance_transform(i,Transform3D(Basis(start,Vector3(born,flight,minf(goes,latest)),Vector3(COIN*lerpf(1.45,1.75,rnd(i,17)),rnd(i,12),(1-float(i)/many)*.6)),rest))
+ prepared=limit
 
 func with_chest(b,stage,her:Vector3,box):
  var age:float=b.chest_age()
@@ -240,8 +253,8 @@ func with_chest(b,stage,her:Vector3,box):
  var first:float=Jackpot.lid_at(b)
  var since:float=age-first
  if on and since>=0:
-  if filled!=b.cleared_at: fill_chest(b,box)
   var count:=chest_prefix(MANY[b.ranks[-1]],since,Jackpot.stop_at(b)-first)
+  if filled!=b.cleared_at or count>prepared: fill_chest(b,box,count)
   if mesh.visible_instance_count!=count: mesh.visible_instance_count=count
  for node in nodes:
   node.visible=on and since>=0 and age<Jackpot.hop(b)+.001
