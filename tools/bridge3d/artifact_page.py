@@ -131,7 +131,7 @@ EARLY_SHADERS // The engine and the game come in pieces named by their content. 
  const shared = typeof DecompressionStream === 'function' ? real('programs.bin').then((r) => (r.ok ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json() : null)).catch(() => null) : null;
  ask('readonly', (s) => s.get('programs')).catch(() => null).then((kept) => { early.start(kept, PIECES.engine[0], window.belleTrace.trial === 'early'); return shared; }).then((list) => early.share(list)).catch(() => {});
  let written = 0;
- const remember = () => { if (early.count() === written) return; const all = early.memory(); if (all) { written = early.count(); ask('readwrite', (s) => s.put(all, 'programs')); } };
+ const remember = () => { if (early.revision() === written) return; const all = early.memory(); if (all) { written = early.revision(); ask('readwrite', (s) => s.put(all, 'programs')); } };
  document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); });
  // Everything starts to load at once, before the engine asks for it.
  const engine = typeof DecompressionStream === 'function' ? piece(PIECES.engine[0], PIECES.engine[1], PIECES.engine[0], true) : null;
