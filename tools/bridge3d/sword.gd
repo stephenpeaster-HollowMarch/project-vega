@@ -91,6 +91,28 @@ func prepare(b):
   parent.add_child(player)
   players[name]=player
   return
+ if rehearsal<REHEARSE and not active(b): rehearse(needed(b)[0],b)
+
+# The first picture of a film is the dear one: the player starts, the picture
+# goes to the graphics chip, two programs run for the first time. So it happens
+# as a speck behind the crowd while he still fights with his guns, not when he falls.
+const REHEARSE:=5
+var rehearsal:=0
+func rehearsing()->bool: return rehearsal>0 and rehearsal<REHEARSE
+func rehearse(name:String,_b):
+ rehearsal+=1
+ var player:VideoStreamPlayer=players[name]
+ if rehearsal==1: player.play()
+ var film:Texture2D=player.get_video_texture()
+ if rehearsal>=REHEARSE:
+  player.stop()
+  return
+ if film==null: return
+ for ink in [paint,edge_paint]:
+  ink.set_shader_parameter("film",film)
+  ink.set_shader_parameter("plain",film)
+  ink.set_shader_parameter("box",Vector4(-.02,0,.04,.04))
+ for card in [quad,edge]: card.position=parent.world(270,600)
 
 func drop():
  quad.hide()
@@ -99,6 +121,7 @@ func drop():
  wanted=""
  forward=0
  aside=0
+ rehearsal=0
  if players.is_empty(): return
  # The material outlives the players. Both samplers hold the last video frame.
  paint.set_shader_parameter("film",null)

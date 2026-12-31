@@ -1810,8 +1810,8 @@ func prewarm():
 func pose_boss(b:Battle):
  sword.prepare(b)
  if not sword.active(b):
-  sword.quad.hide()
-  sword.edge.hide()
+  sword.quad.visible=sword.rehearsing()
+  sword.edge.visible=sword.rehearsing()
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
  # trench later, but that must never replay the entrance or its impact.
  queen.body.visible=b.boss>0 and b.stage==1

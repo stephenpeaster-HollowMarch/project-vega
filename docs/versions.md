@@ -3,6 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## NEXT UPDATE (not live yet)
+- Weapon canisters (fire, lightning, rockets) never cover her any more. They stand on the road, and she is in front of them when they lie farther up.
+- When a canister lies straight ahead of her, it jumps into her hands. No need to step onto it.
+- The Dreadnought's fall into his second phase starts without the small hitch.
+
 ## December 30, 8:54 PM
 - Treasure chest: the whole picture goes dark, from edge to edge, also when you stand far to the side. Sea, island, fortress, bridge and squad sink into the night, only the chest, its coins and its light stay bright
 - Treasure chest: the open lid is filled with streaks of light across its whole width, no empty space inside
