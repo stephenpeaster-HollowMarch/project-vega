@@ -91,3 +91,13 @@ Middle everywhere 16 to 17. Switched off one at a time: screen colours, lightnin
 - And programs this device had never met: 39 at the start of the duel or boss of wave 1 to 2 (128 to 140 s), 25 in wave 2 (160 to 175 s), each 5 to 60 ms, one after the other: pictures of 300 to 460 ms.
 - Codex measured the same on the test machine: 22 programs at the start of overdrive, 10 while Nyx charges.
 - CURE (December 31): three waves, first picture, bridge, fights. The first two are handed over while the engine loads, the rest two per 60 ms as soon as the bridge stands. And every update brings a list of ALL programs (programs.bin), learned by playing every scene once on the test machine (tools/bridge3d/learn_programs.cjs). Whether his phone's texts are the same as the test machine's, the next recording says: programs.shared_hits.
+
+### The cure on the test machine (December 31, night)
+- Learned by playing every scene with both heroines (learn_programs.cjs, invincible, 20 minutes): 347 programs, 30 for the menu, 128 for the bridge, the rest for fights.
+- Shipped as programs.bin: 40 million letters of text, but only 4,988 different lines. Line by line it is 0.15 MB instead of 9.3 MB. It lies in tools/bridge3d/programs.bin and goes into every build. Learn again when shaders changed.
+- first_meet.cjs, a fresh device, new programs without the list -> with it: wave 18 -> 0, first overdrive 11 -> 0, chest 20 -> 0, coins 30 -> 0, boss 15 -> 0.
+- Codex: the "stage" mark comes before the bridge is really drawn, so its 128 programs were filed as fight programs. With that corrected, 158 of 158 are ready at the first fight picture, before 30.
+- Handed over before the menu they hold it up (1.6 s on the test machine), so they go out right after it is drawn, 16 at a time.
+- If a device writes its programs differently, none of the shipped ones is used. It notices, remembers it ("alien") and leaves the list out.
+- Still to be proven: his phone. Look for programs.shared_hits and late in the next recordings.
+
