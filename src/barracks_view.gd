@@ -94,6 +94,16 @@ static func round_at(b,kind:int)->Vector2:
 static func volley_at(b,pos:Vector2)->int:
  for kind in 2: if b.heavies.count[kind]>0 and pos.distance_to(round_at(b,kind))<40: return kind
  return -1
+# The filled part of a round button. Its wave is flatter where there is little to
+# fill and dies away at the rim, so it never cuts the edge (Codex, December 31).
+static func liquid(at:Vector2,r:float,full:float,time:float)->PackedVector2Array:
+ var line:=at.y+r-2*r*full
+ var high:=minf(2.2,.5*r*minf(full,1-full))
+ var p:=PackedVector2Array()
+ var a:=asin(clampf((line-at.y)/r,-1,1))
+ for i in 25: p.append(at+Vector2.from_angle(lerpf(a,PI-a,i/24.0))*r)
+ for i in range(1,8): p.append(Vector2(lerpf(p[24].x,p[0].x,i/8.0),line+high*sin(PI*i/8.0)*sin(time*5+i*1.3)))
+ return p
 func buttons(on,b):
  for kind in 2:
   if b.heavies.count[kind]==0: continue
@@ -106,13 +116,7 @@ func buttons(on,b):
   on.draw_circle(at,r+4,INK)
   on.draw_circle(at,r,Color("39404f") if not ready else tint.darkened(.25))
   # The colour rises in it like a liquid.
-  if not ready and full>.01:
-   var line:=at.y+r-2*r*full
-   var p:=PackedVector2Array()
-   var a:=asin(clampf((line-at.y)/r,-1,1))
-   for i in 25: p.append(at+Vector2.from_angle(lerpf(a,PI-a,i/24.0))*r)
-   for i in range(1,8): p.append(Vector2(lerpf(p[24].x,p[0].x,i/8.0),line+2.2*sin(b.time*5+i*1.3)))
-   if full<.98: on.draw_colored_polygon(p,Color(tint.darkened(.35),.95))
+  if not ready and full>.01 and full<.98: on.draw_colored_polygon(liquid(at,r,full,b.time),Color(tint.darkened(.35),.95))
   on.draw_arc(at,r,0,TAU,40,Color(tint,1.0 if ready else .55),3.5,true)
   on.draw_texture_rect(ICON[kind],Rect2(at-Vector2.ONE*r*.88,Vector2.ONE*r*1.76),false,Color.WHITE if ready else Color(.74,.77,.84))
   if b.heavies.count[kind]>1:

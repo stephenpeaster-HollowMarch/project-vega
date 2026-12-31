@@ -66,5 +66,12 @@ func _init():
     if item.special>=0: with+=1
  assert(with>0 and with<packs/2,"%d of %d"%[with,packs])
  for item in b.belt.tracks[2]: assert(item.special<0)
+ # The liquid in the round buttons can always be drawn.
+ var view=load("res://src/barracks_view.gd")
+ for f in range(1,99):
+  for t in 40:
+   for r in [31.6,34.0,36.4]:
+    var p:PackedVector2Array=view.liquid(Vector2(494,816),r,f/100.0,t*.083)
+    assert(not Geometry2D.triangulate_polygon(p).is_empty(),"button at %d percent"%f)
  print("hires ok, packs with one: ",snappedf(100.0*with/packs,1)," percent")
  quit()

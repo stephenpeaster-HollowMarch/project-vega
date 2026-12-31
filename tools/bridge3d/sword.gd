@@ -27,7 +27,7 @@ var aside:=0.0 # metres toward the lane he strikes
 # HE KEEPS HIS SHIELD ON while he strikes, and once it is broken the empty clamp
 # stays on his arm (Stephen, December 30, number 116 and 126). Same lengths and
 # the blow on the same picture as in the old films, so no rule changes.
-static var armed:=false
+static var armed:=true
 const WITH_SHIELD:={"chop":"chops","sweep":"sweeps","charge":"march","wait":"guard"}
 const WITH_CLAMP:={"chop":"chopc","sweep":"sweepc","charge":"chargec","wait":"waitc"}
 func dressed(b,name:String)->String:

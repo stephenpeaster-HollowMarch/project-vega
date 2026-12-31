@@ -1,0 +1,35 @@
+{
+ "scene": "the end of Vega's film after the Dreadnought is defeated, the last 4 seconds: she turns to us with the cannon on her shoulder and winks. LEFT half: the film as it is in the game today, already approved. RIGHT half: the new version, only the last second differs: the soldiers behind her must not jump to other places any more",
+ "purpose": "film",
+ "his_yes": "number 113: the soldiers teleport around in the Vega cutscene at the end",
+ "method": "the calm pictures of the approved film go on, back and forth, nothing is drawn",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "front"
+  },
+  {
+   "who": "soldier",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "her right shoulder and her hand at the grip (left in the picture)",
+   "touches": "the shoulder",
+   "points": "up and back to the right side of the picture",
+   "in_front": "her silver hair",
+   "behind": "the sky"
+  }
+ ],
+ "look": [],
+ "set": [
+  "tools/bridge3d/films/film_dread_vega.bin"
+ ],
+ "prompt": "made in code, nothing is ordered"
+}
