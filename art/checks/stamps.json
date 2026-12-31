@@ -342,5 +342,20 @@
   "game": "web1798701130, real browser, duel, second target missed",
   "file": "duel-LOSE.mp4",
   "at": "2026-12-31 07:22"
+ },
+ "2fe343c1b558534811e6230589da9765b5ffd0545e8984f4593e47e90187b8a2": {
+  "game": "test build Dec 31, sword phase with shield and clamp",
+  "file": "show_sword.mp4",
+  "at": "2026-12-31 09:09"
+ },
+ "d7ae9a7dd8980bfc6c439824e643983ee1c6f67a57c1f6525fa5b287c870acc4": {
+  "game": "test build Dec 31, hornet squadron wave 2",
+  "file": "show_hornets.mp4",
+  "at": "2026-12-31 09:09"
+ },
+ "73062aa43613e70c0047329077f2ee583013530205e998f7d91340f6ab66670c": {
+  "game": "test build Dec 31, recruit screen, laser and mortar soldiers",
+  "file": "show_recruit.mp4",
+  "at": "2026-12-31 09:09"
  }
 }

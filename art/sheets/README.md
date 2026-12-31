@@ -8,4 +8,4 @@ One for every character and state, two for the items: 360 degree view, poses, fa
 - Made with tools/art/sheets (tickets.py the recipe, fix.py the corrections after the fresh review, dreadnought.py and items.py put together from approved art and the game's own paintings, labels.py).
 - The approved designs stay the higher authority: art/characters, art/enemies, art/bosses with their LOCKS.md.
 
-Known small things: the far leg of some small poses is drawn paler. Two of Nyx's small poses overlap. The Thresher's third pose shows no crane struts.
+Known small things: the far leg of some small poses is drawn paler. The fourth head of each sheet is switched off on purpose. Two of Nyx's small poses overlap. The wasp from behind: its far blade is hidden by the abdomen. The crawler has a pale second row of legs, as in its approved design.

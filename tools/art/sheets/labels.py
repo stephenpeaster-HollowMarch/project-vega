@@ -9,4 +9,4 @@ def font(s):
 os.makedirs('art/sheets/labelled',exist_ok=True)
 for n,title in NAME.items():
     a=Image.open('art/sheets/%s.jpg'%n).convert('RGB'); W,H=a.size; o=Image.new('RGB',(W,H+150),(24,30,44)); o.paste(a,(0,150)); d=ImageDraw.Draw(o); c=eval(WAVE.get(n,'(40,90,200)')); d.rectangle((0,0,26,150),fill=c); d.rectangle((0,144,W,150),fill=c)
-    d.text((64,75),title,font=font(84),fill='white',anchor='lm'); d.text((W-50,75),'BULLET BELLES  REFERENCE SHEET',font=font(40),fill=(150,165,190),anchor='rm'); o.save('art/sheets/labelled/%s.jpg'%n,quality=92)
+    d.text((64,75),title,font=font(84),fill='white',anchor='lm'); r='BULLET BELLES  REFERENCE SHEET' if d.textlength(title,font=font(84))<W-1050 else 'REFERENCE SHEET'; d.text((W-50,75),r,font=font(40 if len(r)>20 else 30),fill=(150,165,190),anchor='rm'); o.save('art/sheets/labelled/%s.jpg'%n,quality=92)
