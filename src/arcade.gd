@@ -236,7 +236,7 @@ func shown()->int:
  return show
 var from_floor:=false # the scores come up after the countdown
 
-func attract()->bool: return picking or coin_at>=0 or fmod(age,ATTRACT+SCORES_FOR)<ATTRACT
+func attract()->bool: return picking or coin_at>=0 or focus>=0 or fmod(age,ATTRACT+SCORES_FOR)<ATTRACT
 
 func turn(to:int):
  if to==Show.DIVE: last_shown=show
@@ -276,7 +276,7 @@ func redraw():
   # Keep lettering above the animated tube without rebuilding it each frame.
   var state:=Vector3i.ZERO
   if showing_title():
-   state=Vector3i(2,hero+2*go_beat(),level+3*name_beat()+100*shine()) if picking else Vector3i(1,int(fmod(clock,1.0)<.62),focus)
+   state=Vector3i(2,hero+2*go_beat(),level+3*name_beat()+100*shine()+10000*lit_focus()) if picking else Vector3i(1,int(fmod(clock,1.0)<.62),lit_focus())
   if list_open: state=Vector3i(3,leaf,place_of(tune.call())*2+int(tune_late.call()))
   if state!=label_state or not showing_title() and not list_open:
    label_state=state
@@ -300,6 +300,7 @@ func _process(dt):
    ring()
    if show==Show.MENU and not picking and paid():
     picking=true
+    focus=-1
     came_at=clock
     greet(.45)
    if say_at>=0 and clock>=say_at:
@@ -556,6 +557,12 @@ func draw_list():
   text(r.get_center()-Vector2(0,15),["<",">","OK"][i],28,Color.WHITE)
  text(Vector2(142,484),"%d-%d"%[leaf+1,leaves()],22,Color("a8fdff"))
 
+# Which button the stick is on, and the beat of its frame, for the kept lettering.
+func lit_focus()->int: return 0 if focus<0 else 2*focus+2+int(fmod(clock,.5)<.25)
+func mark(r:Rect2):
+ if fmod(clock,.5)<.25: pen.draw_rect(r.grow(5),Color(1,.95,.48,.45),false,3)
+ pen.draw_rect(r.grow(3),Color("fff27a"),false,3)
+
 func draw_buttons():
  for k:int in keys():
   var r:=key_box(k)
@@ -566,9 +573,7 @@ func draw_buttons():
   pen.draw_rect(r,hue if mine or k>=Key.HOME else Color(hue,.5),false,3 if mine else 2)
   var word:String=["EASY","MEDIUM","HARD","MENU","COMMENT","MUSIC"][k]
   label(r,word,Color.WHITE if mine else Color("ffd2f2") if k>=Key.HOME else Color(hue,.8))
-  if k==focus:
-   var beat:=.5+.5*sin(clock*6)
-   pen.draw_rect(r.grow(3+beat),Color("fff27a"),false,3)
+  if k==focus: mark(r)
 func tap_board(at:Vector2,go:bool,e:InputEvent):
  if age<PULL*.8 or press_at>=0: return
  if typing:
@@ -703,18 +708,33 @@ func nudge(way:Vector2i):
  if show!=Show.MENU:
   choose(way)
   return
+ walk(way)
+
+# The stick on the title and on the select screen: always to the button that lies
+# that way. Up from the buttons it lets go of them.
+func walk(way:Vector2i):
+ var was:=focus
+ var old:=[hero,level]
  if not picking:
-  sound.call("ui_back",-6,.8)
-  return
- var across:=way.x!=0
- # The list of faces runs down the glass, the levels run across.
- if not across:
-  if (way.x+way.y>0)==(hero==0): swap()
-  else: sound.call("ui_back",-6,.8)
- else:
-  var next:=clampi(level+way.x+way.y,0,2)
-  if next!=level: harden(next)
-  else: sound.call("ui_back",-6,.8)
+  if focus<0: focus=Key.NOTE if way.y>0 or way.x!=0 else -1
+  elif way.x!=0: focus=Key.NOTE if way.x<0 else Key.TUNE
+  elif way.y<0: focus=-1
+ elif focus<0:
+  # Among the faces: down the list, and below the last one come the buttons.
+  if way.x!=0: harden_to(level+way.x)
+  elif way.y>0 and hero==1: focus=Key.NOTE
+  elif (way.y>0)==(hero==0): swap()
+ elif focus>=Key.HOME:
+  if way.x!=0: focus=Key.NOTE if way.x<0 else Key.TUNE
+  else: focus=level if way.y>0 else -1
+ elif way.x!=0:
+  harden_to(level+way.x)
+  focus=level
+ elif way.y<0: focus=Key.TUNE if focus==Key.HARD else Key.NOTE
+ if focus!=was: sound.call("ui_move",-5,.9)
+ elif old==[hero,level]: sound.call("ui_back",-6,.8)
+func harden_to(next:int):
+ if next>=0 and next<3: harden(next)
 
 # The colour the room gets from what is on the screen now.
 func screen_tint()->Color:
@@ -1017,6 +1037,7 @@ func levels():
   if i==level: pen.draw_rect(r,Color(hue,.30))
   pen.draw_rect(r,hue if i==level else Color(hue,.45),false,2)
   text(Vector2(r.get_center().x,r.position.y+7),["EASY","MEDIUM","HARD"][i],20,hue if i==level else Color(hue,.65))
+  if i==focus: mark(r)
 
 func shade(from:float,to:float,most:float):
  for i in 20: pen.draw_rect(Rect2(0,lerpf(from,to,i/20.0),416,(to-from)/20+1),dark(most*smoothstep(0,20,i+1)))
