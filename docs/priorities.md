@@ -27,8 +27,8 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 4. [ ] **Fire upgrade lights the road golden** (82): the approved colour table says golden, it is still orange red.
 
 ## Next, no pick needed first
-5. [?] Video sent December 31. **Chop and charge really land in the crowd** (28): built on December 30, switched off (sword.gd lands), never shown.
-       Test with today's shield, film, show. Then every other blow, Queen and Thresher too.
+5. [~] His "Yes, put it in", 11:20 AM; switched on, in the checks with 1 and 2. **Chop and charge really land in the crowd** (28): built on December 30, switched off (sword.gd lands), never shown.
+       Then every other blow, Queen and Thresher too.
 6. [ ] **No frame over 33 ms in special moves** (101, 103): his own measure. Two hitches before the boss (288 and 130 ms)
        and one gap over 655 ms are not explained. Codex measures, I fix.
 7. [ ] **A check that keeps the fight smooth** (103), like start_weight.gd does for the start.

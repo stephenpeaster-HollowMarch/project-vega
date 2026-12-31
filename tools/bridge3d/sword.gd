@@ -37,8 +37,8 @@ func strikes(name:String,kind:String)->bool: return name==kind or name==WITH_SHI
 # Chop and charge land in the middle of the troops: he lunges right into them,
 # the blade lies over them, blade and bodies stand still for a blink, the nearest
 # fly first, and the camera glances over so she and the blow are both in view.
-# Off: the staging until December 30.
-static var lands:=false
+# His yes with the video, December 31: "Yes, put it in". Off: the staging until then.
+static var lands:=true
 const STILL:={"chop":.12,"charge":.07}
 const TOUCH:=31/RATE # when the blade is really in the ground
 func blow_of(kind:String)->float: return TOUCH if lands and kind=="chop" else BLOW[kind]

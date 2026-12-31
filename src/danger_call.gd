@@ -52,7 +52,8 @@ func draw(c,b,field,x:float):
   c.draw_polyline(p,Color(.90,1,.94,(.35+.65*lit)*fade),3,true)
  # The letters of the cabinet jump on every beat, then only their shadow stays.
  var beat:=fmod(t,BEAT)
- c.draw_set_transform(Vector2(270,340),0,Vector2.ONE*(1+.10*exp(-beat*14)))
+ # Without troops she is hit herself and "-1 LIFE" stands up there: make room.
+ c.draw_set_transform(Vector2(270,340 if b.recruits>0 else 424),0,Vector2.ONE*(1+.10*exp(-beat*14)))
  if beat<BEAT*.66: Knockout.pixels(c,Vector2(0,-52),"DANGER",92,Color(1,.95,.91,fade),Color(RED,fade),Color(DARK,fade))
  else: Knockout.pixels(c,Vector2(0,-52),"DANGER",92,Color(RED,.45*fade),Color(DARK,.45*fade),Color(INK,.5*fade))
  c.draw_set_transform(Vector2.ZERO)
