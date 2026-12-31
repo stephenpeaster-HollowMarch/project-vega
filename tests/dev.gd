@@ -155,7 +155,7 @@ func run():
     if what in [3,4]: assert(g.b.obstacle.active(g.b.time) and g.b.obstacle.train==(what==4))
     play(g,70)
    g.dev_choice("boss",wave)
-   play(g,150)
+   play(g,240)
    assert(g.b.stage==wave and g.b.boss>0)
    g.b.charge=1
    g.b.activate()

@@ -546,7 +546,7 @@
  "cea2602a3abfa0b99bc404fbfedf90fc1a63caeddeb8df7b847b335989b1fd6e": {
   "game": "the last boss walks out of the gate, filmed in the running game with its sound",
   "file": "last_boss2.mp4",
-  "at": "2026-12-31 18:00"
+  "at": "2026-12-31 18:38"
  },
  "142e71802ccaa78b97d9d56fec573339abc01c0f05e98f461ab89bf4d2f252c4": {
   "ticket": "sheet-heavy-laser",
@@ -556,5 +556,10 @@
   ],
   "file": "heavy-laser.jpg",
   "at": "2026-12-31 18:17"
+ },
+ "fa6f978ebc0f63c3bfab1ae4288ec5a9416958cc0d1ae5b0d0ce40c211816fa7": {
+  "game": "the new end of a level with chest, score and fireworks, filmed in the running game with its sounds",
+  "file": "ending.mp4",
+  "at": "2026-12-31 18:22"
  }
 }
