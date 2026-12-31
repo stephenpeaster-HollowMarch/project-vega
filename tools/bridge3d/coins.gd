@@ -240,7 +240,13 @@ func with_chest(b,stage,her:Vector3,box):
 var box:RefCounted
 func sync(b,stage,chest:Vector3):
  if b.showy:
-  if not box: box=preload("res://stage/chest.gd").new(stage)
+  if not box:
+   box=preload("res://stage/chest.gd").new(stage)
+   # Over the night that falls round the chest, so all that pays stays bright.
+   nodes[0].material_override.render_priority=6
+   nodes[1].material_override.render_priority=11
+   paint.render_priority=12
+   letter_paint.render_priority=12
   box.sync(b,stage)
   with_chest(b,stage,chest,box)
   return

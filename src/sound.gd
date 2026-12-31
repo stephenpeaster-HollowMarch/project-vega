@@ -7,7 +7,7 @@ const Jackpot=preload("res://src/jackpot.gd")
 const DIR:="res://assets/audio/"
 const VOICES:=16
 # Shortest gap between two plays of one sound, in seconds.
-const GAPS:={"pop":.12,"trap":.3,"crunch":.09,"squad":.075,"vega":.05,"pickup":.08,"boom":.10,"hurt":.25,"warning":.5,"core_fire":.55}
+const GAPS:={"pop":.12,"trap":.3,"crunch":.09,"squad":.075,"vega":.05,"pickup":.08,"boom":.10,"hurt":.25,"warning":.5,"core_fire":.55,"nyx_boss":.20}
 var streams:={}
 var voices:Array[AudioStreamPlayer]=[]
 var players:={}
@@ -254,8 +254,12 @@ func set_muted(value:bool):
  muted=value
  AudioServer.set_bus_mute(0,muted)
 
+var strike:=[] # Nyx's hit that is still on its way: when, which, how loud
 func _process(dt:float):
  clock+=dt
+ if not strike.is_empty() and clock>=strike[0]:
+  play(strike[1],strike[2],1.0,.07)
+  strike=[]
  hum(dt)
  if ending>=0:
   # After the final boss the battle no longer ticks, so this keeps the time.
@@ -336,7 +340,11 @@ func listen(b):
   if b.hero==Battle.Hero.NYX: play("nyx",-12,1.0,.05)
   else: play("vega",-11,1.0 if b.boost<=0 else .80,.07)
   if b.firing_squad>0: play("squad",-25+8*sqrt(minf(300,b.firing_squad)/300.0),1.0,.09)
-  if b.impact_count>0: play("pop",-10+minf(5,b.impact_count*.4),1.0,.16)
+  if b.hero==Battle.Hero.NYX:
+   # Her beam strikes a moment after the shot, or the shot would swallow it.
+   if b.impact_count>0: strike=[clock+.075,"nyx_hit%d"%rng.randi_range(1,3),-15.5+minf(4,b.impact_count*.35)]
+   elif b.boss>0 and not b.is_down(): strike=[clock+.085,"clink" if b.warded and b.armored() else "nyx_boss",-15]
+  elif b.impact_count>0: play("pop",-10+minf(5,b.impact_count*.4),1.0,.16)
   # Every round on something on the belt rings, higher as it gives way. A trap rings dull.
   var struck=b.belt.last_hit if b.belt else null
   if struck and struck.hit_at==b.time and struck.hp>0:
@@ -451,6 +459,8 @@ func listen(b):
   duck=8
  if b.blast_at!=seen.get("burst",-10.0):
   seen.burst=b.blast_at
+  # The pull and the storm end with the blow, nothing of the hole hums on.
+  cut_off(["well_in","well_storm"])
   play("well_out",2)
   play("boom",-2,.55)
   buzz([140])
@@ -494,7 +504,7 @@ func listen(b):
    play("boom",-3,.8)
    play("vega_fall",-1,1.0 if b.hero==Battle.Hero.VEGA else 1.12)
    play("heartbeat",-3)
- music("" if b.result!="" and b.result!="Bridge secured" else "overdrive" if b.hero==Battle.Hero.VEGA and b.boost>.4 and b.result=="" else "well" if b.hero==Battle.Hero.NYX and b.result=="" and (b.well_open() or b.weak()) else "boss" if b.boss>0 or b.boss_countdown()>0 else "battle")
+ music("" if b.result!="" and b.result!="Bridge secured" else "overdrive" if b.hero==Battle.Hero.VEGA and b.boost>.4 and b.result=="" else "well" if b.hero==Battle.Hero.NYX and b.result=="" and b.well_open() else "boss" if b.boss>0 or b.boss_countdown()>0 else "battle")
 
 # He goes down, the music sinks, and for a moment it is over. Then his eyes
 # light up. One cue each: battle seconds after the fall, sound, volume, pitch.

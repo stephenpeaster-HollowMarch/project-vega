@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_back;
+render_mode unshaded, cull_back, depth_draw_always; // drawn after the night, so it stays bright
 #include "light.gdshaderinc"
 // The treasure chest: painted armour in the sun, light strips and a gem that
 // burn in the colour of her rank, and gold light inside.
@@ -48,4 +48,5 @@ void fragment() {
   body = cloth + mix(tint, vec3(1.0, 0.92, 0.62), 0.35) * inside * (0.62 * step(up, 0.42) + 0.26 * step(up, 0.74) + 0.12 * step(up, 0.93) + 0.05);
  }
  ALBEDO = mix(body, vec3(1.0, 0.98, 0.90), flash);
+ ALPHA = 1.0;
 }

@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled;
+render_mode unshaded, cull_disabled, depth_draw_always; // drawn after the night, so it stays bright
 #include "gold.gdshaderinc"
 // One solid golden digit or rank letter. When it crumbles, it goes from below
 // in lumps as big as the coins that fall out of it, and its broken edge glows.
@@ -48,4 +48,5 @@ void fragment() {
  if (line > -0.5) c += ember * smoothstep(0.16, 0.0, left) * 0.9;
  if (!FRONT_FACING) c = ember * (0.45 + 0.35 * heat);
  ALBEDO = c;
+ ALPHA = 1.0;
 }

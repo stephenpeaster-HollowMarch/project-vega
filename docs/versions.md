@@ -3,6 +3,12 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## NEXT UPDATE (not live yet)
+- Treasure chest: the whole picture goes dark, from edge to edge, also when you stand far to the side. Sea, island, fortress, bridge and squad sink into the night, only the chest, its coins and its light stay bright
+- Treasure chest: the open lid is filled with streaks of light across its whole width, no empty space inside
+- Nyx: her laser hits can be heard now, an electric crack in three variations, a deeper one on a boss, a ring on his shield
+- Nyx: the black hole's sound and music end with its explosion instead of 6 seconds later
+
 ## December 30, 8:20 PM
 - DEV menu: "Invincible". You can lose soldiers, never a heart. Stays on from run to run until you switch it off
 - Dreadnought's shield: once it is broken, it stays broken for the rest of the fight. On Hard he used to raise a second one after 12 seconds

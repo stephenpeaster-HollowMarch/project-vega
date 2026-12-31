@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_back, skip_vertex_transform;
+render_mode unshaded, cull_back, skip_vertex_transform, depth_draw_always; // drawn after the night, so it stays bright
 #include "gold.gdshaderinc"
 // The coin flood. Every coin is a solid struck coin. It breaks out of a digit,
 // falls, bounces off the road, comes to rest on the pile, and in the end flies
@@ -91,4 +91,5 @@ void fragment() {
   n = normalize(face_x * q.x + face_y * q.y + face_z * q.z);
  }
  ALBEDO = gold(n, normalize(CAMERA_POSITION_WORLD - at), 2.2, lamp, hue) * worn * mix(1.0, 0.55, deep);
+ ALPHA = 1.0;
 }

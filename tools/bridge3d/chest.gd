@@ -3,6 +3,7 @@ extends RefCounted
 # The treasure chest a fallen boss leaves (docs/payout.md). It drops out of the
 # sky onto the bridge, a tap opens it, it jolts, bursts open, and light and coins
 # pour out for as long as its tune plays. All of it follows the battle clock.
+const Tall:=preload("res://src/tall.gd")
 const Jackpot:=preload("res://src/jackpot.gd")
 const MODEL:=preload("res://stage/chest.glb")
 const UP:=Vector3(0,.9703,-.2419)
@@ -28,6 +29,8 @@ var ribbons:Array[MeshInstance3D]=[]
 var shots:Array[MeshInstance3D]=[]
 var star:MeshInstance3D
 var sky:MeshInstance3D
+var dusk:MeshInstance3D # the night over everything else
+var fan:MeshInstance3D # fills the open chest with light
 var shadow:=MeshInstance3D.new()
 var shade:=StandardMaterial3D.new()
 var hinge:=Vector3.ZERO
@@ -63,6 +66,7 @@ func _init(parent:Node3D):
  model.free()
  ink.shader=preload("res://stage/chest.gdshader")
  ink.set_shader_parameter("skin",skin)
+ ink.render_priority=7
  for piece in [body,lid]:
   piece.material_override=ink
   piece.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -72,7 +76,7 @@ func _init(parent:Node3D):
  shade.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
  shade.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
  shade.albedo_texture=blot()
- shade.render_priority=-1
+ shade.render_priority=6
  var flat:=PlaneMesh.new()
  flat.size=Vector2.ONE
  shadow.mesh=flat
@@ -80,23 +84,27 @@ func _init(parent:Node3D):
  shadow.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  parent.add_child(shadow)
  shadow.hide()
- sky=board(preload("res://stage/chest_sky.gdshader"),-2,parent)
+ sky=board(preload("res://stage/chest_sky.gdshader"),6,parent)
+ dusk=board(preload("res://stage/chest_night.gdshader"),5,parent) # over the world and the squad, under all that belongs to the chest
+ fan=board(preload("res://stage/chest_fan.gdshader"),8,parent)
+ fan.mesh=fan_mesh()
+ fan.material_override.set_shader_parameter("strip",preload("res://stage/chest_beam.png"))
  for i in 5:
-  var beam:=board(preload("res://stage/chest_beam.gdshader"),0,parent)
+  var beam:=board(preload("res://stage/chest_beam.gdshader"),9,parent)
   beam.material_override.set_shader_parameter("strip",preload("res://stage/chest_beam.png"))
   beams.append(beam)
  var strip:=ribbon_mesh()
  for i in 2:
-  var ribbon:=board(preload("res://stage/chest_ribbon.gdshader"),1,parent)
+  var ribbon:=board(preload("res://stage/chest_ribbon.gdshader"),10,parent)
   ribbon.mesh=strip
   ribbon.material_override.set_shader_parameter("side",1.0-2*i)
   ribbons.append(ribbon)
  for i in 7:
-  var shot:=board(preload("res://stage/firework.gdshader"),1,parent)
+  var shot:=board(preload("res://stage/firework.gdshader"),10,parent)
   shot.material_override.set_shader_parameter("art",preload("res://stage/firework.png"))
   shot.material_override.set_shader_parameter("shift",float(i%3))
   shots.append(shot)
- star=board(preload("res://stage/firework.gdshader"),1,parent)
+ star=board(preload("res://stage/firework.gdshader"),10,parent)
  star.material_override.set_shader_parameter("art",preload("res://stage/firework.png"))
  star.material_override.set_shader_parameter("still",1.0)
 
@@ -116,6 +124,21 @@ func ribbon_mesh()->ArrayMesh:
   for x in 2:
    st.set_uv(Vector2(x,i/72.0))
    st.add_vertex(Vector3(x,i,0))
+ return st.commit()
+
+# As wide as the mouth below, spread to both sides above. Many columns, so the
+# streaks stay straight.
+func fan_mesh()->ArrayMesh:
+ var st:=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var at:=func(i:int,j:int):
+  var u:=i/33.0
+  var v:=j/6.0
+  st.set_uv(Vector2(u,1-v))
+  st.add_vertex(Vector3((u-.5)*lerpf(1.0,2.7,v),v,0))
+ for i in 33:
+  for j in 6:
+   for c in [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]: at.call(i+c[0],j+c[1])
  return st.commit()
 
 func inks()->Array: return [ink]
@@ -154,7 +177,7 @@ func sync(b,stage):
  showing=age>=b.CHEST_LANDS-.42 and age<last
  root.visible=showing
  shadow.visible=showing
- for node in beams+ribbons+shots+[star,sky]: node.hide()
+ for node in beams+ribbons+shots+[star,sky,dusk,fan]: node.hide()
  if not showing: return
  if age<b.CHEST_LANDS or metre<=0:
   risen.clear()
@@ -243,11 +266,20 @@ func sync(b,stage):
 func behind(b,stage,age:float,rank:int,tint:Color,open_at:float,stop:float,last:float,run:float):
  var ink_sky:ShaderMaterial=sky.material_override
  var back:=place-Vector3(0,0,size*1.55) # behind the open lid
- var span:=Vector2(900.0/metre,1500.0/metre)
+ var span:=Vector2(2600.0/metre,2200.0/metre)
  sky.transform=Transform3D(Basis(Vector3.RIGHT*span.x,Vector3.UP*span.y,Vector3.BACK),back+Vector3.UP*size*.4)
  sky.show()
  var strong:float=[1.0,.80,.62,.46][rank]
  var night:float=smoothstep(-.3,.5,age-b.CHEST_LANDS)*(1-smoothstep(last-1.1,last-.4,age))
+ var glass:=Vector2(540,960+2*Tall.spare)
+ var foot:Vector2=stage.on_glass(place)+Vector2(0,Tall.spare)
+ var ink_dusk:ShaderMaterial=dusk.material_override
+ ink_dusk.set_shader_parameter("tint",tint)
+ ink_dusk.set_shader_parameter("night",night)
+ ink_dusk.set_shader_parameter("lit",smoothstep(0,.25,age-open_at)*(1-smoothstep(stop,stop+.8,age)*.6))
+ ink_dusk.set_shader_parameter("spot",foot/glass)
+ ink_dusk.set_shader_parameter("shape",glass/WIDE)
+ dusk.show()
  ink_sky.set_shader_parameter("tint",tint)
  ink_sky.set_shader_parameter("rim",RIMS[tint])
  ink_sky.set_shader_parameter("size",span)
@@ -260,6 +292,17 @@ func behind(b,stage,age:float,rank:int,tint:Color,open_at:float,stop:float,last:
 func light(b,age:float,rank:int,open_at:float,stop:float,run:float,knock:float):
  var t:=age-open_at
  var fade:float=1-smoothstep(b.CHEST_REST-1.3,b.CHEST_REST-.75,age-stop)
+ var ink_fan:ShaderMaterial=fan.material_override
+ ink_fan.set_shader_parameter("one",TINTS[rank][0])
+ ink_fan.set_shader_parameter("two",TINTS[rank][2] if rank<3 else SEA)
+ ink_fan.set_shader_parameter("rim_one",RIMS[TINTS[rank][0]])
+ ink_fan.set_shader_parameter("rim_two",RIMS[TINTS[rank][2] if rank<3 else SEA])
+ ink_fan.set_shader_parameter("clock",age)
+ ink_fan.set_shader_parameter("grown",clampf(t/.18,0,1)*(1+.05*knock))
+ ink_fan.set_shader_parameter("solid",fade)
+ var deep:=size*.34 # its foot is down in the box, behind the front wall
+ fan.transform=Transform3D(Basis(Vector3.RIGHT*size*.80,UP*size*1.95,LENS),mouth-UP*deep)
+ fan.show()
  var half:=open_at+(stop-open_at)*.48
  var long:=1150.0/metre
  var many:int=[5,5,3,1][rank]
