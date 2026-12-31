@@ -25,6 +25,14 @@ static func words(on,at:Vector2,text:String,size:int,tint:Color,font:Font,rim:=8
  on.draw_string_outline(font,at-Vector2(270,0),text,HORIZONTAL_ALIGNMENT_CENTER,540,size,rim,Color(INK,tint.a))
  on.draw_string(font,at-Vector2(270,0),text,HORIZONTAL_ALIGNMENT_CENTER,540,size,tint)
 
+# A pack that brings one of them shows his face over its number: rare, so it glints.
+func rider(on,kind:int,foot:Vector2,tall:float,show:float,time:float):
+ var beat:=.5+.5*sin(time*4+kind)
+ on.reactions.glow(on,foot-Vector2(0,tall*.5),Vector2.ONE*tall*2.2,Color(TINTS[kind],(.38+.22*beat)*show))
+ var pic:Texture2D=ICON[kind]
+ var wide:=tall*pic.get_width()/pic.get_height()
+ on.draw_texture_rect(pic,Rect2(foot.x-wide*.5,foot.y-tall-1.5*beat,wide,tall),false,Color(1,1,1,show))
+
 func draw(on,b,jackpot,font:Font,spare:float):
  var s=b.barracks
  var age:float=s.age(b)

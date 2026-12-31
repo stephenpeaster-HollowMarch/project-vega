@@ -15,6 +15,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(dir,q.url==='/'?'index.htm
   // page of the menu and row in it, rows on that page, seconds of play, overdrive afterwards
   const HOME=11,go=async(name,steps,secs,power)=>{await tap(478,24-Math.max(0,up-14),1200);for(const [all,i] of steps)await tap(270,row(all,i),1000);await tap(270,382,1200);await tap(270,382,400);await p.waitForTimeout(secs*500);if(/^chest/.test(name))await tap(270,486,2500);await shot(name);if(power){await tap(420,905,secs*500);await shot(name+'_power');}else await p.waitForTimeout(secs*500);const c=await p.evaluate(()=>belleTrace.early.count());console.log(hero,name,c);};
   await go('first',[[HOME,3],[5,0]],3); // a jump ends the lessons, they would stop the road
+  await go('invincible',[[HOME,7]],1); // or she falls and every later tap goes astray
   await go('fill',[[HOME,6]],6,true);
   for(const i of [1,2,3,4,5,6,7])await go('enemy'+i,[[HOME,1],[9,i]],5);
   for(const i of [1,3,5,6,7,8])await go('pickup'+i,[[HOME,2],[10,i]],4);

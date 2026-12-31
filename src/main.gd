@@ -1474,6 +1474,7 @@ func draw_holograms(lane:int):
   var spot:=Vector2(px-width*.5,y)
   draw_string_outline(display_font,spot,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,maxi(5,int(size*.30)),Color(row[2].darkened(.78),row[3]))
   draw_string(display_font,spot,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(row[2].lerp(Color.WHITE,.72),row[3]))
+  if item.special>=0: barracks_view.rider(self,item.special,Vector2(px,spot.y-size*1.0),size*1.9,row[3],b.time)
 
 func draw_pickups(lane:int):
  if not b.belt: return
