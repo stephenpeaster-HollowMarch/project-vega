@@ -1,0 +1,58 @@
+{
+ "scene": "the empty bridge, a reference",
+ "purpose": "reference",
+ "his_yes": "what Ideas do you have to make this setting look more seamless? Lets discuss when you are ready",
+ "method": "idea for the talk about number 166, edit of a picture of the running game",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "bridge",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/tunnel/now.jpg",
+   "take": "everything except the rocks beside the fortress",
+   "ignore": "the straight cut edges of the rocks"
+  }
+ ],
+ "holds": [],
+ "look": [
+  {
+   "what": "rocks at the left",
+   "picture": [
+    0.05,
+    0.2,
+    0.45,
+    0.55
+   ],
+   "view": "art/places/tunnel/now.jpg",
+   "there": [
+    0.05,
+    0.2,
+    0.45,
+    0.55
+   ]
+  },
+  {
+   "what": "rocks at the right",
+   "picture": [
+    0.6,
+    0.2,
+    1,
+    0.55
+   ],
+   "view": "art/places/tunnel/now.jpg",
+   "there": [
+    0.6,
+    0.2,
+    1,
+    0.55
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "Hand-drawn anime game background. This picture is a scene of the game: a gray war fortress with a tunnel at the end of a bridge, in the sea in front of a green island. Keep the whole picture exactly as it is: camera, bridge, both conveyor belts with the capsules and golden vaults, the numbers, the gray fortress with its tunnel, yellow and black stripes and red lights, the mountains, the wind turbines, the sky and the open sea. Change ONLY the brown rocks directly to the left and to the right of the gray fortress and the water at their feet. Today they are cut off in a straight vertical line at both outer sides, their bottom is a flat straight edge, and they seem to float on the water. New: the fortress stands on its own small rocky island in the sea. At both sides the rocks fall in big broken steps down into the water, each with grass tufts, and end in scattered sea stacks and boulders of different sizes, further and further apart. White surf breaks against every rock with foam and spray, wet dark stone just above the waterline, a soft darker reflection in the sea. Thin sea mist drifts between these rocks and the green coast behind, so near and far are clearly apart but share the same light. The gray fortress walls also stand in foam. No straight edges anywhere. No text, no people, no new buildings."
+}
