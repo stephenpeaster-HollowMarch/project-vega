@@ -2,38 +2,74 @@
  "dreadnought-phase1": {
   "sheet": "art/bosses/dreadnought/sheet-phase1.jpg",
   "items": [
-   "Two whole curved golden horns, two small red fins between them, a green gem on the forehead, orange eyes and an orange face plate.",
-   "Three yellow chevrons on the chest, whole, not to be seen from the side or the back.",
-   "A golden spike and one small orange light on each shoulder plate. Red armour, dark grey joints, gold V under both knees, grey discs at knees and ankles, three grey toes on each foot.",
-   "BOTH arms: round red collar, grey gatling cannon with eight holes at the end, red pod outside. No hands, no sword, no shield."
+   "Two whole curved golden horns, two small red fins between them, orange eyes, orange face plate.",
+   "A small gem on the forehead, BRIGHT green in every view.",
+   "Three whole yellow chevrons on the chest, seen from the front and three-quarter, never from the side or back.",
+   "A golden spike and one small orange light on each shoulder plate.",
+   "Gold V under both knees, grey discs at knees and ankles, three grey toes on each foot.",
+   "BOTH arms, from the shoulder outward: shoulder plate, upper arm, grey elbow disc, red forearm with its red pod outside, round red collar, grey gatling cannon with a full ring of dark holes.",
+   "No hand, fist or fingers.",
+   "No sword and no shield."
   ],
-  "approved": "December 30, pop-up: \"Yes, that's him\""
+  "approved": true,
+  "views": {
+   "back": "art/bosses/dreadnought/views/p1-back.jpg",
+   "quarter-right": "art/bosses/dreadnought/views/p1-quarter.jpg",
+   "quarter-left": "art/bosses/dreadnought/views/p1-quarter-left.jpg",
+   "side-right": "art/bosses/dreadnought/views/p1-side.jpg",
+   "side-left": "art/bosses/dreadnought/views/p1-side-left.jpg"
+  }
  },
  "dreadnought-shield": {
+  "approved": true,
   "sheet": "art/bosses/dreadnought/sheet-phase2.jpg",
+  "views": {
+   "front": "art/bosses/dreadnought/views/p2-shield-front.jpg"
+  },
   "items": [
-   "Two whole curved golden horns, two small red fins between them, a green gem on the forehead, orange eyes and an orange face plate.",
-   "Three yellow chevrons on the chest, whole, not to be seen from the side or the back.",
-   "A golden spike and one small orange light on each shoulder plate. Red armour, dark grey joints, gold V under both knees, grey discs at knees and ankles, three grey toes on each foot.",
-   "RIGHT arm (left side of the picture when he faces us): the round red collar is whole, below it a torn metal stump with hanging wires, out of the stump grows one broad straight plasma sword, white core, orange red edge, one point. No hand, no fingers, no handle, no cannon and no pod on this arm. The sword comes out of the arm in line with the forearm.",
-   "LEFT arm: red forearm behind a round red collar, at its END a grey gatling cannon with eight holes, burnt out, no lights, red pod on the outside of the forearm. Never a hand.",
-   "The shield design: tall, six sided, narrower at the bottom, see-through blue glass, thick pale cyan rim, three glowing white bands that meet at ONE round white disc.",
-   "HOW THE SHIELD IS WORN: strapped flat to the outside of the LEFT FOREARM like a knight's shield. The arm is bent, the forearm runs across behind the middle of the glass, the round disc sits over the forearm. FAULT if the shield is at the tip of the cannon, in front of the muzzle, floats free of the forearm, or if the barrel points through the glass at us.",
-   "The shield is on the LEFT arm (right side of the picture when he faces us), never on the sword arm, never on his back."
+   "Two whole curved golden horns, two small red fins between them, orange eyes, orange face plate.",
+   "A small gem on the forehead, BRIGHT green in every view.",
+   "Three whole yellow chevrons on the chest, seen from the front and three-quarter, never from the side or back.",
+   "A golden spike and one small orange light on each shoulder plate.",
+   "Gold V under both knees, grey discs at knees and ankles, three grey toes on each foot.",
+   "RIGHT arm (left of the picture when he faces us): whole round red collar, below it a torn metal stump with hanging wires.",
+   "Out of that stump, in line with the arm, grows ONE broad straight plasma sword: white core, orange red edge, one point.",
+   "No hand, fist, fingers, handle, cannon or pod on the right arm.",
+   "LEFT arm, from the shoulder outward, in this order: shoulder plate, upper arm, grey elbow disc, red forearm with its pod, round red collar, grey gatling cannon. Nothing missing, nothing twice.",
+   "The cannon is burnt out and rusty, no lights, ONE mouth with a full ring of dark holes (eight on the sheet; only counted when the mouth is wider than 150 pixels).",
+   "No hand, fist or fingers on the left arm. No elbow part that looks like a fist.",
+   "SHIELD SHAPE: a tall plate, slightly hollow top edge, cut corners, one small step inward on each side about two thirds down, narrowing to a blunt point. Not a hexagon, not a rectangle.",
+   "SHIELD BANDS: from the round white disc one band up left, one up right, one straight down. The one going down meets a second V of two bands that run to the left and the right rim. Five pieces, two meeting points.",
+   "SHIELD GLASS: clearly blue and see-through, thick pale cyan rim. What is behind it is seen through it.",
+   "SHIELD HOLD: it lies FLAT along the outer long side of the left FOREARM, glass and forearm parallel. The disc is over the forearm, between elbow and collar. FATAL if it is at the END of the arm, at a right angle to the arm, in front of the cannon mouth, or touches nothing.",
+   "CANNON DIRECTION: with the shield on, the cannon points sideways to his right, past the edge of the shield. FATAL if it points through the glass or at the back of the glass.",
+   "From straight left or right the shield is a thin upright slab seen from its edge."
   ],
-  "approved": "December 30, pop-up: \"Yes, that's him\" (front and quarter view only; side and back WITH the shield are missing)"
+  "note": "ONLY the front is a valid view. The three-quarter view shows the banned fault: withdraw it, ask Stephen, make the missing sides."
  },
  "dreadnought-bare": {
+  "approved": true,
   "sheet": "art/bosses/dreadnought/sheet-phase2.jpg",
+  "views": {
+   "quarter-sword": "art/bosses/dreadnought/views/p2-quarter.jpg",
+   "side-sword": "art/bosses/dreadnought/views/p2-side.jpg",
+   "back": "art/bosses/dreadnought/views/p2-back.jpg"
+  },
   "items": [
-   "Two whole curved golden horns, two small red fins between them, a green gem on the forehead, orange eyes and an orange face plate.",
-   "Three yellow chevrons on the chest, whole, not to be seen from the side or the back.",
-   "A golden spike and one small orange light on each shoulder plate. Red armour, dark grey joints, gold V under both knees, grey discs at knees and ankles, three grey toes on each foot.",
-   "RIGHT arm (left side of the picture when he faces us): the round red collar is whole, below it a torn metal stump with hanging wires, out of the stump grows one broad straight plasma sword, white core, orange red edge, one point. No hand, no fingers, no handle, no cannon and no pod on this arm. The sword comes out of the arm in line with the forearm.",
-   "LEFT arm: red forearm behind a round red collar, at its END a grey gatling cannon with eight holes, burnt out, no lights, red pod on the outside of the forearm. Never a hand.",
-   "No shield anywhere, no part of it, unless the picture is the moment it breaks: then the pieces fly off the FOREARM, not off the muzzle."
+   "Two whole curved golden horns, two small red fins between them, orange eyes, orange face plate.",
+   "A small gem on the forehead, BRIGHT green in every view.",
+   "Three whole yellow chevrons on the chest, seen from the front and three-quarter, never from the side or back.",
+   "A golden spike and one small orange light on each shoulder plate.",
+   "Gold V under both knees, grey discs at knees and ankles, three grey toes on each foot.",
+   "RIGHT arm (left of the picture when he faces us): whole round red collar, below it a torn metal stump with hanging wires.",
+   "Out of that stump, in line with the arm, grows ONE broad straight plasma sword: white core, orange red edge, one point.",
+   "No hand, fist, fingers, handle, cannon or pod on the right arm.",
+   "LEFT arm, from the shoulder outward, in this order: shoulder plate, upper arm, grey elbow disc, red forearm with its pod, round red collar, grey gatling cannon. Nothing missing, nothing twice.",
+   "The cannon is burnt out and rusty, no lights, ONE mouth with a full ring of dark holes (eight on the sheet; only counted when the mouth is wider than 150 pixels).",
+   "No hand, fist or fingers on the left arm. No elbow part that looks like a fist.",
+   "No shield and no part of one."
   ],
-  "approved": "December 30, pop-up: \"Yes, that's him\""
+  "note": "Cut the front view out of the sheet and add it. There is no side view from the cannon side in phase 2."
  },
  "soldier": {
   "sheet": "art/characters/soldier/sheet.jpg",
@@ -43,7 +79,9 @@
    "Dark grey hands with fingers, blue boots with dark soles. All soldiers the same size and look.",
    "One blocky dark grey rifle with bright cyan strips, held by the grip and under the barrel, or flying loose if he was hit. Never a second weapon."
   ],
-  "approved": null
+  "approved": false,
+  "said": null,
+  "views": {}
  },
  "vega": {
   "sheet": "art/characters/vega/sheet.jpg",
@@ -54,7 +92,9 @@
    "Weapon design: short chunky black cannon with gold trim, open shoulder stock, pistol grip underneath, orange vents, wide round orange muzzle, as long as her torso and head, one weapon only.",
    "HOW THE WEAPON IS HELD: one hand closed round the pistol grip, the other under the front or on the body. It points where she faces. At rest the stock is down and the muzzle up. It never points at herself, never passes through her."
   ],
-  "approved": "December 29, master picture and sheet"
+  "approved": true,
+  "said": "December 29, master picture and sheet",
+  "views": {}
  },
  "nyx": {
   "sheet": "art/characters/nyx/sheet.jpg",
@@ -64,96 +104,182 @@
    "Weapon design exactly as on the sheet, one weapon only.",
    "HOW THE WEAPON IS HELD: at her hip, one hand on the grip, the other supporting it, pointing where she faces, never at herself, never through her."
   ],
-  "approved": "December 29, sheet"
+  "approved": true,
+  "said": "December 29, sheet",
+  "views": {}
  },
  "raider": {
   "sheet": "art/enemies/raider/sheet.jpg",
   "items": [
-   "Exactly this design: Red armored robot soldier, cel shaded with ink lines, as tall as a person. Red plates over a black grey body, round shoulder plates with a screw, red helmet with two short horns and a glowing yellow V shaped visor, small round grey hatch on the forehead. Dark hands with fingers, no weapon, red boots.",
-   "None of these: a face, cannons, blue lights.",
+   "Red armored robot soldier, cel shaded with ink lines, as tall as a person.",
+   "Red plates over a black grey body, round shoulder plates with a screw, red helmet with two short horns and a glowing yellow V shaped visor, small round grey hatch on the forehead.",
+   "Dark hands with fingers, no weapon, red boots.",
+   "Not there: a face",
+   "Not there: cannons",
+   "Not there: blue lights",
    "Every weapon, blade or tool sits on the same limb and is fixed the same way as on the sheet."
   ],
-  "approved": null
+  "approved": false,
+  "said": null,
+  "views": {}
  },
  "runner": {
   "sheet": "art/enemies/runner/sheet.jpg",
   "items": [
-   "Exactly this design: Slim, fast black robot with yellow warning stripes on shoulders, chest, arms and legs. Narrow black helmet with a yellow fin and orange red eyes. A big glowing orange red bomb core sits in the chest. Bare hands, light running shoes, no weapon.",
-   "None of these: heavy armor, red plates, a weapon.",
+   "Slim, fast black robot with yellow warning stripes on shoulders, chest, arms and legs.",
+   "Narrow black helmet with a yellow fin and orange red eyes.",
+   "A big glowing orange red bomb core sits in the chest.",
+   "Bare hands, light running shoes, no weapon.",
+   "Not there: heavy armor",
+   "Not there: red plates",
+   "Not there: a weapon",
    "Every weapon, blade or tool sits on the same limb and is fixed the same way as on the sheet."
   ],
-  "approved": null
+  "approved": false,
+  "said": null,
+  "views": {}
  },
  "mantis": {
   "sheet": "art/enemies/mantis/sheet.jpg",
   "items": [
-   "Exactly this design: Slim purple robot mantis on two legs, as tall as a person, a scythe blade with a glowing green edge in place of each hand, two thin antennae, large slanted green eyes, a pointed abdomen with green vents behind it, clawed feet.",
-   "None of these: hands, wings, a gun.",
+   "Slim purple robot mantis on two legs, as tall as a person, a scythe blade with a glowing green edge in place of each hand, two thin antennae, large slanted green eyes, a pointed abdomen with green vents behind it, clawed feet.",
+   "Not there: hands",
+   "Not there: wings",
+   "Not there: a gun",
    "Every weapon, blade or tool sits on the same limb and is fixed the same way as on the sheet."
   ],
-  "approved": null
+  "approved": false,
+  "said": null,
+  "views": {}
  },
  "crawler": {
   "sheet": "art/enemies/crawler/sheet.jpg",
   "items": [
-   "Exactly this design: Low, wide purple armored robot beetle. One big round green eye in the middle of the front, a domed shell with cone spikes that have green tips, six jointed legs with sharp ends, small pincers under the eye.",
-   "None of these: a second eye, arms, a head on a neck.",
+   "Low, wide purple armored robot beetle.",
+   "One big round green eye in the middle of the front, a domed shell with cone spikes that have green tips, six jointed legs with sharp ends, small pincers under the eye.",
+   "Not there: a second eye",
+   "Not there: arms",
+   "Not there: a head on a neck",
    "Every weapon, blade or tool sits on the same limb and is fixed the same way as on the sheet."
   ],
-  "approved": null
+  "approved": false,
+  "said": null,
+  "views": {}
  },
  "wasp": {
   "sheet": "art/enemies/wasp/sheet.jpg",
   "items": [
-   "Exactly this design: Purple robot soldier with a wasp head, slanted green eyes, two antennae, four see-through green wings, a glowing green spike blade on each forearm, a striped abdomen with a sting behind the legs. Much smaller and plainer than the Hive Queen.",
-   "None of these: a crown, a cape, a gun.",
+   "Purple robot soldier with a wasp head, slanted green eyes, two antennae, four see-through green wings, a glowing green spike blade on each forearm, a striped abdomen with a sting behind the legs.",
+   "Much smaller and plainer than the Hive Queen.",
+   "Not there: a crown",
+   "Not there: a cape",
+   "Not there: a gun",
    "Every weapon, blade or tool sits on the same limb and is fixed the same way as on the sheet."
   ],
-  "approved": null
+  "approved": false,
+  "said": null,
+  "views": {}
  },
  "worker": {
   "sheet": "art/enemies/worker/sheet.jpg",
   "items": [
-   "Exactly this design: Stocky iron worker robot, yellow helmet with a wide orange visor, striped shoulder plates, two small exhaust pipes on the back, a round saw blade on its right arm, a grabber claw on its left, yellow knee plates.",
-   "None of these: two saws, two claws, a face.",
+   "Stocky iron worker robot, yellow helmet with a wide orange visor, striped shoulder plates, two small exhaust pipes on the back, a round saw blade on its right arm, a grabber claw on its left, yellow knee plates.",
+   "Not there: two saws",
+   "Not there: two claws",
+   "Not there: a face",
    "Every weapon, blade or tool sits on the same limb and is fixed the same way as on the sheet."
   ],
-  "approved": null
+  "approved": false,
+  "said": null,
+  "views": {}
  },
  "brute": {
   "sheet": "art/enemies/brute/sheet.jpg",
   "items": [
-   "Exactly this design: Huge round iron robot with a glowing furnace grate in its belly, a small helmet with orange eyes sunk between huge shoulders, two smoking chimneys, striped forearms, big fists, short thick legs.",
-   "None of these: saws, drills, a neck.",
+   "Huge round iron robot with a glowing furnace grate in its belly, a small helmet with orange eyes sunk between huge shoulders, two smoking chimneys, striped forearms, big fists, short thick legs.",
+   "Not there: saws",
+   "Not there: drills",
+   "Not there: a neck",
    "Every weapon, blade or tool sits on the same limb and is fixed the same way as on the sheet."
   ],
-  "approved": null
+  "approved": false,
+  "said": null,
+  "views": {}
  },
  "racer": {
   "sheet": "art/enemies/racer/sheet.jpg",
   "items": [
-   "Exactly this design: Iron robot on ONE big studded wheel instead of legs, one round orange eye, striped yellow chest, a spinning steel drill in place of each hand.",
-   "None of these: legs, a second wheel, hands.",
+   "Iron robot on ONE big studded wheel instead of legs, one round orange eye, striped yellow chest, a spinning steel drill in place of each hand.",
+   "Not there: legs",
+   "Not there: a second wheel",
+   "Not there: hands",
    "Every weapon, blade or tool sits on the same limb and is fixed the same way as on the sheet."
   ],
-  "approved": null
+  "approved": false,
+  "said": null,
+  "views": {}
  },
  "hive-queen": {
   "sheet": "art/bosses/hive-queen/sheet.jpg",
   "items": [
-   "Exactly this design: Giant robot wasp queen, cel shaded with ink lines. Deep purple armor plates, dark grey joints. Small head with big glowing green eyes, a third green gem on the forehead and a crown of long curved purple antennae. FOUR see-through bright green insect wings with dark veins, two large above, two small below. Broad shoulders with green lights, two arms with small claws, on each forearm ONE huge curved scythe blade, purple with a glowing green edge. NO legs: under the waist hangs a big striped wasp abdomen with glowing green slits and side spikes, ending in a stinger. She hovers.",
-   "None of these: legs or feet, a human face, yellow stripes, more or fewer than four wings, blades held in the hands.",
+   "Giant robot wasp queen, cel shaded with ink lines.",
+   "Deep purple armor plates, dark grey joints.",
+   "Small head with big glowing green eyes, a third green gem on the forehead and a crown of long curved purple antennae.",
+   "FOUR see-through bright green insect wings with dark veins, two large above, two small below.",
+   "Broad shoulders with green lights, two arms with small claws, on each forearm ONE huge curved scythe blade, purple with a glowing green edge.",
+   "NO legs: under the waist hangs a big striped wasp abdomen with glowing green slits and side spikes, ending in a stinger.",
+   "She hovers.",
+   "Not there: legs or feet",
+   "Not there: a human face",
+   "Not there: yellow stripes",
+   "Not there: more or fewer than four wings",
+   "Not there: blades held in the hands",
    "Every weapon, blade or tool sits on the same limb and is fixed the same way as on the sheet."
   ],
-  "approved": null
+  "approved": false,
+  "said": null,
+  "views": {}
  },
  "thresher": {
   "sheet": "art/bosses/thresher/sheet.jpg",
   "items": [
-   "Exactly this design: Giant heavy industrial robot, cel shaded with ink lines. Worn yellow armor with black warning stripes on the shoulders, dark grey iron body, rust and scratches. Small yellow head without a neck, orange red eyes and an iron breathing mask. Open furnace in the belly with glowing orange coals behind bars. Three iron exhaust pipes behind the head, their openings glow. Long crane struts outside both arms from the shoulder to the elbow. Big dark iron hands with fingers, broad yellow legs, heavy dark block feet. He pushes a spiked grey drum with yellow stripes, as wide as the road.",
-   "None of these: horns, wings, cannons, blue or green lights, clean new paint.",
+   "Giant heavy industrial robot, cel shaded with ink lines.",
+   "Worn yellow armor with black warning stripes on the shoulders, dark grey iron body, rust and scratches.",
+   "Small yellow head without a neck, orange red eyes and an iron breathing mask.",
+   "Open furnace in the belly with glowing orange coals behind bars.",
+   "Three iron exhaust pipes behind the head, their openings glow.",
+   "Long crane struts outside both arms from the shoulder to the elbow.",
+   "Big dark iron hands with fingers, broad yellow legs, heavy dark block feet.",
+   "He pushes a spiked grey drum with yellow stripes, as wide as the road.",
+   "Not there: horns",
+   "Not there: wings",
+   "Not there: cannons",
+   "Not there: blue or green lights",
+   "Not there: clean new paint",
    "Every weapon, blade or tool sits on the same limb and is fixed the same way as on the sheet."
   ],
-  "approved": null
+  "approved": false,
+  "said": null,
+  "views": {}
+ },
+ "dreadnought-breaking": {
+  "approved": false,
+  "sheet": "",
+  "views": {},
+  "items": [
+   "Two whole curved golden horns, two small red fins between them, orange eyes, orange face plate.",
+   "A small gem on the forehead, BRIGHT green in every view.",
+   "Three whole yellow chevrons on the chest, seen from the front and three-quarter, never from the side or back.",
+   "A golden spike and one small orange light on each shoulder plate.",
+   "Gold V under both knees, grey discs at knees and ankles, three grey toes on each foot.",
+   "RIGHT arm (left of the picture when he faces us): whole round red collar, below it a torn metal stump with hanging wires.",
+   "Out of that stump, in line with the arm, grows ONE broad straight plasma sword: white core, orange red edge, one point.",
+   "No hand, fist, fingers, handle, cannon or pod on the right arm.",
+   "LEFT arm, from the shoulder outward, in this order: shoulder plate, upper arm, grey elbow disc, red forearm with its pod, round red collar, grey gatling cannon. Nothing missing, nothing twice.",
+   "The cannon is burnt out and rusty, no lights, ONE mouth with a full ring of dark holes (eight on the sheet; only counted when the mouth is wider than 150 pixels).",
+   "No hand, fist or fingers on the left arm. No elbow part that looks like a fist.",
+   "The shield bursts: every splinter flies away from the outer side of the FOREARM, not from the cannon mouth. The arm is whole and bare."
+  ],
+  "note": "needs its own approved picture"
  }
 }

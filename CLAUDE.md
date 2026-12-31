@@ -12,20 +12,12 @@ Everything Stephen asks for is kept in [the queue](docs/queue.md), so nothing is
 
 ## THE HARD RULE FOR ALL ART (Stephen, December 30). Never skipped, enforced by tools/art/guard.py
 1. **No approved reference, no art.** "If I ask you to make art and there is no reference image, you should immediately stop and ask me to make a reference image." This holds for every character, object and item, and for every state and side that will be seen (shield on, shield off, from the side, damaged). Stop, ask in the pop-up, make the reference, show it, wait for his yes, save it in `art/checks/passports.json`. From then on it is attached every time that thing appears.
-2. **Checked point by point before he sees it.** "always double-check the reference rules before giving me any art to ensure there are absolutely no errors. Weapons should be held naturally. Shields should remain in place. Character elements should not change." A FRESH reviewer, who did not make the picture, answers every point of the passport in writing (`tools/art/check.py brief`), above all WHERE things are fastened and HOW they are held. One fault and it does not go out. Nothing is sent without the stamp (`check.py pass`).
+2. **Checked point by point before he sees it.** "always double-check the reference rules before giving me any art to ensure there are absolutely no errors. Weapons should be held naturally. Shields should remain in place. Character elements should not change." A FRESH reviewer, who did not make the picture, answers every point of the passport in writing (`tools/art/check.py brief`, one ticket per picture in `art/checks/tickets`), above all WHERE things are fastened and HOW they are held. One fault and it does not go out. Nothing is sent without the stamp (`check.py pass`).
 3. My own look never counts as the check. Not at small size, not on a contact sheet.
-4. A picture that has a fault is never used as the start of the next one.
+4. A picture whose POSE or HOLD is wrong is never the start of the next one. One wrong PART may be edited, one part at a time.
 
-## Character art: always start from the sheet
-
-Stephen's rule, December 29, 2026. No exceptions, for stills, video, mockups and UI art.
-
-1. **Attach the sheet to every request** that shows a character: [Vega](art/characters/vega/sheet.jpg), [Nyx](art/characters/nyx/sheet.jpg). An earlier painting is never a substitute, because its mistakes get copied. If you also send a painting for the pose, send the sheet with it.
-2. **Paste the character's lock text** from [the locks](art/characters/LOCKS.md) into the prompt.
-3. **Weapons are held naturally.** The weapon points where she faces. Facing us, the muzzle comes toward the viewer in perspective. Facing away, it points away. Copy the weapon's design from the sheet, never its angle. Muzzle away from her body and never on the ground. One hand on the grip, one supporting. At rest the stock is down and the muzzle is up. The stock end and muzzle end must be the right way round.
-4. **Compare the result with the sheet at full size before anyone sees it**: jacket, top, skirt or shorts, legs, boots, gloves, hair, weapon shape, weapon direction, hands. If anything differs, fix it first.
-5. **Run the whole [art check](docs/art-check.md)**, including the second look by a fresh reviewer. Three failed tries: put it on hold and tell Stephen.
-6. Stephen approves new character art before it goes in the game.
+## Art
+Read [the art guide](docs/art-guide.md), the short version at its end before every single picture. One list of rules, not four.
 
 ## Before changing anything that exists (Stephen, December 30)
 "Let me know what you plan to change before you change it, for the existing art, because I'm largely happy with the game as it stands." Say what and how, show today beside new, wait for his yes. Until then it stays switched off.
@@ -56,4 +48,4 @@ Before anything goes in: does it move, is it 3D, is it sharp, does it take light
 Every update of the live game gets short version notes of everything that changed: at the top of docs/versions.md, and the same list in the chat right after the update.
 
 ## Character art and animations (Stephen, December 29)
-Before EVERY art or animation job reread [the method](docs/animation-method.md) and [the prompts](docs/animation-prompts.md) completely, and follow them step by step. The parts about Stephen are his rules. Never use the frames of a clip in the game: every pose is drawn again from the master picture.
+The art guide comes first. For animation also reread [the method](docs/animation-method.md) and [the prompts](docs/animation-prompts.md) completely, and follow them step by step. The parts about Stephen are his rules. Never use the frames of a clip in the game: every pose is drawn again from the master picture.

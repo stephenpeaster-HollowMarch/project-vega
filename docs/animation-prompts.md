@@ -27,6 +27,7 @@ Read Rfab's model lists before spending: names, settings and prices were right o
 | a missing drawing between two good ones | "his arms halfway between the arms of the FIRST and of the SECOND picture" |
 
 ## 7. Repairing instead of starting again
+Only when pose and hold are right. A wrong pose or hold is always drawn again, never repaired. One part at a time.
 
 The strongest sentence of all: **"Redraw exactly the FIRST picture. Change ONE thing: ..."** It leaves everything else in place nearly every time.
 - Wrong arms: "Change ONE thing: his two arms, as in the SECOND picture."

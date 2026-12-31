@@ -1,29 +1,20 @@
 # Boss locks
 
-Same rules as for the heroines, see docs/art-check.md: attach the sheet, paste the lock, second look, Stephen approves.
+The rules stand in docs/art-guide.md.
 
 ## Dreadnought
 
-REFERENCE SHEETS (approved by Stephen, December 30, for every picture and film of him): `dreadnought/sheet-phase1.jpg` (no shield) and `dreadnought/sheet-phase2.jpg` (sword and shield). Single views for a request: `dreadnought/views/`. They were drawn over his 3D model (`dreadnought/turn/`), so the shape is right from every side.
+One text for each STATE. The points stand in `art/checks/passports.json`, the scenes in `art/checks/story.json`. Sheets: `dreadnought/sheet-phase1.jpg` and `dreadnought/sheet-phase2.jpg`. Of the pictures with the shield ONLY the front view is valid. The three-quarter view was withdrawn on December 30: the cannon points through the glass in it (art/guide/evidence).
 
-CHECK, part by part, every picture and every fifth picture of a film:
-1. Two whole golden horns, two small red fins, green gem, orange eyes.
-2. Three yellow chevrons on the chest. Not to be seen from the side or the back.
-3. RIGHT arm (left in the picture when he faces us): round red collar WHOLE, below it the torn stump with wires, out of it the blade. No hand, no handle, no cannon, no pod. The upper arm above the collar is whole.
-4. LEFT arm: cannon with eight holes, burnt out in phase 2, red pod outside. Never fists or fingers.
-5. The shield is strapped flat to the outside of the LEFT FOREARM, six sides, three white bands, white disc. The arm is bent across the body like a knight's, the barrel runs sideways behind the glass, the disc sits over the middle of the forearm. NEVER in front of the muzzle, never on the tip of the gun (Stephen had to say it twice).
-6. Gold V under both knees, grey discs at knees and ankles, three grey toes.
-7. Back: grey spine with a vent between two red plates, no exhausts.
+> THE BODY, every state: Giant red war robot, broad shoulders, thick legs, cel shaded with ink lines. Red armor with small gold trim, dark grey joints. Red helmet with orange eyes, orange face plate, a small bright green gem on the forehead and TWO big curved golden horns. Large shoulder plates with a small orange light and a golden spike. Glowing yellow chevrons on the chest. Black grey belly plates. Three grey toes on each foot.
 
-Sheets: `dreadnought/phase1.jpg` (the picture his 3D model was made from) and `dreadnought/phase2.jpg` (approved December 29).
+> PHASE 1 (`dreadnought-phase1`): both arms end in a grey gatling cannon behind a round red collar, with a red pod on the outside of the forearm. No sword, no shield.
 
-> Giant red war robot, broad shoulders, thick legs, cel shaded with ink lines. Red armor with small gold trim, dark grey joints. Red helmet with orange eyes, orange face plate, a small green gem on the forehead and TWO big curved golden horns. Large shoulder plates with a small orange light and a golden spike. Glowing yellow chevrons on the chest. Black grey belly plates. Three grey toes on each foot. Phase 1: both arms end in a grey gatling cannon behind a round red collar, with a red pod on the outside of the forearm.
+> PHASE 2 WITH THE SHIELD (`dreadnought-shield`), until it is broken: bullet holes, scratches, scorch marks, thin orange glowing cracks and a little smoke. Cyan white lightning and yellow sparks fly out of the stump, smaller ones at the neck, the waist and the knees. His RIGHT arm (left in the picture when he faces us) ends behind the whole round red collar in a torn metal stump with hanging wires. Out of the stump, in line with the arm, grows ONE broad straight plasma sword: wide creamy white hot core, thin vivid orange red edges, red glow, the same energy as his lasers, no hand, no handle. His LEFT cannon is burnt out, no lights. The SHIELD lies flat along the outer long side of the left FOREARM, between elbow and collar, glass and forearm parallel. A tall see-through blue plate with a slightly hollow top edge, cut corners, one small step inward on each side, a blunt point below, a thick pale cyan rim. Five white bands and two meeting points: from the round white disc one up left, one up right, one straight down to a second V of two bands. With the shield on, the cannon points sideways past its edge, never through the glass. From the side the shield is only a thin upright slab.
 
-Phase 2, the same robot with some broken parts:
+> PHASE 2 AFTER THE SHIELD IS BROKEN (`dreadnought-bare`): the same, without the shield or any part of it.
 
-> Bullet holes, scratches, scorch marks and thin orange glowing cracks, a little smoke. His RIGHT arm (left side of the picture when he faces us) is blown off behind the round red collar: a busted stump of torn red metal with hanging wires. Straight out of the stump grows a PLASMA SWORD, a broad straight blade in the SAME energy as his lasers: wide creamy white hot core, thin vivid orange red edges, red glow, NO hand, NO handle. Cyan white lightning and yellow sparks fly out of the stump, and smaller ones at the neck, the waist and the knees. His LEFT cannon is still attached, scorched and burnt out, its lights are off.
-
-Never: hands or fingers, a sword handle, missing horns, an open chest, a new face, thinner arms, other colours. He changes only a little and never looks like a new character.
+Never: hands or fingers, a sword handle, missing horns, an open chest, a new face, thinner arms, other colours, the shield on the end of the arm or in front of the cannon mouth. He changes only a little and never looks like a new character.
 
 ## Hive Queen
 

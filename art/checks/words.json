@@ -1,0 +1,16 @@
+{
+ "vega": "\\bvega\\b|white (tousled )?hair|(white|silver) braid",
+ "nyx": "\\bnyx\\b|twin ?tails|(violet|purple) hair",
+ "dreadnought": "\\bdreadnought\\b|red (war )?robot(?! soldier)",
+ "soldier": "\\bblue (robot )?soldiers?\\b",
+ "hive-queen": "\\bhive queen\\b|wasp queen",
+ "thresher": "\\bthresher\\b",
+ "raider": "\\braiders?\\b|red (robot )?soldiers?",
+ "runner": "\\brunner robot\\b|bomb runner",
+ "mantis": "\\bmantis\\b",
+ "crawler": "\\bcrawler\\b",
+ "wasp": "\\bwasp soldier\\b",
+ "worker": "\\bsaw worker\\b|worker robot",
+ "brute": "\\bfurnace (brute|robot)\\b",
+ "racer": "\\bdrill racer\\b"
+}

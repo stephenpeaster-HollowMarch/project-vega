@@ -1,70 +1,92 @@
 #!/usr/bin/env python3
-"""Keeps character art true to the approved sheets (docs/art-check.md).
-  guard.py request   before an image request: refuses one that shows a heroine without her sheet
-  guard.py deliver   before a picture or film goes to Stephen: refuses one without the stamp of tools/art/check.py
-  guard.py session   at session start: prints the rules and the locks
-  guard.py remind    on every message: one line"""
-import json, os, re, sys
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-WHO = {'vega': r'\bvega\b|white (tousled )?hair|(white|silver) braid', 'nyx': r'\bnyx\b|twin ?tails|violet hair|purple hair'}
-# The bosses and enemies: words that name them, and what a link to their sheet looks like.
-THEM = {'dreadnought': (r'\bdreadnought\b|red war robot', r'phase[12][^/]*\.jpg|dreadnought/|/robot[^/]*\.jpg'),
-        'hive-queen': (r'\bhive queen\b|wasp queen', r'(hive-)?queen[-/]sheet\.jpg'),
-        'thresher': (r'\bthresher\b', r'thresher[-/]sheet\.jpg'),
-        'raider': (r'\braiders?\b|red (robot )?soldiers?', r'raider([-/]sheet)?\.jpg'),
-        'runner': (r'\brunner robot\b|bomb runner', r'runner[-/]sheet\.jpg'),
-        'mantis': (r'\bmantis\b', r'mantis[-/]sheet\.jpg'),
-        'crawler': (r'\bcrawler\b', r'crawler[-/]sheet\.jpg'),
-        'wasp': (r'\bwasp soldier\b', r'wasp[-/]sheet\.jpg'),
-        'worker': (r'\bsaw worker\b|worker robot', r'worker[-/]sheet\.jpg'),
-        'brute': (r'\bfurnace (brute|robot)\b', r'brute[-/]sheet\.jpg'),
-        'racer': (r'\bdrill racer\b', r'racer[-/]sheet\.jpg')}
-mode = sys.argv[1] if len(sys.argv) > 1 else ''
-if mode == 'request':
-    call = json.load(sys.stdin)
-    given = call.get('tool_input') or {}
-    # The same request through the plain API door (December 30: it went round this guard all evening).
+"""The lock of the art guide (docs/art-guide.md, section J). Called by the hooks in .claude/settings.json:
+request (before a picture is paid for), deliver (before Stephen gets one), session, remind.
+One TICKET per picture: art/checks/tickets/<id>.json (see ticket-example.json). The prompt starts with [<id>].
+Whatever goes wrong in here, the answer is NO: a guard that crashes must not open the door."""
+import hashlib, json, os, re, sys
+ROOT = os.environ.get('ART_ROOT') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+at = lambda *p: os.path.join(ROOT, 'art', 'checks', *p)
+load = lambda *p: json.load(open(at(*p)))
+FREE = r'^/api/(chat|tokens?|user|music|sound|tts|text-to-speech|transcri|3d|image-generation/(job|gallery|read-metadata|models|img2img-models|guide)|video-editor/extract-frame)'
+class No(Exception): pass
+def say_no(why):
+    print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny', 'permissionDecisionReason': why}})); sys.exit(0)
+def ticket_faults(t):
+    """What is wrong with a ticket, before a single picture is paid for."""
+    book, story, bad = load('passports.json'), load('story.json'), []
+    if t.get('scene') not in story: bad.append('scene "%s" is not in story.json' % t.get('scene'))
+    if not t.get('subjects'): bad.append('no subjects')
+    refs = t.get('refs') or []
+    for s in t.get('subjects') or []:
+        name = '%s-%s' % (s['who'], s['state']) if s.get('state') else s['who']; p = book.get(name)
+        must = (story.get(t.get('scene')) or {}).get(s['who'])
+        if must is None: bad.append('%s is not in this scene, says story.json' % s['who'])
+        elif must != s.get('state'): bad.append('in "%s" %s is in state "%s", the ticket says "%s"' % (t['scene'], s['who'], must, s.get('state')))
+        if not p: bad.append('no passport ' + name); continue
+        view = (p.get('views') or {}).get(s.get('side'))
+        if t.get('purpose') == 'reference':
+            if len(str(t.get('his_yes', ''))) < 2: bad.append('a new reference needs his yes, in his words')
+        elif not p.get('approved') is True: bad.append(name + ' is not approved (approved must be exactly true)')
+        elif not view: bad.append('NO APPROVED VIEW of %s from "%s". Stop, make that reference first' % (name, s.get('side')))
+        elif not any(view in r.get('file', '') for r in refs): bad.append('the approved view %s is not among the refs' % view)
+    for i, r in enumerate(refs, 1):
+        for k in ('file', 'take', 'ignore'):
+            if not r.get(k): bad.append('ref %d has no "%s" (what to take from it, what to ignore, or "nothing")' % (i, k))
+    for h in t.get('holds') or []:
+        for k in ('thing', 'carried_by', 'touches', 'points', 'in_front', 'behind'):
+            if not h.get(k): bad.append('hold "%s" has no "%s"' % (h.get('thing'), k))
+    text = re.sub(r'\bno [^.,;:]*', '', str(t.get('prompt', '')).lower())   # "no soldiers" does not put one in the picture
+    for who, words in load('words.json').items():
+        if re.search(words, text) and who not in [s['who'] for s in t.get('subjects') or []]: bad.append('the prompt speaks of %s, the ticket does not list it' % who)
+    if t.get('holds') is None: bad.append('no "holds" (write [] if nothing is held or worn)')
+    if int(t.get('tries', 0)) >= 3: bad.append('three tries used with the method "%s". Change the method, new ticket' % t.get('method'))
+    return bad
+def request(call):
+    tool, given = call.get('tool_name', ''), call.get('tool_input') or {}
+    if tool == 'Bash':
+        if re.search(r'rfab', given.get('command', ''), re.I) and re.search(r'img2img|image-generation/(generate|inpaint|upscale)|/video', given['command']): raise No('Picture requests never go through the shell. Use the tool, so that the ticket is checked.')
+        return
     if 'path' in given:
-        if not re.search('image|video|img2', str(given['path'])) or not isinstance(given.get('body'), dict): sys.exit()
-        given = given['body']
-    # NO APPROVED REFERENCE, NO ART (Stephen, December 30). Before every request everything that will be in the
-    # picture is written down: art/checks/job.json {"subjects": ["name", ...], "purpose": "art"} or
-    # {"subjects": [...], "purpose": "reference", "his_yes": "his words"} for the reference picture itself.
-    import time
-    def refuse(why): print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny', 'permissionDecisionReason': why}})); sys.exit()
-    job = os.path.join(ROOT, 'art/checks/job.json'); RULE = ' Rule: no approved reference, no art. Stop, ask Stephen in a pop-up whether to make the reference picture, show it, wait for his yes, save it in art/checks/passports.json, then go on (docs/art-check.md).'
-    if not os.path.exists(job) or time.time() - os.path.getmtime(job) > 900: refuse('Write art/checks/job.json first: every character, object and item that will be in the picture.' + RULE)
-    job = json.load(open(job)); known = json.load(open(os.path.join(ROOT, 'art/checks/passports.json')))
-    if not job.get('subjects'): refuse('job.json names nothing that is in the picture.' + RULE)
-    if job.get('purpose') == 'reference':
-        if len(str(job.get('his_yes', ''))) < 2: refuse('A reference picture is only made after Stephen said yes to making it.' + RULE)
-    else:
-        lacking = [n for n in job['subjects'] if not (known.get(n) or {}).get('approved')]
-        if lacking: refuse('No approved reference for: ' + ', '.join(lacking) + '.' + RULE)
-    prompt = str(given.get('prompt', '')).lower()
-    pictures = json.dumps({k: v for k, v in given.items() if k != 'prompt'}).lower()
-    has = {n: bool(re.search(r'%s[-/]sheet(-front)?\.jpg' % n, pictures)) for n in WHO}
-    missing = [n for n, words in WHO.items() if re.search(words, prompt) and not has[n]]
-    if not missing and re.search(r'heroine|commander', prompt) and not any(has.values()): missing = ['her']
-    missing += [n for n, (words, link) in THEM.items() if re.search(words, prompt) and not re.search(link, pictures)]
-    video = 'video' in call.get('tool_name', '')
-    if missing:
-        why = 'Character art without the sheet of: %s. Attach art/{characters,bosses,enemies}/<name>/sheet.jpg by link, paste LOCKS.md, and write out hands and weapon direction (docs/art-check.md).' % ', '.join(missing)
-        out = {'hookEventName': 'PreToolUse'}
-        # A video takes only its first picture, so that one must have passed the check already.
-        out.update({'additionalContext': why + ' For video: the first picture must have passed the art check and have his approval.'} if video else {'permissionDecision': 'deny', 'permissionDecisionReason': why})
-        print(json.dumps({'hookSpecificOutput': out}))
-elif mode == 'deliver':
-    import hashlib
-    files = (json.load(sys.stdin).get('tool_input') or {}).get('files') or []
-    book = os.path.join(ROOT, 'art/checks/stamps.json'); book = json.load(open(book)) if os.path.exists(book) else {}
-    bad = [f for f in files if re.search(r'\.(jpe?g|png|webp|gif|mp4|webm|mov)$', f, re.I) and os.path.exists(f) and hashlib.sha256(open(f, 'rb').read()).hexdigest() not in book]
-    if bad: print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny', 'permissionDecisionReason': 'NOT CHECKED: %s. Stephen sees no picture or film without the stamp. tools/art/check.py brief <file> <who>, give that text to a FRESH agent, save its JSON, check.py pass <file> <json>. No character in it, or only the running game: check.py free <file> <why>. docs/art-check.md' % ', '.join(map(os.path.basename, bad))}}))
-elif mode == 'session':
-    for f in ('docs/queue.md', 'docs/art-check.md', 'art/characters/LOCKS.md', 'art/bosses/LOCKS.md', 'art/enemies/LOCKS.md'): print(open(os.path.join(ROOT, f)).read())
-elif mode == 'remind':
-    work = open(os.path.join(ROOT, 'docs/queue.md')).read().split('## In work')[-1].split('## ')[0]
-    print('Queue (docs/queue.md): a new request goes to the end of the list in that file, finish what is in work first, look there for the next item. Only "front of the line" jumps ahead. In work now: ' + ' '.join(work.split())[:300])
-    print('Questions to Stephen: ALWAYS the pop-up with ready answers, one at a time, recommended first, with its picture or video sent in the step DIRECTLY before it and nothing in between, every time, also when it was shown before. The answers go in the pop-up, not in the picture. NEVER a question in the text of a message, not even at the end. ')
-    print('HARD RULE (Stephen, December 30): no picture or film goes to him before a FRESH reviewer has checked it against the sheet point by point, above all HOW things are held and worn. The guard refuses it without the stamp (tools/art/check.py).')
-    print('Bullet Belles character art: attach the sheet, paste the lock, weapon held naturally and pointing where she faces (facing us = toward the viewer; at rest muzzle up, never on the ground), compare enlarged with the sheet, second look, then Stephen approves. docs/art-check.md')
+        if str(given.get('method', 'GET')).upper() == 'GET' or re.search(FREE, str(given['path'])): return
+        body = given.get('body'); given = json.loads(body) if isinstance(body, str) else (body or {})
+    prompt = str(given.get('prompt', '')); m = re.match(r'\[([\w.-]+)\]', prompt)
+    if not m: raise No('The prompt must start with its ticket: [name]. Write art/checks/tickets/<name>.json first.')
+    t = load('tickets', m[1] + '.json'); bad = ticket_faults(t)
+    if prompt[m.end():].strip() != str(t.get('prompt', '')).strip(): bad.append('the prompt sent is not the prompt on the ticket')
+    sent = json.dumps({k: v for k, v in given.items() if k != 'prompt'})
+    bad += ['ref not attached: ' + r['file'] for r in t.get('refs') or [] if r.get('file') and r['file'] not in sent]
+    if bad: raise No('Ticket %s: ' % m[1] + '; '.join(bad))
+    t['tries'] = int(t.get('tries', 0)) + 1; json.dump(t, open(at('tickets', m[1] + '.json'), 'w'), indent=1)
+def deliver(call):
+    files = (call.get('tool_input') or {}).get('files') or []; book = load('stamps.json') if os.path.exists(at('stamps.json')) else {}
+    for f in files:
+        if not re.search(r'\.(jpe?g|png|webp|gif|mp4|webm|mov|zip)$', f, re.I): continue
+        if not os.path.exists(f): raise No('Cannot find %s, so it cannot be checked.' % f)
+        if hashlib.sha256(open(f, 'rb').read()).hexdigest() not in book: raise No('NOT CHECKED: %s. Run check.py brief, give it to a fresh reviewer, then check.py pass.' % os.path.basename(f))
+def queue():
+    items = re.findall(r'^(\d+)\. (.*)$', open(os.path.join(ROOT, 'docs/queue.md')).read(), re.M)
+    return [(n, re.sub(r'\(.*?\)', '', x).strip()) for n, x in items if int(n) >= 96 and not x.startswith('DONE')]
+def session():
+    """What a new or shortened conversation gets. Short, because a long text is cut off after the first page."""
+    print('# SHORT VERSION. Read this before every single picture' + open(os.path.join(ROOT, 'docs/art-guide.md')).read().split('# SHORT VERSION. Read this before every single picture')[-1].rstrip())
+    print('\n# Still open in docs/queue.md. READ THAT FILE for his exact words and his rules')
+    print('\n'.join('%s. %s' % (n, x[:110]) for n, x in queue()))
+    d = at('tickets')
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if f.endswith('.json'):
+            t = json.load(open(os.path.join(d, f)))
+            if not t.get('done'): print('OPEN TICKET %s: %s, method "%s", tries %s' % (f[:-5], t.get('scene'), t.get('method'), t.get('tries')))
+def remind():
+    print('Queue (docs/queue.md), still open: ' + '; '.join('%s %s' % (n, x[:46]) for n, x in queue()) + '. A new request goes to the end of that file, finish what is in work first. Only "front of the line" jumps ahead.')
+    print('Questions to Stephen: ALWAYS the pop-up with ready answers, one at a time, recommended first, with its picture or video sent in the step DIRECTLY before it, and only after it really arrived. NEVER a question in the text of a message.')
+    print('Art: docs/art-guide.md, the SHORT VERSION before every single picture. No approved view of this state from this side: stop, ask, make the reference. One picture, look, then the next. A fresh reviewer before he sees it. Never say "it is right", say what you see.')
+if __name__ == '__main__':
+    mode = sys.argv[1] if len(sys.argv) > 1 else ''
+    if mode in ('session', 'remind'): {'session': session, 'remind': remind}[mode](); sys.exit(0)
+    raw = sys.stdin.read()
+    try: {'request': request, 'deliver': deliver}[mode](json.loads(raw))
+    except No as e: say_no(str(e))
+    except Exception as e:
+        # A broken guard keeps pictures locked, but never the shell: it is needed to mend the guard.
+        if re.search(r'"tool_name"\s*:\s*"Bash"', raw): sys.exit(0)
+        say_no('The guard itself failed (%s: %s). Nothing goes out until it is mended.' % (type(e).__name__, e))

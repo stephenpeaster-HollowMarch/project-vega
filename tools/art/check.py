@@ -1,40 +1,62 @@
 #!/usr/bin/env python3
-"""The stamp every picture and film needs before Stephen sees it (docs/art-check.md).
-tools/art/guard.py refuses to send one without it.
-  check.py brief <file> <who> [<who> ...]    the text for the fresh reviewer
-  check.py pass <file> <review.json>         stamps it, if every single point passed
-  check.py free <file> <why>                 no character art in it, or only what the running game shows
-<who> is a name in art/checks/passports.json. The review: {"who": {"<name>": [{"ok": true, "seen": "what is really there"}, ...]}, "common": [...]}"""
+"""Replaces tools/art/check.py. The stamp a picture or film needs before Stephen sees it.
+  check.py ticket <id>                 is this ticket ready to be paid for?
+  check.py crops  <file> <id> <out>    one picture: each risky place enlarged, beside the approved view
+  check.py brief  <file> <id>          the text for the fresh reviewer
+  check.py pass   <file> <id> <answer.json>
+  check.py game   <file> <why>         only for pictures taken from the running game"""
 import hashlib, json, os, sys, time
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-BOOK, PASS = os.path.join(ROOT, 'art/checks/stamps.json'), json.load(open(os.path.join(ROOT, 'art/checks/passports.json')))
-COMMON = ['Count the limbs: right number of arms, legs, hands, horns, none from nowhere, none missing.',
-          'Everything held or worn is really fastened: say WHICH body part carries it and what touches it. Nothing floats, nothing sits on the tip of something else.',
-          'Weapons are held as a real fighter would hold them and point where the holder faces.',
-          'Left and right are not swapped against the sheet.',
-          'This is how the character looks in THIS part of the fight (shield on or off, damage, weapon).',
-          'It agrees with the other pictures of the same set.']
-sha = lambda f: hashlib.sha256(open(f, 'rb').read()).hexdigest()
-def stamp(f, entry):
-    book = json.load(open(BOOK)) if os.path.exists(BOOK) else {}
-    book[sha(f)] = dict(entry, file=os.path.basename(f), at=time.strftime('%Y-%m-%d %H:%M')); json.dump(book, open(BOOK, 'w'), indent=1); print('stamped', os.path.basename(f))
-if __name__ == '__main__':
-    what, f, rest = sys.argv[1], sys.argv[2], sys.argv[3:]
-    if what == 'brief':
-        print('You are a strict art checker. You did not make this picture and gain nothing if it passes. Find the fault.\nLook at the picture %s with the Read tool, then at each sheet, then enlarge (crop) every arm, hand, weapon and shield and look again. For a film look at pictures taken from every half second of it.' % f)
-        for who in rest:
-            print('\nCHARACTER %s, sheet %s' % (who, os.path.join(ROOT, PASS[who]['sheet'])))
-            for i, x in enumerate(PASS[who]['items'], 1): print(' %d. %s' % (i, x))
-        print('\nCOMMON'); [print(' %d. %s' % (i, x)) for i, x in enumerate(COMMON, 1)]
-        print('\nFor every point write first what you SEE, then whether it agrees. Not visible in the picture is ok, say so. In doubt it is a fault. Answer only with JSON: {"who": {"<name>": [{"ok": true or false, "seen": "..."}, one for each point]}, "common": [one for each point]}')
-    elif what == 'pass':
-        r = json.load(open(rest[0])); faults = []
-        if not r.get('who'): sys.exit('refused: no character named')
-        for who, points in r['who'].items():
-            if len(points) != len(PASS[who]['items']): sys.exit('refused: %s has %d points, the review %d' % (who, len(PASS[who]['items']), len(points)))
-            faults += ['%s %d: %s' % (who, i + 1, p.get('seen')) for i, p in enumerate(points) if p.get('ok') is not True or len(str(p.get('seen', ''))) < 8]
-        if len(r.get('common', [])) != len(COMMON): sys.exit('refused: the common points are not complete')
-        faults += ['common %d: %s' % (i + 1, p.get('seen')) for i, p in enumerate(r['common']) if p.get('ok') is not True or len(str(p.get('seen', ''))) < 8]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import guard
+ROOT, at, load = guard.ROOT, guard.at, guard.load
+GRADES = ('ok', 'hidden', 'small', 'visible', 'fatal')
+ASK = ['COUNT. Heads, arms, legs, hands, horns, cannons, swords, shields. Write the numbers.',
+       'CARRY. For each thing held or worn: which body part carries it? Follow that limb with your finger from the shoulder outward and name every part you cross.',
+       'TOUCH. What exactly touches the thing, and where on it? If you cannot see a contact, write "no contact seen".',
+       'POINT. Which way does each weapon point: up, down, left of the picture, right of the picture, at us, away from us?',
+       'LAYERS. Name what lies directly in front of each held thing, and what is directly behind its middle.',
+       'STRANGE. Name the three strangest things in this picture. There are always three.']
+def tick(i): return load('tickets', i + '.json')
+def names(t): return ['%s-%s' % (s['who'], s['state']) if s.get('state') else s['who'] for s in t['subjects']]
+def stamp(f, e):
+    b = load('stamps.json') if os.path.exists(at('stamps.json')) else {}
+    b[hashlib.sha256(open(f, 'rb').read()).hexdigest()] = dict(e, file=os.path.basename(f), at=time.strftime('%Y-%m-%d %H:%M')); json.dump(b, open(at('stamps.json'), 'w'), indent=1); print('stamped', os.path.basename(f))
+def main(a):
+    if a[0] == 'game': return stamp(a[1], {'game': ' '.join(a[2:]) or sys.exit('say which build and which moment')})
+    t = tick(a[1] if a[0] == 'ticket' else a[2]); book = load('passports.json')
+    if a[0] == 'ticket':
+        bad = guard.ticket_faults(t); print('\n'.join(['NOT READY'] + bad) if bad else 'ready'); sys.exit(bool(bad))
+    if a[0] == 'crops':
+        from PIL import Image, ImageDraw
+        pic = Image.open(a[1]).convert('RGB'); rows = []
+        def cut(im, b): x = im.crop((int(b[0] * im.width), int(b[1] * im.height), int(b[2] * im.width), int(b[3] * im.height))); s = min(900 / x.width, 900 / x.height); return x.resize((int(x.width * s), int(x.height * s)), 1)
+        for r in t['look']: rows.append((r['what'], cut(pic, r['picture']), cut(Image.open(os.path.join(ROOT, r['view'])).convert('RGB'), r['there'])))
+        out = Image.new('RGB', (1840, 950 * len(rows)), 'white'); d = ImageDraw.Draw(out)
+        for i, (n, p, q) in enumerate(rows): d.text((10, 950 * i + 8), n + ':   LEFT the new picture, RIGHT the approved view', fill='black', font_size=26); out.paste(p, (10, 950 * i + 45)); out.paste(q, (930, 950 * i + 45))
+        return out.save(a[3], quality=92)
+    if a[0] == 'brief':
+        print('You check a picture you did not make. Assume it has a fault and hunt for it. A wrong "ok" costs real money, a wrong alarm costs seven cents.\nOpen only %s and its enlarged crops.\n\nPART 1. Before you read on, look at the picture and answer from your eyes alone:' % a[1])
+        for i, x in enumerate(ASK, 1): print(' %d. %s' % (i, x))
+        print('\nPART 2. This is what it must show. The moment: %s.' % t['scene'])
+        for h in t['holds']: print(' HOLD: the %(thing)s is carried by %(carried_by)s, touched by %(touches)s, points %(points)s. In front of it: %(in_front)s. Behind its middle: %(behind)s.' % h)
+        for n in names(t):
+            print(' %s:' % n)
+            for i, x in enumerate(book[n]['items'], 1): print('  %d. %s' % (i, x))
+        print(' OTHER PICTURES OF THIS SET, it must agree with each: %s' % (', '.join(t.get('set') or []) or 'none'))
+        print('\nGrade each point: fatal = wrong thing, wrong limb, wrong count of limbs or weapons, wrong hold, wrong state. visible = seen at phone size. small = only seen enlarged. hidden = covered or out of the picture. ok.\nAnswer only with JSON: {"part1": [six texts], "holds": [{"grade": "", "seen": ""} for each HOLD], "who": {"<name>": [{"grade": "", "seen": ""} for each point]}, "set": {"grade": "", "seen": ""}}')
+    if a[0] == 'pass':
+        r = json.load(open(a[3])); faults = []; small = []; seen = []
+        if len(r.get('part1') or []) != len(ASK) or min(len(str(x)) for x in r['part1']) < 15: sys.exit('refused: part 1 is not answered')
+        if sorted(r.get('who') or {}) != sorted(names(t)): sys.exit('refused: the review is about %s, the ticket about %s' % (sorted(r.get('who') or {}), sorted(names(t))))
+        todo = [('holds', r.get('holds') or [], len(t['holds']))] + [(n, r['who'][n], len(book[n]['items'])) for n in names(t)] + [('set', [r.get('set') or {}], 1)]
+        for n, pts, want in todo:
+            if len(pts) != want: sys.exit('refused: %s has %d points, the review %d' % (n, want, len(pts)))
+            for i, p in enumerate(pts, 1):
+                g, s = p.get('grade'), str(p.get('seen', '')); seen.append(s)
+                if g not in GRADES or len(s) < 15: faults.append('%s %d: not really answered' % (n, i))
+                elif g in ('fatal', 'visible'): faults.append('%s %d, %s: %s' % (n, i, g, s))
+                elif g == 'small': small.append('%s %d: %s' % (n, i, s))
+        if len(set(seen)) < len(seen): faults.append('the same sentence was given for several points')
         if faults: sys.exit('refused:\n ' + '\n '.join(faults))
-        stamp(f, {'who': list(r['who']), 'review': r})
-    elif what == 'free': stamp(f, {'free': ' '.join(rest) or sys.exit('say why')})
+        stamp(a[1], {'ticket': a[2], 'small': small}); print('TELL HIM these small faults:\n ' + '\n '.join(small) if small else 'no small faults')
+if __name__ == '__main__': main(sys.argv[1:]) if len(sys.argv) > 2 else sys.exit(__doc__)

@@ -24,7 +24,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "mcp__.*__(edit_image|generate_image|generate_video|api_request)",
+        "matcher": "mcp__.*__(edit_image|generate_image|generate_video|api_request|upscale_image|character_lab_create|character_lab_run|cutelab_.*)|Bash",
         "hooks": [
           {
             "type": "command",
