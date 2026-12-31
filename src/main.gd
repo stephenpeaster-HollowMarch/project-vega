@@ -1943,6 +1943,7 @@ func draw_obstacle():
 # Tells the player that a tap was heard and where everyone fires now.
 const SWITCH_TIME:=1.05
 func draw_switch():
+ if on_stage(): return
  var age:float=b.time-switched_at
  if age<0 or age>=SWITCH_TIME: return
  var tint:=Color("4fe3ff") if switched_back or b.fierce else preload("res://src/palette.gd").AIM if preload("res://src/palette.gd").strict else Color("ff4f3e")
@@ -1978,7 +1979,11 @@ func draw_switch():
  draw_set_transform(Vector2.ZERO)
 
 # Back-line enemies wear a target ring. Marked ones wear a lock.
+# A boss is making his entrance: nothing is written over him.
+func on_stage()->bool: return battlefield!=null and battlefield.looming>.12
+
 func draw_marks():
+ if on_stage(): return
  if b.fierce:
   draw_signs()
   return
@@ -2615,6 +2620,7 @@ func draw_blasts():
 func draw_boss_status():
  # Keep the center open so the boss is visible as soon as it enters.
  if b.boss_countdown()>0:
+  if on_stage(): return
   draw_rect(Rect2(12,108,156,67),INK)
   label(90,134,"BOSS IN",18,GOLD)
   label(90,163,"%d s"%b.boss_countdown(),26)
@@ -2632,7 +2638,7 @@ func draw_boss_status():
   if hit>0 and in_3d(): reactions.glow(self,Vector2(boss_x,boss_screen_y()),Vector2.ONE*(120+60*(1-hit)),Color("ffb04a",.55*hit))
   elif hit>0: draw_arc(Vector2(boss_x,boss_screen_y()),58+10*(1-hit),0,TAU,32,Color(GOLD,hit),3)
   var entrance:=clampf((b.time-b.boss_at)/1.6,0,1)
-  if entrance<1:
+  if entrance<1 and not on_stage():
    var color:=Color(GOLD,1-entrance*entrance)
    var target:=Vector2(boss_x,boss_screen_y()+22)
    for side in [-1,1]:
@@ -2830,7 +2836,7 @@ func _draw():
   well.no_bolts=speed_test.off("sparks")
   battlefield.no_storm=well.no_bolts
   dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4),battlefield.goods_shapes(b) if blazing else {},battlefield.marks_from() if blazing else 2000.0)
-  embers.visible=playing and b.result=="" and not speed_test.off("sparks")
+  embers.visible=playing and b.result=="" and not speed_test.off("sparks") and not on_stage()
   embers.tick(b.time)
   well.show_for(b,battlefield,battlefield.on_glass(battlefield.muzzle_world(x,b.hero)),playing and b.result=="",battlefield.goods_shapes(b) if b.well_open() else {},battlefield.marks_from() if b.well_open() else 2000.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4))
   attacks.show_for(b,battlefield,playing and b.result=="")

@@ -566,5 +566,15 @@
   "game": "the new end of a level, small file, filmed in the running game with its sounds",
   "file": "ending_small.mp4",
   "at": "2026-12-31 19:05"
+ },
+ "b9a42472af1108bfb0fdfd10c6f3c1884692cef9a931bfbcb34d0e6c21d9bdca": {
+  "game": "the new end of a level, score only after the lid is open, filmed in the running game with its sounds",
+  "file": "ending2.mp4",
+  "at": "2026-12-31 19:10"
+ },
+ "611bd57adc2d85d0b7aeac54e0c4a0c8c6a47f73d3e9f0f2910ce8a650cce143": {
+  "game": "the Dreadnought and the Hive Queen come out of the gate, filmed in the running game with their sounds",
+  "file": "two_bosses.mp4",
+  "at": "2026-12-31 19:13"
  }
 }
