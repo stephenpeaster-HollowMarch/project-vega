@@ -85,7 +85,8 @@
     const box = old || (ours ? { engine, how: shared.how, list: [] } : null);
     this.kept = box;
     if (!box || !on) return;
-    if (ours) {
+    this.alien = !!(old && old.alien);
+    if (ours && !this.alien) {
      const mine = new Set(box.list.map((one) => key(one.v, one.f, one.b, one.t)));
      for (const [v, f, b, t, first] of shared.list) {
       const one = { v: shared.texts[v], f: shared.texts[f], b, t, first, idle: 0 }, k = key(one.v, one.f, one.b, one.t);
@@ -104,8 +105,10 @@
    stage() {
     if (phase === 0) return;
     phase = 0;
+    // This device writes its programs differently: the list we ship does not help here.
+    if (sum.shared && !sum.shared_hits && sum.misses > 10) this.alien = true;
     if (!this.on || !this.kept || !context) return;
-    const rest = this.kept.list.filter((one) => !one.first && !learned.has(key(one.v, one.f, one.b, one.t)));
+    const rest = this.kept.list.filter((one) => !one.first && !(this.alien && foreign.has(key(one.v, one.f, one.b, one.t))) && !learned.has(key(one.v, one.f, one.b, one.t)));
     const next = () => { for (let n = 0; n < 2; n++) { const one = rest.shift(); if (!one) return; if (!learned.has(key(one.v, one.f, one.b, one.t))) ahead(context, one); } context.flush(); setTimeout(next, 60); };
     setTimeout(next, 200);
    },
@@ -113,7 +116,7 @@
    memory() {
     const list = [...learned.values()];
     for (const one of (this.kept || { list: [] }).list) { const k = key(one.v, one.f, one.b, one.t); if (!learned.has(k) && !foreign.has(k) && one.idle < 12) list.push({ ...one, idle: one.idle + 1 }); }
-    return asked && list.length ? { engine: this.engine, how: asked, list } : null;
+    return asked && list.length ? { engine: this.engine, how: asked, list, alien: this.alien } : null;
    },
    count: () => learned.size,
    // The same as a list to ship: every text once.

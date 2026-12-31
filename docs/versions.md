@@ -3,6 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## NEXT UPDATE (being checked)
+- Traps never cost health any more. They only take soldiers, some traps a few, some many.
+- Fewer hitches the first time a special move is seen: the graphics are prepared while the game loads.
+- Treasure chest, coins and supply belts run a little lighter.
+
 ## December 31, 2:28 AM
 - The big duel with the Dreadnought: he charges, you tap the glowing rings on him. Hit them all and his shield bursts for good. Miss one and he rams your soldiers, which costs a life.
 - Weapon canisters (fire, lightning, rockets) never cover her any more. They stand on the road, and she is in front of them when they lie farther up.
