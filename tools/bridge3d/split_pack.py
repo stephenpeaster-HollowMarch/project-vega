@@ -45,6 +45,18 @@ for a,z in zip(cuts,cuts[1:]+[table]):
             if code and start-since>=BIG or not code and ahead>=BIG: extra.append(start); since=start
         was=code
 cuts=sorted(set(cuts+extra))
+# A long row of films has no border of that kind. There a piece begins a little way
+# inside a film, always at the same place of it.
+INSIDE=4096
+def odd(at): return b[at:at+4]!=b'OggS' and b[at:at+3]!=b'ID3' and b[at+4:at+8]!=b'ftyp' and b[at:at+4]!=b'RIFF'
+more=[]
+for a,z in zip(cuts,cuts[1:]+[table]):
+    since=a; inside=[f for f in files if a<=f[0]<z and f[1]>INSIDE*4 and odd(f[0]+INSIDE)]
+    while z-since>MOST:
+        fit=[f[0]+INSIDE for f in inside if LEAST<=f[0]+INSIDE-since<=MOST]
+        if not fit: break
+        since=fit[-1]; more.append(since)
+cuts=sorted(set(cuts+more))
 cuts+=[table,len(b)]
 assert max(z-a for a,z in zip(cuts,cuts[1:]))<20_000_000
 name=lambda kind,data: kind+hashlib.sha256(data).hexdigest()[:12]+'.bin'
