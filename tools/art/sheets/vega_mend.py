@@ -10,6 +10,4 @@ h = Image.open(sys.argv[3]).convert('RGB').resize((385, 385), L).crop((210, 60, 
 n = np.asarray(s).copy(); bg = np.median(n[1500:1526, 1200:1800].reshape(-1, 3), 0); box = n[1052:1530, :715]; box[:] = np.clip(bg + np.random.default_rng(2).normal(0, .6, box.shape), 0, 255)
 # the boot, whole, from the side view
 x0, y0, x1, y1 = 1262, 776, 1432, 1030; c = n[y0:y1, x0:x1].copy(); X0, Y0, X1, Y1 = 2474, 1297, 2664, 1486; hh = Y1 - Y0 - 8; c = np.asarray(Image.fromarray(c).resize((round((x1 - x0) * hh / (y1 - y0)), hh), L)); n[Y0:Y1, X0:X1] = bg; q = (X0 + X1 - c.shape[1]) // 2; n[Y0 + 4:Y0 + 4 + hh, q:q + c.shape[1]] = c
-# the dark disc inside the hoop of the third head is hair in the shade
-e = np.zeros(n.shape[:2], np.uint8); cv2.ellipse(e, (1465, 1318), (17, 21), 15, 0, 360, 1, -1); d = (e > 0) & (n.max(2) < 78); w = cv2.GaussianBlur(d.astype(np.float32), (0, 0), 1.0)[..., None]; n = np.clip(n * (1 - w) + np.array([146, 134, 140.]) * w, 0, 255).astype(np.uint8)
 Image.fromarray(n).save('art/sheets/vega.jpg', quality=95)

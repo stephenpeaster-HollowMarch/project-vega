@@ -4,11 +4,11 @@ without me having to nudge you." So: from the top down, never idle. A question t
 stops the rest: ask by pop-up, go on with the next item that does not need the answer.
 New comments go to the end of docs/queue.md and are sorted in here.
 
-1. [ ] **No freeze when Vega's sharp pictures load** (100, 101, 103). Codex measured 2.4 s on a
+1. [x] Live December 31, 10:49 AM. **No freeze when Vega's sharp pictures load** (100, 101, 103). Codex measured 2.4 s on a
        slowed-down test machine for her first pose. Load them ahead, away from play.
 2. [ ] **Last colour rule fixes** (82): loss numbers red, aim mark gold, danger mark stays red
        until the blow is over. Picture today beside new, then the pop-up.
-3. [ ] **Reference sheets** (117, 130): 8 of 18 cleared. Order: Nyx, Vega, heavy laser, brute,
+3. [ ] **Reference sheets** (117, 130): 10 of 18 cleared. Order: Vega, heavy laser,
        back mortar, thresher, the three Dreadnought states, crawler (six or eight legs: he decides),
        then the two item sheets.
 4. [ ] **Every sword and melee blow visibly hits** (28, joined with 110).

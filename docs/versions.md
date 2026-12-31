@@ -3,6 +3,10 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 10:49 AM
+- No short freeze when Vega's sharp pictures load: they come in eleven small pieces while you are in the menu, not all at the start of the fight. She looks exactly the same.
+- The light band over the names on the select screen costs less, for weaker phones.
+
 ## December 31, 10:19 AM
 - Select screen: the name stands in the middle between COMMENT and MUSIC. Both buttons are the same size, NOTE is now COMMENT.
 - A band of light runs over the name from left to right. VEGA is orange, NYX violet.
