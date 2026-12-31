@@ -199,7 +199,25 @@ func run():
  assert(picked==[2] and a.level==2 and a.hero==1)
  tap(a,glass.call(a.slot_box(3).get_center()))
  assert(a.hero==1 and a.press_at<0)
+ # Her name stands between the two buttons, a shine runs over it, and at the
+ # start it blinks with a fanfare before the camera dives in.
+ var note:Rect2=a.key_box(a.Key.NOTE)
+ var tune:Rect2=a.key_box(a.Key.TUNE)
+ assert(note.size==tune.size and note.position.y==tune.position.y and is_equal_approx(note.get_center().x+tune.get_center().x,416))
+ assert(not note.intersects(a.level_box(0)) and not tune.intersects(a.level_box(2)) and tune.position.x-note.end.x>36*.8*4)
+ var shone:=0
+ for i in 90:
+  wait(a,.05)
+  shone+=int(a.shine()>0)
+ assert(shone>8 and shone<45)
+ heard.clear()
  tap(a,a.on_cabinet(a.BUTTON))
+ assert(heard.has("ui_start") and heard.has("slap"))
+ var blinks:={}
+ for i in 14:
+  wait(a,.05)
+  blinks[a.go_beat()%2]=true
+ assert(blinks.size()==2 and a.show==a.Show.MENU and calls.again==2)
  wait(a,.4)
  assert(calls.again==3 and a.show==a.Show.DIVE)
  wait(a,1.2)

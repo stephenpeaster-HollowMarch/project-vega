@@ -276,7 +276,7 @@ func redraw():
   # Keep lettering above the animated tube without rebuilding it each frame.
   var state:=Vector3i.ZERO
   if showing_title():
-   state=Vector3i(2,hero,level+3*name_beat()) if picking else Vector3i(1,int(fmod(clock,1.0)<.62),focus)
+   state=Vector3i(2,hero+2*go_beat(),level+3*name_beat()+100*shine()) if picking else Vector3i(1,int(fmod(clock,1.0)<.62),focus)
   if list_open: state=Vector3i(3,leaf,place_of(tune.call())*2+int(tune_late.call()))
   if state!=label_state or not showing_title() and not list_open:
    label_state=state
@@ -306,7 +306,7 @@ func _process(dt):
     say_at=-1
     hush.call()
     sound.call(NAMES[hero]+"_pick",2)
-   if press_at>=0 and age-press_at>.30:
+   if press_at>=0 and age-press_at>(START if show==Show.MENU else .30):
     dive()
   Show.DIVE:
    if age>=PLUNGE: close()
@@ -426,10 +426,15 @@ func press():
  press_at=age
  pushed_at=clock
  sound.call("slap",2)
+ # Chosen: her name blinks and the machine plays its fanfare.
+ if show==Show.MENU and picking:
+  hush.call()
+  sound.call("ui_start",0)
  slapped.emit()
 
 # The buttons of the machine are on its monitor: the difficulty, back to the menu,
 # a comment. A finger taps them, or the stick chooses and the green button hits.
+const NAME_AT:=441.0 # the row of her name and the two buttons beside it
 enum Key { EASY, MEDIUM, HARD, HOME, NOTE, TUNE }
 var focus:=-1
 func keys()->Array:
@@ -443,7 +448,8 @@ func keys()->Array:
 func key_box(k:int)->Rect2:
  if k<Key.HOME: return Rect2(26+k*123,440,118,46)
  if show==Show.MENU:
-  if picking: return Rect2(18 if k==Key.NOTE else 316,414,82,40)
+  # Left and right of her name, equally large.
+  if picking: return Rect2(18 if k==Key.NOTE else 290,NAME_AT,108,38)
   return Rect2(40 if k==Key.NOTE else 214,498,162,40)
  if show==Show.BOARD: return Rect2(26+(k-Key.HOME)*123,492,118,44)
  return Rect2(26 if k==Key.HOME else 210,492,180,44)
@@ -558,7 +564,7 @@ func draw_buttons():
   pen.draw_rect(r,Color(.03,.02,.08,.86))
   if mine: pen.draw_rect(r,Color(hue,.34))
   pen.draw_rect(r,hue if mine or k>=Key.HOME else Color(hue,.5),false,3 if mine else 2)
-  var word:String=["EASY","MEDIUM","HARD","MENU","NOTE" if show==Show.MENU and picking else "COMMENT","MUSIC"][k]
+  var word:String=["EASY","MEDIUM","HARD","MENU","COMMENT","MUSIC"][k]
   label(r,word,Color.WHITE if mine else Color("ffd2f2") if k>=Key.HOME else Color(hue,.8))
   if k==focus:
    var beat:=.5+.5*sin(clock*6)
@@ -931,7 +937,9 @@ func draw_cabinet():
 
 # A word that always fits its box.
 func label(r:Rect2,word:String,tint:Color):
- var size:=minf(26,(r.size.x-14)/(.80*word.length()))
+ # COMMENT and MUSIC stand side by side, so they share one size of letters.
+ var letters:=maxi(word.length(),7 if word=="MUSIC" else 0)
+ var size:=minf(26,(r.size.x-14)/(.80*letters))
  text(r.get_center()-Vector2(0,size*.54),word,size,tint)
 
 var to_menu:=false
@@ -1063,12 +1071,46 @@ func paint_idol():
  var picture:=idles[hero].get_video_texture()
  if picture: idol.draw_texture_rect(picture,Rect2(250-366*704/1800.0,438-366,366*704/900.0,366),false)
 
-func select_labels():
+# Her name between the buttons. It flashes when she is chosen, a shine runs over it
+# every few seconds, and when the game starts it blinks on and off.
+const START:=.95 # seconds from the green button to the dive
+const SHINE_EVERY:=2.8
+const SHINE_FOR:=.62
+func go_beat()->int: return int((age-press_at)/.075)+1 if press_at>=0 and picking else 0
+func shine()->int:
+ if press_at>=0 or name_beat()>0: return 0
+ var t:=fposmod(clock-chosen_at-1.0,SHINE_EVERY)
+ return int(t/SHINE_FOR*26)+1 if t<SHINE_FOR and clock-chosen_at>1.0 else 0
+func draw_name():
+ var word:String=["VEGA","NYX"][hero]
  var tint:Color=TINTS[hero]
  var beat:=name_beat()
- var grown:=40.0+(26.0*pow(1-(beat-1)/12.0,2) if beat>0 else 0.0)
- if beat%2==1: solid(Vector2(250,444-(grown-40)*.5),["VEGA","NYX"][hero],grown,Color.WHITE,Color("fff27a"),tint)
- else: solid(Vector2(250,444-(grown-40)*.5),["VEGA","NYX"][hero],grown,Color.WHITE,tint.lightened(.45),tint.darkened(.45))
+ var go:=go_beat()
+ if go>0 and go%2==0: return
+ var grown:=36.0+(22.0*pow(1-(beat-1)/12.0,2) if beat>0 else 0.0)+(5.0 if go>0 else 0.0)
+ var at:=Vector2(208,NAME_AT+19-grown*.52)
+ var hot:=beat%2==1 or go>0
+ # In her own colour, so the white light that runs over it is seen.
+ solid(at,word,grown,Color.WHITE if hot else tint.lightened(.42),Color("fff27a") if hot else tint,tint if hot else tint.darkened(.55))
+ var run:=shine()
+ if run==0: return
+ # A slanted band of light, in the letters' own pixels, with a softer edge.
+ var step:=grown*.80
+ var left:=208-word.length()*step*.5
+ var small:=grown/16.0
+ var mid:=lerpf(left-24,left+word.length()*step+24,(run-1)/25.0)
+ glow(Vector2(mid,at.y+grown*.5),Vector2(26,24),Color(tint.lightened(.6),.55*sin(PI*run/27.0)))
+ for n in word.length():
+  var k:=ORDER.find(word[n])
+  for y in 16:
+   for x in 16:
+    var spot:=Vector2(left+n*step-grown*.10+x*small,at.y+y*small)
+    var off:=absf(spot.x-mid+(y-8)*small*.7)
+    if off>13: continue
+    pen.draw_texture_rect_region(LETTERS,Rect2(spot,Vector2.ONE*small),Rect2((k%16)*64+x*4,(k/16)*64+y*4,4,4),Color(1,1,1,1.0 if off<7 else .5))
+
+func select_labels():
+ draw_name()
  for i in 14: pen.draw_rect(Rect2(0,i*6,416,6.5),dark(.80*(1-smoothstep(5,14,i))))
  text(Vector2(209,27),"CHOOSE YOUR BELLE",24,Color("3a0a52"))
  text(Vector2(208,25),"CHOOSE YOUR BELLE",24,Color("a8fdff"))
