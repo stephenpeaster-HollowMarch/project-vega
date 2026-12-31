@@ -136,12 +136,16 @@ func puff(at:Vector3,wide:float,tall:float,angle:float,burned:float,turn:float,g
  puffs.append([at.z,at,wide,tall,angle,Color(burned,turn,glow,solid)])
 
 func sync(b,stage,muzzle:Vector3):
+ var c=b.cores
+ var now:float=b.time
+ var firing:bool=b.result=="" and b.drops and c.arm==c.FIRE and c.armed_at>0
+ # The last smoke can be born 1.3 seconds after release and lasts CURL.
+ # Run the first empty update to retire the old batches, including on rewind.
+ if not firing and now>spent+1.3+CURL and puffs.is_empty() and licks.is_empty() and not burning(): return
  puffs.clear()
  licks.clear()
  if stream: stream.hide()
- var c=b.cores
- var now:float=b.time
- if b.result=="" and b.drops and c.arm==c.FIRE and c.armed_at>0:
+ if firing:
   var since:float=now-c.armed_at
   var hold:float=c.HOLD-since
   var to:Vector3
@@ -185,7 +189,7 @@ func sync(b,stage,muzzle:Vector3):
     for j in 2:
      var u:=fposmod(caught*1.9+rnd(i,6+j),1.0)
      puff(spot+Vector3((rnd(i,8+j)-.5)*1.2,1.0+3.2*u,.3),lerpf(1.6,3.6,u),lerpf(1.6,3.6,u),0,.32+.6*u,TAU*rnd(i,10+j)+u*2,.15*(1-u),(1-smoothstep(.35,.55,caught))*sin(PI*clampf(u*1.1+.05,0,1))*.85)
- if b.result=="" and b.drops and c.arm==c.FIRE and c.armed_at>0:
+ if firing:
   lit=c.armed_at
   spent=now
  if now<spent: spent=-10.0
@@ -206,6 +210,7 @@ func finish():
 
 func fill(into:MultiMesh,from:Array):
  into.visible_instance_count=mini(MOST,from.size())
+ if from.is_empty(): return
  from.sort_custom(func(p,q): return p[0]<q[0])
  for i in mini(MOST,from.size()):
   var p:Array=from[i]
