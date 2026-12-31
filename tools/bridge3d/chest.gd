@@ -39,6 +39,8 @@ var place:=Vector3.ZERO
 var size:=1.0
 var mouth:=Vector3.ZERO # where light and coins come from
 var showing:=false
+var fan_rank:=-1
+var beam_hues:Array[Color]=[]
 
 func board(shader:Shader,order:int,parent:Node3D)->MeshInstance3D:
  var quad:=QuadMesh.new()
@@ -93,6 +95,7 @@ func _init(parent:Node3D):
   var beam:=board(preload("res://stage/chest_beam.gdshader"),9,parent)
   beam.material_override.set_shader_parameter("strip",preload("res://stage/chest_beam.png"))
   beams.append(beam)
+  beam_hues.append(Color.TRANSPARENT)
  var strip:=ribbon_mesh()
  for i in 2:
   var ribbon:=board(preload("res://stage/chest_ribbon.gdshader"),10,parent)
@@ -174,7 +177,9 @@ static func beat(t:float)->float: return exp(-fposmod(t*BEATS,1.0)*4.2)
 func sync(b,stage):
  var age:float=b.chest_age()
  var last:float=b.CHEST_POPS+b.CHEST_PAYS[b.ranks[-1]]+b.CHEST_REST if age>=0 else 0.0
- showing=age>=b.CHEST_LANDS-.42 and age<last
+ var active:bool=age>=b.CHEST_LANDS-.42 and age<last
+ if not active and not showing: return
+ showing=active
  root.visible=showing
  shadow.visible=showing
  for node in beams+ribbons+shots+[star,sky,dusk,fan]: node.hide()
@@ -293,10 +298,12 @@ func light(b,age:float,rank:int,open_at:float,stop:float,run:float,knock:float):
  var t:=age-open_at
  var fade:float=1-smoothstep(b.CHEST_REST-1.3,b.CHEST_REST-.75,age-stop)
  var ink_fan:ShaderMaterial=fan.material_override
- ink_fan.set_shader_parameter("one",TINTS[rank][0])
- ink_fan.set_shader_parameter("two",TINTS[rank][2] if rank<3 else SEA)
- ink_fan.set_shader_parameter("rim_one",RIMS[TINTS[rank][0]])
- ink_fan.set_shader_parameter("rim_two",RIMS[TINTS[rank][2] if rank<3 else SEA])
+ if rank!=fan_rank:
+  fan_rank=rank
+  ink_fan.set_shader_parameter("one",TINTS[rank][0])
+  ink_fan.set_shader_parameter("two",TINTS[rank][2] if rank<3 else SEA)
+  ink_fan.set_shader_parameter("rim_one",RIMS[TINTS[rank][0]])
+  ink_fan.set_shader_parameter("rim_two",RIMS[TINTS[rank][2] if rank<3 else SEA])
  ink_fan.set_shader_parameter("clock",age)
  ink_fan.set_shader_parameter("grown",clampf(t/.18,0,1)*(1+.05*knock))
  ink_fan.set_shader_parameter("solid",1.0) # until the lid slams: its inside is never seen empty
@@ -319,8 +326,11 @@ func light(b,age:float,rank:int,open_at:float,stop:float,run:float,knock:float):
   var hue:Color=TINTS[rank][pair]
   if rank==0 and age<stop: hue=TINTS[0][(pair+int((age-open_at)*BEATS/2))%3] if t>2.2 else hue
   var wide:float=size*[.50,.36,.34][pair]*(1+.10*knock+.55*exp(-born*8))
-  paint.set_shader_parameter("tint",hue)
-  paint.set_shader_parameter("rim",RIMS[hue])
+  # The S-rank palette rotates during payout, independently for each beam.
+  if beam_hues[i]!=hue:
+   beam_hues[i]=hue
+   paint.set_shader_parameter("tint",hue)
+   paint.set_shader_parameter("rim",RIMS[hue])
   paint.set_shader_parameter("clock",age+i*.37)
   paint.set_shader_parameter("grown",clampf(born/.20,0,1.06))
   paint.set_shader_parameter("solid",fade*(1.0 if pair==0 else .92))
