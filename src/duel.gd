@@ -9,20 +9,22 @@ extends RefCounted
 # to the film where it lands. Won once, his shield is gone.
 enum Part { WARNING, SHOT, STRIKE, BROKEN, LANDED, OVER }
 const WARNING:=1.15
-const BROKEN:=91/24.0
-const LANDED:=62/24.0
+# The cuts of the film come from the tool that joins it (tools/art/duel/assemble.py).
+const Path:=preload("res://src/duel_path.gd")
+const BROKEN:=Path.BROKEN
+const LANDED:=Path.LANDED
 const LIFE:=[1.7,1.25,.95] # how long a target stays open, easy, medium, hard ("much faster", Stephen)
 const SEEN:=.30 # after a miss: so long one sees which one it was
-const HURTS:=.05 # when it hits her in the film where it lands
+const HURTS:=Path.HURTS
 const POINTS:=500
 # Places on the still pictures, in their own pixels (756 by 1344). Only for when
 # the film is not there. In the film the places are in duel_path.gd.
 const SIZE:=Vector2(756,1344)
 # The charge (his pick, December 30): he launches, he storms, he strikes.
-const SHOTS:=["start","charge","blow"]
-const BEGIN:={"start":0.0,"charge":95/24.0,"blow":191/24.0} # in the joined film
-const LONG:={"start":95/24.0,"charge":4.0,"blow":4.0}
-const END:=287/24.0 # then the broken attack, then the one that lands
+const SHOTS:=Path.SHOTS
+const BEGIN:=Path.BEGIN
+const LONG:=Path.LONG
+const END:=Path.END # then the broken attack, then the one that lands
 const AT:={
  "charge":{"knee":Vector2(309,818),"shoulder":Vector2(600,384),"collar":Vector2(500,640)},
  "start":{"shoulder":Vector2(236,492),"chest":Vector2(356,606)},

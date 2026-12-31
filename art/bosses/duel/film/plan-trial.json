@@ -1,0 +1,66 @@
+{
+ "size": [
+  480,
+  848
+ ],
+ "shots": {
+  "start": {
+   "film": "charge-draft.bin",
+   "from": 3,
+   "to": 97,
+   "spots": {
+    "chest": {
+     "4": [
+      0.5,
+      0.389
+     ],
+     "56": [
+      0.4917,
+      0.4422
+     ],
+     "95": [
+      0.577,
+      0.461
+     ]
+    }
+   }
+  },
+  "charge": {
+   "film": "charge-draft.bin",
+   "from": 98,
+   "to": 193,
+   "spots": {
+    "knee": {
+     "7": [
+      0.667,
+      0.564
+     ],
+     "73": [
+      0.767,
+      0.52
+     ]
+    }
+   }
+  }
+ },
+ "broken": [
+  {
+   "film": "broken-draft.bin",
+   "from": 62,
+   "to": 152
+  }
+ ],
+ "landed": [
+  {
+   "film": "landed-draft.bin",
+   "from": 33,
+   "to": 36
+  },
+  {
+   "film": "landed-draft.bin",
+   "from": 58,
+   "to": 114
+  }
+ ],
+ "hurts": 2
+}
