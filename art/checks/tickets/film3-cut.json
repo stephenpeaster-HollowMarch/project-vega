@@ -1,0 +1,62 @@
+{
+ "scene": "duel, phase 2, after the shield is broken",
+ "purpose": "film",
+ "his_yes": "2: Yes, add it (Recommended) (the clamp); Yes, that's it (Recommended): I go straight on to his arm with the clamp",
+ "method": "his Kling film, half a second with a lost arm cut out at the white flash",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  },
+  {
+   "who": "bridge",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/hold/front-clamp-moved.jpg",
+   "take": "everything, above all the place of the clamp",
+   "ignore": "the flat red patch and the cut edges round the clamp"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/hold/front-bare-try1.jpg",
+   "take": "how the red forearm looks: panels, vent slots, ink lines",
+   "ignore": "the place of its clamp"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm (right in the picture)",
+   "touches": "the round red collar",
+   "points": "to the left side of the picture",
+   "in_front": "nothing",
+   "behind": "his belly and right thigh"
+  },
+  {
+   "thing": "clamp",
+   "carried_by": "the left forearm, between pod and collar",
+   "touches": "the red forearm all round",
+   "points": "its round plate faces us",
+   "in_front": "nothing, the plate is empty and free",
+   "behind": "the red forearm"
+  },
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm",
+   "touches": "the torn metal",
+   "points": "straight down, its point rammed into the road",
+   "in_front": "nothing",
+   "behind": "background"
+  }
+ ],
+ "set": [
+  "art/bosses/duel/films/3-win-kneel/image1-start.jpg"
+ ],
+ "prompt": "made in code, nothing is ordered",
+ "done": "checked, given to Stephen"
+}

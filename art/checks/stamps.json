@@ -289,5 +289,17 @@
   "prompt": true,
   "file": "prompt.txt",
   "at": "2026-12-31 04:52"
+ },
+ "ba6a93f2f7441e9d53cc814cb082d34002f83f2d943f38a95650608c743e38ad": {
+  "ticket": "film3-cut",
+  "small": [
+   "holds 3: The blade leaves the torn socket straight down into a glowing crack; only stump wires and tabs hang over its upper end.",
+   "dreadnought-bare 4: The orange lamp shows on the left-of-picture shoulder, but its gold spike is almost entirely cut off by the frame edge.",
+   "dreadnought-bare 5: Gold trim and grey joint discs show, but the V under the knees is hard to make out and only some toes are in frame.",
+   "dreadnought-bare 7: One broad white blade with orange red edges grows in line with the stump; its point is buried, so it reads a bit like a column.",
+   "set 1: Across the ten film pictures he always has two arms, one sword and one attached cannon, and the flash cut keeps his place and size. The sword is the approved one: same white core, orange red edge and about the same broad width (a bit fatter at the end), pointed just before it is rammed in, though buried it can pass for a glowing tube. Belly plates look more honeycombed and orange during the blasts. The final push-in matches the start set; smoothness between sampled pictures cannot be judged from stills."
+  ],
+  "file": "film3-repaired.mp4",
+  "at": "2026-12-31 05:44"
  }
 }
