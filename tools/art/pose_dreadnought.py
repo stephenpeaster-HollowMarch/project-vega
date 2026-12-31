@@ -108,7 +108,7 @@ def build(up=(.45,-.62,-.55),fore=(.22,-.06,1),roll=0.0,out=.105,shift=0.0,sword
         P=lambda x,y:C+SC*((x-623)*k*right+(513-y)*k*up)
         def bar(a,b):
             v=b-a; L=np.linalg.norm(v); v/=L; s_=np.cross(nrm,v); return box((a+b)/2,np.stack([v,s_,nrm]),np.array([L/2,.011,.006]))
-        parts.append(('bands',np.concatenate([bar(P(430,450),P(623,513)),bar(P(720,390),P(623,513)),bar(P(623,513),P(648,728)),bar(P(482,682),P(648,728)),bar(P(730,640),P(648,728))]),(235,252,255)))
+        parts.append(('bands',np.concatenate([bar(P(430,450),P(623,513)),bar(P(720,390),P(623,513)),bar(P(623,513),P(648,728)),bar(P(482,682),P(648,728)),bar(P(712,655),P(648,728))]),(235,252,255)))
         parts.append(('disc',cyl(C-nrm*.008,C+nrm*.016,.030,.030,24),(255,255,255)))
         glass=np.array([[C,inn[i],inn[(i+1)%n]] for i in range(n)])
     if mount: parts.append(('mount',np.concatenate([cyl(mid+nrm*.03,C-nrm*.008,.034,.034,18),cyl(mid-f*.022,mid+f*.022,.082,.082,24)]),DK))
