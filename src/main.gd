@@ -534,6 +534,7 @@ func _ready():
  if OS.has_feature("web"):
   var page=JavaScriptBridge.get_interface("belleScreen")
   if page: arcade.slapped.connect(func(): page.full())
+  arcade.slapped.connect(prepare_skill_music)
  arcade.leave.connect(go_to_menu)
  arcade.comment.connect(func(): feedback.open(self))
  add_child(arcade)
@@ -546,6 +547,17 @@ func _ready():
  RenderingServer.frame_post_draw.connect(func():
   recorder.mark("drawn")
   stage_from=Engine.get_process_frames()+3,CONNECT_ONE_SHOT)
+
+# Web decodes a whole music sample on its first play. After the final
+# selection, let the button respond before preparing only this hero's track.
+func prepare_skill_music():
+ if arcade.show!=arcade.Show.MENU or not arcade.picking: return
+ await get_tree().process_frame
+ if arcade.show!=arcade.Show.MENU or arcade.press_at<0 or not arcade.picking: return
+ if sound.still or sound.muted or sound.music_level<=.001: return
+ var tune:AudioStream=sound.players["well" if arcade.hero==Battle.Hero.NYX else "overdrive"].stream
+ if tune and not AudioServer.is_stream_registered_as_sample(tune):
+  AudioServer.register_stream_as_sample(tune)
 
 # The bridge is 1.5 to 3 seconds of loading, and nobody sees it behind the
 # cabinet. So its files come one after the other while the menu already stands,
