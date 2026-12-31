@@ -103,7 +103,15 @@ func _init():
   var had:float=b.boss
   for i in 180: keep(b); b.tick(DT)
   assert(b.boss<had,"he cannot be hurt")
-  # On hard he raises a second one, otherwise he stays open.
+  # Broken once, broken for the rest of the fight (Stephen, December 30).
+  b.one_ward=true
+  for i in 2400:
+   keep(b)
+   b.boss=b.boss_max
+   b.tick(DT)
+   assert(b.ward==Battle.Ward.BROKEN and not b.warding(),"the shield came back")
+  # Only old recordings on hard have a second one.
+  b.one_ward=false
   guard=0
   while b.ward!=Battle.Ward.UP and guard<2400: keep(b); b.boss=b.boss_max; b.tick(DT); guard+=1
   if Battle.WARDS[level]==1: assert(b.ward==Battle.Ward.BROKEN)

@@ -3,11 +3,12 @@
  "purpose": "reference",
  "his_yes": "Yes, that's right (Recommended): I start with ONE picture: the shield alone",
  "method": "crop of the approved front view, object alone on green",
- "tries": 0,
+ "tries": 1,
  "subjects": [
   {
    "who": "shield",
-   "side": "front"
+   "side": "front",
+   "state": ""
   }
  ],
  "refs": [

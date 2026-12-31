@@ -219,7 +219,8 @@ const WARD_BACK:=3.9 # after a blow began: his film is over and the shield stand
 const WARD_LOOK:=5.0 # and now the spots
 const LIFT:=1.6 # how long he takes to raise it
 const OPEN_TIME:=[18.0,15.0,12.0]
-const WARDS:=[1,1,2] # so many shields he has
+const WARDS:=[1,1,2] # so many shields he had in older recordings
+var one_ward:=false # broken once, broken for good (Stephen); off for older recordings
 const WARD_BLOW:=.10 # what a late tap costs the squad
 const GRAZE:=.12 # he strikes and holds the shield low: hardly anything gets past
 const WARD_HP:=.95 # the shield already takes its time
@@ -346,7 +347,7 @@ func tick_ward(dt:float):
      recruits-=lost
      casualties+=lost
   Ward.BROKEN:
-   if not duels and wards<WARDS[level] and time-ward_at>=OPEN_TIME[level] and not special_on:
+   if not duels and not one_ward and wards<WARDS[level] and time-ward_at>=OPEN_TIME[level] and not special_on:
     ward=Ward.UP
     wards+=1
     cracks=0

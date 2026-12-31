@@ -3,6 +3,9 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## NEXT UPDATE (not live yet)
+- Dreadnought's shield: once it is broken, it stays broken for the rest of the fight. On Hard he used to raise a second one after 12 seconds
+
 ## December 30, 7:38 PM
 - Rockets end in a round explosion where they hit, on the boss, on flyers and in the crowd, no more mushrooms from the ground
 - A tap on the weapon at the start sends her straight to it, the same for the special cores of the big robots

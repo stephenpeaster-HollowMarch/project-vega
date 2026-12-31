@@ -41,6 +41,7 @@ func _init():
   b.showy=record.state.get("showy",false)
   b.slow=record.state.get("slow",false)
   b.late_gates=record.state.get("late_gates",false)
+  b.one_ward=record.state.get("one_ward",false)
   b.duels=record.state.get("duels",false)
   b.unbeaten=record.state.get("unbeaten",false)
   if int(record.state.get("opening",0))>0: b.open_run(int(record.state.opening)==1)

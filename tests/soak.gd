@@ -32,6 +32,7 @@ func _init():
   b.showy=n%2==0
   b.slow=n%5<3
   b.late_gates=n%3!=0
+  b.one_ward=n%3!=0
   b.duels=n%4>1
   if b.elites:
    b.recruits=12
