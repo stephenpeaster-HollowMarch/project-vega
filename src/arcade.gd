@@ -686,7 +686,9 @@ func spring(dt:float):
  var way:=Vector2i.ZERO
  if held and lean_to.length()>.55: way=Vector2i(int(signf(lean_to.x)),0) if absf(lean_to.x)>absf(lean_to.y) else Vector2i(0,int(signf(lean_to.y)))
  if way==Vector2i.ZERO: stepped=way
- elif way!=stepped or clock-step_at>.42:
+ # One pull is one button, however long it is held. Only the long rows, letters
+ # and tracks, run on under a held stick.
+ elif way!=stepped or (list_open or typing) and clock-step_at>.42:
   stepped=way
   nudge(way)
 

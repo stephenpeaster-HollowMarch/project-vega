@@ -273,6 +273,13 @@ func run():
  assert(notes[0]==1 and a.press_at<0 and a.picking)
  go.call(Vector2i.UP)
  assert(a.hero==0 and a.focus==-1)
+ # Held for two seconds it is still one step.
+ pull.call(Vector2.ZERO,true)
+ drag.call(Vector2(0,40))
+ wait(a,2)
+ assert(a.hero==1 and a.focus==-1)
+ pull.call(Vector2(0,40),false)
+ wait(a,1)
  # The title: down takes the first button, right the next, up lets go.
  a.open_menu(0,1,true)
  wait(a,a.ATTRACT+1)
