@@ -46,10 +46,12 @@ d=ImageDraw.Draw(base)
 for i in range(90):
     t=rng.uniform(-np.pi,np.pi); q=size*(.06+.55*far*rng.random()**.6); s=rng.uniform(3,13); X,Y=ox+D[0]+np.cos(t)*q*1.05,oy+D[1]+np.sin(t)*q; w=rng.uniform(0,6.28)
     d.polygon([(X+np.cos(w+j)*s*f,Y+np.sin(w+j)*s*f) for j,f in ((0,1),(1.7,.45),(3.1,.9),(4.6,.4))],fill=(214,246,255,255),outline=(44,120,190,255))
-# the flash: blue light on his armour round the clamp in two flat steps, no drawn star: the film makes its own flash (prompt)
-X,Y=ox+665*size/1024,oy+470*size/1024; arr=np.asarray(base.convert('RGB'),float).copy(); gy,gx=np.mgrid[0:H,0:W]; ang=np.arctan2(gy-Y,gx-X); rr=np.hypot(gx-X,gy-Y)/size
-wob=1+.10*np.sin(ang*7+1)+.06*np.sin(ang*13); onhim=np.asarray(Image.fromarray((np.abs(b-np.asarray(Image.open(a[1]).convert('RGB').resize((W,H),1),float)).max(2)>14).astype(np.uint8)*255).filter(ImageFilter.MedianFilter(7)))>0
-for lim,s in ((.150,.16),(.115,.16)):
-    w=(np.clip((lim*wob-rr)*size/2,0,1)*s*onhim)[...,None]; arr=arr*(1-w)+(255-(255-arr)*(255-np.array([120,214,255.]))/255)*w
-base=Image.fromarray(arr.clip(0,255).astype(np.uint8)).convert('RGBA');
+# long small splinters shoot outward from the clamp on all sides: here the shield was. The plate and the arm stay clean.
+X,Y=ox+665*size/1024,oy+470*size/1024; L=Image.new('RGBA',(W*3,H*3)); e=ImageDraw.Draw(L); n=int(26-10*min(far,1))
+for i in range(n):
+    q=i*2*np.pi/n+rng.uniform(-.10,.10); r0=size*(.095+.10*far*rng.random()+(.05 if far>1 else 0)); ln=size*rng.uniform(.022,.060); w=size*rng.uniform(.007,.014); u=np.array([np.cos(q),np.sin(q)]); v=np.array([-u[1],u[0]]); c0=np.array([X,Y])+u*r0
+    if any(abs(c0[0]+u[0]*ln/2-(ox+fx*k))<rx*size and abs(c0[1]+u[1]*ln/2-(oy+fy*k))<ry*size for fx,fy,rx,ry in ((345,600,.12,.12),(512,275,.13,.13),(505,425,.085,.075))): continue
+    P=lambda s,h:tuple(3*(c0+u*ln*s+v*w*h)); shape=[P(0,.1),P(.35,1),P(1,.1),P(.45,-.9)]
+    e.polygon(shape,fill=(150,214,248,255)); e.polygon([shape[0],shape[1],shape[2]],fill=(226,249,255,255)); e.line(shape+shape[:2],fill=(18,40,74,255),width=7,joint='curve')
+base.alpha_composite(L.resize((W,H),1))
 base.convert('RGB').save(a[2],quality=95)
