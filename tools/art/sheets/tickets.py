@@ -13,22 +13,22 @@ WHO = {
   'calm with an even visor, furious with a narrow burning visor, surprised with a wide visor, switched off with a dark visor',
   'the helmet from the side, the shoulder plate with its screw, the open hand, the chest plate, the boot'),
  'runner': (['art/enemies/runner/sheet.jpg'],
-  'a slim, fast black robot with yellow warning stripes on the shoulders, chest, arms and legs, a narrow black helmet with one yellow fin and orange red eyes, one big glowing orange red bomb core in the middle of the chest, bare black hands with five fingers, light running shoes, no weapon at all',
+  'a slim, fast black robot with yellow warning stripes on the shoulders, chest, arms and legs, a narrow black helmet with ONE single upright yellow fin at the ear on its right side only (the left side of the picture when seen from the front) and orange red eyes, one big glowing orange red bomb core in the middle of the chest, bare black hands with five fingers, light running shoes, no weapon at all',
   'sprinting low and fast; jumping over an obstacle; diving forward with both arms stretched out; skidding to a stop; pressing both hands on the glowing bomb core; the last moment before the explosion with the core blazing and the arms spread wide',
   'calm with dim eyes, attacking with narrow bright eyes, overheated with wide blazing eyes, switched off with dark eyes',
   'the bomb core in the chest, the helmet with its fin from the side, the striped shoulder, the open hand, the running shoe'),
  'mantis': (['art/enemies/mantis/sheet.jpg'],
-  'a slim purple robot mantis on two legs, as tall as a person, a scythe blade with a glowing green edge in place of each hand, two thin antennae, large slanted green eyes, green slits on the armor, a pointed abdomen with green vents behind it, clawed feet, exactly two arms and two legs, no wings',
+  'a slim purple robot mantis on two legs, as tall as a person, exactly two arms, and each arm ENDS in one long curved scythe blade with a glowing green edge that is folded down at the elbow like the front leg of a praying mantis; it has NO hands and NO fingers anywhere, two thin antennae, large slanted green eyes, green slits on the armor, a pointed abdomen with green vents behind it, clawed feet, two legs, no wings',
   'running with both blades drawn back; slashing downward with one blade; both blades crossed in front of the chest; leaping with both blades raised; crouching low like a hunting mantis; flung backward by a hit',
   'calm with even eyes, furious with narrow blazing eyes, listening with the head tilted and the antennae forward, switched off with dark eyes',
   'the scythe blade with its green edge, the head with its antennae from the side, the clawed foot, the abdomen with its vents, the shoulder plate'),
  'crawler': (['art/enemies/crawler/sheet.jpg'],
-  'a low, wide purple armored robot beetle with one big round green eye in the middle of the front, a domed shell with cone spikes that have green tips, exactly six jointed legs with sharp ends, small pincers under the eye, no arms and no head on a neck',
+  'a low, wide robot beetle in purple armor with one big round green eye in the middle of the front, a domed shell with cone spikes that have green tips, exactly six jointed legs with sharp ends, small pincers under the eye, no arms and no head on a neck',
   'walking with three legs lifted; rearing up on its hind legs; charging with the shell lowered; pressed flat on the ground behind its shell; leaping forward; lying on its back with the legs in the air',
   'the eye calm, the eye narrow and furious behind its lid, the eye wide open and blazing, the eye dark and switched off',
   'the big eye, one spike with its green tip, one jointed leg, the pincers, the edge of the shell'),
  'wasp': (['art/enemies/wasp/sheet.jpg'],
-  'a purple robot soldier with a wasp head, slanted green eyes, two antennae, exactly four see-through green wings with dark veins, one glowing green spike blade on each forearm instead of hands, two legs, and a striped abdomen with a sting behind the legs, no crown, no gun',
+  'a purple robot soldier with a wasp head, slanted green eyes, two antennae, exactly four see-through green wings with dark veins, one glowing green spike blade on each forearm: the arms END in the spikes, there are NO hands and NO fingers anywhere, two legs, and a striped abdomen with a sting behind the legs, no crown, no gun',
   'hovering with the wings spread; diving steeply with both spikes forward; stabbing with the right spike; turning in the air with the legs pulled up; landing on one knee; tumbling backward from a hit',
   'calm with even eyes, furious with narrow blazing eyes, watching with the antennae forward, switched off with dark eyes',
   'one wing with its veins, the spike blade on the forearm, the head from the side, the abdomen with its sting, the clawed foot'),
@@ -43,7 +43,7 @@ WHO = {
   'calm with dim eyes, furious with narrow blazing eyes, straining with fire in the eyes and steam from the helmet, switched off with dark eyes',
   'the furnace grate in the belly, the two chimneys, the iron fist, the helmet between the shoulders, the short thick leg'),
  'racer': (['art/enemies/racer/sheet.jpg'],
-  'a dark iron robot on ONE big studded black wheel instead of legs, held by a yellow fork, one round orange eye in a yellow helmet, a yellow chest with black warning stripes, one short exhaust pipe at the back of the head, a spinning steel drill in place of each hand, exactly two arms, no legs, no hands',
+  'a dark iron robot on ONE big studded black wheel instead of legs, held by a yellow fork, one round orange eye in a yellow helmet, a yellow chest with black warning stripes, one short exhaust pipe at the back of the head, exactly two arms, and each arm ENDS in one spinning steel drill; it has NO hands, NO fingers and NO legs anywhere',
   'racing forward leaning far over the wheel; leaning into a sharp curve; ramming with both drills forward; striking down with the right drill; jumping off the ground with the wheel in the air; crashing and tipping over backward',
   'calm with an even eye, furious with a narrow burning eye, surprised with a wide eye, switched off with a dark eye',
   'the drill and how it is fixed to the arm, the studded wheel in its fork, the round eye, the striped chest, the exhaust pipe'),
@@ -75,11 +75,13 @@ WHO = {
 }
 def prompt(d):
     _, look, poses, faces, bits = d
+    calm = 'standing calmly on all six legs' if 'six jointed legs' in look else 'all standing upright in the same calm pose with the arms slightly away from the body'
+    heads = 'four close-ups of the front with the eye' if 'six jointed legs' in look else 'four heads'
     return f"""One finished, professional character reference sheet of ONE character, laid out by a graphic designer: a clean model sheet on a plain very light grey background, wide format.
 The character is exactly the one in the first picture, a single design, never changed: {look}. Same design, same proportions, same colours and the same number of parts in every single drawing on the sheet.
-TOP HALF, the 360 degree view: FIVE large full figures side by side in one row, all exactly the same height, feet on one line, all standing upright in the same calm pose with the arms slightly away from the body: 1 from the front, 2 three-quarter from the front, 3 exactly from the side, 4 three-quarter from the back, 5 exactly from the back.
+TOP HALF, the 360 degree view: FIVE large full figures side by side in one row, all exactly the same height, feet on one line, {calm}: 1 from the front, 2 three-quarter from the front, 3 exactly from the side, 4 three-quarter from the back, 5 exactly from the back.
 BOTTOM LEFT, the poses: six smaller full figures in action, every one clearly different from the others, each with free space around it: {poses}.
-BOTTOM MIDDLE, the expressions: four heads in a row, large and close: {faces}.
+BOTTOM MIDDLE, the expressions: {heads} in a row, large and close: {faces}.
 BOTTOM RIGHT, the signature details: five close-ups, each in its own thin framed box: {bits}.
 Hand-drawn 2D anime style, cel shading with two to three flat steps of colour, bold dark ink outlines, the same soft light from the upper left everywhere, no cast shadows on the background. Nothing overlaps, nothing is cut off by the edge.
 There is absolutely NO writing on the sheet: no title, no letters, no numbers, no labels, no arrows, no logo, no watermark."""

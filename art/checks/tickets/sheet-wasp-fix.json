@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: wasp",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one part corrected on the finished sheet",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "wasp",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://rfab-media.s3.us-east-1.amazonaws.com/images/generated/img_1798704378810_2d891ee4_0.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is, every drawing, every position, every colour, the light background. Change ONLY ONE THING: in the small action poses at the bottom left some arms end in a fist or an open hand. Replace every one of these fists and hands by the same spike as in the large figures at the top: a dark grey ring at the end of the forearm and one long, straight, glowing green spike growing out of it. After the change every arm on the whole sheet ends in a green spike, there is no hand and no fist anywhere. No writing."
+}

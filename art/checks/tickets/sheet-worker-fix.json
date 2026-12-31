@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: worker",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one part corrected on the finished sheet",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "worker",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://rfab-media.s3.us-east-1.amazonaws.com/images/generated/img_1798704569646_e23867d3_0.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is, every drawing, every position, every colour, the light background. Change ONLY THREE SMALL THINGS. 1: the last large figure at the top right, seen exactly from the back, wrongly has two claws. Its arm at the RIGHT side of the picture must end in the round steel saw blade on its brown holder with the black and yellow stripes, exactly as in the figure beside it. Its arm at the left side of the picture keeps the claw. 2: the first small pose at the bottom left, marching, wrongly has two fists: the arm at the left side of the picture gets the round saw blade, the arm at the right side the grabber claw. 3: the last small pose, thrown backward, wrongly has two hands: one arm gets the round saw blade, the other the grabber claw. After the change every figure has exactly one saw and one claw, no hand and no fist anywhere. No writing."
+}

@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: racer",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one part corrected on the finished sheet",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "racer",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://rfab-media.s3.us-east-1.amazonaws.com/images/generated/img_1798704626384_994a126a_0.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is, every drawing, every position, every colour, the light background. Change ONLY ONE THING: the second of the four heads in the row, the furious one, wrongly has two slanted eyes. Replace them by the ONE big round orange eye in its steel ring in the middle, exactly as in the first head, with a heavy yellow armor lid covering its upper third at an angle, so that the one eye looks furious. This robot has only ONE eye. No writing."
+}
