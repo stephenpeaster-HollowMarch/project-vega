@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: vega",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one drawing alone, large, a right one as second picture",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/vega-head3.jpg",
+   "take": "the whole drawing",
+   "ignore": "the hidden headset"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/vega-head2.jpg",
+   "take": "the headset: black ear cup with a glowing orange ring, microphone arm",
+   "ignore": "the face and its expression"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Edit the first picture, the head of a shouting woman with white hair. Keep everything exactly as it is: face, open mouth, eyes, hair, braid, earring, jacket, size, place, background. Change ONLY one thing: on the RIGHT side of the picture, beside her cheek, where her ear is, the black ear cup of her headset with a glowing orange ring is clearly visible in front of the hair, joined to the black band over her head, with the thin microphone arm reaching towards her mouth, exactly like in the second picture. Hand-drawn cartoon with bold ink outlines exactly like the first picture. No writing."
+}
