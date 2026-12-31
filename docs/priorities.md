@@ -48,8 +48,8 @@ His next phone recording against the faster start (100). His wife's ideas for th
 His comments on the duel (110). Playtests with new people (72). Full screen on his phone, does it work.
 
 ## Team
-Codex: longest frame per piece of Vega in the menu, Overdrive draw breakdown, then 6 and 7.
-Muse: tapped targets and loss numbers (delivered). Next: 18, how arcade games give different bosses different tap duels.
+Codex: longest frame per piece of Vega in the menu, then 6 (unexplained hitches before the boss) and 7.
+Muse: 18, how arcade games give different bosses different tap duels (asked December 31, 11:15 AM).
 
 ## Done, newest first
 - December 31, 10:49 AM: no freeze when Vega's sharp pictures load (100, 101).
