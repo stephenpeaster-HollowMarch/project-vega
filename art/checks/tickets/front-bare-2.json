@@ -1,0 +1,106 @@
+{
+ "scene": "duel, phase 2, after the shield is broken",
+ "purpose": "reference",
+ "his_yes": "2: Yes, add it (Recommended) (the clamp); Yes, that's it (Recommended): I go straight on to his arm with the clamp",
+ "method": "clamp moved in code, only the old place painted",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/hold/front-clamp-moved.jpg",
+   "take": "everything, above all the place of the clamp",
+   "ignore": "the flat red patch and the cut edges round the clamp"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/hold/front-bare-try1.jpg",
+   "take": "how the red forearm looks: panels, vent slots, ink lines",
+   "ignore": "the place of its clamp"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm (right in the picture)",
+   "touches": "the round red collar",
+   "points": "to the left side of the picture",
+   "in_front": "nothing",
+   "behind": "his belly and right thigh"
+  },
+  {
+   "thing": "clamp",
+   "carried_by": "the left forearm, between pod and collar",
+   "touches": "the red forearm all round",
+   "points": "its round plate faces us",
+   "in_front": "nothing",
+   "behind": "the red forearm"
+  },
+  {
+   "thing": "sword",
+   "carried_by": "the stump of the right arm (left in the picture)",
+   "touches": "the torn metal",
+   "points": "down and to the left of the picture",
+   "in_front": "nothing",
+   "behind": "background"
+  }
+ ],
+ "look": [
+  {
+   "what": "arm, cannon, clamp",
+   "picture": [
+    0.2,
+    0.3,
+    0.85,
+    0.72
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-front.jpg",
+   "there": [
+    0.2,
+    0.3,
+    0.85,
+    0.72
+   ]
+  },
+  {
+   "what": "head, chest",
+   "picture": [
+    0.15,
+    0.05,
+    0.88,
+    0.45
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-front.jpg",
+   "there": [
+    0.15,
+    0.05,
+    0.88,
+    0.45
+   ]
+  },
+  {
+   "what": "legs",
+   "picture": [
+    0.12,
+    0.55,
+    0.88,
+    0.97
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-front.jpg",
+   "there": [
+    0.12,
+    0.55,
+    0.88,
+    0.97
+   ]
+  }
+ ],
+ "set": [
+  "art/bosses/dreadnought/views/p2-quarter.jpg"
+ ],
+ "prompt": "Finish the FIRST picture. It shows a red war robot from the front. On his left arm, at the right of the picture, one spot is only a flat, plain red patch without any drawing, between the dark round steel plate and the red forearm armour with the vent slots. Paint this patch as the missing middle piece of his red forearm: one solid red armour sleeve that continues the panels, ink lines, highlights and shadows from the right side of the patch up to the clamp, a rounded top edge with a bold dark outline against the dark parts behind it, a straight lower edge. Take the look of the armour from the SECOND picture.\n\nThe dark steel clamp stays exactly where it is in the first picture: the round plate with its four bolts right behind the red collar of the cannon, its ring closing round the forearm above and below. Clean its cut edges, so that the ring clearly lies tight round the arm and disappears behind it. There is only ONE clamp and ONE round plate. Do not move it to the place it has in the second picture.\n\nEverything else stays exactly as it is in the first picture, line for line: his pose, size and place, the head, both golden horns, the chest with three glowing yellow chevrons, the grey gatling cannon pointing to the left side of the picture with its round mouth and ring of dark holes, the round red collar, the elbow, the torn right arm with the glowing sword, the legs, the damage, the sparks, the plain light grey background. Hand drawn cartoon, cel shaded, bold dark ink outlines, flat steps of colour, never realistic. No hand, no fist, no fingers, no text."
+}
