@@ -1124,10 +1124,15 @@ func draw_name():
  var mid:=lerpf(left-24,left+word.length()*step+24,(run-1)/25.0)
  glow(Vector2(mid,at.y+grown*.5),Vector2(26,24),Color(tint.lightened(.6),.55*sin(PI*run/27.0)))
  for n in word.length():
+  # Skip letters outside the diagonal band. Leave one cell of slack
+  # around each row and retain the exact pixel test at its edges.
+  var origin:=left+n*step-grown*.10
+  if origin-6*small>mid+13 or origin+21*small<mid-13: continue
   var k:=ORDER.find(word[n])
   for y in 16:
-   for x in 16:
-    var spot:=Vector2(left+n*step-grown*.10+x*small,at.y+y*small)
+   var center:=(mid-origin)/small-(y-8)*.7
+   for x in range(maxi(0,floori(center-13/small)),mini(16,ceili(center+13/small)+1)):
+    var spot:=Vector2(origin+x*small,at.y+y*small)
     var off:=absf(spot.x-mid+(y-8)*small*.7)
     if off>13: continue
     pen.draw_texture_rect_region(LETTERS,Rect2(spot,Vector2.ONE*small),Rect2((k%16)*64+x*4,(k/16)*64+y*4,4,4),Color(1,1,1,1.0 if off<7 else .5))
