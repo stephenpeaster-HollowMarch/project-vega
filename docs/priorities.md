@@ -37,6 +37,7 @@ NEXT, before 5, the cabinet, all in one go:
        [ ] **Gear on the main screen opens the settings** (161), at his red circle, bent with the glass.
        [ ] **Subtle light and reflections on the glass** (162), he sees it first.
        [ ] **Quiet sound of a busy arcade** (163), he hears it first.
+       [ ] **The first soldiers run to her before they stand in the squad** (164), right after the gun. Belongs to "every arrival makes sense".
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
        again on his next run. Codex finds the causes, I fix.
