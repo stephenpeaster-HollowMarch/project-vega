@@ -123,14 +123,23 @@ func lightning(canvas,b,scene,c,muzzle:Vector2,now:float):
   if i+1<spots.size(): bolt(canvas,spots[i],spots[i+1],14,lerpf(1.6,3.2,near),strong,1)
   canvas.reactions.glow(canvas,spots[i],Vector2.ONE*lerpf(44,110,near),Color(.75,.97,1,.9*strong))
 
-func rockets(canvas,b,scene,c,muzzle:Vector2,now:float,boom:Texture2D):
+# Where the five of a salvo strike him, spread over his body, in shares of his
+# half width. (A row of ground explosions stood on his chest: Stephen, December 30.)
+const STRIKES:=[Vector2(-.52,-.20),Vector2(.24,-.42),Vector2(-.08,.22),Vector2(.50,.06),Vector2(-.26,.50)]
+func rockets(canvas,b,scene,c,muzzle:Vector2,now:float,burst:Texture2D):
  for rocket in c.flying:
   if now<rocket[0]: continue
-  var to:Vector2=scene.boss_focus+Vector2((rocket[2]-270)*1.5,0) if b.boss>0 else scene.enemy_screen(rocket[2],rocket[3])
+  var near:=smoothstep(250,610,rocket[3])
+  var wide:=lerpf(58,138,near)
+  var pick:=absi(hash(rocket[0]))
+  var to:Vector2=scene.enemy_screen(rocket[2],rocket[3])-Vector2(0,wide*.22)
+  if b.boss>0:
+   var half:=clampf(scene.boss_reach,60,170)
+   to=scene.boss_focus+STRIKES[posmod(roundi((rocket[2]-270)/30.0)+2,5)]*half+Vector2(pick%13-6,pick/13%13-6)
+   wide=half*(.46+.24*(pick/7%5)/4.0)
   var lean:float=(rocket[2]-270)/60.0
   var bend:Vector2=muzzle.lerp(to,.45)+Vector2(lean*95,-40)
   var t:float=(now-rocket[0])/(rocket[1]-rocket[0])
-  var near:=smoothstep(250,610,to.y)
   # Smoke hangs along its way for a moment.
   for i in 8:
    var u:=i/8.0
@@ -150,10 +159,14 @@ func rockets(canvas,b,scene,c,muzzle:Vector2,now:float,boom:Texture2D):
    canvas.draw_set_transform(Vector2.ZERO)
    continue
   var age:float=now-rocket[1]
-  if age>.62: continue
-  var wide:=lerpf(74,190,near) if b.boss<=0 else 120.0
-  var frame:=mini(17,int(4+age/.62*13))
+  if age>.50: continue
+  # A round burst where it strikes, on armour, on a flyer or in the crowd. It
+  # opens fast, and what is left of it drifts up as smoke.
+  var frame:=mini(15,int(age/.50*16))
+  var size:=wide*lerpf(.55,1.12,1-pow(1-clampf(age/.16,0,1),3))*(1+.12*age)
   if age<.14: canvas.reactions.glow(canvas,to,Vector2.ONE*wide*2.0,Color(1,.9,.6,1-age/.14))
-  canvas.draw_texture_rect_region(boom,Rect2(to-Vector2(wide*.5,wide*.80),Vector2(wide,wide)),Rect2(frame%5*384,frame/5*384,384,384),Color(1,1,1,1-smoothstep(.45,.62,age)))
+  canvas.draw_set_transform(to-Vector2(0,26*age*age),(pick%63)/10.0,Vector2.ONE)
+  canvas.draw_texture_rect_region(burst,Rect2(-size*.5,-size*.5,size,size),Rect2(frame%4*256,frame/4*256,256,256),Color(1,1,1,1-smoothstep(.40,.50,age)))
+  canvas.draw_set_transform(Vector2.ZERO)
 
 func curve(a:Vector2,m:Vector2,z:Vector2,t:float)->Vector2: return a.lerp(m,t).lerp(m.lerp(z,t),t)

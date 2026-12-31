@@ -4,6 +4,9 @@ Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
 ## NEXT UPDATE (not live yet)
+- Rockets end in a round explosion where they hit, on the boss, on flyers and in the crowd, no more mushrooms from the ground
+
+## December 30, 7:23 PM
 - The game starts faster: the arcade cabinet appears first, the bridge is loaded behind it. On the test machine 3 seconds instead of 7
 - Nyx's gun can be heard now, Vega's is a little louder too, the music stays clear
 - Black hole: the straight line across the screen is gone

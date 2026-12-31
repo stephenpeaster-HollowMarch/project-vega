@@ -1937,6 +1937,7 @@ func panel(size:Vector2,paint:ShaderMaterial)->MeshInstance3D:
  node.material_override=paint
  return node
 
+const BURST:=preload("res://stage/puffs_toon.png") # round, for hits in the air and on armour
 var BLASTS:Texture2D:
  get: return siege.art
 const GATE_HIGH:=9.0

@@ -2709,7 +2709,7 @@ func _draw():
  if playing and b.result=="" and in_3d():
   if b.hero==Battle.Hero.VEGA and b.boost>0: dark_world.draw_over(self,Battle.OVERDRIVE_TIME-b.boost,b.boost,display_font)
   if b.well_open() and b.time-b.well_at>b.WELL_LAND: dark_world.draw_over(self,b.time-b.well_at-b.WELL_LAND,1.0,display_font,"BLACK HOLE",[Color("1d0338"),Color("9a3dff"),Color("f6e4ff"),Color(.80,.62,1.0,.7)],668)
-  if b.drops: arms.draw(self,b,battlefield,x,battlefield.BLASTS)
+  if b.drops: arms.draw(self,b,battlefield,x,battlefield.BURST)
   knock.draw_light(self,b.time)
   if b.time-b.picked_at<triumph.TIME: triumph.draw_world(self,b.time-b.picked_at,Battle.Powers.LIST[b.picked].tint,battlefield.on_glass(battlefield.actor_world(x,formation.row)),battlefield.ally_spots(b.recruits))
   knock.draw_bodies(self,b.time,battlefield.HIT_SHEET)
