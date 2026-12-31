@@ -341,6 +341,18 @@ If that sentence holds for his app, it explains a lot, and this is my reading of
 - "The last frame is exactly @Image5" is a wish, not a setting. If his app offers a first and last picture, use that for such a shot.
 - Nine pictures are nine things mixed into one first picture. Contradictions go straight in.
 
+## How Kling 4.5 wants its prompt (researched December 30, after Stephen: "Your prompts are not detailed enough")
+Sources: Kling's own anime page, Pika Academy, Higgsfield, Pixo, Aumentados, CloudsPress (December 2026).
+- BLOCKS, always in this order: REFERENCES (every picture gets a job, and what NOT to take from it), FORMAT, LOOK, THE CHARACTER, THE PLACE, CAMERA, TIMELINE, SOUND, RULES, AVOID. The tool tools/art/duel/prompts.py writes them all from the same blocks.
+- TIMELINE in seconds, one main action per beat, each beat says how it ends, the last one says the closing picture. The beats add up to the length.
+- IT MAKES SOUND BY ITSELF. Say it every time: sound effects yes and which one at which second, music none, voices none.
+- Length, shape and sharpness come from the SETTINGS of the app, the text alone does nothing. Give Stephen the settings with every film.
+- "One continuous shot, no cuts" when it is meant. Slow motion with its seconds.
+- AVOID: one short list at the very end, always with subtitles, text, logos, watermarks. Never anything that the timeline asks for.
+- Draft in 480p, then render THAT draft in 1080p (possible for 14 days), not a new one.
+- An exact opening or closing picture is strongest with First frame / Last frame. That needs pictures WITHOUT a label. Multi-Ref only uses them as a guide.
+- A stranger reads the prompt beside the pictures before it goes out. On December 30 he found: "camera low" for a picture from high above, a sword that no picture showed, soldiers "firing" without a visible gun.
+
 ## The rules
 1. **One shot, one film.** Join them afterwards. Then a failure costs one shot, not three, and every shot starts from a checked picture.
 2. **The first picture already shows the hold, right, large and uncropped.** A film never repairs its first picture.

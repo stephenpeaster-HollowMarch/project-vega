@@ -1,7 +1,39 @@
-Vertical 9:16 hand drawn 2D anime action film, cel shaded, bold dark ink outlines, flat steps of colour, bright daylight. The giant red war robot of @Image1, exactly this design in every frame: two golden horns, green gem, orange eyes. His right arm, at the left of the picture, ends in a torn metal stump, and one broad straight plasma sword grows out of it.
+REFERENCES
+@Image1 is the exact opening picture: his pose, his size, the bridge, the light and the camera, with the whole shield.
+@Image2 is the exact closing picture: the same robot in the same place, seen by the same camera, but the shield is gone and the clamp on his forearm is empty.
+The white bar with black letters at the top of each reference picture is only a label for me. It is not part of the scene and never appears in the video. Do not show the reference pictures themselves, side by side or as a collage. The first frame is already the finished scene: the part of @Image1 below the bar fills the whole picture.
 
-His left arm, at the right of the picture, is bent, as in @Image1. The red forearm lies sideways in front of his body, and the rusty cannon at its end points to the left side of the picture. The cannon never fires. His tall see-through blue energy shield lies flat on the outside of this forearm, held by a dark steel clamp behind its white disc, in front of his chest. His face is free. Arm, cannon and shield always move together as one solid piece. The shield is on this arm until it bursts.
+FORMAT
+One 7-second video, vertical 9:16, 24 frames per second. One continuous shot from the first to the last frame, no cuts.
 
-THE STORY: HIS SHIELD BREAKS. One continuous shot, no cut. The camera stands still in front of him. The film opens exactly as @Image1. He leans forward behind his shield. Bright golden bullets fly in from below the camera and hit the glass one after another. Every hit leaves a white star, cracks run from star to star until the whole glass is white with cracks. Then extreme slow motion: a white flash at the disc and the glass bursts. Big blue splinters with straight edges and dark ink outlines spin away from his forearm toward the camera and past it. The arm behind it stays whole: red forearm, rusty cannon and the dark steel clamp with its round plate, now empty. The film ends exactly as @Image2: the same robot in the same place, the arm bare, all glass has flown out of the picture.
+LOOK
+Hand-drawn 2D anime action, premium theatrical quality. Cel shading with two to three flat steps of color per surface and hard shadow edges. Bold dark ink outlines of even thickness around every shape. Saturated colors: crimson red armor, gold horns, dark steel joints, glowing cyan glass, white-hot orange plasma, turquoise sea, deep blue sky. Bright midday sunlight from the upper left, crisp shadows on the concrete falling to the right. Every frame looks like a finished anime key drawing. Impacts, dust, sparks and smoke are drawn shapes with ink outlines, not photographic effects. The drawing style stays the same from the first to the last frame.
 
-The white bar with a title above each reference picture is only a label, it never appears in the film. Never show the reference pictures, borders, numbers or text. No people, no soldiers, no weapon in front of the camera, no music, no speech, no 3D render look, no photorealism.
+THE CHARACTER, always the same design
+One giant war robot, as tall as a four-story building, heavy and powerful. Crimson red angular armor with bullet holes and scratches. Two large curved golden horns, never broken. A green diamond gem on the forehead, glowing orange eyes, an orange face plate. Three yellow V-shaped stripes on the chest. One golden spike and one small orange light on each shoulder. Gold V-shaped trim under the knees, dark gray three-toed feet.
+His SWORD ARM is on the LEFT side of the picture: below a round red collar the forearm is torn off, with ragged red metal, loose wires and small lightning. One broad, straight plasma sword grows directly out of this stump: white-hot core, orange-red edge, one single point. There is no hand and no sword handle.
+His SHIELD ARM is on the RIGHT side of the picture: the upper arm hangs down, the elbow is bent, and the red forearm lies sideways across the front of his body. A rusty six-barreled cannon sits at the end of this forearm and points to the LEFT side of the picture. The cannon is burnt out and never fires. A dark steel clamp on this forearm holds his ENERGY SHIELD: one tall slab of see-through blue glass with a thick pale cyan rim and glowing white bands that meet in one round white disc. The disc sits exactly on the clamp. The flat face of the shield looks at the camera. Forearm, cannon, clamp and shield move together as one solid piece. At the start the shield is whole. In this video it breaks.
+
+THE PLACE
+A wide concrete bridge over turquoise sea, with a broken white center line, fine cracks and dark conveyor belts with railings on both sides. Behind him a gray fortress gate with yellow and black stripes, green mountains, small white wind turbines and large white clouds in a deep blue sky. The road is empty.
+
+CAMERA
+Static camera in front of him, exactly the framing of @Image1: his feet, his outer shoulders and his sword stay cut off by the edges of the picture, only a part of the torn stump is visible at the left edge. The camera does not travel, zoom or turn. It trembles briefly with every hit and strongly once when the shield bursts.
+
+TIMELINE
+0.0-0.8 s: The video opens exactly as @Image1. He braces himself behind his shield and pushes his forearm slightly forward.
+0.8-2.4 s: Bright golden bullet streaks fly in from below the bottom edge of the picture and hit the glass one after another, about eight hits. Every hit makes a small white star-shaped flash and leaves a white star-shaped crack in the glass. His arm is pushed back a little each time.
+2.4-3.2 s: The cracks race from star to star until the whole glass is covered by a white web of cracks. The white disc flickers. For a moment everything holds still.
+3.2-5.8 s: Extreme slow motion. A white flash at the disc, and the whole shield bursts outward from his forearm. About twenty large splinters of thick blue glass with straight edges and dark ink outlines, and many small ones, spin slowly away from the arm toward the camera and past it on all sides. Sunlight glints on their edges. Behind them his arm becomes visible: the red forearm, the rusty cannon and the dark clamp, all undamaged.
+5.8-7.0 s: Normal speed. The last splinters fly out of the picture. He jerks his head back and stares at his empty arm, then faces the camera again. The video ends exactly as @Image2.
+
+SOUND
+Sound effects: yes. 0.0 s deep electric hum of the energy shield. 0.8-2.4 s eight hard bullet impacts on thick glass, each with a short ringing tone. 2.4 s glass cracking, faster and faster. 3.1 s one short moment of silence. 3.2 s one huge glass explosion with a deep bass hit, then slowed-down glittering glass splinters. 5.8 s the hum of the shield is gone, small electric sparks, splinters falling on concrete.
+Music: none. No background music, no score, no drums.
+Voices: none. No speech, no narrator, no singing, no crowd, no roar with words.
+The sounds are close, heavy and dry and match the picture exactly.
+
+RULES
+The shield breaks only once and completely. After 3.2 seconds no piece of it stays on the arm, it never grows back and never becomes whole again. The clamp and the forearm stay on his arm. His body, both horns, the cannon and the sword are not damaged. Nobody who shoots is seen, only the golden streaks. He stays in the same place in the picture.
+
+AVOID: soldiers, a first-person weapon, a second cannon, flames, music, speech, subtitles, captions, text, numbers, logos, watermarks, user interface, white borders, collage, split screen, cuts, fades, 3D render look, photorealism, motion blur that hides his shape, extra arms, extra horns, a second robot, a second sword, hands, fingers, people.

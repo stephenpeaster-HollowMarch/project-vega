@@ -220,6 +220,10 @@ const WARD_LOOK:=5.0 # and now the spots
 const LIFT:=1.6 # how long he takes to raise it
 const OPEN_TIME:=[18.0,15.0,12.0]
 const WARDS:=[1,1,2] # so many shields he had in older recordings
+# The hornets of the second level (Stephen, 115). Off until he has seen them.
+var squadrons:=false
+var squadron:=preload("res://src/squadron.gd").new()
+func obstacle_free()->bool: return not obstacle.active(time) and marked<0
 var grabs:=false # a canister straight ahead of her jumps into her hands; off for older recordings
 var one_ward:=false # broken once, broken for good (Stephen); off for older recordings
 const WARD_BLOW:=.10 # what a late tap costs the squad
@@ -1075,6 +1079,15 @@ func hurt(count:int,at_x:float):
   wounds+=1
   if health<=0: fall()
 
+# A hornet's bomb: soldiers only, never a life, and the last one stays.
+func bombed(count:int,at_x:float)->int:
+ if shielded: return 0
+ hit_x=at_x
+ var loss:=mini(maxi(0,recruits-1),ceili(count*powers.loss_scale()))
+ recruits-=loss
+ casualties+=loss
+ return loss
+
 # DEV, Invincible: she loses soldiers, never a life (Stephen, for his little son).
 var invincible:=false
 # DEV, No defeat: she can lose everything but the last life.
@@ -1178,6 +1191,9 @@ func mark(index:int):
   return
  if elites and index>=heavies.TAP and index<heavies.TAP+2:
   heavies.volley(self,index-heavies.TAP)
+  return
+ if squadrons and index>=squadron.TAP and index<squadron.TAP+5:
+  squadron.hit(self,index-squadron.TAP)
   return
  if index>=PLACES and index<RELEASE and aiming():
   poke(index-PLACES)
@@ -1686,6 +1702,7 @@ func tick(dt: float):
  tick_powers(dt)
  if drops: cores.tick(self,dt)
  if elites: heavies.tick(self,dt)
+ if squadrons: squadron.tick(self)
  # Overdrive or a weapon core: no runner gets past her fire.
  if fair and hero==Hero.VEGA and boost>0 or bites and cores.arm>=0:
   for foe in foes.active.duplicate():

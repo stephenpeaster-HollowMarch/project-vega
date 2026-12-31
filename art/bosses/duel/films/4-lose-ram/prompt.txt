@@ -1,7 +1,42 @@
-Vertical 9:16 hand drawn 2D anime action film, cel shaded, bold dark ink outlines, flat steps of colour, bright daylight. The giant red war robot of @Image1, exactly this design in every frame: two golden horns, green gem, orange eyes. His right arm, at the left of the picture, ends in a torn metal stump, and one broad straight plasma sword grows out of it.
+REFERENCES
+@Image1 is the exact opening picture: the robot, the four blue soldiers, the bridge, the light and the camera.
+@Image2 shows one blue soldier from behind. It defines the design of all four soldiers only, not the gray background.
+The white bar with black letters at the top of each reference picture is only a label for me. It is not part of the scene and never appears in the video. Do not show the reference pictures themselves, side by side or as a collage. The first frame is already the finished scene: the part of @Image1 below the bar fills the whole picture.
 
-His left arm, at the right of the picture, is bent, as in @Image1. The red forearm lies sideways in front of his body, and the rusty cannon at its end points to the left side of the picture. The cannon never fires. His tall see-through blue energy shield lies flat on the outside of this forearm, held by a dark steel clamp behind its white disc, in front of his chest. His face is free. Arm, cannon and shield always move together as one solid piece. The shield stays whole and on this arm from the first to the last frame.
+FORMAT
+One 7-second video, vertical 9:16, 24 frames per second. One continuous shot from the first to the last frame, no cuts.
 
-Four blue robot soldiers of @Image2 stand with their backs to us, two at the left, two at the right, exactly as in @Image1, and fire at him. We stand between them. One continuous shot, no cut, the camera does not move. The film opens exactly as @Image1. He charges straight at us with heavy steps, the shield in front. He rams the soldiers. Extreme slow motion: the two at the left fly up to the left, the two at the right fly up to the right, large and close to the camera, turning over in the air. Stones and cyan sparks hang in the air. The soldiers stay whole. He keeps coming until he fills the picture.
+LOOK
+Hand-drawn 2D anime action, premium theatrical quality. Cel shading with two to three flat steps of color per surface and hard shadow edges. Bold dark ink outlines of even thickness around every shape. Saturated colors: crimson red armor, gold horns, dark steel joints, glowing cyan glass, white-hot orange plasma, turquoise sea, deep blue sky. Bright midday sunlight from the upper left, crisp shadows on the concrete falling to the right. Every frame looks like a finished anime key drawing. Impacts, dust, sparks and smoke are drawn shapes with ink outlines, not photographic effects. The drawing style stays the same from the first to the last frame.
 
-There is nobody else: no woman, no human, no hands and no weapon in front of the camera. The white bar with a title above each reference picture is only a label, it never appears in the film. Never show the reference pictures, borders, numbers or text. No music, no speech, no 3D render look, no photorealism.
+THE CHARACTER, always the same design
+One giant war robot, as tall as a four-story building, heavy and powerful. Crimson red angular armor with bullet holes and scratches. Two large curved golden horns, never broken. A green diamond gem on the forehead, glowing orange eyes, an orange face plate. Three yellow V-shaped stripes on the chest. One golden spike and one small orange light on each shoulder. Gold V-shaped trim under the knees, dark gray three-toed feet.
+His SWORD ARM is on the LEFT side of the picture: below a round red collar the forearm is torn off, with ragged red metal, loose wires and small lightning. One broad, straight plasma sword grows directly out of this stump: white-hot core, orange-red edge, one single point. There is no hand and no sword handle.
+His SHIELD ARM is on the RIGHT side of the picture: the upper arm hangs down, the elbow is bent, and the red forearm lies sideways across the front of his body. A rusty six-barreled cannon sits at the end of this forearm and points to the LEFT side of the picture. The cannon is burnt out and never fires. A dark steel clamp on this forearm holds his ENERGY SHIELD: one tall slab of see-through blue glass with a thick pale cyan rim and glowing white bands that meet in one round white disc. The disc sits exactly on the clamp. The flat face of the shield looks at the camera. Forearm, cannon, clamp and shield move together as one solid piece.
+
+THE FOUR SOLDIERS
+Exactly four identical blue robot soldiers, reaching about up to his hips. Royal blue armor plates over a dark gray body, large round shoulder plates with one gray screw, a blue helmet with two short pointed horns. They are machines, not humans. Two stand on the left side of the picture, two on the right side, all with their backs to the camera, facing the robot. Their arms are bent forward and their rifles are hidden in front of their bodies, no rifle is visible at any time.
+
+THE PLACE
+A wide concrete bridge over turquoise sea, with a broken white center line, fine cracks and dark conveyor belts with railings on both sides. Behind him a gray fortress gate with yellow and black stripes, green mountains, small white wind turbines and large white clouds in a deep blue sky.
+
+CAMERA
+Static camera at the high viewpoint of @Image1, behind and above the four soldiers, looking straight down the road at the robot and slightly downward. The camera does not travel, zoom or turn. It trembles with each of his steps and shakes hard once at the impact.
+
+TIMELINE
+0.0-1.0 s: The video opens exactly as @Image1. The four soldiers stand firm and fire at him: thin cyan streaks of light fly from in front of their chests toward the robot and splash on his shield.
+1.0-2.8 s: He lowers his horns and charges straight down the road at us with three huge, heavy steps, the shield in front of his body, the sword held low on the left side of the picture. He becomes larger with every step. The soldiers do not move away.
+2.8-3.2 s: He is wider than the gap between the two pairs: his legs, his shield and his sword arm crash into all four soldiers at full speed. One white impact flash.
+3.2-5.8 s: Extreme slow motion. The two soldiers from the left side are thrown up to the upper left, the two from the right side to the upper right. They fly close past the camera, large in the picture, turning over slowly with arms and legs spread, their hands empty. Broken concrete, dust and cyan sparks hang in the air around them. The robot comes on between them, his eyes glowing.
+5.8-7.0 s: Normal speed. The soldiers fly out of the picture at the top left and the top right. The robot takes one last step, and his horns, his eyes and the upper part of the shield fill the whole picture. The video ends there, before he touches the camera.
+
+SOUND
+Sound effects: yes. 0.0 s quick electronic rifle shots and small hits on energy glass. 1.0-2.8 s three massive metal footsteps, each louder than the last. 2.8 s one enormous metal impact with a deep bass hit. 3.2-5.8 s slowed-down, muffled rumble, turning metal, falling stones. 5.8 s the sound snaps back to full speed, one last massive footstep, then it stops hard.
+Music: none. No background music, no score, no drums.
+Voices: none. No speech, no narrator, no singing, no crowd, no roar with words.
+The sounds are close, heavy and dry and match the picture exactly.
+
+RULES
+Always exactly four soldiers until they are thrown out of the picture. None appears, none disappears, none jumps to another place, none stands up again. Every soldier stays whole. No blood. The shield is whole and on the same forearm of the robot in every single frame. Only at the very end do the edges of the picture crop his horns, sword and shield. There is nobody else on the bridge and nothing in front of the camera.
+
+AVOID: torn-off limbs, a weapon in front of the camera, music, speech, subtitles, captions, text, numbers, logos, watermarks, user interface, white borders, collage, split screen, cuts, fades, 3D render look, photorealism, motion blur that hides his shape, extra arms, extra horns, a second robot, a second sword, human beings, blood.
