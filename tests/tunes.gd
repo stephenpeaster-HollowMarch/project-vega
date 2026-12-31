@@ -73,8 +73,21 @@ func run():
  b.time=131.2
  assert(Tunes.fight(b,false)=="rockboss" and not Tunes.looms(b))
  b.time=130.0
- b.stage=1
- assert(Tunes.fight(b,false)=="boss")
+ # The same for the other two (Stephen, 150): silence, then the song of the boss.
+ for stage in 2:
+  b.stage=stage
+  b.time=127.0
+  assert(Tunes.fight(b,false)==["battle","swarm"][stage] and Tunes.fight(b,true)=="boss")
+  b.time=130.0
+  assert(Tunes.fight(b,false)=="" and Tunes.looms(b) and Tunes.fight(b,true)=="boss")
+  b.time=131.2
+  assert(Tunes.fight(b,false)==Tunes.BOSS_SONGS[stage] and not Tunes.looms(b))
+  b.time=130.0
+  b.go_soon=true # the test menu jumps right into a phase
+  assert(Tunes.fight(b,false)==Tunes.BOSS_SONGS[stage] and not Tunes.looms(b))
+  b.go_soon=false
+ for steps in Tunes.STEPS: assert(steps[-1]<(Tunes.SLOW_TO-Tunes.SLOW_FROM)*Tunes.SLOWNESS-1.0,"no time left to roar")
+ for name in Tunes.RISES: assert(ResourceLoader.exists("res://assets/audio/%s.ogg"%name))
  s.rocky=true
  for id in Tunes.ROCK:
   s.need(id)

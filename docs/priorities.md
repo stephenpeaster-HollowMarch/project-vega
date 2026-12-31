@@ -15,8 +15,9 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Now
-2. [~] **The end of a level** (147): boss down, straight to the chest; the score runs up during the celebration, bronze, silver, gold,
-       platinum; then the rank, then the coins pour; real little fireworks with whistle and pop.
+1. [~] **Prize and entrances go live** (147, 150): he said yes to both, tests and build run.
+2. [ ] **Tap the boss to lock on to him** (151): one tap on him first, as with the other large enemies, before the troops fire at him.
+       Built so that single parts (an arm, a leg) can be tapped later.
 3. [~] **Reference sheets** (117, 130). 11 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
        nyx, brute, heavy-laser. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
        vega: only his word on the braid (line 17). back-mortar: only the first view is like the original; fists low on the two rod handles in views
@@ -24,9 +25,8 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
        thresher: middle pipe a short stub, no opening from behind, as in the earlier drawing. Then the three Dreadnought
        states, crawler, two item sheets.
 ## Next, no pick needed first
-5. [~] **Every boss: its own dramatic entrance and its own music** (150, 146): the Dreadnought walks out of the gate too, the Hive Queen
-       flies in as fits her, each with silence, slow motion, camera and own sounds as the Thresher; two boss songs of their own (versions
-       to hear first). The furnace roller must not rise out of the road either.
+5. [~] **Every boss: a song of its own** (150): the entrances are done. The Dreadnought and the Queen still share BIG BOSS: make boss
+       versions of the songs of level 1 and 2, he hears them first. The furnace roller must not rise out of the road either.
 6. [~] **No frame over 33 ms in special moves** (101, 103): his run of December 31 is measured (docs/optimization.md). Left:
        the first Overdrive (503 ms), opening the gates in level 2 and 3 (264, 202 ms), the first boss coming (158 ms),
        Overdrive against the last boss (30% over 33 ms). Codex finds the causes, I fix.

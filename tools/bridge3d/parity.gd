@@ -1,6 +1,7 @@
 extends SceneTree
 const Game=preload("res://src/main.gd")
 const Battle=preload("res://src/battle.gd")
+const Tunes=preload("res://src/tunes.gd")
 
 func _init():
  call_deferred("run")
@@ -275,13 +276,17 @@ func run():
    stands.append(game.x)
    ref.tick(1.0/60)
    game._physics_process(1.0/60)
+   # A boss walks out in slow motion: the game takes several pictures for one tick.
+   for more in 8:
+    if game.b.time>=ref.time-.001: break
+    game._physics_process(1.0/60)
    if i%30==0 or ref.result!="":
     scene.sync(game.b,game.x,game.formation)
     assert(scene.alternate.visible==(pilot==1) and scene.hero.visible==(pilot==0))
     var count=ref.threats.size()-ref.head
     assert(scene.swarm.visible_instance_count==count)
     assert(scene.allies.visible_instance_count==mini(ref.recruits,scene.ALLIES_SHOWN))
-    assert(scene.boss.visible==(ref.boss>0))
+    assert(scene.boss.visible==(ref.boss>0 or ref.stage==0 and Tunes.looms(ref)))
     assert(game.b.health==ref.health and game.b.kills==ref.kills and game.b.result==ref.result)
     assert(game.b.belt.snapshot()==ref.belt.snapshot())
     assert(game.b.cache_number==ref.cache_number and game.b.charge==ref.charge)
