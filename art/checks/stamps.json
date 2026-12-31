@@ -332,5 +332,15 @@
   "prompt": true,
   "file": "prompt.txt",
   "at": "2026-12-31 06:49"
+ },
+ "041b219d4e5650aa4039da44c3b724efaca05bcd75e5af1559d30e4ee54b7a39": {
+  "game": "web1798701130, real browser, duel, all four targets hit",
+  "file": "duel-WIN.mp4",
+  "at": "2026-12-31 07:22"
+ },
+ "f53f5fa558fffb7c141f82b4675cbb57f1b5983d5bef8d06641a1199644c6df6": {
+  "game": "web1798701130, real browser, duel, second target missed",
+  "file": "duel-LOSE.mp4",
+  "at": "2026-12-31 07:22"
  }
 }

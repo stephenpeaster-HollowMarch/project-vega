@@ -13,12 +13,10 @@ var pictures:={} # fetched when a duel can come, never at the start
 # Camera for each shot: closeness from and to, its middle from and to, how long, how rough.
 const LENS:={
  "charge":[1.0,1.16,Vector2(378,690),Vector2(378,610),4.2,5.0],
- "start":[1.0,1.32,Vector2(378,672),Vector2(366,640),3.6,2.0],
- "blow":[1.0,1.15,Vector2(378,672),Vector2(350,680),3.4,2.5],
- "broken":[1.30,1.0,Vector2(330,760),Vector2(378,672),2.0,5.0],
+ "broken":[1.30,1.0,Vector2(378,700),Vector2(378,672),2.0,5.0],
  "landed":[1.22,1.02,Vector2(378,650),Vector2(378,672),1.6,8.0]}
 const CELL:=512.0
-const WIDE:={"start":100.0,"charge":122.0,"blow":150.0} # a target, in layout pixels
+const WIDE:={"charge":118.0} # a target, in layout pixels
 const TOUCH:=76.0 # what a thumb may miss by
 const RED_AT:=.25
 var sound
@@ -40,10 +38,13 @@ var filmed:=false # this duel is shown by it
 var pen:=[] # what is drawn over the film, one list for both ways
 var moment:=0.0 # of the film
 var fade:=0.0 # white, back into the game
-# Sounds of the film: second of the joined film, name, volume, pitch.
-const CUES:=[[.5,"d_charge",-9,.6],[3.08,"stomp",-1,.9],[3.35,"stomp",0,.85],[3.62,"stomp",1,.8],[3.88,"stomp",2,.75],[3.97,"d_blast",-4,.9],[5.6,"stomp",0,.8],[6.1,"d_charge",-6,1.1],[7.97,"heartbeat",0,1.0],[8.9,"heartbeat",1,1.05],[9.9,"heartbeat",2,1.1],[10.6,"d_charge",-2,1.3],
- [12.08,"boom",1,1.1],[12.3,"d_blast",0,.9],[12.55,"boom",0,.9],[12.9,"cheering",-8,1.0],[13.5,"crunch",-2,.7],[14.55,"boom",0,.8],[15.1,"wall_down",-2,.8],
- [15.77,"boom",3,.8],[15.8,"hurt",0,.8],[16.5,"stomp",3,.6],[16.55,"wall_down",1,1.2],[17.5,"d_charge",-4,.6]]
+# Sounds: which part of the film (0 charge, 1 broken, 2 landed), second in it, name, volume, pitch.
+const FROM:=[0.0,Duel.END,Duel.END+Duel.BROKEN]
+const CUES:=[
+ [0,.12,"d_charge",-7,.7],[0,.45,"stomp",0,.8],[0,.95,"d_blast",-1,.9],[0,1.54,"stomp",-1,.95],[0,1.92,"stomp",-1,.92],[0,2.29,"stomp",0,.9],[0,2.54,"stomp",0,.88],[0,2.92,"stomp",0,.86],[0,3.29,"stomp",1,.84],[0,3.54,"stomp",1,.82],[0,4.04,"stomp",2,.78],[0,4.25,"d_charge",-2,1.2],
+ [1,.05,"cannons",-2,1.0],[1,.45,"cannons",-1,1.05],[1,.85,"cannons",0,1.1],[1,1.25,"cannons",0,1.15],[1,1.9,"crunch",0,1.2],[1,2.4,"crunch",1,1.0],[1,3.1,"wall_down",2,1.2],[1,3.12,"boom",1,1.0],
+ [1,4.45,"d_blast",0,.8],[1,5.38,"boom",1,1.0],[1,5.52,"boom",2,.9],[1,6.15,"stomp",3,.6],[1,6.5,"d_blast",0,1.1],[1,7.3,"crunch",-3,.7],[1,9.3,"d_charge",-3,.6],
+ [2,.05,"d_blast",-2,.9],[2,.22,"stomp",1,.85],[2,.5,"stomp",2,.8],[2,.8,"stomp",3,.75],[2,1.04,"boom",3,.8],[2,1.06,"hurt",0,.8],[2,1.15,"wall_down",1,.7],[2,2.75,"d_charge",-2,.7],[2,3.2,"stomp",4,.6]]
 
 func _init():
  layer=3
@@ -119,7 +120,7 @@ func advance(battle,dt:float):
  b=battle
  if b!=null and b.duels:
   if page: page.load()
-  if pictures.is_empty(): for name in ["start","charge","blow","broken","landed"]: pictures[name]=load("res://assets/duel/%s.webp"%name)
+  if pictures.is_empty(): for name in ["charge","broken","landed"]: pictures[name]=load("res://assets/duel/%s.webp"%name)
  if held and filmed: return
  curtain(covers() and not held)
  fade=maxf(0,fade-dt*3)
@@ -173,7 +174,7 @@ func noises():
   if d.part==Duel.Part.SHOT: opened=0
  if d.part!=Duel.Part.WARNING:
   # Only what the film really runs through, nothing that is jumped over.
-  if now>=heard and now-heard<.2: for cue in CUES: if heard<cue[0] and now>=cue[0]: sound.play(cue[1],cue[2],cue[3])
+  if now>=heard and now-heard<.2: for cue in CUES: if heard<FROM[cue[0]]+cue[1] and now>=FROM[cue[0]]+cue[1]: sound.play(cue[2],cue[3],cue[4])
  heard=now
  sound.duck=maxf(sound.duck,12)
  var count:=0
@@ -236,7 +237,7 @@ func draw():
  var since:float=d.total-d.last_at
  if filmed:
   var rough:=9*(1-since/.28) if since<.28 else 0.0
-  if d.part==Duel.Part.LANDED: rough=maxf(rough,16*exp(-absf(d.clock-.8)*7)+18*exp(-d.clock*6))
+  if d.part==Duel.Part.LANDED: rough=maxf(rough,22*exp(-absf(d.clock-d.HURTS)*7)+12*exp(-d.clock*6))
   var beat:=floori(d.total*30)
   pen.append([3,roundi(sin(beat*12.9)*rough*10),roundi(sin(beat*78.2+1)*rough*10),roundi(1000+rough*4)])
  if d.part==Duel.Part.SHOT:
@@ -248,7 +249,7 @@ func draw():
   cell(0,spot_on(d.missed),width_of()*(1+.25*d.clock/d.SEEN),0,2,1)
  # White only where the film is really cut.
  var jump:bool=not filmed or d.part==Duel.Part.SHOT and (d.enter()>0 or d.shot==0)
- jump=jump or d.part==Duel.Part.LANDED
+ jump=jump or d.part in [Duel.Part.BROKEN,Duel.Part.LANDED]
  var flash:=1-clampf(d.clock/.22,0,1)
  if jump and flash>0: veil(Color(1,.84,.78,flash) if film=="landed" else Color(1,.98,.9,flash))
  var out:float=(d.clock-(d.BROKEN if film=="broken" else d.LANDED)+.14)/.14

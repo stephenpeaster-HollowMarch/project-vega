@@ -205,6 +205,7 @@ func begin_run():
  b.late_gates=b.fierce
  b.one_ward=b.fierce
  b.grabs=b.fierce
+ b.duels=b.fierce
  b.unbeaten=dev.no_defeat
  b.invincible=dev.invincible
  if battlefield: battlefield.follow(270,10)
@@ -704,6 +705,7 @@ func select(index: int):
  b.late_gates=b.fierce
  b.one_ward=b.fierce
  b.grabs=b.fierce
+ b.duels=b.fierce
  b.unbeaten=dev.no_defeat
  b.invincible=dev.invincible
  playing = false

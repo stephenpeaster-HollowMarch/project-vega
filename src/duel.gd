@@ -20,24 +20,21 @@ const POINTS:=500
 # Places on the still pictures, in their own pixels (756 by 1344). Only for when
 # the film is not there. In the film the places are in duel_path.gd.
 const SIZE:=Vector2(756,1344)
-# The charge (his pick, December 30): he launches, he storms, he strikes.
+# The charge (his films, December 31): he storms at her, once, without a cut.
 const SHOTS:=Path.SHOTS
 const BEGIN:=Path.BEGIN
 const LONG:=Path.LONG
 const END:=Path.END # then the broken attack, then the one that lands
-const AT:={
- "charge":{"knee":Vector2(309,818),"shoulder":Vector2(600,384),"collar":Vector2(500,640)},
- "start":{"shoulder":Vector2(236,492),"chest":Vector2(356,606)},
- "blow":{"stump":Vector2(206,680),"head":Vector2(386,360),"chest":Vector2(380,560)}}
-# Each round: where a shot is entered (the first shows all of it, later ones are
+const AT:={"charge":{"shoulder":Vector2(149,462),"disc":Vector2(643,524),"stump":Vector2(91,743),"head":Vector2(373,417),"chest":Vector2(383,564)}}
+# Each round: where the shot is entered (the first shows all of it, later ones are
 # shorter), then every target with its moment in the shot. The next one is only
-# played after a lost one.
-const ENTER:=[{"start":0.0,"charge":0.0,"blow":0.0},{"start":1.1,"charge":.9,"blow":.4},{"start":1.1,"charge":.9,"blow":.4}]
+# played after a lost one. In the last half second he is on her: nothing to tap.
+const ENTER:=[{"charge":0.0},{"charge":.85},{"charge":.85}]
 const ROUNDS:=[
- {"start":[["shoulder",1.1],["chest",1.9]],"charge":[["knee",.5],["collar",1.3],["shoulder",1.9]],"blow":[["stump",.5],["head",1.5]]},
- {"start":[["chest",1.45],["shoulder",1.9]],"charge":[["knee",1.3],["shoulder",1.6],["collar",1.95]],"blow":[["stump",.8],["head",1.3],["chest",1.9]]},
- {"start":[["shoulder",1.4],["chest",1.75]],"charge":[["knee",1.25],["collar",1.55],["shoulder",1.85]],"blow":[["head",.7],["stump",1.15],["chest",1.7]]}]
-const HARDER:={"charge":["knee",2.7],"blow":["stump",2.7]} # one more on hard
+ {"charge":[["shoulder",1.3],["disc",1.9],["stump",2.45],["head",3.0]]},
+ {"charge":[["head",1.25],["stump",1.8],["disc",2.4],["shoulder",3.0]]},
+ {"charge":[["disc",1.25],["head",1.75],["shoulder",2.35],["stump",2.95]]}]
+const HARDER:={"charge":["chest",3.65]} # one more on hard
 
 var level:=1
 var turn:=0 # which of the rounds
