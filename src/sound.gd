@@ -52,19 +52,29 @@ func _ready():
 
 # The arcade around the cabinet, heard whenever she steps back from the glass.
 var hall:=false
-var room:AudioStreamPlayer
+# One minute of it (tools/audio/arcade_room.py), beside the game like the songs.
+const HALL:=-9.0
+var room # a player, or on the web the page's own
+var room_asked:=false
 func hum(dt:float):
  if room==null:
-  if not hall: return
+  if not hall or room_asked: return
+  room_asked=true
+  if post:
+   if post.can(): post.ready("room",0.0,unpacked)
+   return
+  var folder:=OS.get_environment("BELLE_MUSIC")
+  var from:=(folder if folder!="" else ProjectSettings.globalize_path("res://music"))+"/room.ogg"
+  if not FileAccess.file_exists(from): return
+  var tune:=AudioStreamOggVorbis.load_from_file(from)
+  tune.loop=true
   room=AudioStreamPlayer.new()
   room.bus=bus("Music")
-  var tune=load(DIR+"hall.ogg")
-  tune.loop=true
   room.stream=tune
   room.volume_db=-60
   add_child(room)
  if hall and not room.playing: room.play()
- room.volume_db=move_toward(room.volume_db,-15.0 if hall else -60.0,dt*(60 if hall else 40))
+ room.volume_db=move_toward(room.volume_db,HALL if hall else -60.0,dt*(60 if hall else 40))
  if not hall and room.volume_db<=-59 and room.playing: room.stop()
 
 # His long-range moves announce themselves: launch, whistle, charge, shot.
@@ -308,6 +318,9 @@ var post
 var landed
 var unpacked
 func on_page(id:String,long:float):
+ if id=="room":
+  if long>0: room=WebTune.new(post,id,long)
+  return
  if long<=0:
   post.bring(id,landed) # this browser cannot: the engine plays it
   return

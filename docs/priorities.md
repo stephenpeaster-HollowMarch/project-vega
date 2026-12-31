@@ -34,13 +34,16 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
        as a picture and a question first, nothing is rebuilt on suspicion.
 NEXT, before 5, the cabinet, all in one go:
        [~] **The joystick copies every tap on the cabinet screen** (160), built and tested, goes live with the next update.
-       [ ] **Gear on the main screen opens the settings** (161), at his red circle, bent with the glass.
-       [ ] **Subtle light and reflections on the glass** (162), he sees it first.
-       [ ] **Quiet sound of a busy arcade** (163), he hears it first.
+       [~] **Gear on the main screen opens the settings** (161), his yes, next update.
+       [~] **Subtle light and reflections on the glass** (162), his yes, next update.
+       [~] **Quiet sound of a busy arcade** (163), his yes, next update.
        [ ] **The first soldiers run to her before they stand in the squad** (164, 165), for every pack, as many runners as
            the number on it. He wants to see a video of small packs and of 40.
        [ ] **A trap you shot: the lost troops much clearer, red vignette, no life lost** (167).
        [ ] **The hard rock edges beside the tunnel** (166): ideas with pictures, then we discuss.
+       [ ] **Boss 1 after his shield breaks: harder, and the way into the QTE** (168): more and faster melee, less damage while he
+           cannot attack, three or more shield charges first, each harder to dodge, the last one impossible and that is the QTE.
+           Failed: 10 to 20 seconds of fighting and charges, then the next chance. THE QTE ITSELF STAYS.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
        again on his next run. Codex finds the causes, I fix.
