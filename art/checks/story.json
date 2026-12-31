@@ -3,17 +3,21 @@
   "dreadnought": "phase1"
  },
  "duel, phase 2, shield whole": {
-  "dreadnought": "shield"
+  "dreadnought": "shield",
+  "bridge": ""
  },
  "duel, phase 2, shield whole, against soldiers": {
   "dreadnought": "shield",
-  "soldier": ""
+  "soldier": "",
+  "bridge": ""
  },
  "duel, phase 2, the moment the shield breaks": {
-  "dreadnought": "breaking"
+  "dreadnought": "breaking",
+  "bridge": ""
  },
  "duel, phase 2, after the shield is broken": {
-  "dreadnought": "bare"
+  "dreadnought": "bare",
+  "bridge": ""
  },
  "the shield alone, a reference": {
   "shield": ""
