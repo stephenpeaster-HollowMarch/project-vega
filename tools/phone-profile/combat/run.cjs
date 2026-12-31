@@ -56,12 +56,14 @@ async function run(){
         require('node:assert/strict').deepStrictEqual(kept,trained)
       }
       const errors=[]
-      page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+      page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);if(mode==='growth')page.close().catch(()=>{})})
       page.on('console',m=>{if(/ERROR|Failed to load/.test(m.text())){errors.push(m.text());console.error(m.text())}})
       let capture=fs.readFileSync(path.join(__dirname,special?'../specials/web.js':'capture.js'),'utf8')
       if(mode==='screen')capture=fs.readFileSync(path.join(__dirname,'../specials/screen.js'),'utf8')
       if(mode==='growth')capture+='\nwindow.capacity='+trial+';\n'+fs.readFileSync(path.join(__dirname,'../specials/growth.js'),'utf8')
       if(mode==='buffers'||mode==='growth')capture+='\n'+fs.readFileSync(path.join(__dirname,'../specials/buffers.js'),'utf8')
+      if(mode==='growth')capture+='\n'+fs.readFileSync(path.join(__dirname,'../specials/order.js'),'utf8')
+      if(mode==='growth'&&process.env.GROWTH_READBACK==='1')capture+='\n'+fs.readFileSync(path.join(__dirname,'../specials/readback.js'),'utf8')
       const calls=matrix||(!special&&process.env.POSE_CALLS==='1')
       const typeTest=matrix?['types','combined'].includes(trial):calls&&mode==='early'&&process.env.POSE_TYPE_TEST==='1'
       const probe=placement&&!sequence?mode==='early':matrix?['preflight','combined'].includes(trial):!special&&mode==='early'&&process.env.POSE_COMPLETION==='1'

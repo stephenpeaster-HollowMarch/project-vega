@@ -320,3 +320,29 @@ Both allocated 98304 at 1025. There is no shrink on return to 420.
 These are API byte counts, not a frame time estimate. Next isolate
 color and depth contributions and compare draw ordering around the
 reallocation before considering any production change.
+
+### Locating the growth mismatch
+
+The growth runner also logs program order, draw arguments, target and depth
+write state. To inspect the color buffer and the first active instanced
+attribute's buffer around both crowd draws, use the same fixture:
+
+```bash
+GROWTH_READBACK=1 TMPDIR=/dev/shm CHROMIUM=/usr/bin/chromium \
+  node tools/phone-profile/combat/run.cjs "$out/web" growth >"$out/order-format"
+python3 tools/phone-profile/specials/order.py "$out/order-format"
+```
+
+The optional diagnostic uses the fixture's two indexed 12-element draws
+with at least 420 instances. It resolves multisampled color into a
+temporary same-format target and restores the prior bindings. Synchronous
+reads invalidate timing comparisons. The hashes measure color only,
+including around the depth pass. They do not measure depth values.
+
+The tracked order matched across all nine samples. All four readbacks
+per sample matched the live transform bytes, and final hashes matched
+the uninstrumented control file for all three pages. At 513, 514 and
+1024 enemies color matched just before draw 26 and differed immediately
+after it, before depth-writing draw 27. No change to depth ordering is
+warranted. Keep the 1024 start. Inspect attribute layout and index/vertex
+bindings after growth before proposing any further change.
