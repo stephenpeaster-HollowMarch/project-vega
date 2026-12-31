@@ -12,22 +12,45 @@ How it is kept
 - From the top down, never idle. A question to him never stops the rest.
 - A finished line gets its time and moves to the bottom.
 
-1. [x] Live December 31, 10:49 AM. **No freeze when Vega's sharp pictures load** (100, 101, 103). Codex measured 2.4 s on a
-       slowed-down test machine for her first pose. Load them ahead, away from play.
-1a. [ ] **DANGER call in the power-up lanes** (141): four styles A to D filmed in the game, his pick by
-       pop-up, then build it in with the trigger, sound and a test.
-2. [ ] His yes December 31, in the checks. **Last colour rule fixes** (82): loss numbers red, aim mark gold, danger mark stays red
-       until the blow is over. Picture today beside new, then the pop-up.
-3. [ ] **Reference sheets** (117, 130): 10 of 18 cleared. Order: Vega, heavy laser,
-       back mortar, thresher, the three Dreadnought states, crawler (six or eight legs: he decides),
-       then the two item sheets.
-4. [ ] **Every sword and melee blow visibly hits** (28, joined with 110).
-5. [ ] **Drawn laser for the Dreadnought**, better than the one he turned down (81). Show first.
-6. [ ] **One living world, the effects still left** (81): drone beams, sword, power gates, black
-       hole, shield. Also the Queen's drawn acid and the drawn smoke, switched off so far.
-7. [ ] **Nyx as sharp as Vega.** Show first.
-8. [ ] **Hive Queen and Thresher to the Dreadnought's level** (72).
-9. [ ] **His next phone recording** against the faster start (100, 101).
+Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
-Waiting for him: his wife's ideas (85), his comments on the duel (110).
-Always: Codex and Metatron have work, a Relay post about every 25 minutes, notes with every update.
+## Now
+1. [~] **DANGER in the power-up lanes** (141). His pick, 11:05 AM: "C: Arrows on the road". Build in, test, live.
+2. [~] **Colour rules** (82). His "Yes, both", 10:56 AM: red loss number, danger marks stay. Checks passed, goes live next.
+3. [~] **Reference sheets** (117, 130). 10 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
+       nyx, brute. In work: vega, heavy-laser, thresher. Then back-mortar, three Dreadnought states, crawler, two item sheets.
+4. [ ] **Fire upgrade lights the road golden** (82): the approved colour table says golden, it is still orange red.
+
+## Next, no pick needed first
+5. [ ] **Chop and charge really land in the crowd** (28): built on December 30, switched off (sword.gd lands), never shown.
+       Test with today's shield, film, show. Then every other blow, Queen and Thresher too.
+6. [ ] **No frame over 33 ms in special moves** (101, 103): his own measure. Two hitches before the boss (288 and 130 ms)
+       and one gap over 655 ms are not explained. Codex measures, I fix.
+7. [ ] **A check that keeps the fight smooth** (103), like start_weight.gd does for the start.
+8. [ ] **Drawn laser for the Dreadnought**, better than the one he turned down (81, 133).
+9. [ ] **One living world, effects still left** (78, 81): drone beams, sword blade, power gates, black hole, shield, pickup sparkle.
+10. [ ] **Nyx as sharp as Vega** (72): stance, run, hop, fall, and a proper reference of how she holds the cannon.
+11. [ ] **Hive Queen and Thresher at the Dreadnought's level** (72): first a short proposal with pictures.
+12. [ ] **Passports and missing sheets** (117): mortar walker, hornet, war train, the Dreadnought breaking apart, clamp views.
+13. [ ] **Tidy up**: comments in the code that call live things "switched off", old notes in art-style.md and art/sheets/README.md.
+
+## Needs his pick (pop-up, one at a time, picture or video first)
+14. [?] **Music for wave 3** (72): it still plays the track of wave 1.
+15. [?] **Drawn smoke and dust** (81), built, switched off.
+16. [?] **Crawler: six legs or eight** (130).
+17. [?] **Vega's braid on the sheet**: in front in the front views, down her back from the side, as in his original.
+18. [?] **Duel with tap targets for the Hive Queen and the Thresher** (89, 110).
+19. [?] **A film when the Queen and the Thresher die** (10), today only the Dreadnought has one.
+20. [?] **A reason to come back** (72): proposal first.
+
+## Waits for him
+His next phone recording against the faster start (100). His wife's ideas for the first boss (85). His ear for Nyx's sound (125).
+His comments on the duel (110). Playtests with new people (72). Full screen on his phone, does it work.
+
+## Team
+Codex: longest frame per piece of Vega in the menu, Overdrive draw breakdown, then 6 and 7.
+Muse: tapped targets and loss numbers (delivered). Next: 18, how arcade games give different bosses different tap duels.
+
+## Done, newest first
+- December 31, 10:49 AM: no freeze when Vega's sharp pictures load (100, 101).
+- December 31, 10:19 AM: select screen (138), stick on every button (139).
