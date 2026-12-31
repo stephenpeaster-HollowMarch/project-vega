@@ -75,5 +75,6 @@
  "set": [
   "art/bosses/duel/films/2-win-break/image1-start.jpg"
  ],
- "prompt": "made in code, nothing is ordered"
+ "prompt": "made in code, nothing is ordered",
+ "done": "given up: the film breaks the glass itself, start and end picture instead"
 }
