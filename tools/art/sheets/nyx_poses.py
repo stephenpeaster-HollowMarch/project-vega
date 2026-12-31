@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""December 31: Nyx's small armed poses held the cannon across her waist. In their place
-stands the picture of her that is approved and runs in the game, cannon at her right hip."""
-import json, numpy as np
-from PIL import Image
-H = 'tools/bridge3d/'; R = 'art/sheets/nyx.jpg'
+"""December 31: Nyx's small armed poses held the cannon across her waist, they are gone (her
+hold gets a sheet of its own). The clips in her hair get the teal light of the close-up."""
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+R = 'art/sheets/nyx.jpg'; Z = 8
 a = Image.open(R).convert('RGB'); n = np.asarray(a).copy(); bg = np.median(n[1500:1526, 1000:1500].reshape(-1, 3), 0); box = n[1075:1530, :940]; box[:] = np.clip(bg + np.random.default_rng(1).normal(0, .6, box.shape), 0, 255); a = Image.fromarray(n)
-d = json.load(open(H + 'nyx_film.json')); x = 330
-for page, clip, i in (('play', 'idle', 0),):
-    f = d[page]['clips'][clip][i]; c = Image.open(H + f'nyx_{page}.png').convert('RGBA').crop((f[0], f[1], f[0] + f[2], f[1] + f[3])); s = 400 / c.height; p = np.asarray(c).astype(float); al = p[..., 3:] / 255
-    # Half transparent edge pixels keep a rim of the old background: they take the colour next to them.
-    from scipy import ndimage as nd
-    solid = nd.binary_erosion(p[..., 3] > 235, iterations=2); idx = nd.distance_transform_edt(~solid, return_distances=False, return_indices=True); near = nd.distance_transform_edt(~solid) < 4; p[..., :3][near] = p[..., :3][tuple(idx)][near]
-    # The film's cut is stepped: a soft, slightly tighter edge.
-    p[..., 3] = np.clip((nd.gaussian_filter(p[..., 3], 2.2) / 255 - .5) / .4, 0, 1) * 255
-    c = Image.fromarray(p.astype('uint8'), 'RGBA').resize((round(c.width * s), 400), Image.LANCZOS); a.paste(c, (x, 1100), c); print(clip, x, c.width); x += c.width + 170
+# view: its corner on the sheet, then each clip as points along its middle, four times enlarged
+CLIPS = [((250, 70), [[(178, 108), (105, 245)], [(470, 108), (530, 250)]], 40), ((770, 70), [[(218, 110), (165, 265)], [(508, 120), (562, 183)]], 40), ((1260, 70), [[(318, 112), (292, 200), (252, 258)]], 42), ((1770, 70), [[(205, 125), (140, 275)], [(450, 115), (500, 270)]], 40), ((2300, 70), [[(222, 115), (160, 265)], [(497, 115), (557, 265)]], 40)]
+def along(pts, t):
+    pts = np.array(pts, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(pts, axis=0).T))]; return np.array([np.interp(t * d[-1], d, pts[:, 0]), np.interp(t * d[-1], d, pts[:, 1])])
+for (x, y), clips, wide in CLIPS:
+    c = a.crop((x, y, x + 180, y + 80)).resize((180 * Z, 80 * Z), Image.LANCZOS); d = ImageDraw.Draw(c); k = Z / 4
+    for pts in clips:
+        w = wide * (.5 if pts[0][0] == 508 else 1)
+        def bar(t0, t1, width, ink): p = [tuple(along(pts, t) * k) for t in np.linspace(t0, t1, 12)]; d.line(p, fill=ink, width=round(width * k), joint='curve'); [d.ellipse((q[0] - width * k / 2, q[1] - width * k / 2, q[0] + width * k / 2, q[1] + width * k / 2), fill=ink) for q in (p[0], p[-1])]
+        bar(.10, .90, w * .84, (26, 26, 36)); bar(.10, .90, w * .60, (44, 44, 58)); bar(.30, .70, w * .40, (20, 120, 125)); bar(.31, .69, w * .28, (58, 226, 214)); bar(.36, .60, w * .10, (205, 255, 250))
+    a.paste(c.resize((180, 80), Image.LANCZOS), (x, y))
 a.save(R, quality=95)

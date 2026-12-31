@@ -192,6 +192,10 @@ func lay(name:String,cuts:Dictionary,cut:Array):
  paint.set_shader_parameter("sheet",row(name,index))
  paint.set_shader_parameter("rect",Vector4(cut[0]/size.x,(cut[1]-top)/size.y,cut[2]/size.x,cut[3]/size.y))
  paint.set_shader_parameter("box",Vector4(cut[4]*unit,-(cut[5]+cut[3])*unit,cut[2]*unit,cut[3]*unit))
+ paint.set_shader_parameter("plait",Vector4.ZERO)
+ paint.set_shader_parameter("sway",Vector2(0,1))
+ paint.set_shader_parameter("fine",3.0)
+ paint.set_shader_parameter("glow",0.0)
 const STEPS:={
  "right_in":[["steps",0],["right",5],["right",6]],
  "right_out":[["right",1],["right",2],["steps",1],[]],
@@ -227,10 +231,6 @@ func run_on(now:float,kick:float)->bool:
 # Her fall in today's poses, drawn sharp: which drawing stands for which film
 # frame. The first three frames are still her stance.
 const FALLS:=[-1,-1,-1,0,0,1,1,1,2,2,3,3,4,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,8,9,10,11,11,11]
- paint.set_shader_parameter("plait",Vector4.ZERO)
- paint.set_shader_parameter("sway",Vector2(0,1))
- paint.set_shader_parameter("fine",3.0)
- paint.set_shader_parameter("glow",0.0)
 # The hop: she winds up, swings the cannon and holds it high.
 const HOPS:=[-1,-1,0,1,2,3,3,3]
 func leap(now:float,frame:int)->bool:
