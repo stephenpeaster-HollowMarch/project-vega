@@ -1,4 +1,9 @@
-# The priority list
+# The list of ten
+
+**There is always one list of ten, and number 10 is always: determine the next ten things to
+improve or make** (Stephen, December 31, 2:45 PM: "always have your list of 10 items, the last item
+(#10) is to determine the next 10 things to work on. The permanent rule is that for EVERY list item
+#10 is to determine the next 10 items to improve/make etc."). So the work never ends and never waits.
 
 **This file is checked all the time** (Stephen, December 31, about 11:00 AM: "This priority list
 should exist in a persistent file that is always being checked by you and ensured to be up to
@@ -6,54 +11,59 @@ date. As I provide you comments, they should be added to the priorities or queue
 to maintain this list carefully. You should never stop working.")
 
 How it is kept
-- Every comment from him goes into docs/queue.md in his words AND gets a line here, at once.
-- After every finished item, and twice an hour by timer (minute 8 and minute 38): is it complete,
-  is it true, what comes next, do Codex and Muse have work that helps the top of the list.
+- Every comment from him goes into docs/queue.md in his words AND into this file, at once: into the ten if it
+  belongs there, else to the end of "Next in line". Only "front of the line" or a stop jumps ahead.
 - From the top down, never idle. A question to him never stops the rest.
-- A finished line gets its time and moves to the bottom.
+- A finished line gets its time and moves to "Done". The ten are not refilled one by one: when 1 to 9 are done
+  (or wait for him), number 10 is worked: play the game, read his notes, the measurements and the team's
+  findings, take what is "Next in line", weigh what helps the game most, and write the next ten, number 10
+  again "determine the next ten". He gets the new ten in the chat, short.
+- Twice an hour by timer (minute 8 and minute 38): is it complete, is it true, what comes next, do Codex and
+  Muse have work that helps the top of the list.
 
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
-## Now
+## The ten (list 1, written December 31, 2:50 PM)
 1. [~] **Prize and entrances go live** (147, 150): he said yes to both, tests and build run.
-2. [ ] **Tap the boss to lock on to him** (151): one tap on him first, as with the other large enemies, before the troops fire at him.
-       Built so that single parts (an arm, a leg) can be tapped later.
-3. [~] **Reference sheets** (117, 130). 11 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
-       nyx, brute, heavy-laser. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
-       vega: only his word on the braid (line 17). back-mortar: only the first view is like the original; fists low on the two rod handles in views
-       2 and 3 and the hands close-up, forearms and hands in the back views, tube mouth glows orange, two shells a side.
-       thresher: middle pipe a short stub, no opening from behind, as in the earlier drawing. Then the three Dreadnought
-       states, crawler, two item sheets.
-## Next, no pick needed first
-5. [~] **Every boss: a song of its own** (150): the entrances are done. The Dreadnought and the Queen still share BIG BOSS: make boss
-       versions of the songs of level 1 and 2, he hears them first. The furnace roller must not rise out of the road either.
-6. [~] **No frame over 33 ms in special moves** (101, 103): his run of December 31 is measured (docs/optimization.md). Left:
-       the first Overdrive (503 ms), opening the gates in level 2 and 3 (264, 202 ms), the first boss coming (158 ms),
-       Overdrive against the last boss (30% over 33 ms). Codex finds the causes, I fix.
-7. [ ] **A check that keeps the fight smooth** (103), like start_weight.gd does for the start.
-8. [ ] **Drawn laser for the Dreadnought**, better than the one he turned down (81, 133).
-9. [ ] **One living world, effects still left** (78, 81): drone beams, sword blade, power gates, black hole, shield, pickup sparkle.
-10. [ ] **Nyx as sharp as Vega** (72): stance, run, hop, fall, and a proper reference of how she holds the cannon.
-11. [ ] **Hive Queen and Thresher at the Dreadnought's level** (72): first a short proposal with pictures.
-12. [ ] **Passports and missing sheets** (117): mortar walker, hornet, war train, the Dreadnought breaking apart, clamp views.
-13. [ ] **Tidy up**: comments in the code that call live things "switched off", old notes in art-style.md and art/sheets/README.md.
+2. [ ] **Tap the boss to lock on to him** (151): one tap on him first, as with the other large enemies, before anybody fires at
+       him. Built so that single parts (an arm, a leg) can be tapped later.
+3. [ ] **A song of its own for the Dreadnought and the Queen** (150): boss versions of the songs of level 1 and 2. He hears them first.
+4. [ ] **Every arrival makes sense in this world** (146): the Thresher's furnace roller still rises out of the road. List all
+       arrivals, mend them the same way, show him.
+5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms), the first
+       boss coming (158 ms), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
+       again on his next run. Codex finds the causes, I fix.
+6. [~] **Reference sheets** (117, 130). 11 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp, nyx, brute,
+       heavy-laser. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
+       back-mortar: only the first view is like the original; fists low on the two rod handles in views 2 and 3 and the hands
+       close-up, forearms and hands in the back views, tube mouth glows orange, two shells a side. thresher: middle pipe a short
+       stub, no opening from behind, as in the earlier drawing. Then the three Dreadnought states, crawler, two item sheets.
+7. [ ] **Drawn laser for the Dreadnought**, better than the one he turned down (81, 133). He sees it first.
+8. [ ] **One living world, effects still left** (78, 81): drone beams, sword blade, power gates, black hole, shield, pickup sparkle.
+9. [ ] **Nyx as sharp as Vega** (72): stance, run, hop, fall, and a proper reference of how she holds the cannon.
+10. [ ] **Determine the next ten.**
 
-## Needs his pick (pop-up, one at a time, picture or video first)
-15. [?] **Drawn smoke and dust** (81), built, switched off.
-16. [?] **Crawler: six legs or eight** (130).
-17. [?] **Vega's braid on the sheet**: in front in the front views, down her back from the side, as in his original.
-18. [?] **Duel with tap targets for the Hive Queen and the Thresher** (89, 110).
-19. [?] **A film when the Queen and the Thresher die** (10), today only the Dreadnought has one.
-20. [?] **A reason to come back** (72): proposal first.
+## Next in line (material for the next ten)
+- Hive Queen and Thresher at the Dreadnought's level (72): first a short proposal with pictures.
+- Tap single parts of a boss, an arm, a leg (151, his idea for later).
+- Passports and missing sheets (117): mortar walker, hornet, war train, the Dreadnought breaking apart, clamp views.
+- Tidy up: comments in the code that call live things "switched off", old notes in art-style.md and art/sheets/README.md.
+
+## Needs his pick (pop-up, one at a time, picture or video under 3 MB first)
+- Drawn smoke and dust (81), built, switched off.
+- Crawler: six legs or eight (130).
+- Vega's braid on the sheet: in front in the front views, down her back from the side, as in his original.
+- Duel with tap targets for the Hive Queen and the Thresher (89, 110).
+- A film when the Queen and the Thresher die (10), today only the Dreadnought has one.
+- A reason to come back (72): proposal first.
 
 ## Waits for him
-Is the music clean on his PC now (149).
-His wife's ideas for the first boss (85). His ear for Nyx's sound (125).
+Is the music clean on his PC now (149). His wife's ideas for the first boss (85). His ear for Nyx's sound (125).
 His comments on the duel (110). Playtests with new people (72). Full screen on his phone, does it work.
 
 ## Team
-Codex: what is unfinished when play starts at once, then the four causes of 6 on the browser, then 7.
-Muse: tap duels delivered (goes into 18); now menacing boss entrances.
+Codex: gate opening again on the mended state, then the 33 ms rule with its test (5), then two more songs ready without a hitch (3).
+Muse: entrances of flying bosses, what tells one boss song from another (3).
 
 ## Done, newest first
 - December 31, 2:09 PM: the last boss walks out of the gate (146).
