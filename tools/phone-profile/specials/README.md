@@ -279,3 +279,44 @@ during entry, subject to the same parity checks. Reach grows to 1,308
 at 0.575 seconds (30 + 2300t² + 900t), already beyond a 540×960
 diagonal. Most of the five seconds still needs the full effect.
 Neither proposal changes production code or promises a speedup.
+
+### 571.3 Crowd capacity crossing
+
+Use the disposable boot508 stage at 542048b. The allocate, sync_swarm,
+interlock and soldier functions match 5efc092. This test substitutes
+only the starting enemy capacity in a copied bridge script. It uses
+the existing growth rule, Vega, 24 visible recruits, active flame and
+explosions and the shared enemy depth pass. Run from the repo root.
+
+```bash
+bash tools/phone-profile/combat/build.sh build/boot508 growth
+# Set out to the printed directory
+TMPDIR=/dev/shm CHROMIUM=/usr/bin/chromium node tools/phone-profile/combat/run.cjs "$out/web" growth >"$out/growth-control"
+python3 tools/phone-profile/specials/growth.py "$out/growth-control"
+```
+
+**Hold the 512 change.** The checker intentionally exits nonzero on
+any pixel mismatch. Two independent runs reproduced identical hashes
+per configuration on Chromium SwiftShader at 270 × 480. An additional
+1024 control matched all nine original frames. Both passes drew the
+expected number of instances from the same verified upload. The live
+transform bytes and draw counts matched at every step. The captured
+RGBA frames diverged after growth, so visual parity failed. Each
+comparison uses a full frame of 129,600 pixels.
+
+| Enemies in order | Enemy upload bytes, original / test | Changed pixels |
+| --- | --- | ---: |
+| 420, 511, 512 | 49152 / 24576 | 0 each |
+| 513 | 49152 / 49152 | 19436 |
+| 514 | 49152 / 49152 | 19447 |
+| 420 | 49152 / 49152 | 0 |
+| 1024 | 49152 / 49152 | 21754 |
+| 1025 | 98304 / 98304 | 0 |
+| 420 | 98304 / 98304 | 0 |
+
+Total array uploads fell from 95360 to 70784 bytes until the first
+growth, then stayed equal. At 513 the test also allocated 49152 bytes.
+Both allocated 98304 at 1025. There is no shrink on return to 420.
+These are API byte counts, not a frame time estimate. Next isolate
+color and depth contributions and compare draw ordering around the
+reallocation before considering any production change.

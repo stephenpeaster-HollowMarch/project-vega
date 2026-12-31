@@ -21,6 +21,9 @@ if [[ ${2:-poses} == films ]]; then
 elif [[ ${2:-poses} == effects ]]; then
   sed '/^ for wave in 3:/,$d' tools/phone-profile/combat/probe.gd.inc >"$d/src/pose_probe.gd"
   cat tools/phone-profile/combat/effects.gd.inc >>"$d/src/pose_probe.gd"
+elif [[ ${2:-poses} == growth ]]; then
+  sed 's/1024 if slot==0/int(JavaScriptBridge.eval("window.capacity")) if slot==0/' "$d/stage/bridge.gd" >"$d/stage/probe_bridge.gd"
+  cp tools/phone-profile/specials/growth.gd.inc "$d/src/pose_probe.gd"
 elif [[ ${2:-poses} == vega ]]; then
   sed '/^func sync(b:Battle/i var surge_us:=0\nvar swarm_us:=0\nvar allies_us:=0
 /^ if power: power.sync/i\ var probe_start=Time.get_ticks_usec()

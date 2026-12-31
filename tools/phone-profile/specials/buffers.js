@@ -45,7 +45,7 @@ function save(target,data,offset=0,length=0){
   const stride=data.BYTES_PER_ELEMENT||1
   const size=length?length*stride:data.byteLength-offset*stride
   const start=(data.byteOffset||0)+offset*stride
-  const copy=size===49152||size===1536?new Uint8Array(data.buffer||data,start,size).slice():null
+  const copy=size===49152||size===1536||size===24576||size===98304?new Uint8Array(data.buffer||data,start,size).slice():null
   writes.push({id:bound,size,copy})
 }
 track('bufferData',(target,data,usage,offset,length)=>save(target,data,offset,length))

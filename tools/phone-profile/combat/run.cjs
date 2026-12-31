@@ -2,7 +2,7 @@ const {chromium}=require('playwright')
 const fs=require('node:fs')
 const path=require('node:path')
 const [root,earlyFile]=process.argv.slice(2)
-const special=['nyx','vega','buffers','screen'].includes(earlyFile)
+const special=['nyx','vega','buffers','screen','growth'].includes(earlyFile)
 const early=special?'':fs.readFileSync(earlyFile,'utf8')
 const programs=require('./profile.cjs')
 const repeat=!special&&process.env.POSE_REPEAT==='1'
@@ -37,12 +37,13 @@ async function run(){
   let context=browser&&await browser.newContext({viewport})
   try{
     let kept=null,trained=null
-    const trials=repeat?['train','repeat1','repeat2','repeat3']:
+    let referencePixels
+    const trials=earlyFile==='growth'?[1024,512,1024]:repeat?['train','repeat1','repeat2','repeat3']:
       sequence?['train','baseline']:
       placement?['train','link1','block1','block2','link2']:
       matrix?['train','baseline','types','preflight','combined']:special?[earlyFile]:['train','plain','early']
     for(const trial of trials){
-      const mode=matrix&&trial!=='train'?'early':trial
+      const mode=earlyFile==='growth'?'growth':matrix&&trial!=='train'?'early':trial
       if(persist){
         const dir=path.join(tmp,trial)
         if(mode!=='train')fs.cpSync(path.join(tmp,'train'),dir,{recursive:true})
@@ -59,7 +60,8 @@ async function run(){
       page.on('console',m=>{if(/ERROR|Failed to load/.test(m.text())){errors.push(m.text());console.error(m.text())}})
       let capture=fs.readFileSync(path.join(__dirname,special?'../specials/web.js':'capture.js'),'utf8')
       if(mode==='screen')capture=fs.readFileSync(path.join(__dirname,'../specials/screen.js'),'utf8')
-      if(mode==='buffers')capture+='\n'+fs.readFileSync(path.join(__dirname,'../specials/buffers.js'),'utf8')
+      if(mode==='growth')capture+='\nwindow.capacity='+trial+';\n'+fs.readFileSync(path.join(__dirname,'../specials/growth.js'),'utf8')
+      if(mode==='buffers'||mode==='growth')capture+='\n'+fs.readFileSync(path.join(__dirname,'../specials/buffers.js'),'utf8')
       const calls=matrix||(!special&&process.env.POSE_CALLS==='1')
       const typeTest=matrix?['types','combined'].includes(trial):calls&&mode==='early'&&process.env.POSE_TYPE_TEST==='1'
       const probe=placement&&!sequence?mode==='early':matrix?['preflight','combined'].includes(trial):!special&&mode==='early'&&process.env.POSE_COMPLETION==='1'
@@ -85,6 +87,22 @@ async function run(){
       const message=(await end).text()
       if(message!=='BBDONE'||errors.length)throw Error(message+errors.join(','))
       const report=await page.evaluate(()=>window.report())
+      if(mode==='growth'){
+        const images=await page.evaluate(()=>window.growthPixels)
+        if(!referencePixels)referencePixels=images
+        for(const [i,frame] of images.entries()){
+          const ref=Buffer.from(referencePixels[i],'base64'),raw=Buffer.from(frame,'base64')
+          let pixels=0,max=0
+          if(ref.length!==raw.length)throw Error('mismatched image sizes')
+          for(let j=0;j<raw.length;j+=4){
+            let delta=0
+            for(let k=j;k<j+4;k++)delta=Math.max(delta,Math.abs(raw[k]-ref[k]))
+            if(delta)pixels++
+            max=Math.max(delta,max)
+          }
+          report.rows[i].diff={pixels,max}
+        }
+      }
       if(trace){
         const complete=new Promise(resolve=>client.once('Tracing.tracingComplete',resolve))
         await client.send('Tracing.end')
