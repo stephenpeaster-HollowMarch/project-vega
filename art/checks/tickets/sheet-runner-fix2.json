@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: runner",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "corrections after the fresh review",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "runner",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/runner.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY these faults. This robot has exactly ONE yellow fin, on the ear at the LEFT side of the picture when it faces us and at the RIGHT side of the picture when we see its back. 1: remove the second fin of the fourth large figure (three-quarter from the back). 2: remove the second fin of the last two small poses. 3: the small pose with both hands on the glowing core is cut off at the hips: draw it smaller as a whole figure with both legs and shoes. 4: in the last small pose the body stays black with yellow stripes, only the core and the light around it glow. Everything else stays untouched. No writing."
+}

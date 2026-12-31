@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: vega",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "corrections after the fresh review",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/vega.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY these faults. 1: her black headset with the round orange light sits at the ear at the RIGHT side of the picture, where the braid is, in ALL four faces: move it there in the third and the fourth face. 2: in the small poses she wears the same headset. 3: in the small pose with the cannon on her shoulder her long silver braid with the gold bands is missing: add it. Everything else stays untouched. No writing."
+}

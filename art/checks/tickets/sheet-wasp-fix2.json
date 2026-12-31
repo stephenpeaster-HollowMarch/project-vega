@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: wasp",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "corrections after the fresh review",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "wasp",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/wasp.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY these faults. 1: the fourth large figure (three-quarter from the back) wrongly has wings only at the left side: add the large and the small green wing at the right side of the picture as well, so that it has four wings. 2: the small pose landing on one knee has no abdomen: add the striped purple abdomen with its sting behind the hips. 3: the small diving pose shows only one leg: add the second leg beside it. Everything else stays untouched. No writing."
+}

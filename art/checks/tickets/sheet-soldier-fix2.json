@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: soldier",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "corrections after the fresh review",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "soldier",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/soldier.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/sheet.jpg",
+   "take": "the rifle",
+   "ignore": "everything else"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY these faults. The second picture shows the right rifle: a blocky dark grey rifle with a long thin barrel, a square muzzle and bright cyan light strips. 1: use this rifle in all small poses and in the close-up, both hands on it: one on the grip, one under the barrel. 2: the small poses four and five are cut off at the hips: draw them smaller as whole figures with legs and boots; in pose five one hand is stretched out and the other holds the rifle down at his side. 3: the third head has one single yellow V shaped visor band like the first head, only taller. 4: the visor in the helmet close-up glows yellow. 5: the last large figure, from the back, shows the backs of his hands, not the palms. Everything else stays untouched. No writing."
+}

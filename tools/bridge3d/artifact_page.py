@@ -26,7 +26,7 @@ s=s.replace('<script src="index.js"></script>','''<script>
   on: false,
   // The owner's starts take turns, so both ways are measured on the same phone.
   trial: location.hash === '#plain' ? 'plain' : 'early', // measured on his phone, December 30: first picture 0.8 to 1.4 s instead of 5.5
-  mark(name) { marks.push([name, performance.now()]); if (name === 'drawn') { early.drawn(this.trial === 'early'); setTimeout(remember, 10000); } },
+  mark(name) { marks.push([name, performance.now()]); if (name === 'drawn') { early.drawn(); setTimeout(() => early.stage(), 12000); } if (name === 'stage') { early.stage(); setTimeout(remember, 10000); setInterval(remember, 60000); } },
   put(json, frames) { const body = JSON.parse(json); body.page_ms = performance.now(); body.slow = slow.splice(0); body.programs = { ...early.sum, late: early.sum.late.splice(0) }; body.frames = frames; save(body); },
   begin() { try { navigator.wakeLock.request('screen').then((l) => { window.belleTrace.awake = l; }, () => {}); } catch (error) {} },
   done() { if (window.belleTrace.awake) window.belleTrace.awake.release().catch(() => {}); const t = document.getElementById('bbToast'); if (t) { t.textContent = 'Speed test done. Thank you!'; t.classList.add('on', 'ok'); setTimeout(() => t.classList.remove('on'), 6000); } },
@@ -126,7 +126,10 @@ EARLY_SHADERS // The engine and the game come in pieces named by their content. 
    }
   } finally { next(); }
  }
- ask('readonly', (s) => s.get('programs')).then((kept) => early.start(kept, PIECES.engine[0], window.belleTrace.trial === 'early')).catch(() => {});
+ // The list of the update is small. Old memory alone if it does not come.
+ const shared = typeof DecompressionStream === 'function' ? real('programs.bin').then((r) => (r.ok ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json() : null)).catch(() => null) : null;
+ const known = Promise.race([Promise.resolve(shared), new Promise((r) => setTimeout(r, 1500, null))]);
+ Promise.all([ask('readonly', (s) => s.get('programs')).catch(() => null), known]).then(([kept, list]) => early.start(kept, PIECES.engine[0], window.belleTrace.trial === 'early', list)).catch(() => {});
  let written = 0;
  const remember = () => { if (early.count() === written) return; const all = early.memory(); if (all) { written = early.count(); ask('readwrite', (s) => s.put(all, 'programs')); } };
  document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); });

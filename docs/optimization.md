@@ -84,3 +84,10 @@ Middle everywhere 16 to 17. Switched off one at a time: screen colours, lightnin
 - Now: cabinet first, then the files one after the other in small bites (fetch_stage in src/main.gd, list stage/parts.json made by stage_parts.py). Pressing start earlier loads the rest at once. Tests and films still build everything at once.
 - Test machine, same page, second and third start: first picture 7,214 and 6,545 ms before, 3,079 and 2,903 ms now. Longest picture afterwards 417 ms (building the bridge, behind the cabinet).
 - The check tests/start_weight.gd fails if somebody loads more pictures before the first one.
+
+### His phone, December 31, 1:38 and 2:42 AM (after the bridge came after the first picture)
+- START: first picture after 7.9 s (44 MB of the update loaded) and 3.5 s (24 MB loaded). The goal of 5 s is reached.
+- BUT the stutter came back: only 30 instead of 153 programs were handed over ahead. "First" ended with the first picture, and the 120 of the bridge now come after it. They were built one by one behind the menu (2.1 s), the rest followed at one per 120 ms, 20 s for all, too slow for somebody who starts at once.
+- And programs this device had never met: 39 at the start of the duel or boss of wave 1 to 2 (128 to 140 s), 25 in wave 2 (160 to 175 s), each 5 to 60 ms, one after the other: pictures of 300 to 460 ms.
+- Codex measured the same on the test machine: 22 programs at the start of overdrive, 10 while Nyx charges.
+- CURE (December 31): three waves, first picture, bridge, fights. The first two are handed over while the engine loads, the rest two per 60 ms as soon as the bridge stands. And every update brings a list of ALL programs (programs.bin), learned by playing every scene once on the test machine (tools/bridge3d/learn_programs.cjs). Whether his phone's texts are the same as the test machine's, the next recording says: programs.shared_hits.

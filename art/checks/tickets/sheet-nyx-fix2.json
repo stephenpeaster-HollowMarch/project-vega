@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: nyx",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "corrections after the fresh review",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "nyx",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/nyx.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY these faults. 1: the small poses at the bottom left overlap: draw them a little smaller, each one free, nothing overlaps. 2: in the pose seen from behind both legs and boots are solid. 3: in the cheering pose she holds the cannon at her hip by the carry handle on top of it, the muzzle pointing forward. 4: in the resting pose the cannon stands upright beside her with the muzzle up, and her hand is on the carry handle. Everything else stays untouched. No writing."
+}

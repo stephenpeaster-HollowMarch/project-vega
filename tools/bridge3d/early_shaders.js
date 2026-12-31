@@ -9,8 +9,11 @@
   for (const n of ['createShader', 'shaderSource', 'compileShader', 'getShaderParameter', 'getShaderInfoLog', 'deleteShader', 'attachShader', 'detachShader', 'bindAttribLocation', 'transformFeedbackVaryings', 'linkProgram', 'createProgram', 'deleteProgram', 'getProgramParameter']) raw[n] = P[n];
   const COMPILED = 0x8B81, LINKED = 0x8B82, VERTEX = 0x8B31;
   const pool = new Map(), known = new Set(), learned = new Map();
-  const sum = { hits: 0, misses: 0, miss_ms: 0, late: [] };
-  let first = true, context = null, asked = null;
+  const sum = { hits: 0, misses: 0, miss_ms: 0, late: [], shared: 0, shared_hits: 0 };
+  // When a program was met: 1 before the first picture, 2 while the bridge is built
+  // behind the menu, 0 later, in a fight.
+  let phase = 1, context = null, asked = null;
+  const foreign = new Set();
   const key = (v, f, b, t) => v.length + '|' + f.length + '|' + JSON.stringify([b, t]) + v + f;
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, how) {
@@ -39,13 +42,13 @@
   P.linkProgram = function (p) {
    const parts = p.bbParts || [], v = parts.find((s) => raw.getShaderParameter.call(this, s, 0x8B4F) === VERTEX), f = parts.find((s) => s !== v);
    const k = v && f ? key(v.bbText, f.bbText, p.bbNames || [], p.bbOut || null) : null, ready = k && pool.get(k);
-   if (k) learned.set(k, { v: v.bbText, f: f.bbText, b: p.bbNames || [], t: p.bbOut || null, first, idle: 0 });
-   if (ready && ready.length) { p.bbStand = ready.pop(); sum.hits++; return; }
+   if (k) learned.set(k, { v: v.bbText, f: f.bbText, b: p.bbNames || [], t: p.bbOut || null, first: learned.has(k) ? learned.get(k).first : phase, idle: 0 });
+   if (ready && ready.length) { p.bbStand = ready.pop(); sum.hits++; if (foreign.has(k)) sum.shared_hits++; return; }
    const t = performance.now();
    p.bbReal = true; really(this, p);
    raw.getProgramParameter.call(this, p, LINKED);
    const ms = performance.now() - t; sum.misses++; sum.miss_ms += ms;
-   if (!first && sum.late.length < 60) sum.late.push([Math.round(t), Math.round(ms)]);
+   if (phase !== 1 && sum.late.length < 60) sum.late.push([Math.round(t), Math.round(ms)]);
   };
   P.getProgramParameter = function (p, what) {
    if (p.bbStand) {
@@ -73,30 +76,51 @@
   };
   return {
    sum,
-   // Read what this device knows and hand over what the first picture needs.
-   async start(kept, engine, on) {
-    this.kept = kept && kept.engine === engine ? kept : null; this.engine = engine;
-    if (!this.kept || !on) return;
-    if (!context) { asked = kept.how; context = get.call(document.getElementById('canvas'), 'webgl2', kept.how); }
+   // What this device knows, and what the update brings along: the list learned by
+   // playing every scene once (learn_programs.cjs), so nothing is ever new to a fight.
+   // The first picture's come first, then the bridge's, all while the engine loads.
+   async start(kept, engine, on, shared) {
+    this.engine = engine; this.on = on;
+    const ours = shared && shared.engine === engine, old = kept && kept.engine === engine ? kept : null;
+    const box = old || (ours ? { engine, how: shared.how, list: [] } : null);
+    this.kept = box;
+    if (!box || !on) return;
+    if (ours) {
+     const mine = new Set(box.list.map((one) => key(one.v, one.f, one.b, one.t)));
+     for (const [v, f, b, t, first] of shared.list) {
+      const one = { v: shared.texts[v], f: shared.texts[f], b, t, first, idle: 0 }, k = key(one.v, one.f, one.b, one.t);
+      if (!mine.has(k)) { box.list.push(one); foreign.add(k); sum.shared++; }
+     }
+    }
+    if (!context) { asked = box.how; context = get.call(document.getElementById('canvas'), 'webgl2', box.how); }
     if (!context) return;
     sum.given = 0;
-    for (const one of kept.list) if (one.first) { ahead(context, one); sum.given++; }
+    for (const wave of [1, 2]) for (const one of box.list) if (+one.first === wave) { ahead(context, one); sum.given++; }
     context.flush();
    },
-   // The menu stands. The rest follows one at a time, so the fight has it ready.
-   drawn(on) {
-    first = false;
-    if (!on || !this.kept || !context) return;
+   // The first picture is there: what comes now belongs to the bridge.
+   drawn() { if (phase === 1) phase = 2; },
+   // The bridge stands. The rest follows a few at a time, so the fight has it ready.
+   stage() {
+    if (phase === 0) return;
+    phase = 0;
+    if (!this.on || !this.kept || !context) return;
     const rest = this.kept.list.filter((one) => !one.first && !learned.has(key(one.v, one.f, one.b, one.t)));
-    const next = () => { const one = rest.shift(); if (!one) return; if (!learned.has(key(one.v, one.f, one.b, one.t))) ahead(context, one); setTimeout(next, 120); };
-    setTimeout(next, 400);
+    const next = () => { for (let n = 0; n < 2; n++) { const one = rest.shift(); if (!one) return; if (!learned.has(key(one.v, one.f, one.b, one.t))) ahead(context, one); } context.flush(); setTimeout(next, 60); };
+    setTimeout(next, 200);
    },
    // Everything met this time, and what was not met for up to a dozen starts.
    memory() {
     const list = [...learned.values()];
-    for (const one of (this.kept || { list: [] }).list) { const k = key(one.v, one.f, one.b, one.t); if (!learned.has(k) && one.idle < 12) list.push({ ...one, idle: one.idle + 1 }); }
+    for (const one of (this.kept || { list: [] }).list) { const k = key(one.v, one.f, one.b, one.t); if (!learned.has(k) && !foreign.has(k) && one.idle < 12) list.push({ ...one, idle: one.idle + 1 }); }
     return asked && list.length ? { engine: this.engine, how: asked, list } : null;
    },
    count: () => learned.size,
+   // The same as a list to ship: every text once.
+   parcel() {
+    const all = this.memory(); if (!all) return null;
+    const texts = [], at = new Map(), no = (x) => { if (!at.has(x)) { at.set(x, texts.length); texts.push(x); } return at.get(x); };
+    return { engine: all.engine, how: all.how, texts, list: all.list.map((one) => [no(one.v), no(one.f), one.b, one.t, one.first]) };
+   },
   };
  })();

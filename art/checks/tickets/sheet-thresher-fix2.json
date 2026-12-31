@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: thresher",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "corrections after the fresh review",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "thresher",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/thresher.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY these faults. This machine has THREE brown exhaust pipes behind its head and one long black crane strut outside each arm, from the shoulder to the forearm, in every drawing. 1: add the middle pipe where it is missing. 2: in the small poses three, five and six add the two black crane struts and the yellow shoulder plates with black stripes. 3: the third head keeps the same iron breathing mask as the first head, with brighter fire in the eyes, no mouth. 4: the fourth head keeps the yellow stripes on its helmet and the pipes behind it, only its eyes are dark. Everything else stays untouched. No writing."
+}

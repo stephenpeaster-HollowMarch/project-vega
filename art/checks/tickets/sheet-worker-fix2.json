@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: worker",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "corrections after the fresh review",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "worker",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/worker.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY these faults. This robot has ONE round saw blade and ONE two-jawed grabber claw, never a hand. 1: in the small pose where the saw is pushed forward, the other arm ends in a fist: it must end in the grabber claw. 2: in the last small pose, thrown backward, one arm ends in a hand with fingers: it must end in the grabber claw. 3: the heads two and three have ONE wide orange visor band without any eyes in it: narrow for the furious one, tall for the surprised one. Everything else stays untouched. No writing."
+}

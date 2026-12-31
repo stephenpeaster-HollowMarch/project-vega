@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: hive-queen",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "corrections after the fresh review",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "hive-queen",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/hive-queen.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY these faults. The crown consists of SIX long curved purple antennae, three on each side, in every drawing. 1: the four heads in the row and the close-up of the crown show too few: give each of them the crown with six long curved antennae; on the fourth, defeated head they hang down. 2: the heads two and three keep the plain mechanical wasp face with two small mandibles, no teeth and no human mouth. 3: the last two small poses get the same crown of six long curved antennae and the green gem on the forehead. 4: the last small pose, thrown back, shows wings only at one side: add the wings at the other side, four in all. Everything else stays untouched. No writing."
+}

@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: heavy-laser",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "corrections after the fresh review",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "heavy-laser",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/heavy-laser.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every colour, the light background. Correct ONLY these faults. 1: the third large figure, from the side, has a see-through second leg: draw both legs solid. 2: the second head has one single narrow yellow V shaped visor band, unbroken in the middle. 3: in the first small pose the rear leg is see-through: draw it solid. Everything else stays untouched. No writing."
+}
