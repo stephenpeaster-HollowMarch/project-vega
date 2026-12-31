@@ -12,12 +12,12 @@
  ],
  "refs": [
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/kneel/sweep-back-bare.png",
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/kneel/sweep-back-bare.jpg",
    "take": "the first picture, exactly",
    "ignore": "nothing"
   },
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/kneel/sweep-end-bare.png",
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/kneel/sweep-end-bare.jpg",
    "take": "the last picture, exactly",
    "ignore": "nothing"
   },
