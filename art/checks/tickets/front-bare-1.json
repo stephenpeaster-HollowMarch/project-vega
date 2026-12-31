@@ -1,0 +1,106 @@
+{
+ "scene": "duel, phase 2, after the shield is broken",
+ "purpose": "reference",
+ "his_yes": "2: Yes, add it (Recommended) (the clamp); Yes, that's it (Recommended): I go straight on to his arm with the clamp",
+ "method": "approved front view, one part changed: glass off, clamp on",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-shield-front.jpg",
+   "take": "everything: pose, place, size, looks, colours, background",
+   "ignore": "the shield and its blue tint"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/hold/ref-clamp.jpg",
+   "take": "shape and place of the dark ring with its round plate",
+   "ignore": "facets, colours, everything else"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm (right in the picture)",
+   "touches": "the round red collar",
+   "points": "to the left side of the picture",
+   "in_front": "nothing",
+   "behind": "his belly and right thigh"
+  },
+  {
+   "thing": "clamp",
+   "carried_by": "the left forearm, between pod and collar",
+   "touches": "the red forearm all round",
+   "points": "its round plate faces us",
+   "in_front": "nothing",
+   "behind": "the red forearm"
+  },
+  {
+   "thing": "sword",
+   "carried_by": "the stump of the right arm (left in the picture)",
+   "touches": "the torn metal",
+   "points": "down and to the left of the picture",
+   "in_front": "nothing",
+   "behind": "background"
+  }
+ ],
+ "look": [
+  {
+   "what": "arm, cannon, clamp",
+   "picture": [
+    0.2,
+    0.3,
+    0.85,
+    0.72
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-front.jpg",
+   "there": [
+    0.2,
+    0.3,
+    0.85,
+    0.72
+   ]
+  },
+  {
+   "what": "head, chest",
+   "picture": [
+    0.15,
+    0.05,
+    0.88,
+    0.45
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-front.jpg",
+   "there": [
+    0.15,
+    0.05,
+    0.88,
+    0.45
+   ]
+  },
+  {
+   "what": "legs",
+   "picture": [
+    0.12,
+    0.55,
+    0.88,
+    0.97
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-front.jpg",
+   "there": [
+    0.12,
+    0.55,
+    0.88,
+    0.97
+   ]
+  }
+ ],
+ "set": [
+  "art/bosses/dreadnought/views/p2-quarter.jpg"
+ ],
+ "prompt": "Edit the FIRST picture. It shows a red war robot from the front, seen partly through a blue energy shield. Change only this: take the shield away completely, the rim, the white bands, the white disc and the blue glass. Everything that was seen through the glass is now seen directly, in its own true colours, as crisp as the rest of him: the chest with its three glowing yellow chevrons, the black grey belly plates, the hip, the left thigh, knee, shin and foot, and his left arm. No blue tint is left anywhere on him.\n\nHis left arm stays exactly where it is. Named from the shoulder outward: red shoulder plate, upper arm, grey round elbow disc, red forearm with its red pod and vent slots, round red collar, grey gatling cannon. The forearm runs across in front of his belly and the cannon points to the left side of the picture, its round mouth with a full ring of dark holes at the left, where it is now.\n\nAdd one thing, the empty clamp that held the shield: a dark steel ring, as wide as a hand, closed round the red forearm between the pod and the round collar, and on its front one round, flat, dark steel plate that faces us, exactly in the place where the white disc was, a little smaller than that disc and its ring. The SECOND picture is a rough 3D photograph of this clamp: take only the shape and the place of the dark ring and its round plate from it, not its facets, not its colours. The plate is empty and has four small bolts.\n\nKeep everything else exactly as it is, line for line: his pose, size and place, the head, both golden horns, the green gem, the shoulders, the torn right arm with the glowing sword, the legs, the damage, the sparks, the plain light grey background. Hand drawn cartoon, cel shaded, bold dark ink outlines, flat steps of colour, never realistic. He has two arms, two legs, two horns, one cannon, one sword. No hand, no fist, no fingers anywhere. No text."
+}

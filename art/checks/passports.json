@@ -68,9 +68,10 @@
    "LEFT arm, from the shoulder outward, in this order: shoulder plate, upper arm, grey elbow disc, red forearm with its pod, round red collar, grey gatling cannon. Nothing missing, nothing twice.",
    "The cannon is burnt out and rusty, no lights, ONE mouth with a full ring of dark holes (eight on the sheet; only counted when the mouth is wider than 150 pixels).",
    "No hand, fist or fingers on the left arm. No elbow part that looks like a fist.",
-   "No shield and no part of one."
+   "No shield and no part of one.",
+   "CLAMP (his yes, December 30): a dark steel ring round the left forearm, between the red pod and the collar, with a short dark block on its outer side. With the shield gone the clamp is empty: a round flat dark plate faces forward where the white disc of the shield was."
   ],
-  "note": "Cut the front view out of the sheet and add it. There is no side view from the cannon side in phase 2."
+  "note": "Cut the front view out of the sheet and add it. There is no side view from the cannon side in phase 2. The older views (quarter-sword, side-sword, back) were made before the clamp and do not show it."
  },
  "soldier": {
   "sheet": "art/characters/soldier/sheet.jpg",
@@ -285,9 +286,11 @@
   "note": "needs its own approved picture"
  },
  "shield": {
-  "approved": false,
-  "sheet": "",
-  "views": {},
+  "approved": true,
+  "sheet": "art/bosses/dreadnought/hold/shield-master-green.jpg",
+  "views": {
+   "front": "art/bosses/dreadnought/hold/shield-master-green.jpg"
+  },
   "note": "The Dreadnought's energy shield alone, the master that is laid into every picture. December 30: the points follow the approved front view. An earlier wording (flat like a door) contradicted it.",
   "items": [
    "ONE object, alone. No robot, no arm, no cannon, no clamp, nothing behind or in front of it.",
@@ -299,6 +302,7 @@
    "GLASS: clear light blue, evenly coloured, nothing seen behind it, no dark or purple patches.",
    "STYLE: hand drawn cartoon, flat steps of colour, no photo look. The edge lines on the rim are thin and glowing WHITE, not dark. A clean blue line where glass meets rim and bands, doubled along the right and the lower right edge as in the approved view, nowhere broken.",
    "BACKGROUND: one flat solid green everywhere outside the rim, no shadow, no text."
-  ]
+  ],
+  "said": "Yes, that's it (Recommended), December 30"
  }
 }
