@@ -13,6 +13,7 @@
   // When a program was met: 1 before the first picture, 2 while the bridge is built
   // behind the menu, 0 later, in a fight.
   let phase = 1, staged = false, context = null, asked = null;
+  let repeatCount = 0;
   const foreign = new Set(), handed = new Set();
   const key = (v, f, b, t) => v.length + '|' + f.length + '|' + JSON.stringify([b, t]) + v + f;
   const get = HTMLCanvasElement.prototype.getContext;
@@ -43,7 +44,16 @@
    const parts = p.bbParts || [], v = parts.find((s) => raw.getShaderParameter.call(this, s, 0x8B4F) === VERTEX), f = parts.find((s) => s !== v);
    const k = v && f ? key(v.bbText, f.bbText, p.bbNames || [], p.bbOut || null) : null, ready = k && pool.get(k);
    if (staged && phase === 2) { phase = 3; setTimeout(() => { phase = 0; }, 2500); }
-   if (k) learned.set(k, { v: v.bbText, f: f.bbText, b: p.bbNames || [], t: p.bbOut || null, first: learned.has(k) ? learned.get(k).first : phase === 3 ? 2 : phase, idle: 0 });
+   if (k) {
+    const prior = learned.get(k);
+    if (prior) {
+     if (prior.first === 1 && prior.repeat !== 2 && repeatCount < 8) {
+      prior.repeat = 2;
+      repeatCount++;
+     }
+    }
+    else learned.set(k, { v: v.bbText, f: f.bbText, b: p.bbNames || [], t: p.bbOut || null, first: phase === 3 ? 2 : phase, idle: 0 });
+   }
    if (ready && ready.length) { p.bbStand = ready.pop(); sum.hits++; if (foreign.has(k)) sum.shared_hits++; return; }
    const t = performance.now();
    p.bbReal = true; really(this, p);
@@ -110,7 +120,26 @@
    hand(which) { if (!context) return; for (const one of this.kept.list) if (which(one) && this.wants(one)) this.give(one); context.flush(); },
    // The first picture is there: what comes now belongs to the bridge.
    // Handed over before it, they would hold the menu up (Codex, 1.6 s in the test browser).
-   drawn() { if (phase !== 1) return; phase = 2; this.feed((one) => +one.first === 2, 16, 0); },
+   drawn() {
+    if (phase !== 1) return;
+    phase = 2;
+    this.feed((one) => +one.first === 2, 16, 0);
+    // A startup program can be requested again in combat. Only trust local
+    // repeat demand. Keep the second link off the first picture's path.
+    if (!this.on || !this.kept || !context) return;
+    const spares = [];
+    for (const one of this.kept.list) {
+     if ((one.repeat === 1 || one.repeat === 2) && +one.first === 1 && !one.idle) spares.push(one);
+     if (spares.length === 8) break;
+    }
+    if (spares.length) setTimeout(() => {
+     for (const one of spares) {
+      const k = key(one.v, one.f, one.b, one.t);
+      if (handed.has(k) && learned.get(k)?.repeat !== 2) this.give(one);
+     }
+     context.flush();
+    }, 0);
+   },
    // So many at a time, so the menu keeps moving.
    feed(which, many, pause) {
     if (!this.on || !this.kept || !context) return;
@@ -130,11 +159,19 @@
    },
    // Everything met this time, and what was not met for up to a dozen starts.
    memory() {
+    // Retain the spare through one short session without a repeat request.
+    // Saving twice during the same session must not age the record twice.
     const list = [...learned.values()];
-    for (const one of (this.kept || { list: [] }).list) { const k = key(one.v, one.f, one.b, one.t); if (!learned.has(k) && !foreign.has(k) && one.idle < 12) list.push({ ...one, idle: one.idle + 1 }); }
+    for (const one of (this.kept || { list: [] }).list) {
+     const k = key(one.v, one.f, one.b, one.t), used = learned.get(k);
+     if (used) {
+      if (one.repeat === 2 && used.first === 1 && !used.repeat) used.repeat = 1;
+     } else if (!foreign.has(k) && one.idle < 12) list.push({ ...one, idle: one.idle + 1 });
+    }
     return asked && list.length ? { engine: this.engine, how: asked, list, alien: this.alien } : null;
    },
    count: () => learned.size,
+   revision: () => learned.size + repeatCount,
    // The same as a list to ship: every line once.
    parcel() {
     const all = this.memory(); if (!all) return null;
