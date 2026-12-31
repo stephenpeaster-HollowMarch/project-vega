@@ -100,11 +100,19 @@
     if (!context) { asked = box.how; context = get.call(document.getElementById('canvas'), 'webgl2', box.how); }
     if (!context) return;
     sum.given = 0;
-    for (const wave of [1, 2]) for (const one of box.list) if (+one.first === wave) { ahead(context, one); sum.given++; }
+    for (const one of box.list) if (+one.first === 1) { ahead(context, one); sum.given++; }
     context.flush();
    },
    // The first picture is there: what comes now belongs to the bridge.
-   drawn() { if (phase === 1) phase = 2; },
+   // Handed over before it, they would hold the menu up (Codex, 1.6 s in the test browser).
+   drawn() { if (phase !== 1) return; phase = 2; this.feed((one) => +one.first === 2, 4, 20); },
+   // So many at a time, so the menu keeps moving.
+   feed(wanted, many, pause) {
+    if (!this.on || !this.kept || !context) return;
+    const fresh = (one) => !learned.has(key(one.v, one.f, one.b, one.t)), rest = this.kept.list.filter((one) => wanted(one) && !(this.alien && foreign.has(key(one.v, one.f, one.b, one.t))) && fresh(one));
+    const next = () => { for (let n = 0; n < many; n++) { const one = rest.shift(); if (!one) return; if (fresh(one)) { ahead(context, one); sum.given++; } } context.flush(); setTimeout(next, pause); };
+    setTimeout(next, pause);
+   },
    // The bridge stands. The rest follows a few at a time, so the fight has it ready.
    stage() {
     if (staged) return;
@@ -113,10 +121,7 @@
     staged = true;
     // This device writes its programs differently: the list we ship does not help here.
     if (sum.shared && !sum.shared_hits && sum.misses > 10) this.alien = true;
-    if (!this.on || !this.kept || !context) return;
-    const rest = this.kept.list.filter((one) => !one.first && !(this.alien && foreign.has(key(one.v, one.f, one.b, one.t))) && !learned.has(key(one.v, one.f, one.b, one.t)));
-    const next = () => { for (let n = 0; n < 2; n++) { const one = rest.shift(); if (!one) return; if (!learned.has(key(one.v, one.f, one.b, one.t))) ahead(context, one); } context.flush(); setTimeout(next, 60); };
-    setTimeout(next, 200);
+    this.feed((one) => !+one.first, 2, 60);
    },
    // Everything met this time, and what was not met for up to a dozen starts.
    memory() {
