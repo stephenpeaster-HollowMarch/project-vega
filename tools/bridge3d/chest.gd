@@ -299,7 +299,7 @@ func light(b,age:float,rank:int,open_at:float,stop:float,run:float,knock:float):
  ink_fan.set_shader_parameter("rim_two",RIMS[TINTS[rank][2] if rank<3 else SEA])
  ink_fan.set_shader_parameter("clock",age)
  ink_fan.set_shader_parameter("grown",clampf(t/.18,0,1)*(1+.05*knock))
- ink_fan.set_shader_parameter("solid",fade)
+ ink_fan.set_shader_parameter("solid",1.0) # until the lid slams: its inside is never seen empty
  var deep:=size*.34 # its foot is down in the box, behind the front wall
  fan.transform=Transform3D(Basis(Vector3.RIGHT*size*.80,UP*size*1.95,LENS),mouth-UP*deep)
  fan.show()

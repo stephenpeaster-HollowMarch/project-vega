@@ -36,10 +36,15 @@ def place(bridge,out,foot=1500,tall=1060,x=540,with_shield=True,view=V+'p2-bare-
     """foot: where he stands on the picture, tall: horns to toes in pixels, x: his middle"""
     B=Image.open(bridge).convert('RGB').resize((W,H),1); r=cut(view); k=tall/865; size=round(1024*k); r=r.resize((size,size),1); ox,oy=round(x-512*k),round(foot-945*k)
     b=np.asarray(B).astype(float); sh=Image.new('L',(W*2,H*2),0); d=ImageDraw.Draw(sh); e=lambda cx,cy,rx,ry,v:d.ellipse([2*(ox+(cx-rx)*k),2*(oy+(cy-ry)*k),2*(ox+(cx+rx)*k),2*(oy+(cy+ry)*k)],fill=v)
-    # his shadow lies on the road to the right and behind him, in two drawn steps, dark where he stands
-    e(560,915,430,62,95); e(590,905,330,44,120)
-    for cx in (292,732): e(cx,926,135,30,190)
-    sh=np.asarray(sh.resize((W,H),1).filter(ImageFilter.GaussianBlur(2))).astype(float)[...,None]/255; b=b*(1-sh*np.array([.80,.76,.66]))
+    # his own shape, shield and blade included, lies flat on the road, away from the sun at the upper left
+    full=np.asarray(r)[...,3].copy()
+    if with_shield: full=np.maximum(full,(shield(size)[1]*150).astype(np.uint8))
+    full[round(945*k):]=0; m=Image.fromarray(full); flat,lean=.30,.62; h2=round(945*k*flat)
+    m=m.crop((0,0,size,round(945*k))).transpose(Image.FLIP_TOP_BOTTOM).resize((size,h2),1); wide=size+round(h2*lean*1.6)
+    m=m.transform((wide,h2),Image.AFFINE,(1,-lean*1.6,0,0,1,0)); s2=Image.new('L',(W,H),0); s2.paste(m,(ox-round(20*k),round(foot-64*k))); s2=s2.filter(ImageFilter.GaussianBlur(3)).point(lambda v:255 if v>118 else round(v*2.16)); far=np.asarray(s2.filter(ImageFilter.GaussianBlur(1.2))).astype(float)/255*.52
+    for cx in (292,732): e(cx,926,128,26,235)
+    under=np.asarray(sh.resize((W,H),1).filter(ImageFilter.GaussianBlur(2))).astype(float)/255*.80
+    sh=np.maximum(far,under)[...,None]; b=b*(1-sh*np.array([.86,.80,.66]))
     I=Image.fromarray(b.clip(0,255).astype(np.uint8)).convert('RGBA'); I.alpha_composite(Image.new('RGBA',(W,H)),(0,0)); L=Image.new('RGBA',(W,H)); L.paste(r,(ox,oy)); I.alpha_composite(L); b=np.asarray(I.convert('RGB')).astype(float)
     # the blade lights the road under it
     if with_shield:
@@ -47,7 +52,7 @@ def place(bridge,out,foot=1500,tall=1060,x=540,with_shield=True,view=V+'p2-bare-
         def put(q):
             o=np.zeros((H,W)+q.shape[2:]); y0,x0=max(0,oy),max(0,ox); y1,x1=min(H,oy+size),min(W,ox+size); o[y0:y1,x0:x1]=q[y0-oy:y1-oy,x0-ox:x1-ox]; return o
         c,al,g,glow=put(c),put(al),put(g),put(glow); warm=np.clip((np.minimum(b[...,0],b[...,1])-b[...,2]-60)/60,0,1)[...,None]*(np.clip(b[...,1]/200,0,1)[...,None])
-        tint=(b*np.array([.70,.77,.90])+np.array([6,26,60.]))*(1-warm)+(b*np.array([.97,.95,1.])+np.array([0,8,20.]))*warm; o=np.where((al>0)[...,None],g[...,None]*tint+(1-g[...,None])*(c*.94+b*.06),b); b=o*al[...,None]+b*(1-al[...,None])
+        tint=(b*np.array([.70,.80,.94])+np.array([0,14,40.]))*(1-warm)+(b*np.array([.97,.95,1.])+np.array([0,8,20.]))*warm; o=np.where((al>0)[...,None],g[...,None]*tint+(1-g[...,None])*(c*.94+b*.06),b); b=o*al[...,None]+b*(1-al[...,None])
         b=255-(255-b)*(1-np.clip(glow*1.2,0,1)[...,None]*np.array([.28,.60,.76]))
     Image.fromarray(b.clip(0,255).astype(np.uint8)).save(out,quality=95); return b
 if __name__=='__main__':
