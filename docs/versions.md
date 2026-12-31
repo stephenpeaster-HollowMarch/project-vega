@@ -3,6 +3,10 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 4:04 PM
+- The war train no longer stands on the bright road as a black shape. It waits under steam inside the tunnel: its eyes glow, its fire lights up the walls, smoke comes out of the chimney. Then it bursts out. You have the same time to get out of its way.
+- The new firework, the Queen in the dark tunnel and the train are prepared ahead, so they do not stutter the first time.
+
 ## December 31, 3:03 PM
 - Every boss has a song of his own now: IRON BOSS for the Dreadnought, QUEEN BOSS for the Hive Queen, FINAL ROCK for the Thresher. As with the last boss: his road's song fades, silence for his entrance, then his song breaks in.
 - Both new songs are in the music lists.
