@@ -52,6 +52,12 @@ expect('7 a point missing', 'NO', review('r3', count=pts - 1), 'points')
 expect('7 a wrong hold found', 'NO', review('r4', grade='fatal'), 'fatal')
 expect('7 a full review is stamped', 'yes', review('r5'))
 expect('   and may then be sent', 'yes', hook('deliver', 'SendUserFile', {'files': [pic]}))
+def tool(*args): r = subprocess.run([sys.executable, HERE + '/check.py', *args], capture_output=True, text=True, env=env); return ('yes' if r.returncode == 0 else 'NO'), r.stdout + r.stderr
+shutil.copytree(REAL + '/art/guide', root + '/art/guide'); his = root + '/art/guide/evidence/1-the-sheet-contradicts-itself.jpg'
+expect('18 his own file, unchanged', 'yes', tool('his', his)); expect('18 any other file called his', 'NO', tool('his', pic), 'refused')
+def model(**k): f = root + '/m.json'; json.dump(dict({'part1': ['answer number %d in enough words' % i for i in range(6)], 'hold': {'grade': 'ok', 'seen': 'the disc sits on the forearm'}}, **k), open(f, 'w')); return tool('model', pic, f)
+expect('19 a photograph of the model with a wrong hold', 'NO', model(hold={'grade': 'fatal', 'seen': 'the disc sits on the muzzle'}), 'refused')
+expect('19 the same, not looked at', 'NO', model(part1=[]), 'not answered'); expect('19 a checked one', 'yes', model())
 # broken parts. Pictures stay locked, the shell stays open to mend them
 open(root + '/art/checks/passports.json', 'w').write('{broken')
 t = ticket('a6'); expect('6 a damaged passports file', 'NO', send('a6', t))

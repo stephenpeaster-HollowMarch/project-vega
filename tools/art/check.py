@@ -4,7 +4,10 @@
   check.py crops  <file> <id> <out>    one picture: each risky place enlarged, beside the approved view
   check.py brief  <file> <id>          the text for the fresh reviewer
   check.py pass   <file> <id> <answer.json>
-  check.py game   <file> <why>         only for pictures taken from the running game"""
+  check.py game   <file> <why>         only for pictures taken from the running game
+  check.py his    <file>               only for a file of the package Stephen gave (art/guide), unchanged
+  check.py modelbrief <file> <hold>    the reviewer's text for a plain photograph of the 3D model, then
+  check.py model  <file> <answer.json>"""
 import hashlib, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import guard
@@ -23,6 +26,22 @@ def stamp(f, e):
     b[hashlib.sha256(open(f, 'rb').read()).hexdigest()] = dict(e, file=os.path.basename(f), at=time.strftime('%Y-%m-%d %H:%M')); json.dump(b, open(at('stamps.json'), 'w'), indent=1); print('stamped', os.path.basename(f))
 def main(a):
     if a[0] == 'game': return stamp(a[1], {'game': ' '.join(a[2:]) or sys.exit('say which build and which moment')})
+    if a[0] == 'his':
+        mine, folder = open(a[1], 'rb').read(), os.path.join(ROOT, 'art/guide')
+        for d in ('evidence', 'guides'):
+            for f in os.listdir(os.path.join(folder, d)):
+                if open(os.path.join(folder, d, f), 'rb').read() == mine: return stamp(a[1], {'his': d + '/' + f})
+        sys.exit('refused: not one of his files, or changed')
+    if a[0] == 'modelbrief':
+        print('You check plain photographs of a rough 3D model that you did not make. Facets and flat colours are fine. Assume the way things are HELD is wrong and hunt for it.\nOpen only %s. First answer from your eyes alone, for each robot in it:' % a[1])
+        for i, x in enumerate(ASK, 1): print(' %d. %s' % (i, x))
+        print('\nThen: it must show this. ' + ' '.join(a[2:]))
+        return print('\nAnswer only with JSON: {"part1": [six texts], "hold": {"grade": "ok, small, visible or fatal", "seen": ""}}')
+    if a[0] == 'model':
+        r = json.load(open(a[2])); h = r.get('hold') or {}
+        if len(r.get('part1') or []) != len(ASK) or min(len(str(x)) for x in r['part1']) < 15: sys.exit('refused: part 1 is not answered')
+        if h.get('grade') not in ('ok', 'small') or len(str(h.get('seen', ''))) < 15: sys.exit('refused: %s' % h)
+        return stamp(a[1], {'model': h})
     t = tick(a[1] if a[0] == 'ticket' else a[2]); book = load('passports.json')
     if a[0] == 'ticket':
         bad = guard.ticket_faults(t); print('\n'.join(['NOT READY'] + bad) if bad else 'ready'); sys.exit(bool(bad))
