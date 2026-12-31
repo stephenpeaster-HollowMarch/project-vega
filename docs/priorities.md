@@ -25,9 +25,9 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## The ten (list 1, written December 31, 2:17 PM)
 1. [x] **Prize and entrances live** (147, 150), 2:21 PM.
-2. [~] **Tap the boss to lock on to him** (151): one tap on him first, as with the other large enemies, once he is
-       out. A plain tap on him, no limbs (that idea stands in docs/ideas.md). THE QTE IS NOT CHANGED.
-3. [ ] **A song of its own for the Dreadnought and the Queen** (150): boss versions of the songs of level 1 and 2. He hears them first.
+2. [x] **Tap the boss to lock on to him** (151) and thinner rings (154), live 2:42 PM. THE QTE IS NOT CHANGED.
+3. [?] **A song of its own for the Dreadnought and the Queen** (150): boss versions of the songs of level 1 and 2. Two are made (ironboss, queenboss),
+       the choice A, B, C goes to him by pop-up, first the Dreadnought, then the Queen.
 4. [ ] **Every arrival makes sense in this world** (146): the Thresher's furnace roller still rises out of the road. List all
        arrivals, mend them the same way, show him.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms), the first
@@ -65,6 +65,7 @@ Codex: gate opening again on the mended state, then the 33 ms rule with its test
 Muse: entrances of flying bosses, what tells one boss song from another (3).
 
 ## Done, newest first
+- December 31, 2:42 PM: tap the boss (151), thinner solid rings (154).
 - December 31, 2:21 PM: the new end of a level (147), entrances of the Dreadnought and the Queen (150).
 - December 31, 2:09 PM: the last boss walks out of the gate (146).
 - December 31, 1:22 PM: camera after a new game (148), clean sound (149), golden fire light (82).

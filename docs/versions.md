@@ -3,6 +3,10 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 2:42 PM
+- Tap the boss: when he stands on the bridge a golden TAP pulses on him. One tap and he is LOCKED, for the whole fight. Before that nobody shoots at him. Your troops still shoot whoever gets close first, everything else goes at the boss.
+- The TAP and LOCKED rings on all large enemies are thinner and solid, without fog behind them. The QTE is unchanged.
+
 ## December 31, 2:21 PM
 - After a boss: straight to the chest. Once it is open the score runs up, from bronze to silver, gold and platinum, then your rank appears and the coins pour out.
 - Real little fireworks over the chest: they climb, whistle, pop, and every spark falls and goes out.
