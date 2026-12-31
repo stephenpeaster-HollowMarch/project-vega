@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never;
 // The Dreadnought's artillery: painted missiles, smoke, blasts and craters,
 // and the shadows and rings that show where a shell is about to land.
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D low : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
 // Beams and gathered power in ink and flat steps of colour instead of glow.
 uniform float cel = 0.0;
@@ -203,7 +204,8 @@ void fragment() {
    ALPHA = max(max(edge * 0.95, hair * 0.92), max(arrow * 0.62, 0.10 + 0.26 * fill)) * tint.a;
   }
  } else {
-  vec4 c = texture(sheet, cut.xy + UV * cut.zw);
+  // The ground blasts lie on a sheet of their own.
+  vec4 c = cut.w < 0.0 ? texture(low, cut.xy + UV * vec2(cut.z, -cut.w)) : texture(sheet, cut.xy + UV * cut.zw);
   ALBEDO = c.rgb * tint.rgb;
   // Nothing ends in a straight line where it meets the road.
   ALPHA = c.a * tint.a * smoothstep(0.02, 0.9, foot);

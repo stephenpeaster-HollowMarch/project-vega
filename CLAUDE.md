@@ -53,3 +53,6 @@ Every update of the live game gets short version notes of everything that change
 
 ## Character art and animations (Stephen, December 29)
 The art guide comes first. For animation also reread [the method](docs/animation-method.md) and [the prompts](docs/animation-prompts.md) completely, and follow them step by step. The parts about Stephen are his rules. Never use the frames of a clip in the game: every pose is drawn again from the master picture.
+
+## Where she is told to run (Stephen, December 31)
+Before any attack is added or changed: read docs/safe-areas.md, give it an entry in FROM (src/attack_cycle.gd), run tests/shelter.gd and tests/haven.gd, and look at a picture of the moment of the blow. She never dodges toward a laser, a sweep, a flame or a charge.

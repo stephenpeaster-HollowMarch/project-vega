@@ -259,6 +259,7 @@ func run():
   ref.duels=game.b.duels
   ref.squadrons=game.b.squadrons
   ref.hires=game.b.hires
+  ref.step_back=game.b.step_back
   ref.mild=game.b.mild
   var checkpoints=0
   var stands=[]
@@ -317,6 +318,7 @@ func run():
   replay.duels=ref.duels
   replay.squadrons=ref.squadrons
   replay.hires=ref.hires
+  replay.step_back=ref.step_back
   replay.mild=ref.mild
   var tick=0
   for code in game.history:

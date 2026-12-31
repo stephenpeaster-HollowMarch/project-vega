@@ -2073,10 +2073,12 @@ func blow_up(b:Battle):
   var age:float=b.time-event.at
   if age<0 or age>1.2: continue
   var turned:=int(event.at*10)%2==1
+  # On the road the two kinds take turns, at a boss it is always the round one.
+  var low:bool=int(event.at*7)%2==1 and (b.boss<=0 or event.y>b.boss_y+70)
   match event.kind:
-   0: siege.blast(actor_world(event.x,event.y),12.5,age,turned)
-   1: siege.blast(foe_world(event.x,event.y),12.0,age,turned)
-   2,3: siege.blast(foe_world(event.x,event.y),9.5 if event.kind==2 else 8.0,age,turned)
+   0: siege.blast(actor_world(event.x,event.y),12.5,age,turned,low)
+   1: siege.blast(foe_world(event.x,event.y),12.0,age,turned,low)
+   2,3: siege.blast(foe_world(event.x,event.y),9.5 if event.kind==2 else 8.0,age,turned,low)
    4,5:
     var lane:=0 if event.x<200 else 2
     var spot:=world(supply_x(lane,event.y),event.y)

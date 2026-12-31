@@ -493,6 +493,8 @@ func rest()->float: return rest_before()+(barracks.LASTS if hires and shop and f
 func rest_before()->float: return (CHEER_REST if fierce else 0.0)+((SHOW_REST if payout else SHOP_REST) if shop else 0.0)+(CHEST_MORE[ranks[-1]] if showy and shop and not ranks.is_empty() else 0.0)
 # Special soldiers for coins. Off for older recordings and until he has seen it.
 var hires:=false
+# A blow across the whole road is always dodged away from him, never toward him.
+var step_back:=false
 var barracks:=preload("res://src/barracks.gd").new()
 # The treasure chest after a boss (docs/payout.md, Stephen, December 30). It
 # falls from the sky, a tap opens it, and the better the rank the longer and

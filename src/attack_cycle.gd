@@ -117,6 +117,13 @@ var downed:=[] # drones she shot down: place and time
 var _introduced:={}
 var _rng:=RandomNumberGenerator.new()
 var _target:=Vector2.ZERO
+# Where each blow comes from. tests/shelter.gd holds every safe spot against it, see
+# docs/safe-areas.md. A new attack without an entry here fails that check.
+# beam: out of him, down the road, across its width or part of it.
+# lane: he or a thing of his comes down the road. sky: falls from above.
+const FROM:={"laser":"beam","scythe":"beam","sweep":"beam","magnet":"beam","blast":"beam","furnace":"beam",
+ "chop":"lane","charge":"lane","ram":"lane","dive":"lane","blades":"lane","saws":"lane","roll":"lane","pound":"lane",
+ "stomp":"sky","missiles":"sky","volley":"sky","twins":"sky","acid":"sky","drones":"sky","plunge":"sky","rain":"sky","stings":"sky"}
 var _list:Array
 
 func _init(seed_value:int,patterns:Array=DREADNOUGHT):
@@ -306,9 +313,10 @@ func way_out(at:Vector2,b)->Vector2:
  return best
 
 # A band across the whole road, over the row she stands on. She steps back
-# out of it, or forward when she already has her back to the edge.
+# out of it, never forward into it (Stephen, December 31, docs/safe-areas.md).
+# Old recordings still know the way forward from the last rows.
 func band(b):
- if _target.y>752 and b.nearest_row()<TOP+20:
+ if not b.step_back and _target.y>752 and b.nearest_row()<TOP+20:
   var edge:=clampf(_target.y-34,TOP+60,TOP+HEIGHT-50)
   zones.append({"rect":Rect2(LEFT,edge,WIDTH,TOP+HEIGHT-edge)})
   safe_y=edge-22
@@ -428,6 +436,7 @@ func dodge_twins(at:Vector2,b)->Vector2:
   for row in [TOP+14,TOP+HEIGHT*.5,TOP+HEIGHT-14]:
    var spot:=Vector2(LEFT+WIDTH*k/29.0,row)
    var score:=minf(room_at(spot,b,.4),5.0)-.010*spot.distance_to(at)
+   if b.step_back and room_at(spot,b)<=BEAM_HALF: score-=6
    # Never through a beam to get there.
    for zone in zones:
     var path:=under(zone,b)

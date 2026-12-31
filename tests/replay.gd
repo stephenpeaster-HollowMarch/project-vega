@@ -46,6 +46,7 @@ func _init():
   b.duels=record.state.get("duels",false)
   b.squadrons=record.state.get("squadrons",false)
   b.hires=record.state.get("hires",false)
+  b.step_back=record.state.get("step_back",false)
   b.mild=record.state.get("mild",false)
   b.unbeaten=record.state.get("unbeaten",false)
   b.invincible=record.state.get("invincible",false)

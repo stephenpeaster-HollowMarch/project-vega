@@ -35,6 +35,7 @@ func run():
      var spot:Vector3=g.battlefield.actor_world(x,row)
      if not g.battlefield.danger.green(spot.x,spot.z): continue
      free+=1
+     if in_front(g,b,Vector2(x,row)): fails.append([job,snappedf(b.time,.01),x,row,"green in front of the blow",b.special.kind])
      if not safe(b,Vector2(x,row)): fails.append([job,snappedf(b.time,.01),x,row,b.strike_lane,b.special.kind if b.special else ""])
    if free>0: greens+=1
   print("haven ",job," frames ",seen," with a green spot ",greens)
@@ -64,3 +65,13 @@ func inside(at:Vector2,middle:Vector2,wide:float)->bool:
  var dx:=(at.x-middle.x)/wide
  var dz:=(Battle.depth(at.y)-Battle.depth(middle.y))/(wide*Battle.ACROSS*.8)
  return dx*dx+dz*dz<=1
+
+# Red behind a green spot, seen from him: the blow would pass through it.
+func in_front(g,b,at:Vector2)->bool:
+ if not b.special_on or b.special.FROM.get(b.special.kind,"")=="sky": return false
+ var away:=Vector2(0,1) if b.special.zones.all(func(z): return z.has("rect")) else (at-Vector2(270,432)).normalized()
+ for step in range(12,170,12):
+  var behind:=at+away*step
+  if behind.y>786: return false
+  if not safe(b,behind): return true
+ return false

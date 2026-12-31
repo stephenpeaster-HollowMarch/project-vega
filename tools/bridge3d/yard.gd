@@ -29,7 +29,7 @@ var rolling:=[] # lanes of the last throw
 var thrown_at:=-10.0
 # His furnace breathes the same drawn fire as her fire upgrade (stage/jet.gd).
 # Off until Stephen has seen it.
-static var drawn:=false
+static var drawn:=true
 var furnace:RefCounted
 var world:Node3D
 var flames:=[] # middle, half width, when it began, when it ended

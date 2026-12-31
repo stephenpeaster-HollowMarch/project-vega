@@ -19,13 +19,14 @@ const SCAR:=3.2 # seconds a crater stays
 # How long each of the twenty painted blast frames is held.
 const PACE:=[.012,.012,.016,.02,.025,.04,.05,.05,.05,.05,.06,.06,.07,.08,.09,.09,.10,.10,.12,.12]
 # Explosions drawn like the rest of the game (tools/art/toon_fire.py).
-# Others to choose from: 1 a round burst, 2 a wide ground blast.
-static var look:=0
+# His pick, December 31: the round burst, mixed with a wide ground blast. The
+# ground blast has a flat foot, so it only ever stands on the road, never on a
+# boss or in the air.
 # Beams in ink and flat colour. Off until Stephen has seen them.
 static var cel:=false
 # Drawn smoke and dust. Off until he has said yes.
 static var smoke:=false
-var art:Texture2D=preload("res://stage/siege.png") if look==0 else load("res://stage/siege_%s.png"%["b","c"][look-1])
+var art:Texture2D=preload("res://stage/siege.png")
 var batch:=MultiMesh.new()
 var paint:=ShaderMaterial.new()
 var node:=MultiMeshInstance3D.new()
@@ -54,6 +55,7 @@ func _init(parent:Node3D):
  batch.visible_instance_count=0
  paint.shader=preload("res://stage/siege.gdshader")
  paint.set_shader_parameter("sheet",art)
+ paint.set_shader_parameter("low",preload("res://stage/siege_low.png"))
  paint.set_shader_parameter("cel",1.0 if cel else 0.0)
  if cel: paint.set_shader_parameter("power",load("res://stage/power.png"))
  paint.render_priority=2
@@ -149,20 +151,24 @@ func frame_at(age:float)->int:
  return PACE.size()
 
 var blasting:=0 # frames until the last blast is surely gone
-func blast(at:Vector3,wide:float,age:float,mirror:bool):
+func blast(at:Vector3,wide:float,age:float,mirror:bool,low:=false):
  var k:=frame_at(age)
  if k>=PACE.size(): return
  blasting=3
  var cell:=Color((k%5)*384.0/SHEET,floorf(k/5.0)*384.0/SHEET,384.0/SHEET,384.0/SHEET)
+ # A height below zero tells the shader to look at the other sheet.
+ if low: cell=Color((k%5)*.2,floorf(k/5.0)*.25,.2,-.25)
  var grow:=lerpf(.74,1.0,smoothstep(0,.09,age))
- # The fire stands on the road, its foot fades into the dust.
+ # The ground blast stands on the road with its flat foot. The round one hangs
+ # just above it, so the road never cuts it flat.
  var tall:=wide*grow
  # The smoke thins early, so the road can be read again.
- stand(at+UP*tall*.38,(-tall if mirror else tall),tall,0,cell,Color(1,1,1,1-.7*smoothstep(.55,1.05,age)))
+ stand(at+UP*tall*(.38 if low else MIDDLE),(-tall if mirror else tall),tall,0,cell,Color(1,1,1,1-.7*smoothstep(.55,1.05,age)))
 
 # What burns this frame: place on the road, reach and strength. The squad, the
 # commander and the raiders are lit by it.
 const FIRES:=8
+const MIDDLE:=.52 # how high the round burst hangs, in its own widths
 # The laser for the squad's nerves: how alarmed they are, where the beam is.
 var alarm:=0.0
 var beam_x:=INF
@@ -310,10 +316,10 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
  for s in scars:
   if b.time>=s[1]: dust(s[0],s[2],b.time-s[1],fposmod(s[0].x*.37,1.0),false,s[5])
  for s in scars:
-  if not s[5]: blast(s[0]+Vector3(0,0,1.2),s[2]*2.0,b.time-s[1],s[3])
+  if not s[5]: blast(s[0]+Vector3(0,0,1.2),s[2]*2.0,b.time-s[1],s[3],fposmod(s[0].x*1.7,1.0)>.5)
   if b.time>=s[1]: dust(s[0],s[2],b.time-s[1],fposmod(s[0].x*.37,1.0),true)
  while not bursts.is_empty() and b.time-bursts[0][1]>2: bursts.pop_front()
- for s in bursts: if b.time>=s[1]: blast(s[0]-UP*s[2]*.38,s[2],b.time-s[1],fposmod(s[0].x,.2)>.1)
+ for s in bursts: if b.time>=s[1]: blast(s[0]-UP*s[2]*MIDDLE,s[2],b.time-s[1],fposmod(s[0].x,.2)>.1)
  batch.visible_instance_count=used
  node.visible=used>0
  rings.visible_instance_count=ringed
@@ -415,7 +421,7 @@ func sweep(b:Battle,eye:Vector3,grown:float):
   var age:=(go-(k+.5)/13)*seconds
   if age<0: continue
   lay(Vector3(at,0,middle.z),5,(low-top)*1.2,Color(-1,3,0,0),Color(1,.40,.10,.55*(1-smoothstep(.3,1.0,age))),.07)
-  blast(Vector3(at,0,middle.z+.8),5.6+1.0*sin(k*2.4),age*1.15,k%2==1)
+  blast(Vector3(at,0,middle.z+.8),5.6+1.0*sin(k*2.4),age*1.15,k%2==1,k%3!=0)
  # The unleash: far too wide for a moment, then a thick shaking column.
  var surge:=1.0+.9*exp(-since*8.0)
  var shake:=1.0+.10*sin(b.time*61)+.06*sin(b.time*97)
@@ -576,7 +582,7 @@ func cinders(b:Battle):
   var at:Vector3=trail[k][0]
   mark(at,1.9,1.5,Color(-1,10,age,fposmod(k*.37+trail[k][1],1.0)),Color.WHITE)
   # Small flames lick up behind the beam.
-  if k%3==0 and age<1.1: blast(at+Vector3(0,0,.4),1.3+.35*sin(k*2.4),age*1.1,k%2==1)
+  if k%3==0 and age<1.1: blast(at+Vector3(0,0,.4),1.3+.35*sin(k*2.4),age*1.1,k%2==1,true)
 
 func volley(b:Battle,spot:Callable,titan,grown:float):
  var cycle=b.special
