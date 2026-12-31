@@ -32,6 +32,7 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
        glass front and swing open (158, his yes, next update). The barricade slides in from both sides (159, his yes, next update).
        Looked at and fine: runners. Still to look at: hornets, supplies far away on the belts, special soldiers. Anything odd goes to him
        as a picture and a question first, nothing is rebuilt on suspicion.
+NEXT, before 5: [ ] **The joystick copies every tap on the cabinet screen** (160): up, down, left, right, in every menu of the cabinet.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
        again on his next run. Codex finds the causes, I fix.
