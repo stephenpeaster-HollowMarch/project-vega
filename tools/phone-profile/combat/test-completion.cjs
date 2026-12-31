@@ -58,3 +58,31 @@ assert.equal(result.ready,null)
 assert.equal(blocking.report().checks[1].ms,0)
 blocking.submitted(gl,program)
 assert.equal(blocking.take(program).late,true)
+
+let blocks=0
+const reflection=completionProbe({
+  getProgramParameter(p,key){
+    assert.equal(key,0x8b82)
+    time+=2
+    return p.ready
+  },
+  getUniformBlockIndex(p,name){
+    assert.equal(this,gl)
+    assert.equal(p,program)
+    assert.equal(name,'bbAbsentProbeBlock')
+    blocks++
+    time+=5
+    return 0xffffffff
+  }
+},()=>time,true,true)
+reflection.begin()
+const failed={ready:false}
+reflection.submitted(gl,program)
+reflection.submitted(gl,failed)
+reflection.sample(0)
+reflection.sample(1)
+assert.equal(blocks,1)
+assert.equal(reflection.take(program).blockWait,5)
+assert.equal(reflection.take(failed).blockWait,undefined)
+assert.equal(reflection.report().checks[0].ms,9)
+assert.equal(reflection.report().checks[1].ms,0)

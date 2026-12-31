@@ -1,4 +1,4 @@
-"""Check the four matched effects trials, charging preflight to its actual sample."""
+"""Check matched effects trials, charging preflight to its actual sample."""
 from collections import Counter
 from pathlib import Path
 import json
@@ -12,7 +12,9 @@ EFFECTS = 'fire lightning score coins flood gates'.split()
 
 def check(runs):
     training, *trials = runs
-    assert [r['trial'] for r in runs] == ['train', 'baseline', 'types', 'preflight', 'combined']
+    names = [r['trial'] for r in runs]
+    placement = names == ['train', 'link1', 'block1', 'block2', 'link2']
+    assert placement or names == ['train', 'baseline', 'types', 'preflight', 'combined']
     assert training['mode'] == 'train' and training['initial'] == 158 and len(training['late']) == 34
     hashes = [s['hash'] for s in training['rows']]
     assert len(hashes) == len(set(hashes)) == 12
@@ -22,7 +24,7 @@ def check(runs):
     for r in trials:
         name = r['trial']
         cached = name in ('types', 'combined')
-        preflight = name in ('preflight', 'combined')
+        preflight = placement or name in ('preflight', 'combined')
         assert r['mode'] == 'early' and r['delay'] == 16000
         assert r['restored'] == r['issuedAtEntry'] == 192
         assert not r['misses'] and not r['late'] and r['initial'] == 0
@@ -37,9 +39,17 @@ def check(runs):
             assert [c['index'] for c in checks] == list(range(12))
             assert checks[0]['waiting'] == 34
             waits = [c['ms'] for c in checks]
+            link_ms = block_ms = 0
             for event in r['order']:
                 if event['sample'] >= 0:
                     assert event['check']['checkedAt'] == 0 and event['check']['linked'] is True
+                    check = event['check']
+                    assert ('blockWait' in check) == name.startswith('block')
+                    link_ms += check['wait']
+                    block_ms += check.get('blockWait', 0)
+            assert link_ms + block_ms <= waits[0] + 0.001
+            if placement:
+                print(name, 'link_ms', round(link_ms, 1), 'block_ms', round(block_ms, 1))
         totals = Counter()
         for i, row in enumerate(r['rows']):
             assert row['effect'] == EFFECTS[i//2] and (row['w'],row['h']) == (270,480)

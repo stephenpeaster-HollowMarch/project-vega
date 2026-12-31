@@ -390,3 +390,31 @@ query sequence. These measurements cannot attribute that time to
 lookup computation alone. The lower combined sum includes a large
 coin difference (439.1 to 195.9 ms) while fire got slower. Hold both
 changes pending repeated, order-balanced measurements on hardware.
+
+### Uniform block query placement
+
+Use the same effects fixture and profile requirements as the matrix above.
+
+```bash
+POSE_PLACEMENT=1 CHROMIUM=/usr/bin/chromium \
+  node tools/phone-profile/combat/run.cjs "$out/web" build/boot508/early.js >"$out/placement"
+python3 tools/phone-profile/combat/matrix.py "$out/placement"
+```
+
+The four restarts run in link, block, block, link order. Both arms check
+LINK_STATUS on the 34 advance programs before the first fire sample.
+The block arm also queries a deliberately absent uniform block once
+per successful link. This tests whether an extra early query can absorb
+a later wait. All regular validation, shader type and uniform lookups
+still run. The inclusive column charges the full upfront cost. A driver
+may handle absent names differently from actual blocks. Treat any
+timing difference as specific to this sequence and renderer.
+
+Chromium SwiftShader, two restarts per arm, 270 × 480. All 12 hashes
+and 192 program request positions matched with zero misses. The extra
+queries took 35.8 and 10.4 ms. Subsequent block lookups across all
+samples dropped to 1.5 and 1.2 ms from 30.4 and 17.1 ms. Inclusive
+first fire took 793.6 and 649.8 ms versus 685.7 and 446.0 ms for link
+alone. The 12-sample totals also rose in both pairs. With substantial
+run variation and no demonstrated net win, skip this extra check.
+These software results do not establish performance on phones.

@@ -1,5 +1,6 @@
 // Observe only advance submissions after the menu boundary. No polling loop.
-function completionProbe(proto,now,preflight=false){
+function completionProbe(proto,now,preflight=false,blockProbe=false){
+  const blockIndex=proto.getUniformBlockIndex
   const query=proto.getProgramParameter
   const waiting=new Map(),checks=[]
   let context,extension,active=false
@@ -23,6 +24,13 @@ function completionProbe(proto,now,preflight=false){
           record.linked=query.call(context,program,0x8b82)
           record.wait=now()-before
           record.checkedAt=index
+          if(blockProbe&&record.linked){
+            // Probe reflection without consuming or replacing any game lookup.
+            const t=now()
+            const indexOfProbe=blockIndex.call(context,program,'bbAbsentProbeBlock')
+            if(indexOfProbe!==0xffffffff)throw Error('unexpected probe block')
+            record.blockWait=now()-t
+          }
         }
         record.sample=index
         record.age=start-record.sent
@@ -37,8 +45,8 @@ function completionProbe(proto,now,preflight=false){
       if(!record)return
       waiting.delete(program)
       if(record.sample===undefined)return {late:true}
-      const {sample,age,ready,linked,wait,checkedAt}=record
-      return {sample,age,ready,linked,wait,checkedAt}
+      const {sample,age,ready,linked,wait,checkedAt,blockWait}=record
+      return {sample,age,ready,linked,wait,checkedAt,blockWait}
     },
     report(){return {supported:!!extension,preflight,checks}}
   }
