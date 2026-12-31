@@ -255,5 +255,39 @@
   ],
   "file": "film2-with-sword.mp4",
   "at": "2026-12-31 04:06"
+ },
+ "6191333dc1459352517dd33013f837e2de30821eb1af45ff191693a4ae13ed84": {
+  "ticket": "front-bare-3",
+  "small": [
+   "set 1: Matches the three-quarter view, which also has smoke, bullet holes on the thighs, yellow sparks and orange bands on the barrels, faint or missing here."
+  ],
+  "file": "film3-image2.jpg",
+  "at": "2026-12-31 04:49"
+ },
+ "5f3fbd5d178b2d5ef8ad68a27615054d56cc8e479d2738085db74f0e1e8cfa8c": {
+  "ticket": "front-bare-3",
+  "small": [
+   "set 1: Matches the three-quarter view, which also has smoke, bullet holes on the thighs, yellow sparks and orange bands on the barrels, faint or missing here."
+  ],
+  "file": "film3-image3.jpg",
+  "at": "2026-12-31 04:49"
+ },
+ "f680a00cac7090c0e8275e242e95c100883bc828dd029b704956502b929b836e": {
+  "prompt": true,
+  "file": "prompt.txt",
+  "at": "2026-12-31 04:51"
+ },
+ "4552e6555c2c97205db37cd61e7f28a6c076235de11ac242bdecba884cd90408": {
+  "ticket": "film3-start",
+  "small": [
+   "holds 3: The blade leaves the torn right stump down-left and its tip is well inside the frame; only short dangling wires cross its root."
+  ],
+  "file": "film3-image1.jpg",
+  "at": "2026-12-31 04:52"
+ },
+ "94e5a0821070d65e2f76664f3b2b2d9f086f1ddd1fac688650f2f95940f7bf7e": {
+  "prompt": true,
+  "file": "prompt.txt",
+  "at": "2026-12-31 04:52"
  }
 }

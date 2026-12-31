@@ -1,42 +1,44 @@
 REFERENCES
-@Image1 is the exact opening picture: his pose, his size, the bridge, the light and the camera.
-@Image2 shows the whole robot with his sword and his feet. It defines the design of everything that is still outside the picture in @Image1, not the gray background.
+@Image1 is the exact opening picture: his pose, his size, the bridge and the light, with his whole sword.
+@Image2 shows his cannon arm up close. It defines how forearm, empty clamp with its round plate, red collar and cannon fit together, not the gray background.
+@Image3 shows his sword arm up close. It defines how the plasma sword grows out of the torn forearm, not the gray background.
 The white bar with black letters at the top of each reference picture is only a label for me. It is not part of the scene and never appears in the video. Do not show the reference pictures themselves, side by side or as a collage. The first frame is already the finished scene: the part of @Image1 below the bar fills the whole picture.
 
 FORMAT
-One 7-second video, vertical 9:16, 24 frames per second. One continuous shot from the first to the last frame, no cuts.
+One 6-second video, vertical 9:16, 24 frames per second. One continuous shot from the first to the last frame, no cuts.
 
 LOOK
-Hand-drawn 2D anime action, premium theatrical quality. Cel shading with two to three flat steps of color per surface and hard shadow edges. Bold dark ink outlines of even thickness around every shape. Saturated colors: crimson red armor, gold horns, dark steel joints, glowing cyan glass, white-hot orange plasma, turquoise sea, deep blue sky. Bright midday sunlight from the upper left, crisp shadows on the concrete falling to the right. Every frame looks like a finished anime key drawing. Impacts, dust, sparks and smoke are drawn shapes with ink outlines, not photographic effects. The drawing style stays the same from the first to the last frame.
+Hand-drawn 2D anime action, premium theatrical quality. Cel shading with two to three flat steps of color per surface and hard shadow edges. Bold dark ink outlines of even thickness around every shape. Saturated colors: crimson red armor, gold horns, dark steel joints, small cyan lightning, white-hot orange plasma, turquoise sea, deep blue sky. Bright midday sunlight from the upper left, crisp shadows on the concrete falling to the right. Every frame looks like a finished anime key drawing. Impacts, dust, sparks and smoke are drawn shapes with ink outlines, not photographic effects. The drawing style stays the same from the first to the last frame.
 
 PACE
 This is a high-speed anime battle scene, not a slow walk. Everything happens at full real-time speed or faster: explosive starts, sudden stops, big weight, violent impacts. No slow movement, no waiting and no pause between two actions, except where the timeline asks for it. Drawn speed lines, smear drawings on the fastest movements, single white impact frames on hard hits. Slow motion happens only where the timeline names it.
 
 THE CHARACTER, always the same design
-One giant war robot, as tall as a four-story building, heavy and powerful. Crimson red angular armor with bullet holes and scratches. Two large curved golden horns, never broken. A green diamond gem on the forehead, glowing orange eyes, an orange face plate. Three yellow V-shaped stripes on the chest. One golden spike and one small orange light on each shoulder. Gold V-shaped trim under the knees, dark gray three-toed feet.
+One giant war robot, as tall as a four-story building, heavy and powerful. Crimson red angular armor with bullet holes and scratches. Two large curved golden horns, never broken. A green diamond gem on the forehead, glowing orange eyes, an orange face plate. Three yellow V-shaped stripes on the chest. One golden spike and one small orange light on each shoulder. Gold V-shaped trim under the knees, red armored feet with three dark gray toes each.
 His SWORD ARM is on the LEFT side of the picture: below a round red collar the forearm is torn off, with ragged red metal, loose wires and small lightning. One broad, straight plasma sword grows directly out of this stump: white-hot core, orange-red edge, one single point. There is no hand and no sword handle.
-His other arm is on the RIGHT side of the picture: the upper arm hangs down, the elbow is bent, and the red forearm lies sideways across the front of his body. A rusty six-barreled cannon sits at the end of this forearm and points to the LEFT side of the picture. The cannon is burnt out and never fires. On this forearm sits an empty dark steel clamp with a flat round plate that gives off a few small sparks. Nothing else is attached to this arm.
+His other arm is on the RIGHT side of the picture: the upper arm hangs down, the elbow is bent, and the red forearm lies sideways across the front of his body. A rusty six-barreled cannon sits at the end of this forearm and points to the LEFT side of the picture. The cannon is burnt out and never fires. On this forearm sits an empty dark steel clamp with a flat round plate that gives off a few small sparks after the first hit. Nothing else is attached to this arm.
 
 THE PLACE
 A wide concrete bridge over turquoise sea, with a broken white center line, fine cracks and dark conveyor belts with railings on both sides. Behind him a gray fortress gate with yellow and black stripes, green mountains, small white wind turbines and large white clouds in a deep blue sky. The road is empty.
 
 CAMERA
-The high viewpoint of @Image1, looking straight down the road at him and slightly downward. During the first three seconds the camera moves quickly and smoothly straight backward, so that his whole body and the road in front of him come into view. After that it stands completely still. No zoom, no turn.
+A violent, fast camera. It starts at the high viewpoint of @Image1, in front of him. With every hit it shakes hard. While he crashes down it drops with him to the height of his chest and pushes in quickly, until his kneeling body fills most of the picture: from the tips of the golden horns down to the knee on the road and the place where the sword enters the road, all of it inside the picture until the last frame. It always stays in front of him and never circles around him.
 
 TIMELINE
-0.0-1.8 s: The video opens exactly as @Image1. A strong shock from the front makes him lose his balance, nothing flies through the picture. He is hurled backward and staggers two fast steps. As the camera moves back, his sword and his feet come into view, exactly as in @Image2.
-1.8-3.0 s: Two drawn yellow-orange explosions with dark smoke burst on his body, first on the shoulder on the right side of the picture, then on the knee on the left side. Small pieces of red armor fly off. His head is thrown back.
-3.0-4.2 s: The hit leg gives way. He crashes down on one knee, on the left side of the picture. The other foot stays flat on the ground. The concrete breaks under his knee, a ring of dust rolls outward.
-4.2-5.0 s: He rams the point of his sword into the road beside him and holds himself up on it. The blade stays in the concrete, the edges of the hole glow orange.
-5.0-7.0 s: He stays on one knee and does not get up. His head sinks. His eyes flicker, go dark, and slowly light up again. Gray smoke rises from his shoulder. His chest rises and falls heavily. The video ends on this picture, almost still.
+0.0-0.6 s: The video opens exactly as @Image1. At once an invisible shock wave slams into him from the front, nothing flies through the picture. His head and his chest snap back, his feet are pushed backward and tear two trenches into the concrete, stones and dust fly up.
+0.6-1.6 s: Two violent drawn explosions tear at him, half a second apart: first on the shoulder on the right side of the picture, then on the knee on the left side. Orange fire, black smoke, broken red armor plates fly past the camera. One single white impact frame on the second explosion.
+1.6-2.5 s: The hit knee gives way. His whole weight falls, he crashes down on this knee, on the left side of the picture. The road bursts into a crater, slabs of concrete jump up, a ring of dust blasts outward. His other foot stays flat on the ground.
+2.5-3.3 s: With his last strength he rams the point of his sword into the road beside the knee, on the left side of the picture, and holds himself up on it. A fountain of orange sparks shoots up, glowing cracks run through the concrete toward the camera.
+3.3-4.6 s: His head drops forward, his shoulders sink, the orange light in his eyes flickers and goes dark. Black smoke pours from his shoulder, small lightning runs over his armor, the last stones rain down.
+4.6-6.0 s: Suddenly his eyes blaze up again, brighter than before. His head snaps up and he glares straight into the camera, still on one knee, trembling with rage. The video ends on this picture: one knee on the ground, sword in the road, burning eyes.
 
 SOUND
-Sound effects: yes. 0.0 s two heavy, uneven metal footsteps and groaning steel. 1.8 s and 2.4 s two deep explosions, metal pieces hitting the concrete. 3.8 s one massive crash as the knee hits the road. 4.3 s the plasma sword stabs into concrete with a hot hiss. 5.0-7.0 s crackling electricity, hissing smoke, an engine that slows down and starts again, wind over the sea.
+Sound effects: yes, loud and close. 0.0 s one deep shock wave and feet grinding through concrete. 0.6 s and 1.1 s two violent explosions, metal plates crashing on the road. 2.0 s one gigantic impact as the knee breaks the road, falling concrete. 2.7 s the plasma sword stabs into the road with a hot hiss and spraying sparks. 3.3-4.6 s an engine dying down, crackling electricity, hissing smoke. 4.6 s the engine roars up again, one hard metallic snap as his head comes up.
 Music: none. No background music, no score, no drums.
 Voices: none. No speech, no narrator, no singing, no crowd, no roar with words.
 The sounds are close, heavy and dry and match the picture exactly.
 
 RULES
-Only the damage described here changes him. He keeps both horns, both arms and the sword. The sword always grows out of the torn stump on the left side of the picture. He is defeated for this moment, but not destroyed: his body stays in one piece. No enemy and no shooter is seen.
+Forearm, clamp, round plate, red collar and cannon stay together as one solid piece in front of his body in every single frame. This arm never swings away and never lifts above his chest, and the cannon stays fixed to the end of the forearm. The clamp with its round plate always stays on it. The sword always grows out of the torn forearm on the left side of the picture. He always has exactly two golden horns, two arms, one sword and one cannon. His body stays in one piece, he is beaten down but not destroyed. No attacker is seen. He never stands up again in this video.
 
-AVOID: soldiers, golden bullets, a shield, music, speech, subtitles, captions, text, numbers, logos, watermarks, user interface, white borders, collage, split screen, cuts, fades, 3D render look, photorealism, motion blur that hides his shape, extra arms, extra horns, a second robot, a second sword, hands, fingers, people.
+AVOID: soldiers, bullets, a shield, a claw, music, speech, subtitles, captions, text, numbers, logos, watermarks, user interface, white borders, collage, split screen, cuts, fades, 3D render look, photorealism, motion blur that hides his shape, extra arms, extra horns, a second robot, a second sword, hands, fingers, people.

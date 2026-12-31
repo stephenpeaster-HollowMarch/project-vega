@@ -41,7 +41,7 @@ def place(bridge,out,foot=1500,tall=1060,x=540,with_shield=True,view=V+'p2-bare-
     # his own shape, shield and blade included, lies flat on the road, away from the sun at the upper left
     full=np.asarray(r)[...,3].copy()
     if with_shield: full=np.maximum(full,(shield(size)[1]*150).astype(np.uint8))
-    full[round(585*k):,:round(262*k)]=0   # the plasma blade is light, it throws no shadow
+    if not os.environ.get('BLADE_SHADOW'): full[round(585*k):,:round(262*k)]=0   # the plasma blade is light, it throws no shadow
     # The sun stands in front of him at the upper left, so it falls behind him to the right: one shape, one tone.
     m=Image.fromarray(full).crop((0,0,size,round(945*k))); h2=round(945*k*FLAT); lean=LEAN; m=m.resize((size,h2),1); wide=size+round(h2*lean)
     m=m.transform((wide,h2),Image.AFFINE,(1,lean,-lean*h2,0,1,0)); s2=Image.new('L',(W,H),0); s2.paste(m,(ox,round(foot-22*k)-h2)); d=ImageDraw.Draw(s2)
