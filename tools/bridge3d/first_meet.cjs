@@ -4,9 +4,9 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path'),os=require('os');const [,,dir,mode='with',out]=process.argv;if(out)fs.mkdirSync(out,{recursive:true});
 const srv=http.createServer((q,r)=>{const f=path.join(dir,q.url==='/'?'index.html':q.url.split('?')[0].slice(1));if(!fs.existsSync(f)||mode==='without'&&/programs\.bin/.test(f)){r.writeHead(404);return r.end();}
  const t={'.html':'text/html','.js':'text/javascript','.png':'image/png'}[path.extname(f)]||'application/octet-stream';r.writeHead(200,{'Content-Type':t});r.end(fs.readFileSync(f));}).listen(0,'127.0.0.1',async()=>{
- const prof=fs.mkdtempSync(path.join(os.tmpdir(),'belle')),W=192,H=340,k=W/540,up=(H/k-960)/2;
+ const prof=fs.mkdtempSync(path.join(os.tmpdir(),'belle')),W=+(process.env.WIDE||192),H=Math.round(W*16/9)-1,k=W/540,up=(H/k-960)/2;
  const c=await chromium.launchPersistentContext(prof,{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1});
- for(const n of [1,2]){const p=await c.newPage();const log=[];p.on('pageerror',e=>log.push(e.message));
+ for(const n of process.env.ONCE?[1]:[1,2]){const p=await c.newPage();const log=[];p.on('pageerror',e=>log.push(e.message));
   await p.addInitScript(()=>{window.MK=[];let bt;Object.defineProperty(window,'belleTrace',{configurable:true,get(){return bt},set(v){const m=v.mark.bind(v);v.mark=(n)=>{window.MK.push([n,Math.round(performance.now())]);m(n)};bt=v}});});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');for(let i=0;i<200;i++){await p.waitForTimeout(300);if(await p.evaluate(()=>MK.some(m=>m[0]==='drawn')))break;}
   const tap=async(x,y,w)=>{await p.touchscreen.tap(x*k,(y+up)*k);await p.waitForTimeout(w);};const row=(n,i)=>{const h=Math.min(76,725/n);return 205+(725-n*h)*.3+(i+.5)*h;};

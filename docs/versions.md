@@ -3,10 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
-## NEXT UPDATE (being checked)
-- Traps never cost health any more. They only take soldiers, some traps a few, some many.
-- Fewer hitches the first time a special move is seen: the graphics are prepared while the game loads.
-- Treasure chest, coins and supply belts run a little lighter.
+## December 31, 4:48 AM
+- Traps never cost health any more. They only take soldiers: the mild ones about a tenth of your squad, the worst a bit over half. The number on the barrel says how many.
+- Fewer hitches the first time something is seen (UNLEASH, treasure chest, coins, boss): all effects are prepared behind the menu now. On the test machine 5 instead of 275 come late in a first session.
+- Treasure chest, coins and the supply belts run a little lighter.
+- DEV menu, only to try out: Enemies, "Hornet squadron", and Treasure chest, "Recruit soldiers". Neither is in the normal game yet.
 
 ## December 31, 2:28 AM
 - The big duel with the Dreadnought: he charges, you tap the glowing rings on him. Hit them all and his shield bursts for good. Miss one and he rams your soldiers, which costs a life.
