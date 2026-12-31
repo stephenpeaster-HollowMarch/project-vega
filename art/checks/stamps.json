@@ -49,5 +49,43 @@
   ],
   "file": "shield-compare.jpg",
   "at": "2026-12-31 01:27"
+ },
+ "47a5e16df391c328d49faed6ccf493ed495bac8d665b82c56359cd171f588945": {
+  "ticket": "front-bare-3",
+  "small": [
+   "set 1: Matches the three-quarter view, which also has smoke, bullet holes on the thighs, yellow sparks and orange bands on the barrels, faint or missing here."
+  ],
+  "file": "bare4.jpg",
+  "at": "2026-12-31 01:39"
+ },
+ "f153e5601ee6a6dc9ad0a4326c15d61e8d4abe105a05c940902d0abd75731f9f": {
+  "ticket": "front-shield-1",
+  "small": [
+   "holds 1: The shield faces us with its white disc on the round plate, but the disc sits a little low and left of the plate's centre.",
+   "holds 3: The round grey plate faces us behind the disc, the dark ring shows only as a curved band.",
+   "dreadnought-shield 3: Three yellow chevrons show through the glass, the rim cuts off their left ends.",
+   "dreadnought-shield 9: All parts appear once and in order, though the barrels inside the glass sit a bit off the line of those outside.",
+   "dreadnought-shield 12: Slightly hollow top, cut corners, blunt bottom, a clear step on the left, the right one is very shallow.",
+   "dreadnought-shield 14: The robot shows through the blue glass, but the empty area between his legs is a very even fill.",
+   "dreadnought-shield 18: A bolted round plate and part of a dark steel band are there, faint under the blue tint.",
+   "set 1: Matches the quarter view, which has clear smoke plumes, brighter chest cracks and orange bands on the cannon."
+  ],
+  "file": "shield-front.jpg",
+  "at": "2026-12-31 01:39"
+ },
+ "a6b61e7033ae5b7ad8cbf3175c809dd659b9a8eca0825d03bb4c4ead925932f3": {
+  "ticket": "front-shield-1",
+  "small": [
+   "holds 1: The shield faces us with its white disc on the round plate, but the disc sits a little low and left of the plate's centre.",
+   "holds 3: The round grey plate faces us behind the disc, the dark ring shows only as a curved band.",
+   "dreadnought-shield 3: Three yellow chevrons show through the glass, the rim cuts off their left ends.",
+   "dreadnought-shield 9: All parts appear once and in order, though the barrels inside the glass sit a bit off the line of those outside.",
+   "dreadnought-shield 12: Slightly hollow top, cut corners, blunt bottom, a clear step on the left, the right one is very shallow.",
+   "dreadnought-shield 14: The robot shows through the blue glass, but the empty area between his legs is a very even fill.",
+   "dreadnought-shield 18: A bolted round plate and part of a dark steel band are there, faint under the blue tint.",
+   "set 1: Matches the quarter view, which has clear smoke plumes, brighter chest cracks and orange bands on the cannon."
+  ],
+  "file": "front-both.jpg",
+  "at": "2026-12-31 01:39"
  }
 }
