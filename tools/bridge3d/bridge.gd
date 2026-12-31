@@ -140,12 +140,21 @@ func shake(offset:Vector2):
 var jolt:=Vector2.ZERO
 var near_him:=0.0
 const HIM_CLOSE:=.86
+# The last boss comes out: the picture closes in on him and is back for the fight.
+var looming:=0.0
+const LOOM_CLOSE:=.50
+const LOOM_LOW:=1.2
+static func loom_at(b,age:float)->float: return smoothstep(0,.42,age)*(1-smoothstep(.90,1.34,age)) if b.fierce and b.result=="" else 0.0
 func aim_lens():
- cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(FOV)*.5)*540.0/960.0*lerpf(1,.60,close_up)*lerpf(1,HIM_CLOSE,near_him)))
+ cam.fov=rad_to_deg(2*atan(tan(deg_to_rad(FOV)*.5)*540.0/960.0*lerpf(1,.60,close_up)*lerpf(1,HIM_CLOSE,near_him)*lerpf(1,LOOM_CLOSE,looming)))
  var slide:=Vector2(0,-CLOSE_LOW*close_up)
  if near_him>0:
   var way:Vector3=boss.position+Vector3.UP*BOSS_HEIGHT*boss.scale.x*.44-cam.global_position
   slide+=Vector2(way.dot(cam.global_basis.x),way.dot(cam.global_basis.y))*near_him
+ if looming>0:
+  var way:Vector3=thresher.focus()-cam.global_position
+  # He fills the middle, her head stays at the lower edge.
+  slide+=Vector2(way.dot(cam.global_basis.x),way.dot(cam.global_basis.y)-LOOM_LOW)*looming
  cam.h_offset=jolt.x+slide.x
  cam.v_offset=jolt.y+slide.y
 
@@ -1802,6 +1811,10 @@ func pose_thresher(b:Battle):
  thresher.pose(age*absf(way.get("run",1.0)),way.get("at",place),size*way.get("size",1.0),rise,walk,wind,throw,stagger)
  if way.has("act"): thresher.act(way.act,way.u,way.get("scrape",0.0))
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
+ var loom:=loom_at(b,age)
+ if loom!=looming:
+  looming=loom
+  aim_lens()
  boss_focus=on_glass(thresher.focus())
  var row:=drum_row(b)
  var spin:=row*.06+b.time*(9.0*wind+2.4*walk)
