@@ -42,6 +42,7 @@ NEXT, before 5, his wishes of this afternoon:
            Failed: 10 to 20 seconds of fighting and charges, then the next chance. THE QTE ITSELF STAYS.
            With 170: after a won QTE he is knocked back and kneels like at the end of the film, then melee hard and fast. The sweep
            from left to right: sharp (he looked blurred) and fluid.
+           With 174: his melee snappy and lethal, his huge laser much harder to dodge.
        [ ] **Walking through the reward gate** (169): normal before it, behind the glass she and the troops are seen in the light of its color.
        [ ] **Level or boss music goes on in every film and in the QTE** (171), softer while somebody speaks.
        [x] BULLET BELLES on the score screens (172), live 5:40 PM.
