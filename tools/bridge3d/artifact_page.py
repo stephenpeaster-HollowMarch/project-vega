@@ -182,10 +182,15 @@ import json,os
 # The engine copies a whole recording every time it starts to play, 40 MB for the
 # battle music: 43 ms in one picture on the owner's phone. Web Audio lets any
 # number of players share one recording, so it is handed over as it is.
-engine=os.path.join(os.path.dirname(p),'index.js'); e=open(engine).read()
+from audio_staging import direct_channels
+engine=pathlib.Path(p).with_name('index.js')
+original=engine.read_text()
+e=direct_channels(original)
 if 'getAudioBuffer(){return this._audioBuffer}' not in e:
     assert e.count('getAudioBuffer(){return this._duplicateAudioBuffer()}')==1
-    open(engine,'w').write(e.replace('getAudioBuffer(){return this._duplicateAudioBuffer()}','getAudioBuffer(){return this._audioBuffer}'))
+    e=e.replace('getAudioBuffer(){return this._duplicateAudioBuffer()}','getAudioBuffer(){return this._audioBuffer}')
+if e!=original:
+    engine.write_text(e)
 assert s.count('EARLY_SHADERS')==1
 s=s.replace('EARLY_SHADERS',pathlib.Path(__file__).with_name('early_shaders.js').read_text())
 assert s.count('"PIECES_JSON"')==1
