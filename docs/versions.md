@@ -3,6 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 9:52 AM
+- Vega is sharper: standing, firing, running, her hop and her fall are redrawn from her reference. Same stance, same movement, cannon on her shoulder. The cannon is now drawn completely with its glowing vents.
+- After a boss she swings straight into the sharp stance, no more jump between two looks.
+- The supply belts run a little lighter.
+
 ## December 31, 9:26 AM
 - The Dreadnought's big laser and his sword sweep: you always dodge back, away from him. The green area is never in front of the attack any more. The same goes for every blow that crosses the whole road.
 - New automatic check: every boss attack is tested from hundreds of places on the road, so the way to safety always makes sense. It runs before every update.
