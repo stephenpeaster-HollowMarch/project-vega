@@ -480,3 +480,41 @@ after draw 25 took 128.0, 272.9 and 189.9 ms, after draw 27 it took
 Profile the draw groups ending at 25, 27 and 29 before proposing
 another query cache. These measurements cannot identify GPU execution
 time or establish phone performance.
+
+### Draw groups before first-fire waits
+
+Run the effects fixture with the same pack as the repeat test. The second
+argument to draws.py is the retained repeat file (or sequence baseline).
+
+```bash
+TMPDIR=/dev/shm POSE_DRAWS=1 CHROMIUM=/usr/bin/chromium \
+  node tools/phone-profile/combat/run.cjs "$out/web" build/boot508/early.js >"$out/draws"
+python3 tools/phone-profile/combat/draws.py "$out/draws" "$out/repeat"
+node tools/phone-profile/combat/test-draws.cjs
+```
+
+The probe watches program links, program use, viewport and draw framebuffer
+bindings from startup. It adds no WebGL queries. It logs only draw arguments,
+state and local ordinals during the measured samples. The analyzer resolves
+the ordinals against the saved training list and checks all 12 pixel hashes,
+192 request positions and tracked render sequences against the first control
+restart. Output includes both fire samples. Draw numbers start at one for
+each sample. Target zero means the default framebuffer. Other targets are
+local binding IDs. Viewports are x, y, width, height. Count is the number
+of indices or vertices per instance, not the number of visible pixels.
+
+One SwiftShader restart matched both previous controls. All three
+slow groups used target 8 and the 270 × 480 viewport. Each contained
+exactly one distinct program requested during the sample.
+
+| Draw group | Newly requested program | Draws using it | Count × instances | Following type check |
+| --- | --- | --- | --- | --- |
+| 1–19 | none | — | — | 0.6 ms |
+| 20–25 | 162 | 20 | 6 × 3 | 171.5 ms |
+| 26–27 | 167 | 26, 27 | 6 × 17 and 6 × 2 | 58.7 ms |
+| 28–29 | 172 | 28 | 2496 × 1 | 67.8 ms |
+
+The largest instance batch in these groups (draw 24, 72 × 160)
+used program 151 requested before the sample. These timings measure
+waits at the next query, not individual draw costs. Test first use
+of 162, 167 and 172 separately before attributing a stall to a batch.

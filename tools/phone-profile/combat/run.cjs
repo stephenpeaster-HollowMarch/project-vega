@@ -6,7 +6,8 @@ const special=['nyx','vega','buffers','screen'].includes(earlyFile)
 const early=special?'':fs.readFileSync(earlyFile,'utf8')
 const programs=require('./profile.cjs')
 const repeat=!special&&process.env.POSE_REPEAT==='1'
-const sequence=repeat||!special&&process.env.POSE_SEQUENCE==='1'
+const draws=!special&&process.env.POSE_DRAWS==='1'
+const sequence=draws||repeat||!special&&process.env.POSE_SEQUENCE==='1'
 const placement=!special&&process.env.POSE_PLACEMENT==='1'
 const matrix=sequence||placement||(!special&&process.env.POSE_MATRIX==='1')
 const persist=matrix||(!special&&process.env.POSE_PERSIST==='1')
@@ -72,6 +73,7 @@ async function run(){
         const completion=${probe}?completionProbe(gl,()=>performance.now(),${matrix||process.env.POSE_PREFLIGHT==='1'},${placement&&trial.startsWith('block')}):null
         const rawLink=gl.linkProgram
         gl.linkProgram=function(p){issued++;const result=rawLink.call(this,p);completion?.submitted(this,p);return result}
+        ${draws?fs.readFileSync(path.join(__dirname,'draws.js'),'utf8'):''}
         ${early}\n${capture}\n})()`})
       const trace=mode==='early' && process.env.POSE_TRACE && (matrix?process.env.POSE_TRACE+'.'+trial:process.env.POSE_TRACE)
       const client=trace && await context.newCDPSession(page)
