@@ -44,8 +44,7 @@ NEXT, before 5, his wishes of this afternoon:
            from left to right: sharp (he looked blurred) and fluid.
        [ ] **Walking through the reward gate** (169): normal before it, behind the glass she and the troops are seen in the light of its color.
        [ ] **Level or boss music goes on in every film and in the QTE** (171), softer while somebody speaks.
-       [~] **BULLET BELLES instead of TOP SQUAD on the score screens** (172, seen, "these look great", next update), pink and cyan like the sign, our pixel letters, stars,
-           bullet and wings; "NO 2 59830" goes. He sees it first.
+       [x] BULLET BELLES on the score screens (172), live 5:40 PM.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
        again on his next run. Codex finds the causes, I fix.
@@ -81,6 +80,7 @@ Codex: gate opening again on the mended state, then the 33 ms rule with its test
 Muse: entrances of flying bosses, what tells one boss song from another (3).
 
 ## Done, newest first
+- December 31, 5:40 PM: BULLET BELLES lettering (172).
 - December 31, 5:31 PM: soldiers run to her (164, 165).
 - December 31, 5:16 PM: cabinet (160 to 163), trap (167).
 - December 31, 4:50 PM: laser gates (157), power gates (158) and barricade (159) arrive believably.

@@ -3,6 +3,10 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 5:40 PM
+- The score table and the letters screen say BULLET BELLES now, in our pixels and in the pink and cyan of the neon sign, with stars, a bullet and wings.
+- The line with the place and the score above the letters is gone.
+
 ## December 31, 5:31 PM
 - Soldiers run to her first and only then stand in the squad. Nobody appears out of nowhere, not even the very first ones after the gun.
 - As many run as the number on the pack says, all 40 of a big one.
