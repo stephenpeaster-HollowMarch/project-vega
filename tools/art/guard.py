@@ -83,7 +83,7 @@ def session():
             if not t.get('done'): print('OPEN TICKET %s: %s, method "%s", tries %s' % (f[:-5], t.get('scene'), t.get('method'), t.get('tries')))
 def remind():
     print('Queue (docs/queue.md), still open: ' + '; '.join('%s %s' % (n, x[:46]) for n, x in queue()) + '. A new request goes to the end of that file, finish what is in work first. Only "front of the line" jumps ahead.')
-    print('Questions to Stephen: ALWAYS the pop-up with ready answers, one at a time, recommended first, with its picture or video sent in the step DIRECTLY before it, and only after it really arrived. NEVER a question in the text of a message.')
+    print('Questions to Stephen: ALWAYS the pop-up with ready answers, one at a time, recommended first, its picture or video goes out ALONE in an earlier step and small, then one line of text that it is there, then at least twenty seconds of other work, and only then the pop-up in a step of its own (Stephen, December 31: I do not see the picture?). NEVER a question in the text of a message.')
     print('FILM PROMPTS (Kling, cutscenes, QTE): read docs/kling-prompts.md completely EVERY time, before writing and before giving one to Stephen. film_check.py look, a stranger, pass. One prompt at a time, copied from the stamped file, with its pictures and the APP settings (length!).')
     print('Art: docs/art-guide.md, the SHORT VERSION before every single picture. No approved view of this state from this side: stop, ask, make the reference. One picture, look, then the next. A fresh reviewer before he sees it. Never say "it is right", say what you see.')
 if __name__ == '__main__':

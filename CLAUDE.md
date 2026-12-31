@@ -4,7 +4,7 @@ Read [AGENTS.md](AGENTS.md) first. This rule is repeated here so it is never mis
 
 ## Questions
 
-**Questions to Stephen always use the pop-up with ready answers** (AskUserQuestion), one at a time, the recommended answer first, and the picture it is about sent again right before it, never "the one from before". Never put a question in the text of a message, not even at the end. He has had to repeat this many times.
+**Questions to Stephen always use the pop-up with ready answers** (AskUserQuestion), one at a time, the recommended answer first, and the picture it is about sent for this question, never "the one from before". The picture or video goes out ALONE in its own step, small; then a line of text that it is there; then at least twenty seconds of other work; only then the pop-up, in a step of its own ("I do not see the picture? Why do we keep having this problem", December 31). Never put a question in the text of a message, not even at the end. He has had to repeat this many times.
 
 ## The queue
 
