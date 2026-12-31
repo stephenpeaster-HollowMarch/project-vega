@@ -3,6 +3,12 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 9:26 AM
+- The Dreadnought's big laser and his sword sweep: you always dodge back, away from him. The green area is never in front of the attack any more. The same goes for every blow that crosses the whole road.
+- New automatic check: every boss attack is tested from hundreds of places on the road, so the way to safety always makes sense. It runs before every update.
+- Explosions: round fireballs and ground blasts, mixed. The ground blast only ever stands on the road, never on a boss or in the air. The mushroom is gone.
+- Thresher: his furnace breathes the new hand drawn fire.
+
 ## December 31, 9:15 AM
 - Level 2 has its own music, "Swarm".
 - Cabinet: a MUSIC button on the title, on the character select and on the score table. All 26 tracks we ever made, one tap plays it. Your pick is remembered.
