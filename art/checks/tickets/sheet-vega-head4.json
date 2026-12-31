@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: vega",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one head alone, large, the right one as second picture",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/vega-head4.jpg",
+   "take": "everything but the headset",
+   "ignore": "the headset at the left side"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/vega-head2.jpg",
+   "take": "where the headset sits",
+   "ignore": "the expression"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Edit the first picture. Keep the woman exactly as she is: the same laughing with closed eyes face, hair, braid with its gold band, jacket, size, position and light background. Change ONLY her headset, it sits on the wrong ear. The second picture shows the right place: ONE black ear cup with a round orange light on the ear at the RIGHT side of the picture, beside the braid, with its thin microphone coming from there toward the mouth. In the first picture remove the ear cup and the microphone at the LEFT side of the picture completely, there her silver hair falls over the ear and only the golden hoop earring hangs. Put the ear cup with the orange light and the microphone at the RIGHT side. The black band runs over the hair as in the second picture. No writing."
+}
