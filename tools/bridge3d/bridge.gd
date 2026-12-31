@@ -1894,7 +1894,24 @@ func prewarm():
   thing.position=world(270,600)
   thing.scale=Vector3.ONE*(.002 if showing else 1.0)
 
+# A new battle starts with the plain camera, wherever the last one left it. Its
+# clock starts again too, so nothing here may wait for a time of the old one.
+var seen_battle:=0
+func plain_lens(b:Battle):
+ if b.get_instance_id()==seen_battle: return
+ seen_battle=b.get_instance_id()
+ near_him=0
+ from_close=0
+ left_him=-10.0
+ looming=0
+ recover=0
+ holding=false
+ jolt=Vector2.ZERO
+ if sword: sword.glance=0
+ aim_lens()
+
 func pose_boss(b:Battle):
+ plain_lens(b)
  sword.prepare(b)
  if not sword.active(b):
   sword.quad.visible=sword.rehearsing()
@@ -1913,6 +1930,11 @@ func pose_boss(b:Battle):
   return
  boss.visible=b.boss>0
  if not boss.visible:
+  # He is gone and the camera with him.
+  if near_him>0:
+   near_him=0
+   from_close=0
+   aim_lens()
   prewarm()
   return
  var age:=b.time-b.boss_at
