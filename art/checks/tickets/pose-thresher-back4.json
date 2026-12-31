@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: thresher",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "rough shape in code, finished by the picture model, one drawing alone",
+ "tries": 3,
+ "subjects": [
+  {
+   "who": "thresher",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/thresher-back4.jpg",
+   "take": "the whole drawing",
+   "ignore": "the unfinished flat patch on the plate between the pipes"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/thresher-front.jpg",
+   "take": "the style of his iron plates",
+   "ignore": "the front of the robot"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Edit the first picture, a yellow and iron grey industrial robot seen from behind. On top of his back, between the three brown exhaust pipes, there is an unfinished flat grey patch. Finish it as a worn dark iron plate with rivets, scratches and panel lines like his other iron plates. There are exactly THREE pipes, no fourth one, and the round openings of the three pipes glow orange like hot coals. Everything else stays exactly as it is: pose, size, place, colours, light background. Hand-drawn cartoon with bold ink outlines and flat steps of colour exactly like the rest of the first picture. No writing."
+}
