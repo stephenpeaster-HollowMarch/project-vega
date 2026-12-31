@@ -1,7 +1,7 @@
 # The list of ten
 
 **There is always one list of ten, and number 10 is always: determine the next ten things to
-improve or make** (Stephen, December 31, 2:45 PM: "always have your list of 10 items, the last item
+improve or make** (Stephen, December 31, 2:16 PM: "always have your list of 10 items, the last item
 (#10) is to determine the next 10 things to work on. The permanent rule is that for EVERY list item
 #10 is to determine the next 10 items to improve/make etc."). So the work never ends and never waits.
 
@@ -23,7 +23,7 @@ How it is kept
 
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
-## The ten (list 1, written December 31, 2:50 PM)
+## The ten (list 1, written December 31, 2:17 PM)
 1. [x] **Prize and entrances live** (147, 150), 2:21 PM.
 2. [~] **Tap the boss to lock on to him** (151): one tap on him first, as with the other large enemies, once he is
        out. A plain tap on him, no limbs (that idea stands in docs/ideas.md). THE QTE IS NOT CHANGED.

@@ -1,7 +1,7 @@
 # Ideas and improvements journal
 
 Every idea and every possible improvement we come across is written down here at once, so none is lost (Stephen,
-December 31, 3:10 PM: "Let's make sure we have a general ideas and improvements journal where we keep track of these.").
+December 31, 2:20 PM: "Let's make sure we have a general ideas and improvements journal where we keep track of these.").
 
 How it is kept
 - Each entry: the idea in a sentence or two, where it came from, the date, and what he said about it.

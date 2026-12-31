@@ -22,6 +22,7 @@ func fell(film:bool):
  g.select(0)
  g.dev_jump(0,true)
  g.b.second_wind=false
+ g.b.boss_locked=true
  var guard:=0
  while g.b.stage==0 and guard<1500:
   g.b.health=5
