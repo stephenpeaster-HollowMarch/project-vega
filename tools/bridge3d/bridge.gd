@@ -1802,6 +1802,19 @@ func rattle(jolt:Vector2):
 var thresher:RefCounted
 const DRUM_HOLD:=88.0
 
+# How a new roller gets to his feet, 0 to 1 while he winds up: out of the gate (to
+# ROLLED), over his bent back (to DOWN), and it spreads over the belts.
+const ARRIVES:=1.25
+const ROLLED:=.40
+const DOWN:=.80
+const NARROW:=6.6 # half as wide as the gate, in metres
+var roller_down:=-10.0 # when it hit the road, for the sound and the shake
+func roller(b:Battle)->float:
+ var wound:float=b.strike_time-b.strike_left
+ # The last one still rumbles past the camera.
+ var from:=.42 if b.last_strike>b.boss_at and b.time-b.last_strike<wound+.05 else 0.0
+ return clampf((wound-from)/minf(ARRIVES,(b.strike_time-Battle.ROLL_TIME-from)*.92),0,1)
+
 # The drum waits at his feet, then crosses to her row exactly on the strike.
 func drum_row(b:Battle)->float:
  var held:=minf(boss_row+DRUM_HOLD,640.0)
@@ -1901,16 +1914,57 @@ func pose_thresher(b:Battle):
  var gap:float=(b.gap_x-270)*STRAFE
  var half:=Battle.GAP_HALF*STRAFE+.55
  var lift:=0.0
+ var reach:float=thresher.HALF_DECK
+ var middle:=0.0
+ var spot:=world(270,row)
  if since<.42 and b.last_strike>b.boss_at:
   # The last drum rumbles on past the camera.
   row=lerpf(731,1010,since/.42)
   spin=row*.06
   gap=(b.last_gap-270)*STRAFE
- elif since<1.0 and b.last_strike>b.boss_at: lift=-4.6*(1-smoothstep(.42,1.0,since))
- elif b.strike_left<=0: half=0.0
- # Between two throws of the drum he needs both hands and a clear road.
- if b.works() and (b.special_on or not way.is_empty()): lift=-5.5
- thresher.roll(world(270,row),spin,gap,half,lift-5.0*(1-(rise if not road else smoothstep(.95,1.4,age))))
+  spot=world(270,row)
+ elif b.interrupted_strike>0 and b.boost>0:
+  # Pushed back: it rolls home into the gate.
+  var home:=smoothstep(0,.75,1-b.boost/Battle.REPULSE_TIME)
+  row=lerpf(row,SILL_ROW,home)
+  spin=-row*.06
+  half=0.0
+  reach=lerpf(thresher.HALF_DECK,NARROW,smoothstep(0,.25,home))
+  spot=world(270,row)
+  if home>=.99:
+   thresher.drum_node.hide()
+   return
+ elif b.strike_left<=0 or b.works() and (b.special_on or not way.is_empty()):
+  # Between two rollers there is none.
+  thresher.drum_node.hide()
+  return
+ else:
+  var p:=roller(b)
+  if p<1:
+   half=0.0
+   reach=NARROW
+   middle=place.x*smoothstep(0,ROLLED,p)
+   var behind:=anchor-5
+   if p<ROLLED:
+    var u:=p/ROLLED
+    row=lerpf(SILL_ROW,behind,u*u*(1.7-.7*u))
+    spot=world(270,row)
+    spin=row*.30
+   elif p<DOWN:
+    # Up behind him, over his back, down in front of him.
+    var u:=(p-ROLLED)/(DOWN-ROLLED)
+    spot=world(270,behind).lerp(world(270,row),smoothstep(.15,.95,u))
+    lift=BOSS_HEIGHT*size*.74*pow(sin(PI*minf(1,u*(.86+.14*u))),.75)
+    spin=behind*.30+u*4.0
+    # He bows and it goes over his back, then he stands up behind it.
+    thresher.act("lower",smoothstep(0,.30,u)*(1-smoothstep(.62,1,u)))
+   else:
+    var u:=(p-DOWN)/(1-DOWN)
+    if roller_down<b.time-(1-DOWN)*ARRIVES-.3: roller_down=b.time
+    lift=.55*absf(sin(PI*u*1.5))*(1-u)
+    reach=lerpf(NARROW,thresher.HALF_DECK+absf(middle),smoothstep(.10,.75,u))
+    half=(Battle.GAP_HALF*STRAFE+.55)*smoothstep(.55,1,u)
+ thresher.roll(spot,spin,gap,half,lift,reach,middle)
 
 func prewarm():
  if warm_frames<0: return

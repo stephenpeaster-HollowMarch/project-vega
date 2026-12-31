@@ -3,6 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 3:03 PM
+- Every boss has a song of his own now: IRON BOSS for the Dreadnought, QUEEN BOSS for the Hive Queen, FINAL ROCK for the Thresher. As with the last boss: his road's song fades, silence for his entrance, then his song breaks in.
+- Both new songs are in the music lists.
+- The picture no longer stands still for a moment when a song starts. The songs are prepared beside the game, before they are needed.
+
 ## December 31, 2:42 PM
 - Tap the boss: when he stands on the bridge a golden TAP pulses on him. One tap and he is LOCKED, for the whole fight. Before that nobody shoots at him. Your troops still shoot whoever gets close first, everything else goes at the boss.
 - The TAP and LOCKED rings on all large enemies are thinner and solid, without fog behind them. The QTE is unchanged.

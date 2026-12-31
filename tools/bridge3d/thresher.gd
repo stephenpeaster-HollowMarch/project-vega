@@ -1,7 +1,9 @@
 extends "res://stage/puppet.gd"
 
-# The third boss walks in behind a furnace roller as wide as the deck, winds it
-# up, and sends it down the road. A new one rises while he recovers.
+# The third boss sends furnace rollers as wide as the deck down the road. Each one comes
+# rolling out of the gate behind him, he bows and heaves it over his back, it slams down in
+# front of him, it spreads over the belts, and off it goes (Stephen, December 31:
+# everything in this world has to make sense, nothing rises out of the road).
 const Battle=preload("res://src/battle.gd")
 const WALK:="walk"
 const CYCLE:=1.5
@@ -191,7 +193,7 @@ func act(kind:String,u:float,scraped:=0.0):
 # Where the drum has a slice, across the deck.
 var slots:=PackedFloat32Array()
 var rolled:=Vector3.ZERO # where its axle is
-func roll(at:Vector3,turned:float,gap:float,half_gap:float,lift:float):
+func roll(at:Vector3,turned:float,gap:float,half_gap:float,lift:float,reach:=HALF_DECK,middle:=0.0):
  drum_node.show()
  drum_node.scale=Vector3.ONE
  rolled=Vector3(at.x,at.y+RADIUS+lift,at.z)
@@ -199,7 +201,7 @@ func roll(at:Vector3,turned:float,gap:float,half_gap:float,lift:float):
  slots.clear()
  for i in drum.instance_count:
   var x:=-HALF_DECK+(i+.5)*SLICE
-  if absf(x-gap)<half_gap+SLICE*.35: continue
+  if absf(x-middle)>reach or half_gap>0 and absf(x-gap)<half_gap+SLICE*.35: continue
   drum.set_instance_transform(used,Transform3D(Basis(Vector3.RIGHT,turned),Vector3(x,rolled.y,rolled.z)))
   drum.set_instance_custom_data(used,Color(i%4,0,0,0))
   under.set_instance_transform(used,Transform3D(Basis.IDENTITY,Vector3(x+.7,at.y+.035,at.z+1.5)))

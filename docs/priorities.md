@@ -26,12 +26,12 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 ## The ten (list 1, written December 31, 2:17 PM)
 1. [x] **Prize and entrances live** (147, 150), 2:21 PM.
 2. [x] **Tap the boss to lock on to him** (151) and thinner rings (154), live 2:42 PM. THE QTE IS NOT CHANGED.
-3. [?] **A song of its own for the Dreadnought and the Queen** (150): boss versions of the songs of level 1 and 2. Two are made (ironboss, queenboss),
-       the choice A, B, C goes to him by pop-up, first the Dreadnought, then the Queen.
-4. [ ] **Every arrival makes sense in this world** (146): the Thresher's furnace roller still rises out of the road. List all
-       arrivals, mend them the same way, show him.
-5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms), the first
-       boss coming (158 ms), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
+3. [x] **A song of its own for the Dreadnought and the Queen** (150), live 3:03 PM.
+4. [?] **Every arrival makes sense in this world** (146): the furnace roller now rolls out of the gate, over the Thresher's bent back, and
+       slams down in front of him. Built, he sees the video next. All other arrivals looked through: raiders, walkers, runners, trains and
+       all bosses come out of the gate, supplies on the belts, hornets and the chest from the sky.
+5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
+       boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
        again on his next run. Codex finds the causes, I fix.
 6. [~] **Reference sheets** (117, 130). 11 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp, nyx, brute,
        heavy-laser. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
@@ -65,6 +65,7 @@ Codex: gate opening again on the mended state, then the 33 ms rule with its test
 Muse: entrances of flying bosses, what tells one boss song from another (3).
 
 ## Done, newest first
+- December 31, 3:03 PM: a song for every boss (150), no freeze when a song starts (101).
 - December 31, 2:42 PM: tap the boss (151), thinner solid rings (154).
 - December 31, 2:21 PM: the new end of a level (147), entrances of the Dreadnought and the Queen (150).
 - December 31, 2:09 PM: the last boss walks out of the gate (146).
