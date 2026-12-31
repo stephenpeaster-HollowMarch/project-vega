@@ -517,6 +517,14 @@ var straight:=false:
 const CHEST_MORE:=[14.55,12.7,10.85,9.0]
 const HURRY:=142 # how the tap is recorded
 
+# A boss is a large enemy like the others: one tap on him, then everybody fires at him,
+# for the whole fight (Stephen, December 31, 151). Off for older recordings.
+var taps_boss:=false
+var boss_locked:=false
+const BOSS_TAP:=148
+func on_boss()->bool: return boss_locked or not taps_boss
+func wants_tap()->bool: return taps_boss and not boss_locked and boss>0 and result=="" and not is_down()
+
 func chest_age()->float: return time-cleared_at if showy and shop and fierce and stage>0 and result=="" and not ranks.is_empty() else -1.0
 func hurry():
  var age:=chest_age()
@@ -837,6 +845,7 @@ func advance_stage():
  healed=mini(5-health,STAGE_HEAL)
  health+=healed
  boss=0
+ boss_locked=false
  boss_y=BOSS_START
  boss_push=0
  strike_left=0
@@ -1214,6 +1223,9 @@ static func special_foe(foe:Foes.Foe)->bool: return foe.kind in [Foes.Kind.WALKE
 static func can_mark(foe:Foes.Foe)->bool: return special_foe(foe) and foe.y>=(MARK_FROM if hangs_back(foe) else RUNNER_FROM)
 
 func mark(index:int):
+ if index==BOSS_TAP:
+  if taps_boss and boss>0: boss_locked=true
+  return
  if showy and index==HURRY:
   hurry()
   return
@@ -1532,7 +1544,7 @@ func has_target()->bool:
  if fierce and marked_foe(): return true
  if reticle() and aim_lane()==1 and first_marked()>=0: return true
  if aim_lane()==1 and pick_foe(): return true
- if aim_lane()!=1 or boss>0 or engage_y<=0: return true
+ if aim_lane()!=1 or boss>0 and on_boss() or engage_y<=0: return true
  return head<threats.size() and threats[head]>=engage_y
 
 # Index of the first raider standing in the laser, or -1.
@@ -1635,7 +1647,7 @@ func shoot():
   impact_count=hit
   close_gaps()
   damage = maxi(0,damage-ceili(hit*toughness())) if assault else damage-hit
-  if boss > 0 and not is_down() and not armored():
+  if boss > 0 and on_boss() and not is_down() and not armored():
    damage+=roundi(damage*rails*RAIL_PERCENT/100.0)
    # Her railgun pierces boss armor, making up for a skill without damage.
    if stages>1 and hero==Hero.NYX: damage=roundi(damage*RAILGUN)

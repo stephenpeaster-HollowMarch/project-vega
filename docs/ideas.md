@@ -1,0 +1,38 @@
+# Ideas and improvements journal
+
+Every idea and every possible improvement we come across is written down here at once, so none is lost (Stephen,
+December 31, 3:10 PM: "Let's make sure we have a general ideas and improvements journal where we keep track of these.").
+
+How it is kept
+- Each entry: the idea in a sentence or two, where it came from, the date, and what he said about it.
+- Sources: Stephen, playtesters, videos and ads, Muse's research, Codex's measurements, what I notice while working.
+- Nothing here is built, drawn or asked about until he takes it off this list himself. (Stephen about the ad ideas:
+  "table it for now. Put it in a future editions list. Currently, I want to stay focused on our current priorities and polishing.")
+- When the next list of ten is determined (docs/priorities.md, number 10), this journal is read, and the best fitting ideas
+  may be PROPOSED to him.
+
+## Stephen likes these, think about how they could fit in
+- **Tap single parts of a boss to damage them** (Stephen, December 31, from watching people play). "We may eventually have you tap on
+  specific parts of the boss to lock on to, say, an arm or a leg and so on." "Down the road, we may add to boss fights the
+  need to tap onto specific limbs while fighting him actively. This is separate from the QTE event." "I'm not creating a hard
+  and fast rule that we will never need to click on specific limbs to do damage to them. I like this idea and want to think
+  about how we could integrate it more."
+  First thoughts, not decided: the plain tap on the boss (151) stays the start of every fight. In a later phase one part
+  lights up (a cannon, a leg, a wing), a tap turns all fire on it, and when it breaks he loses the attack that belongs to it.
+  Only one part at a time, as big as a thumb, never at the same moment as an attack to dodge.
+
+## From the ad he recorded on Reddit (December 31, queue 136)
+What it does well: one simple choice all the time (shoot the crowd, collect soldiers, or
+work on the big prize), the big prize is in sight from the start, greed is what kills
+you, and growing is something you see.
+1. **The big prize behind a shutter.** On the right belt, now and then. Shoot it open, it
+   closes again when you stop. A whole squad waits behind it, always in sight.
+2. **Two weapons side by side** in the crowd's path, with time to break only one.
+3. **"So close"** on the end screen: it shows how little was missing.
+4. **The stream of shots grows with the squad** and changes colour with every new weapon.
+
+## From Metatron's research (December 31)
+5. **One shape, one price.** A bigger, meaner barrel for the traps that cost more troops.
+6. **One golden recruit with a name** in each run. The end screen says the name again.
+7. **Rings that show their own clock** in the duel, and look clearly struck when hit. The
+   shorter second duel is announced.

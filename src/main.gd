@@ -119,6 +119,7 @@ func draw_milestone():
 var lesson=preload("res://src/lesson.gd").new()
 var freeze_view=preload("res://src/freeze_view.gd").new()
 var pending_mark:=-1
+var pending_boss:=false # a tap on the boss, kept until he is out
 var pending_spot:=-1
 var pending_hornet:=-1
 var pending_hire:=-1
@@ -206,6 +207,7 @@ func begin_run():
  b.elites=b.fierce
  b.showy=b.fierce
  b.straight=b.fierce and ENDING
+ b.taps_boss=b.fierce
  b.slow=b.fierce
  b.late_gates=b.fierce
  b.one_ward=b.fierce
@@ -246,6 +248,7 @@ func begin_run():
  taps.clear()
  pending_pick=-1
  pending_mark=-1
+ pending_boss=false
  lesson.cancel()
  steer_keys.clear()
  feedback.reset_samples()
@@ -323,19 +326,23 @@ func dev_choice(what:String,value:int):
    b.duels=true
    b.boss_at=b.time+.02
    b.go_soon=true
+   b.boss_locked=true
    b.duel_soon=true
    b.bout_round=value
   "sword":
    dev_jump(0,true)
    b.boss_at=b.time+.02
    b.go_soon=true
+   b.boss_locked=true
   "hive","yard":
    dev_jump(1 if what=="hive" else 2,true)
    b.preview=true
+   b.boss_locked=true
    b.only_move=value
   "move":
    dev_jump(0,true)
    b.preview=true
+   b.boss_locked=true
    b.only_move=value
  queue_redraw()
 
@@ -750,6 +757,7 @@ func select(index: int):
  b.elites=b.fierce
  b.showy=b.fierce
  b.straight=b.fierce and ENDING
+ b.taps_boss=b.fierce
  b.slow=b.fierce
  b.late_gates=b.fierce
  b.one_ward=b.fierce
@@ -847,6 +855,9 @@ func _physics_process(dt):
    pending_hire=-1
    pending_hornet=-1
    if pending_hurry: place=Battle.HURRY+1
+   if pending_boss and b.boss>0 and place==0:
+    place=Battle.BOSS_TAP+1
+    pending_boss=false
    pending_hurry=false
    pending_spot=-1
    pending_volley=-1
@@ -859,6 +870,12 @@ func _physics_process(dt):
     b.mark(place-1)
     if b.cracks>had: shoot_spot()
    elif place==Battle.HURRY+1: b.mark(place-1)
+   elif place==Battle.BOSS_TAP+1:
+    b.mark(place-1)
+    boss_locked_at=b.time
+    switched_back=false
+    switched_at=b.time
+    sound.play("lock",-1,.85)
    elif place==b.heavies.TAP+1 or place==b.heavies.TAP+2: b.mark(place-1)
    elif b.hires and place>b.barracks.TAP and place<=b.barracks.TAP+3:
     var had:Array=b.barracks.bought.duplicate()
@@ -1231,6 +1248,11 @@ func steer(pos: Vector2, pressed: bool):
     lesson.finish(save_records)
     sound.thaw()
    return
+ if in_3d() and pressed and on_the_boss(pos):
+  pending_boss=true
+  tapped_at=battlefield.boss_focus
+  hold_point=pos
+  return
  if in_3d() and pressed and b.marked>=0 and lesson.phase==lesson.OFF and front_tap(pos):
   # The tap calls everyone back. On a pickup it also sends fire there.
   pending_release=true
@@ -1779,6 +1801,14 @@ func walker_at(pos:Vector2):
    found=foe
  return found
 
+# Anywhere on the boss counts, also while he still walks out.
+func on_the_boss(pos:Vector2)->bool:
+ if not b.taps_boss or b.boss_locked or pending_boss or b.result!="" or not b.wants_tap() and not Tunes.looms(b): return false
+ var at:Vector2=battlefield.boss_focus
+ if at==Vector2.ZERO: return false
+ var wide:=clampf(battlefield.boss_reach*1.25,74,190)
+ return absf(pos.x-at.x)<wide and pos.y>90 and pos.y<at.y+wide*1.5
+
 # A tap anywhere ahead of her, as far down as the front line reaches. The
 # strip she steers with stays free.
 func move_line()->float: return clampf(formation.row-128,500,662)
@@ -2019,7 +2049,32 @@ func draw_marks():
 const AIM_BLUE:=Color("52d6ff")
 var locked_id:=-1
 var locked_at:=-10.0
+var boss_locked_at:=-10.0
+# The same sign as on the other large enemies, as big as he is.
+func sign_boss():
+ var at:Vector2=battlefield.boss_focus
+ var r:=clampf(battlefield.boss_reach*.62,46,96)
+ if b.wants_tap():
+  var beat:float=pow(.5+.5*sin(b.time*12.5),1.6)
+  var lit:float=pow(.5+.5*sin(b.time*12.5+.5),1.6)
+  reactions.glow(self,at,Vector2.ONE*r*(4.0+2.2*lit),Color(1,.80,.28,.30+.55*lit))
+  sign_at(0,at,r*2.5*(1+.14*beat),0,Color.WHITE.lerp(Color(1.25,1.2,1.0),lit))
+  big_word("TAP" if touch_seen else "CLICK",at+Vector2(0,r*1.5+26),30.0*(1+.16*beat),Color("ffe27a").lerp(Color.WHITE,lit*.7))
+  return
+ var age:float=b.time-boss_locked_at
+ if age<0 or age>1.3 or b.boss<=0: return
+ # The frame snaps shut on him and goes: he stays the target for the whole fight.
+ var snap:=1-pow(1-clampf(age/.16,0,1),3)
+ var fade:=1-smoothstep(.9,1.3,age)
+ reactions.glow(self,at,Vector2.ONE*r*4.2,Color(AIM_BLUE,(.38+.5*(1-clampf(age/.3,0,1)))*fade))
+ draw_set_transform(at,PI/4*snap,Vector2.ONE*r*lerpf(4.6,2.3,snap)/512)
+ draw_texture_rect(SHUT,Rect2(-256,-256,512,512),false,Color(1,1,1,fade))
+ draw_set_transform(Vector2.ZERO)
+ if age<.32: sign_at(1,at,r*lerpf(1.6,5.0,age/.32),0,Color(1,1,1,1-age/.32))
+ big_word("LOCKED",at+Vector2(0,r*1.45+24),lerpf(40,28,snap),Color(AIM_BLUE.lerp(Color.WHITE,1-clampf(age/.35,0,1)),fade))
+
 func draw_signs():
+ if b.taps_boss: sign_boss()
  if b.marked!=locked_id:
   locked_id=b.marked
   locked_at=b.time

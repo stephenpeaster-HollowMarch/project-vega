@@ -46,6 +46,7 @@ func set_up(game):
  b.head=0
  for i in 420: b.threats.append(420.0-i*.55)
  b.boss_at=b.time+60
+ b.boss_locked=true # nobody taps here
  b.stage_from=b.time
  game.formation.goal=270
  game.quality.step=4 if TAKES[take]=="pixels" else was_step

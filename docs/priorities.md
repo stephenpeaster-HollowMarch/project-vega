@@ -25,8 +25,8 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## The ten (list 1, written December 31, 2:50 PM)
 1. [~] **Prize and entrances go live** (147, 150): he said yes to both, tests and build run.
-2. [ ] **Tap the boss to lock on to him** (151): one tap on him first, as with the other large enemies, before anybody fires at
-       him. Built so that single parts (an arm, a leg) can be tapped later.
+2. [ ] **Tap the boss to lock on to him** (151): one tap on him first, as with the other large enemies, once he is
+       out. A plain tap on him, no limbs (that idea stands in docs/ideas.md). THE QTE IS NOT CHANGED.
 3. [ ] **A song of its own for the Dreadnought and the Queen** (150): boss versions of the songs of level 1 and 2. He hears them first.
 4. [ ] **Every arrival makes sense in this world** (146): the Thresher's furnace roller still rises out of the road. List all
        arrivals, mend them the same way, show him.
@@ -45,7 +45,6 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Next in line (material for the next ten)
 - Hive Queen and Thresher at the Dreadnought's level (72): first a short proposal with pictures.
-- Tap single parts of a boss, an arm, a leg (151, his idea for later).
 - Passports and missing sheets (117): mortar walker, hornet, war train, the Dreadnought breaking apart, clamp views.
 - Tidy up: comments in the code that call live things "switched off", old notes in art-style.md and art/sheets/README.md.
 
@@ -59,7 +58,7 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Waits for him
 Is the music clean on his PC now (149). His wife's ideas for the first boss (85). His ear for Nyx's sound (125).
-His comments on the duel (110). Playtests with new people (72). Full screen on his phone, does it work.
+Playtests with new people (72). Full screen on his phone, does it work.
 
 ## Team
 Codex: gate opening again on the mended state, then the 33 ms rule with its test (5), then two more songs ready without a hitch (3).

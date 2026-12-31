@@ -203,6 +203,7 @@ func describe(game)->Dictionary:
   state.elites=b.elites
   state.showy=b.showy
   state.straight=b.straight
+  state.taps_boss=b.taps_boss
   state.slow=b.slow
   state.late_gates=b.late_gates
   state.one_ward=b.one_ward

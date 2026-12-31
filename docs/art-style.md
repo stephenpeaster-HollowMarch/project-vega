@@ -44,6 +44,7 @@ lifted off like a sticker, it is not finished.
 - No concept sheets. Make several FINISHED versions that could go in the game, put them in the real game, film them side by side with numbers, he picks.
 - Today next to new, half speed, about 10 seconds, under 2 MB, playable on his phone.
 - What he has not picked stays switched off. What he likes is never changed without asking.
+- KEEP: the QTE (shield duel). Stephen, December 31: "I'm very happy with the QTE event as it stands." No change to it without his word.
 - EVERYTHING HAPPENS IN A WAY THAT MAKES SENSE IN THIS WORLD (Stephen, December 31: "everything in this world should happen in ways that make logical sense"). Nobody and nothing rises out of the road, falls from nowhere or fades in. Enemies and bosses come out of the gate, belts carry goods, flyers fly in. Before something new arrives: where does it come from, and could one see it coming?
 
 ## The steps that work
