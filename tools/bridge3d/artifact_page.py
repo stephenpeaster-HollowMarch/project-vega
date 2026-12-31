@@ -23,7 +23,7 @@ s=s.replace('<script src="index.js"></script>','''<script>
  const run = Date.now();
  const save = (body) => { const n = ++sent; if (drawer && n <= 80) drawer.doc('traces/' + run + '-' + String(n).padStart(2, '0')).set({ ...body, device, at: new Date().toISOString() }).catch(() => {}); };
  // The tracks that are not packed in the game, see src/tunes.gd.
- window.belleTunes = { bring(id, done) { real('music_' + id + '.bin').then((r) => r.ok ? r.arrayBuffer() : null).then((b) => done(id, b), () => done(id, null)); } };
+SOUND_GUARD window.belleTunes = { bring(id, done) { real('music_' + id + '.bin').then((r) => r.ok ? r.arrayBuffer() : null).then((b) => done(id, b), () => done(id, null)); } };
  window.belleTrace = {
   on: false,
   get early() { return early; }, // for learn_programs.cjs
@@ -192,6 +192,14 @@ if 'getAudioBuffer(){return this._audioBuffer}' not in e:
     e=e.replace('getAudioBuffer(){return this._duplicateAudioBuffer()}','getAudioBuffer(){return this._audioBuffer}')
 if e!=original:
     engine.write_text(e)
+assert s.count('SOUND_GUARD')==1
+s=s.replace('SOUND_GUARD',pathlib.Path(__file__).with_name('sound_guard.js').read_text())
+# Each voice told the page its position 345 times a second, 17 voices at once. Eleven times is enough.
+_w=pathlib.Path(sys.argv[1]).with_name('index.audio.position.worklet.js')
+if _w.exists():
+    _t=_w.read_text(); _a="this.port.postMessage({ type: 'position', data: this.position });"
+    if 'this.turn' not in _t:
+        assert _t.count(_a)==1; _w.write_text(_t.replace(_a,"this.turn = ((this.turn || 0) + 1) % 32;\n\t\t\t\tif (this.turn === 1) { "+_a+" }"))
 assert s.count('INFLATE_JS')==1
 s=s.replace('INFLATE_JS',pathlib.Path(__file__).with_name('inflate.js').read_text())
 assert s.count('EARLY_SHADERS')==1
