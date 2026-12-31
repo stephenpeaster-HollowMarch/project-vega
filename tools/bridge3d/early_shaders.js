@@ -82,6 +82,9 @@
    for (const [i, n] of one.b) raw.bindAttribLocation.call(gl, p, i, n);
    if (one.t) raw.transformFeedbackVaryings.call(gl, p, ...one.t);
    raw.linkProgram.call(gl, p);
+   // Only the preloader owns these shaders. The linked executable survives
+   // detachment, and a failed link still falls back to the engine's own pair.
+   for (const s of made) { raw.detachShader.call(gl, p, s); raw.deleteShader.call(gl, s); }
    const k = key(one.v, one.f, one.b, one.t);
    if (pool.has(k)) pool.get(k).push(p); else pool.set(k, [p]);
   };
