@@ -78,3 +78,9 @@ Middle everywhere 16 to 17. Switched off one at a time: screen colours, lightnin
 - So the comparison is over: from the next update EVERY start builds ahead (#plain still forces the old way for tests).
 - Open: from "loaded" to "stage" takes 3.3 to 5.6 s on his phone now, 1.8 to 2.4 s earlier. That is the next thing to look at, together with engine -> code (Codex: A and B).
 
+### The bridge comes after the first picture (December 30, 7:20 PM, not yet measured on his phone)
+- Measured without a browser: from "ready" to "stage" 1.5 s, of it 1.28 s loading 133 files and 0.23 s building. Nothing of it is seen behind the arcade cabinet. The largest: turns.png 190 ms, allies.png 89, siege 44, goods 39.
+- Also found: the five still pictures of the duel, added this very day, cost 130 ms at EVERY start. They are fetched now when a duel can come.
+- Now: cabinet first, then the files one after the other in small bites (fetch_stage in src/main.gd, list stage/parts.json made by stage_parts.py). Pressing start earlier loads the rest at once. Tests and films still build everything at once.
+- Test machine, same page, second and third start: first picture 7,214 and 6,545 ms before, 3,079 and 2,903 ms now. Longest picture afterwards 417 ms (building the bridge, behind the cabinet).
+- The check tests/start_weight.gd fails if somebody loads more pictures before the first one.

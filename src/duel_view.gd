@@ -9,7 +9,7 @@ const Duel:=preload("res://src/duel.gd")
 const Path:=preload("res://src/duel_path.gd")
 const Tall:=preload("res://src/tall.gd")
 const MARKS:=preload("res://assets/duel/marks.png")
-const PICTURES:={"charge":preload("res://assets/duel/charge.webp"),"start":preload("res://assets/duel/start.webp"),"blow":preload("res://assets/duel/blow.webp"),"broken":preload("res://assets/duel/broken.webp"),"landed":preload("res://assets/duel/landed.webp")}
+var pictures:={} # fetched when a duel can come, never at the start
 # Camera for each shot: closeness from and to, its middle from and to, how long, how rough.
 const LENS:={
  "charge":[1.0,1.16,Vector2(378,690),Vector2(378,610),4.2,5.0],
@@ -117,7 +117,9 @@ func curtain(cover:bool):
 
 func advance(battle,dt:float):
  b=battle
- if page and b!=null and b.duels: page.load()
+ if b!=null and b.duels:
+  if page: page.load()
+  if pictures.is_empty(): for name in ["start","charge","blow","broken","landed"]: pictures[name]=load("res://assets/duel/%s.webp"%name)
  if held and filmed: return
  curtain(covers() and not held)
  fade=maxf(0,fade-dt*3)
@@ -204,7 +206,7 @@ func paint():
  if film!="" and filmed: return # the browser draws it
  if film!="":
   front.draw_set_transform(Vector2(270,480)-middle*zoom,0,Vector2.ONE*zoom)
-  front.draw_texture_rect(PICTURES[film],Rect2(Vector2.ZERO,Duel.SIZE),false)
+  front.draw_texture_rect(pictures[film],Rect2(Vector2.ZERO,Duel.SIZE),false)
   front.draw_set_transform(Vector2.ZERO)
  for c in pen:
   match c[0]:

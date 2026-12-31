@@ -13,4 +13,5 @@ if command -v python3 >/dev/null; then python3 tools/bridge3d/pack_parts.py "$ou
 [ "${SHARP:-0}" = 1 ] || rm -f "$out"/stage/vega_stance.* "$out"/stage/vega_run.* "$out"/stage/vega_fall.*
 cp tools/bridge3d/{parity,input,trim_check,queen_check,record}.gd "$out/tests/"
 printf '\n[bullet_belles]\nbridge_3d=true\n' >> "$out/project.godot"
+python3 tools/bridge3d/stage_parts.py "$out" >&2
 echo "$out"

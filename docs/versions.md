@@ -3,6 +3,9 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## NEXT UPDATE (not live yet)
+- The game starts faster: the arcade cabinet appears first, the bridge is loaded behind it. On the test machine 3 seconds instead of 7
+
 ## December 30, 7:03 PM
 - No laser gates in the first level, they start in level 2
 - The Dreadnought no longer collapses when he fires his missiles: he plants his legs wide, stays upright, and they launch from his shoulders

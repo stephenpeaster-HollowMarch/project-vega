@@ -172,6 +172,7 @@ const PAUSE = Rect2(8,3,102,51)
 
 # Everything a fresh run needs, for the deploy button and the test menu.
 func begin_run():
+ fetch_stage(true)
  cabinet_shown=false
  film_due=false
  dev_finish=false
@@ -451,11 +452,10 @@ func _ready():
  if save_records and FileAccess.file_exists("user://level.txt"): level=clampi(int(FileAccess.get_file_as_string("user://level.txt")),0,2)
  records=Records.new(record_path(),level)
  menu.level=level
- if ProjectSettings.get_setting("bullet_belles/bridge_3d",false):
-  battlefield = load("res://stage/bridge.gd").new()
-  add_child(battlefield)
-  quality.apply(get_viewport())
- recorder.mark("stage")
+ var bridge:bool=ProjectSettings.get_setting("bullet_belles/bridge_3d",false)
+ # On the page the arcade cabinet comes first, the bridge follows behind it.
+ if bridge and OS.has_feature("web") and save_records: stage_parts=JSON.parse_string(FileAccess.get_file_as_string("res://stage/parts.json"))
+ elif bridge: build_stage()
 
  add_child(menu)
  menu.deploy.connect(func(): menu.hide(); select(0); steer(Vector2(270,700),true))
@@ -509,12 +509,40 @@ func _ready():
  arcade.comment.connect(func(): feedback.open(self))
  add_child(arcade)
  move_child(feedback,-1)
- cabinet_menu=battlefield!=null and save_records
+ cabinet_menu=bridge and save_records
  if cabinet_menu: arcade.open_menu(0,level)
  sound.music("menu")
  fit_screen()
  recorder.mark("built")
- RenderingServer.frame_post_draw.connect(func(): recorder.mark("drawn"),CONNECT_ONE_SHOT)
+ RenderingServer.frame_post_draw.connect(func():
+  recorder.mark("drawn")
+  stage_from=Engine.get_process_frames()+3,CONNECT_ONE_SHOT)
+
+# The bridge is 1.5 to 3 seconds of loading, and nobody sees it behind the
+# cabinet. So its files come one after the other while the menu already stands,
+# a few in each picture. Whoever presses start earlier gets the rest at once.
+var stage_parts:=[]
+var stage_held:=[] # keeps them in memory until the bridge has taken them
+var stage_from:=-1
+const STAGE_SLICE:=9000 # microseconds of loading in one picture
+func fetch_stage(all:=false):
+ if stage_parts.is_empty() or not all and (stage_from<0 or Engine.get_process_frames()<stage_from): return
+ var began:=Time.get_ticks_usec()
+ # A slow device has long pictures anyway, so it takes a bigger bite of each.
+ var slice:=maxf(STAGE_SLICE,minf(get_process_delta_time(),.2)*5e5)
+ while stage_held.size()<stage_parts.size():
+  stage_held.append(load(stage_parts[stage_held.size()]))
+  if not all and Time.get_ticks_usec()-began>slice: return
+ stage_parts.clear()
+ build_stage()
+ stage_held.clear()
+
+func build_stage():
+ battlefield=load("res://stage/bridge.gd").new()
+ add_child(battlefield)
+ move_child(battlefield,0)
+ quality.apply(get_viewport())
+ recorder.mark("stage")
 
 func play_again():
  menu.hide()
@@ -591,6 +619,7 @@ func wake():
 func note_work(): busy_us=Time.get_ticks_usec()-woke_us if woke_us>0 else 0
 
 func _process(_dt):
+ fetch_stage()
  if paused: still.queue_redraw()
  # The menu redraws its own canvas. Advance the hidden 3D warmup too.
  if menu.visible and battlefield and battlefield.warm_frames>=0: queue_redraw()
@@ -642,6 +671,7 @@ const SKILLS = ["OVERDRIVE", "BLACK HOLE"]
 const VIOLET = Color("d6acff")
 
 func select(index: int):
+ fetch_stage(true)
  finish_time=-1
  selected = index
  b = Battle.new(selected,battlefield!=null)
