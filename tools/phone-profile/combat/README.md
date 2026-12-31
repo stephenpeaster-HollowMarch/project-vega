@@ -162,3 +162,51 @@ the untraced plain page. One FireAnimationFrame spanned the entire
 marked interval. This trace cannot separate engine, driver and probe
 costs. Only the early page searches the saved shader list on each link.
 Do not infer a phone stall cause, speedup or production delay from this.
+
+## Restarting Chromium with matched shader histories
+
+Set `POSE_PERSIST=1` on the Node command for each of the default,
+`films` and `effects` builds. Use a writable TMPDIR with space for
+three disposable Chromium profiles. The runner creates its own fresh
+directory and removes it on exit. No personal browser profile is used.
+
+After training, the test writes early.memory() to IndexedDB database
+`bullet-belles`, version 1, store `pieces`, key `programs`, matching
+artifact_page.py at eb94abb. It waits for transaction completion and
+closes Chromium before copying the trained profile independently for
+each restart. On the identical loopback origin, both new processes read
+the saved object and must match training by deep equality. A missing
+or changed record fails before playback. The restored record then enters
+the same controlled boot harness as the in-memory tests. check.py
+also requires both restored counts to match training for these fixtures.
+
+This isolates profile persistence, submission order and pixels. The
+fixture saves explicitly and reads before game navigation. It does not
+exercise the production visibilitychange event, storage eviction, the
+live page's asynchronous startup race or device-specific driver caches.
+
+### Chromium SwiftShader restart results
+
+Each row used its own training history. Counts across rows include
+overlapping programs. All 31 sample hashes matched training on both
+restarts. Early startup misses were zero for every fixture.
+
+| Fixture | Restored per restart | Plain startup misses | Early submissions at entry | Late misses plain / early |
+|---|---:|---:|---:|---:|
+| Boss poses | 168 | 158 | 164 | 10 / 1 |
+| Shielded films | 174 | 163 | 168 | 11 / 6 |
+| Effects and rewards | 192 | 158 | 174 | 34 / 17 |
+
+All residual misses had saved keys. Thresher missed index 167. Rise2
+missed 168–173. Effects missed 174 and 176–191. Each was a first request
+at or beyond the number submitted at entry. Investigate priority within
+the queue before changing the storage format or adding a loading delay.
+
+First-use sync through post-draw in ms, plain / early, single pair each:
+Dreadnought 96 / 71, Thresher at one second 191 / 136, fire 429 / 244,
+score 132 / 145 and coins 301 / 328. The traced early rise2 interval
+was 920 ms across **three** draws versus 1,213 ms plain. Its three
+animation callbacks occupied about 315, 9 and 6 ms of the marked window.
+The trace does not identify a single 920 ms script stall or attribute
+the remaining time to a specific cause. Only the early film restart was
+traced. These diagnostics cannot predict physical phone speedups.

@@ -5,6 +5,10 @@ import sys
 
 runs = [json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines()]
 assert [r['mode'] for r in runs] == ['train','plain','early']
+if any('restored' in r for r in runs):
+    trained = runs[0]['initial'] + len(runs[0]['late'])
+    assert [r.get('restored') for r in runs] == [None, trained, trained]
+    print('restored programs per restart', trained)
 films = 'rise2 guard march chop sweep charge wait lift drop shatter'.split()
 film_mode = 'film' in runs[0]['rows'][0]
 effects = [name for name in 'fire lightning score coins flood gates'.split() for _ in range(2)]

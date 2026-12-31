@@ -4,9 +4,12 @@ const path=require('node:path')
 const [root,earlyFile]=process.argv.slice(2)
 const special=['nyx','vega','buffers','screen'].includes(earlyFile)
 const early=special?'':fs.readFileSync(earlyFile,'utf8')
+const programs=require('./profile.cjs')
+const persist=!special&&process.env.POSE_PERSIST==='1'
 const http=require('node:http')
 const server=http.createServer((req,res)=>{
   const name=req.url.slice(1).split('?')[0]
+  if(name==='profile')return res.writeHead(200,{'Content-Type':'text/html'}).end('<title>Profile</title>')
   if(!/^index[.][a-zA-Z0-9_.]+$/.test(name)) return res.writeHead(404).end()
   const src=path.join(root,name)
   if(!fs.existsSync(src)) return res.writeHead(404).end()
@@ -21,12 +24,26 @@ const server=http.createServer((req,res)=>{
 })
 async function run(){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']})
-  const context=await browser.newContext({viewport:{width:270,height:480}})
+  const options={executablePath:process.env.CHROMIUM,args:['--enable-unsafe-swiftshader']}
+  const viewport={width:270,height:480}
+  const base='http://127.0.0.1:'+server.address().port
+  const tmp=persist?fs.mkdtempSync(path.join(process.env.TMPDIR||require('node:os').tmpdir(),'bb-profile-')):null
+  const browser=persist?null:await chromium.launch(options)
+  let context=browser&&await browser.newContext({viewport})
   try{
-    let kept=null
+    let kept=null,trained=null
     for(const mode of special?[earlyFile]:['train','plain','early']){
+      if(persist){
+        const dir=path.join(tmp,mode)
+        if(mode!=='train')fs.cpSync(path.join(tmp,'train'),dir,{recursive:true})
+        context=await chromium.launchPersistentContext(dir,{...options,viewport})
+      }
       const page=await context.newPage()
+      if(persist){
+        await page.goto(base+'/profile')
+        kept=await page.evaluate(programs,null)
+        require('node:assert/strict').deepStrictEqual(kept,trained)
+      }
       const errors=[]
       page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
       page.on('console',m=>{if(/ERROR|Failed to load/.test(m.text())){errors.push(m.text());console.error(m.text())}})
@@ -61,10 +78,24 @@ async function run(){
           }
         }finally{fs.closeSync(fd);await client.send('IO.close',{handle:stream})}
       }
-      console.log(JSON.stringify({mode,...report}))
-      if(mode==='train')kept=await page.evaluate(()=>window.saved())
+      if(mode==='train'){
+        kept=await page.evaluate(()=>window.saved())
+        if(persist){
+          if(!kept?.list?.length)throw Error('empty training list')
+          await page.evaluate(programs,kept)
+          trained=kept
+        }
+      }
+      console.log(JSON.stringify({mode,...report,restored:persist&&mode!=='train'?kept.list.length:undefined}))
       await page.close()
+      if(persist){await context.close();context=null}
     }
-  }finally{await browser.close()}
+  }finally{
+    if(browser)await browser.close()
+    if(tmp){
+      if(context)await context.close()
+      fs.rmSync(tmp,{recursive:true,force:true})
+    }
+  }
 }
 run().finally(()=>server.close()).catch(e=>{console.error(e);process.exitCode=1})
