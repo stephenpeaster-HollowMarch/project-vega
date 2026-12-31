@@ -25,6 +25,9 @@ enum Take { ALARM, SHIELD, IMPACT }
 const TAKES:=["RED ALERT","SHIELD BREAK","SLOW-MO IMPACT"]
 var take:int=Take.IMPACT
 var direct:=false
+# A trap went off: the red edges of a hit without one, no life is lost (Stephen, December 31).
+const STING:=1.15
+var stung_at:=-10.0
 # Only a marked attack that she stepped out of counts as a dodge.
 var dodged:=true
 var hero_at:=Vector2(270,560)
@@ -46,6 +49,7 @@ var bodies:Array[Body]=[]
 
 func reset():
  at=-10.0
+ stung_at=-10.0
  amount=0
  hold=0
  bodies.clear()
@@ -117,6 +121,10 @@ func struck(now:float)->bool: return hold>0 or now-at<.03
 
 # The red light sits under the interface, over the road.
 func draw_light(canvas,now:float):
+ var ago:=now-stung_at
+ if ago>=0 and ago<STING:
+  canvas.draw_rect(Tall.whole(),Color(1,.22,.18,.30*pow(1-clampf(ago/.45,0,1),2)))
+  vignette(canvas,.95*(1-ago/STING),230,Color("5a0008").lerp(RED,.35))
  var age:=now-at
  if age<0 or age>=LIFE: return
  var power:=heavy()

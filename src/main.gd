@@ -1055,6 +1055,7 @@ func throw_soldiers():
  mow()
  knock.dodged=b.evaded_at==b.time or knock.dodged and b.time-knock.at<knock.MERGE
  var hit:Vector2=battlefield.on_glass(battlefield.actor_world(clampf(b.hit_x,40,500),745))
+ if b.trap_hit==b.time and b.wounds==0: knock.stung_at=b.time
  knock.strike(b.casualties,b.casualties/float(maxi(1,before)),b.time,battlefield.ally_spots(before),hit,b.wounds>0)
  knock.hero_at=Vector2(battlefield.actor_x(x,formation.row),formation.row-171)
  hide_thrown()

@@ -22,6 +22,8 @@ class Slam:
  var amount:=0
  var at:=-10.0
  var seed_id:=0
+ var stay:=TIME # how long it is seen
+ var why:="" # what is written under it
 var gain:=Slam.new()
 var loss:=Slam.new()
 var points:=Slam.new()
@@ -40,6 +42,8 @@ func add(slam:Slam,amount:int,now:float):
  else:
   slam.amount=amount
   slam.at=now
+  slam.stay=TIME
+  slam.why=""
   count+=1
   slam.seed_id=count
 
@@ -51,6 +55,12 @@ func tick(b):
   if b.time-loss.at>=MERGE: soft=true
   if b.wounds>0: soft=false
   add(loss,b.casualties,b.time)
+  # A trap she shot or ran into says loud and clear what it cost, though no life is
+  # lost (Stephen, December 31).
+  if b.trap_hit==b.time:
+   soft=false
+   loss.stay=1.45
+   loss.why="TROOPS LOST"
 
 static func weight(amount:int)->float: return clampf(sqrt(amount/45.0),.25,1.0)
 
@@ -85,12 +95,14 @@ static func noise(n:int)->float: return absf(fposmod(sin(n*12.9898)*43758.5453,1
 
 func paint(canvas,slam:Slam,now:float,at:Vector2,sign_text:String,tint:Color,deep:Color,face:Color):
  var age:=now-slam.at
- if age<0 or age>=TIME or slam.amount<=0: return
- var heavy:=.45 if slam==points else weight(slam.amount)
+ var words:=face
+ if slam.why!="": face=Color("ff4a3e") # red, like every other loss
+ if age<0 or age>=slam.stay or slam.amount<=0: return
+ var heavy:=.45 if slam==points else maxf(weight(slam.amount),.55 if slam.why!="" else 0.0)
  var fall:=clampf(age/FALL,0,1)
  var since:=maxf(0,age-FALL)
  var hit:=1-clampf(since/.34,0,1) if fall>=1 else 0.0
- var leave:=smoothstep(TIME-.24,TIME,age)
+ var leave:=smoothstep(slam.stay-.24,slam.stay,age)
  var fade:=1-leave
  var text:=sign_text+str(slam.amount)
  var size:=int(lerpf(84,164,heavy))
@@ -165,6 +177,11 @@ func paint(canvas,slam:Slam,now:float,at:Vector2,sign_text:String,tint:Color,dee
  canvas.draw_string_outline(canvas.display_font,base,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,int(size*.17),Color(INK,fade))
  canvas.draw_string_outline(canvas.display_font,base,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,int(size*.07),Color(tint,fade))
  canvas.draw_string(canvas.display_font,base,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(face.lerp(Color.WHITE,hit),fade))
+ if slam.why!="":
+  var long:float=canvas.display_font.get_string_size(slam.why,HORIZONTAL_ALIGNMENT_LEFT,-1,34).x
+  var under:=Vector2(-long*.5,size*.36+46)
+  canvas.draw_string_outline(canvas.display_font,under,slam.why,HORIZONTAL_ALIGNMENT_LEFT,-1,34,14,Color(INK,fade))
+  canvas.draw_string(canvas.display_font,under,slam.why,HORIZONTAL_ALIGNMENT_LEFT,-1,34,Color(words,fade))
  canvas.draw_set_transform(Vector2.ZERO)
 
 func ring(canvas,at:Vector2,tint:Color,hit:float,since:float,size:int):
