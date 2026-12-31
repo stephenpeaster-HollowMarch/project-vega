@@ -43,8 +43,10 @@ def write(a):
         on=np.clip((out+4)/8,0,1)*(u>0); a2=np.clip(dt+.5,0,1); glow=np.exp(-np.maximum(-dt,0)/(7*s))*.5*(dt<0)*np.clip((end+rim-u)/rim,0,1)
         na=np.maximum(a2,glow); nc=np.where(dt[...,None]>-.5,col,np.array([28,58,255.])); O=O*(1-on[...,None])+nc*on[...,None]; A=A*(1-on)+na*on
     os.makedirs(D+'done/'+p,exist_ok=True); cv2.imwrite(D+f'done/{p}/{i:03d}.png',np.dstack([O,A*255]).clip(0,255).astype(np.uint8),[cv2.IMWRITE_PNG_COMPRESSION,1]); return i
-if __name__=='__main__':
+def cut(names):
     with Pool(4) as Q:
-        for p in sys.argv[1:]:
+        for p in names:
             F=sorted(glob.glob(D+f'f/{p}/*.png')); R=dict(Q.map(one,[(p,i,f) for i,f in enumerate(F)])); good=[i for i,b in R.items() if b and not b['cut'] and b['thin']<.32]; L=[R[i]['len'] for i in good]; cut=[i for i,b in R.items() if b and b['cut']]
             J=[(p,i,f,R[i],float(np.interp(i,good,L)) if good else 0) for i,f in enumerate(F)]; list(Q.imap(write,J,chunksize=4)); print(p,'cut',len(cut),cut[:3],cut[-2:],'full length',round(float(np.median(L)),1) if L else None)
+
+if __name__=='__main__': cut(sys.argv[1:])

@@ -1,0 +1,40 @@
+{
+ "scene": "reference sheet: dreadnought-shield",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one sheet from the approved design",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "shield",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-side.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-back.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "One finished, professional character reference sheet of ONE character, laid out by a graphic designer: a clean model sheet on a plain very light grey background, wide format.\nThe character is exactly the one in the first picture, a single design, never changed: the Dreadnought in his second phase with his energy shield, a giant crimson red war robot full of bullet holes and scratches, two big curved golden horns and two small red fins between them, orange eyes and an orange face plate, a small bright green gem on the forehead, three glowing yellow chevrons on the chest, a golden spike on each shoulder plate, golden V trim under both knees, three grey toes on each foot. His RIGHT arm (at the left side of the picture when he faces us) ends in a torn stump, and ONE broad straight plasma sword, white hot with an orange red edge, grows straight out of it. His LEFT forearm lies sideways across the front of his body, a rusty gatling cannon at its end points to his right. A dark steel clamp with a round plate on this forearm holds ONE tall see-through blue energy shield with a thick pale cyan rim and glowing white bands that meet in one round white disc, the disc exactly on the clamp. The shield stands upright IN FRONT of his forearm and body like a wall. The second picture shows the same arm and the clamp without the shield, the third and fourth how he is built from the side and the back. Seen exactly from the side the shield is only a thin upright slab in front of him. Seen from the back his body hides most of it and only its edge looks out beside him. He has NO hands and NO fingers. Same design, same proportions, same colours and the same number of parts in every single drawing on the sheet.\nTOP HALF, the 360 degree view: FIVE large full figures side by side in one row, all exactly the same height, feet on one line, all standing upright in the same calm pose with the arms slightly away from the body: 1 from the front, 2 three-quarter from the front, 3 exactly from the side, 4 three-quarter from the back, 5 exactly from the back.\nBOTTOM LEFT, the poses: six smaller full figures in action, every one clearly different from the others, each with free space around it: crouching behind the shield while bullets spark off it; walking forward behind the shield; the sword raised high above his head, the shield in front of him; the sword smashed into the ground in front of him, the shield in front of him; a wide low swing with the sword in a deep lunge, the shield in front of him; pushing the shield forward with his whole weight.\nBOTTOM MIDDLE, the expressions: four heads in a row, large and close: calm with even orange eyes, furious with narrow blazing eyes, roaring with white hot eyes, looking over the upper edge of the shield.\nBOTTOM RIGHT, the signature details: five close-ups, each in its own thin framed box: the energy shield alone from the front, the clamp with its round plate on the forearm and the disc of the shield on it, the rusty cannon beside the left edge of the shield, the torn stump and how the plasma sword grows out of it, the head with its horns and the green gem.\nHand-drawn 2D anime style, cel shading with two to three flat steps of colour, bold dark ink outlines, the same soft light from the upper left everywhere, no cast shadows on the background. Nothing overlaps, nothing is cut off by the edge.\nThere is absolutely NO writing on the sheet: no title, no letters, no numbers, no labels, no arrows, no logo, no watermark."
+}

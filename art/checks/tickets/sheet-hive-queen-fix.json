@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: hive-queen",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one part corrected on the finished sheet",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "hive-queen",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://rfab-media.s3.us-east-1.amazonaws.com/images/generated/img_1798704951072_7447ee97_0.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is, every drawing, every position, every colour, the light background. Change ONLY ONE THING: in the last two small action poses of the second row at the bottom left (the screaming one and the one thrown back) the two huge scythe blades on her forearms are missing. Add them: on each forearm one huge curved scythe blade, purple with a glowing green edge, fixed at the wrist exactly as in the large figures at the top. After the change every full figure on the sheet has two scythe blades. No writing."
+}

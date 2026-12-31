@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: nyx",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one sheet from the approved design",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "nyx",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/sheet-front.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/sheet.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "One finished, professional character reference sheet of ONE character, laid out by a graphic designer: a clean model sheet on a plain very light grey background, wide format.\nThe character is exactly the one in the first picture, a single design, never changed: Nyx, an adult woman with light skin and teal eyes, long violet twin tails, black hair clips with cyan lights, a cropped translucent lilac jacket with a high collar and ribbed violet cuffs and hem, a solid opaque black one-piece suit up to a high neck with a glowing violet collar and glowing violet seams, a black buckle belt under the bust, a sheer violet skirt with a glowing hem, bare legs, tall black boots with glowing violet seams, buckles and platform soles, black fingerless gloves with a violet cuff. The first picture shows her from the front, the second her back. Her ONE weapon is a violet and black plasma cannon without a shoulder stock, with a rear handle, a round drum underneath, a carry handle on top and a twin rail barrel with glowing violet coils, as long as her torso and head together. In the top row her hands are empty. Same design, same proportions, same colours and the same number of parts in every single drawing on the sheet.\nTOP HALF, the 360 degree view: FIVE large full figures side by side in one row, all exactly the same height, feet on one line, all standing upright in the same calm pose with the arms slightly away from the body: 1 from the front, 2 three-quarter from the front, 3 exactly from the side, 4 three-quarter from the back, 5 exactly from the back.\nBOTTOM LEFT, the poses: six smaller full figures in action, every one clearly different from the others, each with free space around it: running with the cannon at her right hip in both hands; standing and firing forward from her right hip with one hand on the rear handle and one on the carry handle; turning with flying twin tails, the cannon at her hip; kneeling with the cannon at her right hip; cheering with one arm raised and the cannon hanging from the other hand by its carry handle; resting with the back end of the cannon on the ground, the muzzle up and her hand on the carry handle.\nBOTTOM MIDDLE, the expressions: four heads in a row, large and close: a cool half smile, determined and focused, shouting a battle cry, laughing happily.\nBOTTOM RIGHT, the signature details: five close-ups, each in its own thin framed box: the plasma cannon alone from the side, the hair clip with its cyan lights, the glowing collar of the suit, the glove with its violet cuff, the platform boot with its glowing seams.\nHand-drawn 2D anime style, cel shading with two to three flat steps of colour, bold dark ink outlines, the same soft light from the upper left everywhere, no cast shadows on the background. Nothing overlaps, nothing is cut off by the edge.\nThere is absolutely NO writing on the sheet: no title, no letters, no numbers, no labels, no arrows, no logo, no watermark."
+}

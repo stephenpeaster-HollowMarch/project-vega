@@ -1,0 +1,35 @@
+{
+ "scene": "reference sheet: dreadnought-phase1",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one sheet from the approved design",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "phase1",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase1.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p1-side.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p1-back.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "One finished, professional character reference sheet of ONE character, laid out by a graphic designer: a clean model sheet on a plain very light grey background, wide format.\nThe character is exactly the one in the first picture, a single design, never changed: the Dreadnought in his first phase, a giant crimson red war robot with broad shoulders and thick legs, two big curved golden horns and two small red fins between them, orange eyes and an orange face plate, a small bright green gem on the forehead, three glowing yellow chevrons on the chest, a golden spike and one small orange light on each shoulder plate, golden V trim under both knees, three grey toes on each foot. BOTH arms are built the same: shoulder plate, upper arm, grey elbow disc, red forearm with a red pod on its outer side, a round red collar, and at the end one grey gatling cannon with a full ring of dark holes. He has NO hands, NO fingers, no sword and no shield. The second picture shows him from the side, the third from the back. Same design, same proportions, same colours and the same number of parts in every single drawing on the sheet.\nTOP HALF, the 360 degree view: FIVE large full figures side by side in one row, all exactly the same height, feet on one line, all standing upright in the same calm pose with the arms slightly away from the body: 1 from the front, 2 three-quarter from the front, 3 exactly from the side, 4 three-quarter from the back, 5 exactly from the back.\nBOTTOM LEFT, the poses: six smaller full figures in action, every one clearly different from the others, each with free space around it: stamping forward; firing both cannons forward; one cannon raised to the sky; both cannons stretched out to the two sides; leaning forward with lowered horns like a bull; thrown back by a hit with one foot off the ground.\nBOTTOM MIDDLE, the expressions: four heads in a row, large and close: calm with even orange eyes, furious with narrow blazing eyes, charging a visor laser with white hot eyes, switched off with dark eyes.\nBOTTOM RIGHT, the signature details: five close-ups, each in its own thin framed box: the head with its horns and the green gem, the gatling cannon seen into its ring of holes, the shoulder plate with its golden spike, the red forearm with its pod and the grey elbow disc, the foot with its three toes.\nHand-drawn 2D anime style, cel shading with two to three flat steps of colour, bold dark ink outlines, the same soft light from the upper left everywhere, no cast shadows on the background. Nothing overlaps, nothing is cut off by the edge.\nThere is absolutely NO writing on the sheet: no title, no letters, no numbers, no labels, no arrows, no logo, no watermark."
+}

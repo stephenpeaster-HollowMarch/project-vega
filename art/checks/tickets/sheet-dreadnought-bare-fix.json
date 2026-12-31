@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: dreadnought-bare",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one figure added to the finished sheet",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is, every drawing, every position, every colour, the light background. Change ONLY ONE THING: in the top row there is an empty space between the third figure (from the side) and the last figure (from the back). Draw one more full figure of the same robot into this empty space, same height, feet on the same line, seen three-quarter from the back, turned a little to the left: his back with the grey spine, both golden horns from behind, no face. His arm at the RIGHT side of the picture ends in the torn stump with ONE straight plasma sword growing out of it, pointing down to the lower right, exactly as in the last figure. His arm at the LEFT side of the picture ends in the grey gatling cannon, exactly as in the last figure. No hands, no shield. It touches no other figure. No writing."
+}

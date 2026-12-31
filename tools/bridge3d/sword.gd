@@ -24,6 +24,16 @@ var last:=-1.0
 var held:=false
 var forward:=0.0 # 0 at his place, 1 at the front line
 var aside:=0.0 # metres toward the lane he strikes
+# HE KEEPS HIS SHIELD ON while he strikes, and once it is broken the empty clamp
+# stays on his arm (Stephen, December 30, number 116 and 126). Same lengths and
+# the blow on the same picture as in the old films, so no rule changes.
+static var armed:=false
+const WITH_SHIELD:={"chop":"chops","sweep":"sweeps","charge":"march","wait":"guard"}
+const WITH_CLAMP:={"chop":"chopc","sweep":"sweepc","charge":"chargec","wait":"waitc"}
+func dressed(b,name:String)->String:
+ if not armed or not b.warded: return name
+ return (WITH_SHIELD if b.ward==Battle.Ward.UP else WITH_CLAMP).get(name,name)
+func strikes(name:String,kind:String)->bool: return name==kind or name==WITH_SHIELD[kind] or name==WITH_CLAMP[kind]
 # Chop and charge land in the middle of the troops: he lunges right into them,
 # the blade lies over them, blade and bodies stand still for a blink, the nearest
 # fly first, and the camera glances over so she and the blow are both in view.
@@ -83,7 +93,7 @@ func prepare(b):
   if players.has(name): continue
   var player:=VideoStreamPlayer.new()
   player.stream=load("res://stage/sword_%s.ogv"%name)
-  player.loop=name in ["wait","charge","guard","march"]
+  player.loop=name in ["wait","charge","guard","march","waitc","chargec"]
   player.volume_db=-80
   player.modulate=Color(1,1,1,0)
   player.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -136,9 +146,10 @@ func length(name:String)->float: return clips[name].frames/RATE
 # With the shield he rises on another film, and has four more.
 const SHIELDED:=["rise2","guard","march","chop","sweep","charge","wait","lift","drop","shatter"]
 const PLAIN:=["rise","wait","chop","sweep","charge"]
-func needed(b)->Array: return SHIELDED if b.warded else PLAIN
+const ARMED:=["rise2","guard","march","chops","sweeps","shatter","waitc","chopc","sweepc","chargec"]
+func needed(b)->Array: return (ARMED if armed else SHIELDED) if b.warded else PLAIN
 
-func behind_shield(b)->bool: return b.warded and shown in ["guard","march"]
+func behind_shield(b)->bool: return b.warded and shown in ["guard","march","chops","sweeps"]
 var at_feet:=Vector3.ZERO
 var tall_now:=1.0
 
@@ -151,7 +162,7 @@ func ward_film(b)->Array:
  if b.ward==Battle.Ward.BROKEN and not b.duels: # there the film showed it already
   var since:float=Battle.SIGHTS_OUT+b.time-b.ward_at
   if since<length("shatter")-.06: return ["shatter",since]
- if b.ward==Battle.Ward.UP:
+ if b.ward==Battle.Ward.UP and not armed:
   if b.special_on:
    if b.special.phase==b.special.Phase.WARNING and warned_for(b)<length("drop"): return ["drop",warned_for(b)]
   elif b.shield_held(): return ["march" if b.boss_y<Battle.LINE-1 else "guard",-1.0]
@@ -161,12 +172,15 @@ func warned_for(b)->float: return (b.special.warned-b.special.ticks_left)/60.0
 
 # Which film, and where in it. A place of -1 means it simply runs.
 func choose(b)->Array:
+ var pick:=plain_choice(b)
+ return [dressed(b,pick[0]),pick[1]]
+func plain_choice(b)->Array:
  var gone:float=b.down_for()
  var lowered:=0.0
  if b.warded:
   var film:=ward_film(b)
   if not film.is_empty(): return film
-  if b.ward==Battle.Ward.UP: lowered=length("drop")
+  if b.ward==Battle.Ward.UP and not armed: lowered=length("drop")
  elif gone<length("rise")-.06: return ["rise",gone]
  var cycle=b.special
  if b.special_on and cycle and cycle.phase==cycle.Phase.WARNING:
@@ -254,7 +268,7 @@ func show(b,at:Vector3,tall:float):
  paint.set_shader_parameter("film",film)
  paint.set_shader_parameter("plain",film)
  var c:Dictionary=clips[shown]
- paint.set_shader_parameter("dust",1.0 if lands and shown=="chop" else 0.0)
+ paint.set_shader_parameter("dust",1.0 if lands and strikes(shown,"chop") else 0.0)
  paint.set_shader_parameter("box",Vector4(c.left*tall,(c.top-c.high)*tall,c.wide*tall,c.high*tall))
  paint.set_shader_parameter("burn",maxf(0,1-b.down_for()/.22)*.9)
  quad.position=at
@@ -266,4 +280,4 @@ func show(b,at:Vector3,tall:float):
   edge_paint.set_shader_parameter("plain",film)
   edge_paint.set_shader_parameter("box",paint.get_shader_parameter("box"))
   edge_paint.set_shader_parameter("over",over)
-  edge_paint.set_shader_parameter("dust",1.0 if shown=="chop" else 0.0)
+  edge_paint.set_shader_parameter("dust",1.0 if strikes(shown,"chop") else 0.0)

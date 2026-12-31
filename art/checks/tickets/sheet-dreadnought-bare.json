@@ -1,0 +1,35 @@
+{
+ "scene": "reference sheet: dreadnought-bare",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one sheet from the approved design",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-side.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-back.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "One finished, professional character reference sheet of ONE character, laid out by a graphic designer: a clean model sheet on a plain very light grey background, wide format.\nThe character is exactly the one in the first picture, a single design, never changed: the Dreadnought in his second phase after his shield is broken, a giant crimson red war robot full of bullet holes and scratches, two big curved golden horns and two small red fins between them, orange eyes and an orange face plate, a small bright green gem on the forehead, three glowing yellow chevrons on the chest, a golden spike on each shoulder plate, golden V trim under both knees, three grey toes on each foot. His RIGHT arm (at the left side of the picture when he faces us) ends behind a round red collar in a torn metal stump with loose wires, and ONE broad straight plasma sword, white hot with an orange red edge, grows straight out of the stump. His LEFT arm is whole: red forearm with its pod, a dark steel clamp round the forearm with one round flat grey plate, a round red collar and at the end one rusty six-barreled gatling cannon without lights. He has NO hands, NO fingers and no shield. The second picture shows him from the side, the third from the back. Same design, same proportions, same colours and the same number of parts in every single drawing on the sheet.\nTOP HALF, the 360 degree view: FIVE large full figures side by side in one row, all exactly the same height, feet on one line, all standing upright in the same calm pose with the arms slightly away from the body: 1 from the front, 2 three-quarter from the front, 3 exactly from the side, 4 three-quarter from the back, 5 exactly from the back.\nBOTTOM LEFT, the poses: six smaller full figures in action, every one clearly different from the others, each with free space around it: the plasma sword raised high above his head; the sword smashed into the ground in front of him; a wide low swing with the sword to the side in a deep lunge; running forward with the sword dragging beside him; standing ready with the sword pointing down; down on one knee, leaning on the sword.\nBOTTOM MIDDLE, the expressions: four heads in a row, large and close: calm with even orange eyes, furious with narrow blazing eyes, roaring with white hot eyes, switched off with dark eyes.\nBOTTOM RIGHT, the signature details: five close-ups, each in its own thin framed box: the torn stump and how the plasma sword grows out of it, the clamp with its round plate on the forearm, the rusty gatling cannon, the head with its horns and the green gem, the scratched chest with the three chevrons.\nHand-drawn 2D anime style, cel shading with two to three flat steps of colour, bold dark ink outlines, the same soft light from the upper left everywhere, no cast shadows on the background. Nothing overlaps, nothing is cut off by the edge.\nThere is absolutely NO writing on the sheet: no title, no letters, no numbers, no labels, no arrows, no logo, no watermark."
+}

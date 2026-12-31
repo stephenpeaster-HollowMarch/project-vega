@@ -75,5 +75,20 @@
  },
  "reference sheet: back-mortar": {
   "back-mortar": ""
+ },
+ "reference sheet: vega": {
+  "vega": ""
+ },
+ "reference sheet: nyx": {
+  "nyx": ""
+ },
+ "reference sheet: dreadnought-phase1": {
+  "dreadnought": "phase1"
+ },
+ "reference sheet: dreadnought-bare": {
+  "dreadnought": "bare"
+ },
+ "reference sheet: dreadnought-shield": {
+  "dreadnought": "shield"
  }
 }

@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: vega",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one sheet from the approved design",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/master.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "One finished, professional character reference sheet of ONE character, laid out by a graphic designer: a clean model sheet on a plain very light grey background, wide format.\nThe character is exactly the one in the first picture, a single design, never changed: Vega, an adult woman of 30 with warm brown skin and amber eyes, silver white tousled hair with ONE thick braid with gold bands, gold hoop earrings, a black headset with orange light, a cropped orange bomber jacket of see-through MESH with black ribbed collar, cuffs and hem and two black chevrons on each sleeve, an opaque black crop top, black shorts, a black belt with a gold buckle and pouches, bare thighs without straps, tall black lace-up boots to just below the knee with gold buckles and chunky heels, black fingerless gloves. The first picture is her master picture, the second shows her back, her sides and her weapon. Her ONE weapon is a short chunky black cannon with gold trim, an open shoulder stock, a pistol grip underneath, orange vents and a wide round orange muzzle, as long as her torso and head together. In the top row her hands are empty. Same design, same proportions, same colours and the same number of parts in every single drawing on the sheet.\nTOP HALF, the 360 degree view: FIVE large full figures side by side in one row, all exactly the same height, feet on one line, all standing upright in the same calm pose with the arms slightly away from the body: 1 from the front, 2 three-quarter from the front, 3 exactly from the side, 4 three-quarter from the back, 5 exactly from the back.\nBOTTOM LEFT, the poses: six smaller full figures in action, every one clearly different from the others, each with free space around it: running with the cannon in both hands; standing and firing forward with the right hand on the pistol grip and the left hand under the front; kneeling and aiming; the cannon carried over her shoulder with one hand on the grip; a small jump of joy with one fist raised and the cannon in the other hand; resting with the stock of the cannon on the ground, the muzzle up and one hand round its body.\nBOTTOM MIDDLE, the expressions: four heads in a row, large and close: a confident smile, determined and focused, shouting a battle cry, laughing happily.\nBOTTOM RIGHT, the signature details: five close-ups, each in its own thin framed box: the cannon alone from the side, the headset with its orange light and the hoop earring, the thick braid with its gold bands, the mesh sleeve with the two black chevrons, the laced boot with its gold buckles.\nHand-drawn 2D anime style, cel shading with two to three flat steps of colour, bold dark ink outlines, the same soft light from the upper left everywhere, no cast shadows on the background. Nothing overlaps, nothing is cut off by the edge.\nThere is absolutely NO writing on the sheet: no title, no letters, no numbers, no labels, no arrows, no logo, no watermark."
+}

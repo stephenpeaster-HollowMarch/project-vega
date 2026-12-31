@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: vega",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one part corrected on the finished sheet",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://rfab-media.s3.us-east-1.amazonaws.com/images/generated/img_1798705338080_bed7341e_0.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is, every drawing, every position, every colour, the light background. Change ONLY TWO SMALL THINGS. 1: in the small action poses at the bottom left remove every strap around her thighs and every knee pad, her thighs and knees are bare. 2: in the third and the fourth of the four faces the black headset with the round orange light and the thin microphone is missing: add it at the same ear exactly as in the first face. No writing."
+}
