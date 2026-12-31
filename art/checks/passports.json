@@ -80,9 +80,9 @@
   "sheet": "art/characters/soldier/sheet.jpg",
   "items": [
    "Royal blue plates over a dark grey body, big round shoulder plates with a screw.",
-   "Blue helmet with two short pointed horns, glowing yellow V visor, small round grey hatch on the forehead. No human face.",
-   "Dark grey hands with fingers, blue boots with dark soles. All soldiers the same size and look.",
-   "One blocky dark grey rifle with bright cyan strips, held by the grip and under the barrel, or flying loose if he was hit. Never a second weapon."
+   "Blue helmet with two short pointed horns. From the front a glowing yellow V visor and a small grey hatch on the forehead. No human face.",
+   "Two arms and two legs. Dark grey hands with fingers where hands are seen. Blue boots with dark soles. All soldiers the same size and look.",
+   "A rifle is only seen if it is held right: grip and under the barrel, dark grey with cyan strips, pointing at the enemy, or flying loose if he was hit. From behind his body may hide it completely. Never a second weapon."
   ],
   "approved": false,
   "said": null,

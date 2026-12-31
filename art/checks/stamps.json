@@ -111,5 +111,20 @@
   ],
   "file": "image2-shield-arm.jpg",
   "at": "2026-12-31 01:53"
+ },
+ "021a7c7940921e64e5501f2b1ebbe2f83295cb2c4beeb332ac4ff91842a230bf": {
+  "ticket": "soldier-back-2",
+  "small": [
+   "soldier 3: Two arms and two legs are present with fingered grey front hands, but enlarged the rear elbows look like blunt stumps and the left one is cramped.",
+   "set 1: Height, horns, shoulder screws, belt and leg shapes agree across the two views, with only the ankle and heel colouring drifting from blue to grey."
+  ],
+  "file": "soldier-both.jpg",
+  "at": "2026-12-31 02:01"
+ },
+ "eac30f564faab8d6c32199d0bb4cf0277c81f44b05321bd089d913d3ac5d1e96": {
+  "ticket": "film-win-start",
+  "small": [],
+  "file": "w1.jpg",
+  "at": "2026-12-31 02:01"
  }
 }

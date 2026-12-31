@@ -13,7 +13,10 @@ for i,(sx,sy) in enumerate(seeds):
     u=(seeds[i]-D)/max(np.hypot(*(seeds[i]-D)),1); ex,ey=xx-sx,yy-sy; v=ex*ex+ey*ey; m=v<best; best[m]=v[m]; cell[m]=i
 cell[al<.4]=-1
 base=Image.fromarray(b.clip(0,255).astype(np.uint8)).convert('RGBA'); K=1
-solid=np.clip(al*(1-g)+al*g*.62,0,1); tone=c*(1-g[...,None])+g[...,None]*(c*.70+np.array([70,120,160.])*.30)
+step=((xx+yy*.6)//(size*.055)%3==0)[...,None]
+flat=np.where(step,np.array([176,222,250.]),np.array([112,176,232.]))
+bright=(c.min(2)>205)&(g>.3); gg=np.where(bright,0,g)
+solid=np.clip(al*(1-gg)+al*gg*.50,0,1); tone=c*(1-gg[...,None])+gg[...,None]*flat
 rgba=np.dstack([tone.clip(0,255),solid*255]).astype(np.uint8); pieces=[]
 for q in np.unique(cell):
     if q<0: continue
@@ -26,8 +29,10 @@ for q in np.unique(cell):
 for near,p,mid,u,dist in sorted(pieces,key=lambda v:v[0]):
     grow=1+far*(.15+.85*near**2); im=Image.fromarray(p,'RGBA'); im=im.resize((max(2,round(im.width*grow)),max(2,round(im.height*grow))),1).rotate(rng.uniform(-75,75)*far,expand=True,resample=Image.BICUBIC)
     go=D+u*(dist*(1+1.05*far)+far*size*(.08+.16*near))+np.array([0,far*size*.02]); pos=(round(ox+go[0]-im.width/2),round(oy+go[1]-im.height/2))
-    face=(ox+512*k,oy+262*k); m2=(pos[0]+im.width/2,pos[1]+im.height/2)
-    if abs(m2[0]-face[0])<.13*size+im.width*.42 and abs(m2[1]-face[1])<.09*size+im.height*.42: continue   # his face stays free
+    m2=(pos[0]+im.width/2,pos[1]+im.height/2); skip=False
+    for fx,fy,rx,ry in ((512,262,.085,.085),(345,600,.085,.085),(665,470,.10,.10),(505,425,.07,.05)):
+        if abs(m2[0]-(ox+fx*k))<rx*size+im.width*.40 and abs(m2[1]-(oy+fy*k))<ry*size+im.height*.40: skip=True
+    if skip: continue   # face, mouth of the cannon, clamp and chest marks stay free
     im.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(.9)))
     L=Image.new('RGBA',(W,H)); L.paste(im,pos); base.alpha_composite(L)
 # small sparks of glass
@@ -35,10 +40,11 @@ d=ImageDraw.Draw(base)
 for i in range(90):
     t=rng.uniform(-np.pi,np.pi); q=size*(.06+.55*far*rng.random()**.6); s=rng.uniform(3,13); X,Y=ox+D[0]+np.cos(t)*q*1.05,oy+D[1]+np.sin(t)*q; w=rng.uniform(0,6.28)
     d.polygon([(X+np.cos(w+j)*s*f,Y+np.sin(w+j)*s*f) for j,f in ((0,1),(1.7,.45),(3.1,.9),(4.6,.4))],fill=(214,246,255,255),outline=(44,120,190,255))
-# the flash on the clamp, in drawn steps
-X,Y=ox+640*size/1024,oy+508*size/1024
-for rad,col in ((.082,(120,214,255,110)),(.058,(190,240,255,190)),(.034,(255,255,255,255))):
-    L=Image.new('RGBA',(W*2,H*2)); e=ImageDraw.Draw(L); n=11; pts=[]
-    for i in range(n*2): R=size*rad*(1.55 if i%2==0 else .72)*(1+.25*np.sin(i*2.7)); pts.append((2*(X+np.cos(i*np.pi/n+.2)*R),2*(Y+np.sin(i*np.pi/n+.2)*R)))
-    e.polygon(pts,fill=col); base.alpha_composite(L.resize((W,H),1))
+# the flash: spikes that shoot out round the clamp plate, the plate itself stays free
+X,Y=ox+665*size/1024,oy+470*size/1024; L=Image.new('RGBA',(W*2,H*2)); e=ImageDraw.Draw(L); n=13
+for i in range(n):
+    q=i*2*np.pi/n+.16; r0=size*.088; r1=size*(.150+.055*((i*7)%5)/4); w=.085
+    P=lambda R,A:(2*(X+np.cos(A)*R),2*(Y+np.sin(A)*R))
+    e.polygon([P(r0,q-w),P(r1,q),P(r0,q+w)],fill=(255,255,255,255),outline=(60,150,214,255),width=5)
+base.alpha_composite(L.resize((W,H),1))
 base.convert('RGB').save(a[2],quality=95)
