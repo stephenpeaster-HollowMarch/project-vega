@@ -133,7 +133,7 @@ void fragment() {
    vec2 q = vec2(UV.x * 26.0, p.y * 2.6);
    float since = (cut.z - UV.x) * 1.3 + cut.w;
    float n = mist(q * 1.3) * 0.6 + mist(q * 3.1) * 0.4;
-   float reach = abs(p.y) + (n - 0.5) * 0.75;
+   float reach = abs(p.y) + (n - 0.5) * 0.75 + smoothstep(0.93, 1.0, UV.x) * 0.8; // torn where it stopped, too
    float w = max(fwidth(p.y) * 1.6, 0.0005);
    float char_ = (1.0 - smoothstep(0.80 - w, 0.80 + w, reach)) * step(UV.x, cut.z);
    float soot = (1.0 - smoothstep(0.62 - w, 0.62 + w, reach));

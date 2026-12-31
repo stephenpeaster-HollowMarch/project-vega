@@ -518,7 +518,8 @@ func step(b)->bool:
   for zone in zones:
    var r:Rect2=zone.rect
    if kind=="laser" and keen:
-    r.position.x=clampf(lerpf(hunt_from,hunt_to,progress)-19,LEFT,LEFT+WIDTH-38)
+    # Its front edge is what counts: it never reaches past the place where it stops.
+    r.position.x=clampf(lerpf(hunt_from,hunt_to,progress)-(38 if hunt_to>hunt_from else 0),LEFT,LEFT+WIDTH-38)
     r.size.x=38
    elif kind=="laser":
     r.position.x=LEFT+progress*(WIDTH-38)

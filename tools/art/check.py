@@ -4,7 +4,9 @@
   check.py crops  <file> <id> <out>    one picture: each risky place enlarged, beside the approved view
   check.py brief  <file> <id>          the text for the fresh reviewer
   check.py pass   <file> <id> <answer.json>
-  check.py game   <file> <why>         only for pictures taken from the running game
+  check.py frames <video> <folder> [from to every x y w h]   every picture of an animation, enlarged, on sheets of six
+  check.py gamebrief <file> <folder>   the text for the fresh reviewer of a picture or video of the running game
+  check.py game   <file> <why> <answer.json>   pictures and videos of the running game: only with the reviewer's answer
   check.py his    <file>               only for a file of the package Stephen gave (art/guide), unchanged
   check.py modelbrief <file> <hold>    the reviewer's text for a plain photograph of the 3D model, then
   check.py model  <file> <answer.json>"""
@@ -25,7 +27,35 @@ def stamp(f, e):
     b = load('stamps.json') if os.path.exists(at('stamps.json')) else {}
     b[hashlib.sha256(open(f, 'rb').read()).hexdigest()] = dict(e, file=os.path.basename(f), at=time.strftime('%Y-%m-%d %H:%M')); json.dump(b, open(at('stamps.json'), 'w'), indent=1); print('stamped', os.path.basename(f))
 def main(a):
-    if a[0] == 'game': return stamp(a[1], {'game': ' '.join(a[2:]) or sys.exit('say which build and which moment')})
+    if a[0] == 'frames':
+        import cv2, numpy as np
+        os.makedirs(a[2], exist_ok=True); v = cv2.VideoCapture(a[1]); n = [int(x) for x in a[3:]] + [0, 10 ** 9, 1, 0, 0, 0, 0][len(a) - 3:]; k = 0; row = []; page = 0
+        def out():
+            nonlocal row, page
+            if row: cv2.imwrite(os.path.join(a[2], 'sheet_%02d.jpg' % page), np.vstack([np.hstack((row + [np.zeros_like(row[0])] * 6)[i:i + 3]) for i in (0, 3)]), [1, 92]); page += 1; row = []
+        while True:
+            ok, f = v.read()
+            if not ok or k > n[1]: break
+            if k >= n[0] and (k - n[0]) % n[2] == 0:
+                f = f[n[4]:n[4] + n[6], n[3]:n[3] + n[5]] if n[5] else f; s = 640 / f.shape[1]; f = cv2.resize(f, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC); cv2.putText(f, str(k), (8, 34), 0, 1.1, (0, 255, 255), 3); row.append(f)
+                if len(row) == 6: out()
+            k += 1
+        out(); return print(page, 'sheets')
+    if a[0] == 'gamebrief':
+        return print('''You check a new animation or picture of a game that you did not make. Its maker already missed a robot with no lower leg while it stood up. Assume there is another fault like that and hunt for it. Players will see it at once.
+The file: %s. Open EVERY sheet in %s (each picture carries its number). Look at each single picture, not at the sheet as a whole.
+For every picture: count arms, legs, FEET, hands, horns, weapons of each figure that is new. Follow each limb from the body to its end. Follow the outline all the way round: cut lines, straight edges where nothing is straight, holes, halos, doubled parts, parts that float, bits of an old background, parts that change size or sharpness from one picture to the next. Does anything jump, slide or pop between two pictures? Does dust, smoke or light sit exactly where something could be missing? Say so.
+Answer only with JSON:
+{"pictures": how many you opened, "limbs": "what you counted, with picture numbers", "edges": "what the outlines look like, with numbers", "motion": "jumps, slides, pops, with numbers", "covered": "what is hidden behind effects, with numbers", "strange": ["the three strangest things, always three"], "faults": [{"pictures": "12 to 18", "what": "", "grade": "fatal, visible or small"}]}''' % (a[1], a[2]))
+    if a[0] == 'game':
+        if len(a) < 4 or not a[-1].endswith('.json'): sys.exit('refused: check.py game <file> "<which build, which moment>" <answer.json of the fresh reviewer>. See frames and gamebrief.')
+        r = json.load(open(a[-1])); art = str(r.get('art', ''))
+        if not (art.startswith(('nothing new drawn', 'generated:')) or art.startswith('cut and paste, his yes:') and len(art) > 40): sys.exit('refused: add "art" to the answer: "nothing new drawn", "generated: by which model or by whom", or "cut and paste, his yes: his own words"')
+        if not isinstance(r.get('pictures'), int) or r['pictures'] < 1 or min(len(str(r.get(k, ''))) for k in ('limbs', 'edges', 'motion', 'covered')) < 15 or len(r.get('strange') or []) != 3: sys.exit('refused: the review is not answered')
+        bad = [f for f in r.get('faults') or [] if f.get('grade') != 'small']
+        if bad: sys.exit('refused, mend it or tell him first:\n ' + '\n '.join('%s %s: %s' % (f.get('grade'), f.get('pictures'), f.get('what')) for f in bad))
+        small = ['%s: %s' % (f.get('pictures'), f.get('what')) for f in r.get('faults') or []]; stamp(a[1], {'game': ' '.join(a[2:-1]), 'art': art, 'small': small})
+        return print('TELL HIM these small faults:\n ' + '\n '.join(small) if small else 'no small faults')
     if a[0] == 'his':
         mine, folder = open(a[1], 'rb').read(), os.path.join(ROOT, 'art/guide')
         for d in ('evidence', 'guides'):

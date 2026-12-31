@@ -653,13 +653,15 @@ They are also in `prompts/`, one file each. Numbers 1 and 6 are close to what I 
 6. **Do all references say the same?** Crop or paint over in grey what is wrong. The picture beats the word.
 7. **Look for "keep".** Does it keep the very thing that must change?
 8. **Three references:** first where everything is, second how it looks, third the difficult part. For each: take this, ignore that.
-9. **Hard objects are painted once and laid on in code.**
+9. **NEW ART IS ALWAYS GENERATED** (Stephen, December 31, stands above everything here). No cutting, pasting, turning, bending, cloning or patching of drawings to make a new pose, a picture in between, a missing part or a new side, unless he says yes to that one case. (The older advice "hard objects are painted once and laid on in code" and the pasting in number 15 now need his yes.)
+   **THE WHOLE REFERENCE SHEET goes along with every order, every single time,** besides the approved view of this side and the close-ups.
 
 **After it comes**
 10. **ONE picture. Look. Then the next.** Never five at once.
 11. **Look as if somebody else had made it.** What carries it? What touches it? What is behind the middle? Three strange things.
 12. **Fresh reviewer,** with the enlarged parts beside the approved view. He describes first, then he learns what it should be.
-13. **Fatal: never goes out. Visible: repaired. Small: tell him.**
+    **An animation: EVERY picture of it, enlarged.** Count arms, legs, feet, hands, weapons in each. Follow every outline: cut lines, holes, floating parts. Look hardest where dust, smoke or light sits.
+13. **A known fault is mended or told, never covered up. Fatal: never goes out. Visible: repaired. Small: tell him.**
 14. **Pose or hold wrong: new guide. One part wrong: edit, ONE change.**
 15. **Three tries, then another METHOD,** not other words. **One small thing wrong on a big sheet:** cut that ONE drawing out, enlarge it to a square of 1024, give a right drawing as the second picture, say which side of the PICTURE, then paste it back (Vega's headset, December 31: wrong three times on the sheet, right at once alone).
 

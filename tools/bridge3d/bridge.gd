@@ -1152,6 +1152,7 @@ var siege:RefCounted
 func mark_dangers(b:Battle):
  danger.begin()
  if b.result=="" and b.boss>0 and b.special_on and (b.stage!=0 or b.swords()): mark_special(b)
+ if b.result=="" and b.boss>0 and b.special_on and b.stage==0 and b.special.keen and b.special.kind=="laser": mark_hunt(b)
  if b.result=="":
   for shell in b.foes.shells:
    var f:float=clampf((b.time-shell.fired)/Battle.Foes.SHELL_TIME,0,1)
@@ -1181,6 +1182,22 @@ func mark_dangers(b:Battle):
  danger.finish()
  barrier.sync(b.obstacle,b.time,Battle.depth(row))
 
+# The great laser runs after her: red is what it still has to cross, right to where it stops.
+func mark_hunt(b:Battle):
+ var cycle=b.special
+ var go:float=0.0 if cycle.phase==cycle.Phase.WARNING else cycle.striking() if cycle.phase==cycle.Phase.ACTIVE else 1.0
+ if cycle.phase==cycle.Phase.RECOVERY: return
+ var ends:=[siege.hunt_x(cycle,go),siege.hunt_x(cycle,1)]
+ ends[0]-=signf(ends[1]-siege.hunt_x(cycle,0))*40*Battle.ACROSS # the beam itself
+ var left:float=minf(ends[0],ends[1])
+ var right:float=maxf(ends[0],ends[1])
+ # A hair wider than the rules at the end where it stops.
+ if ends[1]>ends[0]: right+=.3
+ else: left-=.3
+ var top:=world(270,maxf(440.0,boss_row-10)).z
+ var near:=Battle.depth(812)+4
+ danger.add(Vector3((left+right)*.5,0,(top+near)*.5),Vector2((right-left)*.5,(near-top)*.5),cycle.warning() if cycle.phase==cycle.Phase.WARNING else 1.0,true,b.time)
+
 # Where the next blow falls, and the safe place beside it.
 func mark_special(b:Battle):
  var cycle=b.special
@@ -1204,14 +1221,6 @@ func mark_special(b:Battle):
    for zone in cycle.zones:
     var r:Rect2=zone.rect
     danger.add(Vector3((r.get_center().x-270)*STRAFE,0,(top+near+4)*.5),Vector2(r.size.x*.5*STRAFE,(near+4-top)*.5),f,true,b.time)
-  "laser" when cycle.keen:
-   var from:float=minf(cycle.hunt_from,cycle.hunt_to)
-   var wide:float=absf(cycle.hunt_to-cycle.hunt_from)
-   # At the rail on her side it reaches all the way out.
-   var left:float=(from-276)*STRAFE if from>cycle.LEFT+1 else -13.2
-   var right:float=(from+wide-264)*STRAFE if from+wide<cycle.LEFT+cycle.WIDTH-1 else 13.2
-   var top:=world(270,maxf(440.0,boss_row-10)).z
-   danger.add(Vector3((left+right)*.5,0,(top+near+4)*.5),Vector2((right-left)*.5,(near+4-top)*.5),f,true,b.time)
   "laser","scythe","magnet","sweep":
    var r:Rect2=cycle.zones[0].rect
    var ahead:bool=cycle.safe_y<r.position.y
@@ -2244,12 +2253,15 @@ func sync_threats(b:Battle):
  for i in range(used[1],runners.size()): runners[i].root.hide()
  var showing:=not b.powers.offers.is_empty() and b.since_row()>=Battle.GATE_FROM-GATES_COME
  if showing: unfold(b)
+ if not showing: roll_on(b)
  for i in 3:
-  gates[i].visible=showing
-  if not showing: continue
+  if not showing: break
+  gates[i].visible=true
   gate_paints[i].set_shader_parameter("tint",Battle.Powers.LIST[b.powers.offers[i]].tint if b.can_pay(i) else Color("9599a6"))
   gate_paints[i].set_shader_parameter("clock",b.time)
-  gate_paints[i].set_shader_parameter("strength",lerpf(.42,1,gate_lit[i])*(.34 if not b.can_pay(i) else 1.25 if i==b.lane else .62))
+  gate_glow[i]=lerpf(.42,1,gate_lit[i])*(.34 if not b.can_pay(i) else 1.25 if i==b.lane else .62)
+  gate_paints[i].set_shader_parameter("strength",gate_glow[i])
+  gates_were=b.time
  wall.sync(foe_world(270,Battle.Powers.WALL_Y+6),b.powers.wall/maxf(1,Battle.Powers.WALL_HP*b.powers.count(Battle.Powers.BARRICADE)),wall_hits(b),b.time)
 
 # Where raiders push against the barricade: place, height, force and how far the
@@ -2266,6 +2278,29 @@ func wall_hits(b:Battle)->PackedVector4Array:
   hits.append(Vector4(spot.x,spot.y+1.6+.5*sin(id*2.4),1.0-.5*beat,beat))
   if hits.size()==6: break
  return hits
+
+# They go right through it (Stephen, December 31, 169: "you should see them normally until
+# they are passing through and then on the other side the natural light of the color of
+# gate they are behind would apply a filter"). The gates do not stop at her: they roll on
+# over her and the whole squad and out past the camera. Whoever is behind the glass is
+# seen through it, in its colour, row after row.
+var gate_glow:=[1.0,1.0,1.0]
+var gates_were:=-10.0 # the last moment they stood before her
+const GATES_OUT:=1.8
+func roll_on(b:Battle):
+ var gone:float=b.time-gates_were
+ var on:bool=gone>=0 and gone<GATES_OUT and b.result==""
+ var from:float=world(270,742).z
+ var z:=from+8.0*gone+6.5*gone*gone
+ var near:=cam.global_position.z
+ on=on and z<near-.6
+ for i in 3:
+  gates[i].visible=on
+  if not on: continue
+  var side:=i-1
+  gates[i].transform=Transform3D(Basis(),Vector3(side*(ROAD_HALF+BELT_WIDTH*.5),0,z))
+  gate_paints[i].set_shader_parameter("clock",b.time)
+  gate_paints[i].set_shader_parameter("strength",gate_glow[i]*lerpf(1,1.35,smoothstep(0,.25,gone))*(1-smoothstep(near-6,near-1,z)))
 
 func gate_row(b:Battle)->float: return lerpf(262,742,pow(b.gate_progress(),1.7))
 

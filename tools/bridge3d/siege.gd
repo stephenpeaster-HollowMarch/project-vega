@@ -417,7 +417,7 @@ func sweep(b:Battle,eye:Vector3,grown:float):
   var f:float=cycle.warning()
   var gone:float=(cycle.warned-cycle.ticks_left)/60.0
   if not cycle.keen: mark(middle,span,low-top,Color(-1,5,f,clock),Color(RED,smoothstep(0,.12,f)*lerpf(.62,1,beat(gone,cycle.warned/60.0))))
-  cover(middle,Vector2(span*.5,(low-top)*.5),true,smoothstep(0,.12,f))
+  if not cycle.keen: cover(middle,Vector2(span*.5,(low-top)*.5),true,smoothstep(0,.12,f))
   alarm=gone
   gather(b,eye,grown,f,gone,cycle.ticks_left/60.0)
   return
@@ -426,7 +426,7 @@ func sweep(b:Battle,eye:Vector3,grown:float):
  var x:=lerpf(from,to,go)
  var hit:=Vector3(x,.1,spot.z)
  if not cycle.keen: mark(middle,span,low-top,Color(-1,5,1,clock),Color(RED,.55*(1-go)))
- cover(middle,Vector2(span*.5,(low-top)*.5),true,1-go)
+ if not cycle.keen: cover(middle,Vector2(span*.5,(low-top)*.5),true,1-go)
  alarm=9.0
  beam_x=x
  sear=[middle,low-top,go,b.time,from,to]

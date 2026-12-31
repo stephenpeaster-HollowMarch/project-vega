@@ -685,7 +685,7 @@ func shield_sounds(b):
  if b.warding() and not b.aiming() and now.shot!=was.shot and now.shot%5==0: play("clink",-17,1.25+.05*(now.shot%4),.06)
 func second_round(b):
  var gone:float=b.down_for()
- hush=20.0 if gone>=0 and gone<b.DOWN_TIME-.1 else 0.0
+ hush=(20.0 if not b.keen else 7.0) if gone>=0 and gone<b.DOWN_TIME-.1 else 0.0
  var before:float=seen.get("gone",-1.0)
  seen.gone=gone
  if gone<0 or before>gone: return

@@ -127,7 +127,9 @@ func advance(dt:float):
  flash=maxf(0,flash-dt*6)
  fit()
  if sound:
-  sound.duck=maxf(sound.duck,20)
+  # The song of the boss goes on under the film (Stephen, December 31, 171). Nobody speaks
+  # in the films themselves; for his last roar it steps back.
+  sound.duck=maxf(sound.duck,14 if absf(age-cues[playing][0][0]-.9)<1.1 else 6)
   for cue in cues[playing]: if was<cue[0] and age>=cue[0]: sound.play(cue[1],cue[2],cue[3])
  var over:bool=bool(page.done()) if on_page else age>.5 and not reel.is_playing()
  if age>=length or over: stop()

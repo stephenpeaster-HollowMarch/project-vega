@@ -23,7 +23,11 @@ def ticket_faults(t):
         if must is None: bad.append('%s is not in this scene, says story.json' % s['who'])
         elif must != s.get('state'): bad.append('in "%s" %s is in state "%s", the ticket says "%s"' % (t['scene'], s['who'], must, s.get('state')))
         if not p: bad.append('no passport ' + name); continue
-        view = (p.get('views') or {}).get(s.get('side'))
+        view = (p.get('views') or {}).get(s.get('side')); sheet = p.get('sheet') or ''
+        # Stephen, December 31: "you should always reference its full reference materials, including its entire reference sheet. Every single time."
+        if t.get('purpose') != 'reference' and name != 'lettering':
+            if not sheet: bad.append('NO REFERENCE SHEET of %s. Stop, make it first' % name)
+            elif not any(sheet in r.get('file', '') or 'art/sheets/%s.jpg' % name in r.get('file', '') for r in refs): bad.append('the whole reference sheet of %s (%s) is not among the refs' % (name, sheet))
         if t.get('purpose') == 'reference':
             if len(str(t.get('his_yes', ''))) < 2: bad.append('a new reference needs his yes, in his words')
         elif not p.get('approved') is True: bad.append(name + ' is not approved (approved must be exactly true)')
@@ -85,7 +89,7 @@ def remind():
     print('Queue (docs/queue.md), still open: ' + '; '.join('%s %s' % (n, x[:46]) for n, x in queue()) + '. A new request goes to the end of that file, finish what is in work first. Only "front of the line" jumps ahead.')
     print('Questions to Stephen: ALWAYS the pop-up with ready answers, one at a time, recommended first, its picture or video goes out ALONE in an earlier step and small, then one line of text that it is there, then at least twenty seconds of other work, and only then the pop-up in a step of its own (Stephen, December 31: I do not see the picture?). NEVER a question in the text of a message.')
     print('FILM PROMPTS (Kling, cutscenes, QTE): read docs/kling-prompts.md completely EVERY time, before writing and before giving one to Stephen. film_check.py look, a stranger, pass. One prompt at a time, copied from the stamped file, with its pictures and the APP settings (length!).')
-    print('Art: docs/art-guide.md, the SHORT VERSION before every single picture. No approved view of this state from this side: stop, ask, make the reference. One picture, look, then the next. A fresh reviewer before he sees it. Never say "it is right", say what you see.')
+    print('Art: docs/art-guide.md, the SHORT VERSION before every single picture. No approved view of this state from this side: stop, ask, make the reference. One picture, look, then the next. A fresh reviewer before he sees it. Never say "it is right", say what you see. NEW ART IS ALWAYS GENERATED, with the WHOLE reference sheet attached, never cut, pasted, turned or cloned together unless he says yes to that one case. Every animation: every single picture enlarged, limbs and outlines counted by a fresh reviewer (check.py frames, gamebrief, game). A known fault is mended or told, never covered up.')
 if __name__ == '__main__':
     mode = sys.argv[1] if len(sys.argv) > 1 else ''
     if mode in ('session', 'remind'): {'session': session, 'remind': remind}[mode](); sys.exit(0)
