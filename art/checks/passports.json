@@ -377,5 +377,23 @@
   "views": {
    "front": "art/arcade/logo/ref-top-squad.png"
   }
+ },
+ "tunnel": {
+  "approved": false,
+  "sheet": "",
+  "views": {
+   "front": "art/places/tunnel/now.jpg"
+  },
+  "note": "The fortress with the tunnel at the end of the bridge, as it stands in the game. Rocks beside it: talk with Stephen, number 166.",
+  "items": [
+   "The gray fortress, its tunnel with red lights and yellow black stripes: the same as in the picture of today, nothing added or lost.",
+   "Bridge, both conveyor belts, capsules, golden vaults and numbers: the same as today.",
+   "Mountains, wind turbines, sky and open sea: the same as today.",
+   "Rocks at the left of the fortress: no straight cut edge, they run out in a natural slope into the sea.",
+   "Rocks at the right of the fortress: the same, no straight cut edge.",
+   "The feet of the rocks and of the fortress stand in the water with surf and foam, nothing floats.",
+   "No visible seam between the rocks and the green coast behind, same light and same drawing.",
+   "No text, no people, no new buildings."
+  ]
  }
 }
