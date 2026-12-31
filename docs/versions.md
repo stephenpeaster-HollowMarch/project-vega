@@ -3,7 +3,7 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
-## NEXT UPDATE (not live yet)
+## December 30, 8:20 PM
 - DEV menu: "Invincible". You can lose soldiers, never a heart. Stays on from run to run until you switch it off
 - Dreadnought's shield: once it is broken, it stays broken for the rest of the fight. On Hard he used to raise a second one after 12 seconds
 
