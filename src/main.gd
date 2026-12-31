@@ -38,6 +38,7 @@ const Crt:=preload("res://src/crt.gd")
 const Edge:=preload("res://src/edge.gd")
 var cutscene:=preload("res://src/cutscene.gd").new()
 var duel_view:=preload("res://src/duel_view.gd").new()
+const ENDING:=false # the new end of a level (147): on as soon as he has said yes
 var jackpot:=preload("res://src/jackpot.gd").new()
 var arms:=preload("res://src/arms.gd").new()
 var film_due:=false
@@ -204,7 +205,7 @@ func begin_run():
  b.warded=b.fierce
  b.elites=b.fierce
  b.showy=b.fierce
- b.straight=b.fierce
+ b.straight=b.fierce and ENDING
  b.slow=b.fierce
  b.late_gates=b.fierce
  b.one_ward=b.fierce
@@ -359,7 +360,7 @@ func dev_jump(stage:int,to_boss:bool):
 func dev_chest(rank:int):
  dev_jump(0,true)
  b.showy=true
- b.straight=true
+ b.straight=ENDING
  b.recruits=maxi(b.recruits,60)
  b.threats.clear()
  b.head=0
@@ -748,7 +749,7 @@ func select(index: int):
  b.warded=b.fierce
  b.elites=b.fierce
  b.showy=b.fierce
- b.straight=b.fierce
+ b.straight=b.fierce and ENDING
  b.slow=b.fierce
  b.late_gates=b.fierce
  b.one_ward=b.fierce

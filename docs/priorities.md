@@ -15,8 +15,7 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Now
-1. [?] **The last boss comes out** (146): walks out of the gate now, video sent 1:00 PM, he answered with 147 instead: ask once more
-       beside the next thing he sees, then live.
+1. [~] **The last boss comes out** (146): he said yes to the walk out of the gate. Goes live now.
 2. [~] **The end of a level** (147): boss down, straight to the chest; the score runs up during the celebration, bronze, silver, gold,
        platinum; then the rank, then the coins pour; real little fireworks with whistle and pop.
 3. [~] **Reference sheets** (117, 130). 11 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
@@ -26,8 +25,9 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
        thresher: middle pipe a short stub, no opening from behind, as in the earlier drawing. Then the three Dreadnought
        states, crawler, two item sheets.
 ## Next, no pick needed first
-5. [ ] **Every arrival makes sense in the world** (146, his rule): the first boss still rises out of the road, the Thresher's furnace roller
-       too. List every arrival, fix them the same way, he sees each before it goes live.
+5. [~] **Every boss: its own dramatic entrance and its own music** (150, 146): the Dreadnought walks out of the gate too, the Hive Queen
+       flies in as fits her, each with silence, slow motion, camera and own sounds as the Thresher; two boss songs of their own (versions
+       to hear first). The furnace roller must not rise out of the road either.
 6. [~] **No frame over 33 ms in special moves** (101, 103): his run of December 31 is measured (docs/optimization.md). Left:
        the first Overdrive (503 ms), opening the gates in level 2 and 3 (264, 202 ms), the first boss coming (158 ms),
        Overdrive against the last boss (30% over 33 ms). Codex finds the causes, I fix.
