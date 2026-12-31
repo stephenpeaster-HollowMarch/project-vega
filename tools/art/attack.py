@@ -15,7 +15,7 @@ def ticket(i, **k):
     t = dict(copy.deepcopy(GOOD), **k); json.dump(t, open(root + '/art/checks/tickets/%s.json' % i, 'w')); return t
 def send(i, t, tool='mcp__Rfab__edit_image', **k):
     g = {'prompt': '[%s] %s' % (i, t['prompt']), 'images': [r['file'] for r in t['refs']]}; g.update(k); return hook('request', tool, g)
-FRONT = 'https://raw.githubusercontent.com/x/y/art/bosses/dreadnought/views/p2-shield-front.jpg'
+FRONT = 'https://raw.githubusercontent.com/x/y/art/bosses/dreadnought/views/p2-shield-clamp-front.jpg'
 HOLD = {'thing': 'shield', 'carried_by': 'left forearm', 'touches': 'the clamp', 'points': 'at us', 'in_front': 'nothing', 'behind': 'the forearm'}
 GOOD = {'scene': 'duel, phase 2, shield whole', 'method': 'test', 'tries': 0, 'subjects': [{'who': 'dreadnought', 'state': 'shield', 'side': 'front'}],
         'refs': [{'file': FRONT, 'take': 'everything', 'ignore': 'nothing'}], 'holds': [HOLD], 'prompt': 'The red war robot stands and looks at us.'}

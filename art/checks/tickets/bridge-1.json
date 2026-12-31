@@ -1,0 +1,42 @@
+{
+ "scene": "the empty bridge, a reference",
+ "purpose": "reference",
+ "his_yes": "Yes, both (Recommended): I make the start pictures and prompts for the films from these",
+ "method": "his start picture, the figure taken out",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "bridge",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/duel/ch-start.jpg",
+   "take": "the whole place, camera, light, drawing",
+   "ignore": "the figure, its shadow, sword, dust and sparks"
+  }
+ ],
+ "holds": [],
+ "look": [
+  {
+   "what": "gate and road",
+   "picture": [
+    0.05,
+    0.15,
+    0.95,
+    0.6
+   ],
+   "view": "art/bosses/duel/ch-start.jpg",
+   "there": [
+    0.05,
+    0.15,
+    0.95,
+    0.6
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "Take the big machine out of this picture, completely: its body, its glowing blade, its shadow on the road, the dust, the stones and the sparks. What was behind it becomes visible: the concrete road running straight on to the fortress, the broken white line in the middle of the road, the fine cracks and joints in the concrete, the lower part of the fortress gate and the rocks beside it, the sea, both dark conveyor belts with their railings and lamp posts at the left and right edge of the road. The bridge is empty now, nobody and nothing stands on it. Everything else stays exactly as it is, line for line: camera, horizon, sky, clouds, mountains with wind turbines, fortress, sea, light and colours. Hand drawn 2D anime background, ink lines, flat steps of colour. No text."
+}
