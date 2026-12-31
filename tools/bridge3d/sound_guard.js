@@ -21,5 +21,5 @@
    if (to instanceof AudioDestinationNode) { join.call(this, door(this.context), ...rest); return to; }
    return join.call(this, to, ...rest);
   };
-  window.AudioContext = class extends Plain { constructor(wish) { super({ ...wish, latencyHint: 0.045 }); } };
+  window.AudioContext = class extends Plain { constructor(wish) { super({ ...wish, latencyHint: 0.045 }); window.belleSound = this; } };
  })();

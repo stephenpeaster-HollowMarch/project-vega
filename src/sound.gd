@@ -45,9 +45,9 @@ func _ready():
   voice.bus=bus("Effects")
   add_child(voice)
   voices.append(voice)
- for name in Tunes.PACKED: stand(name,load(DIR+"m_"+name+".ogg"))
  if OS.has_feature("web"):
   post=JavaScriptBridge.get_interface("belleTunes")
+  unpacked=JavaScriptBridge.create_callback(func(out): on_page(str(out[0]),float(out[1])))
   landed=JavaScriptBridge.create_callback(func(out): arrived(str(out[0]),JavaScriptBridge.js_buffer_to_packed_byte_array(out[1]) if out[1] else PackedByteArray()))
 
 # The arcade around the cabinet, heard whenever she steps back from the glass.
@@ -270,7 +270,7 @@ var part:=""
 var picked:={"menu":"","game":""}
 func wish(for_part:String)->String:
  if for_part=="menu": return picked.menu if picked.menu!="" else "menu"
- if for_part in ["battle","swarm","boss","rock","rockboss"]: return picked.game if picked.game!="" else for_part
+ if for_part in ["battle","swarm","boss","rock"] or for_part in Tunes.BOSS_SONGS: return picked.game if picked.game!="" else for_part
  return for_part
 
 func music(name:String):
@@ -279,7 +279,7 @@ func music(name:String):
  if want!="" and not players.has(want):
   # Until it is here the old track goes on.
   if lost.has(want): want=Tunes.INSTEAD.get(name,name)
-  else:
+  if not players.has(want):
    need(want)
    return
  if want==track: return
@@ -288,30 +288,46 @@ func music(name:String):
  if want=="" or players[want].playing and not Tunes.ROCK.has(want): return
  if Tunes.ROCK.has(want) and Tunes.ROCK.has(before) and players[before].playing:
   # The same song goes on where it is, only hotter or cooler.
-  players[want].play(fposmod(players[before].get_playback_position()*Tunes.ROCK[before]/Tunes.ROCK[want],players[want].stream.get_length()))
+  players[want].play(fposmod(players[before].get_playback_position()*Tunes.ROCK[before]/Tunes.ROCK[want],long_of(want)))
   players[want].volume_db=players[before].volume_db
  elif not players[want].playing:
   players[want].play()
-  # After the silence the last boss breaks in at full strength.
-  if want=="rockboss" and before=="": players[want].volume_db=-9.0-duck-hush
+  # After the silence the boss breaks in at full strength.
+  if want in Tunes.BOSS_SONGS and before=="": players[want].volume_db=-9.0-duck-hush
 
 func pick(place:String,id:String):
  picked[place]=id
  lost.clear()
  music(part)
 
-# Tracks that are not packed come from beside the game.
+func long_of(id:String)->float: return players[id].length if players[id] is WebTune else players[id].stream.get_length()
+
+# The songs come from beside the game. On the web the page unpacks and plays them.
+const WebTune:=preload("res://src/web_tune.gd")
 var post
 var landed
+var unpacked
+func on_page(id:String,long:float):
+ if long<=0:
+  post.bring(id,landed) # this browser cannot: the engine plays it
+  return
+ asked.erase(id)
+ players[id]=WebTune.new(post,id,long)
+ music(part)
+
 var asked:={}
 var lost:={}
-var rocky:=false # level 3 plays its own song in three heats
+var at_hand:=[] # what the fight will want next
 func need(id:String):
  if players.has(id) or asked.has(id) or lost.has(id): return
  asked[id]=true
- if post: post.bring(id,landed)
+ if post:
+  var known:=Tunes.row(id)
+  if post.can(): post.ready(id,known[2] if not known.is_empty() else 0.0,unpacked)
+  else: post.bring(id,landed)
  else:
-  var from:=OS.get_environment("BELLE_MUSIC")+"/"+id+".ogg"
+  var folder:=OS.get_environment("BELLE_MUSIC")
+  var from:=(folder if folder!="" else ProjectSettings.globalize_path("res://music"))+"/"+id+".ogg"
   arrived.call_deferred(id,FileAccess.get_file_as_bytes(from) if FileAccess.file_exists(from) else PackedByteArray())
 
 func arrived(id:String,bytes:PackedByteArray):
@@ -321,12 +337,20 @@ func arrived(id:String,bytes:PackedByteArray):
  else: stand(id,tune)
  music(part)
 
-# A track nobody has picked any more makes room again.
+# A track nobody wants any more makes room again: at once, or as soon as the fight
+# does not need it any longer.
+var resting:=[]
+func wanted(id:String)->bool: return id==track or id in at_hand or id in picked.values()
 func forget(id:String):
- if id in Tunes.PACKED or id==track or id=="swarm" or rocky and Tunes.ROCK.has(id) or id in picked.values(): return
+ if wanted(id):
+  if not id in resting: resting.append(id)
+  return
+ resting.erase(id)
+ if not players.has(id): return
  players[id].queue_free()
  players.erase(id)
 
+var told_loud:=1.0
 var still:=false # only in the speed test: nothing plays at all
 func set_muted(value:bool):
  muted=value
@@ -353,7 +377,7 @@ func _process(dt:float):
   if players[name].stream_paused!=still: players[name].stream_paused=still
  var gone:=""
  for name in players:
-  var player:AudioStreamPlayer=players[name]
+  var player=players[name]
   if not player.playing: continue
   var level:=(-15.0 if part=="menu" else -14.0 if name=="overdrive" else -9.0)-duck-hush if name==track else -60.0
   player.pitch_scale=move_toward(player.pitch_scale,.34 if icy else 1.0,dt*(1.1 if icy else 2.4))
@@ -363,6 +387,16 @@ func _process(dt:float):
    player.stop()
    gone=name
  if gone!="": forget(gone)
+ for id in resting.duplicate():
+  if not players.has(id): resting.erase(id)
+  elif not wanted(id) and not players[id].playing: forget(id)
+ if post:
+  # The page plays the songs, so it hears of every change of the buses.
+  var tunes_bus:=AudioServer.get_bus_index(bus("Music"))
+  var loud:=0.0 if AudioServer.is_bus_mute(0) or AudioServer.is_bus_mute(tunes_bus) else db_to_linear(AudioServer.get_bus_volume_db(tunes_bus))
+  if absf(loud-told_loud)>.002:
+   told_loud=loud
+   post.master(loud)
 
 func reset(b):
  seen={"shot":b.shot_number,"strike":b.last_strike,"left":0.0,"stage":b.stage,"boss":b.boss>0,"boost":0.0,"picked":b.picked_at,"orbital":b.orbital_at,"shells":0,"blast":-10.0,"runner":-10.0,"result":""}
@@ -590,11 +624,11 @@ func listen(b):
    play("boom",-3,.8)
    play("vega_fall",-1,1.0 if b.hero==Battle.Hero.VEGA else 1.12)
    play("heartbeat",-3)
- rocky=b.stage==2 and picked.game==""
+ at_hand=Tunes.at_hand(b,picked.game!="")
  music(Tunes.fight(b,picked.game!=""))
- # Level 3 has its three versions at hand before they are needed, one after the other.
- if rocky and asked.is_empty():
-  for id in Tunes.ROCK:
+ # One after the other, and not while the bridge is still being built.
+ if asked.is_empty() and b.time>2:
+  for id in at_hand:
    if not players.has(id) and not lost.has(id):
     need(id)
     break

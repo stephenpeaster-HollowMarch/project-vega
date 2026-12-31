@@ -597,7 +597,7 @@ func build_stage():
 func play_again():
  menu.hide()
  # While the camera dives into the glass there is time to fetch and unpack it.
- sound.need(sound.wish("swarm"))
+ sound.need(sound.wish("battle"))
  select(arcade.hero)
  steer(Vector2(270,700),true)
  # No enemies until she has her weapon and has had a moment with the belts.

@@ -19,22 +19,27 @@ func run():
  for tune in Tunes.LIST:
   assert(tune[1].length()<=16 and not tune[0] in ids and tune[2]>0)
   ids.append(tune[0])
-  if not tune[0] in Tunes.PACKED:
-   var bytes:=FileAccess.get_file_as_bytes(OS.get_environment("BELLE_MUSIC")+"/"+tune[0]+".ogg")
-   assert(AudioStreamOggVorbis.load_from_buffer(bytes).get_length()>tune[2]+20,tune[0])
+  var bytes:=FileAccess.get_file_as_bytes(OS.get_environment("BELLE_MUSIC")+"/"+tune[0]+".ogg")
+  assert(AudioStreamOggVorbis.load_from_buffer(bytes).get_length()>tune[2]+20,tune[0])
+ for name in Tunes.BOSS_SONGS+Tunes.INSTEAD.keys(): assert(name in ids)
+ assert(Tunes.BOSS_SONGS[0]!=Tunes.BOSS_SONGS[1] and Tunes.BOSS_SONGS[1]!=Tunes.BOSS_SONGS[2])
  var s=load("res://src/sound.gd").new()
  root.add_child(s)
  await process_frame
+ assert(s.players.is_empty())
  s.music("menu")
- assert(s.track=="menu" and s.players.size()==5)
- # Wave 2: the old track goes on until the new one is here.
+ await here(s,"menu")
+ # The old track goes on until the new one is here.
  s.music("battle")
+ assert(s.track=="menu")
+ await here(s,"battle")
  s.music("swarm")
  assert(s.track=="battle")
  await here(s,"swarm")
  assert(s.players.swarm.playing and s.players.swarm.stream.loop and s.players.swarm.stream.loop_offset>60)
+ s.at_hand=["swarm"]
  s.music("boss")
- assert(s.track=="boss")
+ await here(s,"boss")
  # His pick plays in every wave and at the boss, never in the menu or a power.
  s.pick("game","rock")
  await here(s,"rock")
@@ -42,14 +47,15 @@ func run():
   s.music(part)
   assert(s.track=="rock")
  s.music("overdrive")
- assert(s.track=="overdrive")
+ await here(s,"overdrive")
  s.music("menu")
- assert(s.track=="menu")
+ await here(s,"menu")
  s.pick("menu","lullaby")
  await here(s,"lullaby")
- # What nobody wants any more leaves the memory, swarm stays for wave 2.
+ # What nobody wants any more leaves the memory, what comes next stays.
  s.pick("game","")
  s.pick("menu","")
+ await here(s,"menu")
  for i in 400: s._process(.02)
  assert(not s.players.has("rock") and not s.players.has("lullaby") and s.players.has("swarm"))
  # Level 3: rock on the road, hot while a power runs, silence, then the boss version.
@@ -88,7 +94,7 @@ func run():
   b.go_soon=false
  for steps in Tunes.STEPS: assert(steps[-1]<(Tunes.SLOW_TO-Tunes.SLOW_FROM)*Tunes.SLOWNESS-1.0,"no time left to roar")
  for name in Tunes.RISES: assert(ResourceLoader.exists("res://assets/audio/%s.ogg"%name))
- s.rocky=true
+ s.at_hand=Tunes.ROCK.keys()
  for id in Tunes.ROCK:
   s.need(id)
   for i in 60: if not s.players.has(id): await process_frame
@@ -106,12 +112,12 @@ func run():
  for i in 200: s._process(.02)
  s.music("rockboss")
  assert(s.players.rockboss.volume_db>-20)
- s.rocky=false
+ s.at_hand=[]
  # A file that does not come: the game goes on with its own.
  s.lost["swarm"]=true
  s.players.erase("swarm")
  s.music("swarm")
- assert(s.track=="battle")
+ await here(s,"battle")
  s.queue_free()
  # On the cabinet, with a finger and with the stick.
  var a=load("res://src/arcade.gd").new()
@@ -152,15 +158,17 @@ func run():
  assert(game.sound.picked.game=="swarm")
  press(game,6)
  press(game,6)
- assert(p.leaf==2 and p.rows().size()==7)
+ assert(p.leaf==2 and p.rows().size()==8)
  press(game,0)
  var chosen:String=game.sound.picked.game
  assert(chosen==p.ids()[12])
- press(game,6)
+ press(game,7)
  assert(p.page=="sound" and p.row==2)
  press(game,2)
  assert(p.leaf==2)
- press(game,5)
+ press(game,6)
+ assert(p.leaf==3 and p.rows().size()==3)
+ press(game,1)
  press(game,0)
  assert(p.leaf==0 and game.sound.picked.game=="")
  print("Music list passed")

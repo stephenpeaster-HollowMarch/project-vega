@@ -1,9 +1,8 @@
 extends RefCounted
 
 # Every track the game has: its file, its name on the screen, where it goes on
-# after the first time round, and where it is at home. menu, battle and boss are
-# packed in the game. The others lie beside it and are only loaded when somebody
-# picks them (or wave 2 or 3 comes), so the start is as fast as without them.
+# after the first time round, and where it is at home. All of them lie beside the
+# game (music/) and are only fetched when they are needed or picked.
 const LIST:=[
  ["menu","QUIET EVENING",19.8298,"menu"],
  ["softnight","SOFT NIGHT",61.3007,"menu"],
@@ -32,9 +31,10 @@ const LIST:=[
  ["assault","BRIDGE ASSAULT",49.0405,"game"],
  ["rockhot","ROCK ON FIRE",50.248,"game"],
  ["rockboss","FINAL ROCK",46.526,"game"],
+ ["ironboss","IRON BOSS",55.1203,"game"],
+ ["queenboss","QUEEN BOSS",74.9172,"game"],
  ["oldboss","IRON GIANT",34.9693,"game"],
 ]
-const PACKED:=["menu","battle","boss","overdrive","well"]
 
 static func row(id:String)->Array:
  for tune in LIST:
@@ -47,7 +47,7 @@ static func game()->Array: return LIST.filter(func(tune): return tune[3]=="game"
 # Level 3: one song in three heats (tools/audio/rock_versions.py). They change over at
 # the same place in the song, the boss version runs that much faster.
 const ROCK:={"rock":1.0,"rockhot":1.0,"rockboss":1.08}
-const INSTEAD:={"swarm":"battle","rock":"battle","rockhot":"overdrive","rockboss":"boss"} # when one cannot be fetched
+const INSTEAD:={"swarm":"battle","rock":"battle","rockhot":"overdrive","rockboss":"boss","ironboss":"boss","queenboss":"boss"} # when one cannot be fetched
 # Every boss comes out in silence and in slow motion, only he makes a sound
 # (Stephen, December 31). Battle seconds around his arrival.
 const FADES:=1.3 # the song of the road ends this long before he is there
@@ -59,7 +59,15 @@ const SLOWNESS:=4 # one battle tick in so many pictures: six seconds to look at
 # she hangs there. tools/audio/boss_entrances.py has the same numbers.
 const STEPS:=[[.95,2.05,3.15,4.25],[1.1,3.3,4.2],[.75,1.65,2.55,3.45,4.35]]
 const RISES:=["dread_rise","queen_rise","thresher_rise"]
-const BOSS_SONGS:=["boss","boss","rockboss"]
+const BOSS_SONGS:=["ironboss","queenboss","rockboss"] # each his own (Stephen, December 31)
+# What a fight will ask for next, fetched and unpacked before it is needed. The song
+# of the next road comes while the boss is fought.
+static func at_hand(b,own:bool)->Array:
+ var power:="overdrive" if b.hero==0 else "well"
+ if own: return [power]
+ var soon:Array=[[power,"ironboss"],[power,"queenboss"],["rock","rockhot","rockboss"]][b.stage].duplicate()
+ if b.boss>0 and b.stage<2 and b.stages>1: soon.append(["swarm","rock"][b.stage])
+ return soon
 static func looms(b)->bool:
  var age:float=b.time-b.boss_at
  return b.fierce and not b.go_soon and b.result=="" and age>=SLOW_FROM and age<SLOW_TO

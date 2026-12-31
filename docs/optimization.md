@@ -122,3 +122,15 @@ unpacker (tools/bridge3d/inflate.js) reads the packed one instead: 229 MB now. T
   level 2 and 3, 264 and 202 ms of our own; the first boss coming, 75 to 158 ms three times.
 - The one of 630 ms has 7 ms of our own before and 14 after: not our work, the phone itself.
 - The boss death film runs at 24 pictures a second, its 41 ms are the film.
+
+## Songs froze the picture (December 31)
+The engine unpacks a whole song the first time it plays, in one go, in the middle of a picture. Measured in the browser on the
+build of 2:42 PM: the song of level 1 (115 s long) 266 ms, the boss song (121 s) 289 ms, exactly as the boss arrives. On his
+phone the first boss had three pictures of 75 to 158 ms.
+Now the page does it: `decodeAudioData` works beside the game, the browser loops and plays the song through our limiter
+(tools/bridge3d/web_music.js, src/web_tune.gd). Same test on the new build: no picture stands still for a song any more. The songs
+menu, battle, boss, overdrive and well have left the game package (4.5 MB less) and lie beside it like the others. What the
+fight wants next is fetched ahead (Tunes.at_hand), what nobody needs leaves the memory. A browser that cannot unpack Ogg falls
+back to the engine.
+Still open: each sound effect is unpacked at its first use too, but they are short (measure on the phone).
+

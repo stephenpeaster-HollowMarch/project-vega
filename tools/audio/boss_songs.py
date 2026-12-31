@@ -23,7 +23,7 @@ def base(src, bpm, first, k):
     e = np.sqrt(f('low', 30, top.mean(1) ** 2).clip(1e-9)); slow = np.sqrt(f('low', 2.5, top.mean(1) ** 2).clip(1e-9)); hit = np.clip(e / slow, .6, 2.4)[:, None] ** .6
     return q, low / p, top / p, hit, p, 60 / (bpm * k), first / k
 def dreadnought():
-    q, low, top, hit, p, step, at = base('assets/audio/m_battle.ogg', 137.525, .193, 1.07)
+    q, low, top, hit, p, step, at = base('music/battle.ogg', 137.525, .193, 1.07)
     z = low * 1.15 + top * hit * .72 + drive(f('band', [200, 4200], q) / p, 5.5) * .30
     v = T(.55); steel = sum(a * np.sin(2 * np.pi * h * v + n) * np.exp(-v / d) for n, (h, a, d) in enumerate(((311, 1, .10), (523, .8, .13), (842, .7, .09), (1390, .55, .07), (2310, .4, .05), (3720, .25, .03)))) * .45 + rng.normal(size=len(v)) * np.exp(-v / .012) * .5
     w = T(step * 4); engine = np.tanh(3 * (np.sin(2 * np.pi * 41.2 * w) + .5 * np.sin(2 * np.pi * 82.6 * w + .6))) * (.55 + .45 * np.cos(2 * np.pi * w / step)) * np.minimum(1, w / .01) * np.minimum(1, (w[-1] - w) / .01)
