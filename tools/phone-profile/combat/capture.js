@@ -2,12 +2,14 @@ let start,prior,origin
 const rows=[]
 window.beginBoot=()=>early.start(kept,'local',enabled)
 window.beginCombat=()=>{
+  completion?.begin()
   early.drawn(enabled)
   const count=kept?kept.list.filter(x=>!x.first).length:0
   setTimeout(()=>window.combatReady=true,delay+count*120)
 }
 window.posePhase=name=>timer?.change(name)
 window.beforePose=()=>{
+  completion?.sample(rows.length)
   prior={...early.sum,issued}
   if(!origin)origin=prior
   performance.mark('pose-start-'+rows.length)
@@ -48,9 +50,9 @@ function diagnostics(){
     counts.set(idx,count)
     const {sample,ahead,miss,ms}=event
     if(miss)misses.push({idx,count})
-    order.push({idx,sample,ahead,miss,ms})
+    order.push({idx,sample,ahead,miss,ms,check:event.check})
   }
-  return {order,analysisMs:performance.now()-start}
+  return {order,completion:completion?.report(),analysisMs:performance.now()-start}
 }
 const proto=WebGL2RenderingContext.prototype
 const link=proto.linkProgram
@@ -59,7 +61,7 @@ proto.linkProgram=function(p){
   const ahead=issued-priorMisses
   const value=link.call(this,p)
   if(enabled){
-    const event={sources:(p.bbParts||[]).map(s=>s.bbText),names:p.bbNames||[],out:p.bbOut||null,
+    const event={check:completion?.take(p.bbStand),sources:(p.bbParts||[]).map(s=>s.bbText),names:p.bbNames||[],out:p.bbOut||null,
       sample:origin?rows.length:-1,ahead,miss:priorMisses!==early.sum.misses}
     if(measureLookup){
       const t=performance.now()

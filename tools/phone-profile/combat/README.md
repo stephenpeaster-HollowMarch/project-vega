@@ -301,3 +301,42 @@ being waited on. Baseline fire spent 264 ms in WebGL calls versus
 variable scheduling is insufficient to rank performance on hardware.
 Keep the cache experiment out of production. A useful next measurement
 is program completion before first use, preserving link validation.
+
+## Submitted versus complete
+
+Use the effects fixture with `POSE_PERSIST=1 POSE_CALLS=1 POSE_COMPLETION=1`.
+Run check.py, calls.py and completion.py on its JSON lines. Run
+`node tools/phone-profile/combat/test-completion.cjs` to exercise
+supported, unsupported, late-submission and blocking paths.
+
+On the early page only, record advance links after the menu boundary.
+Before each sample, query COMPLETION_STATUS_KHR once per outstanding
+program if supported. A hit is paired to its snapshot by the actual
+stand-in WebGLProgram object. A submission after the snapshot has
+unknown status even if it becomes a hit within that sample. Completion
+does not imply a successful link. Normal validation stays enabled.
+
+For a separate blocking experiment add `POSE_PREFLIGHT=1 POSE_DELAY=16000`.
+This explicitly checks LINK_STATUS once per pending program before the
+first sample that sees it. The longer delay is test setup. Preflight
+does not establish whether a program was ready before the check. Add
+the snapshot durations to timed frames when comparing work. The
+per-program wait is included in the snapshot and must not be added
+again. Compare only fully submitted runs with matching samples, e.g.
+the earlier calls.py baseline. No busy polling or changes to production.
+
+Chromium SwiftShader did not expose KHR_parallel_shader_compile here.
+The normal run had 20 late hits and 14 misses. One of the three score
+hits arrived after its snapshot. No nonblocking readiness conclusion
+is possible on this renderer.
+
+With the diagnostic delay, all 34 late programs returned a successful
+link status in the first snapshot (42.5 ms). The traced fire sample
+still took 408.7 ms including 255.8 ms inside SHADER_TYPE queries.
+Count 451.2 ms including that snapshot. The earlier untraced fully
+submitted baseline took 328.2 ms on fire. Both had 192 submissions,
+zero misses and identical request order and 12 pixel hashes. Tracing
+and scheduling differ, so this pair does not quantify a regression.
+It shows that a successful prior link check alone did not prevent a
+long first-use interval. Do not add a blocking readiness gate based on
+this result.

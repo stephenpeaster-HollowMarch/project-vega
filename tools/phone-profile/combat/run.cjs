@@ -52,14 +52,17 @@ async function run(){
       if(mode==='buffers')capture+='\n'+fs.readFileSync(path.join(__dirname,'../specials/buffers.js'),'utf8')
       const calls=!special&&process.env.POSE_CALLS==='1'
       const typeTest=calls&&mode==='early'&&process.env.POSE_TYPE_TEST==='1'
+      const probe=!special&&mode==='early'&&process.env.POSE_COMPLETION==='1'
       const meterSource=calls?fs.readFileSync(path.join(__dirname,'calls.js'),'utf8'):''
       await page.addInitScript({content:`(()=>{const delay=${Number(process.env.POSE_DELAY||600)},kept=${JSON.stringify(kept)},enabled=${mode==='early'};\nlet issued=0;const measureLookup=${process.env.POSE_LOOKUP==='1'}
         const gl=WebGL2RenderingContext.prototype
         ${meterSource}
         const timer=${calls}?meter(gl,()=>performance.now()):null
         ${typeTest?fs.readFileSync(path.join(__dirname,'type-test.js'),'utf8'):''}
+        ${probe?fs.readFileSync(path.join(__dirname,'completion.js'),'utf8'):''}
+        const completion=${probe}?completionProbe(gl,()=>performance.now(),${process.env.POSE_PREFLIGHT==='1'}):null
         const rawLink=gl.linkProgram
-        gl.linkProgram=function(p){issued++;return rawLink.call(this,p)}
+        gl.linkProgram=function(p){issued++;const result=rawLink.call(this,p);completion?.submitted(this,p);return result}
         ${early}\n${capture}\n})()`})
       const trace=mode==='early' && process.env.POSE_TRACE
       const client=trace && await context.newCDPSession(page)
