@@ -136,10 +136,10 @@ EARLY_SHADERS // The engine and the game come in pieces named by their content. 
  const remember = () => { if (early.revision() === written) return; const all = early.memory(); if (all) { written = early.revision(); ask('readwrite', (s) => s.put(all, 'programs')); } };
  document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); });
  // Everything starts to load at once, before the engine asks for it.
- const engine = typeof DecompressionStream === 'function' ? piece(PIECES.engine[0], PIECES.engine[1], PIECES.engine[0], true) : null;
+INFLATE_JS const engine = piece(PIECES.engine[0], PIECES.engine[1], PIECES.engine[0], true);
  const game = Promise.all(PIECES.parts.map((p) => piece(p[0], p[1], p[0], true)));
  game.then(() => { window.belleLoad.marks.loaded = performance.now(); window.belleTrace.mark('loaded'); }).catch(() => {});
- if (engine) engine.catch(() => {});
+ engine.catch(() => {});
  // What an update no longer uses makes room again, once the game is running.
  setTimeout(() => ask('readonly', (s) => s.getAllKeys()).then((keys) => {
   const old = (keys || []).filter((k) => k !== 'programs' && !wanted.includes(k));
@@ -159,9 +159,8 @@ EARLY_SHADERS // The engine and the game come in pieces named by their content. 
   if (url.endsWith('index.wasm')) {
    window.belleTrace.mark('engine asked');
    const type = { status: 200, headers: { 'Content-Type': 'application/wasm' } };
-   if (engine) return new Response((await engine).stream().pipeThrough(new DecompressionStream('gzip')), type);
-   const halves = await Promise.all(['engine0.bin', 'engine1.bin'].map((p) => real(p).then((r) => r.arrayBuffer())));
-   return new Response(new Blob(halves), type);
+   if (typeof DecompressionStream === 'function') return new Response((await engine).stream().pipeThrough(new DecompressionStream('gzip')), type);
+   return new Response(unpack(new Uint8Array(await new Response(await engine).arrayBuffer())), type);
   }
   const film = Object.keys(PIECES.films).find((f) => url.endsWith(f));
   if (film) return new Response(await piece(PIECES.films[film][0], PIECES.films[film][1], film, false), { status: 200, headers: { 'Content-Type': 'video/mp4' } });
@@ -193,6 +192,8 @@ if 'getAudioBuffer(){return this._audioBuffer}' not in e:
     e=e.replace('getAudioBuffer(){return this._duplicateAudioBuffer()}','getAudioBuffer(){return this._audioBuffer}')
 if e!=original:
     engine.write_text(e)
+assert s.count('INFLATE_JS')==1
+s=s.replace('INFLATE_JS',pathlib.Path(__file__).with_name('inflate.js').read_text())
 assert s.count('EARLY_SHADERS')==1
 s=s.replace('EARLY_SHADERS',pathlib.Path(__file__).with_name('early_shaders.js').read_text())
 assert s.count('"PIECES_JSON"')==1

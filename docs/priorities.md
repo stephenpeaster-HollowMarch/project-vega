@@ -54,7 +54,7 @@ Codex: longest frame per piece of Vega in the menu, then 6 (unexplained hitches 
 Muse: 18, how arcade games give different bosses different tap duels (asked December 31, 11:15 AM).
 
 ## Done, newest first
-- December 31, 11:57 AM: music for level 3 (143), announcer and countdown (144, 145).
+- December 31, 12:11 PM: music for level 3 (143), announcer and countdown (144, 145).
 - December 31, 11:40 AM: DANGER call (141), colour rules (82), chop and charge land in the crowd (28).
 - December 31, 10:49 AM: no freeze when Vega's sharp pictures load (100, 101).
 - December 31, 10:19 AM: select screen (138), stick on every button (139).

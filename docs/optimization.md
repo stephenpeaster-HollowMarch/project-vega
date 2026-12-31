@@ -101,3 +101,8 @@ Middle everywhere 16 to 17. Switched off one at a time: screen colours, lightnin
 - If a device writes its programs differently, none of the shipped ones is used. It notices, remembers it ("alien") and leaves the list out.
 - Still to be proven: his phone. Look for programs.shared_hits and late in the next recordings.
 
+## How large the page may be (December 31)
+One version of the page may hold 256 MiB (268,435,456 bytes). The update with the music of level 3 was
+0.3 MB over it and was refused. The unpacked spare engine for browsers before 2023 (39.5 MB) is gone, a small
+unpacker (tools/bridge3d/inflate.js) reads the packed one instead: 229 MB now. The build script warns from
+258 MB on. Next candidates when it gets tight: the 26 music tracks (47 MB), the three films (32 MB).
