@@ -28,8 +28,8 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 2. [x] **Tap the boss to lock on to him** (151) and thinner rings (154), live 2:42 PM. THE QTE IS NOT CHANGED.
 3. [x] **A song of its own for the Dreadnought and the Queen** (150), live 3:03 PM.
 4. [~] **Every arrival makes sense in this world** (146). THE FURNACE ROLLER STAYS AS IT IS (155, his word). Looked at and fine:
-       raiders, mortar walkers, barrels. The war train waits inside the tunnel from now on (156, his pick), he sees it first. Still to
-       look at: laser gates (pop up on the road), wall, power gates, hornets, runners, supplies. Anything odd goes to him as a
+       raiders, mortar walkers, barrels. The war train waits inside the tunnel (156, seen, "Yes, put it in", live with the
+       next update). Laser gates roll out of the tunnel folded together (157, his pick), in work, he sees it first. Still to look at: wall, power gates, hornets, runners, supplies. Anything odd goes to him as a
        picture and a question first, nothing is rebuilt on suspicion.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure

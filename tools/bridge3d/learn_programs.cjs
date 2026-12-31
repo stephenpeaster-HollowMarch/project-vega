@@ -20,7 +20,9 @@ const srv=http.createServer((q,r)=>{const f=path.join(dir,q.url==='/'?'index.htm
   await p.waitForTimeout(6000);await tap(368,776,5000);await shot('select');if(hero)await tap(400,420,2500);await tap(270,805,3000);await shot('level');await tap(270,805,7000);await shot('play');
   // Every choice is confirmed with YES and then PLAY NOW, both in the same place.
   // page of the menu and row in it, rows on that page, seconds of play, overdrive afterwards
-  const HOME=11,go=async(name,steps,secs,power)=>{await tap(478,24-Math.max(0,up-14),1200);for(const [all,i] of steps)await tap(270,row(all,i),1000);await tap(270,382,1200);await tap(270,382,400);await p.waitForTimeout(secs*500);if(/^chest/.test(name))await tap(270,486,2500);await shot(name);if(power){await tap(420,905,secs*500);await shot(name+'_power');}else await p.waitForTimeout(secs*500);const c=await p.evaluate(()=>belleTrace.early.count());console.log(hero,name,c);};
+  // A boss is only hit once he was tapped.
+  const wait=async(name,ms)=>{if(!/^(dread|boss)/.test(name))return p.waitForTimeout(ms);for(let i=0;i<ms/1500;i++)await tap(270,300,1500);};
+  const HOME=11,go=async(name,steps,secs,power)=>{await tap(478,24-Math.max(0,up-14),1200);for(const [all,i] of steps)await tap(270,row(all,i),1000);await tap(270,382,1200);await tap(270,382,400);await wait(name,secs*500);if(/^chest/.test(name))await tap(270,486,2500);await shot(name);if(power){await tap(420,905,secs*500);await shot(name+'_power');}else await wait(name,secs*500);const c=await p.evaluate(()=>belleTrace.early.count());console.log(hero,name,c);};
   await go('first',[[HOME,3],[5,0]],3); // a jump ends the lessons, they would stop the road
   await go('invincible',[[HOME,7]],1); // or she falls and every later tap goes astray
   await go('fill',[[HOME,6]],6,true);
