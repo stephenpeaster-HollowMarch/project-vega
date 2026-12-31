@@ -290,6 +290,53 @@ func run():
  assert(a.hero==1 and a.focus==-1)
  pull.call(Vector2(0,40),false)
  wait(a,1)
+ # Whatever a finger chooses on the glass, the stick does too: from what was
+ # chosen to what is chosen now. Then it springs home by itself.
+ var copies:=func(at:Vector2,way:Vector2,what:String):
+  tap(a,seen(a,at))
+  wait(a,.1)
+  assert(a.lean.dot(way.normalized())>.6 and absf(a.lean.dot(way.normalized().orthogonal()))<.2,"%s %s"%[what,a.lean])
+  wait(a,1.2)
+  assert(a.lean.length()<.06,what)
+ a.focus=-1
+ a.hero=0
+ a.level=1
+ a.tune=func(): return "menu"
+ copies.call(a.slot_box(1).get_center(),Vector2.DOWN,"second name")
+ copies.call(a.slot_box(0).get_center(),Vector2.UP,"first name")
+ copies.call(a.hero_box().get_center(),Vector2.DOWN,"big picture")
+ copies.call(a.level_box(2).get_center(),Vector2.RIGHT,"hard")
+ copies.call(a.level_box(0).get_center(),Vector2.LEFT,"easy")
+ copies.call(a.key_box(a.Key.NOTE).get_center(),Vector2.LEFT,"comment")
+ copies.call(a.key_box(a.Key.TUNE).get_center(),Vector2.RIGHT,"music")
+ assert(a.list_open)
+ var row:int=a.place_of("menu")%a.AT_ONCE
+ a.leaf=a.place_of("menu")/a.AT_ONCE
+ for i in [0,a.AT_ONCE-1]: if i!=row: copies.call(a.tune_box(i).get_center(),Vector2.UP if i<row else Vector2.DOWN,"song %d"%i)
+ copies.call(a.foot_box(1).get_center(),Vector2.RIGHT,"next page")
+ copies.call(a.foot_box(0).get_center(),Vector2.LEFT,"page before")
+ tap(a,seen(a,a.foot_box(2).get_center()))
+ assert(not a.list_open)
+ # The board: the letters turn up and down, and MENU lies below EASY.
+ var was:=[a.show,a.age,a.act]
+ a.show=a.Show.BOARD
+ a.age=5
+ a.act=a.Act.SULK
+ a.typing=true
+ copies.call(a.arrow(1,-1).get_center(),Vector2.UP,"letter up")
+ copies.call(a.arrow(2,1).get_center(),Vector2.DOWN,"letter down")
+ a.typing=false
+ a.level=1
+ copies.call(a.key_box(a.Key.HARD).get_center(),Vector2.RIGHT,"harder")
+ a.level=1
+ copies.call(a.key_box(a.Key.NOTE).get_center(),Vector2.DOWN,"comment below medium")
+ a.show=was[0]
+ a.age=was[1]
+ a.act=was[2]
+ # What is chosen already moves nothing.
+ tap(a,seen(a,a.level_box(a.level).get_center()))
+ wait(a,.1)
+ assert(a.lean.length()<.05)
  # The title: down takes the first button, right the next, up lets go.
  a.open_menu(0,1,true)
  wait(a,a.ATTRACT+1)

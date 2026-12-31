@@ -486,6 +486,10 @@ func tap_buttons(at:Vector2,go:bool)->bool:
  var on_glass:=on_tube(at)
  for k:int in keys():
   if key_box(k).grow(3).has_point(on_glass):
+   var from:=Vector2(208,key_box(k).get_center().y) # comment and music lie left and right of the middle
+   if focus>=0 and focus in keys(): from=key_box(focus).get_center()
+   elif Key.EASY in keys(): from=key_box(level).get_center()
+   copy(from,key_box(k).get_center())
    use(k)
    return true
  return false
@@ -535,9 +539,15 @@ func tap_list(at:Vector2,go:bool,e:InputEvent):
  if stick_keys(e) or at.x<0 or not on_monitor(at): return
  var on_glass:=on_tube(at)
  for i in AT_ONCE:
-  if leaf*AT_ONCE+i<Tunes.LIST.size() and tune_box(i).grow(3).has_point(on_glass): return put_on(leaf*AT_ONCE+i)
- if foot_box(0).grow(8).has_point(on_glass): turn_leaf(-1)
- elif foot_box(1).grow(8).has_point(on_glass): turn_leaf(1)
+  if leaf*AT_ONCE+i<Tunes.LIST.size() and tune_box(i).grow(3).has_point(on_glass):
+   follow(Vector2(0,signi(leaf*AT_ONCE+i-place_of(tune.call()))))
+   return put_on(leaf*AT_ONCE+i)
+ if foot_box(0).grow(8).has_point(on_glass):
+  follow(Vector2.LEFT)
+  turn_leaf(-1)
+ elif foot_box(1).grow(8).has_point(on_glass):
+  follow(Vector2.RIGHT)
+  turn_leaf(1)
  elif foot_box(2).grow(8).has_point(on_glass): shut_list()
 func draw_list():
  var now:=place_of(tune.call())
@@ -599,6 +609,7 @@ func tap_board(at:Vector2,go:bool,e:InputEvent):
    for way in [-1,1]:
     if arrow(i,way).grow(8).has_point(on_glass):
      spot=i
+     follow(Vector2(0,way))
      turn_letter(way)
      return
   if on_button(at) or done_box().grow(8).has_point(on_glass): enter()
@@ -639,16 +650,20 @@ func tap_menu(at:Vector2,go:bool,e:InputEvent):
  var on_glass:=on_tube(at)
  for i in 3:
   if level_box(i).grow(5).has_point(on_glass):
+   copy(level_box(level).get_center(),level_box(i).get_center())
    harden(i)
    return
  for i in ROSTER:
   if slot_box(i).grow(4).has_point(on_glass):
+   copy(slot_box(hero).get_center(),slot_box(i).get_center())
    if i<2 and i!=hero: swap()
    elif i==hero and clock-chosen_at>.8: greet()
    elif i>1: sound.call("ui_back",-4,.8)
    return
  # A tap on the big picture shows the other one.
- if hero_box().has_point(on_glass): swap()
+ if hero_box().has_point(on_glass):
+  copy(slot_box(hero).get_center(),slot_box(1-hero).get_center())
+  swap()
 
 # --- the stick ---------------------------------------------------------------
 # Take the ball, pull it any way. It steps once, repeats while held over, and
@@ -688,7 +703,7 @@ func spring(dt:float):
  else:
   lean_speed+=((lean_to-lean)*420-lean_speed*15)*minf(dt,.03)
   lean+=lean_speed*minf(dt,.03)
-  if step_at>0 and clock-step_at>.12 and lean_to!=Vector2.ZERO: lean_to=Vector2.ZERO
+  if step_at>0 and clock-step_at>over_for and lean_to!=Vector2.ZERO: lean_to=Vector2.ZERO
  var way:=Vector2i.ZERO
  if held and lean_to.length()>.55: way=Vector2i(int(signf(lean_to.x)),0) if absf(lean_to.x)>absf(lean_to.y) else Vector2i(0,int(signf(lean_to.y)))
  if way==Vector2i.ZERO: stepped=way
@@ -698,7 +713,21 @@ func spring(dt:float):
   stepped=way
   nudge(way)
 
+# Whatever a finger or the mouse chooses on the glass, the stick does too, as if a
+# hand had moved it (Stephen, December 31). From what was chosen to what is chosen now.
+const FLICK:=.17 # so long it stays over
+var over_for:=.12
+func copy(from:Vector2,to:Vector2):
+ var off:=to-from
+ follow(Vector2(signf(off.x) if absf(off.x)>30 else 0.0,signf(off.y) if absf(off.y)>30 else 0.0))
+func follow(way:Vector2):
+ if held or way==Vector2.ZERO: return
+ lean_to=way.normalized()
+ step_at=clock
+ over_for=FLICK
+
 func key_lean(way:Vector2i):
+ over_for=.12
  lean_to=Vector2(way)
  nudge(way)
 
