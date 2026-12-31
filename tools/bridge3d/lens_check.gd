@@ -33,5 +33,16 @@ func run():
  await process_frame
  assert(s.near_him==0 and s.from_close==0 and s.sword.glance==0,"the camera stays close to him: %.2f"%s.near_him)
  assert(absf(s.cam.fov-plain[0])<.01 and absf(s.cam.h_offset)<.01 and absf(s.cam.v_offset)<.01,"lens %.2f %.2f %.2f"%[s.cam.fov,s.cam.h_offset,s.cam.v_offset])
+ # The same from the DEV menu, to a boss and to a plain wave, on the same battle.
+ for jump in [["sword",0],["wave",0]]:
+  s.near_him=.9
+  s.from_close=1.0
+  s.left_him=1e6
+  s.aim_lens()
+  g.dev_choice(jump[0],jump[1])
+  for i in 90: g._physics_process(1.0/60)
+  await process_frame
+  await process_frame
+  assert(g.b.aiming() or s.near_him==0,"after the menu, %s: %.2f"%[jump[0],s.near_him])
  print("lens ok")
  quit()

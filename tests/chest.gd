@@ -5,8 +5,9 @@ const DT:=1.0/60
 # The treasure chest: it waits its time for every rank, a tap opens it and later
 # ends it, what is waited less comes off everything that follows, and the coins
 # and the rank never change by it.
-func after_boss(rank:int)->Battle:
+func after_boss(rank:int,straight:=false)->Battle:
  var b:=Battle.new(0,true)
+ b.straight=straight
  for flag in ["swift","second_wind","guns","fair","bites","drops","rally","warded","elites","shop","payout","showy"]: b.set(flag,true)
  b.fierce=true
  b.stages=3
@@ -61,6 +62,31 @@ func _init():
  var fresh:=Battle.new(0,true)
  fresh.showy=true
  assert(fresh.ranks.is_empty() and Jackpot.lid_at(fresh)>0 and Jackpot.stop_at(fresh)>Jackpot.lid_at(fresh) and Jackpot.hop(fresh)>Jackpot.call_at(fresh))
+ # Straight to the chest (Stephen, 147): the word goes, the chest falls, the score runs
+ # while it pays, bronze to the metal of her rank, then the coins, then the gates.
+ for rank in 4:
+  var b:=after_boss(rank,true)
+  assert(b.CHEST_LANDS>3.1 and b.CHEST_LANDS<3.6,"the chest comes right after the word")
+  assert(is_equal_approx(b.rest(),b.CHEER_REST+b.SHOW_REST+b.CHEST_MORE[rank]-2.0))
+  assert(Jackpot.hop(b)<b.rest() and Jackpot.hop(b)>b.rest()-.8,"the gates come %.2f, the coins are in at %.2f"%[b.rest(),Jackpot.hop(b)])
+  assert(Jackpot.run_at(b)>=b.CHEST_OPENS and Jackpot.full_at(b)<=Jackpot.stop_at(b) and Jackpot.call_at(b)<Jackpot.hop(b))
+  b.wave_score=b.banked
+  assert(Jackpot.counted(b,Jackpot.run_at(b))==Jackpot.first(b) and Jackpot.counted(b,Jackpot.full_at(b))==b.banked)
+  assert(Jackpot.metal(b,Jackpot.run_at(b))==0 and Jackpot.metal(b,Jackpot.full_at(b))==3-rank)
+  var shells:Array=Jackpot.rockets(b)
+  assert(shells.size()>=5 and shells.size()<=32,"%d rockets"%shells.size())
+  for n in shells.size(): assert(shells[n][0]>=b.CHEST_OPENS and shells[n][0]<Jackpot.hop(b) and (n==0 or shells[n][0]>=shells[n-1][0]))
+  var coins:int=b.coins
+  var ticks:=0
+  while b.since_clear()<0:
+   if ticks%6==0: b.mark(b.HURRY)
+   b.health=5
+   b.tick(DT)
+   ticks+=1
+   assert(ticks<3000)
+  assert(ticks/60.0>6.0 and ticks/60.0<11.0,"with taps %.1f s"%(ticks/60.0))
+  assert(b.ranks[-1]==rank and b.coins==coins)
+  print("SABC"[rank]," straight ",snappedf(b.CHEST_POPS+b.CHEST_PAYS[rank]+b.CHEST_REST,.1)," s, with taps ",snappedf(ticks/60.0,.1)," s, rockets ",shells.size())
  # Older recordings know nothing of it.
  c.showy=false
  assert(c.chest_age()<0 and is_equal_approx(c.rest(),c.CHEER_REST+c.SHOW_REST))

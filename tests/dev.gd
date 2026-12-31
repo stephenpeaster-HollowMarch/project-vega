@@ -87,7 +87,7 @@ func every_list(g)->int:
    assert(not g.dev.visible,"play now does not play")
    if row[2]=="unbeaten": assert(g.dev.no_defeat==was)
    if row[2]=="boss" or row[2] in ["move","hive","yard","sword","film"]:
-    play(g,150)
+    play(g,240) # the last boss walks out slowly
     assert(g.b.boss>0 or g.b.result!="" or row[2]=="film","no boss after "+row[0])
  return tapped
 

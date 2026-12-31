@@ -490,7 +490,7 @@ const GATE_AT:=6.0
 const CHEER_REST:=6.6
 const REFILL:=2.5 # the belts fill again just before the next wave
 func rest()->float: return rest_before()+(barracks.LASTS if hires and shop and fierce else 0.0)
-func rest_before()->float: return (CHEER_REST if fierce else 0.0)+((SHOW_REST if payout else SHOP_REST) if shop else 0.0)+(CHEST_MORE[ranks[-1]] if showy and shop and not ranks.is_empty() else 0.0)
+func rest_before()->float: return (CHEER_REST if fierce else 0.0)+((SHOW_REST if payout else SHOP_REST) if shop else 0.0)+(CHEST_MORE[ranks[-1]]-(2.0 if straight else 0.0) if showy and shop and not ranks.is_empty() else 0.0)
 # Special soldiers for coins. Off for older recordings and until he has seen it.
 var hires:=false
 # A blow across the whole road is always dodged away from him, never toward him.
@@ -500,11 +500,20 @@ var barracks:=preload("res://src/barracks.gd").new()
 # falls from the sky, a tap opens it, and the better the rank the longer and
 # brighter it pays. A tap shortens the real waiting, not only the picture.
 var showy:=false
-const CHEST_LANDS:=5.9 # seconds after he fell
-const CHEST_OPENS:=8.4 # by itself, if nobody taps
-const CHEST_POPS:=9.35 # after three jolts
+var CHEST_LANDS:=5.9 # seconds after he fell
+var CHEST_OPENS:=8.4 # by itself, if nobody taps
+var CHEST_POPS:=9.35 # after three jolts
 const CHEST_PAYS:=[11.08,9.23,7.38,5.54] # as long as its tune, for S, A, B and C
-const CHEST_REST:=3.0 # the last chord, and the coins fly to her
+var CHEST_REST:=3.0 # the last chord, and the coins fly to her
+# Boss down, straight to the chest, and the score runs up while it pays (Stephen,
+# 147). Off for older recordings.
+var straight:=false:
+ set(on):
+  straight=on
+  CHEST_LANDS=3.3 if on else 5.9
+  CHEST_OPENS=4.6 if on else 8.4
+  CHEST_POPS=5.55 if on else 9.35
+  CHEST_REST=4.8 if on else 3.0
 const CHEST_MORE:=[14.55,12.7,10.85,9.0]
 const HURRY:=142 # how the tap is recorded
 
@@ -512,7 +521,7 @@ func chest_age()->float: return time-cleared_at if showy and shop and fierce and
 func hurry():
  var age:=chest_age()
  var to:=-1.0
- if age>=3.25 and age<CHEST_LANDS-.5: to=CHEST_LANDS-.5
+ if age>=3.25 and age<CHEST_LANDS-.5 and not straight: to=CHEST_LANDS-.5
  elif age>=CHEST_LANDS+.25 and age<CHEST_OPENS: to=CHEST_OPENS
  elif age>=CHEST_POPS+.5 and age<CHEST_POPS+CHEST_PAYS[ranks[-1]]: to=CHEST_POPS+CHEST_PAYS[ranks[-1]]
  if to>=0: skip(to-age)

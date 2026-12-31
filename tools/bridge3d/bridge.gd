@@ -1975,6 +1975,7 @@ func pose_boss(b:Battle):
    # In and out in real seconds, on the clock of the spots.
    var close:=smoothstep(0,.75,b.sights) if b.aiming() else 0.0
    if b.aiming() and b.cracks>=b.spots().size(): close=1.0 if b.last_round() else 1-smoothstep(.2,b.SIGHTS_OUT,b.sights-b.spot_hit)
+   if b.time<left_him: from_close=0.0 # the menu turned the clock back
    if not b.aiming(): close=(1-smoothstep(0,.55,b.time-left_him))*from_close
    else:
     left_him=b.time

@@ -187,22 +187,37 @@ func jackpot(b):
 var chest_at:=-1.0
 func chest(b):
  var age:float=b.chest_age()
- if age<Jackpot.RUN or age>Jackpot.hop(b)+.5:
+ if age<(b.CHEST_LANDS-.3 if b.straight else Jackpot.RUN) or age>Jackpot.hop(b)+.5:
   chest_at=-1.0
   last_tick=0
   last_ring=0
   return
  var stop:float=Jackpot.stop_at(b)
  var tune:String="chest_"+["s","a","b","c"][b.ranks[-1]]
- if age<Jackpot.HIT:
-  var u:float=(age-Jackpot.RUN)/(Jackpot.HIT-Jackpot.RUN)
-  if age-last_tick>=lerpf(.085,.042,u):
+ var run:float=Jackpot.run_at(b)
+ var full:float=Jackpot.full_at(b)
+ if age>=run and age<full:
+  # The counter ticks. Over the tune of the chest only softly, and higher each metal.
+  var u:float=(age-run)/(full-run)
+  if age-last_tick>=(.11 if b.straight else lerpf(.085,.042,u)):
    last_tick=age
-   play("blip",-5+3*u,.75+1.15*u)
+   play("blip",(-15 if b.straight else -5)+3*u,.75+1.15*u)
+ if b.straight:
+  for n in Jackpot.TURNS[b.ranks[-1]].size():
+   var at:float=Jackpot.turn_at(b,n)
+   if chest_at<at and age>=at and age<at+.3: play("metal_up",-3,[1.0,1.122,1.335][n])
+  if chest_at<stop+.3 and age>=stop+.3 and age<stop+.6: play("jackpot",-5)
+  # The rockets: phueeewwee, and pop.
+  var shells:Array=Jackpot.rockets(b)
+  for n in shells.size():
+   var at:float=shells[n][0]
+   if chest_at<at and age>=at and age<at+.2: play("fw_up%d"%(1+n%3),-13,[1.0,1.07,.94,1.12][n%4])
+   at+=Jackpot.CLIMB
+   if chest_at<at and age>=at and age<at+.2: play("fw_pop%d"%(1+n%3),-8 if shells[n][3]<300 else -4,[1.0,.93,1.08][n*2%3])
  var record:float=Jackpot.crossing(b)
  if record<INF and chest_at<record and age>=record: play("hundred",0,1.12)
  # A tap may have jumped over some of these. Only what is due now is heard.
- for cue in [[Jackpot.HIT,"lock",0],[b.CHEST_LANDS-.02,"chest_land",-1],[b.CHEST_OPENS,"chest_shake",-3],[b.CHEST_POPS,tune,-3],[stop+.18,"chest_end",-2]]:
+ for cue in [[full if b.straight else Jackpot.HIT,"lock",0],[b.CHEST_LANDS-.02,"chest_land",-1],[b.CHEST_OPENS,"chest_shake",-3],[b.CHEST_POPS,tune,-3],[stop+.18,"chest_end",-2]]:
   if chest_at<cue[0] and age>=cue[0] and age<cue[0]+.3:
    if cue[1] in ["chest_end",tune]: cut_off(["chest_shake","chest_land",tune])
    play(cue[1],cue[2])

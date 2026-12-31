@@ -15,12 +15,14 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Now
-1. [~] **The last boss comes out** (146): he turned the first build down: no rising out of the road. He WALKS OUT OF THE GATE, slow,
-       menacing, deliberate, like the soldiers. Rule for everything new: it happens in a way that makes sense in this world.
-3. [~] **Reference sheets** (117, 130). 10 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
-       nyx, brute. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
-       vega: only his word on the braid (line 17). heavy-laser: kneeling and hit pose off (one hand on the cannon), far leg
-       from the side solid. back-mortar: only the first view is like the original; fists low on the two rod handles in views
+0. [~] **Camera stuck after the duel, crackling music** (148, 149): repaired, the build runs, goes live alone, without 146 and 147.
+1. [?] **The last boss comes out** (146): walks out of the gate now, video sent 1:00 PM, he answered with 147 instead: ask once more
+       beside the next thing he sees, then live.
+2. [~] **The end of a level** (147): boss down, straight to the chest; the score runs up during the celebration, bronze, silver, gold,
+       platinum; then the rank, then the coins pour; real little fireworks with whistle and pop.
+3. [~] **Reference sheets** (117, 130). 11 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
+       nyx, brute, heavy-laser. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
+       vega: only his word on the braid (line 17). back-mortar: only the first view is like the original; fists low on the two rod handles in views
        2 and 3 and the hands close-up, forearms and hands in the back views, tube mouth glows orange, two shells a side.
        thresher: middle pipe a short stub, no opening from behind, as in the earlier drawing. Then the three Dreadnought
        states, crawler, two item sheets.

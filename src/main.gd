@@ -204,6 +204,7 @@ func begin_run():
  b.warded=b.fierce
  b.elites=b.fierce
  b.showy=b.fierce
+ b.straight=b.fierce
  b.slow=b.fierce
  b.late_gates=b.fierce
  b.one_ward=b.fierce
@@ -358,6 +359,7 @@ func dev_jump(stage:int,to_boss:bool):
 func dev_chest(rank:int):
  dev_jump(0,true)
  b.showy=true
+ b.straight=true
  b.recruits=maxi(b.recruits,60)
  b.threats.clear()
  b.head=0
@@ -367,7 +369,7 @@ func dev_chest(rank:int):
  b.wave_score=b.banked
  b.coins=b.PURSE[rank]
  b.coins_won=b.coins
- b.cleared_at=b.time-2.4
+ b.cleared_at=b.time-1.2
  b.stage_from=b.cleared_at+b.GATE_REST+b.rest()+(b.rows()-1)*b.ROW_TIME
  b.boss_at=b.stage_from+b.wave_length()
  b.foes.begin(b.stage_from,b.tune.pace)
@@ -746,6 +748,7 @@ func select(index: int):
  b.warded=b.fierce
  b.elites=b.fierce
  b.showy=b.fierce
+ b.straight=b.fierce
  b.slow=b.fierce
  b.late_gates=b.fierce
  b.one_ward=b.fierce
@@ -1190,7 +1193,7 @@ func steer(pos: Vector2, pressed: bool):
  # The ability strip only reacts to a press. A drag that began on the
  # playfield keeps steering when the thumb slides over it.
  # A tap on the racing score sets it off at once.
- if pressed and b.showy and b.chest_age()>3.2 and b.chest_age()<jackpot.stop_at(b) and pos.y>90 and pos.y<590 and absf(pos.x-270)<190:
+ if pressed and b.showy and b.chest_age()>(3.5 if b.straight else 3.2) and b.chest_age()<jackpot.stop_at(b) and pos.y>90 and pos.y<590 and absf(pos.x-270)<190:
   pending_hurry=true
   return
  if pressed and b.shop and not b.showy and b.stage>0 and pos.y>190 and pos.y<400 and jackpot.shown(b)>jackpot.RUN+.3 and jackpot.shown(b)<jackpot.BURST:

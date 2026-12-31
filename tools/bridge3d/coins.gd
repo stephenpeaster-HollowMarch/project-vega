@@ -171,6 +171,20 @@ func fill(b,stage):
 # Keep the whole random burst. Later births have a nonnegative jitter,
 # so the earliest possible birth bounds the prefix needed by both passes.
 const BURST_SHARE:=.16
+# Straight to the chest: a few when the lid flies up, some all the while, and most of
+# them with her rank.
+const FIRST_SHARE:=.08
+const WHILE_SHARE:=.34
+const POUR_FROM:=.22
+const POUR:=1.55
+static func pour_prefix(many:int,elapsed:float,lasts:float)->int:
+ if elapsed<lasts+POUR_FROM: return mini(ceili(many*WHILE_SHARE),ceili(many*(FIRST_SHARE+(WHILE_SHARE-FIRST_SHARE)*clampf(elapsed/(lasts*.96),0,1)))+1)
+ return mini(many,ceili(many*(WHILE_SHARE+(1-WHILE_SHARE)*(elapsed-lasts-POUR_FROM)/POUR))+1)
+static func pour_birth(i:int,many:int,lasts:float)->float:
+ var share:=float(i)/many
+ if share<FIRST_SHARE: return .30*rnd(i,5)
+ if share<WHILE_SHARE: return lasts*.96*(share-FIRST_SHARE)/(WHILE_SHARE-FIRST_SHARE)+.04*rnd(i,5)
+ return lasts+POUR_FROM+POUR*(share-WHILE_SHARE)/(1-WHILE_SHARE)+.04*rnd(i,5)
 const STREAM_SHARE:=.97
 static func chest_prefix(many:int,elapsed:float,duration:float)->int:
  var fraction:=maxf(BURST_SHARE,(elapsed+.001)/(duration*STREAM_SHARE))
@@ -200,7 +214,7 @@ func fill_chest(b,box,count:int):
  var latest:float=Jackpot.hop(b)-first-FLY
  for i in range(prepared,limit):
   # A burst when the lid flies up, then an even stream to the last beat.
-  var born:float=.30*rnd(i,5) if i<many*BURST_SHARE else lasts*(float(i)/many*STREAM_SHARE+.03*rnd(i,5))
+  var born:float=pour_birth(i,many,lasts) if b.straight else .30*rnd(i,5) if i<many*BURST_SHARE else lasts*(float(i)/many*STREAM_SHARE+.03*rnd(i,5))
   var side:=1.0 if rnd(i,6)>.5 else -1.0
   var out:float=chest_size*(.62+1.15*pow(rnd(i,7),.8))
   var hill:float=chest_size*.30*exp(-pow((out-chest_size*1.0)/(chest_size*.42),2))*float(i)/many
@@ -214,15 +228,16 @@ func fill_chest(b,box,count:int):
 
 func with_chest(b,stage,her:Vector3,box):
  var age:float=b.chest_age()
- var on:bool=age>=Jackpot.RUN and age<Jackpot.hop(b)+.4
+ var on:bool=age>=Jackpot.run_at(b) and age<Jackpot.hop(b)+.4
  # The score crumbles when the chord falls, her rank when the coins are gone.
  var gone:float=(age-Jackpot.stop_at(b)-.18)/CRUMBLE*1.7-.07
  var fading:float=(age-Jackpot.call_at(b)-.30)/CRUMBLE*1.25-.07
+ if b.straight: gone=(age-Jackpot.call_at(b)+.50)/CRUMBLE*1.7-.07 # it stands beside her rank until the coins leave
  var whole:=on and gone<1.15
  letter.hide()
  for piece in digits: if not whole: piece.hide()
  if whole:
-  if age<Jackpot.HANG_UP or box.metre<=0: hang(stage)
+  if age<Jackpot.HANG_UP and not b.straight or box.metre<=0: hang(stage)
   else:
    # From here it hangs right over the chest, in front of the night behind it.
    from=box.place
@@ -233,7 +248,19 @@ func with_chest(b,stage,her:Vector3,box):
   # It races up as always, then it moves up and makes room.
   var up:=smoothstep(0,.32,age-Jackpot.HANG_UP)
   var tall:=lerpf(lerpf(20,lerpf(78,112,u*u),come)*(1+.30*exp(-maxf(0,age-Jackpot.HIT)*9)*float(age>=Jackpot.HIT)),54.0,up)
-  write(Jackpot.counted(b,age),tall,Jackpot.SCORE_AT+Vector2(0,-196*up),0,age,1.4*u if age<Jackpot.HIT else 0.0)
+  var wild:=1.4*u if age<Jackpot.HIT else 0.0
+  if b.straight:
+   # It runs while the chest pays, and changes its metal with a blow.
+   var run:=clampf((age-Jackpot.run_at(b))/(Jackpot.full_at(b)-Jackpot.run_at(b)),0,1)
+   var blow:=Jackpot.turned(b,age)
+   var last:=exp(-maxf(0,age-Jackpot.full_at(b))*7)*float(age>=Jackpot.full_at(b))
+   come=1-pow(1-clampf((age-Jackpot.run_at(b))/.35,0,1),3)
+   tall=lerpf(16,lerpf(60,76,run),come)*(1+.38*blow+.30*last)
+   up=1.03
+   wild=1.2*float(run<1)
+   var metal:=Jackpot.metal(b,age)
+   paint.set_shader_parameter("metal",Jackpot.METALS[metal]*(1+.55*blow))
+  write(Jackpot.counted(b,age),tall,Jackpot.SCORE_AT+Vector2(0,-196*up),0,age,wild)
   for ink in [paint,letter_paint]:
    ink.set_shader_parameter("clock",age)
    ink.set_shader_parameter("heat",0.0)
@@ -245,15 +272,16 @@ func with_chest(b,stage,her:Vector3,box):
   var grown:=1-exp(-chord*11)*cos(chord*17)
   letter.mesh=shape_of(b.GRADES[rank])
   letter_paint.set_shader_parameter("metal",[METALS[0],METALS[0],Vector3(.70,.52,1.0),Vector3(.45,.66,1.0)][rank])
+  if b.straight: letter_paint.set_shader_parameter("metal",Jackpot.METALS[3-rank])
   letter_paint.set_shader_parameter("line",fading if fading>-.07 else -1.0)
-  var spot:Vector3=box.place+UP*(236.0/box.metre)+LENS*1.2
+  var spot:Vector3=box.place+UP*((212.0 if b.straight else 236.0)/box.metre)+LENS*1.2
   letter.transform=Transform3D((Basis(Vector3.RIGHT,UP,LENS)*Basis(Vector3.UP,.35*sin(age*2.1)+3.0*exp(-chord*6))).scaled_local(Vector3.ONE*132.0/box.metre*maxf(.01,grown)),spot)
   letter.visible=fading<1.1
-  box.hold_star(spot,age,grown,1-smoothstep(0,.5,fading))
+  if not b.straight: box.hold_star(spot,age,grown,1-smoothstep(0,.5,fading))
  var first:float=Jackpot.lid_at(b)
  var since:float=age-first
  if on and since>=0:
-  var count:=chest_prefix(MANY[b.ranks[-1]],since,Jackpot.stop_at(b)-first)
+  var count:=pour_prefix(MANY[b.ranks[-1]],since,Jackpot.stop_at(b)-first) if b.straight else chest_prefix(MANY[b.ranks[-1]],since,Jackpot.stop_at(b)-first)
   if filled!=b.cleared_at or count>prepared: fill_chest(b,box,count)
   if mesh.visible_instance_count!=count: mesh.visible_instance_count=count
  for node in nodes:

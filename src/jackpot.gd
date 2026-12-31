@@ -16,7 +16,52 @@ const HANG_UP:=5.35 # the score makes room for the chest
 static func rank(b)->int: return b.ranks[-1] if not b.ranks.is_empty() else 3
 static func lid_at(b)->float: return b.CHEST_POPS+(60.0/130*4 if rank(b)==0 else 0.0) # top rank: fireworks first
 static func stop_at(b)->float: return b.CHEST_POPS+b.CHEST_PAYS[rank(b)]
-static func call_at(b)->float: return stop_at(b)+1.25 if b.showy else CALL
+static func call_at(b)->float: return stop_at(b)+(2.9 if b.straight else 1.25) if b.showy else CALL
+# Straight to the chest: the score runs while it opens and pays.
+static func run_at(b)->float: return b.CHEST_OPENS if b.straight else RUN
+static func full_at(b)->float: return stop_at(b) if b.straight else HIT
+# Bronze, silver, gold, platinum. The last one is the metal of her rank.
+const METALS:=[Vector3(.95,.47,.22),Vector3(.80,.86,.95),Vector3(1.0,.68,.24),Vector3(.62,.95,1.0)]
+const SHINES:=[Color("ff8a3a"),Color("cfe0ff"),Color("ffc62e"),Color("8ff4ff")]
+const TURNS:=[[.26,.52,.78],[.34,.68],[.5],[]] # when it changes, for S, A, B and C
+static func turn_at(b,n:int)->float: return lerpf(run_at(b),full_at(b),TURNS[rank(b)][n])
+static func metal(b,age:float)->int:
+ var n:=0
+ while n<TURNS[rank(b)].size() and age>=turn_at(b,n): n+=1
+ return n
+# The blow of the last change, 1 and gone in half a second.
+static func turned(b,age:float)->float:
+ var n:=metal(b,age)
+ return exp(-(age-turn_at(b,n-1))*6.0) if n>0 else 0.0
+
+# The rockets over the chest: [when it leaves, x and y of its burst from the foot of
+# the chest in layout pixels, width, colour, second colour, kind]. Real sparks, drawn
+# by stage/sparks.gd, heard in sound.gd.
+const CLIMB:=.72
+const ROCKETS:=[Color("ff4f9a"),Color("37d9ff"),Color("ffc62e"),Color("a86bff"),Color("6dff9c"),Color("ff7a3c")]
+static var shells:=[]
+static var planned:=""
+static func rockets(b)->Array:
+ var key:="%s %d"%[b.cleared_at,rank(b)]
+ if planned==key and not shells.is_empty(): return shells
+ planned=key
+ shells=[]
+ var r:=rank(b)
+ var seed:=roundi(b.cleared_at*60)%97
+ var add:=func(at:float,big:float,tint:Color,kind:int):
+  var i:=shells.size()
+  var side:=1.0 if (i+seed)%2==0 else -1.0
+  shells.append([at,side*lerpf(150,222,rnd(i,seed+1.0)),lerpf(130,330,rnd(i,seed+2.0)),big*lerpf(.85,1.15,rnd(i,seed+3.0)),tint,ROCKETS[(i*2+seed+3)%6],kind])
+ var pause:float=[.80,1.05,1.35,1.75][r]
+ var at:float=b.CHEST_POPS-.35
+ while at<stop_at(b)-1.2:
+  add.call(at,255.0,ROCKETS[(shells.size()+seed)%6],shells.size()%3)
+  at+=pause*lerpf(.75,1.25,rnd(shells.size(),seed+4.0))
+ for n in TURNS[r].size(): add.call(turn_at(b,n)-CLIMB,340.0,SHINES[n+1],3)
+ # The climax: her rank stands, the coins pour, and all of them go up.
+ for n in [11,8,5,3][r]: add.call(stop_at(b)-CLIMB+.18+n*[.19,.24,.34,.5][r],350.0 if n%3==0 else 270.0,SHINES[3-r] if n%3==0 else ROCKETS[(n+seed)%6],3 if n%3==0 else n%3)
+ shells.sort_custom(func(p,q): return p[0]<q[0])
+ return shells
 static func hop(b)->float: return stop_at(b)+b.CHEST_REST-.10 if b.showy else HOP
 const SCORE_AT:=Vector2(270,318)
 const DIGITS:=preload("res://assets/arcade/jackpot.png")
@@ -112,19 +157,21 @@ static func first(b)->int: return b.banked-b.wave_score
 static func crossing(b)->float:
  # The moment the counter passes the record, or never.
  if b.banked<=high: return INF
- if first(b)>=high: return RUN+.35
+ var start:=run_at(b)
+ var end:=full_at(b)
+ if first(b)>=high: return start+.35
  for step in 81:
-  if counted(b,RUN+(HIT-RUN)*step/80.0)>high: return RUN+(HIT-RUN)*step/80.0
- return HIT
+  if counted(b,start+(end-start)*step/80.0)>high: return start+(end-start)*step/80.0
+ return end
 # Races off and slows down toward the end, so the last thousands are exciting.
 static func counted(b,age:float)->int:
- var u:=clampf((age-RUN)/(HIT-RUN),0,1)
- return roundi(lerpf(first(b),b.banked,1-pow(1-u,2.3)))
+ var u:=clampf((age-run_at(b))/(full_at(b)-run_at(b)),0,1)
+ return roundi(lerpf(first(b),b.banked,1-pow(1-u,1.35 if b.straight else 2.3)))
 # The panel at the top counts along.
 static func on_hud(b)->int:
  if b.stage==0 or not b.shop or b.ranks.is_empty() or b.result!="": return b.score()
  var age:=shown(b)
- return b.score() if age>=HIT else first(b) if age<RUN else counted(b,age)
+ return b.score() if age>=full_at(b) else first(b) if age<run_at(b) else counted(b,age)
 static func power(b)->float: return [1.0,.70,.46,.28][b.ranks[-1]]
 
 func skip(b):
@@ -145,7 +192,7 @@ func draw(canvas,b,chest:Vector2,choosing:bool):
  if b.stage==0: return
  var age:=shown(b)
  if choosing or b.gate_no+1<=b.rows() and age>=call_at(b)-.25 and age<b.rest()+(b.rows()-1)*b.ROW_TIME+b.GATE_AT+.6: purse(canvas,b,age)
- if b.ranks.is_empty() or age<RUN or age>hop(b)+.5: return
+ if b.ranks.is_empty() or age<(b.CHEST_LANDS if b.straight else RUN) or age>hop(b)+.5: return
  if b.showy:
   with_chest(canvas,b,age,chest)
   return
@@ -166,7 +213,14 @@ func draw(canvas,b,chest:Vector2,choosing:bool):
 
 # The words around the chest: what there is to beat, OPEN, and the coins counted.
 func with_chest(canvas,b,age:float,her:Vector2):
- if age<HANG_UP+.2:
+ if b.straight:
+  var won:=age-crossing(b)
+  if won>=0 and won<1.7:
+   # Beaten while it runs: a word under the score, and gone again.
+   var alpha:=1-smoothstep(1.4,1.7,won)
+   var beat:=.5+.5*sin(age*17)
+   bold(canvas,Vector2(270,196),"NEW HIGH SCORE",30*(1+.42*pow(1-clampf(won/.13,0,1),2)),Color("7ff6ff").lerp(Color.WHITE,beat),alpha)
+ elif age<HANG_UP+.2:
   var leave:=1-smoothstep(HANG_UP-.15,HANG_UP+.1,age)
   headline(canvas,b,age,age-crossing(b),smoothstep(0,.22,age-RUN)*leave,Vector2.ZERO)
   meter(canvas,b,age,age-crossing(b),smoothstep(0,.22,age-RUN)*leave*(1-smoothstep(HIT+.1,HIT+.3,age)))
@@ -182,9 +236,12 @@ func with_chest(canvas,b,age:float,her:Vector2):
   for side in [-1,1]: Crt.text(canvas,Vector2(side*(112+7*beat)-14,-14),">" if side<0 else "<",30,Color("ffe14a"))
   canvas.draw_set_transform(Vector2.ZERO)
  var lid:=lid_at(b)
+ if b.straight:
+  # What the climax brings, counted as it pours.
+  lid=stop_at(b)+.25
  if age>=lid and age<call_at(b)+.1:
   # The counter runs evenly as long as the coins pour, and turns gold when it stands.
-  var stop:=stop_at(b)
+  var stop:=stop_at(b)+(1.7 if b.straight else 0.0)
   var done:=age>=stop+.55
   var value:=roundi(b.coins_won*clampf((age-lid)/(stop+.55-lid),0,1))
   var kick:=1+.25*exp(-(age-stop-.55)*7) if done else 1.0

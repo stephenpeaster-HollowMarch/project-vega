@@ -252,6 +252,7 @@ func run():
   ref.warded=game.b.warded
   ref.elites=game.b.elites
   ref.showy=game.b.showy
+  ref.straight=game.b.straight
   ref.slow=game.b.slow
   ref.late_gates=game.b.late_gates
   ref.one_ward=game.b.one_ward
@@ -311,6 +312,7 @@ func run():
   replay.warded=ref.warded
   replay.elites=ref.elites
   replay.showy=ref.showy
+  replay.straight=ref.straight
   replay.slow=ref.slow
   replay.late_gates=ref.late_gates
   replay.one_ward=ref.one_ward

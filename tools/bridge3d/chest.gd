@@ -28,6 +28,7 @@ var beams:Array[MeshInstance3D]=[]
 var ribbons:Array[MeshInstance3D]=[]
 var shots:Array[MeshInstance3D]=[]
 var star:MeshInstance3D
+var rockets:RefCounted
 var sky:MeshInstance3D
 var dusk:MeshInstance3D # the night over everything else
 var fan:MeshInstance3D # fills the open chest with light
@@ -107,6 +108,7 @@ func _init(parent:Node3D):
   shot.material_override.set_shader_parameter("art",preload("res://stage/firework.png"))
   shot.material_override.set_shader_parameter("shift",float(i%3))
   shots.append(shot)
+ rockets=preload("res://stage/sparks.gd").new(parent)
  star=board(preload("res://stage/firework.gdshader"),10,parent)
  star.material_override.set_shader_parameter("art",preload("res://stage/firework.png"))
  star.material_override.set_shader_parameter("still",1.0)
@@ -182,7 +184,7 @@ func sync(b,stage):
  showing=active
  root.visible=showing
  shadow.visible=showing
- for node in beams+ribbons+shots+[star,sky,dusk,fan]: node.hide()
+ for node in beams+ribbons+shots+[star,sky,dusk,fan,rockets.node]: node.hide()
  if not showing: return
  if age<b.CHEST_LANDS or metre<=0:
   risen.clear()
@@ -258,7 +260,8 @@ func sync(b,stage):
  ink.set_shader_parameter("flash",maxf(.75*exp(-maxf(0,since)*14)*float(since>=0),.8*exp(-(age-open_at)*9)*float(age>=open_at)))
  behind(b,stage,age,rank,tint,open_at,stop,last,run)
  if age>=open_at and age<last-.62: light(b,age,rank,open_at,stop,run,knock)
- if rank==0: fireworks(age-b.CHEST_POPS,open_at-b.CHEST_POPS)
+ if b.straight: rockets.sync(b,stage,age,place,metre)
+ elif rank==0: fireworks(age-b.CHEST_POPS,open_at-b.CHEST_POPS)
  dust(stage,since,age,b)
  # What burns here lights the whole bridge.
  var shine:=.35*smoothstep(0,.6,since)*(.8+.2*sin(age*5.2))

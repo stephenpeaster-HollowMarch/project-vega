@@ -547,5 +547,14 @@
   "game": "the last boss walks out of the gate, filmed in the running game with its sound",
   "file": "last_boss2.mp4",
   "at": "2026-12-31 18:00"
+ },
+ "142e71802ccaa78b97d9d56fec573339abc01c0f05e98f461ab89bf4d2f252c4": {
+  "ticket": "sheet-heavy-laser",
+  "small": [
+   "heavy-laser 1: Big figures, heads and insets: royal blue armor, gold trim, golden horns, yellow V visor, as in the original. The three small poses (bottom left) drift: trim and horns are pale beige/silver instead of gold, the visor is white instead of yellow, the blue is duller and the helmet is simplified.",
+   "set 1: Consistency: the five big figures match each other and the original; only the three small poses differ in trim/visor color (bottom left). Front and front-angled are nearly the same view, as are the two back views (redundant, not a design error). See-through/washed out: nothing see-through; the cannon muzzle past the left hip in both back views is a little paler than the rest of the cannon, seen enlarged. Stray marks: firing pose (bottom, second from left) has small grey-tan nubs on the top edge of the beam near its flat cut end. Faint erased-figure ghosts (about 1 color level off the paper) right of the firing pose, bottom left, beside the third small pose and in the empty bottom-right corner; practically invisible at normal viewing, only found with raised contrast. No fatal fault."
+  ],
+  "file": "heavy-laser.jpg",
+  "at": "2026-12-31 18:17"
  }
 }
