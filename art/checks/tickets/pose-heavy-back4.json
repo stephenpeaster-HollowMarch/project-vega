@@ -3,7 +3,7 @@
  "purpose": "reference",
  "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
  "method": "rough shape in code, finished by the picture model, one drawing alone",
- "tries": 3,
+ "tries": 1,
  "subjects": [
   {
    "who": "heavy-laser",
@@ -26,5 +26,5 @@
  "holds": [],
  "look": [],
  "set": [],
- "prompt": "Edit the first picture, a blue armored robot soldier seen from behind. Below the LEFT tank in the picture there is an unfinished flat patch. Finish it: draw his blue armored forearm with panel lines, a dark elbow joint and a gold wrist band there, and the dark steel barrel of his cannon in clear solid colours behind his hip on the left. The left tank ends in a closed steel cap, there is NO hose on it. Only the RIGHT tank has a hose, it stays as it is. Everything else stays exactly as it is: pose, size, place, colours, light background. Hand-drawn cartoon with bold ink outlines and flat steps of colour exactly like the rest of the first picture. No writing."
+ "prompt": "Edit the first picture, a trooper in heavy blue armor seen from behind. Below the LEFT tank in the picture there is an unfinished flat patch. Finish it: draw his blue armored forearm with panel lines, a dark elbow joint and a gold wrist band there, and the dark steel barrel of his weapon in clear solid colours behind his hip on the left. The left tank ends in a closed steel cap, there is NO hose on it. Only the RIGHT tank has a hose, it stays as it is. Everything else stays exactly as it is: pose, size, place, colours, light background. Hand-drawn cartoon with bold ink outlines and flat steps of colour exactly like the rest of the first picture. No writing."
 }
