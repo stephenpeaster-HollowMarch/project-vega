@@ -12,7 +12,7 @@
   const sum = { hits: 0, misses: 0, miss_ms: 0, late: [], shared: 0, shared_hits: 0 };
   // When a program was met: 1 before the first picture, 2 while the bridge is built
   // behind the menu, 0 later, in a fight.
-  let phase = 1, context = null, asked = null;
+  let phase = 1, staged = false, context = null, asked = null;
   const foreign = new Set();
   const key = (v, f, b, t) => v.length + '|' + f.length + '|' + JSON.stringify([b, t]) + v + f;
   const get = HTMLCanvasElement.prototype.getContext;
@@ -42,7 +42,8 @@
   P.linkProgram = function (p) {
    const parts = p.bbParts || [], v = parts.find((s) => raw.getShaderParameter.call(this, s, 0x8B4F) === VERTEX), f = parts.find((s) => s !== v);
    const k = v && f ? key(v.bbText, f.bbText, p.bbNames || [], p.bbOut || null) : null, ready = k && pool.get(k);
-   if (k) learned.set(k, { v: v.bbText, f: f.bbText, b: p.bbNames || [], t: p.bbOut || null, first: learned.has(k) ? learned.get(k).first : phase, idle: 0 });
+   if (staged && phase === 2) { phase = 3; setTimeout(() => { phase = 0; }, 2500); }
+   if (k) learned.set(k, { v: v.bbText, f: f.bbText, b: p.bbNames || [], t: p.bbOut || null, first: learned.has(k) ? learned.get(k).first : phase === 3 ? 2 : phase, idle: 0 });
    if (ready && ready.length) { p.bbStand = ready.pop(); sum.hits++; if (foreign.has(k)) sum.shared_hits++; return; }
    const t = performance.now();
    p.bbReal = true; really(this, p);
@@ -106,8 +107,10 @@
    drawn() { if (phase === 1) phase = 2; },
    // The bridge stands. The rest follows a few at a time, so the fight has it ready.
    stage() {
-    if (phase === 0) return;
-    phase = 0;
+    if (staged) return;
+    // It is ready, not drawn yet. Its programs are asked for in one go with the first
+    // picture of a fight, so what comes right after the first of them is still the bridge.
+    staged = true;
     // This device writes its programs differently: the list we ship does not help here.
     if (sum.shared && !sum.shared_hits && sum.misses > 10) this.alien = true;
     if (!this.on || !this.kept || !context) return;

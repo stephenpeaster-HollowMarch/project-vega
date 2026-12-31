@@ -25,13 +25,27 @@ static func words(on,at:Vector2,text:String,size:int,tint:Color,font:Font,rim:=8
  on.draw_string_outline(font,at-Vector2(270,0),text,HORIZONTAL_ALIGNMENT_CENTER,540,size,rim,Color(INK,tint.a))
  on.draw_string(font,at-Vector2(270,0),text,HORIZONTAL_ALIGNMENT_CENTER,540,size,tint)
 
-# A pack that brings one of them shows his face over its number: rare, so it glints.
-func rider(on,kind:int,foot:Vector2,tall:float,show:float,time:float):
+# A pack that brings one of them shows his face beside its number, in a round
+# badge like the button of his attack. It is rare, so it glints.
+func rider(on,kind:int,at:Vector2,r:float,show:float,time:float):
  var beat:=.5+.5*sin(time*4+kind)
- on.reactions.glow(on,foot-Vector2(0,tall*.5),Vector2.ONE*tall*2.2,Color(TINTS[kind],(.38+.22*beat)*show))
+ on.reactions.glow(on,at,Vector2.ONE*r*4.2,Color(TINTS[kind],(.40+.25*beat)*show))
+ on.draw_circle(at,r+3,Color(INK,show),true,-1,true)
+ on.draw_circle(at,r,Color(INK.lerp(TINTS[kind],.34),show),true,-1,true)
  var pic:Texture2D=ICON[kind]
- var wide:=tall*pic.get_width()/pic.get_height()
- on.draw_texture_rect(pic,Rect2(foot.x-wide*.5,foot.y-tall-1.5*beat,wide,tall),false,Color(1,1,1,show))
+ var wide:=1.0
+ var tall:=float(pic.get_width())/pic.get_height()
+ if tall>1:
+  wide=1/tall
+  tall=1.0
+ var ring:=PackedVector2Array()
+ var cut:=PackedVector2Array()
+ for i in 28:
+  var d:=Vector2.from_angle(TAU*i/28)
+  ring.append(at+d*r)
+  cut.append(Vector2(.5,.5)+d*.5*Vector2(wide,tall))
+ on.draw_colored_polygon(ring,Color(1,1,1,show),cut,pic)
+ on.draw_arc(at,r,0,TAU,36,Color(TINTS[kind].lerp(Color.WHITE,.35*beat),show),maxf(2,r*.13),true)
 
 func draw(on,b,jackpot,font:Font,spare:float):
  var s=b.barracks
