@@ -1,7 +1,21 @@
 {
- "duel, phase 1": {"dreadnought": "phase1"},
- "duel, phase 2, shield whole": {"dreadnought": "shield"},
- "duel, phase 2, shield whole, against soldiers": {"dreadnought": "shield", "soldier": ""},
- "duel, phase 2, the moment the shield breaks": {"dreadnought": "breaking"},
- "duel, phase 2, after the shield is broken": {"dreadnought": "bare"}
+ "duel, phase 1": {
+  "dreadnought": "phase1"
+ },
+ "duel, phase 2, shield whole": {
+  "dreadnought": "shield"
+ },
+ "duel, phase 2, shield whole, against soldiers": {
+  "dreadnought": "shield",
+  "soldier": ""
+ },
+ "duel, phase 2, the moment the shield breaks": {
+  "dreadnought": "breaking"
+ },
+ "duel, phase 2, after the shield is broken": {
+  "dreadnought": "bare"
+ },
+ "the shield alone, a reference": {
+  "shield": ""
+ }
 }

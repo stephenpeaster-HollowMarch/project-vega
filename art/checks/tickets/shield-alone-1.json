@@ -1,0 +1,57 @@
+{
+ "scene": "the shield alone, a reference",
+ "purpose": "reference",
+ "his_yes": "Yes, that's right (Recommended): I start with ONE picture: the shield alone",
+ "method": "crop of the approved front view, object alone on green",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "shield",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/hold/ref-shield-crop.jpg",
+   "take": "the shield: outline, rim, bands, disc, colours",
+   "ignore": "the robot in front of and behind it"
+  }
+ ],
+ "holds": [],
+ "look": [
+  {
+   "what": "disc and bands",
+   "picture": [
+    0.05,
+    0.1,
+    0.95,
+    0.65
+   ],
+   "view": "art/bosses/dreadnought/hold/ref-shield-crop.jpg",
+   "there": [
+    0.08,
+    0.05,
+    0.92,
+    0.7
+   ]
+  },
+  {
+   "what": "lower half",
+   "picture": [
+    0.05,
+    0.5,
+    0.95,
+    1
+   ],
+   "view": "art/bosses/dreadnought/hold/ref-shield-crop.jpg",
+   "there": [
+    0.08,
+    0.55,
+    0.92,
+    0.97
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "One single object, alone: an energy shield, seen exactly from the front, flat like a door, not tilted. It is the shield of the attached picture, without the robot. A tall plate with a slightly hollow top edge that slants up to the right, cut corners, one small step inward on each side about two thirds of the way down, narrowing to a blunt point at the bottom. Thick pale cyan rim. Glowing white bands: from one round white disc one band goes up left to the rim, one goes up right to the rim and one goes straight down. The one going down ends in a second meeting point, from which two more bands run up left and up right to the rim. Between the bands clear light blue glass, evenly coloured, with nothing behind it. Hand drawn cartoon, bold dark blue outlines, flat steps of colour. The background is one flat solid pure green #00BA38 everywhere outside the rim. No robot, no arm, no text."
+}
