@@ -1081,6 +1081,9 @@ func shake_at(seconds:float)->Vector2:
   elif show>=jackpot.BURST and show<jackpot.BURST+.8: trauma=maxf(trauma,(.25+.7*jackpot.power(b))*(1-(show-jackpot.BURST)/.8))
  var slam:float=seconds-marked_at-MARK_FALL
  trauma=maxf(trauma,maxf(slams.force(seconds),knock.force(seconds)))
+ # A trap she shot shakes the picture a little (Stephen, December 31).
+ var sting:=seconds-knock.stung_at
+ if sting>=0 and sting<.42: trauma=maxf(trauma,.72*(1-sting/.42))
  if slam>=0 and slam<.45: trauma=maxf(trauma,.95*(1-slam/.45))
  for hit in [[b.last_strike,.55,1.0 if b.last_dodge!=b.last_strike else .35],[b.boss_at+.72 if b.boss>0 and (not b.fierce or b.go_soon) else -10.0,.6,.85],[jolted_at,.28,.42]]:
   var age:float=seconds-hit[0]
