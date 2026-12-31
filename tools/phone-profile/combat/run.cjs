@@ -5,7 +5,8 @@ const [root,earlyFile]=process.argv.slice(2)
 const special=['nyx','vega','buffers','screen'].includes(earlyFile)
 const early=special?'':fs.readFileSync(earlyFile,'utf8')
 const programs=require('./profile.cjs')
-const persist=!special&&process.env.POSE_PERSIST==='1'
+const matrix=!special&&process.env.POSE_MATRIX==='1'
+const persist=matrix||(!special&&process.env.POSE_PERSIST==='1')
 const http=require('node:http')
 const server=http.createServer((req,res)=>{
   const name=req.url.slice(1).split('?')[0]
@@ -32,9 +33,11 @@ async function run(){
   let context=browser&&await browser.newContext({viewport})
   try{
     let kept=null,trained=null
-    for(const mode of special?[earlyFile]:['train','plain','early']){
+    const trials=matrix?['train','baseline','types','preflight','combined']:special?[earlyFile]:['train','plain','early']
+    for(const trial of trials){
+      const mode=matrix&&trial!=='train'?'early':trial
       if(persist){
-        const dir=path.join(tmp,mode)
+        const dir=path.join(tmp,trial)
         if(mode!=='train')fs.cpSync(path.join(tmp,'train'),dir,{recursive:true})
         context=await chromium.launchPersistentContext(dir,{...options,viewport})
       }
@@ -50,21 +53,21 @@ async function run(){
       let capture=fs.readFileSync(path.join(__dirname,special?'../specials/web.js':'capture.js'),'utf8')
       if(mode==='screen')capture=fs.readFileSync(path.join(__dirname,'../specials/screen.js'),'utf8')
       if(mode==='buffers')capture+='\n'+fs.readFileSync(path.join(__dirname,'../specials/buffers.js'),'utf8')
-      const calls=!special&&process.env.POSE_CALLS==='1'
-      const typeTest=calls&&mode==='early'&&process.env.POSE_TYPE_TEST==='1'
-      const probe=!special&&mode==='early'&&process.env.POSE_COMPLETION==='1'
+      const calls=matrix||(!special&&process.env.POSE_CALLS==='1')
+      const typeTest=matrix?['types','combined'].includes(trial):calls&&mode==='early'&&process.env.POSE_TYPE_TEST==='1'
+      const probe=matrix?['preflight','combined'].includes(trial):!special&&mode==='early'&&process.env.POSE_COMPLETION==='1'
       const meterSource=calls?fs.readFileSync(path.join(__dirname,'calls.js'),'utf8'):''
-      await page.addInitScript({content:`(()=>{const delay=${Number(process.env.POSE_DELAY||600)},kept=${JSON.stringify(kept)},enabled=${mode==='early'};\nlet issued=0;const measureLookup=${process.env.POSE_LOOKUP==='1'}
+      await page.addInitScript({content:`(()=>{const delay=${matrix?16000:Number(process.env.POSE_DELAY||600)},kept=${JSON.stringify(kept)},enabled=${mode==='early'};\nlet issued=0;const measureLookup=${process.env.POSE_LOOKUP==='1'}
         const gl=WebGL2RenderingContext.prototype
         ${meterSource}
         const timer=${calls}?meter(gl,()=>performance.now()):null
         ${typeTest?fs.readFileSync(path.join(__dirname,'type-test.js'),'utf8'):''}
         ${probe?fs.readFileSync(path.join(__dirname,'completion.js'),'utf8'):''}
-        const completion=${probe}?completionProbe(gl,()=>performance.now(),${process.env.POSE_PREFLIGHT==='1'}):null
+        const completion=${probe}?completionProbe(gl,()=>performance.now(),${matrix||process.env.POSE_PREFLIGHT==='1'}):null
         const rawLink=gl.linkProgram
         gl.linkProgram=function(p){issued++;const result=rawLink.call(this,p);completion?.submitted(this,p);return result}
         ${early}\n${capture}\n})()`})
-      const trace=mode==='early' && process.env.POSE_TRACE
+      const trace=mode==='early' && process.env.POSE_TRACE && (matrix?process.env.POSE_TRACE+'.'+trial:process.env.POSE_TRACE)
       const client=trace && await context.newCDPSession(page)
       if(trace){
         await client.send('Tracing.start',{categories:'devtools.timeline,blink.user_timing,v8',transferMode:'ReturnAsStream'})
@@ -95,7 +98,7 @@ async function run(){
           trained=kept
         }
       }
-      console.log(JSON.stringify({mode,...report,typeTest:typeTest||undefined,restored:persist&&mode!=='train'?kept.list.length:undefined}))
+      console.log(JSON.stringify({mode,trial:matrix?trial:undefined,...report,typeTest:typeTest||undefined,restored:persist&&mode!=='train'?kept.list.length:undefined}))
       await page.close()
       if(persist){await context.close();context=null}
     }

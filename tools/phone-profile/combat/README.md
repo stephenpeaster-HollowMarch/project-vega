@@ -340,3 +340,53 @@ and scheduling differ, so this pair does not quantify a regression.
 It shows that a successful prior link check alone did not prevent a
 long first-use interval. Do not add a blocking readiness gate based on
 this result.
+
+## Compare both shader probes with one trained profile
+
+Build the effects fixture and set out to its printed directory. Use a
+temporary filesystem large enough for five disposable browser profiles.
+The optional trace prefix creates a local trace per comparison.
+
+```bash
+POSE_MATRIX=1 POSE_TRACE="$out/trace" CHROMIUM=/usr/bin/chromium \
+  node tools/phone-profile/combat/run.cjs "$out/web" build/boot508/early.js >"$out/matrix"
+python3 tools/phone-profile/combat/matrix.py "$out/matrix"
+```
+
+Matrix mode uses the training run followed by four new browser processes.
+Each gets a separate copy of the same closed training profile. Every
+comparison enables early submission, API timing and the same long
+diagnostic delay. Baseline uses the original helper. Types remembers
+shader types at creation. Preflight checks each advance link once.
+Combined does both. All paths preserve normal link validation.
+
+The analyzer requires matched pixels, request order, 192 advance links,
+zero misses and successful preflight of all 34 effects programs where
+enabled. It charges the full preflight snapshot to the sample in which
+it ran. The output shows individual first-use rows and the sum across
+all 12 samples. The latter excludes startup, diagnostic delay, readbacks
+and time between samples. Other GL excludes the four named query types.
+Outside GL is residual wall time, including measurement overhead,
+scheduling and engine work. No value measures exclusive GPU time.
+
+### First matched comparison
+
+Chromium SwiftShader, one traced pass per configuration. All 12 hashes
+and all 192 request positions matched. Durations are in milliseconds.
+Fire and total include preflight. The last two columns are subsets of
+the total after the preflight check.
+
+| Configuration | Fire | Sum of 12 samples | Link status | Uniform block index |
+|---|---:|---:|---:|---:|
+| Baseline | 426.3 | 1176.4 | 52.7 | 20.1 |
+| Types | 462.7 | 934.0 | 430.4 | 17.4 |
+| Preflight | 562.6 | 1289.2 | 0.2 | 17.6 |
+| Combined | 477.7 | 841.0 | 0.7 | 382.3 |
+
+The combined pass spent 41 ms on preflight and 258.6 ms across 203
+getUniformBlockIndex calls during fire. One call alone occupied
+120.6 ms. The API boundary where a wait appears can change with the
+query sequence. These measurements cannot attribute that time to
+lookup computation alone. The lower combined sum includes a large
+coin difference (439.1 to 195.9 ms) while fire got slower. Hold both
+changes pending repeated, order-balanced measurements on hardware.
