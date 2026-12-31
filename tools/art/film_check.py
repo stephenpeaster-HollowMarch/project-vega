@@ -21,7 +21,7 @@ def faults(t):
     if order != [b for b in want if b in p]: bad.append('parts in the wrong order: ' + ', '.join(order))
     o = p['Opening']; m = re.match(r'\s*(\d+) seconds, vertical 9:16', o); long = int(m[1]) if m else 0
     if not 3 <= long <= 45: bad.append('the first words must be the length and shape: "5 seconds, vertical 9:16"')
-    for w in ('Strictly preserve', 'Full-screen footage', 'only a label'):
+    for w in ('Strictly preserve', 'Full-screen footage', 'only a label', 'character reference sheet'):
         if w not in o: bad.append('opening: "%s" is missing' % w)
     c = p.get('Camera Work and Animation', '')
     if not re.search(r'continuous shot|cut', c): bad.append('camera: one continuous shot, or where are the cuts?')

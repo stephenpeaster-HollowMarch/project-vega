@@ -19,6 +19,9 @@ Kling ignores length and shape in the text. The APP decides. On December 30 the 
 - 9:16. 480p draft first, then render THAT draft in 1080p.
 - Multi-Ref, pictures in the order 1, 2, 3.
 
+## The full reference sheet goes along, every time (Stephen, December 31)
+"And then we will always include the full character reference sheet in any video requests, along with any other references that may be needed." For EVERY character, enemy and item that is seen: `art/sheets/<name>.jpg` (without writing; the ones in `labelled` are only for people). The start picture stays @Image1, then the sheets, then close-ups. In the opening: "@Image2 is the full character reference sheet of ...: the same single character from all sides, in poses, faces and details. Take the design from it, never its layout." The Dreadnought has three sheets, one for each state: phase1, shield, bare.
+
 ## The structure, always this one (Stephen, December 31)
 He sent an example of a good prompt: "All of our prompts should follow this same structure plus whatever else kling 4.5 needs." Then he sent the template itself: [docs/kling-template.md](kling-template.md), READ IT TOO, every time, and fill it in. Every prompt has these parts, in this order, with the heading in round brackets exactly as written here. What we learned about Kling 4.5 sits inside them.
 
