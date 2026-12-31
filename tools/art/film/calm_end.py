@@ -37,7 +37,7 @@ def sparks(img, t):
         cv2.circle(glow, c, max(1, round(size)), (float(150 * k), float(150 * k), float(255 * k)), -1, cv2.LINE_AA)
     return np.clip(img + cv2.GaussianBlur(glow, (0, 0), 3) * 1.1 + cv2.GaussianBlur(glow, (0, 0), .7) * .8, 0, 255)
 def closer(img, t):
-    k = 1 + .045 * (t * t * (3 - 2 * min(t, 1.0)) if t < 1 else t)
+    k = 1 + .062 * t * t / (t + .45) # starts from rest and never stops
     return cv2.warpAffine(img, np.array([[k, 0, 355 * (1 - k)], [0, k, 430 * (1 - k)]], np.float32), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
 n, size, near, show = 0, W * H * 3, None, []
 while True:
@@ -47,8 +47,9 @@ while True:
         f = np.frombuffer(raw, np.uint8).reshape(H, W, 3)
         near = her(f, near)
         if n == LAST:
-            behind = f.copy() # the fine tips of her hair stay in it, she moves too little for a double edge
+            first = cv2.dilate(near, np.ones((5, 5))); behind = f.copy() # the fine tips of her hair stay in it, she moves too little for a double edge
         else:
+            near = cv2.min(near, first) # no scraps of the rifles that came up beside her
             m = cv2.GaussianBlur(cv2.erode(near, np.ones((3, 3))).astype(np.float32) / 255, (0, 0), 1.1)[..., None]
             t = (n - LAST) / 24; out = f * m + breathe(behind, t).astype(np.float32) * (1 - m)
             raw = closer(sparks(out, t).astype(np.uint8), t).tobytes()
