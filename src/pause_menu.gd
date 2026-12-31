@@ -13,7 +13,7 @@ const PAGES:={
  "sound":["MUSIC","EFFECTS","TRACKS","BACK"]}
 const TITLES:={"":"PAUSED","settings":"SETTINGS","game":"GAME","sound":"SOUND","tracks":"TRACKS"}
 const Tunes:=preload("res://src/tunes.gd")
-const AT_ONCE:=8 # tracks on one page of the list
+const AT_ONCE:=6 # tracks on one page of the list
 const TINTS:={"RESUME":Crt.GREEN,"END RUN":Crt.RED,"BACK":Crt.GREEN}
 const BAR:=Rect2(290,0,206,30) # where a slider lies in its row
 var game

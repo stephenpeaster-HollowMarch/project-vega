@@ -108,7 +108,14 @@ func run():
  # No coin: ten seconds, then the cabinet asks for three letters.
  a.open(0,21350,false)
  heard.clear()
- wait(a,a.BACK+a.COUNT+.1)
+ # He asks, then the ten waits a few seconds before the first number is called.
+ wait(a,a.BACK+a.ASKS-.2)
+ assert(heard.has("a_continue") and not heard.has("a_9") and a.number()==10)
+ wait(a,.4)
+ assert(heard.has("a_9") and not heard.has("a_8") and a.number()==9)
+ wait(a,a.EACH-.4)
+ assert(not heard.has("a_8"))
+ wait(a,a.COUNT-a.ASKS-a.EACH+.25)
  # The announcer asks, counts to nothing and calls it. Then she sulks.
  assert(heard.has("a_continue") and heard.has("a_over"))
  for n in 10: assert(heard.has("a_%d"%n))

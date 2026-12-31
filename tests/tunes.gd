@@ -52,6 +52,43 @@ func run():
  s.pick("menu","")
  for i in 400: s._process(.02)
  assert(not s.players.has("rock") and not s.players.has("lullaby") and s.players.has("swarm"))
+ # Level 3: rock on the road, hot while a power runs, silence, then the boss version.
+ var b=load("res://src/battle.gd").new()
+ b.stage=2
+ b.time=100.0
+ b.boss_at=130.0
+ assert(Tunes.fight(b,false)=="rock" and Tunes.fight(b,true)=="battle")
+ b.boost=5.0
+ assert(Tunes.fight(b,false)=="rockhot" and Tunes.fight(b,true)=="overdrive")
+ b.boost=0.0
+ b.time=126.0
+ assert(Tunes.fight(b,false)=="" and Tunes.fight(b,true)=="boss")
+ b.time=128.0
+ assert(Tunes.fight(b,false)=="rockboss")
+ b.time=131.0
+ b.boss=50
+ assert(Tunes.fight(b,false)=="rockboss")
+ b.stage=1
+ assert(Tunes.fight(b,false)=="boss")
+ s.rocky=true
+ for id in Tunes.ROCK:
+  s.need(id)
+  for i in 60: if not s.players.has(id): await process_frame
+  assert(s.players.has(id))
+ s.music("rock")
+ s.players.rock.play(40.0)
+ await process_frame
+ s.music("rockhot")
+ assert(s.track=="rockhot" and absf(s.players.rockhot.get_playback_position()-40)<.5)
+ s.music("rockboss")
+ assert(absf(s.players.rockboss.get_playback_position()*1.08-40)<.6)
+ for i in 400: s._process(.02)
+ assert(s.players.has("rock") and s.players.has("rockhot"))
+ s.music("")
+ for i in 200: s._process(.02)
+ s.music("rockboss")
+ assert(s.players.rockboss.volume_db>-20)
+ s.rocky=false
  # A file that does not come: the game goes on with its own.
  s.lost["swarm"]=true
  s.players.erase("swarm")
@@ -91,19 +128,21 @@ func run():
  var p=game.break_menu
  p.go("sound")
  press(game,2)
- assert(p.page=="tracks" and p.rows()[0]=="AUTO" and p.rows().size()==10)
+ assert(p.page=="tracks" and p.rows()[0]=="AUTO" and p.rows().size()==8)
+ for i in p.rows().size(): assert(p.place(i).end.y<930)
  press(game,2)
  assert(game.sound.picked.game=="swarm")
- press(game,8)
- assert(p.leaf==1 and p.rows().size()==9)
+ press(game,6)
+ press(game,6)
+ assert(p.leaf==2 and p.rows().size()==7)
  press(game,0)
- assert(game.sound.picked.game=="groove2")
- for i in p.rows().size(): assert(p.place(i).end.y<930)
- press(game,8)
+ var chosen:String=game.sound.picked.game
+ assert(chosen==p.ids()[12])
+ press(game,6)
  assert(p.page=="sound" and p.row==2)
  press(game,2)
- assert(p.leaf==1)
- press(game,7)
+ assert(p.leaf==2)
+ press(game,5)
  press(game,0)
  assert(p.leaf==0 and game.sound.picked.game=="")
  print("Music list passed")

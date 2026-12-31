@@ -42,4 +42,4 @@ download it (free) and look at the pictures.
 - December 31, seven last corrections on the sheets: 35,280 tokens = $0.71. Five in use.
 - December 31, headset on Vega's faces: 3 pictures, about $0.25. Two in use.
 - December 31, five weapon poses redrawn alone (about $0.35) and the mortar soldier with both hands on the straps ($0.10). All in use.
-- December 31, sheets of Vega, heavy laser and thresher: 7 orders in 1k, about $0.50. Three in use (Vega's jacket, two thresher views), one head, two of the heavy laser thrown away: his approved picture has two hoses, the check list was wrong. One order ran into the time limit and may have been charged without a picture.
+- December 31, sheets of Vega, heavy laser and thresher: 8 orders at 8,000 tokens = 64,000 tokens = $1.28 (one ran into the time limit and was charged, two of the heavy laser were thrown away: his approved picture has two hoses, the check list was wrong). ALWAYS write the model as `replicate:google/nano-banana-3` (3,360 tokens); the short name `nano-banana-3` costs 8,000. Balance 319,584 tokens = $6.39.

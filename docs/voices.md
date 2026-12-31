@@ -9,7 +9,7 @@ and start the direction with the same character sentence, then add the mood.
 | Vega | **gem-zephyr** | Young adult anime action heroine, confident and cheeky, bright, loud, quick | chosen by Stephen 2026-12-29 |
 | Dreadnought | **gem-algenib** | Extremely deep, gravelly, dark robotic villain; then lowered and roughened with `tools/audio/robot_voice.py` | in the approved phase 2 preview, 2026-12-29 |
 | Nyx | **gem-pulcherrima** | Adult anime cyberpunk heroine, mischievous troublemaker, playful, fast, electric energy, laughing at danger | chosen by Stephen 2026-12-29 |
-| Arcade announcer | **gem-algenib** | 1990s arcade fighting game announcer. Huge, deep, gravelly, dramatic and booming, larger than life | chosen by Stephen 2026-12-29 |
+| Arcade announcer | **gem-alnilam** | Announcer of a giant crossover fighting game tournament in a packed arena. Deep, powerful baritone from the chest, crisp and clean, heroic, every word punched out, vowels held long and proud; then `tools/audio/announcer.py <in> <out> 3.5` | chosen by Stephen 2026-12-31, "C: Commanding" (before: gem-algenib) |
 
 There are no win lines after a boss and no "Woohoo" at the coins (Stephen, December 29).
 

@@ -3,7 +3,7 @@ extends RefCounted
 # Every track the game has: its file, its name on the screen, where it goes on
 # after the first time round, and where it is at home. menu, battle and boss are
 # packed in the game. The others lie beside it and are only loaded when somebody
-# picks them (or wave 2 comes), so the start is as fast as without them.
+# picks them (or wave 2 or 3 comes), so the start is as fast as without them.
 const LIST:=[
  ["menu","QUIET EVENING",19.8298,"menu"],
  ["softnight","SOFT NIGHT",61.3007,"menu"],
@@ -30,6 +30,8 @@ const LIST:=[
  ["rock","ARCADE ROCK",50.248,"game"],
  ["rock2","STREET ROCK",72.4927,"game"],
  ["assault","BRIDGE ASSAULT",49.0405,"game"],
+ ["rockhot","ROCK ON FIRE",50.248,"game"],
+ ["rockboss","FINAL ROCK",46.526,"game"],
  ["oldboss","IRON GIANT",34.9693,"game"],
 ]
 const PACKED:=["menu","battle","boss","overdrive","well"]
@@ -41,3 +43,21 @@ static func row(id:String)->Array:
 
 static func title(id:String)->String: return row(id)[1] if not row(id).is_empty() else "AUTO"
 static func game()->Array: return LIST.filter(func(tune): return tune[3]=="game")
+
+# Level 3: one song in three heats (tools/audio/rock_versions.py). They change over at
+# the same place in the song, the boss version runs that much faster.
+const ROCK:={"rock":1.0,"rockhot":1.0,"rockboss":1.08}
+const INSTEAD:={"swarm":"battle","rock":"battle","rockhot":"overdrive","rockboss":"boss"} # when one cannot be fetched
+const HUSHED:=2.5 # seconds before the last boss when his music breaks in, silence before that
+
+# What a fight asks for right now.
+static func fight(b,own:bool)->String:
+ var going:bool=b.result==""
+ if b.result!="" and b.result!="Bridge secured": return ""
+ var last:bool=b.stage==2 and not own
+ if going and (b.hero==0 and b.boost>.4 or b.hero==1 and b.well_open()):
+  return "rockhot" if last else "overdrive" if b.hero==0 else "well"
+ if b.boss>0 or b.boss_countdown()>0:
+  if not last: return "boss"
+  return "" if b.boss<=0 and b.boss_at-b.time>HUSHED else "rockboss"
+ return "rock" if last else "swarm" if b.stage==1 else "battle"

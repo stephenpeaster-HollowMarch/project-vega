@@ -39,7 +39,11 @@ const THUD_AT:=.62
 const TYPE:=preload("res://assets/barlow/BarlowCondensed-BlackItalic.ttf")
 const ORDER:=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?!.-^v:+><"
 enum Show { OFF, CONTINUE, BOARD, DIVE, MENU }
-const COUNT:=11.4 # the announcer asks first, then counts from nine
+# He says "Continue?", a flashing ten waits, and only then he counts, without hurry
+# (Stephen, December 31).
+const ASKS:=3.8
+const EACH:=1.35
+const COUNT:=ASKS+10*EACH
 const BACK:=1.55 # the step back before the countdown begins
 const PULL:=1.25 # seconds to step back from the glass
 const PLUNGE:=.95
@@ -342,7 +346,7 @@ func play_continue():
     beeped=10
     sound.call("a_continue",1)
    var left:=number()
-   if coin_at<0 and left<beeped and age>BACK+1.4 and age<BACK+COUNT and beeped<=10:
+   if coin_at<0 and left<beeped and left<10 and age<BACK+COUNT and beeped<=10:
     beeped=left
     sound.call("a_%d"%left,1)
     sound.call("tick",-9,1.0+.035*(9-left))
@@ -358,7 +362,9 @@ func play_continue():
    cue(1,CROSSED_AT,NAMES[hero]+"_nofair",2)
    if age-act_at>SULK_TIME: board()
 var held_at:=9 # what the clock showed when the coin went in
-func number()->int: return clampi(ceili(COUNT-age+BACK)-1,0,9)
+func number()->int:
+ var t:=age-BACK-ASKS
+ return 10 if t<0 else clampi(9-int(t/EACH),0,9)
 
 # Every tap and key while one of these screens is up. The dive lets play begin.
 func handle(e:InputEvent)->bool:
@@ -1201,7 +1207,8 @@ func scene_back():
  pen.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func scene_words():
- var beat:=fmod(maxf(0,age-BACK),1.0)
+ var asked:=age-BACK-ASKS
+ var beat:=fmod(asked,EACH) if asked>=0 else 1.0
  var gone:=smoothstep(0,.5,age-act_at) if act==Act.RISE and show==Show.CONTINUE else 1.0 if act==Act.RISE else 0.0
  if act==Act.SULK: text(Vector2(208,36),"GAME OVER",42,Color("ff5a78"))
  elif gone<1:
@@ -1209,7 +1216,11 @@ func scene_words():
   var swell:=1+.05*sin(clock*3.4)
   var hue:=Color("7ff6ff").lerp(Color.WHITE,.35+.35*sin(clock*3.4))
   text(Vector2(166,70-19*swell),"CONTINUE?",38*swell,Color(hue,1-gone))
-  digit(str(number() if coin_at<0 else held_at),Vector2(346,74),(.45 if coin_at>=0 else .75+.25*pow(1-beat,2))*(1-gone),.32*(1.0 if coin_at>=0 else 1+.14*pow(1-beat,6)))
+  var n:=number() if coin_at<0 else held_at
+  var lit:=.45 if coin_at>=0 else .75+.25*pow(maxf(0,1-beat),2)
+  # Before he counts the ten flashes, like a machine that still waits for you.
+  if n==10 and coin_at<0: lit=1.0 if fmod(maxf(0,age-BACK),.62)<.40 else .10
+  digit(str(n),Vector2(346,74),lit*(1-gone),(.23 if n==10 else .32)*(1.0 if coin_at>=0 or n==10 else 1+.14*pow(maxf(0,1-beat),6)))
  if act==Act.RISE: return
  for i in 10: pen.draw_rect(Rect2(0,396+i*16,416,17),dark(.72*smoothstep(0,6,i)))
  if act==Act.PANT and fmod(clock,1.0)<.62: text(Vector2(208,402),"PRESS START" if paid() else "INSERT COIN",32,Color("8ffcff") if not paid() else Color("a8ff9a"))

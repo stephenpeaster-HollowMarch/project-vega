@@ -255,7 +255,7 @@ var part:=""
 var picked:={"menu":"","game":""}
 func wish(for_part:String)->String:
  if for_part=="menu": return picked.menu if picked.menu!="" else "menu"
- if for_part in ["battle","swarm","boss"]: return picked.game if picked.game!="" else for_part
+ if for_part in ["battle","swarm","boss","rock","rockboss"]: return picked.game if picked.game!="" else for_part
  return for_part
 
 func music(name:String):
@@ -263,13 +263,22 @@ func music(name:String):
  var want:=wish(name)
  if want!="" and not players.has(want):
   # Until it is here the old track goes on.
-  if lost.has(want): want="battle" if name=="swarm" else name
+  if lost.has(want): want=Tunes.INSTEAD.get(name,name)
   else:
    need(want)
    return
  if want==track: return
+ var before:=track
  track=want
- if want!="" and not players[want].playing: players[want].play()
+ if want=="" or players[want].playing and not Tunes.ROCK.has(want): return
+ if Tunes.ROCK.has(want) and Tunes.ROCK.has(before) and players[before].playing:
+  # The same song goes on where it is, only hotter or cooler.
+  players[want].play(fposmod(players[before].get_playback_position()*Tunes.ROCK[before]/Tunes.ROCK[want],players[want].stream.get_length()))
+  players[want].volume_db=players[before].volume_db
+ elif not players[want].playing:
+  players[want].play()
+  # After the silence the last boss breaks in at full strength.
+  if want=="rockboss" and before=="": players[want].volume_db=-9.0-duck-hush
 
 func pick(place:String,id:String):
  picked[place]=id
@@ -281,6 +290,7 @@ var post
 var landed
 var asked:={}
 var lost:={}
+var rocky:=false # level 3 plays its own song in three heats
 func need(id:String):
  if players.has(id) or asked.has(id) or lost.has(id): return
  asked[id]=true
@@ -298,7 +308,7 @@ func arrived(id:String,bytes:PackedByteArray):
 
 # A track nobody has picked any more makes room again.
 func forget(id:String):
- if id in Tunes.PACKED or id==track or id=="swarm" or id in picked.values(): return
+ if id in Tunes.PACKED or id==track or id=="swarm" or rocky and Tunes.ROCK.has(id) or id in picked.values(): return
  players[id].queue_free()
  players.erase(id)
 
@@ -561,7 +571,14 @@ func listen(b):
    play("boom",-3,.8)
    play("vega_fall",-1,1.0 if b.hero==Battle.Hero.VEGA else 1.12)
    play("heartbeat",-3)
- music("" if b.result!="" and b.result!="Bridge secured" else "overdrive" if b.hero==Battle.Hero.VEGA and b.boost>.4 and b.result=="" else "well" if b.hero==Battle.Hero.NYX and b.result=="" and b.well_open() else "boss" if b.boss>0 or b.boss_countdown()>0 else "swarm" if b.stage==1 else "battle")
+ rocky=b.stage==2 and picked.game==""
+ music(Tunes.fight(b,picked.game!=""))
+ # Level 3 has its three versions at hand before they are needed, one after the other.
+ if rocky and asked.is_empty():
+  for id in Tunes.ROCK:
+   if not players.has(id) and not lost.has(id):
+    need(id)
+    break
 
 # He goes down, the music sinks, and for a moment it is over. Then his eyes
 # light up. One cue each: battle seconds after the fall, sound, volume, pitch.
