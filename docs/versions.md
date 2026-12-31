@@ -3,6 +3,14 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 10:19 AM
+- Select screen: the name stands in the middle between COMMENT and MUSIC. Both buttons are the same size, NOTE is now COMMENT.
+- A band of light runs over the name from left to right. VEGA is orange, NYX violet.
+- At the start the name blinks and a new 8-bit fanfare plays, then the camera dives in.
+- The joystick goes from button to button on the main menu and the select screen. One pull is one button, the green button presses it.
+- New explosions and the sharper Vega are loaded ahead, so they should not stutter the first time.
+- Two small speed-ups by Codex.
+
 ## December 31, 9:52 AM
 - Vega is sharper: standing, firing, running, her hop and her fall are redrawn from her reference. Same stance, same movement, cannon on her shoulder. The cannon is now drawn completely with its glowing vents.
 - After a boss she swings straight into the sharp stance, no more jump between two looks.
