@@ -24,7 +24,7 @@
   "approved": true,
   "sheet": "art/bosses/dreadnought/sheet-phase2.jpg",
   "views": {
-   "front": "art/bosses/dreadnought/views/p2-shield-front.jpg"
+   "front": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg"
   },
   "items": [
    "Two whole curved golden horns, two small red fins between them, orange eyes, orange face plate.",
@@ -46,7 +46,8 @@
    "From straight left or right the shield is a thin upright slab seen from its edge.",
    "CLAMP (his yes, December 30): a dark steel ring round the left forearm, between the red pod and the collar, with a round flat plate on its outer side (the short block between ring and plate is hidden behind the plate when he faces us). The plate holds the back of the shield at its white disc, seen through the glass."
   ],
-  "note": "ONLY the front is a valid view. The three-quarter view shows the banned fault: withdraw it, ask Stephen, make the missing sides."
+  "note": "Front approved with the clamp, shield 90 percent of the first painting. Other sides are not made yet.",
+  "said": "front: Yes, both (Recommended), December 30"
  },
  "dreadnought-bare": {
   "approved": true,
@@ -54,7 +55,8 @@
   "views": {
    "quarter-sword": "art/bosses/dreadnought/views/p2-quarter.jpg",
    "side-sword": "art/bosses/dreadnought/views/p2-side.jpg",
-   "back": "art/bosses/dreadnought/views/p2-back.jpg"
+   "back": "art/bosses/dreadnought/views/p2-back.jpg",
+   "front": "art/bosses/dreadnought/views/p2-bare-front.jpg"
   },
   "items": [
    "Two whole curved golden horns, two small red fins between them, orange eyes, orange face plate.",
@@ -71,7 +73,8 @@
    "No shield and no part of one.",
    "CLAMP (his yes, December 30): a dark steel ring round the left forearm, between the red pod and the collar, with a round flat plate on its outer side (the short block between ring and plate is hidden behind the plate when he faces us). With the shield gone the clamp is empty: a round flat dark plate faces forward where the white disc of the shield was."
   ],
-  "note": "Cut the front view out of the sheet and add it. There is no side view from the cannon side in phase 2. The older views (quarter-sword, side-sword, back) were made before the clamp and do not show it."
+  "note": "Cut the front view out of the sheet and add it. There is no side view from the cannon side in phase 2. The older views (quarter-sword, side-sword, back) were made before the clamp and do not show it.",
+  "said": "front: Yes, both (Recommended), December 30"
  },
  "soldier": {
   "sheet": "art/characters/soldier/sheet.jpg",
