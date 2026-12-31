@@ -97,6 +97,7 @@ func did(g,row:Array,foes:int,was:bool):
   "wave": assert(b.stage==row[3] and b.boss<=0)
   "boss": assert(b.stage==row[3] and b.boss_at>b.time and b.boss_at<b.time+3)
   "fill": assert(b.recruits==b.cap() and b.health==5 and b.charge==1)
+  "invincible": assert(b.invincible==g.dev.invincible)
   "unbeaten": assert(g.dev.no_defeat!=was and b.unbeaten==g.dev.no_defeat)
   "fall": assert(b.health==0 and b.result=="Vega fell")
   "chest": assert(b.showy and b.ranks[-1]==row[3] and b.chest_age()>=0 and b.chest_age()<b.CHEST_LANDS)
@@ -159,6 +160,23 @@ func run():
    play(g,360)
    g.dev_choice("spawn",0)
    play(g,30)
+ # Invincible: every kind of blow costs soldiers at most, never a heart.
+ if g.b.invincible: g.dev_choice("invincible",0)
+ g.b.health=2
+ g.dev_choice("invincible",0)
+ assert(g.b.invincible and g.b.health==5)
+ g.b.recruits=30
+ g.b.hurt(3,270)
+ assert(g.b.recruits<30 and g.b.health==5)
+ for i in 20:
+  g.b.recruits=0
+  g.b.wounds=0
+  g.b.hurt(3,270)
+  g.b.wounds=0
+  g.b.wound()
+  assert(g.b.health==5 and g.b.result=="")
+ g.dev_choice("invincible",0)
+ assert(not g.b.invincible)
  # No defeat: she loses soldiers and health, and the run goes on.
  g.dev_choice("unbeaten",0)
  g.b.recruits=0

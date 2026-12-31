@@ -207,6 +207,7 @@ func describe(game)->Dictionary:
   state.one_ward=b.one_ward
   state.duels=b.duels
   state.unbeaten=b.unbeaten
+  state.invincible=b.invincible
   state.opening=b.opened_as
   state.manual=b.manual
   state.foes=b.foes.snapshot()

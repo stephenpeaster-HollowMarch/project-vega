@@ -44,6 +44,7 @@ func _init():
   b.one_ward=record.state.get("one_ward",false)
   b.duels=record.state.get("duels",false)
   b.unbeaten=record.state.get("unbeaten",false)
+  b.invincible=record.state.get("invincible",false)
   if int(record.state.get("opening",0))>0: b.open_run(int(record.state.opening)==1)
  b.rails_enabled=record.state.has("rails")
  var reach:=float(record.state.get("reach",Formation.OLD_REACH))

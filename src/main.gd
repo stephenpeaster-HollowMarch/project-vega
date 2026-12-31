@@ -205,6 +205,7 @@ func begin_run():
  b.late_gates=b.fierce
  b.one_ward=b.fierce
  b.unbeaten=dev.no_defeat
+ b.invincible=dev.invincible
  if battlefield: battlefield.follow(270,10)
  x = 270
  formation=Formation.new()
@@ -277,6 +278,10 @@ func dev_choice(what:String,value:int):
    dev.no_defeat=not dev.no_defeat
    b.unbeaten=dev.no_defeat
    if dev.no_defeat: b.health=maxi(1,b.health)
+  "invincible":
+   dev.invincible=not dev.invincible
+   b.invincible=dev.invincible
+   if dev.invincible: b.health=5
   "fill":
    b.recruits=b.cap()
    b.health=5
@@ -698,6 +703,7 @@ func select(index: int):
  b.late_gates=b.fierce
  b.one_ward=b.fierce
  b.unbeaten=dev.no_defeat
+ b.invincible=dev.invincible
  playing = false
  x = 270
  queue_redraw()

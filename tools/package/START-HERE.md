@@ -23,7 +23,7 @@ Portrait squad shooter in the look of an arcade cabinet. You lead a heroine and 
 Every choice asks "Are you sure?", then "Play now".
 - Enemies, Pickups, Waves, Treasure chest: put one of them in front of you
 - Bosses: whole fights and single attacks
-- Fill all: full squad, health and special. No defeat: you cannot lose
+- Fill all: full squad, health and special. Invincible: you never lose a heart. No defeat: you cannot lose
 
 ## Known, please do not report
 - DEV, Bosses, Dreadnought, Duel is unfinished: still pictures, films are being made, the shield is missing in them

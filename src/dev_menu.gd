@@ -12,7 +12,7 @@ const VIOLET:=Color("d79bff")
 # Page: title, then rows of [text, tint, action, value]. Every list but the first
 # ends with a way back to the list it came from.
 const PAGES:={
- "home":["DEV MENU",[["Comment",BLUE,"comment",0],["Enemies",RED,"page:enemy",0],["Pickups",GOLD,"page:pickup",0],["Waves",GREEN,"page:wave",0],["Bosses",RED,"page:boss",0],["Treasure chest",GOLD,"page:chest",0],["Fill all",VIOLET,"fill",0],["No defeat",GOLD,"unbeaten",0],["Speed test",GOLD,"speed",0],["Play on",GREEN,"close",0]]],
+ "home":["DEV MENU",[["Comment",BLUE,"comment",0],["Enemies",RED,"page:enemy",0],["Pickups",GOLD,"page:pickup",0],["Waves",GREEN,"page:wave",0],["Bosses",RED,"page:boss",0],["Treasure chest",GOLD,"page:chest",0],["Fill all",VIOLET,"fill",0],["Invincible",GREEN,"invincible",0],["No defeat",GOLD,"unbeaten",0],["Speed test",GOLD,"speed",0],["Play on",GREEN,"close",0]]],
  "enemy":["ENEMIES",[["Raider horde",RED,"spawn",0],["Mortar walker",RED,"spawn",1],["Bomb runner",RED,"spawn",2],["Laser gates",RED,"spawn",3],["War train",RED,"spawn",4],["Hazard barrel",RED,"spawn",5],["Bursting reactor",RED,"spawn",6]]],
  "pickup":["PICKUPS",[["Soldier cage",GOLD,"spawn",7],["Double cage",GOLD,"spawn",8],["Heart",GREEN,"spawn",9],["Skill orb",VIOLET,"spawn",10],["Gem",BLUE,"spawn",11],["Power gates",VIOLET,"spawn",12],["Fire core",GOLD,"spawn",13],["Lightning core",GOLD,"spawn",14],["Rocket core",GOLD,"spawn",15]]],
  "chest":["TREASURE CHEST",[["Rank S",GOLD,"chest",0],["Rank A",VIOLET,"chest",1],["Rank B",BLUE,"chest",2],["Rank C",Color.WHITE,"chest",3]]],
@@ -38,7 +38,11 @@ const ASK:=[["Yes",GREEN,"yes",0],["No",Color.WHITE,"no",0]]
 const DONE:=[["Play now",GREEN,"close",0],["More options",Color.WHITE,"no",0]]
 var wanted:=[] # the row that waits for an answer
 var asked_on:="home"
-var no_defeat:=false # stays on from run to run until it is switched off
+# Both stay on from run to run until they are switched off.
+const SWITCHES:=["unbeaten","invincible"]
+var no_defeat:=false
+var invincible:=false
+func is_on(what:String)->bool: return invincible if what=="invincible" else no_defeat
 
 func open():
  page="home"
@@ -122,7 +126,7 @@ func _draw():
  var size:=letters()
  for i in n:
   var row:Array=rows()[i]
-  Crt.item(self,cell(i),row[0],">" if row[2].begins_with("page:") else "ON" if row[2]=="unbeaten" and no_defeat else "OFF" if row[2]=="unbeaten" else "",row[1],size,i==picked,clock)
+  Crt.item(self,cell(i),row[0],">" if row[2].begins_with("page:") else ("ON" if is_on(row[2]) else "OFF") if row[2] in SWITCHES else "",row[1],size,i==picked,clock)
  if count()>n: Crt.item(self,back(),"Back","",Color.WHITE,size,picked==n,clock)
 
 # One size for the whole list, small enough for its longest row.
@@ -131,4 +135,4 @@ func letters()->float:
  for row in rows(): longest=maxi(longest,row[0].length())
  return minf(minf(38,pitch()*.5),(Crt.RIGHT-Crt.LEFT)/(longest*.80+1.3))
 
-func said()->String: return ("IS ON NOW" if no_defeat else "IS OFF NOW") if wanted[2]=="unbeaten" else "IS READY"
+func said()->String: return ("IS ON NOW" if is_on(wanted[2]) else "IS OFF NOW") if wanted[2] in SWITCHES else "IS READY"

@@ -26,7 +26,7 @@ with sync_playwright() as p:
     # tap(OTHER_HEROINE)                    # Nyx
     tap(START, 6); shot(); tap(WEAPON, 2.5); shot()
     # Jump somewhere: DEV, Bosses, Dreadnought, Whole fight. Leave this out to play from the start.
-    # tap(DEV); tap(row(10, 4)); tap(row(3, 0)); tap(row(10, 0)); tap((270, 382)); tap((270, 382))
+    # tap(DEV); tap(row(11, 4)); tap(row(3, 0)); tap(row(10, 0)); tap((270, 382)); tap((270, 382))
     for step in range(40):                  # run left and right, use the special when it is full
         tap(((120, 270, 420, 270)[step % 4], 720), .8)
         if step % 8 == 7: tap(UNLEASH, .3)

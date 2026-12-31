@@ -1070,10 +1070,12 @@ func hurt(count:int,at_x:float):
   casualties+=loss
   rail_time=0
  else:
-  health-=1
+  if not invincible: health-=1
   wounds+=1
   if health<=0: fall()
 
+# DEV, Invincible: she loses soldiers, never a life (Stephen, for his little son).
+var invincible:=false
 # DEV, No defeat: she can lose everything but the last life.
 var unbeaten:=false
 # After what would have been the last blow nothing can touch her until she has
@@ -1088,7 +1090,7 @@ func fall():
 
 func wound():
  if result!="" or wounds>0 or shielded: return
- health-=1
+ if not invincible: health-=1
  wounds+=1
  if health<=0: fall()
 
@@ -1766,7 +1768,7 @@ func tick(dt: float):
     hit_x=mark_x if stage==Boss.DREADNOUGHT else 74.0+196*strike_lane if stage==Boss.HIVE_QUEEN else (stand()+ (190.0 if gap_x<270 else -190.0))
     rail_time=0
     if struck() and not shielded:
-     health-=1
+     if not invincible: health-=1
      wounds+=1
     else:
      last_dodge=time
