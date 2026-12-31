@@ -67,13 +67,17 @@ void fragment() {
   float ed = length(e);
   float a = atan(e.y, e.x);
   float band = smoothstep(r * 2.7, r * 1.25, ed) * smoothstep(r * 0.78, r * 1.12, ed);
-  float streak = noise(vec2(a * 2.4 + clock * 7.0 - ed * 0.035, ed * 0.05)) * 0.65 + noise(vec2(a * 6.0 + clock * 11.0, ed * 0.12)) * 0.35;
+  // The streaks run round on a circle, so they have no beginning and no end. (The
+  // plain angle jumped at the left, a line across the screen: Stephen, December 30.)
+  float t1 = a + clock * 2.917 - ed * 0.0146; float t2 = a + clock * 1.833;
+  float streak = noise(vec2(cos(t1), sin(t1)) * 2.4 + vec2(20.0, 20.0 + ed * 0.05)) * 0.65 + noise(vec2(cos(t2), sin(t2)) * 6.0 + vec2(40.0 + ed * 0.12, 40.0)) * 0.35;
   vec3 hot = mix(vec3(0.62, 0.20, 1.0), vec3(1.0, 0.86, 1.0), smoothstep(0.45, 0.9, streak));
-  float front = v.y > 0.0 ? 1.0 : 0.55;
+  // Nearer is brighter, but it grows, it does not switch at the middle.
+  float front = mix(0.55, 1.0, smoothstep(-0.7 * r, 0.7 * r, v.y));
   // The hole itself: nothing comes back out.
   float hole = smoothstep(r * 0.80, r * 0.74, d);
   c = mix(c, vec3(0.0), hole);
-  c += hot * band * streak * 1.5 * front * mix(1.0, 0.0, hole * step(v.y, 0.0));
+  c += hot * band * streak * 1.5 * front * (1.0 - hole * smoothstep(0.10 * r, -0.02 * r, v.y));
   c += vec3(0.86, 0.66, 1.0) * smoothstep(r * 0.10, 0.0, abs(d - r * 0.84)) * 1.15;
   c += vec3(0.42, 0.12, 0.85) * exp(-max(d - r, 0.0) / (r * 0.9)) * 0.42 * (1.0 - hole * 0.86);
  }
