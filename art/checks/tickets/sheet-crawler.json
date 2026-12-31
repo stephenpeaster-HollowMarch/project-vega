@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: crawler",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one sheet from the approved design",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "crawler",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/enemies/crawler/sheet.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "One finished, professional character reference sheet of ONE character, laid out by a graphic designer: a clean model sheet on a plain very light grey background, wide format.\nThe character is exactly the one in the first picture, a single design, never changed: a low, wide purple armored robot beetle with one big round green eye in the middle of the front, a domed shell with cone spikes that have green tips, exactly six jointed legs with sharp ends, small pincers under the eye, no arms and no head on a neck. Same design, same proportions, same colours and the same number of parts in every single drawing on the sheet.\nTOP HALF, the 360 degree view: FIVE large full figures side by side in one row, all exactly the same height, feet on one line, all standing upright in the same calm pose with the arms slightly away from the body: 1 from the front, 2 three-quarter from the front, 3 exactly from the side, 4 three-quarter from the back, 5 exactly from the back.\nBOTTOM LEFT, the poses: six smaller full figures in action, every one clearly different from the others, each with free space around it: walking with three legs lifted; rearing up on its hind legs; charging with the shell lowered; pressed flat on the ground behind its shell; leaping forward; lying on its back with the legs in the air.\nBOTTOM MIDDLE, the expressions: four heads in a row, large and close: the eye calm, the eye narrow and furious behind its lid, the eye wide open and blazing, the eye dark and switched off.\nBOTTOM RIGHT, the signature details: five close-ups, each in its own thin framed box: the big eye, one spike with its green tip, one jointed leg, the pincers, the edge of the shell.\nHand-drawn 2D anime style, cel shading with two to three flat steps of colour, bold dark ink outlines, the same soft light from the upper left everywhere, no cast shadows on the background. Nothing overlaps, nothing is cut off by the edge.\nThere is absolutely NO writing on the sheet: no title, no letters, no numbers, no labels, no arrows, no logo, no watermark."
+}

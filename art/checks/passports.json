@@ -326,5 +326,31 @@
    "No robot, no shadow of one, no sword, no dust, no sparks, no people, no text.",
    "Hand drawn cartoon, ink lines, flat steps of colour."
   ]
+ },
+ "heavy-laser": {
+  "sheet": "art/characters/soldier/special/laser_3.jpg",
+  "items": [
+   "Royal blue armor with gold trim, golden horns, yellow V visor.",
+   "TWO glowing cyan tanks on the back.",
+   "ONE big laser cannon, carried low in front of the hips with both hands, one hose to the backpack."
+  ],
+  "approved": true,
+  "said": "his pick of the special soldiers (pop-up, December 30)",
+  "views": {
+   "front": "art/characters/soldier/special/laser_3.jpg"
+  }
+ },
+ "back-mortar": {
+  "sheet": "art/characters/soldier/special/mortar_1.jpg",
+  "items": [
+   "Royal blue armor with gold trim, golden horns, yellow V visor.",
+   "ONE thick grey mortar tube on the back, pointing up over his right shoulder, orange glow in its mouth.",
+   "Both hands on the straps, shells with a golden ring at both hips."
+  ],
+  "approved": true,
+  "said": "his pick of the special soldiers (pop-up, December 30)",
+  "views": {
+   "front": "art/characters/soldier/special/mortar_1.jpg"
+  }
  }
 }

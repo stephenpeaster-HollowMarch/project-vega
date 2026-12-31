@@ -1,8 +1,8 @@
 {
  "scene": "the sword fight in the game, shield whole",
  "purpose": "film",
- "method": "filmed between two key poses put together from approved parts",
- "tries": 0,
+ "method": "start picture and end pose as references, one movement",
+ "tries": 1,
  "subjects": [
   {
    "who": "dreadnought",
@@ -12,19 +12,19 @@
  ],
  "refs": [
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sword-keys/sweep-across-large-shield.jpg",
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sword-keys/sweep-across-shield.jpg",
    "take": "the first picture, exactly",
    "ignore": "nothing"
   },
   {
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sword-keys/sweep-rest-shield.jpg",
-   "take": "the last picture, exactly",
-   "ignore": "nothing"
+   "take": "the pose at the end",
+   "ignore": "nothing else"
   },
   {
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
-   "take": "his design, the arm at the right of the picture",
-   "ignore": "the gray background, the pose"
+   "take": "his design, how the arm is built",
+   "ignore": "the pose and the gray background"
   }
  ],
  "holds": [
@@ -63,5 +63,5 @@
  ],
  "look": [],
  "set": [],
- "prompt": "Hand-drawn 2D anime, cel shading, bold ink outlines, crimson red war robot with golden horns. Locked camera, no zoom, no pan, no cut. The background stays one flat pure green, no floor, no shadow, no dust, no text. He draws the plasma sword back low in front of his legs to the left side of the picture and straightens up again until he stands upright and calm. His other arm, at the right side of the picture, NEVER leaves its place: the red forearm lies across the front of his body and carries the tall see-through blue energy shield with its white bands, the round disc on the clamp, the short brown cannon end sticks out at the left edge of the shield. Forearm, cannon and shield move only as one solid piece together with his chest. The shield keeps its exact shape, size and bands in every frame."
+ "prompt": "3 seconds, horizontal 4:3. The attached first image is the exact opening picture and the definitive reference for the robot's design. The second image shows the pose at the end. The third image shows the design only. Strictly preserve the face, the horns, the crimson armor, the build, both arms, the plasma sword, the energy shield, the line art and the color scheme. Full-screen footage from the very first frame. Do not show the reference images or a collage.\n\n(Video Concept) A giant war robot gets up again after a wide sword blow and stands ready. Shown through weight: heavy, controlled, one single movement. It opens exactly as the first image and ends exactly as the second image.\n\n(Character) Crimson red war robot, two curved golden horns, green gem on the forehead, glowing orange eyes. His sword arm is on the LEFT side of the picture: one broad plasma sword, white-hot core and orange-red edge, grows out of the torn forearm, no hand. His shield arm is on the RIGHT side of the picture: the red forearm lies across the front of his body and carries the tall see-through blue energy shield with its white bands, the round disc on the clamp, the short brown cannon end sticks out at the left edge of the shield.\n\n(Background and Lighting) One flat pure green background, nothing else: no floor, no shadow, no dust. Bright even light from the upper left. No typography.\n\n(Camera Work and Animation) The figure is cut out for a game, so the camera stays locked: no zoom, no pan, no cut. All movement comes from his body. Hand-drawn 2D anime, cel shading, bold ink outlines.\n\n(0-0.4 seconds) Exactly the opening picture: a low lunge after a blow, his chest turned, the sword stretched out to the lower right. The camera stays locked.\n\n(0.4-1.7 seconds) He pushes himself up out of the lunge. The knees straighten, the feet step under his body, the chest turns back to the front, the sword swings back in an easy arc low above the ground to the left side of the picture. The camera stays locked.\n\n(1.7-3 seconds) He stands upright exactly as in the second image, legs apart, the sword at his side pointing down to the lower left, and holds this pose until the end. The camera stays locked.\n\n(Must Stay the Same) Forearm, cannon and shield never leave their place in front of his body and move only as one solid piece with his chest. The shield is whole and keeps its exact shape, size and bands in every frame. He keeps the same size the whole time.\n\n(Prohibited) Turning the robot into another one, a second robot, simplifying the armor, a broken or missing shield, extra arms, hands, a second sword, parts that vanish or multiply, bent joints. Text, subtitles, logos, watermarks, photorealism, 3D render look."
 }

@@ -2,7 +2,7 @@
  "scene": "the sword fight in the game, after the shield is broken",
  "purpose": "film",
  "method": "filmed between two key poses put together from approved parts",
- "tries": 0,
+ "tries": 1,
  "subjects": [
   {
    "who": "dreadnought",
@@ -19,7 +19,7 @@
   {
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sword-keys/chop-rest-bare.jpg",
    "take": "the pose at the end",
-   "ignore": "nothing"
+   "ignore": "nothing else"
   },
   {
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
@@ -55,5 +55,5 @@
  ],
  "look": [],
  "set": [],
- "prompt": "Hand-drawn 2D anime, cel shading, bold ink outlines, crimson red war robot with golden horns. Locked camera, no zoom, no pan, no cut. The background stays one flat pure green, no floor, no shadow, no dust, no text. From high above his head he lowers his plasma sword arm in one fast movement, outward on the left side of the picture and down, never across his body, until he stands calm and upright exactly as in the reference picture of the resting pose: the sword points down and to the left. He holds this pose until the end. His other arm, at the right side of the picture, NEVER leaves its place: the red forearm lies across the front of his body, with the dark steel clamp and its round flat gray plate on it and the brown six-barreled cannon at its end, pointing to the left side of the picture. Forearm, clamp and cannon move only as one solid piece together with his chest. There is no shield."
+ "prompt": "3 seconds, vertical 3:4. The attached first image is the exact opening picture and the definitive reference for the robot's design. The second image shows the pose at the end. The third image shows the design only. Strictly preserve the face, the horns, the crimson armor, the build, both arms, the plasma sword, the cannon, the clamp, the line art and the color scheme. Full-screen footage from the very first frame. Do not show the reference images or a collage.\n\n(Video Concept) A giant war robot stands with his plasma sword raised high above his head and lowers it to his side, ready for the next blow. Shown through weight: heavy, controlled, one single movement. It opens exactly as the first image and ends exactly as the second image.\n\n(Character) Crimson red war robot, two curved golden horns, green gem on the forehead, glowing orange eyes. His sword arm is on the LEFT side of the picture: one broad plasma sword, white-hot core and orange-red edge, grows out of the torn forearm, no hand. His cannon arm is on the RIGHT side of the picture: the red forearm lies across the front of his body, with the dark steel clamp and its round flat gray plate on it and the brown six-barreled cannon at its end, pointing to the left side of the picture. There is no shield.\n\n(Background and Lighting) One flat pure green background, nothing else: no floor, no shadow, no dust. Bright even light from the upper left. No typography.\n\n(Camera Work and Animation) The figure is cut out for a game, so the camera stays locked: no zoom, no pan, no cut. All movement comes from his body. Hand-drawn 2D anime, cel shading, bold ink outlines, a short smear on the blade.\n\n(0-0.4 seconds) Exactly the opening picture: both feet planted, the sword high above his head at the left side of the picture.\n\n(0.4-1.6 seconds) He swings the sword arm down and outward in one wide arc on the left side of the picture. The shoulder drops, the chest settles, the knees take the weight. A short orange trail follows the blade. The camera stays locked.\n\n(1.6-3 seconds) He ends exactly as in the second image, the sword at his side pointing down to the lower left, and holds this pose until the end. The camera stays locked.\n\n(Must Stay the Same) Forearm, clamp and cannon never leave their place in front of his body and move only as one solid piece with his chest, in every frame. The feet never slide. He keeps the same size the whole time.\n\n(Prohibited) Turning the robot into another one, a second robot, simplifying the armor, a shield, extra arms, hands, a second sword, parts that vanish or multiply, bent joints. Text, subtitles, logos, watermarks, photorealism, 3D render look."
 }

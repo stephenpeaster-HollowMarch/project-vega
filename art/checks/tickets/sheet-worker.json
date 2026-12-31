@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: worker",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one sheet from the approved design",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "worker",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/enemies/worker/sheet.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "One finished, professional character reference sheet of ONE character, laid out by a graphic designer: a clean model sheet on a plain very light grey background, wide format.\nThe character is exactly the one in the first picture, a single design, never changed: a stocky dark iron worker robot with a yellow helmet and a wide orange visor, yellow shoulder plates with black warning stripes, small exhaust pipes on the back, ONE round saw blade on its right arm, ONE grabber claw on its left arm, yellow knee plates, rust and scratches, heavy boots. Same design, same proportions, same colours and the same number of parts in every single drawing on the sheet.\nTOP HALF, the 360 degree view: FIVE large full figures side by side in one row, all exactly the same height, feet on one line, all standing upright in the same calm pose with the arms slightly away from the body: 1 from the front, 2 three-quarter from the front, 3 exactly from the side, 4 three-quarter from the back, 5 exactly from the back.\nBOTTOM LEFT, the poses: six smaller full figures in action, every one clearly different from the others, each with free space around it: marching with heavy steps; swinging the saw down from above; pushing the saw forward; grabbing with the claw; bracing itself with bent knees; flung backward by a hit.\nBOTTOM MIDDLE, the expressions: four heads in a row, large and close: calm with an even visor, furious with a narrow burning visor, surprised with a wide visor, switched off with a dark visor.\nBOTTOM RIGHT, the signature details: five close-ups, each in its own thin framed box: the round saw blade and how it is fixed to the arm, the grabber claw, the helmet with its visor from the side, the striped shoulder plate, the exhaust pipes on the back.\nHand-drawn 2D anime style, cel shading with two to three flat steps of colour, bold dark ink outlines, the same soft light from the upper left everywhere, no cast shadows on the background. Nothing overlaps, nothing is cut off by the edge.\nThere is absolutely NO writing on the sheet: no title, no letters, no numbers, no labels, no arrows, no logo, no watermark."
+}

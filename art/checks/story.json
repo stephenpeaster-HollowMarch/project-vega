@@ -36,5 +36,44 @@
  },
  "the sword fight in the game, after the shield is broken": {
   "dreadnought": "bare"
+ },
+ "reference sheet: raider": {
+  "raider": ""
+ },
+ "reference sheet: runner": {
+  "runner": ""
+ },
+ "reference sheet: mantis": {
+  "mantis": ""
+ },
+ "reference sheet: crawler": {
+  "crawler": ""
+ },
+ "reference sheet: wasp": {
+  "wasp": ""
+ },
+ "reference sheet: worker": {
+  "worker": ""
+ },
+ "reference sheet: brute": {
+  "brute": ""
+ },
+ "reference sheet: racer": {
+  "racer": ""
+ },
+ "reference sheet: hive-queen": {
+  "hive-queen": ""
+ },
+ "reference sheet: thresher": {
+  "thresher": ""
+ },
+ "reference sheet: soldier": {
+  "soldier": ""
+ },
+ "reference sheet: heavy-laser": {
+  "heavy-laser": ""
+ },
+ "reference sheet: back-mortar": {
+  "back-mortar": ""
  }
 }

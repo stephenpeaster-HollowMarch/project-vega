@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: heavy-laser",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one sheet from the approved design",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "heavy-laser",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/special/laser_3.jpg",
+   "take": "the design, every part of it",
+   "ignore": "the background and the pose"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "One finished, professional character reference sheet of ONE character, laid out by a graphic designer: a clean model sheet on a plain very light grey background, wide format.\nThe character is exactly the one in the first picture, a single design, never changed: the heavy laser soldier of our own side with royal blue armor with gold trim over a dark grey body, a blue helmet with two pointed golden horns and a glowing yellow V shaped visor, big shoulder plates with golden edges, a backpack with TWO glowing cyan energy tanks above the shoulders, a golden belt buckle, blue boots, and ONE big heavy laser cannon with a glowing cyan barrel, carried low in front of the hips with both hands and joined to the backpack by one dark hose. Same design, same proportions, same colours and the same number of parts in every single drawing on the sheet.\nTOP HALF, the 360 degree view: FIVE large full figures side by side in one row, all exactly the same height, feet on one line, all standing upright in the same calm pose with the arms slightly away from the body: 1 from the front, 2 three-quarter from the front, 3 exactly from the side, 4 three-quarter from the back, 5 exactly from the back.\nBOTTOM LEFT, the poses: six smaller full figures in action, every one clearly different from the others, each with free space around it: walking with the cannon at the hip; firing a cyan beam with the legs braced wide; turning with the cannon to the side; kneeling with the cannon resting on the knee; raising the cannon in triumph; thrown backward by a hit with the cannon still in his hands.\nBOTTOM MIDDLE, the expressions: four heads in a row, large and close: calm with an even visor, determined with a narrow visor, happy with a visor curved upward, switched off with a dark visor.\nBOTTOM RIGHT, the signature details: five close-ups, each in its own thin framed box: the laser cannon alone from the side, the two energy tanks on the back, the hose and how it joins the cannon, the helmet with its golden horns, the hand on the grip of the cannon.\nHand-drawn 2D anime style, cel shading with two to three flat steps of colour, bold dark ink outlines, the same soft light from the upper left everywhere, no cast shadows on the background. Nothing overlaps, nothing is cut off by the edge.\nThere is absolutely NO writing on the sheet: no title, no letters, no numbers, no labels, no arrows, no logo, no watermark."
+}
