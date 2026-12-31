@@ -254,3 +254,50 @@ The traced coin sample covered 525 ms with 519 ms inside callbacks.
 The traced first fire sample spent 801 ms inside a callback despite
 zero misses and only 2.8 ms of measured list scans. The remaining cost
 is unresolved. No changes to the game or production shader helper.
+
+## First-use WebGL calls
+
+For the effects build, set `POSE_CALLS=1 POSE_PERSIST=1` on the Node
+runner. Run check.py and calls.py on the same output. Run
+`node tools/phone-profile/combat/test-calls.cjs` to test phase accounting.
+Only the effects fixture marks all three phases. Sync starts before
+stage.sync and ends before queue_redraw. Arms covers the attack overlay's
+draw function. Render includes all remaining time until post-draw and
+fixture checks. The GL column is a subset of those phases. It sums
+elapsed time in wrapped WebGL2 prototype methods, including synchronous
+waits. The remaining time also includes engine work and scheduling.
+These are wall times from a software renderer with timer overhead.
+They cannot determine exclusive script, GPU or physical phone time.
+Frame-hash readback is outside the measured interval.
+
+For an isolated follow-up set `POSE_TYPE_TEST=1` as well. Only the early
+page then answers SHADER_TYPE from the creation argument for known
+shader handles. Other queries and unknown handles pass through. Check
+that link counts, pixels and queue progress match before comparing
+time. A drop in one query can move the wait to a later operation.
+
+### Isolating shader-type queries
+
+Run both variants with POSE_DELAY=16000 for this diagnostic only. Use
+`python3 tools/phone-profile/combat/compare-types.py full types` on
+the two outputs. Both early pages restored and submitted 192 programs,
+had zero misses and matched request order. All 12 hashes matched on
+all six pages. The table covers first-use samples in milliseconds on
+Chromium SwiftShader. Each pair is baseline / type cache.
+
+| Sample | Elapsed | SHADER_TYPE | LINK_STATUS | SCISSOR_TEST |
+|---|---:|---:|---:|---:|
+| Fire | 328.2 / 390.6 | 191.5 / 0 | 22.8 / 245.1 | 29.1 / 38.4 |
+| Score | 107.0 / 143.6 | 24.7 / 0 | 8.8 / 42.7 | 35.7 / 40.4 |
+| Coins | 243.9 / 209.4 | 115.3 / 0 | 11.8 / 86.5 | 50.5 / 52.5 |
+
+At eb94abb early_shaders.js line 40 queries shader type before checking
+the pool. The wrapper then checks the stand-in's link status at lines
+50–53. In this pair, eliminating type queries coincided with longer
+link checks on every sample. The result is consistent with waiting for
+prior work at the next synchronous query. It cannot isolate the work
+being waited on. Baseline fire spent 264 ms in WebGL calls versus
+8.2 ms total in stage sync and 2.1 ms in overlay drawing. One pair with
+variable scheduling is insufficient to rank performance on hardware.
+Keep the cache experiment out of production. A useful next measurement
+is program completion before first use, preserving link validation.

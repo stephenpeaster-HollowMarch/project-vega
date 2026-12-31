@@ -6,21 +6,25 @@ window.beginCombat=()=>{
   const count=kept?kept.list.filter(x=>!x.first).length:0
   setTimeout(()=>window.combatReady=true,delay+count*120)
 }
+window.posePhase=name=>timer?.change(name)
 window.beforePose=()=>{
   prior={...early.sum,issued}
   if(!origin)origin=prior
   performance.mark('pose-start-'+rows.length)
   start=performance.now()
+  timer?.begin(start)
 }
 window.afterPose=(film,frames,position,effect)=>{
-  const elapsed=performance.now()-start
+  const stop=performance.now()
+  const phases=timer?.end(stop)
+  const elapsed=stop-start
   performance.mark('pose-end-'+rows.length)
   const gl=document.getElementById('canvas').getContext('webgl2')
   const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight
   const pixels=new Uint8Array(w*h*4)
   gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
   const delta=k=>early.sum[k]-prior[k]
-  const row={film,frames,position,effect,elapsed,hits:delta('hits'),misses:delta('misses'),wait:delta('miss_ms'),w,h}
+  const row={phases,film,frames,position,effect,elapsed,hits:delta('hits'),misses:delta('misses'),wait:delta('miss_ms'),w,h}
   rows.push(crypto.subtle.digest('SHA-256',pixels).then(bytes=>({...row,hash:Array.from(new Uint8Array(bytes)).join('.')})))
 }
 window.report=async()=>({...diagnostics(),rows:await Promise.all(rows),misses,late:early.sum.late,delay,trainedLate:kept?.list.filter(x=>!x.first).length,issuedAtEntry:origin.issued,initial:origin.misses})

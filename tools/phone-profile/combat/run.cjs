@@ -50,8 +50,14 @@ async function run(){
       let capture=fs.readFileSync(path.join(__dirname,special?'../specials/web.js':'capture.js'),'utf8')
       if(mode==='screen')capture=fs.readFileSync(path.join(__dirname,'../specials/screen.js'),'utf8')
       if(mode==='buffers')capture+='\n'+fs.readFileSync(path.join(__dirname,'../specials/buffers.js'),'utf8')
+      const calls=!special&&process.env.POSE_CALLS==='1'
+      const typeTest=calls&&mode==='early'&&process.env.POSE_TYPE_TEST==='1'
+      const meterSource=calls?fs.readFileSync(path.join(__dirname,'calls.js'),'utf8'):''
       await page.addInitScript({content:`(()=>{const delay=${Number(process.env.POSE_DELAY||600)},kept=${JSON.stringify(kept)},enabled=${mode==='early'};\nlet issued=0;const measureLookup=${process.env.POSE_LOOKUP==='1'}
         const gl=WebGL2RenderingContext.prototype
+        ${meterSource}
+        const timer=${calls}?meter(gl,()=>performance.now()):null
+        ${typeTest?fs.readFileSync(path.join(__dirname,'type-test.js'),'utf8'):''}
         const rawLink=gl.linkProgram
         gl.linkProgram=function(p){issued++;return rawLink.call(this,p)}
         ${early}\n${capture}\n})()`})
@@ -86,7 +92,7 @@ async function run(){
           trained=kept
         }
       }
-      console.log(JSON.stringify({mode,...report,restored:persist&&mode!=='train'?kept.list.length:undefined}))
+      console.log(JSON.stringify({mode,...report,typeTest:typeTest||undefined,restored:persist&&mode!=='train'?kept.list.length:undefined}))
       await page.close()
       if(persist){await context.close();context=null}
     }

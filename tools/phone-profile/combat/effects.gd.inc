@@ -37,7 +37,9 @@ var drawn:=false
 
 func _draw():
  if battle and battle.drops:
+  JavaScriptBridge.eval("window.posePhase('arms')")
   arms.draw(self,battle,stage,270,stage.BLASTS)
+  JavaScriptBridge.eval("window.posePhase('render')")
   drawn=true
 
 func sample(label:String):
@@ -46,6 +48,7 @@ func sample(label:String):
   drawn=false
   JavaScriptBridge.eval("window.beforePose()")
   stage.sync(battle,270,formation)
+  JavaScriptBridge.eval("window.posePhase('render')")
   queue_redraw()
   await RenderingServer.frame_post_draw
   var ok:=false
