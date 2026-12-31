@@ -59,6 +59,10 @@ func run():
   # The weak spots of the shield, half a second after each lights up.
   if b.open_spot()>=0 and b.sights-b.spot_from>.5: game.pending_spot=b.open_spot()
   if b.charge>=1: press(game,Vector2(440,905))
+  # The boss wants his tap as soon as he stands there.
+  if b.wants_tap() and not game.pending_boss and tick%20==0:
+   press(game,game.battlefield.boss_focus)
+   assert(game.pending_boss,"the tap on the boss was not heard")
   game._physics_process(1.0/60)
  print("Run ended: ",game.b.result," at ",snappedf(game.b.time,.1)," wave ",game.b.stage+1," round ",game.b.bout," shield ",game.b.ward,"/",game.b.bout_round," boss ",roundi(game.b.boss),"/",roundi(game.b.boss_max)," squad ",game.b.recruits," health ",game.b.health," down at ",snappedf(game.b.down_at,.1))
  print("stage %d switched %d lesson %s picked %d hired %s"%[game.b.stage,switched,game.lesson.done,game.b.picked,game.b.heavies.count])

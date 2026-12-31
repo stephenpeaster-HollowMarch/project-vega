@@ -1848,7 +1848,13 @@ func go_to(pos:Vector2):
  step_at=b.time
  sound.play("ui_move",-14,1.5)
 const SIGN:=preload("res://assets/duel/marks.png")
-const SHUT:=preload("res://assets/duel/locked.png")
+# The rings on large enemies: thinner and solid (Stephen, December 31). The QTE keeps its own.
+const TAP_RING:=preload("res://assets/duel/target_tap.png")
+const LOCKED_RING:=preload("res://assets/duel/target_locked.png")
+func ring_at(ring:Texture2D,at:Vector2,wide:float,turn:float,tint:Color):
+ draw_set_transform(at,turn,Vector2.ONE*wide/512)
+ draw_texture_rect(ring,Rect2(-256,-256,512,512),false,tint)
+ draw_set_transform(Vector2.ZERO)
 func sign_at(kind:int,at:Vector2,wide:float,turn:float,tint:Color,flat:=1.0):
  draw_set_transform(at,turn,Vector2(wide/512,wide/512*flat))
  draw_texture_rect_region(SIGN,Rect2(-256,-256,512,512),Rect2(kind%2*512,kind/2*512,512,512),tint)
@@ -2056,8 +2062,9 @@ func sign_boss():
  if b.wants_tap():
   var beat:float=pow(.5+.5*sin(b.time*12.5),1.6)
   var lit:float=pow(.5+.5*sin(b.time*12.5+.5),1.6)
-  reactions.glow(self,at,Vector2.ONE*r*(4.0+2.2*lit),Color(1,.80,.28,.30+.55*lit))
-  sign_at(0,at,r*2.35*(1+.12*beat),0,Color.WHITE.lerp(Color(1.25,1.2,1.0),lit))
+  # The light stays behind the ring and never fogs him.
+  reactions.glow(self,at,Vector2.ONE*r*(4.2+1.4*lit),Color(1,.80,.28,.10+.16*lit))
+  ring_at(TAP_RING,at,r*2.45*(1+.12*beat),0,Color.WHITE.lerp(Color(1.12,1.1,1.0),lit))
   big_word("TAP" if touch_seen else "CLICK",at+Vector2(0,r*1.45+24),30.0*(1+.16*beat),Color("ffe27a").lerp(Color.WHITE,lit*.7))
   return
  var age:float=b.time-boss_locked_at
@@ -2065,10 +2072,8 @@ func sign_boss():
  # The frame snaps shut on him and goes: he stays the target for the whole fight.
  var snap:=1-pow(1-clampf(age/.16,0,1),3)
  var fade:=1-smoothstep(.9,1.3,age)
- reactions.glow(self,at,Vector2.ONE*r*4.2,Color(AIM_BLUE,(.38+.5*(1-clampf(age/.3,0,1)))*fade))
- draw_set_transform(at,PI/4*snap,Vector2.ONE*r*lerpf(4.6,2.3,snap)/512)
- draw_texture_rect(SHUT,Rect2(-256,-256,512,512),false,Color(1,1,1,fade))
- draw_set_transform(Vector2.ZERO)
+ reactions.glow(self,at,Vector2.ONE*r*4.2,Color(AIM_BLUE,(.12+.45*(1-clampf(age/.3,0,1)))*fade))
+ ring_at(LOCKED_RING,at,r*lerpf(4.6,2.4,snap),PI/4*snap,Color(1,1,1,fade))
  if age<.32: sign_at(1,at,r*lerpf(1.6,5.0,age/.32),0,Color(1,1,1,1-age/.32))
  big_word("LOCKED",at+Vector2(0,r*1.45+24),lerpf(40,28,snap),Color(AIM_BLUE.lerp(Color.WHITE,1-clampf(age/.35,0,1)),fade))
 
@@ -2086,20 +2091,18 @@ func draw_signs():
    # Two beats a second, the light a little ahead of the size.
    var beat:float=pow(.5+.5*sin(b.time*12.5),1.6)
    var lit:float=pow(.5+.5*sin(b.time*12.5+.5),1.6)
-   reactions.glow(self,at,Vector2.ONE*r*(4.0+2.2*lit),Color(1,.80,.28,.30+.55*lit))
-   sign_at(0,at,r*2.5*(1+.20*beat),0,Color.WHITE.lerp(Color(1.25,1.2,1.0),lit))
+   reactions.glow(self,at,Vector2.ONE*r*(4.2+1.4*lit),Color(1,.80,.28,.12+.20*lit))
+   ring_at(TAP_RING,at,r*2.6*(1+.20*beat),0,Color.WHITE.lerp(Color(1.12,1.1,1.0),lit))
    if foe.y>(200 if not fast else 130): big_word("TAP" if touch_seen else "CLICK",at+Vector2(0,-r*1.55-9 if fast else r*1.5+20),(20.0 if fast else 18.0)*(1+.16*beat),Color("ffe27a").lerp(Color.WHITE,lit*.7))
    continue
   var age:float=b.time-locked_at
   var snap:=1-pow(1-clampf(age/.16,0,1),3)
-  reactions.glow(self,at,Vector2.ONE*r*4.2,Color(AIM_BLUE,.38+.5*(1-clampf(age/.3,0,1))))
+  reactions.glow(self,at,Vector2.ONE*r*4.2,Color(AIM_BLUE,.14+.45*(1-clampf(age/.3,0,1))))
   # A thin beam from her barrel shows where everyone is firing.
   var from:Vector2=battlefield.muzzle(x,b.hero)
   draw_line(from,at,Color(AIM_BLUE,.16),11,true)
   draw_line(from,at,Color(AIM_BLUE,.5),2.5,true)
-  draw_set_transform(at,PI/4*snap,Vector2.ONE*r*lerpf(4.6,2.3,snap)/512)
-  draw_texture_rect(SHUT,Rect2(-256,-256,512,512),false)
-  draw_set_transform(Vector2.ZERO)
+  ring_at(LOCKED_RING,at,r*lerpf(4.6,2.4,snap),PI/4*snap,Color.WHITE)
   if age<.32: sign_at(1,at,r*lerpf(1.6,5.0,age/.32),0,Color(1,1,1,1-age/.32))
   if foe.y>(200 if not fast else 130): big_word("LOCKED",at+Vector2(0,-r*1.45-9 if fast else r*1.45+18),lerpf(28,19,snap),AIM_BLUE.lerp(Color.WHITE,1-clampf(age/.35,0,1)))
   if not fast:
