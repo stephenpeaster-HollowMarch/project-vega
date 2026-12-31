@@ -1,0 +1,58 @@
+{
+ "scene": "the shield alone, a reference",
+ "purpose": "reference",
+ "his_yes": "Yes, that's right (Recommended): I start with ONE picture: the shield alone",
+ "method": "exact template cut from the approved view in code, only repainted",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "shield",
+   "side": "front",
+   "state": ""
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/hold/shield-template.jpg",
+   "take": "outline, rim, bands, disc, size, place, colours: everything",
+   "ignore": "smudges and blurry spots inside the rim"
+  }
+ ],
+ "holds": [],
+ "look": [
+  {
+   "what": "disc and bands",
+   "picture": [
+    0.05,
+    0.1,
+    0.95,
+    0.65
+   ],
+   "view": "art/bosses/dreadnought/hold/ref-shield-crop.jpg",
+   "there": [
+    0.08,
+    0.05,
+    0.92,
+    0.7
+   ]
+  },
+  {
+   "what": "lower half",
+   "picture": [
+    0.05,
+    0.5,
+    0.95,
+    1
+   ],
+   "view": "art/bosses/dreadnought/hold/ref-shield-crop.jpg",
+   "there": [
+    0.08,
+    0.55,
+    0.92,
+    0.97
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "Repaint this picture cleanly, at the same size and in the same place. It is one energy shield, alone, on a flat green background. Keep its outline exactly as it is, line for line: the shield is NOT symmetrical. Its right edge is straight and upright, its left edge runs slanted down to the right, its top edge rises to the right and is slightly hollow, the small step on the left edge sits lower than the step on the right edge, and the blunt point at the bottom lies right of the middle. Keep the round white disc and the five glowing white bands exactly where they are. Make the drawing crisp: a thick pale cyan rim of clean flat facets with thin white edge lines, dark blue ink lines along the inside of the rim and along both sides of every band, one bold dark blue ink outline round the whole shield. The glass between the bands is one even, clear light blue. Remove every smudge, blurry spot and leftover shape from the rim. Hand drawn cartoon, cel shaded, flat steps of colour, never realistic. The background stays one flat solid pure green #00BA38. Nothing else in the picture, no text."
+}
