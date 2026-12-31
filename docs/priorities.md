@@ -15,7 +15,6 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Now
-0. [~] **Camera stuck after the duel, crackling music** (148, 149): repaired, the build runs, goes live alone, without 146 and 147.
 1. [?] **The last boss comes out** (146): walks out of the gate now, video sent 1:00 PM, he answered with 147 instead: ask once more
        beside the next thing he sees, then live.
 2. [~] **The end of a level** (147): boss down, straight to the chest; the score runs up during the celebration, bronze, silver, gold,
@@ -26,8 +25,6 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
        2 and 3 and the hands close-up, forearms and hands in the back views, tube mouth glows orange, two shells a side.
        thresher: middle pipe a short stub, no opening from behind, as in the earlier drawing. Then the three Dreadnought
        states, crawler, two item sheets.
-4. [~] **Fire upgrade lights the road golden** (82): built, compared with today, goes into the next update.
-
 ## Next, no pick needed first
 5. [ ] **Every arrival makes sense in the world** (146, his rule): the first boss still rises out of the road, the Thresher's furnace roller
        too. List every arrival, fix them the same way, he sees each before it goes live.
@@ -51,6 +48,7 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 20. [?] **A reason to come back** (72): proposal first.
 
 ## Waits for him
+Is the music clean on his PC now (149).
 His wife's ideas for the first boss (85). His ear for Nyx's sound (125).
 His comments on the duel (110). Playtests with new people (72). Full screen on his phone, does it work.
 
@@ -59,6 +57,7 @@ Codex: what is unfinished when play starts at once, then the four causes of 6 on
 Muse: tap duels delivered (goes into 18); now menacing boss entrances.
 
 ## Done, newest first
+- December 31, 1:22 PM: camera after a new game (148), clean sound (149), golden fire light (82).
 - December 31, 12:45 PM: every close blow looked at picture by picture (28): the Queen's dive, the saws and the Thresher's charge connect.
 - December 31, 12:11 PM: music for level 3 (143), announcer and countdown (144, 145).
 - December 31, 11:40 AM: DANGER call (141), colour rules (82), chop and charge land in the crowd (28).

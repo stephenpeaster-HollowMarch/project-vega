@@ -2103,7 +2103,7 @@ func draw_lesson(canvas):
   canvas.draw_circle(tip+Vector2(12,42),17+grow*.5,ink,true,-1,true)
 
 func power_icon(power:int,center:Vector2,size:float,tint:=Color.WHITE,gray:=false):
- draw_texture_rect_region(battlefield.icons if not gray else jackpot.gray_of(battlefield.icons),Rect2(center-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(128*power,0,128,128),tint)
+ draw_texture_rect_region(battlefield.icons if not gray else battlefield.icons_gray,Rect2(center-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(128*power,0,128,128),tint)
 
 func choosing_gate()->bool:
  return not b.powers.offers.is_empty() and b.since_row()>=Battle.GATE_FROM

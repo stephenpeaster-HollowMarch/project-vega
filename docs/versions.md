@@ -3,6 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 1:22 PM
+- Camera repaired: after a fall in the shield duel, or a jump from the DEV menu, a game starts with the normal camera again.
+- Sound repaired: no more static in busy fights, and the music gets more time in advance so it does not break up.
+- The light of the fire weapon on the road is golden, not orange red.
+
 ## December 31, 12:11 PM
 - Level 3 has its own music: Arcade Rock on the road, the same song distorted while you unleash, a short silence before the final boss, then a faster, harder version for the fight.
 - The two new versions are in the music lists too: ROCK ON FIRE and FINAL ROCK.

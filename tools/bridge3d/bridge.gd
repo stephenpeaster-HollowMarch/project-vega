@@ -2033,6 +2033,8 @@ func land_sword(b:Battle):
 const Stalker=preload("res://stage/stalker.gd")
 const Foes=Battle.Foes
 var icons:Texture2D=preload("res://stage/power_icons.png")
+# Made ahead: asking the graphics card for the coloured ones froze the opening of the gates.
+var icons_gray:Texture2D=preload("res://stage/power_icons_gray.png")
 var walkers:Array[Stalker]=[]
 var runners:Array[Stalker]=[]
 var gates:Array[Node3D]=[]

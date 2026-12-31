@@ -69,17 +69,6 @@ const BROAD:=[112,82,112,112,117,112,112,112,112,112]
 const Crt:=preload("res://src/crt.gd")
 const Tall:=preload("res://src/tall.gd")
 const FLIGHT:=.42
-var grays:={}
-
-# The same picture without its colours, made once.
-func gray_of(sheet:Texture2D)->Texture2D:
- if not grays.has(sheet):
-  var image:=sheet.get_image()
-  if image.is_compressed(): image.decompress()
-  image.adjust_bcs(.86,.9,0)
-  grays[sheet]=ImageTexture.create_from_image(image)
- return grays[sheet]
-
 static func rnd(i:int,salt:float)->float: return fposmod(sin(i*12.9898+salt*78.233)*43758.5453,1.0)
 
 func coin(canvas,at:Vector2,size:float,turn:float,pays:=true,alpha:=1.0):
