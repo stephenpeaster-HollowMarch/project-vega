@@ -22,29 +22,34 @@ for q in np.unique(cell):
     if q<0: continue
     m=cell==q; n=m.sum()
     if n<60: continue
-    y0,y1=np.where(m.any(1))[0][[0,-1]]; x0,x1=np.where(m.any(0))[0][[0,-1]]; p=rgba[y0:y1+1,x0:x1+1].copy(); mm=m[y0:y1+1,x0:x1+1]; p[...,3]=np.where(mm,p[...,3],0)
-    # a white broken edge
-    e=np.asarray(Image.fromarray((mm*255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)))>0; edge=mm&~e; p[edge]=(236,252,255,245)
+    y0,y1=np.where(m.any(1))[0][[0,-1]]; x0,x1=np.where(m.any(0))[0][[0,-1]]; pad=9
+    y0,y1,x0,x1=max(0,y0-pad),min(size-1,y1+pad),max(0,x0-pad),min(size-1,x1+pad)
+    if min(y1-y0,x1-x0)<26: continue
+    mm=Image.fromarray((m[y0:y1+1,x0:x1+1]*255).astype(np.uint8)); Z=3; big=(mm.width*Z,mm.height*Z)
+    q3=np.asarray(mm.resize(big,Image.BICUBIC).filter(ImageFilter.GaussianBlur(9)),float); full=np.clip((q3-118)/20,0,1); inner=np.clip((q3-118-58)/20,0,1); core=np.clip((q3-118-104)/20,0,1)
+    pic=np.asarray(Image.fromarray(rgba[y0:y1+1,x0:x1+1],'RGBA').resize(big,Image.BICUBIC),float).copy()
+    pc,pa=pic[...,:3],pic[...,3]/255; near0=pa<.3; pc[near0]=(150,206,240)
+    pa=np.maximum(pa,.45); light=(inner-core)[...,None]; pc=pc*(1-light)+np.array([222,248,255.])*light; pa=np.maximum(pa,inner-core)
+    ink=(full-inner)[...,None]; pc=pc*(1-ink)+np.array([18,40,74.])*ink; pa=np.maximum(pa,full-inner)*full
+    p=np.dstack([pc,pa*255]).clip(0,255).astype(np.uint8)
     mid=np.array([(x0+x1)/2,(y0+y1)/2]); d=mid-D; dist=np.hypot(*d); u=d/max(dist,1); pieces.append((rng.random(),p,mid,u,dist))
 for near,p,mid,u,dist in sorted(pieces,key=lambda v:v[0]):
-    grow=1+far*(.15+.85*near**2); im=Image.fromarray(p,'RGBA'); im=im.resize((max(2,round(im.width*grow)),max(2,round(im.height*grow))),1).rotate(rng.uniform(-75,75)*far,expand=True,resample=Image.BICUBIC)
+    grow=1+far*(.15+.85*near**2); im=Image.fromarray(p,'RGBA'); im=im.rotate(rng.uniform(-75,75)*far,expand=True,resample=Image.BICUBIC); im=im.resize((max(2,round(im.width*grow/3)),max(2,round(im.height*grow/3))),1)
     go=D+u*(dist*(1+1.05*far)+far*size*(.08+.16*near))+np.array([0,far*size*.02]); pos=(round(ox+go[0]-im.width/2),round(oy+go[1]-im.height/2))
     m2=(pos[0]+im.width/2,pos[1]+im.height/2); skip=False
     for fx,fy,rx,ry in ((512,262,.085,.085),(345,600,.085,.085),(665,470,.10,.10),(505,425,.07,.05)):
         if abs(m2[0]-(ox+fx*k))<rx*size+im.width*.40 and abs(m2[1]-(oy+fy*k))<ry*size+im.height*.40: skip=True
     if skip: continue   # face, mouth of the cannon, clamp and chest marks stay free
-    im.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(.9)))
     L=Image.new('RGBA',(W,H)); L.paste(im,pos); base.alpha_composite(L)
 # small sparks of glass
 d=ImageDraw.Draw(base)
 for i in range(90):
     t=rng.uniform(-np.pi,np.pi); q=size*(.06+.55*far*rng.random()**.6); s=rng.uniform(3,13); X,Y=ox+D[0]+np.cos(t)*q*1.05,oy+D[1]+np.sin(t)*q; w=rng.uniform(0,6.28)
     d.polygon([(X+np.cos(w+j)*s*f,Y+np.sin(w+j)*s*f) for j,f in ((0,1),(1.7,.45),(3.1,.9),(4.6,.4))],fill=(214,246,255,255),outline=(44,120,190,255))
-# the flash: spikes that shoot out round the clamp plate, the plate itself stays free
-X,Y=ox+665*size/1024,oy+470*size/1024; L=Image.new('RGBA',(W*2,H*2)); e=ImageDraw.Draw(L); n=13
-for i in range(n):
-    q=i*2*np.pi/n+.16; r0=size*.088; r1=size*(.150+.055*((i*7)%5)/4); w=.085
-    P=lambda R,A:(2*(X+np.cos(A)*R),2*(Y+np.sin(A)*R))
-    e.polygon([P(r0,q-w),P(r1,q),P(r0,q+w)],fill=(255,255,255,255),outline=(60,150,214,255),width=5)
-base.alpha_composite(L.resize((W,H),1))
+# the flash: blue light on his armour round the clamp in two flat steps, no drawn star: the film makes its own flash (prompt)
+X,Y=ox+665*size/1024,oy+470*size/1024; arr=np.asarray(base.convert('RGB'),float).copy(); gy,gx=np.mgrid[0:H,0:W]; ang=np.arctan2(gy-Y,gx-X); rr=np.hypot(gx-X,gy-Y)/size
+wob=1+.10*np.sin(ang*7+1)+.06*np.sin(ang*13); onhim=np.asarray(Image.fromarray((np.abs(b-np.asarray(Image.open(a[1]).convert('RGB').resize((W,H),1),float)).max(2)>14).astype(np.uint8)*255).filter(ImageFilter.MedianFilter(7)))>0
+for lim,s in ((.150,.16),(.115,.16)):
+    w=(np.clip((lim*wob-rr)*size/2,0,1)*s*onhim)[...,None]; arr=arr*(1-w)+(255-(255-arr)*(255-np.array([120,214,255.]))/255)*w
+base=Image.fromarray(arr.clip(0,255).astype(np.uint8)).convert('RGBA');
 base.convert('RGB').save(a[2],quality=95)

@@ -77,16 +77,19 @@
   "said": "front: Yes, both (Recommended), December 30"
  },
  "soldier": {
-  "sheet": "art/characters/soldier/sheet.jpg",
+  "sheet": "art/characters/soldier/front-and-back.jpg",
   "items": [
    "Royal blue plates over a dark grey body, big round shoulder plates with a screw.",
    "Blue helmet with two short pointed horns. From the front a glowing yellow V visor and a small grey hatch on the forehead. No human face.",
    "Two arms and two legs. Dark grey hands with fingers where hands are seen. Blue boots with dark soles. All soldiers the same size and look.",
    "A rifle is only seen if it is held right: grip and under the barrel, dark grey with cyan strips, pointing at the enemy, or flying loose if he was hit. From behind his body may hide it completely. Never a second weapon."
   ],
-  "approved": false,
-  "said": null,
-  "views": {}
+  "approved": true,
+  "said": "Yes, that's him (pop-up, December 30)",
+  "views": {
+   "front": "art/characters/soldier/ref-front.jpg",
+   "back": "art/characters/soldier/back-try2.jpg"
+  }
  },
  "vega": {
   "sheet": "art/characters/vega/sheet.jpg",
