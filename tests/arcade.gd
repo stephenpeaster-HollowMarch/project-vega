@@ -387,6 +387,7 @@ func run():
  a.focus=-1
  a.level=0
  # What is chosen already moves nothing.
+ wait(a,1.2)
  tap(a,seen(a,a.level_box(a.level).get_center()))
  wait(a,.1)
  assert(a.lean.length()<.05)
