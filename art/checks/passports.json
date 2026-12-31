@@ -370,5 +370,12 @@
    "front": "art/characters/soldier/special/mortar_1.jpg"
   },
   "full_sheet": "art/sheets/back-mortar.jpg"
+ },
+ "lettering": {
+  "approved": true,
+  "words": "The pixel lettering of the score screens: chunky block letters, thick bevel, stars, a bullet, two small wings. Stephen, December 31: \"I like the aesthetics of the TOP SQUAD all caps, little stars, bullets, tiny-text-wings.\"",
+  "views": {
+   "front": "art/arcade/logo/ref-top-squad.png"
+  }
  }
 }

@@ -17,6 +17,7 @@ const COIN_TURN:=preload("res://assets/arcade/coin-turn.png")
 const STAGES:=preload("res://assets/arcade/stages.jpg")
 const KNOB:=preload("res://assets/arcade/knob.png")
 const PIECES:=preload("res://assets/arcade/pieces.png")
+const LOGO:=preload("res://assets/arcade/logo.png")
 const BUTTONS:=preload("res://assets/arcade/button.png")
 const CABINET:=preload("res://assets/arcade/cabinet.png")
 # Filmed clips of her on the ground: out of breath, back on her feet, sulking.
@@ -1216,9 +1217,14 @@ func select_labels():
 const RAINBOW:=[Color("ff5a4a"),Color("ff8a3a"),Color("ffc23a"),Color("e8ff4a"),Color("6cff4a"),Color("4affc8"),Color("4ac8ff"),Color("6a8aff"),Color("b46aff"),Color("ff5ad8")]
 func draw_scores(alpha:float):
  var fade:=Color(1,1,1,alpha)
- pen.draw_texture_rect_region(PIECES,Rect2(208-129,12,258,104),Rect2(230,310,416,168),fade)
+ # The name of the game in our pixels, in the two colours of the neon sign above.
+ var wide:=348.0 if typing else 292.0
+ var logo:=Rect2(208-wide*.5,24.0 if typing else 6.0,wide,wide*LOGO.get_height()/LOGO.get_width())
+ var hum:=.9+.1*sin(clock*2.3)
+ glow(logo.get_center()-Vector2(0,logo.size.y*.22),Vector2(wide*.42,logo.size.y*.44),Color(1,.25,.62,.20*hum*alpha))
+ glow(logo.get_center()+Vector2(0,logo.size.y*.22),Vector2(wide*.48,logo.size.y*.44),Color(.20,.80,1,.20*hum*alpha))
+ pen.draw_texture_rect(LOGO,logo,false,fade)
  if typing:
-  text(Vector2(208,120),"NO "+str(row+1)+"  "+str(score),32,Color("fff27a"))
   for i in 3:
    for way in [-1,1]:
     var r:=arrow(i,way)

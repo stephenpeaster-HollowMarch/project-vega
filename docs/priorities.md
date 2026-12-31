@@ -34,9 +34,8 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
        as a picture and a question first, nothing is rebuilt on suspicion.
 NEXT, before 5, his wishes of this afternoon:
        [x] Cabinet: joystick, gear and settings, glass, arcade sound (160 to 163), live 5:16 PM.
-       [x] Trap: clear losses, red edges (167), live 5:16 PM. The little camera shake follows with the next update.
-       [ ] **The first soldiers run to her before they stand in the squad** (164, 165), for every pack, as many runners as
-           the number on it. He wants to see a video of small packs and of 40.
+       [x] Trap: clear losses, red edges (167), live 5:16 PM, camera shake 5:31 PM.
+       [x] Soldiers run to her before they stand in the squad, as many as the pack says (164, 165), live 5:31 PM.
        [ ] **The hard rock edges beside the tunnel** (166): ideas with pictures, then we discuss.
        [ ] **Boss 1 after his shield breaks: harder, and the way into the QTE** (168): more and faster melee, less damage while he
            cannot attack, three or more shield charges first, each harder to dodge, the last one impossible and that is the QTE.
@@ -82,6 +81,7 @@ Codex: gate opening again on the mended state, then the 33 ms rule with its test
 Muse: entrances of flying bosses, what tells one boss song from another (3).
 
 ## Done, newest first
+- December 31, 5:31 PM: soldiers run to her (164, 165).
 - December 31, 5:16 PM: cabinet (160 to 163), trap (167).
 - December 31, 4:50 PM: laser gates (157), power gates (158) and barricade (159) arrive believably.
 - December 31, 4:04 PM: the war train waits inside the tunnel (156).

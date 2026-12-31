@@ -3,6 +3,12 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 5:31 PM
+- Soldiers run to her first and only then stand in the squad. Nobody appears out of nowhere, not even the very first ones after the gun.
+- As many run as the number on the pack says, all 40 of a big one.
+- Whoever joins without a pack runs up from behind.
+- A trap you shoot shakes the picture a little.
+
 ## December 31, 5:16 PM
 - A gear on the main screen opens the settings: difficulty, cutscenes, shake, volume of music and effects, and the songs of the fights.
 - The joystick of the cabinet moves with every tap on its screen, in every menu.
