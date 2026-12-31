@@ -30,6 +30,13 @@ func fresh(path:=""):
  a.set_process(false)
  return a
 
+class Keeper:
+ var films:=true
+ var shake_step:=0
+ var sound:={"music_level":1.0,"effect_level":1.0}
+ func toggle_films(): films=not films
+ func next_shake(): shake_step=(shake_step+1)%3
+ func set_volume(music:bool,to:float): sound["music_level" if music else "effect_level"]=to
 func _init(): call_deferred("run")
 func run():
  var file:="user://arcade-test.json"
@@ -333,6 +340,52 @@ func run():
  a.show=was[0]
  a.age=was[1]
  a.act=was[2]
+ # The gear opens the settings: every row by finger, by stick, and out again.
+ var keeper:=Keeper.new()
+ a.settings.game=keeper
+ for on_title in [false,true]:
+  a.picking=not on_title
+  for k:int in a.keys():
+   assert(Rect2(4,4,408,540).encloses(a.key_box(k)))
+   for other:int in a.keys(): assert(k==other or not a.key_box(k).grow(3).intersects(a.key_box(other).grow(3)))
+ a.picking=true
+ a.focus=-1
+ copies.call(a.key_box(a.Key.GEAR).get_center(),Vector2.RIGHT,"gear")
+ assert(a.settings.up)
+ for i in 7: for k in 7: assert(i==k or not a.settings.box(i).intersects(a.settings.box(k)))
+ a.level=1
+ copies.call(Vector2(360,a.settings.box(0).get_center().y),Vector2.RIGHT,"harder")
+ assert(a.level==2)
+ copies.call(Vector2(212,a.settings.box(0).get_center().y),Vector2.LEFT,"easier")
+ assert(a.level==1)
+ copies.call(a.settings.box(1).get_center(),Vector2.DOWN,"films")
+ assert(not keeper.films)
+ copies.call(a.settings.box(3).position+Vector2(a.settings.BAR.position.x-20+a.settings.BAR.size.x*.5,28),Vector2.DOWN,"music")
+ assert(absf(keeper.sound.music_level-.5)<.051)
+ a.nudge(Vector2i.RIGHT)
+ assert(absf(keeper.sound.music_level-.6)<.051)
+ a.nudge(Vector2i.UP)
+ a.nudge(Vector2i.RIGHT)
+ assert(keeper.shake_step==1)
+ var fight:=[""]
+ a.fight_tune=func(): return fight[0]
+ a.fight_tuned.connect(func(id): fight[0]=id)
+ copies.call(a.settings.box(5).get_center(),Vector2.DOWN,"fight songs")
+ assert(a.list_open and a.fights and a.songs()[0][1]=="AUTO")
+ a.nudge(Vector2i.DOWN)
+ assert(fight[0]==a.songs()[1][0])
+ tap(a,seen(a,a.foot_box(2).get_center()))
+ assert(not a.list_open and a.settings.up)
+ tap(a,seen(a,a.settings.box(6).get_center()))
+ assert(not a.settings.up and a.picking)
+ # With the stick: up from MUSIC lies the gear, below it MUSIC again.
+ a.focus=a.Key.TUNE
+ go.call(Vector2i.UP)
+ assert(a.focus==a.Key.GEAR)
+ go.call(Vector2i.DOWN)
+ assert(a.focus==a.Key.TUNE)
+ a.focus=-1
+ a.level=0
  # What is chosen already moves nothing.
  tap(a,seen(a,a.level_box(a.level).get_center()))
  wait(a,.1)

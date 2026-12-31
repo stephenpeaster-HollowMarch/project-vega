@@ -549,6 +549,9 @@ func _ready():
  arcade.leveled.connect(choose_level)
  arcade.tuned.connect(func(id): pick_tune("menu",id))
  arcade.tune=func(): return sound.wish("menu")
+ arcade.settings.game=self
+ arcade.fight_tune=func(): return sound.picked.game
+ arcade.fight_tuned.connect(func(id): pick_tune("game",id))
  arcade.tune_late=func(): return not sound.asked.is_empty()
  arcade.hush=func(): sound.cut_off(["vega_pick","nyx_pick"])
  # A phone hides its own bars as well. The browser allows it only on a tap.

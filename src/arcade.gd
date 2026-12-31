@@ -247,6 +247,7 @@ func turn(to:int):
  show=to
  focus=-1
  list_open=false
+ settings.up=false
  age=0
  press_at=-1
  redraw()
@@ -281,8 +282,8 @@ func redraw():
   var state:=Vector3i.ZERO
   if showing_title():
    state=Vector3i(2,hero+2*go_beat(),level+3*name_beat()+100*shine()+10000*lit_focus()) if picking else Vector3i(1,int(fmod(clock,1.0)<.62),lit_focus())
-  if list_open: state=Vector3i(3,leaf,place_of(tune.call())*2+int(tune_late.call()))
-  if state!=label_state or not showing_title() and not list_open:
+  if list_open: state=Vector3i(3,leaf,place_of(playing())*2+int(tune_late.call()))
+  if state!=label_state or settings.up or not showing_title() and not list_open:
    label_state=state
    labels.queue_redraw()
   inside.queue_redraw()
@@ -376,6 +377,9 @@ func handle(e:InputEvent)->bool:
  if list_open:
   tap_list(at,go,e)
   return true
+ if settings.up:
+  settings.handle(at,go,e)
+  return true
  # Whoever is in a hurry taps once more and the coin is in.
  if coin_at>=0 and not paid() and (go or at.x>=0):
   coin_at=clock-SLIDE-.001
@@ -442,7 +446,8 @@ func press():
 # The buttons of the machine are on its monitor: the difficulty, back to the menu,
 # a comment. A finger taps them, or the stick chooses and the green button hits.
 const NAME_AT:=441.0 # the row of her name and the two buttons beside it
-enum Key { EASY, MEDIUM, HARD, HOME, NOTE, TUNE }
+enum Key { EASY, MEDIUM, HARD, HOME, NOTE, TUNE, GEAR }
+var settings:=preload("res://src/arcade_settings.gd").new(self)
 var focus:=-1
 func keys()->Array:
  match show:
@@ -450,14 +455,15 @@ func keys()->Array:
    if typing or show==Show.BOARD and age<PULL*.8 or act==Act.RISE and show==Show.CONTINUE: return []
    # While the clock counts down there is no time for music.
    return [Key.EASY,Key.MEDIUM,Key.HARD,Key.HOME,Key.NOTE]+([Key.TUNE] if show==Show.BOARD else [])
-  Show.MENU: return [Key.NOTE,Key.TUNE]
+  Show.MENU: return [Key.NOTE,Key.TUNE,Key.GEAR]
  return []
 func key_box(k:int)->Rect2:
  if k<Key.HOME: return Rect2(26+k*123,440,118,46)
  if show==Show.MENU:
   # Left and right of her name, equally large.
-  if picking: return Rect2(18 if k==Key.NOTE else 290,NAME_AT,108,38)
-  return Rect2(40 if k==Key.NOTE else 214,498,162,40)
+  # The gear sits above MUSIC, where Stephen drew his circle.
+  if picking: return Rect2(18 if k==Key.NOTE else 290,NAME_AT,108,38) if k!=Key.GEAR else Rect2(356,390,42,40)
+  return [Rect2(24,498,150,40),Rect2(182,498,150,40),Rect2(340,498,52,40)][k-Key.NOTE]
  if show==Show.BOARD: return Rect2(26+(k-Key.HOME)*123,492,118,44)
  return Rect2(26 if k==Key.HOME else 210,492,180,44)
 func use(k:int):
@@ -471,9 +477,8 @@ func use(k:int):
    sound.call("ui_move",-3)
    comment.emit()
   Key.TUNE:
-   sound.call("ui_pick",-4)
-   list_open=true
-   leaf=maxi(0,place_of(tune.call()))/AT_ONCE
+   open_songs(false)
+  Key.GEAR: settings.open()
   _:
    if k!=level: harden(k)
    else: sound.call("ui_move",-5,.9)
@@ -513,12 +518,25 @@ const Tunes:=preload("res://src/tunes.gd")
 const AT_ONCE:=7
 var tune:Callable=func(): return "menu"
 var tune_late:Callable=func(): return false
+# The same list for the songs of the fights, opened from the settings. AUTO: every
+# road and every boss has its own.
+var fight_tune:Callable=func(): return ""
+signal fight_tuned(id:String)
+var fights:=false
+func songs()->Array: return [["","AUTO",0.0,"game"]]+Tunes.game() if fights else Tunes.LIST
+func playing()->String: return fight_tune.call() if fights else tune.call()
+func open_songs(of_fights:bool):
+ sound.call("ui_pick",-4)
+ fights=of_fights
+ list_open=true
+ leaf=maxi(0,place_of(playing()))/AT_ONCE
 var list_open:=false
 var leaf:=0
-func leaves()->int: return ceili(Tunes.LIST.size()/float(AT_ONCE))
+func leaves()->int: return ceili(songs().size()/float(AT_ONCE))
 func place_of(id:String)->int:
- for i in Tunes.LIST.size():
-  if Tunes.LIST[i][0]==id: return i
+ var all:=songs()
+ for i in all.size():
+  if all[i][0]==id: return i
  return 0
 func tune_box(i:int)->Rect2: return Rect2(20,64+i*56,376,50)
 func foot_box(i:int)->Rect2: return [Rect2(20,470,82,54),Rect2(182,470,82,54),Rect2(280,470,116,54)][i]
@@ -526,10 +544,12 @@ func turn_leaf(way:int):
  leaf=posmod(leaf+way,leaves())
  sound.call("ui_move",-4)
 func put_on(i:int):
- i=posmod(i,Tunes.LIST.size())
+ var all:=songs()
+ i=posmod(i,all.size())
  leaf=i/AT_ONCE
  sound.call("ui_move",-6,1.1)
- tuned.emit(Tunes.LIST[i][0])
+ if fights: fight_tuned.emit(all[i][0])
+ else: tuned.emit(all[i][0])
 func shut_list():
  list_open=false
  pushed_at=clock
@@ -539,8 +559,8 @@ func tap_list(at:Vector2,go:bool,e:InputEvent):
  if stick_keys(e) or at.x<0 or not on_monitor(at): return
  var on_glass:=on_tube(at)
  for i in AT_ONCE:
-  if leaf*AT_ONCE+i<Tunes.LIST.size() and tune_box(i).grow(3).has_point(on_glass):
-   follow(Vector2(0,signi(leaf*AT_ONCE+i-place_of(tune.call()))))
+  if leaf*AT_ONCE+i<songs().size() and tune_box(i).grow(3).has_point(on_glass):
+   follow(Vector2(0,signi(leaf*AT_ONCE+i-place_of(playing()))))
    return put_on(leaf*AT_ONCE+i)
  if foot_box(0).grow(8).has_point(on_glass):
   follow(Vector2.LEFT)
@@ -550,21 +570,22 @@ func tap_list(at:Vector2,go:bool,e:InputEvent):
   turn_leaf(1)
  elif foot_box(2).grow(8).has_point(on_glass): shut_list()
 func draw_list():
- var now:=place_of(tune.call())
+ var now:=place_of(playing())
+ var all:=songs()
  pen.draw_rect(Rect2(-20,-20,460,590),Color(.030,.016,.085,1))
  for i in 40: pen.draw_rect(Rect2(0,i*14,416,1.5),Color(1,.36,.86,.05))
- text(Vector2(210,22),"MUSIC",34,Color("7a1f5c"))
- text(Vector2(208,20),"MUSIC",34,Color("fff27a"))
+ text(Vector2(210,22),"FIGHT SONGS" if fights else "MUSIC",34 if not fights else 28,Color("7a1f5c"))
+ text(Vector2(208,20),"FIGHT SONGS" if fights else "MUSIC",34 if not fights else 28,Color("fff27a"))
  for i in AT_ONCE:
   var k:=leaf*AT_ONCE+i
-  if k>=Tunes.LIST.size(): break
+  if k>=all.size(): break
   var r:=tune_box(i)
   var mine:=k==now
-  var hue:=Color("7ff6ff") if Tunes.LIST[k][3]=="menu" else Color("ff8ad8")
+  var hue:=Color("7ff6ff") if all[k][3]=="menu" else Color("ff8ad8")
   pen.draw_rect(r,Color(hue,.26 if mine else .07))
   pen.draw_rect(r,Color("fff27a") if mine else Color(hue,.38),false,3 if mine else 2)
-  text(Vector2(r.position.x+16,r.position.y+13),Tunes.LIST[k][1],25,Color.WHITE if mine else hue,0)
-  if mine: text(Vector2(r.end.x-12,r.position.y+13),"..." if tune_late.call() else "ON",25,Color("fff27a"),2)
+  text(Vector2(r.position.x+16,r.position.y+13),all[k][1],25,Color.WHITE if mine else hue,0)
+  if mine: text(Vector2(r.end.x-12,r.position.y+13),"..." if not fights and tune_late.call() else "ON",25,Color("fff27a"),2)
  for i in 3:
   var r:=foot_box(i)
   var hue:=Color("8aff6a") if i==2 else Color("7ff6ff")
@@ -582,11 +603,15 @@ func mark(r:Rect2):
 func draw_buttons():
  for k:int in keys():
   var r:=key_box(k)
-  var hue:Color=[Color("7ee6a1"),Color("ffc64a"),Color("ff5a5a"),Color("ff5ad0"),Color("ff5ad0"),Color("7ff6ff")][k]
+  var hue:Color=[Color("7ee6a1"),Color("ffc64a"),Color("ff5a5a"),Color("ff5ad0"),Color("ff5ad0"),Color("7ff6ff"),Color("d6ceff")][k]
   var mine:=k==level
   pen.draw_rect(r,Color(.03,.02,.08,.86))
   if mine: pen.draw_rect(r,Color(hue,.34))
   pen.draw_rect(r,hue if mine or k>=Key.HOME else Color(hue,.5),false,3 if mine else 2)
+  if k==Key.GEAR:
+   settings.gear(pen,r.get_center(),29,hue)
+   if k==focus: mark(r)
+   continue
   var word:String=["EASY","MEDIUM","HARD","MENU","COMMENT","MUSIC"][k]
   label(r,word,Color.WHITE if mine else Color("ffd2f2") if k>=Key.HOME else Color(hue,.8))
   if k==focus: mark(r)
@@ -709,7 +734,7 @@ func spring(dt:float):
  if way==Vector2i.ZERO: stepped=way
  # One pull is one button, however long it is held. Only the long rows, letters
  # and tracks, run on under a held stick.
- elif way!=stepped or (list_open or typing) and clock-step_at>.42:
+ elif way!=stepped or (list_open or typing or settings.up) and clock-step_at>.42:
   stepped=way
   nudge(way)
 
@@ -733,7 +758,8 @@ func key_lean(way:Vector2i):
 
 func nudge(way:Vector2i):
  step_at=clock
- if list_open: return turn_leaf(way.x) if way.x!=0 else put_on(place_of(tune.call())+way.y)
+ if list_open: return turn_leaf(way.x) if way.x!=0 else put_on(place_of(playing())+way.y)
+ if settings.up: return settings.nudge(way)
  if show==Show.BOARD and typing and age>PULL*.8:
   # Across picks the letter, up and down turn it.
   if way.x!=0:
@@ -754,13 +780,17 @@ func walk(way:Vector2i):
  var old:=[hero,level]
  if not picking:
   if focus<0: focus=Key.NOTE if way.y>0 or way.x!=0 else -1
-  elif way.x!=0: focus=Key.NOTE if way.x<0 else Key.TUNE
+  elif way.x!=0: focus=clampi(focus+way.x,Key.NOTE,Key.GEAR)
   elif way.y<0: focus=-1
  elif focus<0:
   # Among the faces: down the list, and below the last one come the buttons.
   if way.x!=0: harden_to(level+way.x)
   elif way.y>0 and hero==1: focus=Key.NOTE
   elif (way.y>0)==(hero==0): swap()
+ elif focus==Key.GEAR:
+  if way.y>0: focus=Key.TUNE
+  elif way.y<0 or way.x<0: focus=-1
+ elif focus==Key.TUNE and way.y<0: focus=Key.GEAR
  elif focus>=Key.HOME:
   if way.x!=0: focus=Key.NOTE if way.x<0 else Key.TUNE
   else: focus=level if way.y>0 else -1
@@ -947,6 +977,9 @@ func show_glass():
  var real:=smoothstep(.05,.8,far) if show!=Show.DIVE else 1.0
  bent.set_shader_parameter("bend",.075*real)
  bent.set_shader_parameter("real",real)
+ bent.set_shader_parameter("clock",fposmod(clock,3800.0))
+ # Whoever plays never stands quite still.
+ bent.set_shader_parameter("eye",.05*sin(clock*.31)+.02*sin(clock*.83)+.16*(far-1))
  glass.draw_texture_rect(tube.get_texture(),Rect2(place()+GLASS.position*zoom(),GLASS.size*zoom()),false,Color(1,1,1,1-clear))
 
 # From a place on the screen to the same place in the bent picture.
@@ -1021,6 +1054,7 @@ func paint_labels():
  if show==Show.OFF: return
  pen=labels
  if list_open: return draw_list()
+ if settings.up: return settings.draw()
  match shown():
   Show.OFF: return
   Show.CONTINUE:
