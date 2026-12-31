@@ -3,9 +3,10 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
-## NEXT UPDATE (not live yet)
+## December 30, 7:03 PM
 - No laser gates in the first level, they start in level 2
 - The Dreadnought no longer collapses when he fires his missiles: he plants his legs wide, stays upright, and they launch from his shoulders
+- Test menu only: DEV, Bosses, Dreadnought, Duel. Rings close much faster, one miss is enough to be hit, one win takes his shield away for the rest of the fight. Still pictures until the films with the shield are here
 
 ## December 30, 6:07 PM
 - The levels are longer and ramp up more slowly: the first wave takes 92 seconds instead of 72, the later ones 66 instead of 52
