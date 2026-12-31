@@ -115,7 +115,10 @@ func run():
  assert(heard.has("a_9") and not heard.has("a_8") and a.number()==9)
  wait(a,a.EACH-.4)
  assert(not heard.has("a_8"))
- wait(a,a.COUNT-a.ASKS-a.EACH+.25)
+ wait(a,a.COUNT-a.ASKS-a.EACH-.3)
+ assert(heard.has("a_0") and not heard.has("a_over"))
+ for i in 40: if a.act!=a.Act.SULK: wait(a,1/60.0)
+ wait(a,.08)
  # The announcer asks, counts to nothing and calls it. Then she sulks.
  assert(heard.has("a_continue") and heard.has("a_over"))
  for n in 10: assert(heard.has("a_%d"%n))

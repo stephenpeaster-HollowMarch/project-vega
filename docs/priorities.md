@@ -15,10 +15,9 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Now
-1. [~] **Music for level 3** (143). His pick, 11:42 AM: Arcade Rock, distorted while an unleash move runs, a short silence
-       before the final boss, then a harder version for the fight. Build it, let him hear the versions, live.
-2. [~] **The announcer** (144, 145): his pick "C: Commanding", with less echo. Continue screen: he says Continue, a flashing 10 for a few
-       seconds, then he counts down without rushing.
+1. [~] **Music for level 3** (143): "That's good", in the checks.
+1a. [~] **The last boss comes out** (146): silence, only his own menacing sounds, the action slows, then fight and music break in.
+2. [~] **The announcer on the continue screen** (144, 145): Commanding, less echo, flashing ten, calm count. In the checks.
 3. [~] **Reference sheets** (117, 130). 10 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
        nyx, brute. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
        vega: only his word on the braid (line 17). heavy-laser: kneeling and hit pose off (one hand on the cannon), far leg

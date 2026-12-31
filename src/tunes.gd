@@ -48,7 +48,15 @@ static func game()->Array: return LIST.filter(func(tune): return tune[3]=="game"
 # the same place in the song, the boss version runs that much faster.
 const ROCK:={"rock":1.0,"rockhot":1.0,"rockboss":1.08}
 const INSTEAD:={"swarm":"battle","rock":"battle","rockhot":"overdrive","rockboss":"boss"} # when one cannot be fetched
-const HUSHED:=2.5 # seconds before the last boss when his music breaks in, silence before that
+# The last boss comes out in silence and in slow motion, only he makes a sound
+# (Stephen, December 31). Battle seconds around his arrival.
+const FADES:=1.3 # his road's song ends this long before he is there
+const SLOW_FROM:=-.35
+const SLOW_TO:=1.15 # he stands: fight and music break in together
+const SLOWNESS:=3 # one battle tick in so many pictures
+static func looms(b)->bool:
+ var age:float=b.time-b.boss_at
+ return b.fierce and b.stage==2 and b.result=="" and age>=SLOW_FROM and age<SLOW_TO
 
 # What a fight asks for right now.
 static func fight(b,own:bool)->String:
@@ -59,5 +67,6 @@ static func fight(b,own:bool)->String:
   return "rockhot" if last else "overdrive" if b.hero==0 else "well"
  if b.boss>0 or b.boss_countdown()>0:
   if not last: return "boss"
-  return "" if b.boss<=0 and b.boss_at-b.time>HUSHED else "rockboss"
+  var age:float=b.time-b.boss_at
+  return "rock" if age<-FADES else "" if age<SLOW_TO else "rockboss"
  return "rock" if last else "swarm" if b.stage==1 else "battle"

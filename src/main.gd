@@ -761,6 +761,8 @@ func select(index: int):
  x = 270
  queue_redraw()
 
+const Tunes=preload("res://src/tunes.gd")
+var loom:=0
 const Formation=preload("res://src/formation.gd")
 var formation=Formation.new()
 var x := 270.0
@@ -776,6 +778,15 @@ func _physics_process(dt):
    knock.hold-=1
    queue_redraw()
    return
+  # The last boss comes out: the battle ticks once in three pictures, he himself
+  # moves on in between. Skipped ticks leave recordings unaffected.
+  if Tunes.looms(b):
+   loom=(loom+1)%Tunes.SLOWNESS
+   if battlefield: battlefield.between=loom/60.0/Tunes.SLOWNESS
+   if loom!=0:
+    queue_redraw()
+    return
+  elif battlefield: battlefield.between=0.0
   # The last blow has landed, now the film. It is presentation only: the
   # battle just waits, so recordings are unaffected.
   if films and b.fierce and b.stage==0 and b.boss>0: cutscene.fetch(selected)

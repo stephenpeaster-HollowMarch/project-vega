@@ -61,13 +61,18 @@ func run():
  b.boost=5.0
  assert(Tunes.fight(b,false)=="rockhot" and Tunes.fight(b,true)=="overdrive")
  b.boost=0.0
- b.time=126.0
- assert(Tunes.fight(b,false)=="" and Tunes.fight(b,true)=="boss")
- b.time=128.0
- assert(Tunes.fight(b,false)=="rockboss")
- b.time=131.0
+ # He comes out in silence and slowly, then the fight breaks in with his music.
+ b.fierce=true
+ b.time=127.0
+ assert(Tunes.fight(b,false)=="rock" and Tunes.fight(b,true)=="boss" and not Tunes.looms(b))
+ b.time=129.0
+ assert(Tunes.fight(b,false)=="" and not Tunes.looms(b))
+ b.time=130.0
  b.boss=50
- assert(Tunes.fight(b,false)=="rockboss")
+ assert(Tunes.fight(b,false)=="" and Tunes.looms(b))
+ b.time=131.2
+ assert(Tunes.fight(b,false)=="rockboss" and not Tunes.looms(b))
+ b.time=130.0
  b.stage=1
  assert(Tunes.fight(b,false)=="boss")
  s.rocky=true

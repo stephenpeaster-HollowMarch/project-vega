@@ -454,8 +454,12 @@ func listen(b):
  seen.left=b.strike_left
  second_round(b)
  shield_sounds(b)
+ # The last boss comes out in silence and slow motion, only he is heard.
+ if Tunes.looms(b) and seen.get("loomed",-10.0)!=b.boss_at:
+  seen.loomed=b.boss_at
+  play("thresher_rise",3)
  if b.boss>0 and not seen.boss:
-  play(["stomp","queen","stomp"][b.stage],0)
+  if not Tunes.looms(b): play(["stomp","queen","stomp"][b.stage],0)
   duck=8
  seen.boss=b.boss>0
  if b.stage!=seen.stage:

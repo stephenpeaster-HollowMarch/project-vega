@@ -1774,8 +1774,9 @@ func drum_row(b:Battle)->float:
  if b.strike_left<=0: return held
  return lerpf(held,731,pow(1-minf(1,b.strike_left/Battle.ROLL_TIME),1.35))
 
+var between:=0.0 # slow motion: how far the next battle tick is on its way
 func pose_thresher(b:Battle):
- var age:=b.time-b.boss_at
+ var age:=b.time-b.boss_at+between
  var rise:=smoothstep(0,.9,age)
  var anchor:=lerpf(TRENCH_END-3,boss_target(b.boss_visual_y())+10,rise)
  var size:=clampf(anchor-148,96,300)/(BOSS_HEIGHT*pixels(anchor))
