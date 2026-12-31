@@ -45,7 +45,7 @@ lifted off like a sticker, it is not finished.
 - Today next to new, half speed, about 10 seconds, under 2 MB, playable on his phone.
 - What he has not picked stays switched off. What he likes is never changed without asking.
 - KEEP: the QTE (shield duel). Stephen, December 31: "I'm very happy with the QTE event as it stands." No change to it without his word.
-- EVERYTHING HAPPENS IN A WAY THAT MAKES SENSE IN THIS WORLD (Stephen, December 31: "everything in this world should happen in ways that make logical sense"). Nobody and nothing rises out of the road, falls from nowhere or fades in. Enemies and bosses come out of the gate, belts carry goods, flyers fly in. Before something new arrives: where does it come from, and could one see it coming?
+- EVERYTHING HAPPENS IN A WAY THAT MAKES SENSE IN THIS WORLD (Stephen, December 31: "everything in this world should happen in ways that make logical sense"). Nobody and nothing rises out of the road, falls from nowhere or fades in. Enemies and bosses come out of the gate, belts carry goods, flyers fly in. Before something new arrives: where does it come from, and could one see it coming? Things have WEIGHT and never pass through each other; a heavy thing does not bounce (Stephen, 155). KEEP: the furnace roller as it is.
 
 ## The steps that work
 1. KEY PICTURE. One picture of the strongest moment, `replicate:google/nano-banana-3` (about 7 cents), on flat solid pure blue #0030FF (green #00BA38 for the heroines). The background colour must not be in the drawing.

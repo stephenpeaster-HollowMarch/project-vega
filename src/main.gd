@@ -40,7 +40,6 @@ var cutscene:=preload("res://src/cutscene.gd").new()
 var duel_view:=preload("res://src/duel_view.gd").new()
 const ENDING:=true # the new end of a level (147)
 var jackpot:=preload("res://src/jackpot.gd").new()
-var roller_heard:=-10.0
 var arms:=preload("res://src/arms.gd").new()
 var film_due:=false
 var dev_finish:=false # the test menu wants to see him fall
@@ -1079,7 +1078,7 @@ func shake_at(seconds:float)->Vector2:
  var slam:float=seconds-marked_at-MARK_FALL
  trauma=maxf(trauma,maxf(slams.force(seconds),knock.force(seconds)))
  if slam>=0 and slam<.45: trauma=maxf(trauma,.95*(1-slam/.45))
- for hit in [[b.last_strike,.55,1.0 if b.last_dodge!=b.last_strike else .35],[b.boss_at+.72 if b.boss>0 and (not b.fierce or b.go_soon) else -10.0,.6,.85],[jolted_at,.28,.42],[battlefield.roller_down if in_3d() and b.stage==2 else -10.0,.35,.55]]:
+ for hit in [[b.last_strike,.55,1.0 if b.last_dodge!=b.last_strike else .35],[b.boss_at+.72 if b.boss>0 and (not b.fierce or b.go_soon) else -10.0,.6,.85],[jolted_at,.28,.42]]:
   var age:float=seconds-hit[0]
   if age>=0 and age<hit[1]: trauma=maxf(trauma,hit[2]*(1-age/hit[1]))
  if Tunes.looms(b):
@@ -2894,9 +2893,6 @@ func _draw():
   well.no_bolts=speed_test.off("sparks")
   battlefield.no_storm=well.no_bolts
   dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4),battlefield.goods_shapes(b) if blazing else {},battlefield.marks_from() if blazing else 2000.0)
-  if battlefield.roller_down!=roller_heard:
-   roller_heard=battlefield.roller_down
-   if b.stage==2 and b.boss>0 and b.time-roller_heard<.2: sound.play("stomp",-3,.72)
   embers.visible=playing and b.result=="" and not speed_test.off("sparks") and not on_stage()
   embers.tick(b.time)
   well.show_for(b,battlefield,battlefield.on_glass(battlefield.muzzle_world(x,b.hero)),playing and b.result=="",battlefield.goods_shapes(b) if b.well_open() else {},battlefield.marks_from() if b.well_open() else 2000.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4))

@@ -27,9 +27,9 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 1. [x] **Prize and entrances live** (147, 150), 2:21 PM.
 2. [x] **Tap the boss to lock on to him** (151) and thinner rings (154), live 2:42 PM. THE QTE IS NOT CHANGED.
 3. [x] **A song of its own for the Dreadnought and the Queen** (150), live 3:03 PM.
-4. [?] **Every arrival makes sense in this world** (146): the furnace roller now rolls out of the gate, over the Thresher's bent back, and
-       slams down in front of him. Built, he sees the video next. Still to look at one by one: laser gates, war train, barrels, wall, power
-       gates, hornets, runners, mortar walkers, supplies.
+4. [~] **Every arrival makes sense in this world** (146). THE FURNACE ROLLER STAYS AS IT IS (155, his word). Still to look at one by one:
+       laser gates, war train, barrels, wall, power gates, hornets, runners, mortar walkers, supplies. Anything odd goes to him as a
+       picture and a question first, nothing is rebuilt on suspicion.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
        again on his next run. Codex finds the causes, I fix.
