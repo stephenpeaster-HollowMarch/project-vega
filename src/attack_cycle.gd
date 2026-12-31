@@ -108,6 +108,33 @@ func warning_for(entry:Dictionary)->int:
  # His great laser takes its time. It is the one attack that is cut most.
  var base:float=entry.warn*(.80 if entry.kind=="laser" else 1.0)
  return maxi(LEAST.get(entry.kind,48),roundi(base*haste))+mercy+roundi(fresh*haste*.6)
+# SNAPPY AND LETHAL (Stephen, December 31, 168, 170 and 174). His blows with the sword
+# come with a short warning, his charge gets harder every time he shows it, and the great
+# laser hunts her across the road instead of asking for one step back. Off for older
+# recordings. Warnings in ticks: easy, medium, hard.
+var keen:=false
+var grade:=1
+var next:="" # what the fight wants to see now, else one after the other
+var press:=0 # how hard his next charge is, 0 to 2
+const KEEN_WARN:={"chop":[78,54,43],"sweep":[84,58,46],"laser":[84,62,50]}
+const KEEN_CHARGE:=[[90,78,66],[72,58,48],[60,48,38]]
+const KEEN_FRESH:=[22,14,8] # more the first time she sees it
+const KEEN_HALF:=[72.0,84.0,98.0] # how wide his charge is
+const KEEN_HUNT:=[0.0,230.0,330.0] # how fast its lane follows her
+const KEEN_LOCK:=[[0,46,40],[0,32,26],[0,25,23]] # ticks before the blow in which it stands still
+const KEEN_SAFE:=[124.0,100.0,82.0] # what the laser leaves free at the far side
+var hunt_from:=0.0 # where the laser starts and where it stops
+var hunt_to:=0.0
+const KEEN_BEAM:=[66,52,42] # ticks the laser takes across the road
+func lasts()->int: return KEEN_BEAM[grade] if keen and kind=="laser" else _list[index].active
+func keen_warning()->int:
+ var ticks:int=KEEN_CHARGE[grade][press] if kind=="charge" else KEEN_WARN[kind][grade]
+ return ticks+(KEEN_FRESH[grade] if not _introduced.has(kind) else 0)
+func lane_at(x:float,half:float):
+ var middle:=clampf(x,LEFT+half-26,LEFT+WIDTH-half+26)
+ zones[0].rect=Rect2(maxf(LEFT,middle-half),TOP,minf(LEFT+WIDTH,middle+half)-maxf(LEFT,middle-half),HEIGHT)
+ var ways:=[middle-half-24,middle+half+24]
+ gap_x=ways[0] if ways[0]>=LEFT and (absf(ways[0]-_target.x)<=absf(ways[1]-_target.x) or ways[1]>LEFT+WIDTH) else ways[1]
 var warned:=1
 var _hit:=false
 # The cannon volley: one mark after the other, each where she stands.
@@ -166,11 +193,17 @@ func _start(b):
  _fight=weakref(b)
  var available:=mini(_list.size(),first+int(b.boss*3<=b.boss_max*2)+int(b.boss*3<=b.boss_max))
  index=(index+1)%available
+ if keen and next!="":
+  for i in _list.size(): if _list[i].kind==next: index=i
+  next=""
+ # The sweep does not reach the last steps of the road. Whoever waits there gets the chop.
+ if keen and _list[index].kind=="sweep" and b.stand_y>TOP+HEIGHT-30:
+  for i in _list.size(): if _list[i].kind=="chop": index=i
  var entry:Dictionary=_list[index]
  kind=entry.kind
  serial+=1
  phase=Phase.WARNING
- ticks_left=warning_for(entry)
+ ticks_left=keen_warning() if keen and (KEEN_WARN.has(kind) or kind=="charge") else warning_for(entry)
  warned=ticks_left
  _introduced[kind]=true
  _hit=false
@@ -227,11 +260,22 @@ func _start(b):
    for i in 6:
     if i!=slot:
      zones.append({"center":Vector2(LEFT+SLOT*(i+.5),clampf(_target.y+(5 if i%2 else -5),TOP,TOP+HEIGHT)),"radius":SLOT*.56})
+  "laser" when keen:
+   # It starts at the rail on her side and runs after her. Only the far side is safe.
+   var way:=1.0 if _target.x<LEFT+WIDTH*.5 else -1.0
+   hunt_from=LEFT if way>0 else LEFT+WIDTH
+   hunt_to=(LEFT+WIDTH-KEEN_SAFE[grade]) if way>0 else LEFT+KEEN_SAFE[grade]
+   zones.append({"rect":Rect2(minf(hunt_from,hunt_to),TOP,absf(hunt_to-hunt_from),HEIGHT)})
+   gap_x=hunt_to+way*KEEN_SAFE[grade]*.5
   "laser","sweep":
    band(b)
   "chop","charge":
    # The short way out is never longer than half his reach and a step.
    var half:=CHOP_HALF if kind=="chop" else CHARGE_HALF
+   if keen:
+    zones.append({"rect":Rect2()})
+    lane_at(_target.x,half+6 if kind=="chop" else KEEN_HALF[press])
+    return
    var middle:=clampf(_target.x,LEFT+half-26,LEFT+WIDTH-half+26)
    zones.append({"rect":Rect2(maxf(LEFT,middle-half),TOP,minf(LEFT+WIDTH,middle+half)-maxf(LEFT,middle-half),HEIGHT)})
    var ways:=[middle-half-24,middle+half+24]
@@ -328,11 +372,12 @@ func band(b):
 # From 0 to 1 while the warning runs, then while the blow lasts.
 func warning()->float: return 1.0-float(ticks_left)/warned if phase==Phase.WARNING else 1.0
 
-func striking()->float: return 1.0-float(ticks_left)/_list[index].active if phase==Phase.ACTIVE else 0.0
+func striking()->float: return 1.0-float(ticks_left)/lasts() if phase==Phase.ACTIVE else 0.0
 
 # The nearest place that is safe from the attack that is coming.
 func refuge(at:Vector2)->Vector2:
  match kind:
+  "laser" when keen: return Vector2(gap_x,at.y)
   "laser","scythe","magnet","sweep": return Vector2(at.x,safe_y)
   "twins": return dodge_twins(at,_fight.get_ref())
   "blades","blast","ram": return beside(at)
@@ -462,17 +507,20 @@ func step(b)->bool:
    Phase.RECOVERY: _start(b)
    Phase.WARNING:
     phase=Phase.ACTIVE
-    ticks_left=_list[index].active
+    ticks_left=lasts()
    Phase.ACTIVE:
     phase=Phase.RECOVERY
     ticks_left=_list[index].rest
     zones.clear()
  if phase==Phase.ACTIVE and kind in ["laser","pound","roll","saws","blades"]:
-  var duration:int=_list[index].active
+  var duration:int=lasts()
   var progress:=float(duration-ticks_left)/maxi(1,duration-1)
   for zone in zones:
    var r:Rect2=zone.rect
-   if kind=="laser":
+   if kind=="laser" and keen:
+    r.position.x=clampf(lerpf(hunt_from,hunt_to,progress)-19,LEFT,LEFT+WIDTH-38)
+    r.size.x=38
+   elif kind=="laser":
     r.position.x=LEFT+progress*(WIDTH-38)
     r.size.x=38
    else:
@@ -480,6 +528,9 @@ func step(b)->bool:
     r.size.y=26
    zone.rect=r
  if kind=="twins" and phase==Phase.ACTIVE: wander(b)
+ if keen and kind=="charge" and phase==Phase.WARNING and press>0 and ticks_left>KEEN_LOCK[grade][press]:
+  _target=Vector2(b.stand(),b.stand_y)
+  lane_at(move_toward(zones[0].rect.get_center().x,b.stand(),KEEN_HUNT[press]/60.0),KEEN_HALF[press])
  if kind=="ram" and phase==Phase.WARNING and ticks_left>RAM_LOCK:
   zones[0].rect=ram_lane(move_toward(zones[0].rect.get_center().x,b.stand(),RAM_CHASE/60.0))
  if kind=="plunge" and phase==Phase.WARNING and ticks_left>PLUNGE_LOCK:

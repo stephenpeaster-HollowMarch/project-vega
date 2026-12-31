@@ -44,6 +44,9 @@ const TOUCH:=31/RATE # when the blade is really in the ground
 func blow_of(kind:String)->float: return TOUCH if lands and kind=="chop" else BLOW[kind]
 var glance:=0.0 # 0 the camera is with her, 1 halfway to the lane he strikes
 const LUNGE:=.85
+const HEAVY:=.45 # seconds after a blow at its own speed, then QUICK
+const QUICK:=2.3
+var rate:=1.0 # how fast the film has to run now
 var over:=0.0
 var edge:=MeshInstance3D.new()
 var edge_paint:=ShaderMaterial.new()
@@ -172,6 +175,7 @@ func warned_for(b)->float: return (b.special.warned-b.special.ticks_left)/60.0
 
 # Which film, and where in it. A place of -1 means it simply runs.
 func choose(b)->Array:
+ rate=1.0
  var pick:=plain_choice(b)
  return [dressed(b,pick[0]),pick[1]]
 func plain_choice(b)->Array:
@@ -187,14 +191,24 @@ func plain_choice(b)->Array:
   var left:float=cycle.ticks_left/60.0
   var been:float=maxf(0,(cycle.warned-cycle.ticks_left)/60.0-lowered)
   if cycle.kind=="charge": return ["charge" if left<STAMP else "wait",-1.0]
-  if left>blow_of(cycle.kind)-HOLD[cycle.kind]: return [cycle.kind,minf(been,HOLD[cycle.kind])]
+  if left>blow_of(cycle.kind)-HOLD[cycle.kind]:
+   # With a short warning he draws back faster, he never skips pictures.
+   if b.keen:
+    var room:float=maxf(.2,cycle.warned/60.0-(blow_of(cycle.kind)-HOLD[cycle.kind]))
+    rate=maxf(1,HOLD[cycle.kind]/room)
+    return [cycle.kind,minf(been*rate,HOLD[cycle.kind])]
+   return [cycle.kind,minf(been,HOLD[cycle.kind])]
   return [cycle.kind,blow_of(cycle.kind)-left]
  var since:float=b.time-b.special_at
  if cycle and b.swords() and b.special_at>b.down_at and since>=0:
   if cycle.kind=="charge":
-   if since<BACK: return ["charge",-1.0]
+   if since<(BACK if not b.keen else .85): return ["charge",-1.0]
   else:
    if lands and cycle.kind=="chop": since=maxf(0,since-STILL.chop)
+   # The blow is seen in full, then he is up again at twice the speed.
+   if b.keen and since>HEAVY:
+    since=HEAVY+(since-HEAVY)*QUICK
+    rate=QUICK
    if blow_of(cycle.kind)+since<length(cycle.kind)-.06: return [cycle.kind,blow_of(cycle.kind)+since]
  return ["charge" if b.boss_y<Battle.LINE-1 and gone>Battle.DOWN_TIME+Battle.WALKS_AFTER else "wait",-1.0]
 
@@ -205,15 +219,24 @@ func step(b):
  aside=0
  over=0
  glance=0
+ if b.beaten_back():
+  # Thrown back up the road, down on his knee, and up again at the end.
+  var hurt:float=b.time-b.ward_at
+  forward=-.34*(1-pow(1-clampf(hurt/.42,0,1),3))*(1-smoothstep(b.KNEELS-.7,b.KNEELS,hurt))
+  return
  if not b.swords() or not cycle: return
  var since:float=b.time-b.special_at
  var warn:bool=b.special_on and cycle.phase==cycle.Phase.WARNING
  if not warn and (b.special_at<b.down_at or since>2.4): return
  var left:float=cycle.ticks_left/60.0 if warn else 0.0
+ # Short warnings and a quick way back: the same path in less time.
+ var long:float=cycle.warned/60.0
+ var tight:=1.0 if not b.keen else clampf((long-.12)/1.1,.35,1.0)
+ if b.keen and not warn: since=minf(since,HEAVY)+maxf(0,since-HEAVY)*1.8
  if not cycle.zones.is_empty() and cycle.kind!="sweep": lane=(cycle.zones[0].rect.get_center().x-270)*Battle.ACROSS
  match cycle.kind:
   "chop":
-   var near:=smoothstep(.2,1.0,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,2.2,since)
+   var near:=smoothstep(.2*tight,1.0*tight,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,2.2,since)
    forward=.42*near
    aside=lane*near
    if lands:
@@ -223,7 +246,7 @@ func step(b):
     over=smoothstep(.10,.0,left) if warn else 1-smoothstep(.60,.85,since)
     glance=smoothstep(.75,.25,left) if warn else 1-smoothstep(.75,1.5,since)
   "sweep":
-   forward=LUNGE*(smoothstep(.35,1.1,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,1.9,since))
+   forward=LUNGE*(smoothstep(.35*tight,1.1*tight,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,1.9,since))
    # The blade lies over the troops for as long as it is down among them.
    over=0.0 if warn else smoothstep(0,.05,since)*(1-smoothstep(SWING+.25,SWING+.45,since))
   "charge":
@@ -258,7 +281,7 @@ func show(b,at:Vector3,tall:float):
   if not player.is_playing(): player.play()
   player.paused=frozen or place>pick[1]+.03
   if pick[1]-place>.6: player.stream_position=pick[1]
-  else: player.speed_scale=clampf(1+(pick[1]-place)*3.0,1.0,2.5)
+  else: player.speed_scale=clampf(rate+(pick[1]-place)*(3.0 if rate==1 else 5.0),1.0,2.5 if rate==1 else 3.4)
  # The last picture stays until the new film has its first one.
  if shown!=wanted and (shown=="" or place>.03):
   if shown!="" and players.has(shown): players[shown].stop()

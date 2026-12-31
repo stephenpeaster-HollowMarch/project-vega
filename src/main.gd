@@ -206,6 +206,7 @@ func begin_run():
  b.warded=b.fierce
  b.elites=b.fierce
  b.showy=b.fierce
+ b.keen=b.fierce
  b.straight=b.fierce and ENDING
  b.taps_boss=b.fierce
  b.slow=b.fierce
@@ -760,6 +761,7 @@ func select(index: int):
  b.warded=b.fierce
  b.elites=b.fierce
  b.showy=b.fierce
+ b.keen=b.fierce
  b.straight=b.fierce and ENDING
  b.taps_boss=b.fierce
  b.slow=b.fierce
@@ -1000,7 +1002,7 @@ func fling_soldiers():
     elif b.special.kind=="laser":
      # They go up one after another as the beam runs by.
      each=1
-     for k in 16: spot.call(lerpf(20,520,(k+.5)/16),770,210.0,(k+.5)/16*b.special.ticks_left/60.0)
+     for k in 16: spot.call(lerpf(20,520,(k+.5)/16) if not b.special.keen else lerpf(b.special.hunt_from,b.special.hunt_to,(k+.5)/16),770,210.0,(k+.5)/16*b.special.ticks_left/60.0)
     elif b.special.kind=="sweep":
      # He mows them from one side to the other.
      each=1

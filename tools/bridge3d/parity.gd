@@ -13,6 +13,7 @@ func check_coin_prefix():
  var coins:=Coins.new(parent)
  var b=Battle.new(Battle.Hero.VEGA,true)
  b.showy=true
+ b.keen=true
  b.advance_stage()
  var box={"size":3.0,"mouth":Vector3.UP,"place":Vector3.ZERO}
  for rank in Coins.MANY.size():
@@ -253,6 +254,7 @@ func run():
   ref.warded=game.b.warded
   ref.elites=game.b.elites
   ref.showy=game.b.showy
+  ref.keen=game.b.keen
   ref.straight=game.b.straight
   ref.taps_boss=game.b.taps_boss
   ref.slow=game.b.slow
@@ -318,6 +320,7 @@ func run():
   replay.warded=ref.warded
   replay.elites=ref.elites
   replay.showy=ref.showy
+  replay.keen=ref.keen
   replay.straight=ref.straight
   replay.taps_boss=ref.taps_boss
   replay.slow=ref.slow

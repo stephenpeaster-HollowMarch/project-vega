@@ -138,6 +138,8 @@ func open_special(light:=false):
 # all of it. Off for older recordings.
 var swift:=false
 func temper(cycle,mercy:int):
+ cycle.keen=keen
+ cycle.grade=level
  cycle.mercy=mercy
  if swift and level!=Level.EASY:
   cycle.mercy=[0,8,0][level]
@@ -145,6 +147,12 @@ func temper(cycle,mercy:int):
 
 func open_melee():
  drew_blade=true
+ if keen:
+  melee.next=plan.pop_front() if not plan.is_empty() else ""
+  # Each shield charge is harder to dodge than the one before.
+  melee.press=clampi(drill,0,2)
+  if melee.next=="charge": drill+=1
+  blows+=1
  special_on=true
  special_stage=stage
  special=melee
@@ -159,7 +167,7 @@ func tick_special():
   # A volley can catch her more than once, but costs one life at most.
   var again:=special_hit
   special_hit=true
-  land_special(FIERCE_HIT[stage] if special.kind=="twins" else SWORD_HIT if swords() else SPECIAL_HIT[stage]*(.5 if special.kind=="volley" else 1.0))
+  land_special(FIERCE_HIT[stage] if special.kind=="twins" else (KEEN_HIT if keen else SWORD_HIT) if swords() else SPECIAL_HIT[stage]*(.5 if special.kind=="volley" else 1.0))
   if recruits+casualties>0 and not again: wound()
  if special.phase==AttackCycle.Phase.RECOVERY and phase==AttackCycle.Phase.ACTIVE:
   if not special_hit:
@@ -170,6 +178,10 @@ func tick_special():
   special_on=false
   lull=SWORD_LULL if swords() else LULL
   if warded and swords() and ward==Ward.UP: lull=WARD_LOOK+.6
+  if keen and swords():
+   if ward==Ward.UP: lull=KEEN_GAP[level] if not plan.is_empty() else KEEN_LOOK+.6
+   # Without his shield he comes in threes, blow after blow, then he needs a breath.
+   else: lull=KEEN_BREATH[level] if blows%3==0 else KEEN_CHAIN[level]
   coming=not swords() and preview and only_move>=0 or special.kind=="twins" and (big_guns() or preview)
 
 func land_special(share:float):
@@ -240,6 +252,26 @@ const REELS:=4.0 # so long he only takes it after his shield is gone
 var duels:=false # off for older recordings
 var duel:=Duel.new()
 var duel_soon:=false # the test menu does not wait for his first blow
+# HIS SECOND HALF (Stephen, December 31, 168, 170 and 174): "snappy and lethal". He shows
+# his shield charge three times, harder to dodge each time, with other blows between. The
+# next one cannot be dodged at all: that is the duel. Lost: ten to twenty seconds more of
+# the same, then the next try. Won: he is thrown back and kneels, hardly anything hurts
+# him there, and then he comes hard and fast. Off for older recordings.
+var keen:=false
+const DRILL:=["charge","chop","charge","sweep","charge"]
+const AGAIN:=[["sweep","charge","chop","charge"],["chop","charge","sweep","charge"]]
+const KEEN_GAP:=[1.5,1.05,.85] # between two blows while he has the shield
+const KEEN_CHAIN:=[.80,.36,.24] # between two of the three blows without it
+const KEEN_BREATH:=[2.2,1.45,1.1] # and after the third
+const KEEN_BACK:=1.7 # after a blow began his shield stands again
+const KEEN_LOOK:=2.1 # and then the charge nobody can dodge
+const KEEN_HIT:=.27 # share of the squad a blow costs
+const KNEELS:=3.6 # so long he is down after a won duel
+const KNEEL_HURT:=.22 # share of the damage that gets through meanwhile
+var plan:=[]
+var drill:=0
+var blows:=0
+func beaten_back()->bool: return keen and ward==Ward.BROKEN and time-ward_at<KNEELS
 func dueling()->bool: return duels and aiming() and result=="" # her last life: down she goes, no film over it
 func tick_duel(dt:float):
  match duel.tick(dt):
@@ -261,9 +293,11 @@ func tick_duel(dt:float):
    bonus="+1 HP"
   ward=Ward.BROKEN
   ward_at=time
-  lull=maxf(lull,REELS)
+  blows=0
+  lull=maxf(lull,REELS if not keen else KNEELS+.35)
  else:
   # He keeps it and comes again, from then on in the shorter version.
+  if keen: plan=AGAIN[bout_round%2].duplicate()
   bout_round=mini(bout_round+1,Duel.ROUNDS.size()-1)
   lull=maxf(lull,1.6)
 var ward:=Ward.OFF
@@ -282,7 +316,7 @@ var struck_since:=false # he has swung since the last try
 func warding()->bool: return swords() and (ward==Ward.SIGHTS or ward==Ward.UP and shield_held())
 # He holds it up, except from the moment he draws back until he has it up again.
 func shield_held()->bool: return ward==Ward.UP and not special_on and time>=raised_at()
-func raised_at()->float: return maxf(ward_up_at,special_at+WARD_BACK if special_at>down_at else 0.0)
+func raised_at()->float: return maxf(ward_up_at,special_at+(KEEN_BACK if keen else WARD_BACK) if special_at>down_at else 0.0)
 func aiming()->bool: return ward==Ward.SIGHTS
 func spots()->Array: return SPOTS[level][bout_round]
 func last_round()->bool: return bout_round==SPOTS[level].size()-1
@@ -312,7 +346,7 @@ func tick_ward(dt:float):
   Ward.UP:
    if special_on: struck_since=true
    if duel_soon and shield_held(): struck_since=true
-   if struck_since and shield_held() and (duel_soon or time-special_at>=WARD_LOOK) and boss_y>=LINE and not well_open() and boss>0:
+   if struck_since and shield_held() and (duel_soon or time-special_at>=(KEEN_LOOK if keen else WARD_LOOK) and (not keen or plan.is_empty())) and boss_y>=LINE and not well_open() and boss>0:
     ward=Ward.SIGHTS
     duel.start(level,bout_round)
     duel_soon=false
@@ -403,6 +437,10 @@ func rise_again():
  melee.index=absi(hash([kills,roundi(time*60),13]))%AttackCycle.MELEE.size()
  melee.serial=2000
  temper(melee,[40,16,2][level])
+ if keen:
+  plan=DRILL.duplicate() if warded and duels else []
+  drill=0
+  blows=0
  if warded:
   ward=Ward.UP
   ward_up_at=0
@@ -1656,6 +1694,7 @@ func shoot():
    if hazards: damage=roundi(damage*powers.boss_scale())
    if rolling(): damage=roundi(damage*EXPOSED)
    if warded and swords() and ward==Ward.UP: damage=ceili(damage*GRAZE)
+   if beaten_back(): damage=maxi(1,ceili(damage*KNEEL_HURT))
    boss_damage=mini(int(boss),damage)
    boss = maxf(0, boss - damage)
    if boss == 0:

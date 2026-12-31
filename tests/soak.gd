@@ -30,6 +30,7 @@ func _init():
   b.warded=n%2==0
   b.elites=n%3!=0
   b.showy=n%2==0
+  b.keen=n%4<2
   b.straight=n%4==0
   b.slow=n%5<3
   b.late_gates=n%3!=0

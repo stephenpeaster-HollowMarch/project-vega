@@ -1204,6 +1204,14 @@ func mark_special(b:Battle):
    for zone in cycle.zones:
     var r:Rect2=zone.rect
     danger.add(Vector3((r.get_center().x-270)*STRAFE,0,(top+near+4)*.5),Vector2(r.size.x*.5*STRAFE,(near+4-top)*.5),f,true,b.time)
+  "laser" when cycle.keen:
+   var from:float=minf(cycle.hunt_from,cycle.hunt_to)
+   var wide:float=absf(cycle.hunt_to-cycle.hunt_from)
+   # At the rail on her side it reaches all the way out.
+   var left:float=(from-270)*STRAFE if from>cycle.LEFT+1 else -13.2
+   var right:float=(from+wide-270)*STRAFE if from+wide<cycle.LEFT+cycle.WIDTH-1 else 13.2
+   var top:=world(270,maxf(440.0,boss_row-10)).z
+   danger.add(Vector3((left+right)*.5,0,(top+near+4)*.5),Vector2((right-left)*.5,(near+4-top)*.5),f,true,b.time)
   "laser","scythe","magnet","sweep":
    var r:Rect2=cycle.zones[0].rect
    var ahead:bool=cycle.safe_y<r.position.y
@@ -1708,6 +1716,7 @@ func aim_of(b:Battle)->Dictionary:
    if cycle.phase==cycle.Phase.WARNING: ready=smoothstep(.1,.6,cycle.warning())
    elif cycle.phase==cycle.Phase.ACTIVE: x=lerpf(-13.0,13.0,cycle.striking())
    else: x=13.0
+   if cycle.keen: x=siege.hunt_x(cycle,0.0 if cycle.phase==cycle.Phase.WARNING else cycle.striking() if cycle.phase==cycle.Phase.ACTIVE else 1.0)
    out.yaw=atan2(x,actor_world(270,row).z-boss.position.z)*1.5*ready*after
    out.bow=.42*ready*after
   "twins":

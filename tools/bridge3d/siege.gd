@@ -388,6 +388,10 @@ func beam(from:Vector3,to:Vector3,wide:float,clock:float,tint:Color):
  place(Basis(side*wide,along,LENS),(from+to)*.5,Color(-1,4,clock,0),tint)
 
 const EDGE:=13.2
+# Where the hunting laser is, in metres, from 0 at the rail on her side to 1 where it stops.
+func hunt_x(cycle,go:float)->float:
+ var from:=-EDGE if cycle.hunt_from<270 else EDGE
+ return lerpf(from,(cycle.hunt_to-270)*Battle.ACROSS,go)
 func sweep(b:Battle,eye:Vector3,grown:float):
  var cycle=b.special
  if cycle.zones.is_empty(): return
@@ -397,31 +401,43 @@ func sweep(b:Battle,eye:Vector3,grown:float):
  var low:=Battle.depth(r.end.y+(24 if ahead else 8))
  var middle:=Vector3(0,0,(top+low)*.5)
  var clock:=fposmod(b.time,60.0)
+ var from:=-EDGE
+ var to:=EDGE
+ var spot:=middle # where it bites
+ if cycle.keen:
+  # It runs after her across the whole depth of the road and bites on her row.
+  from=hunt_x(cycle,0)
+  to=hunt_x(cycle,1)
+  top=Battle.depth(cycle.TOP-34)
+  low=Battle.depth(cycle.TOP+cycle.HEIGHT+26)
+  middle=Vector3((from+to)*.5,0,(top+low)*.5)
+  spot=Vector3(0,0,Battle.depth(clampf(b.stand_y,cycle.TOP+30,cycle.TOP+cycle.HEIGHT-24)))
+ var span:=absf(to-from)
  if cycle.phase==cycle.Phase.WARNING:
   var f:float=cycle.warning()
   var gone:float=(cycle.warned-cycle.ticks_left)/60.0
-  mark(middle,EDGE*2,low-top,Color(-1,5,f,clock),Color(RED,smoothstep(0,.12,f)*lerpf(.62,1,beat(gone,cycle.warned/60.0))))
-  cover(middle,Vector2(EDGE,(low-top)*.5),true,smoothstep(0,.12,f))
+  if not cycle.keen: mark(middle,span,low-top,Color(-1,5,f,clock),Color(RED,smoothstep(0,.12,f)*lerpf(.62,1,beat(gone,cycle.warned/60.0))))
+  cover(middle,Vector2(span*.5,(low-top)*.5),true,smoothstep(0,.12,f))
   alarm=gone
   gather(b,eye,grown,f,gone,cycle.ticks_left/60.0)
   return
  var go:float=cycle.striking()
  var since:float=b.time-b.special_at
- var x:=lerpf(-EDGE,EDGE,go)
- var hit:=Vector3(x,.1,middle.z)
- mark(middle,EDGE*2,low-top,Color(-1,5,1,clock),Color(RED,.55*(1-go)))
- cover(middle,Vector2(EDGE,(low-top)*.5),true,1-go)
+ var x:=lerpf(from,to,go)
+ var hit:=Vector3(x,.1,spot.z)
+ if not cycle.keen: mark(middle,span,low-top,Color(-1,5,1,clock),Color(RED,.55*(1-go)))
+ cover(middle,Vector2(span*.5,(low-top)*.5),true,1-go)
  alarm=9.0
  beam_x=x
- sear=[middle,low-top,go,b.time]
+ sear=[middle,low-top,go,b.time,from,to]
  # The road bursts open where it has just been.
  var seconds:float=1.3
  for k in 13:
-  var at:=-EDGE+EDGE*2*(k+.5)/13
+  var at:=lerpf(from,to,(k+.5)/13)
   var age:=(go-(k+.5)/13)*seconds
   if age<0: continue
-  lay(Vector3(at,0,middle.z),5,(low-top)*1.2,Color(-1,3,0,0),Color(1,.40,.10,.55*(1-smoothstep(.3,1.0,age))),.07)
-  blast(Vector3(at,0,middle.z+.8),5.6+1.0*sin(k*2.4),age*1.15,k%2==1,k%3!=0)
+  lay(Vector3(at,0,middle.z),5,(low-top)*(1.2 if not cycle.keen else 1.0),Color(-1,3,0,0),Color(1,.40,.10,.55*(1-smoothstep(.3,1.0,age))),.07)
+  blast(Vector3(at,0,spot.z+.8),5.6+1.0*sin(k*2.4),age*1.15,k%2==1,k%3!=0)
  # The unleash: far too wide for a moment, then a thick shaking column.
  var surge:=1.0+.9*exp(-since*8.0)
  var shake:=1.0+.10*sin(b.time*61)+.06*sin(b.time*97)
@@ -497,7 +513,7 @@ func scorch(b:Battle):
  if age<0 or age>COOL:
   sear.clear()
   return
- mark(sear[0],EDGE*2,sear[1]*1.12,Color(-1,6,sear[2] if age<.05 else 1.0,age),Color.WHITE)
+ mark(sear[0],sear[5]-sear[4],sear[1]*1.12,Color(-1,6,sear[2] if age<.05 else 1.0,age),Color.WHITE)
 
 # Two beams, one from each arm. Each bites where its circle flashed and then
 # wanders, dragging a burning trail behind it.

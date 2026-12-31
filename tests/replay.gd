@@ -39,6 +39,7 @@ func _init():
   b.warded=record.state.get("warded",false)
   b.elites=record.state.get("elites",false)
   b.showy=record.state.get("showy",false)
+  b.keen=record.state.get("keen",false)
   b.straight=record.state.get("straight",false)
   b.taps_boss=record.state.get("taps_boss",false)
   b.slow=record.state.get("slow",false)
