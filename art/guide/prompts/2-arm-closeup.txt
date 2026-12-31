@@ -1,0 +1,10 @@
+ATTACH, in this order: 1 guide-front-arm-only.png cropped to the arm, 2 views/p2-shield-front.jpg cropped to the same arm
+
+PROMPT:
+Repaint the FIRST picture, a close-up of one robot arm. The FIRST picture is a photograph of his rough 3D model. It decides the pose, the outline, the size, the camera and where every part is. Keep every part exactly where it is. Do not copy its rough facets or its flat colours.
+
+His LEFT arm, named from the shoulder outward: red shoulder plate, upper arm hanging down, grey round elbow disc, red forearm with its red pod, round red collar, grey rusty gatling cannon. The upper arm hangs down. The forearm and the cannon together make one straight horizontal bar: elbow at the RIGHT edge of the picture, cannon mouth at the LEFT, pointing to the left side of the picture, not at us. Round the middle of the red forearm sits a dark steel clamp with one round flat steel plate facing us. This plate is empty. He has no hand, no fist and no fingers anywhere.
+
+Take the looks of the armour, the pod with its vent slots, the elbow disc and the cannon from the SECOND picture. There the arm is seen through blue glass: draw it here in its true colours, without any glass.
+
+The drawing style: hand drawn cartoon, cel shaded, bold dark ink outlines, flat steps of colour, never realistic. His looks: red armour, dark grey joints, golden horns, small bright green gem on the forehead, orange eyes, orange face plate, bullet holes, scratches, thin glowing orange cracks, a little smoke. Plain light grey background. No text.

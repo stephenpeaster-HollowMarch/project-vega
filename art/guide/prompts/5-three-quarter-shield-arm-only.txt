@@ -1,0 +1,12 @@
+ATTACH, in this order: 1 guide-quarter-shield-arm-only.png, 2 the approved arm close-up, 3 views/p2-shield-quarter.jpg with arm AND shield painted over in flat grey
+
+PROMPT:
+Repaint the FIRST picture: he is turned so that his cannon side is nearer to us. The FIRST picture is a photograph of his rough 3D model. It decides the pose, the outline, the size, the camera and where every part is. Keep every part exactly where it is. Do not copy its rough facets or its flat colours.
+
+His LEFT arm, named from the shoulder outward: red shoulder plate, upper arm hanging down, grey round elbow disc, red forearm with its red pod, round red collar, grey rusty gatling cannon. The elbow is nearest to us, at the RIGHT. From there the forearm runs across in front of his belly to the LEFT and away from us, and the cannon points to the left side of the picture and away from us, so its mouth is NOT seen from the front. On the outer side of the forearm sits a dark steel clamp with one round flat plate. Take this arm from the SECOND picture. He has no hand, no fist and no fingers anywhere.
+
+His RIGHT arm: round red collar, torn metal stump with hanging wires, and one broad straight plasma sword growing out of the stump, white hot core, orange red edge. It is behind him, on the far side.
+
+Take everything except his left arm from the THIRD picture. The drawing style: hand drawn cartoon, cel shaded, bold dark ink outlines, flat steps of colour, never realistic. His looks: red armour, dark grey joints, golden horns, small bright green gem on the forehead, orange eyes, orange face plate, bullet holes, scratches, thin glowing orange cracks, a little smoke.
+
+One robot, two arms, two legs, two horns, one cannon, one sword. Plain light grey background. No text, no ground. He carries no shield in this picture.

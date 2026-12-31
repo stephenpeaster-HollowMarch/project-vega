@@ -1,0 +1,72 @@
+{
+ "scene": "duel, phase 2, shield whole",
+ "purpose": "reference",
+ "his_yes": "his words, when he agreed that this reference is made",
+ "method": "3D guide first",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "shield",
+   "side": "side-sword"
+  }
+ ],
+ "refs": [
+  {
+   "file": "the link of guides/guide-sword-side.png",
+   "take": "pose, outline, size, camera, where every part is",
+   "ignore": "its rough facets and flat colours"
+  },
+  {
+   "file": "the link of views/p2-side.jpg",
+   "take": "looks, damage, ink lines",
+   "ignore": "the far arm stretched forward"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "shield",
+   "carried_by": "the left forearm, between elbow and collar",
+   "touches": "the dark clamp on the outer long side of the forearm, glass and forearm parallel",
+   "points": "its broad face forward, so from here only its edge is seen",
+   "in_front": "the sword crosses it",
+   "behind": "the red forearm, never the cannon mouth"
+  },
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm",
+   "touches": "the red collar",
+   "points": "at us, because the forearm runs across his belly toward this side",
+   "in_front": "the sword crosses it",
+   "behind": "his belly"
+  },
+  {
+   "thing": "sword",
+   "carried_by": "the stump of the right arm",
+   "touches": "the torn metal",
+   "points": "forward and down",
+   "in_front": "nothing",
+   "behind": "cannon and shield"
+  }
+ ],
+ "look": [
+  {
+   "what": "shield arm",
+   "picture": [
+    0.45,
+    0.3,
+    0.75,
+    0.65
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-front.jpg",
+   "there": [
+    0.33,
+    0.2,
+    0.85,
+    0.75
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "the whole prompt, word for word, without the [ticket] in front"
+}

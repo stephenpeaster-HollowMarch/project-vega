@@ -1,0 +1,73 @@
+{
+ "dreadnought-shield": {
+  "approved": true,
+  "sheet": "art/bosses/dreadnought/sheet-phase2.jpg",
+  "views": {
+   "front": "art/bosses/dreadnought/views/p2-shield-front.jpg"
+  },
+  "items": [
+   "Two whole curved golden horns, two small red fins between them, orange eyes, orange face plate.",
+   "A small gem on the forehead, BRIGHT green in every view.",
+   "Three whole yellow chevrons on the chest, seen from the front and three-quarter, never from the side or back.",
+   "A golden spike and one small orange light on each shoulder plate.",
+   "Gold V under both knees, grey discs at knees and ankles, three grey toes on each foot.",
+   "RIGHT arm (left of the picture when he faces us): whole round red collar, below it a torn metal stump with hanging wires.",
+   "Out of that stump, in line with the arm, grows ONE broad straight plasma sword: white core, orange red edge, one point.",
+   "No hand, fist, fingers, handle, cannon or pod on the right arm.",
+   "LEFT arm, from the shoulder outward, in this order: shoulder plate, upper arm, grey elbow disc, red forearm with its pod, round red collar, grey gatling cannon. Nothing missing, nothing twice.",
+   "The cannon is burnt out and rusty, no lights, ONE mouth with a full ring of dark holes (eight on the sheet; only counted when the mouth is wider than 150 pixels).",
+   "No hand, fist or fingers on the left arm. No elbow part that looks like a fist.",
+   "SHIELD SHAPE: a tall plate, slightly hollow top edge, cut corners, one small step inward on each side about two thirds down, narrowing to a blunt point. Not a hexagon, not a rectangle.",
+   "SHIELD BANDS: from the round white disc one band up left, one up right, one straight down. The one going down meets a second V of two bands that run to the left and the right rim. Five pieces, two meeting points.",
+   "SHIELD GLASS: clearly blue and see-through, thick pale cyan rim. What is behind it is seen through it.",
+   "SHIELD HOLD: it lies FLAT along the outer long side of the left FOREARM, glass and forearm parallel. The disc is over the forearm, between elbow and collar. FATAL if it is at the END of the arm, at a right angle to the arm, in front of the cannon mouth, or touches nothing.",
+   "CANNON DIRECTION: with the shield on, the cannon points sideways to his right, past the edge of the shield. FATAL if it points through the glass or at the back of the glass.",
+   "From straight left or right the shield is a thin upright slab seen from its edge."
+  ],
+  "note": "ONLY the front is a valid view. The three-quarter view shows the banned fault: withdraw it, ask Stephen, make the missing sides."
+ },
+ "dreadnought-bare": {
+  "approved": true,
+  "sheet": "art/bosses/dreadnought/sheet-phase2.jpg",
+  "views": {
+   "quarter-sword": "art/bosses/dreadnought/views/p2-quarter.jpg",
+   "side-sword": "art/bosses/dreadnought/views/p2-side.jpg",
+   "back": "art/bosses/dreadnought/views/p2-back.jpg"
+  },
+  "items": [
+   "Two whole curved golden horns, two small red fins between them, orange eyes, orange face plate.",
+   "A small gem on the forehead, BRIGHT green in every view.",
+   "Three whole yellow chevrons on the chest, seen from the front and three-quarter, never from the side or back.",
+   "A golden spike and one small orange light on each shoulder plate.",
+   "Gold V under both knees, grey discs at knees and ankles, three grey toes on each foot.",
+   "RIGHT arm (left of the picture when he faces us): whole round red collar, below it a torn metal stump with hanging wires.",
+   "Out of that stump, in line with the arm, grows ONE broad straight plasma sword: white core, orange red edge, one point.",
+   "No hand, fist, fingers, handle, cannon or pod on the right arm.",
+   "LEFT arm, from the shoulder outward, in this order: shoulder plate, upper arm, grey elbow disc, red forearm with its pod, round red collar, grey gatling cannon. Nothing missing, nothing twice.",
+   "The cannon is burnt out and rusty, no lights, ONE mouth with a full ring of dark holes (eight on the sheet; only counted when the mouth is wider than 150 pixels).",
+   "No hand, fist or fingers on the left arm. No elbow part that looks like a fist.",
+   "No shield and no part of one."
+  ],
+  "note": "Cut the front view out of the sheet and add it. There is no side view from the cannon side in phase 2."
+ },
+ "dreadnought-breaking": {
+  "approved": false,
+  "sheet": "",
+  "views": {},
+  "items": [
+   "Two whole curved golden horns, two small red fins between them, orange eyes, orange face plate.",
+   "A small gem on the forehead, BRIGHT green in every view.",
+   "Three whole yellow chevrons on the chest, seen from the front and three-quarter, never from the side or back.",
+   "A golden spike and one small orange light on each shoulder plate.",
+   "Gold V under both knees, grey discs at knees and ankles, three grey toes on each foot.",
+   "RIGHT arm (left of the picture when he faces us): whole round red collar, below it a torn metal stump with hanging wires.",
+   "Out of that stump, in line with the arm, grows ONE broad straight plasma sword: white core, orange red edge, one point.",
+   "No hand, fist, fingers, handle, cannon or pod on the right arm.",
+   "LEFT arm, from the shoulder outward, in this order: shoulder plate, upper arm, grey elbow disc, red forearm with its pod, round red collar, grey gatling cannon. Nothing missing, nothing twice.",
+   "The cannon is burnt out and rusty, no lights, ONE mouth with a full ring of dark holes (eight on the sheet; only counted when the mouth is wider than 150 pixels).",
+   "No hand, fist or fingers on the left arm. No elbow part that looks like a fist.",
+   "The shield bursts: every splinter flies away from the outer side of the FOREARM, not from the cannon mouth. The arm is whole and bare."
+  ],
+  "note": "needs its own approved picture"
+ }
+}

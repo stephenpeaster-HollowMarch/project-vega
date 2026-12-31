@@ -1,0 +1,12 @@
+ATTACH, in this order: 1 guide-back.png, 2 views/p2-back.jpg with its cannon arm painted over in flat grey
+
+PROMPT:
+Repaint the FIRST picture: he is seen exactly from behind. The FIRST picture is a photograph of his rough 3D model. It decides the pose, the outline, the size, the camera and where every part is. Keep every part exactly where it is. Do not copy its rough facets or its flat colours.
+
+His LEFT arm is at the LEFT of the picture now. It is bent forward, so only the shoulder plate, the back of the upper arm and the elbow are seen. Forearm and cannon are hidden in front of his body. The energy shield is in front of him, on the far side: only its left rim and a strip of blue glass look out past his left arm. Everything else of it is hidden by his body.
+
+His RIGHT arm: round red collar, torn metal stump with hanging wires, and one broad straight plasma sword growing out of the stump, white hot core, orange red edge. It is at the RIGHT of the picture and points down to the right.
+
+Take his looks from the SECOND picture: the grey spine with one vent between two red back plates. No exhaust pipes, no chevrons. The drawing style: hand drawn cartoon, cel shaded, bold dark ink outlines, flat steps of colour, never realistic. His looks: red armour, dark grey joints, golden horns, small bright green gem on the forehead, orange eyes, orange face plate, bullet holes, scratches, thin glowing orange cracks, a little smoke.
+
+One robot, two arms, two legs, two horns, one sword. No cannon is seen from behind. No hand. Plain light grey background. No text.

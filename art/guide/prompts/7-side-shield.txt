@@ -1,0 +1,12 @@
+ATTACH, in this order: 1 guide-shield-side.png, 2 views/p1-side-left.jpg with its arm painted over in flat grey, 3 views/p2-side.jpg for the damage
+
+PROMPT:
+Repaint the FIRST picture: he is seen exactly from the side and faces left. The FIRST picture is a photograph of his rough 3D model. It decides the pose, the outline, the size, the camera and where every part is. Keep every part exactly where it is. Do not copy its rough facets or its flat colours.
+
+His near arm is bent. The red upper arm hangs down. The elbow points AT US: from the elbow the forearm runs AWAY from us, across in front of his belly, so we see only the round elbow disc and the short end of the forearm behind it, never its full length. The cannon is on the far side and cannot be seen. The arm does not reach toward the shield.
+
+The energy shield lies along the outer long side of this forearm. We see it from its EDGE: a tall, narrow, upright slab of blue glass with a thick pale cyan rim, directly in front of the elbow, almost touching it. A dark steel clamp sits BETWEEN elbow and glass, behind the shield, and does not grip round its rim. The tip of his glowing sword shows beyond the shield; it belongs to the far arm.
+
+Take his looks from the SECOND picture, the damage and the glow of the sword from the THIRD. The drawing style: hand drawn cartoon, cel shaded, bold dark ink outlines, flat steps of colour, never realistic. His looks: red armour, dark grey joints, golden horns, small bright green gem on the forehead, orange eyes, orange face plate, bullet holes, scratches, thin glowing orange cracks, a little smoke.
+
+One robot, two horns, one shield, one sword tip. No hand, no fist, no fingers. No pale second leg behind him. Plain light grey background. No text.
