@@ -24,7 +24,7 @@ func check_coin_prefix():
   var opening:=Coins.chest_prefix(many,0,duration)
   var mouth:Vector3=box.mouth
   coins.fill_chest(b,box,opening)
-  assert(coins.prepared==mini(many,maxi(opening,128)))
+  assert(coins.prepared==mini(many,maxi(opening,32)))
   box.mouth+=Vector3.UP
   coins.fill_chest(b,box,many)
   assert(coins.prepared==many and coins.chest_mouth==mouth)

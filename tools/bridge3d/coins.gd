@@ -192,8 +192,8 @@ func fill_chest(b,box,count:int):
   chest_place=box.place
   chest_mouth=box.mouth
  var many:int=MANY[b.ranks[-1]]
- # Amortize buffer uploads without preparing the whole stream on opening.
- var limit:=mini(many,maxi(count,prepared+128))
+ # Prepare a short block when visibility grows. Always cover jumps in time.
+ var limit:=mini(many,maxi(count,prepared+32))
  var first:float=Jackpot.lid_at(b)
  var lasts:float=Jackpot.stop_at(b)-first
  var leave:float=Jackpot.call_at(b)-first
