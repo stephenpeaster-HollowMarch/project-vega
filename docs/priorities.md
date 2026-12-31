@@ -28,11 +28,15 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 2. [x] **Tap the boss to lock on to him** (151) and thinner rings (154), live 2:42 PM. THE QTE IS NOT CHANGED.
 3. [x] **A song of its own for the Dreadnought and the Queen** (150), live 3:03 PM.
 4. [~] **Every arrival makes sense in this world** (146). THE FURNACE ROLLER STAYS AS IT IS (155, his word). Looked at and fine:
-       raiders, mortar walkers, barrels. The war train waits inside the tunnel (156, live 4:04 PM). Laser gates roll out of the tunnel folded together (157, seen, his yes, behind her they sink as before), live with the next update. Power gates roll out as a
-       glass front and swing open (158, his yes, next update). The barricade slides in from both sides (159, his yes, next update).
+       raiders, mortar walkers, barrels. The war train waits inside the tunnel (156, live 4:04 PM). Laser gates roll out of the tunnel folded together (157, live 4:50 PM). Power gates roll out as a
+       glass front and swing open (158, live 4:50 PM). The barricade slides in from both sides (159, live 4:50 PM).
        Looked at and fine: runners. Still to look at: hornets, supplies far away on the belts, special soldiers. Anything odd goes to him
        as a picture and a question first, nothing is rebuilt on suspicion.
-NEXT, before 5: [ ] **The joystick copies every tap on the cabinet screen** (160): up, down, left, right, in every menu of the cabinet.
+NEXT, before 5, the cabinet, all in one go:
+       [~] **The joystick copies every tap on the cabinet screen** (160), built and tested, goes live with the next update.
+       [ ] **Gear on the main screen opens the settings** (161), at his red circle, bent with the glass.
+       [ ] **Subtle light and reflections on the glass** (162), he sees it first.
+       [ ] **Quiet sound of a busy arcade** (163), he hears it first.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
        again on his next run. Codex finds the causes, I fix.
@@ -68,6 +72,7 @@ Codex: gate opening again on the mended state, then the 33 ms rule with its test
 Muse: entrances of flying bosses, what tells one boss song from another (3).
 
 ## Done, newest first
+- December 31, 4:50 PM: laser gates (157), power gates (158) and barricade (159) arrive believably.
 - December 31, 4:04 PM: the war train waits inside the tunnel (156).
 - December 31, 3:03 PM: a song for every boss (150), no freeze when a song starts (101).
 - December 31, 2:42 PM: tap the boss (151), thinner solid rings (154).

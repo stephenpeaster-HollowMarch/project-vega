@@ -3,6 +3,12 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 4:50 PM
+- The laser gates no longer grow out of the road. They roll out of the tunnel folded together, drive apart, then the lasers come on. Behind you they sink as before.
+- The power gates no longer appear out of nowhere. They roll out of the tunnel as one glass front, the side gates swing open over the belts, then light and prices come on one after the other.
+- The barricade no longer shoots up out of the road. Its halves slide in from both sides and lock in the middle with a clank. When it breaks, they slide out again.
+- You have the same time for everything as before.
+
 ## December 31, 4:04 PM
 - The war train no longer stands on the bright road as a black shape. It waits under steam inside the tunnel: its eyes glow, its fire lights up the walls, smoke comes out of the chimney. Then it bursts out. You have the same time to get out of its way.
 - The new firework, the Queen in the dark tunnel and the train are prepared ahead, so they do not stutter the first time.
