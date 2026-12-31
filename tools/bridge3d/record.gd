@@ -36,6 +36,16 @@ func run():
    var spot:float=[70,225+tick%90,470][lane]
    if b.stage==2 and b.boss>0 and b.strike_left>0: spot=b.gap_x
    game.steer(Vector2(spot,700),true)
+  # The keen boss kills whoever only stands there (Stephen, December 31, 174). So this
+  # player dodges like a person: a third of a second late, and only out of what hits her.
+  if b.special_on and b.special.keen and not b.special.zones.is_empty():
+   var move=b.special
+   var here:=Vector2(b.stand(),b.stand_y)
+   var hunting:bool=move.kind=="laser" and move.phase!=move.Phase.RECOVERY
+   if tick%6==0 and move.warned-move.ticks_left>20 and (hunting or move.phase==move.Phase.WARNING and move.covers(here,b)):
+    var way:Vector2=move.refuge(here)
+    game.steer(Vector2(way.x,700),true)
+    game.formation.goal_row=roundf(way.y)
   # Walkers fall only to a tap. The first one also answers the lesson.
   var walker=null
   for foe in b.foes.active:

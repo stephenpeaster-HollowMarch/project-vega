@@ -1,0 +1,142 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "start picture of a film: he gets up from his knee",
+ "method": "generated from the pose of the approved duel film, the whole reference sheet and the approved front view",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/film/kneel/026.jpg",
+   "take": "only the pose: one knee down, head bowed, leaning on the sword, seen from the front and slightly above",
+   "ignore": "road, dust, smoke, the torn shoulder plate, the buried blade"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase2.jpg",
+   "take": "his whole design from every side, colors, line art",
+   "ignore": "the layout, the writing, the blue shield, that no clamp is drawn"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "both arms from the front, the clamp with its round gray plate, the cannon",
+   "ignore": "the standing pose, the gray background, the electric arcs"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "straight down, the point on the ground",
+   "in_front": "nothing",
+   "behind": "green, a part of the kneeling leg"
+  },
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm (right in the picture)",
+   "touches": "the round red collar",
+   "points": "down to the left side of the picture",
+   "in_front": "nothing",
+   "behind": "his belly and thighs"
+  },
+  {
+   "thing": "clamp",
+   "carried_by": "the left forearm, between pod and collar",
+   "touches": "the red forearm all round",
+   "points": "its round plate faces us",
+   "in_front": "nothing",
+   "behind": "the red forearm"
+  }
+ ],
+ "look": [
+  {
+   "what": "the kneeling leg (left in the picture)",
+   "picture": [
+    0.27,
+    0.46,
+    0.55,
+    0.88
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.13,
+    0.48,
+    0.48,
+    0.98
+   ]
+  },
+  {
+   "what": "sword arm and blade",
+   "picture": [
+    0.06,
+    0.17,
+    0.38,
+    0.97
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0,
+    0.08,
+    0.36,
+    0.82
+   ]
+  },
+  {
+   "what": "cannon arm with the clamp",
+   "picture": [
+    0.38,
+    0.08,
+    0.95,
+    0.7
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.32,
+    0.08,
+    0.9,
+    0.66
+   ]
+  },
+  {
+   "what": "head and chest",
+   "picture": [
+    0.27,
+    0.09,
+    0.7,
+    0.54
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.28,
+    0.04,
+    0.72,
+    0.48
+   ]
+  },
+  {
+   "what": "the standing foot and leg (right in the picture)",
+   "picture": [
+    0.58,
+    0.48,
+    0.9,
+    0.92
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.54,
+    0.48,
+    0.9,
+    0.98
+   ]
+  }
+ ],
+ "set": [
+  "art/bosses/dreadnought/sword-keys/rest-bare.jpg"
+ ],
+ "prompt": "Hand-drawn 2D anime game art, cel shading, bold clean ink outlines, crimson red war robot. Picture 2 is the complete reference sheet of ONE single robot, picture 3 is the same robot from the front: take his whole design from these two, exactly. Picture 1 shows only the pose. Draw this robot ONCE, large, complete from the tips of his horns to the soles of both feet, in this pose: beaten, down on one knee, head bowed, leaning heavily on his plasma sword. Seen from the front and slightly from above, like picture 1. LEGS, both complete: the leg at the LEFT side of the picture kneels. Its knee, with the gold V plate and the round gray disc, rests on the ground. Its red armored lower leg lies on the ground behind the knee, and its whole foot with three gray toes is visible behind the knee, further to the left. The leg at the RIGHT side of the picture is bent, its whole foot stands flat on the ground, gold V under the knee, three gray toes. ARM at the LEFT side of the picture, from the shoulder outward: whole shoulder plate with golden spike and small orange light, upper arm, round red collar, torn metal stump with hanging wires, and out of the stump grows one broad straight plasma sword, white core, orange red edge. The whole blade is visible and points straight down, its single point touches the ground. No hand and no handle. ARM at the RIGHT side of the picture, exactly as in picture 3: whole shoulder plate with golden spike, upper arm, gray elbow disc, red forearm lying across the front of his body, around it the dark steel clamp with its round flat gray plate facing us, round red collar, brown rusty six-barreled cannon pointing down to the left side of the picture. Two whole golden horns, two small red fins between them, bright green gem on the forehead, three yellow chevrons on the chest. Background: one flat pure green #00FF00 everywhere. No ground drawn, no shadow, no smoke, no dust, no sparks, no text, no second robot."
+}

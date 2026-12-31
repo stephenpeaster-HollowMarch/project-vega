@@ -19,7 +19,7 @@ def beats(p): return [(float(a), float(b), x) for a, b, x in re.findall(BEAT, p.
 def faults(t):
     p, order = parts(t); want = BLOCKS[:4] + ['Beats'] + BLOCKS[4:]; bad = ['part missing: (%s)' % b for b in want if b not in p]
     if order != [b for b in want if b in p]: bad.append('parts in the wrong order: ' + ', '.join(order))
-    o = p['Opening']; m = re.match(r'\s*(\d+) seconds, vertical 9:16', o); long = int(m[1]) if m else 0
+    o = p['Opening']; m = re.match(r'\s*(\d+) seconds, (?:vertical 9:16%s)' % ('|square 1:1|horizontal 4:3|vertical 3:4' if 'cut out for a game' in t else ''), o) # figures on green have their own shape; long = int(m[1]) if m else 0
     if not 3 <= long <= 45: bad.append('the first words must be the length and shape: "5 seconds, vertical 9:16"')
     for w in ('Strictly preserve', 'Full-screen footage', 'only a label', 'character reference sheet'):
         if w not in o: bad.append('opening: "%s" is missing' % w)
