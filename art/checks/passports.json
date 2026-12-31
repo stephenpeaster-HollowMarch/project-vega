@@ -18,7 +18,8 @@
    "quarter-left": "art/bosses/dreadnought/views/p1-quarter-left.jpg",
    "side-right": "art/bosses/dreadnought/views/p1-side.jpg",
    "side-left": "art/bosses/dreadnought/views/p1-side-left.jpg"
-  }
+  },
+  "full_sheet": "art/sheets/dreadnought-phase1.jpg"
  },
  "dreadnought-shield": {
   "approved": true,
@@ -47,7 +48,8 @@
    "CLAMP (his yes, December 30): a dark steel ring round the left forearm, between the red pod and the collar, with a round flat plate on its outer side (the short block between ring and plate is hidden behind the plate when he faces us). The plate holds the back of the shield at its white disc, seen through the glass."
   ],
   "note": "Front approved with the clamp, shield 90 percent of the first painting. Other sides are not made yet.",
-  "said": "front: Yes, both (Recommended), December 30"
+  "said": "front: Yes, both (Recommended), December 30",
+  "full_sheet": "art/sheets/dreadnought-shield.jpg"
  },
  "dreadnought-bare": {
   "approved": true,
@@ -74,7 +76,8 @@
    "CLAMP (his yes, December 30): a dark steel ring round the left forearm, between the red pod and the collar, with a round flat plate on its outer side (the short block between ring and plate is hidden behind the plate when he faces us). With the shield gone the clamp is empty: a round flat dark plate faces forward where the white disc of the shield was."
   ],
   "note": "Cut the front view out of the sheet and add it. There is no side view from the cannon side in phase 2. The older views (quarter-sword, side-sword, back) were made before the clamp and do not show it.",
-  "said": "front: Yes, both (Recommended), December 30"
+  "said": "front: Yes, both (Recommended), December 30",
+  "full_sheet": "art/sheets/dreadnought-bare.jpg"
  },
  "soldier": {
   "sheet": "art/characters/soldier/front-and-back.jpg",
@@ -89,7 +92,8 @@
   "views": {
    "front": "art/characters/soldier/ref-front.jpg",
    "back": "art/characters/soldier/back-try2.jpg"
-  }
+  },
+  "full_sheet": "art/sheets/soldier.jpg"
  },
  "vega": {
   "sheet": "art/characters/vega/sheet.jpg",
@@ -102,7 +106,8 @@
   ],
   "approved": true,
   "said": "December 29, master picture and sheet",
-  "views": {}
+  "views": {},
+  "full_sheet": "art/sheets/vega.jpg"
  },
  "nyx": {
   "sheet": "art/characters/nyx/sheet.jpg",
@@ -114,7 +119,8 @@
   ],
   "approved": true,
   "said": "December 29, sheet",
-  "views": {}
+  "views": {},
+  "full_sheet": "art/sheets/nyx.jpg"
  },
  "raider": {
   "sheet": "art/enemies/raider/sheet.jpg",
@@ -129,7 +135,8 @@
   ],
   "approved": false,
   "said": null,
-  "views": {}
+  "views": {},
+  "full_sheet": "art/sheets/raider.jpg"
  },
  "runner": {
   "sheet": "art/enemies/runner/sheet.jpg",
@@ -145,7 +152,8 @@
   ],
   "approved": false,
   "said": null,
-  "views": {}
+  "views": {},
+  "full_sheet": "art/sheets/runner.jpg"
  },
  "mantis": {
   "sheet": "art/enemies/mantis/sheet.jpg",
@@ -158,7 +166,8 @@
   ],
   "approved": false,
   "said": null,
-  "views": {}
+  "views": {},
+  "full_sheet": "art/sheets/mantis.jpg"
  },
  "crawler": {
   "sheet": "art/enemies/crawler/sheet.jpg",
@@ -172,7 +181,8 @@
   ],
   "approved": false,
   "said": null,
-  "views": {}
+  "views": {},
+  "full_sheet": "art/sheets/crawler.jpg"
  },
  "wasp": {
   "sheet": "art/enemies/wasp/sheet.jpg",
@@ -186,7 +196,8 @@
   ],
   "approved": false,
   "said": null,
-  "views": {}
+  "views": {},
+  "full_sheet": "art/sheets/wasp.jpg"
  },
  "worker": {
   "sheet": "art/enemies/worker/sheet.jpg",
@@ -199,7 +210,8 @@
   ],
   "approved": false,
   "said": null,
-  "views": {}
+  "views": {},
+  "full_sheet": "art/sheets/worker.jpg"
  },
  "brute": {
   "sheet": "art/enemies/brute/sheet.jpg",
@@ -212,7 +224,8 @@
   ],
   "approved": false,
   "said": null,
-  "views": {}
+  "views": {},
+  "full_sheet": "art/sheets/brute.jpg"
  },
  "racer": {
   "sheet": "art/enemies/racer/sheet.jpg",
@@ -225,7 +238,8 @@
   ],
   "approved": false,
   "said": null,
-  "views": {}
+  "views": {},
+  "full_sheet": "art/sheets/racer.jpg"
  },
  "hive-queen": {
   "sheet": "art/bosses/hive-queen/sheet.jpg",
@@ -246,7 +260,8 @@
   ],
   "approved": false,
   "said": null,
-  "views": {}
+  "views": {},
+  "full_sheet": "art/sheets/hive-queen.jpg"
  },
  "thresher": {
   "sheet": "art/bosses/thresher/sheet.jpg",
@@ -268,7 +283,8 @@
   ],
   "approved": false,
   "said": null,
-  "views": {}
+  "views": {},
+  "full_sheet": "art/sheets/thresher.jpg"
  },
  "dreadnought-breaking": {
   "approved": false,
@@ -338,7 +354,8 @@
   "said": "his pick of the special soldiers (pop-up, December 30)",
   "views": {
    "front": "art/characters/soldier/special/laser_3.jpg"
-  }
+  },
+  "full_sheet": "art/sheets/heavy-laser.jpg"
  },
  "back-mortar": {
   "sheet": "art/characters/soldier/special/mortar_1.jpg",
@@ -351,6 +368,7 @@
   "said": "his pick of the special soldiers (pop-up, December 30)",
   "views": {
    "front": "art/characters/soldier/special/mortar_1.jpg"
-  }
+  },
+  "full_sheet": "art/sheets/back-mortar.jpg"
  }
 }
