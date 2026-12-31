@@ -1,5 +1,5 @@
 REFERENCES
-@Image1 is the exact opening picture: his pose, his size, the bridge, the light and the camera.
+@Image1 is the exact opening picture: his pose, his size, the bridge and the light.
 @Image2 shows his shield arm up close. It defines how forearm, clamp, shield and cannon fit together.
 @Image3 shows the whole robot. It defines his design and proportions only, not the gray background.
 The white bar with black letters at the top of each reference picture is only a label for me. It is not part of the scene and never appears in the video. Do not show the reference pictures themselves, side by side or as a collage. The first frame is already the finished scene: the part of @Image1 below the bar fills the whole picture.
@@ -10,6 +10,9 @@ One 5-second video, vertical 9:16, 24 frames per second. One continuous shot fro
 LOOK
 Hand-drawn 2D anime action, premium theatrical quality. Cel shading with two to three flat steps of color per surface and hard shadow edges. Bold dark ink outlines of even thickness around every shape. Saturated colors: crimson red armor, gold horns, dark steel joints, glowing cyan glass, white-hot orange plasma, turquoise sea, deep blue sky. Bright midday sunlight from the upper left, crisp shadows on the concrete falling to the right. Every frame looks like a finished anime key drawing. Impacts, dust, sparks and smoke are drawn shapes with ink outlines, not photographic effects. The drawing style stays the same from the first to the last frame.
 
+PACE
+This is a high-speed anime battle scene, not a slow walk. Everything happens at full real-time speed or faster: explosive starts, sudden stops, big weight, violent impacts. No slow movement, no waiting and no pause between two actions, except where the timeline asks for it. Drawn speed lines, smear drawings on the fastest movements, single white impact frames on hard hits. Slow motion happens only where the timeline names it.
+
 THE CHARACTER, always the same design
 One giant war robot, as tall as a four-story building, heavy and powerful. Crimson red angular armor with bullet holes and scratches. Two large curved golden horns, never broken. A green diamond gem on the forehead, glowing orange eyes, an orange face plate. Three yellow V-shaped stripes on the chest. One golden spike and one small orange light on each shoulder. Gold V-shaped trim under the knees, dark gray three-toed feet.
 His SWORD ARM is on the LEFT side of the picture: below a round red collar the forearm is torn off, with ragged red metal, loose wires and small lightning. One broad, straight plasma sword grows directly out of this stump: white-hot core, orange-red edge, one single point. There is no hand and no sword handle.
@@ -19,21 +22,22 @@ THE PLACE
 A wide concrete bridge over turquoise sea, with a broken white center line, fine cracks and dark conveyor belts with railings on both sides. Behind him a gray fortress gate with yellow and black stripes, green mountains, small white wind turbines and large white clouds in a deep blue sky. The road is empty.
 
 CAMERA
-Static camera at the high viewpoint of @Image1, looking straight down the road at him and slightly downward, the sea horizon above his head. The camera does not travel, zoom or turn. It only trembles briefly each time a foot hits the ground.
+One wild, fast camera move. It starts at the high viewpoint of @Image1. The moment he launches, the camera drops down to knee height above the road and races backward in front of him, but he is faster and catches up with it. It looks up at him, tilts slightly to one side and shakes hard with every footstep. It always stays in front of him and never circles around him.
 
 TIMELINE
-0.0-1.5 s: The video opens exactly as @Image1. He lowers his head and horns like a bull about to charge. His eyes flare brighter. The foot on the left side of the picture scrapes back over the concrete and kicks up a low cloud of dust.
-1.5-2.3 s: He leans his whole weight forward. The tip of his sword touches the road and drags a short bright line of orange sparks through the concrete, then he lifts it off the road.
-2.3-4.3 s: He pushes off and charges straight at the camera with three huge, heavy running steps. Each step cracks the concrete and throws up drawn dust and small stones. He becomes clearly larger with every step. He carries the sword low on the left side of the picture, pointing down. The shield stays in front of his body, his face stays visible above its upper edge.
-4.3-5.0 s: He reaches the camera. Horns, glowing eyes and the upper part of the shield fill the whole picture. The video ends on this picture, before he touches the camera.
+0.0-0.5 s: The video opens exactly as @Image1. At once he snaps down into a crouch like a bull, horns forward, eyes flaring. His sword slams into the road and throws up a burst of orange sparks.
+0.5-1.0 s: He explodes out of the crouch. The concrete under his feet shatters, a ring of dust and broken stone blasts outward behind him. One white impact frame. The camera drops to the road.
+1.0-3.4 s: He sprints at full speed straight at the camera, body leaning far forward, about six huge running strides, three per second. Every foot smashes the road, cracks shoot toward the camera, stones fly past the lens. The sword drags beside him and cuts a glowing orange trench with a long tail of sparks. Speed lines tear past on both sides. He becomes much larger with every stride.
+3.4-4.4 s: He leaps off one foot, low and flat like a missile, the shield thrust forward with his whole weight behind it, the sword swinging back wide to the left side of the picture for a blow. Dust and stones trail behind him.
+4.4-5.0 s: He is on top of the camera. Horns, burning eyes and the edge of the glowing shield fill the whole picture and still come closer. The video ends in the middle of this movement, one instant before the impact.
 
 SOUND
-Sound effects: yes. 0.0 s deep mechanical hum and wind over the sea. 0.5 s a heavy metal foot scraping over concrete. 1.5 s the hot hiss of the plasma sword and crackling sparks. 2.3 s, then about every 0.6 s: three massive metal footsteps, each louder than the last. 4.3 s a rising engine howl that stops hard on the last frame.
+Sound effects: yes, loud and fast. 0.0 s a sharp metal snap and the hiss of the plasma sword. 0.5 s a massive explosion of concrete. 1.0-3.4 s pounding metal footsteps, three per second, each louder, with a screaming engine and the sword grinding through concrete. 3.4 s a rocket-like whoosh. 4.4 s a rising howl that cuts off hard on the last frame.
 Music: none. No background music, no score, no drums.
 Voices: none. No speech, no narrator, no singing, no crowd, no roar with words.
 The sounds are close, heavy and dry and match the picture exactly.
 
 RULES
-The shield is whole and on the same forearm in every single frame. Only at the very end, when he is close, do the edges of the picture crop his horns, sword and shield. The shield never changes size or shape, never moves to the end of the cannon, never leaves the arm and never disappears. The sword stays on the left side of the picture, the shield on the right side. He never turns around. His feet push against the ground with real weight and never slide.
+The shield is whole and on the same forearm in every single frame. Only at the very end, when he is close, do the edges of the picture crop his horns, sword and shield. The shield never changes size or shape, never moves to the end of the cannon, never leaves the arm and never disappears. The sword stays on the left side of the picture, the shield on the right side. He never turns around. He runs, he never walks. His feet hit the ground with real weight and never slide.
 
-AVOID: soldiers, gunfire, explosions, music, speech, subtitles, captions, text, numbers, logos, watermarks, user interface, white borders, collage, split screen, cuts, fades, 3D render look, photorealism, motion blur that hides his shape, extra arms, extra horns, a second robot, a second sword, hands, fingers, people.
+AVOID: soldiers, gunfire, walking, slow motion, music, speech, subtitles, captions, text, numbers, logos, watermarks, user interface, white borders, collage, split screen, cuts, fades, 3D render look, photorealism, motion blur that hides his shape, extra arms, extra horns, a second robot, a second sword, hands, fingers, people.

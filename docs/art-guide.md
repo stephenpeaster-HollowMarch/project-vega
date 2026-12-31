@@ -348,6 +348,7 @@ Sources: Kling's own anime page, Pika Academy, Higgsfield, Pixo, Aumentados, Clo
 - IT MAKES SOUND BY ITSELF. Say it every time: sound effects yes and which one at which second, music none, voices none.
 - Length, shape and sharpness come from the SETTINGS of the app, the text alone does nothing. Give Stephen the settings with every film.
 - "One continuous shot, no cuts" when it is meant. Slow motion with its seconds.
+- ACTION NEEDS A PACE BLOCK: "high-speed anime battle, not a slow walk", strides per second, a camera that races with him, no preparation longer than half a second. "Heavy steps" gives a slow walk. A length of 30 s in the app stretches 5 s of action to 30.
 - AVOID: one short list at the very end, always with subtitles, text, logos, watermarks. Never anything that the timeline asks for.
 - Draft in 480p, then render THAT draft in 1080p (possible for 14 days), not a new one.
 - An exact opening or closing picture is strongest with First frame / Last frame. That needs pictures WITHOUT a label. Multi-Ref only uses them as a guide.
