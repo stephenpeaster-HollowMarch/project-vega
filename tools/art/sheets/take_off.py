@@ -3,7 +3,7 @@
 must not show anything that is wrong. Better five right poses than six with one wrong.
 A drawing goes as a whole: every connected piece that lies mostly inside the box."""
 import cv2, numpy as np
-OFF = {'soldier': [(2440, 1025, 2690, 1255), (545, 1255, 830, 1520)], 'heavy-laser': [(2425, 1255, 2690, 1505), (600, 990, 840, 1250)], 'vega': [(75, 1262, 262, 1520), (468, 1255, 700, 1520)],
+OFF = {'soldier': [(2440, 1025, 2690, 1255), (545, 1255, 830, 1520)], 'heavy-laser': [(2425, 1255, 2690, 1505), (600, 990, 840, 1250), (100, 1275, 310, 1515), (585, 1255, 830, 1515)], 'vega': [(75, 1262, 262, 1520), (468, 1255, 700, 1520)],
        'nyx': [(372, 1070, 598, 1525)], 'wasp': [(862, 1150, 1300, 1525)], 'brute': [(700, 1178, 1045, 1525)], 'hive-queen': [(422, 1150, 1188, 1525)],
        'thresher': [(668, 1200, 1000, 1525)], 'crawler': [(712, 1185, 1040, 1490), (1900, 1155, 2215, 1462)]}
 WALL = {'nyx': [(384, 1070, 1525), (599, 1070, 1525)], 'hive-queen': [(1190, 1190, 1525)]}   # where two drawings touch

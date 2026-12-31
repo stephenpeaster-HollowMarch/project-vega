@@ -21,6 +21,12 @@ func hashed(i:int,salt:float)->float: return fposmod(sin(i*12.9898+salt*78.233)*
 var waiting:=PackedFloat64Array()
 
 func capture(b,x:float,scene):
+ # Rounds are fixed to the glass. While the picture moves in on the last boss
+ # none are drawn, they would hang in the air.
+ if scene.looming>.02:
+  waiting.clear()
+  last_shot=b.shot_number
+  return
  var plasma:bool=b.hero==Battle.Hero.NYX
  if last_shot!=b.shot_number:
   waiting.clear()

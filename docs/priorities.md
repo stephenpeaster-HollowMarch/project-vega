@@ -15,8 +15,8 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## Now
-1. [?] **The last boss comes out** (146): built, checked (web1798737336), video sent 12:33 PM: silence, slow motion, his sounds, and the camera
-       closes in. The pop-up went down with a restart: ask again, then live.
+1. [~] **The last boss comes out** (146): he turned the first build down: no rising out of the road. He WALKS OUT OF THE GATE, slow,
+       menacing, deliberate, like the soldiers. Rule for everything new: it happens in a way that makes sense in this world.
 3. [~] **Reference sheets** (117, 130). 10 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp,
        nyx, brute. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
        vega: only his word on the braid (line 17). heavy-laser: kneeling and hit pose off (one hand on the cannon), far leg
@@ -27,6 +27,8 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 4. [~] **Fire upgrade lights the road golden** (82): built, compared with today, goes into the next update.
 
 ## Next, no pick needed first
+5. [ ] **Every arrival makes sense in the world** (146, his rule): the first boss still rises out of the road, the Thresher's furnace roller
+       too. List every arrival, fix them the same way, he sees each before it goes live.
 6. [~] **No frame over 33 ms in special moves** (101, 103): his run of December 31 is measured (docs/optimization.md). Left:
        the first Overdrive (503 ms), opening the gates in level 2 and 3 (264, 202 ms), the first boss coming (158 ms),
        Overdrive against the last boss (30% over 33 ms). Codex finds the causes, I fix.

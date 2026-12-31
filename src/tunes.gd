@@ -53,7 +53,10 @@ const INSTEAD:={"swarm":"battle","rock":"battle","rockhot":"overdrive","rockboss
 const FADES:=1.3 # his road's song ends this long before he is there
 const SLOW_FROM:=-.35
 const SLOW_TO:=1.15 # he stands: fight and music break in together
-const SLOWNESS:=3 # one battle tick in so many pictures
+const SLOWNESS:=4 # one battle tick in so many pictures: six seconds to look at
+# He walks out of the gate: when each foot comes down, in seconds to look at.
+# tools/audio/thresher_rise.py has the same numbers.
+const STEPS:=[.75,1.65,2.55,3.45,4.35]
 static func looms(b)->bool:
  var age:float=b.time-b.boss_at
  return b.fierce and b.stage==2 and b.result=="" and age>=SLOW_FROM and age<SLOW_TO

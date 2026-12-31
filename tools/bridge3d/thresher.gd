@@ -15,6 +15,7 @@ var height:float
 var drum:=MultiMesh.new()
 var drum_node:=MultiMeshInstance3D.new()
 var died:=Transform3D.IDENTITY
+var skin:BaseMaterial3D
 
 func _init(parent:Node3D,size:float):
  height=size
@@ -28,7 +29,7 @@ func _init(parent:Node3D,size:float):
  model.rotation.y=-PI/2
  ground=-box.position.y*size/box.size.y
  shape.extra_cull_margin=8
- var skin:BaseMaterial3D=shape.mesh.surface_get_material(0).duplicate()
+ skin=shape.mesh.surface_get_material(0).duplicate()
  skin.metallic=.3
  skin.roughness=.5
  shape.material_override=skin
@@ -148,6 +149,15 @@ func pose(age:float,place:Vector3,size:float,rise:float,walk:float,wind:float,th
  model.position.z-=hips.z
  var low:=(root.global_transform.affine_inverse()*Vector3(0,lowest(),0)).y
  model.position.y-=low-.05*height+height*1.1*(1-rise)
+ died=root.transform
+
+# He stoops under the lintel and comes out of the dark of the tunnel.
+func emerge(stoop:float,light:float):
+ skin.albedo_color=Color(1,1,1).lerp(Color(.10,.035,.035),1-light)
+ if stoop<=0: return
+ var side_axis:=(root.global_basis*Vector3.RIGHT).normalized()
+ turn("Spine",side_axis,.62*stoop)
+ turn("Head",side_axis,-.42*stoop)
  died=root.transform
 
 # The big moves bend the walking pose further. u runs from 0 to 1.
