@@ -3,7 +3,7 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
-## NEXT UPDATE (not live yet)
+## December 30, 8:54 PM
 - Treasure chest: the whole picture goes dark, from edge to edge, also when you stand far to the side. Sea, island, fortress, bridge and squad sink into the night, only the chest, its coins and its light stay bright
 - Treasure chest: the open lid is filled with streaks of light across its whole width, no empty space inside
 - Nyx: her laser hits can be heard now, an electric crack in three variations, a deeper one on a boss, a ring on his shield
