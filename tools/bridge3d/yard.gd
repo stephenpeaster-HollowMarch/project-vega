@@ -37,6 +37,7 @@ var rammed:=Vector3.ZERO
 var ram_at:=-10.0
 var noted:=-10.0
 var seen:=-10.0
+var cleared:=false
 var post:=Vector3.ZERO
 
 func _init(parent:Node3D,effects,boss):
@@ -104,16 +105,21 @@ func spray(at:Vector3,size:float,now:float,id:int,tint:=Color.WHITE,angle:=0.0):
  card(at+Siege.UP*size*.34*cos(angle)+Vector3(0,0,.3),size*200/174,size,angle,sparks(int(now*22+id*3)%8),tint)
 
 func perform(b:Battle,spot:Callable):
- if furnace: furnace.begin()
- used=0
- plates=0
  if b.time<seen:
   cuts=[{},{}]
   rolling.clear()
   flames.clear()
   ram_at=-10.0
  seen=b.time
- if b.stage==2 and b.yard:
+ # Clear the previous frame once when leaving the yard. Keep tracking
+ # time outside it so a replay restart still resets the attack history.
+ var active:=b.stage==2 and b.yard
+ if not active and cleared: return
+ cleared=not active
+ if furnace: furnace.begin()
+ used=0
+ plates=0
+ if active:
   var cycle=b.special
   if b.works() and b.boss>0 and cycle and b.special_stage==2 and b.special_on and cycle.serial>0:
    var gone:float=(cycle.warned-cycle.ticks_left)/60.0
