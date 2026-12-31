@@ -38,24 +38,17 @@ var ending:=-1.0
 var rng:=RandomNumberGenerator.new()
 
 # The opening is heard once. After the end the music goes on from here.
-const AGAIN:={"menu":19.8298,"battle":58.9787,"boss":68.8239}
+const Tunes:=preload("res://src/tunes.gd")
 func _ready():
  for i in VOICES:
   var voice:=AudioStreamPlayer.new()
   voice.bus=bus("Effects")
   add_child(voice)
   voices.append(voice)
- for name in ["menu","battle","boss","overdrive","well"]:
-  var player:=AudioStreamPlayer.new()
-  player.bus=bus("Music")
-  var tune=load(DIR+"m_"+name+".ogg")
-  if tune:
-   tune.loop=true
-   tune.loop_offset=AGAIN.get(name,0.0)
-  player.stream=tune
-  player.volume_db=-60
-  add_child(player)
-  players[name]=player
+ for name in Tunes.PACKED: stand(name,load(DIR+"m_"+name+".ogg"))
+ if OS.has_feature("web"):
+  post=JavaScriptBridge.get_interface("belleTunes")
+  landed=JavaScriptBridge.create_callback(func(out): arrived(str(out[0]),JavaScriptBridge.js_buffer_to_packed_byte_array(out[1]) if out[1] else PackedByteArray()))
 
 # The arcade around the cabinet, heard whenever she steps back from the glass.
 var hall:=false
@@ -244,10 +237,70 @@ func play(name:String,volume:=0.0,pitch:=1.0,wobble:=.0):
  pick.pitch_scale=maxf(.2,pitch+rng.randf_range(-wobble,wobble))
  pick.play()
 
+func stand(name:String,tune):
+ var player:=AudioStreamPlayer.new()
+ player.bus=bus("Music")
+ if tune:
+  var known:=Tunes.row(name)
+  tune.loop=true
+  tune.loop_offset=known[2] if not known.is_empty() else 0.0
+ player.stream=tune
+ player.volume_db=-60
+ add_child(player)
+ players[name]=player
+
+# What the game asks for: menu, battle, swarm, boss, overdrive, well or silence.
+# His own pick stands in for it, one for the cabinet and one for the fights.
+var part:=""
+var picked:={"menu":"","game":""}
+func wish(for_part:String)->String:
+ if for_part=="menu": return picked.menu if picked.menu!="" else "menu"
+ if for_part in ["battle","swarm","boss"]: return picked.game if picked.game!="" else for_part
+ return for_part
+
 func music(name:String):
- if name==track: return
- track=name
- if name!="" and not players[name].playing: players[name].play()
+ part=name
+ var want:=wish(name)
+ if want!="" and not players.has(want):
+  # Until it is here the old track goes on.
+  if lost.has(want): want="battle" if name=="swarm" else name
+  else:
+   need(want)
+   return
+ if want==track: return
+ track=want
+ if want!="" and not players[want].playing: players[want].play()
+
+func pick(place:String,id:String):
+ picked[place]=id
+ lost.clear()
+ music(part)
+
+# Tracks that are not packed come from beside the game.
+var post
+var landed
+var asked:={}
+var lost:={}
+func need(id:String):
+ if players.has(id) or asked.has(id) or lost.has(id): return
+ asked[id]=true
+ if post: post.bring(id,landed)
+ else:
+  var from:=OS.get_environment("BELLE_MUSIC")+"/"+id+".ogg"
+  arrived.call_deferred(id,FileAccess.get_file_as_bytes(from) if FileAccess.file_exists(from) else PackedByteArray())
+
+func arrived(id:String,bytes:PackedByteArray):
+ asked.erase(id)
+ var tune:AudioStreamOggVorbis=AudioStreamOggVorbis.load_from_buffer(bytes) if bytes.size()>4 and bytes[0]==0x4f else null
+ if tune==null: lost[id]=true
+ else: stand(id,tune)
+ music(part)
+
+# A track nobody has picked any more makes room again.
+func forget(id:String):
+ if id in Tunes.PACKED or id==track or id=="swarm" or id in picked.values(): return
+ players[id].queue_free()
+ players.erase(id)
 
 var still:=false # only in the speed test: nothing plays at all
 func set_muted(value:bool):
@@ -273,14 +326,18 @@ func _process(dt:float):
  duck=move_toward(duck,0,dt*9)
  for name in players:
   if players[name].stream_paused!=still: players[name].stream_paused=still
+ var gone:=""
  for name in players:
   var player:AudioStreamPlayer=players[name]
   if not player.playing: continue
-  var level:=(-15.0 if name=="menu" else -14.0 if name=="overdrive" else -9.0)-duck-hush if name==track else -60.0
+  var level:=(-15.0 if part=="menu" else -14.0 if name=="overdrive" else -9.0)-duck-hush if name==track else -60.0
   player.pitch_scale=move_toward(player.pitch_scale,.34 if icy else 1.0,dt*(1.1 if icy else 2.4))
   if icy: level-=9
   player.volume_db=move_toward(player.volume_db,level,dt*(70 if level>player.volume_db else 45))
-  if name!=track and player.volume_db<=-59: player.stop()
+  if name!=track and player.volume_db<=-59:
+   player.stop()
+   gone=name
+ if gone!="": forget(gone)
 
 func reset(b):
  seen={"shot":b.shot_number,"strike":b.last_strike,"left":0.0,"stage":b.stage,"boss":b.boss>0,"boost":0.0,"picked":b.picked_at,"orbital":b.orbital_at,"shells":0,"blast":-10.0,"runner":-10.0,"result":""}
@@ -504,7 +561,7 @@ func listen(b):
    play("boom",-3,.8)
    play("vega_fall",-1,1.0 if b.hero==Battle.Hero.VEGA else 1.12)
    play("heartbeat",-3)
- music("" if b.result!="" and b.result!="Bridge secured" else "overdrive" if b.hero==Battle.Hero.VEGA and b.boost>.4 and b.result=="" else "well" if b.hero==Battle.Hero.NYX and b.result=="" and b.well_open() else "boss" if b.boss>0 or b.boss_countdown()>0 else "battle")
+ music("" if b.result!="" and b.result!="Bridge secured" else "overdrive" if b.hero==Battle.Hero.VEGA and b.boost>.4 and b.result=="" else "well" if b.hero==Battle.Hero.NYX and b.result=="" and b.well_open() else "boss" if b.boss>0 or b.boss_countdown()>0 else "swarm" if b.stage==1 else "battle")
 
 # He goes down, the music sinks, and for a moment it is over. Then his eyes
 # light up. One cue each: battle seconds after the fall, sound, volume, pitch.

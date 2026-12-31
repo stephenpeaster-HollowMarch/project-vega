@@ -525,12 +525,19 @@ func _ready():
  if save_records and FileAccess.file_exists("user://volume.txt"):
   var kept:=FileAccess.get_file_as_string("user://volume.txt").split_floats(" ")
   if kept.size()==2: sound.set_levels(clampf(kept[0],0,1),clampf(kept[1],0,1))
+ if save_records and FileAccess.file_exists("user://tunes.txt"):
+  var tunes:=FileAccess.get_file_as_string("user://tunes.txt").split(" ")
+  for i in mini(2,tunes.size()):
+   if not sound.Tunes.row(tunes[i]).is_empty(): sound.picked[["menu","game"][i]]=tunes[i]
  if save_records and FileAccess.file_exists("user://films.txt"): films=FileAccess.get_file_as_string("user://films.txt")!="0"
  if save_records and FileAccess.file_exists("user://shake.txt"): shake_step=clampi(int(FileAccess.get_file_as_string("user://shake.txt")),0,2)
  arcade.table=arcade.Scores.new("user://scores.json" if save_records else "")
  arcade.sound=func(n,v:=0.0,p:=1.0): sound.play(n,v,p)
  arcade.again.connect(play_again)
  arcade.leveled.connect(choose_level)
+ arcade.tuned.connect(func(id): pick_tune("menu",id))
+ arcade.tune=func(): return sound.wish("menu")
+ arcade.tune_late=func(): return not sound.asked.is_empty()
  arcade.hush=func(): sound.cut_off(["vega_pick","nyx_pick"])
  # A phone hides its own bars as well. The browser allows it only on a tap.
  if OS.has_feature("web"):
@@ -577,6 +584,8 @@ func build_stage():
 
 func play_again():
  menu.hide()
+ # While the camera dives into the glass there is time to fetch and unpack it.
+ sound.need(sound.wish("swarm"))
  select(arcade.hero)
  steer(Vector2(270,700),true)
  # No enemies until she has her weapon and has had a moment with the belts.
@@ -611,6 +620,11 @@ func next_shake():
  shake_step=(shake_step+1)%3
  if save_records: FileAccess.open("user://shake.txt",FileAccess.WRITE).store_string(str(shake_step))
  queue_redraw()
+
+# His own track, for the cabinet or for the fights. Empty: the game chooses.
+func pick_tune(place:String,id:String):
+ sound.pick(place,id)
+ if save_records: FileAccess.open("user://tunes.txt",FileAccess.WRITE).store_string(sound.picked.menu+" "+sound.picked.game)
 
 func set_volume(for_music:bool,value:float):
  if for_music: sound.set_levels(value,sound.effect_level)

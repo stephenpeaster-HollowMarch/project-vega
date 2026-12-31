@@ -18,7 +18,7 @@ func drag(at:Vector2):
  var e:=InputEventMouseMotion.new()
  e.position=at
  g._input(e)
-func at(row:int)->Vector2: return Menu.place(row).get_center()-Vector2(180,0)
+func at(row:int)->Vector2: return g.break_menu.place(row).get_center()-Vector2(180,0)
 
 func _init(): call_deferred("run")
 func run():

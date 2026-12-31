@@ -22,6 +22,8 @@ s=s.replace('<script src="index.js"></script>','''<script>
  let drawer = null, sent = 0;
  const run = Date.now();
  const save = (body) => { const n = ++sent; if (drawer && n <= 80) drawer.doc('traces/' + run + '-' + String(n).padStart(2, '0')).set({ ...body, device, at: new Date().toISOString() }).catch(() => {}); };
+ // The tracks that are not packed in the game, see src/tunes.gd.
+ window.belleTunes = { bring(id, done) { real('music_' + id + '.bin').then((r) => r.ok ? r.arrayBuffer() : null).then((b) => done(id, b), () => done(id, null)); } };
  window.belleTrace = {
   on: false,
   get early() { return early; }, // for learn_programs.cjs

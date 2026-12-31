@@ -369,5 +369,71 @@
   "ticket": "film-vega-calm-end",
   "file": "ready_vega_end4.mp4",
   "at": "2026-12-31 13:27"
+ },
+ "748aeaee7ca5bf438d7e1348bb9673a1ba87a79b7f95e4e54341afba1651f708": {
+  "game": "game recording of wave 2 (Dec 31), its own sound replaced by the three music ideas of queue 46, a label below",
+  "file": "wave2_music_in_game.mp4",
+  "at": "2026-12-31 13:53"
+ },
+ "146e27a8f12847f0ecc77d38c3370a2cc8e438e2df229cb5e7f1234b3dc12b5f": {
+  "ticket": "sheet-raider-fix2",
+  "small": [
+   "raider 2: Plates, horns, yellow V visor and grey forehead hatch agree with the approved picture; the side view shoulder plate shows no screw on its broad face."
+  ],
+  "file": "raider.jpg",
+  "at": "2026-12-31 13:59"
+ },
+ "c1560373ff7583a2c1bd5476d032854a479bf3787cdd2f35c77ce7d2c9d051da": {
+  "ticket": "sheet-runner-fix2",
+  "small": [
+   "runner 1: Slim black robot with yellow stripes throughout; the far foot and shin in the jumping and diving poses are faded ghost shapes.",
+   "runner 4: Bare jointed hands, low running shoes with a yellow strap, nothing held; the dive pose's far shoe is drawn twice as a ghost.",
+   "runner 6: No red plates; only the last small spread pose tints the black body and limbs reddish brown from the glow."
+  ],
+  "file": "runner.jpg",
+  "at": "2026-12-31 13:59"
+ },
+ "a314e3130efe53a966b5befa1332f05077f9e40bbca7a6c36e0798ed59c10f21": {
+  "ticket": "sheet-mantis-fix2",
+  "small": [
+   "mantis 1: Slim purple two legged mantis with all listed parts; the abdomen in the large front and three-quarter views is washed out compared with the side view."
+  ],
+  "file": "mantis.jpg",
+  "at": "2026-12-31 13:59"
+ },
+ "541d085535de573f5aa28dcce22f3d3ad8d4afe4cd572659e4d9845e8da1b0cd": {
+  "ticket": "sheet-worker-fix2",
+  "small": [
+   "worker 1: Stocky iron robot with orange visor and striped shoulders throughout, but the large three-quarter view shows only one exhaust pipe, the other side has none.",
+   "worker 5: Saw and claw stay on the same forearms everywhere; only the saw arm of the third small thrust pose is stretched to about twice the usual bracket length."
+  ],
+  "file": "worker.jpg",
+  "at": "2026-12-31 13:59"
+ },
+ "dd4812204874ef812610cfff637e3712f7d4a0c6928dd78aa918a9c4a2a15b60": {
+  "ticket": "sheet-racer-fix2",
+  "small": [],
+  "file": "racer.jpg",
+  "at": "2026-12-31 13:59"
+ },
+ "e10e1c4b61711016e7bf0f9b1579b6a0e30955eade7ce6d3427578931f12ff31": {
+  "game": "game recording of December 30, three explosions (siege.look 0,1,2) in the crowd, half speed",
+  "file": "explosions.mp4",
+  "at": "2026-12-31 14:06"
+ },
+ "6340ac501912fbb04abebc3534331ca9435af1e28496466f3779ddce81d35ddf": {
+  "game": "the same recording, its first 2.6 seconds four times",
+  "file": "explosions-loop.mp4",
+  "at": "2026-12-31 14:07"
+ },
+ "d2744ae2fe6d725c83c4f994d31b9b11d30d508f497e9308629e503b52206d36": {
+  "game": "game recording of December 30, today left, siege.cel and yard.drawn right",
+  "file": "boss-attacks.mp4",
+  "at": "2026-12-31 14:08"
+ },
+ "6e8b01592e47ef705188b35270d8871f128f6d91a2079ff9ed5fded665506658": {
+  "game": "same recording of December 30, first 4 seconds slower, twice",
+  "file": "boss-fire.mp4",
+  "at": "2026-12-31 14:09"
  }
 }

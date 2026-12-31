@@ -3,6 +3,12 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 9:15 AM
+- Level 2 has its own music, "Swarm".
+- Cabinet: a MUSIC button on the title, on the character select and on the score table. All 26 tracks we ever made, one tap plays it. Your pick is remembered.
+- Pause, Settings, Sound, Tracks: the 14 tracks of the fights. AUTO lets the game choose. Your pick plays in every level and against the bosses, overdrive and the black hole keep their own music.
+- The tracks load only when you pick them, so the start is as fast as before.
+
 ## December 31, 8:05 AM
 - Dreadnought, second phase: he keeps his shield on while he fights with the sword. Once it is broken, the empty clamp stays on his arm.
 - Level 2: a hornet squadron flies in over your troops, twice. Tap every hornet before it drops its bomb. A miss costs soldiers, never a life.

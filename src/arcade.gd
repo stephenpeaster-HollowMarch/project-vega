@@ -9,6 +9,7 @@ signal again
 signal leave
 signal comment
 signal leveled(value:int)
+signal tuned(id:String)
 signal slapped
 const Scores=preload("res://src/scores.gd")
 const LETTERS:=preload("res://assets/arcade/letters.png")
@@ -241,6 +242,7 @@ func turn(to:int):
  if to==Show.DIVE: last_shown=show
  show=to
  focus=-1
+ list_open=false
  age=0
  press_at=-1
  redraw()
@@ -275,7 +277,8 @@ func redraw():
   var state:=Vector3i.ZERO
   if showing_title():
    state=Vector3i(2,hero,level+3*name_beat()) if picking else Vector3i(1,int(fmod(clock,1.0)<.62),focus)
-  if state!=label_state or not showing_title():
+  if list_open: state=Vector3i(3,leaf,place_of(tune.call())*2+int(tune_late.call()))
+  if state!=label_state or not showing_title() and not list_open:
    label_state=state
    labels.queue_redraw()
   inside.queue_redraw()
@@ -363,6 +366,9 @@ func handle(e:InputEvent)->bool:
  if (e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT) and e.pressed: at=e.position
  var go:bool=e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER,KEY_SPACE]
  if stick(e): return true
+ if list_open:
+  tap_list(at,go,e)
+  return true
  # Whoever is in a hurry taps once more and the coin is in.
  if coin_at>=0 and not paid() and (go or at.x>=0):
   coin_at=clock-SLIDE-.001
@@ -424,18 +430,22 @@ func press():
 
 # The buttons of the machine are on its monitor: the difficulty, back to the menu,
 # a comment. A finger taps them, or the stick chooses and the green button hits.
-enum Key { EASY, MEDIUM, HARD, HOME, NOTE }
+enum Key { EASY, MEDIUM, HARD, HOME, NOTE, TUNE }
 var focus:=-1
 func keys()->Array:
  match show:
   Show.CONTINUE,Show.BOARD:
    if typing or show==Show.BOARD and age<PULL*.8 or act==Act.RISE and show==Show.CONTINUE: return []
-   return [Key.EASY,Key.MEDIUM,Key.HARD,Key.HOME,Key.NOTE]
-  Show.MENU: return [Key.NOTE]
+   # While the clock counts down there is no time for music.
+   return [Key.EASY,Key.MEDIUM,Key.HARD,Key.HOME,Key.NOTE]+([Key.TUNE] if show==Show.BOARD else [])
+  Show.MENU: return [Key.NOTE,Key.TUNE]
  return []
 func key_box(k:int)->Rect2:
  if k<Key.HOME: return Rect2(26+k*123,440,118,46)
- if show==Show.MENU: return Rect2(18,414,82,40) if picking else Rect2(128,500,160,38)
+ if show==Show.MENU:
+  if picking: return Rect2(18 if k==Key.NOTE else 316,414,82,40)
+  return Rect2(40 if k==Key.NOTE else 214,498,162,40)
+ if show==Show.BOARD: return Rect2(26+(k-Key.HOME)*123,492,118,44)
  return Rect2(26 if k==Key.HOME else 210,492,180,44)
 func use(k:int):
  focus=-1
@@ -447,6 +457,10 @@ func use(k:int):
   Key.NOTE:
    sound.call("ui_move",-3)
    comment.emit()
+  Key.TUNE:
+   sound.call("ui_pick",-4)
+   list_open=true
+   leaf=maxi(0,place_of(tune.call()))/AT_ONCE
   _:
    if k!=level: harden(k)
    else: sound.call("ui_move",-5,.9)
@@ -467,25 +481,84 @@ func choose(way:Vector2i):
  var list:=keys()
  if list.is_empty(): return
  sound.call("ui_move",-5,.9)
- if list.size()==1:
-  focus=list[0] if focus<0 and way.y>0 else -1
-  return
  if focus<0: focus=level if way.y>=0 else -1
  elif focus<Key.HOME:
   if way.x!=0: focus=posmod(focus+way.x,3)
-  elif way.y>0: focus=Key.HOME if focus==0 else Key.NOTE
+  elif way.y>0: focus=mini(Key.HOME+focus,list[-1])
   else: focus=-1
- elif way.x!=0: focus=Key.HOME+Key.NOTE-focus
- elif way.y<0: focus=Key.EASY if focus==Key.HOME else Key.HARD
+ elif way.x!=0: focus=Key.HOME+posmod(focus-Key.HOME+way.x,list.size()-3)
+ elif way.y<0: focus=focus-Key.HOME
+
+# --- the music list ----------------------------------------------------------
+# Every track of the game, for the cabinet. A tap plays it at once. The stick goes
+# up and down the list, the green button is done.
+const Tunes:=preload("res://src/tunes.gd")
+const AT_ONCE:=7
+var tune:Callable=func(): return "menu"
+var tune_late:Callable=func(): return false
+var list_open:=false
+var leaf:=0
+func leaves()->int: return ceili(Tunes.LIST.size()/float(AT_ONCE))
+func place_of(id:String)->int:
+ for i in Tunes.LIST.size():
+  if Tunes.LIST[i][0]==id: return i
+ return 0
+func tune_box(i:int)->Rect2: return Rect2(20,64+i*56,376,50)
+func foot_box(i:int)->Rect2: return [Rect2(20,470,82,54),Rect2(182,470,82,54),Rect2(280,470,116,54)][i]
+func turn_leaf(way:int):
+ leaf=posmod(leaf+way,leaves())
+ sound.call("ui_move",-4)
+func put_on(i:int):
+ i=posmod(i,Tunes.LIST.size())
+ leaf=i/AT_ONCE
+ sound.call("ui_move",-6,1.1)
+ tuned.emit(Tunes.LIST[i][0])
+func shut_list():
+ list_open=false
+ pushed_at=clock
+ sound.call("ui_back",-4)
+func tap_list(at:Vector2,go:bool,e:InputEvent):
+ if go or at.x>=0 and on_button(at) or e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE,KEY_BACK]: return shut_list()
+ if stick_keys(e) or at.x<0 or not on_monitor(at): return
+ var on_glass:=on_tube(at)
+ for i in AT_ONCE:
+  if leaf*AT_ONCE+i<Tunes.LIST.size() and tune_box(i).grow(3).has_point(on_glass): return put_on(leaf*AT_ONCE+i)
+ if foot_box(0).grow(8).has_point(on_glass): turn_leaf(-1)
+ elif foot_box(1).grow(8).has_point(on_glass): turn_leaf(1)
+ elif foot_box(2).grow(8).has_point(on_glass): shut_list()
+func draw_list():
+ var now:=place_of(tune.call())
+ pen.draw_rect(Rect2(-20,-20,460,590),Color(.030,.016,.085,1))
+ for i in 40: pen.draw_rect(Rect2(0,i*14,416,1.5),Color(1,.36,.86,.05))
+ text(Vector2(210,22),"MUSIC",34,Color("7a1f5c"))
+ text(Vector2(208,20),"MUSIC",34,Color("fff27a"))
+ for i in AT_ONCE:
+  var k:=leaf*AT_ONCE+i
+  if k>=Tunes.LIST.size(): break
+  var r:=tune_box(i)
+  var mine:=k==now
+  var hue:=Color("7ff6ff") if Tunes.LIST[k][3]=="menu" else Color("ff8ad8")
+  pen.draw_rect(r,Color(hue,.26 if mine else .07))
+  pen.draw_rect(r,Color("fff27a") if mine else Color(hue,.38),false,3 if mine else 2)
+  text(Vector2(r.position.x+16,r.position.y+13),Tunes.LIST[k][1],25,Color.WHITE if mine else hue,0)
+  if mine: text(Vector2(r.end.x-12,r.position.y+13),"..." if tune_late.call() else "ON",25,Color("fff27a"),2)
+ for i in 3:
+  var r:=foot_box(i)
+  var hue:=Color("8aff6a") if i==2 else Color("7ff6ff")
+  pen.draw_rect(r,Color(hue,.14))
+  pen.draw_rect(r,hue,false,2)
+  text(r.get_center()-Vector2(0,15),["<",">","OK"][i],28,Color.WHITE)
+ text(Vector2(142,484),"%d-%d"%[leaf+1,leaves()],22,Color("a8fdff"))
+
 func draw_buttons():
  for k:int in keys():
   var r:=key_box(k)
-  var hue:Color=[Color("7ee6a1"),Color("ffc64a"),Color("ff5a5a"),Color("ff5ad0"),Color("ff5ad0")][k]
+  var hue:Color=[Color("7ee6a1"),Color("ffc64a"),Color("ff5a5a"),Color("ff5ad0"),Color("ff5ad0"),Color("7ff6ff")][k]
   var mine:=k==level
   pen.draw_rect(r,Color(.03,.02,.08,.86))
   if mine: pen.draw_rect(r,Color(hue,.34))
   pen.draw_rect(r,hue if mine or k>=Key.HOME else Color(hue,.5),false,3 if mine else 2)
-  var word:String=["EASY","MEDIUM","HARD","MENU","NOTE" if show==Show.MENU and picking else "COMMENT"][k]
+  var word:String=["EASY","MEDIUM","HARD","MENU","NOTE" if show==Show.MENU and picking else "COMMENT","MUSIC"][k]
   label(r,word,Color.WHITE if mine else Color("ffd2f2") if k>=Key.HOME else Color(hue,.8))
   if k==focus:
    var beat:=.5+.5*sin(clock*6)
@@ -612,6 +685,7 @@ func key_lean(way:Vector2i):
 
 func nudge(way:Vector2i):
  step_at=clock
+ if list_open: return turn_leaf(way.x) if way.x!=0 else put_on(place_of(tune.call())+way.y)
  if show==Show.BOARD and typing and age>PULL*.8:
   # Across picks the letter, up and down turn it.
   if way.x!=0:
@@ -881,6 +955,7 @@ func draw_title(alpha:float):
 func paint_labels():
  if show==Show.OFF: return
  pen=labels
+ if list_open: return draw_list()
  match shown():
   Show.OFF: return
   Show.CONTINUE:

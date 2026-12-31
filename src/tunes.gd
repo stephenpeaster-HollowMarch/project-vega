@@ -1,0 +1,43 @@
+extends RefCounted
+
+# Every track the game has: its file, its name on the screen, where it goes on
+# after the first time round, and where it is at home. menu, battle and boss are
+# packed in the game. The others lie beside it and are only loaded when somebody
+# picks them (or wave 2 comes), so the start is as fast as without them.
+const LIST:=[
+ ["menu","QUIET EVENING",19.8298,"menu"],
+ ["softnight","SOFT NIGHT",61.3007,"menu"],
+ ["slowmemory","SLOW MEMORY",30.1859,"menu"],
+ ["memory","MEMORY",40.8671,"menu"],
+ ["memory2","MEMORY TWO",26.8887,"menu"],
+ ["neonnight","NEON NIGHT",53.731,"menu"],
+ ["neonnight2","NEON NIGHT TWO",52.3378,"menu"],
+ ["select","CHOOSE ME",18.9939,"menu"],
+ ["select2","CHOOSE ME TWO",98.6384,"menu"],
+ ["lullaby","LULLABY",2.9722,"menu"],
+ ["lullaby2","LULLABY TWO",59.4431,"menu"],
+ ["sunset","SUNSET",58.0963,"menu"],
+ ["battle","CHIPTUNE",58.9787,"game"],
+ ["swarm","SWARM",79.4122,"game"],
+ ["boss","BIG BOSS",68.8239,"game"],
+ ["heroic","HEROIC",64.923,"game"],
+ ["groove","NIGHT GROOVE",62.9261,"game"],
+ ["swarm2","SWARM TWO",75.0469,"game"],
+ ["heroic2","HEROIC TWO",42.3996,"game"],
+ ["groove2","GROOVE TWO",94.5981,"game"],
+ ["neon","NEON RUSH",57.0282,"game"],
+ ["neon2","NEON CHASE",81.3163,"game"],
+ ["rock","ARCADE ROCK",50.248,"game"],
+ ["rock2","STREET ROCK",72.4927,"game"],
+ ["assault","BRIDGE ASSAULT",49.0405,"game"],
+ ["oldboss","IRON GIANT",34.9693,"game"],
+]
+const PACKED:=["menu","battle","boss","overdrive","well"]
+
+static func row(id:String)->Array:
+ for tune in LIST:
+  if tune[0]==id: return tune
+ return []
+
+static func title(id:String)->String: return row(id)[1] if not row(id).is_empty() else "AUTO"
+static func game()->Array: return LIST.filter(func(tune): return tune[3]=="game")
