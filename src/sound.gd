@@ -375,7 +375,7 @@ func _process(dt:float):
  duck=move_toward(duck,0,dt*9)
  for name in players:
   if players[name].stream_paused!=still: players[name].stream_paused=still
- var gone:=""
+ var gone:=[] # two can fall silent in the same frame
  for name in players:
   var player=players[name]
   if not player.playing: continue
@@ -385,8 +385,8 @@ func _process(dt:float):
   player.volume_db=move_toward(player.volume_db,level,dt*(70 if level>player.volume_db else 45))
   if name!=track and player.volume_db<=-59:
    player.stop()
-   gone=name
- if gone!="": forget(gone)
+   gone.append(name)
+ for name in gone: forget(name)
  for id in resting.duplicate():
   if not players.has(id): resting.erase(id)
   elif not wanted(id) and not players[id].playing: forget(id)

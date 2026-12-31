@@ -58,6 +58,13 @@ func run():
  await here(s,"menu")
  for i in 400: s._process(.02)
  assert(not s.players.has("rock") and not s.players.has("lullaby") and s.players.has("swarm"))
+ # Two that fall silent in the same frame both leave.
+ for id in ["rock","lullaby"]: s.stand(id,s.players.menu.stream)
+ for id in ["rock","lullaby"]:
+  s.players[id].play()
+  s.players[id].volume_db=-59
+ s._process(.05)
+ assert(not s.players.has("rock") and not s.players.has("lullaby"))
  # Level 3: rock on the road, hot while a power runs, silence, then the boss version.
  var b=load("res://src/battle.gd").new()
  b.stage=2
