@@ -307,3 +307,5 @@ Notes written inside the game are in the page's list "notes" (NOT "comments"). L
     - FILM 2: "Yes, keep it" (pop-up, December 30, 11:46 PM). Next: film 3 with the whole sword in the start picture.
     - FILM 3 (6 s, he goes down on one knee) GIVEN TO HIM (December 30, about midnight): three pictures, one prompt, all checked. Waits for his draft. Then film 4 (the loss) in the same way, with the whole sword in the picture.
     - FILM 3 HAS COME (Stephen, December 31): "No shield - that expected?" Yes, film 2 breaks it. Half a second in which the cannon arm was torn off is cut out. Open: his word on the film, and the blown open shoulder (gold spike and lamp gone) against the whole shoulder in the game and in the next charge.
+    - FILM 3: "Yes, keep it" (pop-up, December 31), torn shoulder counts as battle damage. Next: film 4.
+    - FILM 4 (6 s, he rams the blue soldiers, the loss) GIVEN TO HIM (December 31): three pictures, one prompt, all checked. Waits for his draft. In the game this film starts in the middle of the sprint (about 1 s in), because film 1 ends with him close. Then: assemble 1 to 4, rings, test, show him.

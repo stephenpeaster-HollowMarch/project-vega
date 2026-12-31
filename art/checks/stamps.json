@@ -215,10 +215,12 @@
   "at": "2026-12-31 02:21"
  },
  "af1036b853758e31b0b6eaa45ac938da64dac5113cb916e4cf9ba3cad764198e": {
-  "ticket": "film-lose-start",
-  "small": [],
+  "ticket": "film4-start",
+  "small": [
+   "bridge 2: A broken white line runs down the road, but a second solid edge line also shows along the right side, as in the other film."
+  ],
   "file": "film4-image1.jpg",
-  "at": "2026-12-31 02:21"
+  "at": "2026-12-31 06:42"
  },
  "9a476932239a59b01560f51b9dcae49edd2d3390f75ad115c33ecb070af38298": {
   "ticket": "soldier-back-2",
@@ -301,5 +303,34 @@
   ],
   "file": "film3-repaired.mp4",
   "at": "2026-12-31 05:44"
+ },
+ "cfe4196d510c7a89f01ec65652bd19d2d8a6bdaf8debdfcf79055e66369e81d3": {
+  "ticket": "soldier-back-2",
+  "small": [
+   "soldier 3: Two arms and two legs are present with fingered grey front hands, but enlarged the rear elbows look like blunt stumps and the left one is cramped.",
+   "set 1: Height, horns, shoulder screws, belt and leg shapes agree across the two views, with only the ankle and heel colouring drifting from blue to grey."
+  ],
+  "file": "film4-image2.jpg",
+  "at": "2026-12-31 06:45"
+ },
+ "23aa2170edfe4928610dad88c821aa6dcd6c07cfb561d632b5491fe9f8358495": {
+  "ticket": "front-shield-1",
+  "small": [
+   "holds 1: The shield faces us with its white disc on the round plate, but the disc sits a little low and left of the plate's centre.",
+   "holds 3: The round grey plate faces us behind the disc, the dark ring shows only as a curved band.",
+   "dreadnought-shield 3: Three yellow chevrons show through the glass, the rim cuts off their left ends.",
+   "dreadnought-shield 9: All parts appear once and in order, though the barrels inside the glass sit a bit off the line of those outside.",
+   "dreadnought-shield 12: Slightly hollow top, cut corners, blunt bottom, a clear step on the left, the right one is very shallow.",
+   "dreadnought-shield 14: The robot shows through the blue glass, but the empty area between his legs is a very even fill.",
+   "dreadnought-shield 18: A bolted round plate and part of a dark steel band are there, faint under the blue tint.",
+   "set 1: Matches the quarter view, which has clear smoke plumes, brighter chest cracks and orange bands on the cannon."
+  ],
+  "file": "film4-image3.jpg",
+  "at": "2026-12-31 06:45"
+ },
+ "1a4a6213dc8bf8d5d8c31b19bb6c74e2580096370be24f17a54b8b096e329b9f": {
+  "prompt": true,
+  "file": "prompt.txt",
+  "at": "2026-12-31 06:49"
  }
 }
