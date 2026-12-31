@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: vega",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one drawing alone, large, a right one as second picture",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/vega-carry.jpg",
+   "take": "the person, the clothes, the legs",
+   "ignore": "the arms and the hold of the weapon"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/vega-ok.jpg",
+   "take": "the weapon and how it is held",
+   "ignore": "the pose of the legs"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Edit the first picture. Keep the woman exactly as she is: face, smile, silver hair, ONE braid, orange jacket, black shorts, boots, walking pose. Change ONLY how she carries her chunky black cannon: it rests on her shoulder at the right side of the picture, standing steeply upright, the round orange muzzle UP behind her head, the shoulder stock DOWN in front of her chest, one hand closed round the pistol grip, the other hand on the stock. The cannon is as long as her torso and head together, not longer. The second picture shows the right design of the cannon. One cannon only. Hand-drawn cartoon with bold ink outlines and flat steps of colour exactly like the first picture, plain light grey background, whole figure visible, same size in the picture. No writing."
+}

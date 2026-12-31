@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: vega",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one drawing alone, large, a right one as second picture",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/vega-cheer.jpg",
+   "take": "the person, the clothes, the legs",
+   "ignore": "the arms and the hold of the weapon"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/vega-ok.jpg",
+   "take": "the weapon and how it is held",
+   "ignore": "the pose of the legs"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Edit the first picture. Keep the woman exactly as she is: laughing face, silver hair, ONE braid, orange jacket, black shorts, boots, jumping legs. Change ONLY her arms and the cannon: she jumps for joy and holds her chunky black cannon with BOTH hands across the front of her body, one hand on the pistol grip, the other under the front, the round orange muzzle pointing up to the right side of the picture. The cannon is as long as her torso and head together, not longer. The second picture shows the right design of the cannon and how she holds it. One cannon only. Hand-drawn cartoon with bold ink outlines and flat steps of colour exactly like the first picture, plain light grey background, whole figure visible, same size in the picture. No writing."
+}

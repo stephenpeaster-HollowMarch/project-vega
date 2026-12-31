@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: heavy-laser",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one drawing alone, large, a right one as second picture",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "heavy-laser",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/heavy-proud.jpg",
+   "take": "the person, the clothes, the legs",
+   "ignore": "the arms and the hold of the weapon"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/heavy-ok.jpg",
+   "take": "the weapon and how it is held",
+   "ignore": "the pose of the legs"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Edit the first picture. Keep this blue and gold armored soldier exactly as he is: helmet, armor, colours, legs and stance. Change ONLY his arms and the cannon: he no longer lifts it over his head. He carries the big laser cannon low in front of his hips with BOTH hands, one on the rear grip, one on the handle on top, the muzzle pointing to the right side of the picture, the hose runs from it to his back, and the two glowing cyan tanks stand up behind his shoulders. The second picture shows exactly how he carries it. One cannon only. Hand-drawn cartoon with bold ink outlines and flat steps of colour exactly like the first picture, plain light grey background, whole figure visible, same size in the picture. No writing."
+}
