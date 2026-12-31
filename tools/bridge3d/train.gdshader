@@ -22,5 +22,7 @@ void fragment() {
  vec3 c = texture(skin, UV).rgb;
  float fire;
  vec3 body = iron(c, normalize(out_of), lamp, hue, UV, clock, fire);
- ALBEDO = mix(mix(vec3(0.02, 0.02, 0.05), body, max(shown, fire * 0.9)), vec3(0.42, 0.63, 0.86), 0.22 * far * shown);
+ // In the tunnel only its edges catch the red lamps, and the fire is all there is to see.
+ vec3 hidden = vec3(0.045, 0.018, 0.024) + body * vec3(0.20, 0.10, 0.09) + vec3(1.0, 0.48, 0.12) * fire * (1.5 + 0.3 * sin(clock * 23.0));
+ ALBEDO = mix(mix(hidden, body, shown), vec3(0.42, 0.63, 0.86), 0.22 * far * shown);
 }

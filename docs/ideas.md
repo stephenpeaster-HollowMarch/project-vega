@@ -36,3 +36,4 @@ you, and growing is something you see.
 6. **One golden recruit with a name** in each run. The end screen says the name again.
 7. **Rings that show their own clock** in the duel, and look clearly struck when hit. The
    shorter second duel is announced.
+- The war train runs right through its own raiders. It could throw them aside, they fly off like bowling pins (from "nothing passes through anything", Stephen, December 31). His word first.

@@ -100,13 +100,26 @@ func assemble():
  part_of(LOCO,LOCO_SIZE,Vector3(0,.268*LOCO_SIZE.y,-LOCO_SIZE.x*.5))
  part_of(WAGON,WAGON_SIZE,Vector3(0,.2066*WAGON_SIZE.y,-LOCO_SIZE.x-WAGON_SIZE.x*.5+.2))
 
+# Under steam in the tunnel: smoke rolls out under the lintel and up along the wall.
+func smoulder(siege,nose:Vector3,age:float,now:float):
+ for k in 7:
+  var beat:=floorf(now*5)-k
+  var old:=(now*5-beat)/7.0
+  if old>1 or age<old*1.4: continue
+  siege.puff(nose+Vector3((fposmod(beat*.618,1)-.5)*1.4*old+.9*old,6.6+6.4*old,1.0+2.0*old),1.5+3.6*old,old,fposmod(beat*.37,1),Color(.30,.28,.33,1).lerp(Color(1,.55,.25),.6*(1-smoothstep(0,.3,old))))
+ siege.batch.visible_instance_count=siege.used
+ siege.node.visible=siege.used>0
+
 # Smoke, fire and headlights, painted into the shared light of the scene.
 func burn(siege,now:float):
  if not root.visible or train==null or not train.visible: return
  var h:=riding
- var nose:Vector3=root.position+Vector3(train.position.x,0,0)
- var out:=clampf((nose.z+86)/14.0,0,1)
- if out<=0: return
+ var big:=ahead.y
+ var nose:Vector3=root.position+Vector3(train.position.x*big,0,0)
+ var out:=ahead.w
+ if out<=0:
+  smoulder(siege,nose,now-h.born,now)
+  return
  # The furnace throws its glow ahead of it, over the road and the squad.
  var breath:=.85+.15*sin(now*23)
  siege.burn(nose+Vector3(0,3.6,2.4),7.5,1.35*breath*out,Color(1,.46,.12,1))
@@ -121,7 +134,7 @@ func burn(siege,now:float):
   var age:=(now*9-beat)/9.0
   if age>1: continue
   var was:=nose.z-pace*age-2.6
-  if was<-88: continue
+  if was<line_of(MOUTH_ROW): continue
   var drift:=Vector3((fposmod(beat*.618,1)-.5)*1.6+1.3*age,9.2+5.2*age-1.2*age*age,was)
   siege.puff(Vector3(nose.x,0,0)+drift,3.4+3.2*age,age,fposmod(beat*.37,1),Color(.34,.32,.36,1).lerp(Color(1,.62,.32),.55*(1-smoothstep(0,.14,age))))
  # Steam from both cylinders, down at the wheels.
@@ -131,10 +144,47 @@ func burn(siege,now:float):
   if age>1: continue
   var side:=-1.0 if posmod(int(beat),2)==0 else 1.0
   var was:=nose.z-pace*age*.5-3.0
-  if was<-88: continue
+  if was<line_of(MOUTH_ROW): continue
   siege.puff(Vector3(nose.x+side*(3.4+2.6*age),.9+1.5*age,was),1.5+2.0*age,age,fposmod(beat*.71,1),Color(.95,.97,1,1))
  siege.batch.visible_instance_count=siege.used
  siege.node.visible=siege.used>0
+
+# While the lane is marked the train stands deep in the tunnel of the fortress: only its
+# fire and its smoke are seen. Then it bursts out, and long before it can touch anybody
+# it is exactly where its rules say (Stephen, December 31: it has to make sense).
+# Rows are lines on the screen, as in bridge.gd.
+const DEEP_ROW:=219.0 # where it waits, on the painted floor of the tunnel
+const MOUTH_ROW:=226.0
+const VANISH_ROW:=204.0 # where the lines of the painted tunnel meet
+const SETS_OUT:=.55 # this long before the rules let it go
+const ON_TIME:=1.4 # and this long after that it has caught up with them
+const FITS:=.74 # so high it goes through the opening
+var ahead:=Vector4(-88,1,0,1) # where its nose is, how large, how high the floor, how lit
+var aside:=0.0 # how much closer to the middle its lane runs in there
+func row_of(z:float)->float: return 480+z*6.09616/(1-z*.019548)
+func line_of(y:float)->float: return (y-480)/(10.886*(.56+(y-480)*.0017957))
+func set_out(h:Hazards,now:float):
+ var at:float=h.front(now)
+ var since:float=now-h.born-h.warn
+ if since>=ON_TIME:
+  ahead=Vector4(at,1,0,1)
+  aside=0
+  return
+ var span:=SETS_OUT+ON_TIME
+ var u:=clampf((since+SETS_OUT)/span,0,1)
+ # A smooth start from standing, and at the end the very speed of the rules.
+ var there:float=h.FAR+h.pace()*ON_TIME
+ var end:=row_of(there)
+ var speed:float=(end-row_of(there-h.pace()*.01))/.01*span
+ var row:=DEEP_ROW*(2*u*u*u-3*u*u+1)+end*(3*u*u-2*u*u*u)+speed*(u*u*u-u*u)
+ var sunk:=maxf(0,MOUTH_ROW-row)
+ aside=sunk/(MOUTH_ROW-VANISH_ROW)
+ ahead=Vector4(line_of(row+sunk),lerpf(FITS,1,smoothstep(MOUTH_ROW,end,row)),sunk/(45*(.56+(row+sunk-480)*.0017957)),smoothstep(MOUTH_ROW-4,MOUTH_ROW+22,row))
+
+# For the painting of the fortress: where across the road its fire burns, and how bright.
+func fire(h:Hazards,now:float)->Vector2:
+ if h==null or not h.train or not h.active(now) or train==null: return Vector2.ZERO
+ return Vector2(train.position.x*ahead.y+root.position.x,(1-ahead.w)*smoothstep(0,.5,now-h.born))
 
 var riding:Hazards
 func rolling_stock(h:Hazards,_st:SurfaceTool,beams:SurfaceTool):
@@ -157,11 +207,18 @@ func sync(h:Hazards,now:float,here:float):
   part.set_shader_parameter("clock",now)
   part.set_shader_parameter("rise",up)
   part.set_shader_parameter("here",1000.0 if h.train else here)
- root.position.z=h.front(now)
+ root.position=Vector3(0,0,h.front(now))
+ root.scale=Vector3.ONE
+ if h.train:
+  set_out(h,now)
+  # What is still inside the tunnel is pressed flat behind the opening.
+  var mouth:=line_of(MOUTH_ROW)-3
+  root.position=Vector3(-metres(362 if h.side>0 else 178)*ahead.y*aside,ahead.z,ahead.x)
+  root.scale=Vector3(ahead.y,ahead.y,ahead.y*clampf((ahead.x-mouth)/(h.TRAIN_LONG*ahead.y),.04,1))
  if train:
   train.visible=h.train
   if h.train:
-   var out:=smoothstep(-88,-70,root.position.z)
+   var out:=ahead.w
    # The engine shakes the whole train, the wagon sways behind it.
    train.position.y=.05*absf(sin(now*41))
    for k in steel.size():

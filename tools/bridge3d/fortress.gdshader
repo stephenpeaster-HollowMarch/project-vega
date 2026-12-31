@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
 uniform sampler2D paint : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
 uniform float alarm; // 0 to 1: something worse than raiders is on its way
+uniform vec2 furnace; // where in the tunnel the war train stands (-1 to 1), how bright its fire
 varying vec3 lamp;
 varying vec3 hue;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -30,6 +31,10 @@ void fragment() {
  float run = pow(0.5 + 0.5 * sin(clock * (3.2 + 5.0 * alarm) - deep * 9.0), 3.0);
  c.rgb += vec3(1.0, 0.26, 0.14) * red * inside * (run * 0.9 - 0.15);
  c.rgb += vec3(0.85, 0.10, 0.05) * inside * (0.05 + 0.03 * sin(clock * 2.1) + alarm * (0.22 + 0.16 * sin(clock * 11.0))) * (1.0 - 0.5 * deep);
+ // The war train under steam: its furnace lights the walls around it.
+ vec2 off = vec2(mouth.x - furnace.x, (mouth.y + 0.30) * 0.85);
+ float blaze = furnace.y * inside * exp(-dot(off, off) * 3.2) * (0.84 + 0.16 * sin(clock * 23.0));
+ c.rgb += (c.rgb * vec3(2.6, 1.5, 0.7) + vec3(0.42, 0.15, 0.02)) * blaze;
  // Beacons on the masts blink.
  float mast = red * (1.0 - inside) * step(UV.y, 0.30);
  c.rgb += vec3(1.0, 0.25, 0.15) * mast * step(0.5, fract(clock * 0.8));

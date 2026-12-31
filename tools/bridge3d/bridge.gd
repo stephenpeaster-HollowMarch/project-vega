@@ -1223,7 +1223,8 @@ func mark_way(b:Battle):
  var h=b.obstacle
  if not h.train: return
  var near:=Battle.depth(row)+5
- var head:=maxf(h.front(b.time),-58.0)
+ barrier.set_out(h,b.time)
+ var head:=maxf(barrier.ahead.x,-58.0)
  if near-head<3: return
  var busy:float=-(h.way(b.time,0)-270)*STRAFE
  danger.add(Vector3(busy,0,(head+near)*.5),Vector2(5.0,(near-head)*.5),clampf((b.time-h.born)/4.5,.05,1),true,b.time)
@@ -2391,9 +2392,11 @@ const FORT_TALL:=532.0/1152
 const FORT_SILL:=.9345 # how far down the painting its threshold lies
 const FORT_MOUTH:=.2425 # share of the painting that is the opening
 var fortress:=ShaderMaterial.new()
+var fort_half:=1.0 # half as wide as its opening, in metres
 func fort():
  var u:=1.0/(SCALE*(ZOOM-255*SLOPE))
  var wide:=half_width(225)*2*u*1.06/FORT_MOUTH
+ fort_half=wide*FORT_MOUTH*.5
  var quad:=QuadMesh.new()
  quad.size=Vector2(wide,wide*FORT_TALL)
  fortress.shader=preload("res://stage/fortress.gdshader")
@@ -2409,7 +2412,9 @@ func light_fort(b:Battle):
  for foe in b.foes.active:
   if foe.kind==Battle.Foes.Kind.RUNNER: alarm=maxf(alarm,1-smoothstep(1.1,1.9,b.time-foe.born))
  fortress.set_shader_parameter("clock",fposmod(b.time,600.0))
- fortress.set_shader_parameter("alarm",clampf(alarm,0,1))
+ var fire:Vector2=barrier.fire(b.obstacle,b.time)
+ fortress.set_shader_parameter("furnace",Vector2(fire.x/fort_half,fire.y))
+ fortress.set_shader_parameter("alarm",clampf(maxf(alarm,fire.y*.6),0,1))
 
 func beam(st:SurfaceTool,x:float,y:float,x2:float,y2:float,w:float,h:float,c:Color):
  var a:=world(x,y)
