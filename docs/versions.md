@@ -3,7 +3,7 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
-## NEXT UPDATE (not live yet)
+## December 31, 2:28 AM
 - The big duel with the Dreadnought: he charges, you tap the glowing rings on him. Hit them all and his shield bursts for good. Miss one and he rams your soldiers, which costs a life.
 - Weapon canisters (fire, lightning, rockets) never cover her any more. They stand on the road, and she is in front of them when they lie farther up.
 - When a canister lies straight ahead of her, it jumps into her hands. No need to step onto it.
