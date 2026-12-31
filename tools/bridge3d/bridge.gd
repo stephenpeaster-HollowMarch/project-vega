@@ -1364,8 +1364,11 @@ func ally_center(i:int)->float:
  var middle:float=last_x if last_formation==null else last_formation.centers[mini(i/6,3)]
  return (middle-270)*STRAFE
 
+# Slot offsets depend only on the soldier index. Centers still follow the formation.
+var ally_slots:=PackedVector2Array(range(ALLIES_SHOWN).map(ally_slot))
+
 func ally_place(i:int)->Vector3:
- var slot:=ally_slot(i)
+ var slot:=ally_slots[i]
  var center:=ally_center(i)
  # Close ranks beside the rail instead of walking over it.
  var room:=ROAD_HALF+BELT_WIDTH-1.1-center*signf(slot.x)
@@ -1403,9 +1406,9 @@ var ally_order:=range(ALLIES_SHOWN)
 # How much a soldier is in a marked danger zone, or hides it from the player by
 # standing between it and the lens. From 0 to 1.
 const HIDES:=15.0 # metres of road a soldier covers up the screen
-func endangered(at:Vector3)->float:
+func endangered(at:Vector3,sources:Array)->float:
  var most:=0.0
- for source in [siege.covers,danger.covers]:
+ for source in sources:
   for zone in source:
    var ahead:float=at.z-zone[0].z
    var way:=Vector2(maxf(0,absf(at.x-zone[0].x)-.7)/zone[1].x,maxf(0,ahead-HIDES if ahead>0 else -ahead)/zone[1].y)
@@ -1477,6 +1480,9 @@ func sync_allies(b:Battle,formation,t:float):
  var count:=mini(b.recruits,ALLIES_SHOWN)
  allies.visible_instance_count=count
  if count==0: return
+ var hero_x:=hero.position.x
+ var hazards:bool=not (siege.covers.is_empty() and danger.covers.is_empty() and siege.paths.is_empty())
+ var sources:=[siege.covers,danger.covers] if hazards else []
  var packed:PackedFloat32Array=buffers[1]
  var base:=0
  for i in ally_order:
@@ -1493,8 +1499,9 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+13]=fposmod(formation.stride[rank]+hurry[i]*t*1.7+i*.37+t*.035*sin(i*7.31),1.0)
   packed[base+14]=i+64*int(heavies.kinds.get(i,0))
   # Allies may crowd the commander. Anyone in front of her turns see-through.
-  packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero.position.x)))
-  packed[base+15]=minf(maxf(packed[base+15],.34),1-.42*endangered(pos))
+  packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero_x)))
+  var risk:=endangered(pos,sources) if hazards else 0.0
+  packed[base+15]=minf(maxf(packed[base+15],.34),1-.42*risk)
   if fallen.has(i):
    var back:float=(t-fallen[i])/.25
    # Still on his feet until it reaches him, gone while he is in the air.
