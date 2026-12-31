@@ -1,0 +1,53 @@
+{
+ "scene": "the blue soldier from behind, a reference",
+ "purpose": "reference",
+ "his_yes": "We'll need to include references for the Blue Soldiers",
+ "method": "rifle hidden in front of his body, one arm changed",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "soldier",
+   "state": "",
+   "side": "back"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/back-try1.jpg",
+   "take": "everything except the right arm and the rifle",
+   "ignore": "the rifle and the arm that holds it"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "rifle",
+   "carried_by": "both hands in front of his chest, not seen from behind",
+   "touches": "cannot be seen",
+   "points": "away from us",
+   "in_front": "his whole body covers it",
+   "behind": "not seen"
+  }
+ ],
+ "look": [
+  {
+   "what": "head, shoulders, rifle",
+   "picture": [
+    0.1,
+    0.02,
+    0.9,
+    0.5
+   ],
+   "view": "art/characters/soldier/ref-front.jpg",
+   "there": [
+    0.02,
+    0.02,
+    0.98,
+    0.5
+   ]
+  }
+ ],
+ "set": [
+  "art/characters/soldier/ref-front.jpg"
+ ],
+ "prompt": "Change only ONE thing in this picture: his rifle and the arm that holds it, at the right of the picture. Take the rifle away completely, and the hand on it. The rifle he holds is now in front of his chest, pointing straight away from us, so his own body hides all of it: no part of a rifle is seen anywhere. His right arm, at the right of the picture, is now bent exactly like his left arm at the left of the picture, as its mirror image: big round blue shoulder plate with the grey screw, blue upper arm hanging down, dark grey elbow joint, and the blue forearm reaching forward in front of his body, where it is hidden. Both arms look alike, one at each side. Behind the place where the rifle was there is only the plain light grey background.\n\nEverything else stays exactly as it is, line for line: the helmet with two pointed horns seen from behind, the blue back plates in a V, the dark grey waist, the hips, both legs, the boots, his size and place, the light. Hand drawn cartoon, cel shaded, bold dark ink outlines, flat steps of colour. One robot soldier, two arms, two legs. No weapon to be seen, no text."
+}
