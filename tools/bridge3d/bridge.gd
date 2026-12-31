@@ -684,7 +684,7 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
     shelf_positions[2*i+side]=at
     if item.broken_at>freed_at:
      freed=maxf(freed,item.broken_at)
-     joiners.free_all(item.broken_at,at,1 if lane==2 else -1,16 if item.effect==Battle.Conveyor.DOUBLE else item.effect)
+     for one in joiners.free_all(item.broken_at,at,1 if lane==2 else -1,item.gave,item.stood,ALLIES_SHOWN): coming[one[0]]=one[1]
     continue
    var pos:=world(supply_x(lane,row),row)+Vector3.UP*(.1-3.9*(1-lift))
    if stock_goods:
@@ -1419,9 +1419,30 @@ const HIT_SHEET:=preload("res://stage/allies_hit.png")
 # A thrown soldier leaves a gap until the next in line steps up.
 const REFILL:=.62
 var fallen:Dictionary={}
+# Nobody appears in the ranks (Stephen, December 31). A place stays empty until the
+# soldier from the pack has run there. Whoever joins without a pack runs up from behind.
+var coming:Dictionary={} # place: when he is there
+var rising:Dictionary={} # place: when he set out
+const CATCH_UP:=.85
+var squad_seen:=-1
+var squad_time:=0.0
+var squad_of
+func absent(i:int)->bool: return coming.has(i) or rising.has(i)
+func newcomers(b:Battle,t:float):
+ if b!=squad_of or t<squad_time:
+  coming.clear()
+  rising.clear()
+  squad_seen=b.recruits
+  squad_of=b
+ squad_time=t
+ for i in range(maxi(0,squad_seen),mini(b.recruits,ALLIES_SHOWN)):
+  if not coming.has(i): rising[i]=t+.05*(i-squad_seen)
+ for book in [coming,rising]: for i in book.keys(): if i>=b.recruits: book.erase(i)
+ squad_seen=b.recruits
 func ally_spots(squad:int)->Array:
  var spots:=[]
  for i in mini(squad,ALLIES_SHOWN):
+  if absent(i): continue
   var place:=ally_place(i)
   var feet:=on_glass(place)
   if feet.x<-20 or feet.x>560: continue
@@ -1515,6 +1536,7 @@ func sync_allies(b:Battle,formation,t:float):
  last_formation=formation
  if not heavies: heavies=Heavies.new(self)
  heavies.muster(b)
+ newcomers(b,t)
  var count:=mini(b.recruits,ALLIES_SHOWN)
  allies.visible_instance_count=count
  if count==0: return
@@ -1527,19 +1549,30 @@ func sync_allies(b:Battle,formation,t:float):
   if i>=count: continue
   var rank:=mini(i/6,3)
   var pos:=ally_place(i)+shoved[i]
+  var here:=1.0
+  var hurried:=0.0
+  if coming.has(i):
+   here=clampf((t-coming[i]+.08)/.14,0,1)
+   if here>=1: coming.erase(i)
+  elif rising.has(i):
+   var run:float=clampf((t-rising[i])/CATCH_UP,0,1)
+   here=float(t>=rising[i])
+   hurried=1-smoothstep(.8,1,run)
+   pos.z+=9.5*(1-run*(2-run))
+   if run>=1: rising.erase(i)
   packed[base]=ALLY_CELL*CELL_WIDTH
   packed[base+5]=ALLY_CELL
   packed[base+10]=ALLY_CELL
   packed[base+3]=pos.x
   packed[base+7]=pos.y
   packed[base+11]=pos.z
-  packed[base+12]=maxf(formation.jogging[rank],hurry[i])
-  packed[base+13]=fposmod(formation.stride[rank]+hurry[i]*t*1.7+i*.37+t*.035*sin(i*7.31),1.0)
+  packed[base+12]=maxf(formation.jogging[rank],maxf(hurry[i],hurried))
+  packed[base+13]=fposmod(formation.stride[rank]+maxf(hurry[i],hurried)*t*1.7+i*.37+t*.035*sin(i*7.31),1.0)
   packed[base+14]=i+64*int(heavies.kinds.get(i,0))
   # Allies may crowd the commander. Anyone in front of her turns see-through.
   packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero_x)))
   var risk:=endangered(pos,sources) if hazards else 0.0
-  packed[base+15]=minf(maxf(packed[base+15],.34),1-.42*risk)
+  packed[base+15]=minf(maxf(packed[base+15],.34),1-.42*risk)*here
   if fallen.has(i):
    var back:float=(t-fallen[i])/.25
    # Still on his feet until it reaches him, gone while he is in the air.
@@ -2393,13 +2426,13 @@ func sync(b:Battle,x:float,formation):
  # The battle clock stops when she falls. The wreckage still settles.
  if fallen_for>0: wrecks.paint.set_shader_parameter("clock",t+fallen_for)
  sync_swarm(b)
- sync_allies(b,formation,t)
  var drain:=0.0
  if b.full(): drain=t-formation.belt_stop if formation.belt_stop>=0 else INF
  show_goods=b.fierce
  find_target(b)
  scroll_supplies(t,drain,b.belt)
- joiners.sync(t,ally_place,b.recruits)
+ sync_allies(b,formation,t)
+ joiners.sync(t,ally_place)
  mark_dangers(b)
  # In a boss fight the floor says it plainly: green is safe, red is not.
  var marks:=[]

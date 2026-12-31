@@ -49,7 +49,7 @@ func capture(b,x:float,scene):
  for n in bursts:
   for k in guns:
    var i:=(k*5+last_shot*3+n*7)%shown
-   add(b,scene,scene.ally_muzzle_world(i),hashed(serial,1.0)*beat*.9,plasma,false)
+   if not scene.absent(i%scene.ALLIES_SHOWN): add(b,scene,scene.ally_muzzle_world(i),hashed(serial,1.0)*beat*.9,plasma,false)
 
 func add(b,scene,muzzle:Vector3,delay:float,plasma:bool,lead:bool):
  serial+=1

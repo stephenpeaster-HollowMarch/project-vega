@@ -1082,7 +1082,7 @@ func shake_at(seconds:float)->Vector2:
  var slam:float=seconds-marked_at-MARK_FALL
  trauma=maxf(trauma,maxf(slams.force(seconds),knock.force(seconds)))
  # A trap she shot shakes the picture a little (Stephen, December 31).
- var sting:=seconds-knock.stung_at
+ var sting:float=seconds-knock.stung_at
  if sting>=0 and sting<.42: trauma=maxf(trauma,.72*(1-sting/.42))
  if slam>=0 and slam<.45: trauma=maxf(trauma,.95*(1-slam/.45))
  for hit in [[b.last_strike,.55,1.0 if b.last_dodge!=b.last_strike else .35],[b.boss_at+.72 if b.boss>0 and (not b.fierce or b.go_soon) else -10.0,.6,.85],[jolted_at,.28,.42]]:
@@ -1178,7 +1178,7 @@ func run_tip()->String:
 func shoot_spot():
  var to:Vector2=battlefield.spot_on_glass(b.last_spot)
  var from:=[battlefield.muzzle_world(x,b.hero)]
- for k in mini(b.recruits,4): from.append(battlefield.ally_muzzle_world(k))
+ for k in mini(b.recruits,4): if not battlefield.absent(k): from.append(battlefield.ally_muzzle_world(k))
  for k in from.size():
   reactions.gunfire.serial+=1
   var nyx:bool=b.hero==Battle.Hero.NYX

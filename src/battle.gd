@@ -1465,6 +1465,8 @@ func hit_pickup(damage:int):
   recruits=item.total(before,cap())
   if item.special>=0: heavies.join(self,item.special)
   gained=recruits-before
+  item.gave=gained # so many run to her, and the first takes the first free place
+  item.stood=before
   opened=fired_lane==2
   if opened: cache_number+=1
   if item.effect==Conveyor.HEAL:

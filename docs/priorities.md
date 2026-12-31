@@ -32,14 +32,11 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
        glass front and swing open (158, live 4:50 PM). The barricade slides in from both sides (159, live 4:50 PM).
        Looked at and fine: runners. Still to look at: hornets, supplies far away on the belts, special soldiers. Anything odd goes to him
        as a picture and a question first, nothing is rebuilt on suspicion.
-NEXT, before 5, the cabinet, all in one go:
-       [~] **The joystick copies every tap on the cabinet screen** (160), built and tested, goes live with the next update.
-       [~] **Gear on the main screen opens the settings** (161), his yes, next update.
-       [~] **Subtle light and reflections on the glass** (162), his yes, next update.
-       [~] **Quiet sound of a busy arcade** (163), his yes, next update.
+NEXT, before 5, his wishes of this afternoon:
+       [x] Cabinet: joystick, gear and settings, glass, arcade sound (160 to 163), live 5:16 PM.
+       [x] Trap: clear losses, red edges (167), live 5:16 PM. The little camera shake follows with the next update.
        [ ] **The first soldiers run to her before they stand in the squad** (164, 165), for every pack, as many runners as
            the number on it. He wants to see a video of small packs and of 40.
-       [ ] **A trap you shot: the lost troops much clearer, red vignette, no life lost** (167).
        [ ] **The hard rock edges beside the tunnel** (166): ideas with pictures, then we discuss.
        [ ] **Boss 1 after his shield breaks: harder, and the way into the QTE** (168): more and faster melee, less damage while he
            cannot attack, three or more shield charges first, each harder to dodge, the last one impossible and that is the QTE.
@@ -47,6 +44,7 @@ NEXT, before 5, the cabinet, all in one go:
            With 170: after a won QTE he is knocked back and kneels like at the end of the film, then melee hard and fast. The sweep
            from left to right: sharp (he looked blurred) and fluid.
        [ ] **Walking through the reward gate** (169): normal before it, behind the glass she and the troops are seen in the light of its color.
+       [ ] **Level or boss music goes on in every film and in the QTE** (171), softer while somebody speaks.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
        again on his next run. Codex finds the causes, I fix.
@@ -82,6 +80,7 @@ Codex: gate opening again on the mended state, then the 33 ms rule with its test
 Muse: entrances of flying bosses, what tells one boss song from another (3).
 
 ## Done, newest first
+- December 31, 5:16 PM: cabinet (160 to 163), trap (167).
 - December 31, 4:50 PM: laser gates (157), power gates (158) and barricade (159) arrive believably.
 - December 31, 4:04 PM: the war train waits inside the tunnel (156).
 - December 31, 3:03 PM: a song for every boss (150), no freeze when a song starts (101).

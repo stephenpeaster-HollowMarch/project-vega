@@ -3,6 +3,13 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 5:16 PM
+- A gear on the main screen opens the settings: difficulty, cutscenes, shake, volume of music and effects, and the songs of the fights.
+- The joystick of the cabinet moves with every tap on its screen, in every menu.
+- The glass of the cabinet is alive: neon, a glare and the machines across the aisle move in it, now and then somebody walks past.
+- A quiet, busy arcade behind the menu music.
+- A trap you shoot says clearly what it cost: a big red number, TROOPS LOST, and red edges. Your life stays full.
+
 ## December 31, 4:50 PM
 - The laser gates no longer grow out of the road. They roll out of the tunnel folded together, drive apart, then the lasers come on. Behind you they sink as before.
 - The power gates no longer appear out of nowhere. They roll out of the tunnel as one glass front, the side gates swing open over the belts, then light and prices come on one after the other.

@@ -38,6 +38,9 @@ class Pickup:
  var lap:=-1
  var hit_at:=-10.0
  var broken_at:=-10.0
+ # What it brought and how many stood in the squad before, only for show.
+ var gave:=0
+ var stood:=0
 
  # Five cuts of gem. A better one pays far more and takes longer to break.
  func tier()->int:

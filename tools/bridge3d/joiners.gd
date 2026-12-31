@@ -1,9 +1,12 @@
 extends RefCounted
 
 # Soldiers who burst out of a broken cage, jump off the belt and run back to
-# the squad. Only for show: the head count changed the moment the cage broke.
-const MOST:=48
-const PARTY:=12 # the most that leave one cage
+# the squad: as many as the number on it (Stephen, December 31). The head count changed
+# the moment the cage broke, but nobody stands in the ranks before he has run there.
+const MOST:=96
+const PARTY:=40 # the most that leave one cage
+const RUN:=1.12 # seconds to the squad
+const STREAM:=1.25 # a big pack takes no longer than this to empty
 const TALL:=4.88
 var runners:=[] # [born, from, slot, side, seed]
 var batch:=MultiMesh.new()
@@ -27,13 +30,23 @@ func _init(parent:Node3D,quad:ArrayMesh):
  node.custom_aabb=AABB(Vector3(-40,-2,-120),Vector3(80,30,150))
  parent.add_child(node)
 
-func free_all(now:float,from:Vector3,side:int,count:int):
- for k in mini(count,PARTY):
+# first: the first free place in the ranks. Returns [place, when he gets there].
+func free_all(now:float,from:Vector3,side:int,count:int,first:int,places:int)->Array:
+ var many:=mini(count,PARTY)
+ var gap:=minf(.055,STREAM/maxf(1,many))
+ var arrive:=[]
+ for k in many:
   if runners.size()>=MOST: runners.pop_front()
   var seed:=fposmod(now*13.7+k*.618,1.0)
-  runners.append([now+.05+k*.055,from+Vector3((seed-.5)*1.9,0,.9),int(seed*97)+k,side,seed])
+  var own:=first+k<places
+  var runner:=[now+.05+k*gap,from+Vector3((seed-.5)*1.9,0,.9+.9*fposmod(k*.382,1.0)*float(many>14)),first+k if own else (int(seed*97)+k)%places,side,seed]
+  runners.append(runner)
+  if own: arrive.append([runner[2],runner[0]+life(runner)])
+ # A pack larger than the party: the rest is there with the last of them.
+ for k in range(many,mini(count,places-first)): arrive.append([first+k,now+.05+many*gap+RUN])
+ return arrive
 
-func sync(now:float,place:Callable,crowd:int):
+func sync(now:float,place:Callable):
  if now<last: runners.clear()
  last=now
  runners=runners.filter(func(r): return now-r[0]<life(r))
@@ -43,7 +56,7 @@ func sync(now:float,place:Callable,crowd:int):
   var age:float=now-r[0]
   if age<0: continue
   var f:=age/life(r)
-  var goal:Vector3=place.call(r[2]%maxi(1,mini(crowd,24)))
+  var goal:Vector3=place.call(r[2])
   # Down off the belt first, then across the road to the ranks.
   var pos:Vector3=r[1].lerp(goal,pow(f,1.12))
   pos.x=lerpf(r[1].x,goal.x,smoothstep(0,.85,f))
@@ -67,4 +80,4 @@ func sync(now:float,place:Callable,crowd:int):
  batch.visible_instance_count=drawn.size()
  if not drawn.is_empty(): batch.buffer=data
 
-func life(r:Array)->float: return 1.05+.22*r[4]
+func life(_r:Array)->float: return RUN
