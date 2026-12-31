@@ -67,7 +67,7 @@ func hit(b,i:int)->bool:
  return true
 
 # Nothing else asks for her thumbs at the same time.
-func free(b)->bool: return b.boss<=0 and not b.aiming() and not b.bare() and b.obstacle_free() and b.time<b.boss_at-CLEAR
+func quiet(b)->bool: return b.boss<=0 and not b.aiming() and not b.bare() and b.obstacle_free() and b.time<b.boss_at-CLEAR
 
 func tick(b):
  if b.stage!=1 or b.boss>0:
@@ -86,7 +86,7 @@ func tick(b):
   return
  shot=[]
  if flights<TIMES and b.time>=due and b.time>=b.stage_from:
-  if free(b):
+  if quiet(b):
    begin(b)
    due=ends()+PAUSE
 
