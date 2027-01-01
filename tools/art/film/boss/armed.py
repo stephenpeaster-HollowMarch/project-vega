@@ -4,11 +4,16 @@ import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import finish,bake,numpy as np
 # Where he stands in each film and how large: frame, scale to the standing clip, the point under him. Between two marks he goes over evenly.
+WIDE=848 # of the films of December 31, night
 AT={'sc':[(17,1.465,239,688),(33,1.415,242.5,691),(38,1.415,242.5,691),(42,1.421,241.6,699.7)],'sb':[(0,1.416,260.3,684.4)],'sa':[(0,1.496,272.4,650.1)],
  'ws':[(0,1.637,359.4,455.8)],'wb':[(0,1.806,359.5,434.4)],'wsa':[(13,1.543,365,501),(24,1.541,368,479)],'wsc':[(20,1.637,364.3,473.5),(36,1.569,359.9,481.5)],'wbc':[(29,1.727,339.6,461.8),(47,1.613,360,471.5)],
  # Drawn anew by the film model from key pictures of one and the same figure (Stephen, December 31, 175: new art is always generated, never cut together):
  # sws the sweep with the shield, swb without it, knr kneeling and getting up.
  'sws':[(0,1.585,466.5,446.5)],'swb':[(0,1.585,466.5,446.5)],'knr':[(0,1.345,322,554)]}
+# And once more, each film now from his exact standing picture to the next finished drawing and back (kn/base.py, base2.py: 2688 wide,
+# feet at 1440,1400 and .915 of the sharp cut-out, for getting up 1400,1310 and .84): ra rb he gets up, va vb vc the sweep with the
+# shield, ua ub uc without it.
+for p,(k,x,y) in {**{n:(.915,1440,1400) for n in ('va','vb','vc','ua','ub','uc')},**{n:(.84,1400,1310) for n in ('ra','rb')}}.items(): AT[p]=[(0,1/(2*k*WIDE/2688),x*WIDE/2688,y*WIDE/2688)]
 class Src(dict):
     def at(self,p,i):
         if p not in AT: return dict.__getitem__(self,p)
