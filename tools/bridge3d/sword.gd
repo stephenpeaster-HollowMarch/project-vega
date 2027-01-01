@@ -345,7 +345,7 @@ func show(b,at:Vector3,tall:float):
 const TIP:=Vector2(-.287,-.07) # places on him, in his heights from the middle of his feet
 const PLANT:=Vector2(-.17,0)
 const DRAWN:=1.67 # seconds: he pulls the blade out of the road
-const STAMPS:=2.38 # his foot comes down (main.gd shakes the picture at the same moment)
+const STAMPS:=2.24 # his foot comes down (main.gd shakes the picture at the same moment)
 # The lunge lands: dust to both sides of his feet, low, never over the legs.
 func lunge_dust(b,_spot):
  var cycle=b.special
@@ -372,7 +372,7 @@ func kneel_dust(b,_spot):
   siege.puff(at_feet+Vector3(side*(.30+.03*(k%5))*tall,(.02+.015*(k%3))*tall,-.3),tall*(.10+.02*(k%3)),(now-k*.030)/.8,fposmod(k*.37,1.0))
  # The leg that lies on the road has its shadow under it, until he lifts it.
  siege.lay(road.call(Vector2(-.37,.088)),tall*.62,tall*.42,Color(-1,0,.55,0),Color(1,1,1,1-smoothstep(DRAWN+.1,DRAWN+.45,now)),.05)
- var spot:Vector3=road.call(TIP+Vector2(.004,.012))
+ var spot:Vector3=road.call(TIP+Vector2(.004,.034))
  var hot:=smoothstep(.1,.25,now)*(1-smoothstep(DRAWN,DRAWN+1.5,now))
  var left:=smoothstep(.1,.2,now)*(1-smoothstep(3.0,3.6,now))
  if left>.01: siege.lay(spot,tall*.19,tall*.30,siege.picture(siege.CRATER),Color(1,1,1,left),.05)

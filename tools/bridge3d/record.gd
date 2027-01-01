@@ -67,6 +67,8 @@ func run():
   if game.b.barracks.open(b) and game.pending_hire<0 and tick%30==0:
    var view=game.barracks_view
    press(game,(view.card(0) if b.barracks.pays(b,0) else view.GO).get_center())
+  # The chest waits for his tap, for ever (Stephen, 180).
+  if b.chest_age()>=b.CHEST_LANDS+1.0 and b.chest_age()<b.CHEST_OPENS and not game.pending_hurry and tick%20==0: press(game,Vector2(270,330))
   # The weak spots of the shield, half a second after each lights up.
   if b.open_spot()>=0 and b.sights-b.spot_from>.5: game.pending_spot=b.open_spot()
   if b.charge>=1: press(game,Vector2(440,905))

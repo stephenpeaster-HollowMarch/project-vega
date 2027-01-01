@@ -82,9 +82,14 @@ void fragment() {
    float a = clamp(max(m.r, max(m.g, m.b)), 0., 1.) * behind * .85;
    colour = colour * (1. - a) + m * behind * .85;
   }
-  // The surf of the sea film covers the painted one.
-  float shore = smoothstep(262., 300., p.y);
-  if (shore > 0.) colour = mix(colour, water(p, gx, gy), shore);
+  // The surf: the sharp painting stays, only what moves in the sea film is added to it. Right at the water the film takes over.
+  if (p.y > 250.) {
+   vec3 now = water(p, gx, gy);
+   vec2 q = clamp(vec2(p.x / PAINT.x, (p.y - sea_grid.z) / sea_grid.w), vec2(.002), vec2(.998));
+   vec3 still = textureGrad(sea_map, q / sea_grid.xy, gx * vec2(1. / (PAINT.x * sea_grid.x), 1. / (sea_grid.w * sea_grid.y)), gy * vec2(1. / (PAINT.x * sea_grid.x), 1. / (sea_grid.w * sea_grid.y))).rgb;
+   colour = clamp(colour + (now - still) * smoothstep(250., 262., p.y), 0., 1.);
+   colour = mix(colour, now, smoothstep(304., 316., p.y));
+  }
  }
  ALBEDO = colour;
 }

@@ -1059,7 +1059,7 @@ func hide_thrown():
   battlefield.fallen[body.slot]=body.at+battlefield.REFILL+.75
   if not body.place.is_finite(): body.place=battlefield.ally_place(body.slot)
 
-const RISES:=2.38 # seconds after the lost duel
+const RISES:=2.26 # seconds after the lost duel
 func mow():
  knock.mowing=b.swords() and b.special and b.special.kind=="sweep" and b.special_on
  knock.mow_from=b.mows().x

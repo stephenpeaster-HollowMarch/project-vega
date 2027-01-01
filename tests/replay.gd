@@ -41,6 +41,8 @@ func _init():
   b.showy=record.state.get("showy",false)
   b.keen=record.state.get("keen",false)
   b.straight=record.state.get("straight",false)
+  b.patient=record.state.get("patient",false)
+  b.fairer=record.state.get("fairer",false)
   b.taps_boss=record.state.get("taps_boss",false)
   b.slow=record.state.get("slow",false)
   b.late_gates=record.state.get("late_gates",false)
