@@ -1022,6 +1022,8 @@ func dreadnought()->ArrayMesh:
  skin.metallic_texture=null
  skin.roughness=.5
  skin.roughness_texture=null
+ # Drop the imported channel with the texture so the hull reuses the preloaded material shaders.
+ skin.roughness_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_RED
  skin.cull_mode=BaseMaterial3D.CULL_DISABLED
  skin.rim_enabled=true
  skin.rim=.4
