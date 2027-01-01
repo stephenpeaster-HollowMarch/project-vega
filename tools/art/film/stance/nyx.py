@@ -25,7 +25,10 @@ def trim(im,small,cx,floor):
     al=im[...,3]>0; idx=nd.distance_transform_edt(~al,return_distances=False,return_indices=True); rgb=im[...,:3][tuple(idx)]; z=round(1024*small)
     rgb=np.asarray(Image.fromarray(rgb).resize((z,z),Image.LANCZOS)); a=np.asarray(Image.fromarray(im[...,3]).resize((z,z),Image.LANCZOS)); ys=np.nonzero((a>6).any(1))[0]; xs=np.nonzero((a>6).any(0))[0]; x0,x1,y0,y1=max(0,xs[0]-3),xs[-1]+4,max(0,ys[0]-3),ys[-1]+4
     out=np.dstack([rgb,a])[y0:y1,x0:x1].copy(); out[...,:3][nd.distance_transform_edt(out[...,3]==0)>8]=0; return out,x0-cx*small,y0-floor*small
-def one(i): return trim(free(A+f'fall/{i:02d}.jpg'),TALL/(452*1.75),CX,FLOOR)
+# 08 came out a fifth too large: made smaller so that her boots stand as far apart as before and after it (350 film pixels, there 422), on the same spot
+LARGE={8:(350/422,254+(CX-250)*422/350,984)}
+def one(i):
+    k,cx,floor=LARGE.get(i,(1,CX,FLOOR)); return trim(free(A+f'fall/{i:02d}.jpg'),TALL/(452*1.75)*k,cx,floor)
 def stance():
     full,body=free(A+'stance/neutral.jpg'),free(A+'stance/body.jpg'); n,m=(np.asarray(Image.open(A+f'stance/{x}.jpg').convert('RGB')).astype(int) for x in ('neutral','body'))
     up=lambda x:np.asarray(Image.fromarray(x.astype('uint8')).resize((1024*Z,1024*Z),Image.BICUBIC)).astype(float); n,m=up(n),up(m); y,x=np.mgrid[0:1024*Z,0:1024*Z]/Z; side=(y<420)&((x<442)|(x>496))&((y<200)|(x<424)|(x>518)) # not the loose hair beside her ears
