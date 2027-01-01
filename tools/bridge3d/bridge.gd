@@ -2669,7 +2669,7 @@ var lingered:=0.0
 # pace and are exactly where they were when the battle goes on. Nobody runs on the spot, nobody is a statue.
 var held_back:=0.0
 var rejoiced:=-1.0
-const REJOICE:=1.83 # three pumps, and the rifle to the shoulder; when the battle goes on, everybody aims again
+const REJOICE:=1.91 # the last step, three pumps, and the rifle to the shoulder; when the battle goes on, everybody aims again
 var eager:=false # they run in to cheer: whoever is there already has his arm half up and does not aim first
 func rejoice():
  rejoiced=lingered+squad_time
