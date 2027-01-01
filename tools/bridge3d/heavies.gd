@@ -149,7 +149,6 @@ func fire(b:Battle,scene,t:float):
    var head:float=minf(far,4.0+far*age/FLY)
    var whole:=clampf(far*BOLT[0],5.0,40.0)
    var long:float=minf(whole,head)
-   put(Basis(along*long*1.06,side*BOLT[1]*2.5*lerpf(.45,1.0,long/whole),LENS),from+along*(head-long*.5)-LENS*.1,Color(4,0,0,1),Color(.75,1.2,1.3,.26))
    put(Basis(along*long,side*BOLT[1]*lerpf(.45,1.0,long/whole),LENS),from+along*(head-long*.5),Color(4+posmod(turn+floori(age*30),3),0,0,1))
    scene.lamps.extra.append([from+along*head,4.2,.55,Color(.35,.82,1),1.0])
   elif age<FLY+SPARK:
