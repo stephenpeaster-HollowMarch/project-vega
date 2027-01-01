@@ -3,7 +3,7 @@
  "purpose": "reference",
  "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
  "method": "drawn new from the approved design, with the hands and the bracket enlarged",
- "tries": 4,
+ "tries": 1,
  "subjects": [
   {
    "who": "back-mortar",
@@ -25,18 +25,22 @@
  ],
  "holds": [
   {
-   "what": "two metal rods of the harness",
-   "limb": "one fist each",
+   "thing": "two metal rods of the harness",
+   "carried_by": "one fist each",
    "touches": "closed around the brown grip at the lower end, at waist height",
-   "points": "straight up in front of the chest",
-   "front": "the fists and rods lie in front of the chest plate"
+   "angle": "rods straight up in front of the chest, forearms level, right angle at the elbow",
+   "points": "up to the front of the shoulders",
+   "in_front": "fists and rods lie in front of the chest plate and the straps",
+   "behind": "behind the rods the chest plate"
   },
   {
-   "what": "mortar tube",
-   "limb": "none, it is bolted to a bracket on his back",
+   "thing": "mortar tube",
+   "carried_by": "a bracket bolted to his back, no hand",
    "touches": "the bracket between the shoulder blades",
-   "points": "up, leaning over his right shoulder",
-   "front": "the helmet is in front of the tube from the front, the tube is in front of the back from behind"
+   "angle": "leans over the right shoulder",
+   "points": "mouth up",
+   "in_front": "from the front the helmet stands before the tube",
+   "behind": "from behind the back plate is behind the tube"
   }
  ],
  "look": [],
