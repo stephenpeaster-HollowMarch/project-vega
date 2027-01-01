@@ -10,7 +10,7 @@ from PIL import Image
 from scipy import ndimage as nd
 H=Path(__file__).resolve().parents[1]/'bridge3d'
 # clip: what stands in the json, does she touch the road all the time
-CLIPS={'vega_up':('up',True),'vega_fall':('fall',True),'vega_hop':('hop',False),'vega_run_right':('right',False),'vega_run_left':('left',False),'nyx_up':('up',True),'nyx_fall':('fall',True)}
+CLIPS={'vega_up':('up',True),'vega_fall':('fall',True),'vega_hop':('hop',False),'vega_run_right':('right',False),'vega_run_left':('left',False),'nyx_up':('up',True),'nyx_fall':('fall',True),'nyx_run':('run',False)}
 # limits in parts of her whole height (one part in a hundred is six pixels of a sheet)
 # (whoever lies on the road stretches toward us: for a low figure .08 instead of SINK)
 SLIDE,FLOAT,SINK,JUMP,MASS,SOFT,TINT=.012,.014,.030,.16,.24,.45,14.0

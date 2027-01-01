@@ -54,5 +54,35 @@ func run():
    nyx.risen=t
    assert(nyx.rise(t))
    t+=1.0/60
+  # Her run: row by row, every drawing inside its row, to the left the same drawing in the mirror, and the old film stays in the drawer.
+  var film_class=load("res://stage/film.gd")
+  var was:bool=film_class.nyx_runs
+  film_class.nyx_runs=true
+  var runner=film_class.new(home,"nyx")
+  var got:=0
+  while runner.fetch_piece():
+   got+=1
+   assert(runner.rows.size()==got and got<8)
+  assert(got==runner.her_run().rows.size() and runner.her_run().run.size()==11 and runner.her_run().heads.size()==11)
+  if OS.get_cmdline_user_args().has("plant"): runner.her_run().run[4][2]+=2048 # a planted fault: this has to be found
+  for pick in 11:
+   var boxes:=[]
+   for mirrored in [false,true]:
+    var cut:Array=runner.her_run().run[pick]
+    runner.lay("run",runner.her_run(),cut,mirrored)
+    var r:Vector4=runner.paint.get_shader_parameter("rect")
+    var tex:Texture2D=runner.paint.get_shader_parameter("sheet")
+    assert(minf(r.x,r.x+r.z)>=0 and maxf(r.x,r.x+r.z)<=1.0001 and r.y>=0 and r.y+r.w<=1.0001,"drawing %d outside its row"%pick)
+    assert(absf(r.w*tex.get_height()-cut[3])<.01 and absf(absf(r.z)*tex.get_width()-cut[2])<.01)
+    boxes.append(runner.paint.get_shader_parameter("box"))
+   assert(absf(boxes[0].x+boxes[1].x+boxes[0].z)<.001 and boxes[0].y==boxes[1].y)
+  for state in ["right_in","right","right_out","left_in","left","left_out"]:
+   runner.enter(state)
+   while runner.since<1.3:
+    assert(runner.run_on(runner.since,0))
+    assert(absf(runner.paint.get_shader_parameter("sway").x)<.12)
+    runner.since+=1.0/60
+  assert(runner.sheets.is_empty())
+  film_class.nyx_runs=was
  print("Vega's pieces passed ",many)
  quit()

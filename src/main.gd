@@ -793,7 +793,8 @@ func _process(_dt):
   piece_wait+=_dt
   if piece_wait>.30 and battlefield.warm_frames<0:
    piece_wait=0
-   if (arcade.hero!=0 or not battlefield.film.fetch_piece()) and battlefield.alive: battlefield.wake_world()
+   var hers:RefCounted=battlefield.film if arcade.hero==0 else battlefield.nyx_film
+   if (hers==null or not hers.fetch_piece()) and battlefield.alive: battlefield.wake_world()
  # While the countdown runs, the drawings of her getting up come in the same way.
  if arcade.goes_on and arcade.show==arcade.Show.CONTINUE and in_3d():
   battlefield.warming_rise=true
