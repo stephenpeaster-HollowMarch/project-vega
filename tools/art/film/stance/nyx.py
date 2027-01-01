@@ -40,7 +40,7 @@ def stance():
     json.dump(J,open(P+'nyx_stance.json','w')); print('stance',J)
 # Getting up: kneeling she lies exactly where her fall ends. From the crouch on every drawing is laid so that her left boot stands
 # on its spot (on the film she drifts eighty pixels), and made as large as the distance of her boots says.
-UP=[16,20,24,28,34,38,40,42,48,52,60,62,65,78,80,82,84,86,88,90,94,100,102,103]
+UP=[16,20,24,28,34,38,40,42,48,52,60,62,65,78,80,82,84,86,88,90,92,94,100,102,103]
 def boots(path):
     a=np.asarray(Image.open(path).convert('RGB').resize((1024,1024))).astype(int); m=~((a[...,1]>a[...,0]+50)&(a[...,1]>a[...,2]+50))&(a.max(2)<110); low=np.array([np.nonzero(m[:,x])[0].max() if m[:,x].any() else 0 for x in range(1024)])
     xs=[x for x in range(200,720) if low[x]>885]; return xs[0],max(x for x in xs if x<700),int(max(low[xs[0]:xs[0]+50]))
