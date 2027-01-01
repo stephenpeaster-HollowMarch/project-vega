@@ -223,6 +223,10 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
  if not struck(now) and now-at>=0 and now-at<1.2 and direct and not mowing: draw_blast(canvas,now-at)
  for body in bodies:
   var t:float=now-body.at
+  if t<0 and t>-.4 and world and body.place.is_finite():
+   # His place in the squad is empty already, and he is only torn off in a moment: until then he stands here.
+   world.body(body.from,.5*body.tall,body.tall*BODY,0,Rect2(Vector2(1%8,(body.id%2)*2)*CELL,Vector2.ONE*CELL),Color(.88,.88,.90,.8),0.0)
+   continue
   if t<0 or t>=BODY_LIFE: continue
   var frozen:=hold>0 and t<.05
   var fly:=clampf(t/body.flight,0,1)

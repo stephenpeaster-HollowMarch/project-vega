@@ -103,7 +103,7 @@ var special_end:=-10.0
 # A breath between two attacks, so only one danger is ever on the road.
 const LULL:=1.2
 var lull:=0.0
-const UPRIGHT:={"chop":.95,"sweep":1.14,"charge":.9} # seconds after a keen blow until he stands again
+const UPRIGHT:={"chop":1.04,"sweep":1.14,"charge":.9} # seconds after a keen blow until he stands again
 var coming:=false
 var drone_down:=-10.0
 

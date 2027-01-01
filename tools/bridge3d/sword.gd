@@ -51,6 +51,9 @@ const LEAP:=.24 # seconds of the lunge that goes with the sweep
 const BACKS:=1.30 # when he leaps back, on the clock of step()
 const HEAVY:=.45 # seconds after a blow at its own speed, then QUICK
 const QUICK:=2.3
+const BENT:=.30 # seconds the blade is seen in the road after a chop
+const RISES_FROM:=60.5/24 # where in the film of the chop he starts to come up
+const RISES_TO:=70.0/24 # and where he stands
 var rate:=1.0 # how fast the film has to run now
 var over:=0.0
 var edge:=MeshInstance3D.new()
@@ -224,10 +227,22 @@ func plain_choice(b)->Array:
   else:
    if lands and cycle.kind=="chop": since=maxf(0,since-STILL.chop)
    # The blow is seen in full, then he is up again at twice the speed.
-   if b.keen and since>HEAVY:
-    # Out of the deep bend of the chop he has to be up before the next blow may begin (UPRIGHT in battle.gd).
-    rate=QUICK if cycle.kind!="chop" else 3.3
-    since=HEAVY+(since-HEAVY)*rate
+   if b.keen and cycle.kind=="chop":
+    # The film rests in the bend for seventeen pictures and rises in three. So: quickly through the rest, which
+    # nobody can see, and the rise at its own pace. He is up before the next blow may begin (UPRIGHT in battle.gd).
+    if since>BENT:
+     var rest:float=(RISES_FROM-blow_of("chop")-BENT)/3.3
+     var into:float=since-BENT
+     if into<rest:
+      rate=3.3
+      since=BENT+into*3.3
+     else:
+      var up:float=(RISES_TO-RISES_FROM)/1.25
+      rate=1.25 if into-rest<up else QUICK
+      since=RISES_FROM-blow_of("chop")+minf(into-rest,up)*1.25+maxf(0,into-rest-up)*QUICK
+   elif b.keen and since>HEAVY:
+    since=HEAVY+(since-HEAVY)*QUICK
+    rate=QUICK
    if blow_of(cycle.kind)+since<length(cycle.kind)-.06: return [cycle.kind,blow_of(cycle.kind)+since]
  return ["charge" if b.boss_y<Battle.LINE-1 and gone>Battle.DOWN_TIME+Battle.WALKS_AFTER else "wait",-1.0]
 
@@ -333,7 +348,7 @@ func show(b,at:Vector3,tall:float):
  var c:Dictionary=clips[shown]
  # His soles thin out only while the dust of the blow really lies there, never before it.
  var struck:float=b.time-b.special_at
- var dusty:float=smoothstep(.0,.08,struck)*(1-smoothstep(.9,1.3,struck)) if lands and strikes(shown,"chop") and not b.special_on else 0.0
+ var dusty:float=smoothstep(.0,.08,struck)*(1-smoothstep(.9,1.3,struck)) if lands and strikes(shown,"chop") and not b.special_on and not b.keen else 0.0
  paint.set_shader_parameter("dust",dusty)
  paint.set_shader_parameter("hop",hop*tall)
  paint.set_shader_parameter("box",Vector4(c.left*tall,(c.top-c.high)*tall,c.wide*tall,c.high*tall))
