@@ -202,6 +202,7 @@ Notes written inside the game are in the page's list "notes" (NOT "comments"). L
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).
 
 ## Done lately
+- Boss cheer timing. Warm the sheet below 15% on the last health bar and keep it through the knockout. A hit that skips the threshold loads at victory. Check combat pacing on device before integrating, since synchronous loading still costs a frame or more on software WebGL.
 - Continue memory. Load the squad cheer sheet on demand or after the countdown warms the rise rows. Keep it through landings and victory cheers. Release both squad material bindings when idle and discard warmed rows on timeout as well as after recovery. Repeat checks with both heroes, including hidden gate rows.
 - The Thresher's big set: two real saw blades roll down two lanes, the furnace sets half the deck on fire, and he charges down a lane, rams the road and walks back.
 - Hive Queen's big set: she dives on her own shadow, rains acid that stays on the road, and sends laser drones that can be shot down. Filmed effects, green light on everybody near them.

@@ -1798,6 +1798,15 @@ var rows_ink:ShaderMaterial
 var warming_rise:=false
 var cheering:=false
 var party_bound:=false
+func near_victory(b:Battle)->bool:
+ if not b.fierce: return false
+ if b.result!="": return b.result=="Bridge secured"
+ # Hold through the knockout until the first cheer, including a one-hit finish.
+ if b.stage>0 and b.time-b.cleared_at<=Knockout.DONE: return true
+ if b.boss<=0 or b.boss>=b.boss_max*.15: return false
+ # His first health bar ends in a second wind, without a celebration.
+ return b.stage!=0 or not b.second_wind or b.swords()
+
 func bind_party(needed:bool):
  if party_bound==needed: return
  party_bound=needed
@@ -2726,7 +2735,7 @@ func sync(b:Battle,x:float,formation):
   eager=false
   joy=-1.0
  cheering=getting_up or still_proud or joy>=0
- bind_party(cheering or (warming_rise and party_bound))
+ bind_party(cheering or (warming_rise and party_bound) or near_victory(b))
  support.set_shader_parameter("glee",proud if still_proud else joy)
  support.set_shader_parameter("glee_end",1e6 if after==2 else REJOICE if joy>=0 else GLEE)
  support.set_shader_parameter("surge",surge)
