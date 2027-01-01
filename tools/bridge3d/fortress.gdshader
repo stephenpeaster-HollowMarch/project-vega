@@ -36,9 +36,15 @@ void fragment() {
   vec4 sea = texture(paint, UV + drift);
   float sea_wet = smoothstep(0.02, 0.12, sea.b - sea.r) + smoothstep(0.62, 0.86, min(sea.r, min(sea.g, sea.b)));
   c = mix(c, sea, clamp(min(wet, sea_wet), 0.0, 1.0) * shore);
-  float reach = 0.010 + 0.012 * (0.5 + 0.5 * sin(UV.x * 61.0 - clock * 1.5 + 1.2));
-  float climb = max(foam_at(UV + vec2(0.001 * chop, reach)), foam_at(UV + vec2(-0.002, reach * 0.55))) * (0.55 + 0.45 * cloud(vec2(UV.x * 260.0, UV.y * 210.0 - clock * 1.7)));
-  c.rgb = mix(c.rgb, vec3(0.90, 0.97, 1.0), climb * 0.62 * shore * (0.4 + 0.6 * (0.5 + 0.5 * swell)) * c.a);
+  // Every few seconds a wave strikes: the spray shoots up the stone, hangs and falls back.
+  float beat = UV.x * 9.0 + sin(UV.x * 23.0) * 1.3 - clock * 0.42;
+  float hit = fract(beat), high = smoothstep(0.0, 0.16, hit) * pow(1.0 - hit, 1.6);
+  float reach = 0.006 + 0.040 * high;
+  float grain = cloud(vec2(UV.x * 300.0 + floor(beat) * 7.0, UV.y * 240.0 + reach * 900.0));
+  float climb = max(foam_at(UV + vec2(0.001 * chop, reach)) * smoothstep(0.35, 0.75, grain), foam_at(UV + vec2(-0.002, reach * 0.5)) * smoothstep(0.15, 0.6, grain));
+  float white = climb * shore * (0.20 + 0.80 * high);
+  c.rgb = mix(c.rgb, vec3(0.90, 0.97, 1.0), white * 0.9);
+  c.a = max(c.a, white * 0.85);
   c.rgb += vec3(0.10, 0.10, 0.07) * foam_at(UV) * max(0.0, swell * chop) * shore;
  }
  vec2 mouth = vec2((fort.x - 0.5) / 0.121, (fort.y - 0.80) / 0.20);
