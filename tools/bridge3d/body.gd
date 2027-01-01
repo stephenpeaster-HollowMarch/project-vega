@@ -14,6 +14,7 @@ var armless:=false # the right cannon is gone from the mesh itself
 var sleeve:MeshInstance3D
 var clamp_ring:MeshInstance3D
 var collar:MeshInstance3D
+var elbow:MeshInstance3D # the grey hinge inside his right elbow: what bends there is never bare
 var unit:=1.0 # one length of his model in the scene
 var leg:=1.0
 var high:=1.0
@@ -125,6 +126,7 @@ func _init(where:Node3D,height:float,skin:Material):
  sleeve=part("sleeve",skin)
  clamp_ring=part("clamp",skin)
  collar=part("collar",skin)
+ elbow=part("elbow",skin)
  if skin is ShaderMaterial: make_arcs()
  streak=MeshInstance3D.new()
  streak.mesh=ImmediateMesh.new()
@@ -272,7 +274,7 @@ var place_was:=Vector3.ZERO
 
 func inks()->Array:
  var out:=[]
- for thing in [body,sleeve,clamp_ring,collar]:
+ for thing in [body,sleeve,clamp_ring,collar,elbow]:
   if thing: out.append(thing.material_override)
  return out
 func visible()->bool: return parent.visible
@@ -482,6 +484,9 @@ const LONG:=.465 # the blade from the sleeve to the point, as on his sheet
 const SEAT:=-.024 # how far out of the collar it starts
 const COLLAR:=.089 # outer radius of the round collar of his sword arm
 const COLLAR_AT:=-.078 # its middle
+const ELBOW:=.057 # radius of the hinge, it sits in the back end of the round collar
+const ELBOW_AT:=-.158
+var hinge_was:=Vector3.BACK
 const CLAMP:=.078 # inner radius of the clamp
 const CLAMP_AT:=-.075 # behind the collar
 const CLAMP_FACES:=Vector3(.35,.30,-1.0) # the way its disc looks
@@ -550,13 +555,23 @@ func pose(p:Dictionary):
  blade.transform=Transform3D(Basis(flat*long,way*long,flat.cross(way)*long),mouth)
  if sleeve: sleeve.transform=Transform3D(Basis(flat*thick,-way*thick,-flat.cross(way)*thick),to)
  if collar: collar.transform=Transform3D(Basis(flat,-way,-flat.cross(way))*Basis.from_scale(Vector3.ONE*unit*COLLAR),carry*(RIGHT_END+RIGHT_AXIS*COLLAR_AT))
+ if elbow:
+  # It turns with the hinge: its discs look out to both sides of the plane in which the arm bends.
+  var upper:Vector3=(p.arm as Vector3).normalized()
+  var hinge:=upper.cross(way)
+  hinge=hinge.normalized() if hinge.length()>.08 else flat
+  if hinge.dot(hinge_was)<0: hinge=-hinge
+  hinge_was=hinge
+  var up:=(upper-way).slide(hinge)
+  up=up.normalized() if up.length()>.05 else (-way).slide(hinge).normalized()
+  elbow.transform=Transform3D(Basis(up.cross(hinge),up,hinge)*Basis.from_scale(Vector3(1,1,1.02)*unit*ELBOW),carry*(RIGHT_END+RIGHT_AXIS*ELBOW_AT))
  if clamp_ring:
   var other:=on_bone("LeftForeArm")
   var along:=(other.basis*LEFT_AXIS).normalized()
   var outward:=other.basis*CLAMP_FACES
   outward=(outward-along*outward.dot(along)).normalized()
   clamp_ring.transform=Transform3D(Basis(along.cross(outward),along,outward)*Basis.from_scale(Vector3.ONE*unit*CLAMP),other*(LEFT_END+LEFT_AXIS*CLAMP_AT))
- for thing in [body,sleeve,clamp_ring,collar]:
+ for thing in [body,sleeve,clamp_ring,collar,elbow]:
   var dress:ShaderMaterial=thing.material_override as ShaderMaterial if thing else null
   if dress==null: continue
   dress.set_shader_parameter("blade_from",parent.global_transform*to)
@@ -576,7 +591,7 @@ func keep_behind(her:Vector3):
  var way:Vector3=((line[1] as Vector3)-(line[0] as Vector3)).normalized()
  # And only until the fire of the blow stands: from then on arm and blade are both behind it.
  var aims:=smoothstep(.02,.40,way.dot(cam.global_basis.z))*smoothstep(.20,-.15,way.y)*covered
- for thing in [body,blade,sleeve,clamp_ring,collar,streak]:
+ for thing in [body,blade,sleeve,clamp_ring,collar,elbow,streak]:
   if thing==null: continue
   var look:Material=thing.material_override
   while look is ShaderMaterial:

@@ -1,7 +1,7 @@
 extends SceneTree
 # Writes the shapes of boss 1 the way the game needs them (body.gd): body_mesh.res without the right cannon and with the
 # (needs the parts of art/bosses/dreadnought/skin/parts as stage/body_<name>.glb and shapes.gd as tests/shapes.gd)
-# mean of all normals in TANGENT for the ink line, and his three parts. OUT = folder. Run again when a shape changes.
+# mean of all normals in TANGENT for the ink line, and his four parts. OUT = folder. Run again when a shape changes.
 const Body=preload("res://tests/shapes.gd")
 func _init(): go()
 func go():
@@ -19,7 +19,7 @@ func go():
   if who.ends_with("RightForeArm"): fore.append(i)
  print("hand ",hand.size()," fore ",fore.size())
  save(Body.with_round_normals(shape.mesh,hand,fore),out+"/body_mesh.res")
- for name in ["sleeve","clamp","collar"]:
+ for name in ["sleeve","clamp","collar","elbow"]:
   var thing:Node3D=load("res://stage/body_%s.glb"%name).instantiate()
   var from:MeshInstance3D=thing.find_children("*","MeshInstance3D",true,false)[0]
   save(Body.with_round_normals(from.mesh),out+"/body_%s.res"%name)

@@ -41,9 +41,9 @@ static func with_round_normals(mesh:Mesh,without:Array=[],slim:Array=[])->ArrayM
    off-=RIGHT_AXIS*off.dot(RIGHT_AXIS)
    lost[i]=1 if sum_of>.86 else 0
    if sum_of<=.86 and arm>.5:
-    if off.length()>.100 or off.length()>.077 and along>-.145:
+    if off.length()>.100 or off.length()>.077 and along>-.145 or off.length()>.042 and (along<-.120 or along>-.050): # inside the hinge behind the ring, inside the sleeve before it
      boxes.append(i)
-     points[i]-=off*(1.0-(.072 if along>-.145 else .082)/off.length())
+     points[i]-=off*(1.0-(.040 if along<-.120 or along>-.050 else .072 if along>-.145 else .082)/off.length())
      normals[i]=off.normalized()
     else: bare.append(i)
   var uvs:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV]

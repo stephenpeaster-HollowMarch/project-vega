@@ -51,3 +51,4 @@ download it (free) and look at the pictures.
 - January 1, night, painted surface for the solid body of boss 1 (185): ten views in 2k (seven in use, one paid for but its answer was lost when the connection timed out, now always ordered with a job number), torn sleeve twice, surfaces of sleeve, clamp and collar: 72,240 tokens = $1.44. LESSON: to paint over a 3D photograph, the 3D photograph, the sheet and ONE view, no further drawing of the whole figure: it pulls the pose to itself.
 - January 1, 3:00 AM, boss 1 seen from below (185): two more views in 2k, 10,080 tokens = $0.20. Both in use.
 - January 1, 3:59 AM, drawn bolt of the laser troopers (181): one picture, 1k, about $0.07. In use, first try.
+- January 1, 4:27 AM, boss 1: his face in 2k and the elbow joint in 1k, about 8,400 tokens = $0.17. Both in use, first try.

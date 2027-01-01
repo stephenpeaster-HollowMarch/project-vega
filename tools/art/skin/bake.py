@@ -62,7 +62,7 @@ def main():
     for name in names:
         file = next((f for f in ('%s/%s.jpg' % (paints, name), '%s/%s.png' % (paints, name)) if os.path.exists(f)), None)
         if not file: continue
-        X, Y, back = [np.array(a) for a in book['views'][name]]; photo = cv2.imread('%s/%s.png' % (photos, name)); paint = cv2.imread(file); paint = cv2.resize(paint, (Z, Z), interpolation=cv2.INTER_CUBIC) if paint.shape[0] != Z else paint; print(name); good = fit(paint, photo)
+        entry = book['views'][name]; X, Y, back = [np.array(a) for a in entry[:3]]; mid, wide = (np.array(entry[3]), entry[4]) if len(entry) > 3 else (np.array(book['middle']), book['wide']); photo = cv2.imread('%s/%s.png' % (photos, name)); paint = cv2.imread(file); paint = cv2.resize(paint, (Z, Z), interpolation=cv2.INTER_CUBIC) if paint.shape[0] != Z else paint; print(name); good = fit(paint, photo)
         sx = lambda q: np.stack([((q - mid) @ X / wide + .5) * Z - .5, (.5 - (q - mid) @ Y / wide) * Z - .5], 1); deep = lambda q: (q - mid) @ back
         pv, dv = sx(P), deep(P); vis, vy, vx, vt, vw = raster(pv[F], Z, np.argsort(dv[F].mean(1))); zb = np.full((Z, Z), -9.0, np.float32); zb[vy, vx] = (dv[F[vt]] * vw).sum(1); step = (cv2.dilate(zb, np.ones((3, 3))) - cv2.erode(zb, np.ones((3, 3)))) > .03; off = cv2.GaussianBlur(np.clip(cv2.distanceTransform((~step).astype(np.uint8), cv2.DIST_L2, 5) / 9 - .25, .004, 1), (0, 0), 1.5) # close to an edge between near and far a painting is only asked if no other sees the place
         zb = cv2.dilate(zb, np.ones((3, 3)))
@@ -70,7 +70,11 @@ def main():
         mask = (np.abs(good.astype(int) - paint[6, 6]).sum(2) > 40).astype(np.uint8); mask = cv2.erode(mask, np.ones((5, 5))).astype(np.float32); inside = look_up(mask, q)[:, 0]
         for x0, y0, x1, y1 in NOT.get(name, []): inside = inside * ~((q[:, 0] > x0 * Z) & (q[:, 0] < x1 * Z) & (q[:, 1] > y0 * Z) & (q[:, 1] < y1 * Z))
         col = look_up(good, q)
-        k = np.where(seen & (face > .12), np.clip(face, 0, 1) ** 7, 0) * inside * here * look_up(off, q)[:, 0]; total += col * k[:, None]; weight += k; print('   sees', round(float((k > 1e-4).mean() * 100)), 'percent of him')
+        k = np.where(seen & (face > .12), np.clip(face, 0, 1) ** 7, 0) * inside * here * look_up(off, q)[:, 0]; rim = np.minimum(np.minimum(q[:, 0], q[:, 1]), np.minimum(Z - q[:, 0], Z - q[:, 1])) / Z; close = np.where(seen, np.clip((face - .22) / .22, 0, 1), 0) * np.clip((rim - .02) / .07, 0, 1) * inside * here; total += col * k[:, None]; weight += k; print('   sees', round(float((k > 1e-4).mean() * 100)), 'percent of him')
+    if os.environ.get('BASE'): # a close-up laid over a finished surface: BASE=<surface>, fading out toward the edge of its picture
+        img = cv2.imread(os.environ['BASE']); assert img.shape[0] == size; a = np.clip(close, 0, 1)[:, None]; was = img[y, x].astype(float); img[y, x] = np.clip((total / np.maximum(weight, 1e-9)[:, None]) * a + was * (1 - a), 0, 255)
+        hole = (ids < 0).astype(np.uint8); dist, lab = cv2.distanceTransformWithLabels(hole, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); where = np.zeros((lab.max() + 1, 2), int); where[lab[y, x]] = np.stack([y, x], 1); hy, hx = np.nonzero((hole > 0) & (dist < 12)); q = where[lab[hy, hx]]; img[hy, hx] = img[q[:, 0], q[:, 1]]
+        cv2.imwrite(out, img, [cv2.IMWRITE_JPEG_QUALITY, 92]); print('laid over', round(float((a > .5).mean() * 100), 1), 'percent of him'); return
     new = total / np.maximum(weight, 1e-9)[:, None]; know = weight > .02; had = old[y, x].astype(float); pick = np.random.default_rng(1).choice(np.nonzero(know)[0], 60000); L = lambda c: np.concatenate([c, c ** 2 / 255, (c[:, :1] * c[:, 2:]) / 255, np.ones((len(c), 1)) * 255], 1); T = np.linalg.lstsq(L(had[pick]), new[pick], rcond=None)[0]; had = np.clip(L(had) @ T, 0, 255)
     img = old.copy(); sure = np.clip(weight / .00002, 0, 1)[:, None]; img[y, x] = np.clip(new * sure + had * (1 - sure), 0, 255)
     hole = (ids < 0).astype(np.uint8); dist, lab = cv2.distanceTransformWithLabels(hole, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); where = np.zeros((lab.max() + 1, 2), int); where[lab[y, x]] = np.stack([y, x], 1); hy, hx = np.nonzero((hole > 0) & (dist < 12)); s = where[lab[hy, hx]]; img[hy, hx] = img[s[:, 0], s[:, 1]]
