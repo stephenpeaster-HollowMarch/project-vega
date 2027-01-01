@@ -203,6 +203,7 @@ Notes written inside the game are in the page's list "notes" (NOT "comments"). L
 
 ## Done lately
 - Continue memory. Load the squad cheer sheet on demand or after the countdown warms the rise rows. Keep it through landings and victory cheers. Release both squad material bindings when idle and discard warmed rows on timeout as well as after recovery. Repeat checks with both heroes, including hidden gate rows.
+- Stage memory. Release the crowd source sheets after setup and load the green hive fallback only when selected. Saved 39.67 MiB after setup in software WebGL. See [texture audit](stage-textures.md).
 - The Thresher's big set: two real saw blades roll down two lanes, the furnace sets half the deck on fire, and he charges down a lane, rams the road and walks back.
 - Hive Queen's big set: she dives on her own shadow, rains acid that stays on the road, and sends laser drones that can be shot down. Filmed effects, green light on everybody near them.
 - Curved glass edge around the screen during play, medium (chosen).

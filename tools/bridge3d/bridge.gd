@@ -1853,8 +1853,13 @@ func soldier_quad(top:float)->ArrayMesh:
  st.index()
  return st.commit()
 
+# stage_parts.py schedules these alongside preloads. Only stage_held needs
+# the original textures once the materials have their mipmapped copies.
+static func staged_image(file:String)->Image:
+ return load(file).get_image()
+
 func soldier(friendly:bool)->ArrayMesh:
- var image:Image=(preload("res://stage/allies.png") if friendly else preload("res://stage/raiders.png")).get_image()
+ var image:=staged_image("res://stage/allies.png") if friendly else staged_image("res://stage/raiders.png")
  # The raider atlas has one row. Remove only shared empty space above
  # every pose, leaving a 16-texel gutter for distant mip filtering.
  var trim:=0 if friendly else maxi(0,image.get_used_rect().position.y-16) & ~15
