@@ -54,7 +54,7 @@ static func sword()->ArrayMesh:
     tool.set_uv(Vector2(c.x*scale,v))
     tool.add_vertex(Vector3(c.x*wide*scale,v,c.y*deep*scale))
  # Through plain arrays: a mesh straight from the tool loses what TANGENT carries for the line round it.
- var arrays:=tool.commit().surface_get_arrays(0)
+ var arrays:=tool.commit_to_arrays()
  var out:=ArrayMesh.new()
  out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
  return out
