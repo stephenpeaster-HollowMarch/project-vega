@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: dreadnought-phase1",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "three small parts put right in the six small figures, with head and chest enlarged",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "phase1",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-phase1.jpg",
+   "take": "everything except gem, chevrons and the two pale legs of the small figures",
+   "ignore": "those"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/ref-gem-chest.jpg",
+   "take": "the bright green gem and the three chevrons",
+   "ignore": "everything else"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture, a character reference sheet, exactly as it is: every drawing, every position, every size, every line, every colour, every flame, the light background. Correct ONLY these small parts, and only in the SIX SMALL full figures at the bottom left (walking, firing both cannons, firing upward, firing to both sides, charging, kicking):\n\n1. The small gem in the middle of his forehead is BRIGHT GREEN and glows, in every one of the six, as in the SECOND picture, which shows head and chest enlarged.\n\n2. On his chest sit THREE glowing yellow chevrons, one below the other, as in the SECOND picture. Where one of the six shows only two, draw all three.\n\n3. In the first small figure (walking) and in the fifth (charging) the leg that is further back is pale and looks see-through. Paint this leg solid, in the same full red and dark grey as his other leg, with the same dark ink lines, only one step darker because it is in the shade.\n\nThe five large figures, the three heads and the five framed close-ups are not touched at all. Nothing else is touched. No writing."
+}
