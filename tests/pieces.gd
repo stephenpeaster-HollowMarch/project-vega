@@ -63,7 +63,7 @@ func run():
   while runner.fetch_piece():
    got+=1
    assert(runner.rows.size()==got and got<8)
-  assert(got==runner.her_run().rows.size() and runner.her_run().run.size()==20 and runner.her_run().heads.size()==20)
+  assert(got==runner.her_run().rows.size()+runner.nyx_hop.rows.size() and runner.nyx_hop.hop.size()==4 and runner.her_run().run.size()==20 and runner.her_run().heads.size()==20)
   if OS.get_cmdline_user_args().has("plant"): runner.her_run().run[4][2]+=2048 # a planted fault: this has to be found
   for pick in 20:
    var boxes:=[]
@@ -76,6 +76,16 @@ func run():
     assert(absf(r.w*tex.get_height()-cut[3])<.01 and absf(absf(r.z)*tex.get_width()-cut[2])<.01)
     boxes.append(runner.paint.get_shader_parameter("box"))
    assert(absf(boxes[0].x+boxes[1].x+boxes[0].z)<.001 and boxes[0].y==boxes[1].y)
+  # Her hop: every film picture has a drawing that lies in its row, up and down again.
+  for frame in 8:
+   assert(runner.leap(0.0,frame))
+   var r:Vector4=runner.paint.get_shader_parameter("rect")
+   assert(r.x>=0 and r.y>=0 and r.x+r.z<=1.0001 and r.y+r.w<=1.0001)
+  # Whoever stops comes to a stand over a few drawings, never straight out of the air (found by a fresh reviewer, January 1).
+  for at in 18:
+   var way:Array=runner.nyx_stops(at)
+   assert(way[-1]==18 and way.size()<=5)
+   if at in [7,8,9,10,16,17,0,1]: assert(way.size()>=2 and way[0] in [2,9,10,11,12],"she pops out of the air at %d"%at)
   for state in ["right_in","right","right_out","left_in","left","left_out"]:
    runner.enter(state)
    while runner.since<1.3:
