@@ -230,9 +230,9 @@ func step(b):
  over=0
  glance=0
  if b.beaten_back():
-  # Thrown back up the road, down on his knee, and up again at the end.
+  # Thrown back onto his knee: he comes sliding into his place, and there he gets up. No gliding while his feet stand.
   var hurt:float=b.time-b.ward_at
-  forward=-.34*(1-pow(1-clampf(hurt/.42,0,1),3))*(1-smoothstep(b.KNEELS-.7,b.KNEELS,hurt))
+  forward=.34*pow(1-clampf(hurt/.42,0,1),3)
   return
  if not b.swords() or not cycle: return
  var since:float=b.time-b.special_at
@@ -356,17 +356,21 @@ func kneel_dust(b,_spot):
  var on:=func(p:Vector2,near:=.3)->Vector3: return at_feet+Vector3(p.x*tall,p.y*tall,near)
  if knelt!=b.ward_at:
   knelt=b.ward_at
-  parent.siege.scar(on.call(TIP),b.ward_at,3.2)
+  parent.siege.scar(on.call(TIP),b.ward_at,1.5)
  for k in 12:
   # He slides back: the dust stays where he ripped the road open.
   var age:float=(now-k*.032)/.95
   var side:float=(-1.0 if k%2 else 1.0)
   parent.siege.puff(on.call(Vector2(side*(.16+.02*(k%5)),.03+.02*(k%3)),.6+k*.16),tall*(.20+.03*(k%3)),age,fposmod(k*.37,1.0))
- var smokes:float=1-smoothstep(3.0,3.5,now)
- for k in 7:
-  var age:=fposmod(now*.62+k/7.0,1.0)
-  if now*.62+k/7.0<1.0 and k>2: continue
-  parent.siege.puff(on.call(SHOULDER+Vector2(.05*sin(k*2.4)+.05*age,.34*age+heave(now-age/.62)),.35),tall*(.10+.11*age),age,fposmod(k*.61,1.0),Color(.30,.25,.27,.8*smokes))
+ # His engine is overheated: with every breath two columns of smoke rise behind his back. Always behind him, never in front of a limb.
+ var smokes:float=smoothstep(.25,.6,now)*(1-smoothstep(3.3,4.0,now))
+ for k in 22:
+  var run:float=now*.55+(k/2)/11.0
+  var age:=fposmod(run,1.0)
+  var born:float=now-age/.55 # a cloud keeps the place where it was born, he moves on below it
+  if born<.2: continue
+  var side:=-1.0 if k%2 else 1.0
+  parent.siege.puff(on.call(Vector2(side*(.17+.05*age+.02*sin(k*2.4)),.70+.46*age+heave(born)),-.8),tall*(.10+.10*age),age,fposmod(k*.61+floorf(run)*.37,1.0),Color(.30,.25,.27,smokes))
  if now<1.75: # as long as the blade stands in the road
   var beat:=.75+.25*sin(now*37)*sin(now*23)
   parent.siege.burn(on.call(TIP,.5),5.0,.9*beat)
