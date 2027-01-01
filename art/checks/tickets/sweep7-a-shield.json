@@ -1,0 +1,49 @@
+{
+ "scene": "the sword fight in the game, shield whole",
+ "purpose": "film of a move in the game",
+ "his_yes": "Yes, exact pictures (December 31, 10:14 PM)",
+ "method": "exact first and last picture",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "shield",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/stand-shield.jpg",
+   "take": "the exact first picture",
+   "ignore": "nothing",
+   "made_by": "the game"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/back3-shield.jpg",
+   "take": "the exact last picture",
+   "ignore": "nothing",
+   "made_by": "sweep7-back-shield"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "as in the two pictures",
+   "in_front": "nothing",
+   "behind": "the green, or the body it passes"
+  },
+  {
+   "thing": "shield",
+   "carried_by": "the left forearm (right in the picture)",
+   "touches": "the clamp",
+   "points": "its face toward us",
+   "in_front": "nothing, or the sword arm at the end of the swing",
+   "behind": "belly and thigh"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "3 seconds, horizontal 16:9, 24 frames per second. @Image1 is the exact opening picture and the definitive reference for the robot's design. @Image2 is the exact closing picture. Both show the same single robot in the same place and in the same size. Strictly preserve the face, the horns, the crimson armor, the build, both legs, both arms, the plasma sword, the energy shield, the cannon, the clamp, the bullet marks, the line art and the color scheme. Full-screen footage from the very first frame. Do not show concept art or a collage.\n\n(Video Concept) A giant war robot draws his plasma sword back before a wide blow: from the lower left the arm stretches out to the left side of the picture. Shown in even slow motion, so that every stage is a clean, sharp, complete drawing. It opens exactly in @Image1 and ends exactly in @Image2.\n\n(Character) Crimson red war robot with two curved golden horns, two slim red fins beside the helmet, glowing orange eyes, orange lamps on the shoulders, yellow chevrons on the chest. TWO COMPLETE LEGS at all times, each with thigh, knee, red armored lower leg, ankle and a whole foot with three gray toes. His sword arm is on the LEFT side of the picture: shoulder plate with one golden spike, upper arm, round red collar, torn metal stump with hanging wires, and out of the stump grows one broad straight plasma sword, white-hot core and orange-red edge, no hand. His shield arm is on the RIGHT side of the picture: the big red forearm lies across the front of his body and carries ONE tall energy shield on its clamp, with a turquoise rim, white bands that meet in a round white disc, and a deep blue glass pane through which his armor is seen. The pane is always the same deep blue. The cannon end sticks out at the left edge of the shield.\n\n(Background and Lighting) One flat pure green background, nothing else: no floor, no shadow, no dust, no smoke. Bright even light from the upper left. Only the small white blue lightning at the torn stump flickers, close to the metal. No typography.\n\n(Camera Work and Animation) One continuous shot. The figure is cut out for a game, so the camera stays locked: no zoom, no pan, no cut. All movement comes from his body. Hand-drawn 2D anime, cel shading, bold ink outlines, every drawing sharp and complete, with crisp edges on the sword too, no trail and no haze following it. Every movement runs at one even slow speed, like a slow motion study: small steps from drawing to drawing, never a jump, never a sudden acceleration.\n\n(0-0.4 seconds) Exactly the opening picture @Image1: he stands upright, both feet flat, the sword at the left points to the lower left. The camera stays locked.\n\n(0.4-2.6 seconds) He draws back. The arm at the left turns in the shoulder, moves out to the left side of the picture and stretches, the sword lifts with it in an even arc. His chest turns a little to the left with the arm, as if he winds himself up. Legs, feet and the arm at the right stay where they are. The camera stays locked.\n\n(2.6-3 seconds) The movement comes to rest and the film ends in the closing picture @Image2: the arm and the sword stretched out to the left and slightly down. The camera stays locked.\n\n(Must Stay the Same) Both legs are complete in every frame, from the hip to the toes, both feet stay flat on their places and never slide. The shield is whole and keeps its exact shape, size, bands, disc and deep blue pane in every frame; forearm, cannon end and shield stay as one solid piece at the same place. He keeps the same size the whole time. The sword always grows out of the torn stump and keeps its width; its point stays inside the picture in every frame.\n\n(Music and Sound) Sound effects: none. Music: none. Voices: none.\n\n(Prohibited) Turning the robot into another one, a second robot, simplifying the armor, a broken, missing or green shield, a second shield, a missing leg, a missing foot, a leg that ends at the knee, a third leg, extra arms, a second sword, a sword that grows, shrinks or bends, parts that vanish or multiply, motion blur, a trail of light. Text, subtitles, logos, watermarks, photorealism, 3D render look."
+}

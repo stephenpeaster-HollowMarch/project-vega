@@ -1,0 +1,49 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "film of a move in the game",
+ "his_yes": "Yes, exact pictures (December 31, 10:14 PM)",
+ "method": "exact first and last picture",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/back3-bare.jpg",
+   "take": "the exact first picture",
+   "ignore": "nothing",
+   "made_by": "sweep7-back-bare"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/end3-bare.jpg",
+   "take": "the exact last picture",
+   "ignore": "nothing",
+   "made_by": "sweep7-end-bare"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "as in the two pictures",
+   "in_front": "nothing",
+   "behind": "the green, or the body it passes"
+  },
+  {
+   "thing": "cannon",
+   "carried_by": "the left forearm (right in the picture)",
+   "touches": "the red forearm block",
+   "points": "to the lower left",
+   "in_front": "nothing, or the sword arm at the end of the swing",
+   "behind": "belly and thigh"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "3 seconds, horizontal 16:9, 24 frames per second. @Image1 is the exact opening picture and the definitive reference for the robot's design. @Image2 is the exact closing picture. Both show the same single robot in the same place and in the same size. Strictly preserve the face, the horns, the crimson armor, the build, both legs, both arms, the plasma sword, the cannon, the empty gray plate, the bullet marks, the line art and the color scheme. Full-screen footage from the very first frame. Do not show concept art or a collage.\n\n(Video Concept) A giant war robot swings his plasma sword once in a wide, low arc in front of his body, from the left side of the picture to the right side. Shown in even slow motion, so that every stage of the swing is a clean, sharp, complete drawing. It opens exactly in @Image1 and ends exactly in @Image2.\n\n(Character) Crimson red war robot with two curved golden horns, two slim red fins beside the helmet, glowing orange eyes, orange lamps on the shoulders, yellow chevrons on the chest. TWO COMPLETE LEGS at all times, each with thigh, knee, red armored lower leg, ankle and a whole foot with three gray toes. His sword arm is on the LEFT side of the picture: shoulder plate with one golden spike, upper arm, round red collar, torn metal stump with hanging wires, and out of the stump grows one broad straight plasma sword, white-hot core and orange-red edge, no hand. His other arm is on the RIGHT side of the picture: the big red forearm lies across the front of his body, with an EMPTY gray round plate on it and the brown gatling cannon at its end, pointing to the lower left. He carries NO shield.\n\n(Background and Lighting) One flat pure green background, nothing else: no floor, no shadow, no dust, no smoke. Bright even light from the upper left. Only the small white blue lightning at the torn stump flickers, close to the metal. No typography.\n\n(Camera Work and Animation) One continuous shot. The figure is cut out for a game, so the camera stays locked: no zoom, no pan, no cut. All movement comes from his body. Hand-drawn 2D anime, cel shading, bold ink outlines, every drawing sharp and complete, with crisp edges on the sword too, no trail and no haze following it. Every movement runs at one even slow speed, like a slow motion study: small steps from drawing to drawing, never a jump, never a sudden acceleration.\n\n(0-0.3 seconds) Exactly the opening picture @Image1: the arm and the sword are stretched out to the left and slightly down. The camera stays locked.\n\n(0.3-1.5 seconds) The swing begins. The arm at the left turns in the shoulder and comes forward toward us, the sword sinks in an arc from the left until it hangs in front of the leg at the left: the round red collar faces us, the point of the sword is at the height of the shin. The camera stays locked.\n\n(1.5-2.7 seconds) Without a stop and at the same speed the arm goes on across his body, always in FRONT of his chest and in FRONT of the other forearm. The sword rises in an arc from the middle to the right side of the picture. Chest and head turn a little to the right with the swing. Legs and feet stay where they are. The camera stays locked.\n\n(2.7-3 seconds) The film ends in the closing picture @Image2: the arm lies in front of his chest and in FRONT of the other forearm, the sword points to the right and slightly down. The camera stays locked.\n\n(Must Stay the Same) Both legs are complete in every frame, from the hip to the toes, both feet stay flat on their places and never slide. Forearm, empty gray plate and cannon stay as one solid piece at the same place in every frame. He keeps the same size the whole time. The sword always grows out of the torn stump and keeps its width; its point stays inside the picture in every frame.\n\n(Music and Sound) Sound effects: none. Music: none. Voices: none.\n\n(Prohibited) Turning the robot into another one, a second robot, simplifying the armor, any shield, a missing leg, a missing foot, a leg that ends at the knee, a third leg, extra arms, a second sword, a sword that grows, shrinks or bends, parts that vanish or multiply, motion blur, a trail of light. Text, subtitles, logos, watermarks, photorealism, 3D render look."
+}
