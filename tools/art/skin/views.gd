@@ -13,7 +13,7 @@ func run():
  if OS.has_environment("BARE"): skeleton.set_bone_pose_scale(skeleton.find_bone("mixamorig_RightHand"),Vector3.ONE*.02)
  var parts:Node3D=load("res://stage/dreadnought_parts.glb").instantiate()
  var from:MeshInstance3D=parts.find_children("*","MeshInstance3D",true,false)[0]
- var flat:=StandardMaterial3D.new(); flat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; flat.albedo_texture=from.mesh.surface_get_material(0).albedo_texture; flat.cull_mode=BaseMaterial3D.CULL_DISABLED
+ var flat:=StandardMaterial3D.new(); flat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; flat.albedo_texture=ImageTexture.create_from_image(Image.load_from_file(OS.get_environment("SKIN"))) if OS.has_environment("SKIN") else from.mesh.surface_get_material(0).albedo_texture; flat.cull_mode=BaseMaterial3D.CULL_DISABLED
  var shape:MeshInstance3D=model.find_children("*","MeshInstance3D",true,false)[0]; shape.material_override=flat
  var box:AABB=shape.global_transform*shape.mesh.get_aabb()
  print("box ",box.position," ",box.size)

@@ -15,6 +15,7 @@ const WINDOW:=75 # frames per verdict
 const SLOW:=1.0/50
 const HOPELESS:=1.0/36
 const STILL:=3 # from this step on the world around the gate is a still painting again
+var still:=false # or as soon as fewer pixels alone did not help: then the moving world is tried off before anything goes back (Codex)
 var step:=0
 var count:=0
 var slow:=0
@@ -77,6 +78,11 @@ func frame(dt:float,busy:=0.0)->bool:
   var useless:=mean>before*WORTH and change>0
   before=0
   if useless:
+   if not still:
+    still=true
+    before=mean
+    settle=45
+    return true
    rest=PATIENCE
    return move(from_step)
  if change==0:

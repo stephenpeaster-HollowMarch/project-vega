@@ -770,7 +770,7 @@ func _process(_dt):
   if in_3d() and not speed_test.on and quality.frame(_dt,busy_us/1e6):
    quality.apply(get_viewport())
    reactions.gunfire.density=quality.sparks()
-   if quality.step>=quality.STILL: battlefield.still_world()
+   if quality.still or quality.step>=quality.STILL: battlefield.still_world()
  else:
   recorder.rest()
   # A fight that is over is a calm moment to hand the rest over.
