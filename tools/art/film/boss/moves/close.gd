@@ -28,7 +28,7 @@ func run():
  var sweep:Array=Moves.sweep()
  var chop:Array=Moves.chop()
  var n:=0
- for shot in [[sweep,0,Vector3(0,3.2,8.4),Vector3(0,1.35,0)],[sweep,0,Vector3(4.6,2.2,4.2),Vector3(.5,1.5,0)],[sweep,2,Vector3(0,3.2,8.4),Vector3(0,1.35,0)],[chop,2,Vector3(0,3.4,8.4),Vector3(0,1.9,0)]]:
+ for shot in [[sweep,0,Vector3(0,3.2,8.4),Vector3(0,1.35,0)],[sweep,0,Vector3(4.6,2.2,4.2),Vector3(.5,1.5,0)],[sweep,2,Vector3(0,3.2,8.4),Vector3(0,1.35,0)],[chop,2,Vector3(0,3.4,8.4),Vector3(0,1.9,0)],[sweep,5,Vector3(0,3.2,8.4),Vector3(0,1.35,0)],[sweep,6,Vector3(0,3.2,8.4),Vector3(0,1.35,0)]]:
   him.pose(shot[0][shot[1]][0])
   cam.look_at_from_position(shot[2],shot[3])
   for k in 6: await process_frame

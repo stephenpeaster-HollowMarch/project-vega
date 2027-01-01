@@ -1,0 +1,6 @@
+# film3.sh <mode> [moves...]: prepares once, then films the moves side by side
+S=/tmp/claude-0/s/083671405296/scratchpad; P=/home/user/project-vega; M=$1; shift; cd $S/kit; rm -rf Vis3/src; cp -r $P/src Vis3/src; cp $P/tools/bridge3d/{siege,bridge,sword,film,heavies,chest,thrown,wreck}.gd $P/tools/bridge3d/crowd_body.gdshaderinc $P/tools/bridge3d/{thrown,sword}.gdshader Vis3/stage/; cp $S/a3/{moves,ingame}.gd Vis3/tests/; cp $P/tools/art/film/boss/moves/boss_*.gdshader* Vis3/stage/
+sed -i 's/return Vector2(0,.29) if keen/return Vector2(0,.10) if keen/' Vis3/src/battle.gd; sed -i 's/^const RUSH:=.34/const RUSH:=.52/' Vis3/stage/sword.gd
+export SKIN=$P/art/bosses/dreadnought/skin/skin.jpg PARTS=$P/art/bosses/dreadnought/skin/parts STILL=1 OUT=/dev/shm/shots/out XDG_DATA_HOME=$S/h3 XDG_CONFIG_HOME=$S/h3 XDG_CACHE_HOME=$S/h3; G=$S/godot/Godot_v4.7.2-stable_linux.x86_64
+timeout 90 $G --headless --path Vis3 --import 2>&1 | grep "SCRIPT"
+for v in "${@:-sweep}"; do (MOVE=$v timeout -s KILL 400 xvfb-run -a -s "-screen 0 700x1100x24" $G --path Vis3 --audio-driver Dummy --fixed-fps 60 --resolution 540x960 -s tests/ingame.gd -- $M 2>&1 | grep --line-buffered "^sweep\|^done\|SCRIPT\|SHADER\|at: .*res:\|Parse" | head -20) & done; wait; echo end

@@ -7,7 +7,7 @@ vec4 behind_her(mat4 projection, vec3 view, float height) {
  float from = -hers - 1.6;
  if (hers > 999.0 || view.z < from) return p;
  float z = from + 1.45 * (1.0 - exp(-(view.z - from) / 1.45));
- z = max(z, view.z - 1.5 * max(height, 0.0));
+ z = max(z, view.z - 0.8 * max(height, 0.0));
  vec4 q = projection * vec4(view.xy, z, 1.0);
  p.z = q.z / q.w * p.w;
  return p;

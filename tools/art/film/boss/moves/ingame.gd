@@ -24,7 +24,7 @@ func put():
  var aside:float=f.sword.aside*.75+.10 if kind=="sweep" else -.12
  if kind=="charge":
   # He runs in at a slant. (Before, he glided into the lane first, with both feet on the ground.)
-  aside=f.sword.aside-f.sword.lane*.62*clampf(f.sword.forward/.94,0,1)
+  aside=f.sword.aside-f.sword.lane*.80*clampf(f.sword.forward/.94,0,1)
  him.parent.position=f.boss.position-Vector3(aside,0,{"sweep":0.0,"chop":1.15,"charge":.8}[kind])
  him.parent.scale=f.boss.scale
  # He comes forward with two long steps and goes back with two. A foot stays on its spot until it is its turn.
