@@ -1,5 +1,6 @@
 # GUIDES, never art: two moments between two finished drawings of Vega's getting up. Each is then drawn new with her whole sheet.
 import numpy as np
+from scipy import ndimage as nd
 from PIL import Image
 G='/home/user/project-vega/art/characters/vega/getup/'
 load=lambda n: np.asarray(Image.open(G+n+'.jpg').convert('RGB').resize((1024,1024))).astype(int)
@@ -21,3 +22,13 @@ POSES={'0485':("at her left hip, at her left knee and round the left boot","she 
 for n,(where,pose) in POSES.items():
     t=json.load(open(R+'art/checks/tickets/vega-gu-077.json')); p=t['prompt']; i=p.index("It is a soft frame of a film: "); j=p.index("The pose: "); k=p.index("One head, two arms"); p=p[:i]+ROUGH.replace("hard cut edges","hard cut edges "+where)+p[i+len("It is a soft frame of a film: "):j]+"The pose: "+pose+". "+p[k:]
     t['prompt']=p; t['tries']=0; t['method']='rough guide set together from two finished drawings, drawn new with the sheet, model replicate:google/nano-banana-3'; t['refs'][0]={'file':B+f'getup/guide-{n}.jpg','take':'pose, place and size','ignore':'its cut edges'}; json.dump(t,open(R+f'art/checks/tickets/vega-gu-{n}.json','w'),indent=1,ensure_ascii=False)
+# 0937: her cannon swings forward, seen from behind: from 0935, its lower half only half as long, no glowing mouth
+def cannon():
+    a=load('0935'); A=on(a); out=a.copy(); green=np.median(a[:30].reshape(-1,3),0); x0,x1,y0,y1=604,712,338,566
+    part=a[y0:y1,x0:x1].copy(); mask=A[y0:y1,x0:x1]; from_=nd.binary_dilation(mask,iterations=4); out[y0:y1+6,x0:x1+8]=green; out[y0:y1,x0:x1]=np.where(from_[...,None],green,a[y0:y1,x0:x1]); h=int((y1-y0)*.52)
+    small=np.asarray(Image.fromarray(part[:190].astype('uint8')).resize((x1-x0,h),Image.LANCZOS)).astype(int); sm=on(small); ys,xs=np.nonzero(sm); out[y0+ys,x0+xs]=small[ys,xs]
+    Image.fromarray(out.astype('uint8')).save(G+'guide-0937.jpg',quality=94)
+cannon()
+t=json.load(open(R+'art/checks/tickets/vega-gu-0907.json')); p=t['prompt']; i=p.index("hard cut edges at both knees and round the cannon"); p=p.replace("hard cut edges at both knees and round the cannon","hard cut edges round the lower half of the cannon"); j=p.index("The pose: "); k=p.index("One head, two arms")
+t['prompt']=p[:j]+"The pose: she stands on both flat boots, legs apart, her right fist in the black glove holds the cannon by its grip beside her head; the open stock is at the top; the cannon is swinging FORWARD, so its lower half points away from us and looks short: it gets a little narrower toward its lower end, ends at the height of her belt with a dark rounded rim, and its glowing mouth cannot be seen; the two windows with orange slits stay; her left arm hangs away from her body, the hand near her left hip; her braid falls down over her back. "+p[k:]
+t['tries']=0; t['refs'][0]={'file':B+'getup/guide-0937.jpg','take':'pose, place and size','ignore':'its cut edges'}; json.dump(t,open(R+'art/checks/tickets/vega-gu-0937.json','w'),indent=1,ensure_ascii=False); print(t['prompt'])

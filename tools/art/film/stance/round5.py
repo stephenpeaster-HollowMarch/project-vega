@@ -10,7 +10,7 @@ LEFT="Her LEFT ponytail is far too short, only a stub can be seen. Draw it as lo
 O={
 '034-t':('034',LEFT+"falls over her left shoulder blade and hangs down over the left half of the back of her jacket, in a soft curve, its tip at the hem of the jacket."+TAIL),
 '038-t':('038',LEFT+"falls over the left half of the back of her jacket in a soft curve, a little swung to the right, its tip at the hem of the jacket."+TAIL),
-'040-t':('040',LEFT+"falls over the middle of the back of her jacket in a soft curve, a little swung to the right, its tip at the hem of the jacket."+TAIL),
+'040-t':('040',LEFT+"swings out to the LEFT, over her left shoulder and away from her back, in a long soft wave, its tip in the air to the left of her left shoulder. It does not hang over her back."+TAIL),
 '042-t':('042',LEFT+"falls over the left half of the back of her jacket in a soft curve, its tip at the hem of the jacket."+TAIL),
 '080-t':('080',LEFT+"swings down beside her left shoulder, outside of her left upper arm, in a soft curve, its tip at the height of her left elbow."+TAIL),
 '103':('102',"Both ponytails are FALLING: they no longer fly level. From the black clips they go outward and down in a soft arc, half way between level and hanging, the left one to the lower left, the right one to the lower right, their tips at the height of her shoulders. Her short skirt swings back and hangs a little closer to her. Her head, jacket, arms, hands, legs, boots and the cannon stay exactly as they are. How she looks is shown by the SECOND picture (from behind) and by the THIRD, her complete reference sheet, nothing of their poses. "),
