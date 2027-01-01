@@ -53,7 +53,7 @@ def lift(i):
     q=TALL/(452*1.75)*k; return o+([(float(np.median(crown))/Z-cx)*q,(floor-top/Z)*q],)
 # Her run: nine drawings of one stride and the step into it. Laid so that hips and legs cover the film picture of today
 # best (the guide has that picture at the same size), made larger or smaller by what fits. To the left she is the mirrored picture, as before.
-RUN=['00','02','04','06','08','10','12','14','16','in']; RK=TALL/(452*1.75)*1.02961; RCX={'in':447.25}
+RUN=['00','02','04','06','08','10','12','14','16','in','go']; RK=TALL/(452*1.75)*1.02961; RCX={'in':447.25,'go':447.25}
 def dash(k):
     path=A+f'run/right-{k}.jpg'; im=free(path); g=np.asarray(Image.open(A+f'run/guide-right-{k}.jpg').convert('RGB').resize((1024,1024))).astype(int); g=~((g[...,1]>g[...,0]+60)&(g[...,1]>g[...,2]+60)); a0=Image.fromarray(im[...,3]).resize((1024,1024)); best=None
     low=np.zeros((1024,1024),bool); low[600:]=1; cx0=RCX.get(k,495.4)
@@ -64,7 +64,8 @@ def dash(k):
                 t=np.roll(np.roll(m[::4,::4],dy,0),dx,1)[:256,:256]; v=((t&b)*w).sum()/((t|b)*w).sum()
                 if best is None or v>best[0]: best=(v,sc,dx*4,dy*4)
     v,sc,dx,dy=best; print(k,'fit %.2f size %.2f move %d %d'%best); o=trim(im,RK*sc,(cx0-dx)/sc,(950-dy)/sc)
-    c=im[...,:3].astype(int); hair=(im[...,3]>200)&(c[...,2]>c[...,1]*1.3)&(c[...,0]>c[...,1]*1.05)&(c[...,1]<120); hair[int(360*Z):]=False; hair=nd.binary_opening(hair,iterations=5*Z); ys,xs=np.nonzero(hair); top=ys.min(); cap=(ys<top+70*Z)&(xs>xs.max()-130*Z); q=RK*sc
+    c=im[...,:3].astype(int); hair=(im[...,3]>200)&(c[...,2]>c[...,1]*1.3)&(c[...,0]>c[...,1]*1.05)&(c[...,1]<120); hair[int(360*Z):]=False; hair=nd.binary_opening(hair,iterations=5*Z); ys,xs=np.nonzero(hair); top=ys.min(); band=ys<top+95*Z; right=xs[band].max(); cap=band&(xs>right-105*Z) # her head: the hair at the top right, the ponytails fly to the left
+    if k=='in': cap=band # seen straight from behind
     return o+([(float(np.median(xs[cap]))/Z*sc+dx-cx0)*RK,(950-dy-top/Z*sc)*RK],)
 def pack(parts,name,**more):
     W=2048; x=y=row=0; place=[]

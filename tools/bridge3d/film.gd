@@ -88,7 +88,8 @@ func show_frame(name:String,index:int,kick:=0.0):
  var unit:float=TALL/PIXELS*frame[6]
  var size:Vector2=sizes[page]
  # Only the commander on the field takes up texture memory.
- if page<2 and sheets.is_empty(): sheets=[load("res://stage/%s_play.png"%who),load("res://stage/%s_scene.png"%who)]
+ if sheets.is_empty(): sheets=[null,null]
+ if page<2 and sheets[page]==null: sheets[page]=load("res://stage/%s_%s.png"%[who,"play" if page==0 else "scene"])
  if page==2 and bare_sheet==null: bare_sheet=load("res://stage/%s_bare.png"%who)
  if page==3: get_ready()
  paint.set_shader_parameter("sheet",hip_sheet if page==3 else bare_sheet if page==2 else sheets[page])
@@ -142,6 +143,7 @@ func stand_proud(effort:float)->bool:
 var sharp:=true
 # Nyx the same way: stance with swinging ponytails and the fall. Off until Stephen has seen it beside today's.
 static var nyx_sharp:=true # live since January 1
+static var nyx_runs:=false # her run drawn sharp: off until Stephen has seen it
 func drawn()->bool: return sharp and (who=="vega" or nyx_sharp)
 var stance_sheet:Texture2D
 var stance:Dictionary={}
@@ -180,6 +182,7 @@ func stand(now:float,kick:float)->bool:
 var run_cuts:Dictionary=cuts_of("run")
 var fall_cuts:Dictionary=cuts_of("fall")
 var nyx_cuts:Dictionary={} # her fall, only read when it is needed
+var nyx_run:Dictionary={} # her run, the same
 var up_cuts:Dictionary={} # getting up after CONTINUE, only read when it is needed
 var rows:Dictionary={}
 const PIECE_EVERY:=9 # pictures between two pieces
@@ -203,7 +206,14 @@ func drop_rise():
  for i in up_cuts.get("rows",[]).size(): rows.erase("up_%d"%i)
 # The next piece she will need. False when everything is there.
 func fetch_piece()->bool:
- if not sharp or who!="vega": return false
+ if not sharp: return false
+ if who!="vega":
+  if not nyx_runs: return false
+  for i in her_run().rows.size():
+   if not rows.has("run_%d"%i):
+    row("run",i)
+    return true
+  return false
  if bare_sheet==null:
   bare_sheet=load("res://stage/vega_bare.png")
   return true
@@ -216,15 +226,22 @@ func fetch_piece()->bool:
     row(name,i)
     return true
  return false
-func lay(name:String,cuts:Dictionary,cut:Array):
+func her_run()->Dictionary:
+ if nyx_run.is_empty(): nyx_run=my_cuts("run")
+ return nyx_run
+# mirrored: the same drawing seen in a mirror, as the film has always shown Nyx running to the left
+func lay(name:String,cuts:Dictionary,cut:Array,mirrored:=false):
  var index:=0
  while index+1<cuts.rows.size() and cut[1]>=cuts.rows[index+1][0]: index+=1
  var top:float=cuts.rows[index][0]
  var size:=Vector2(cuts.size[0],cuts.rows[index][1])
  var unit:float=TALL/float(cuts.tall)
  paint.set_shader_parameter("sheet",row(name,index))
- paint.set_shader_parameter("rect",Vector4(cut[0]/size.x,(cut[1]-top)/size.y,cut[2]/size.x,cut[3]/size.y))
- paint.set_shader_parameter("box",Vector4(cut[4]*unit,-(cut[5]+cut[3])*unit,cut[2]*unit,cut[3]*unit))
+ var wide:float=-cut[2] if mirrored else cut[2]
+ var from:float=cut[0]+cut[2] if mirrored else cut[0]
+ var side_x:float=-(cut[4]+cut[2]) if mirrored else cut[4]
+ paint.set_shader_parameter("rect",Vector4(from/size.x,(cut[1]-top)/size.y,wide/size.x,cut[3]/size.y))
+ paint.set_shader_parameter("box",Vector4(side_x*unit,-(cut[5]+cut[3])*unit,cut[2]*unit,cut[3]*unit))
  paint.set_shader_parameter("plait",Vector4.ZERO)
  paint.set_shader_parameter("sway",Vector2(0,1))
  paint.set_shader_parameter("fine",3.0)
@@ -234,7 +251,29 @@ const STEPS:={
  "right_out":[["right",1],["right",2],["steps",1],[]],
  "left_in":[["steps",2],["left",5],["left",6]],
  "left_out":[["left",1],["steps",3],[],[]]}
+# Nyx: nine drawings a stride, then one leaning into the run (9) and one of the first push (10). -1 is her stance.
+const NYX_LEADS:={"in":[9,10,7],"out":[7,10,9,-1]}
+func nyx_on(now:float,kick:float)->bool:
+ var cuts:=her_run()
+ var left:=state.begins_with("left")
+ var pick:=0
+ var glide:=Vector2.ZERO
+ if state in ["right","left"]:
+  var at:=fposmod(since*STRIDE*.5,9)
+  pick=int(at)
+  var here:Array=cuts.heads[pick]
+  var next:Array=cuts.heads[(pick+1)%9]
+  glide=Vector2((next[0]-here[0])/here[1]*(-1 if left else 1),next[1]/here[1]-1)*(at-pick)
+ else:
+  var way:Array=NYX_LEADS["in" if state.ends_with("_in") else "out"]
+  pick=way[mini(int(since*STRIDE),way.size()-1)]
+  if pick<0: return stand(now,kick)
+ lay("run",cuts,cuts.run[pick],left)
+ paint.set_shader_parameter("sway",Vector2(glide.x,(1+glide.y)*(1-.010*kick)))
+ paint.set_shader_parameter("glow",kick)
+ return true
 func run_on(now:float,kick:float)->bool:
+ if sharp and who=="nyx" and nyx_runs and state!="idle": return nyx_on(now,kick)
  if not sharp or who!="vega": return false
  if state=="idle" or not (STEPS.has(state) or run_cuts.has(state)): return false
  var cut:Array
