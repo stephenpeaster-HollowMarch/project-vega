@@ -30,8 +30,8 @@ func run():
   turns+=1
   b.health=5
   b.recruits=maxi(40,b.recruits)
-  if b.time<b.boss_at-2 and b.time>3: b.time=b.boss_at-2
-  if b.boss>0 and b.bout==b.Bout.GUNS and b.boss_y>=b.LINE-60: b.go_down() # straight on to the second half
+  b=g.b # the jump makes a new battle
+  if turns==60: g.dev_choice("bare",0) # straight to where his shield is broken: only then he is the solid body this test looks at
   if b.boss>0 and b.swords(): b.boss=maxf(b.boss,b.boss_max*.6)
   if turns%90==0: g.formation.goal=[150.0,270.0,390.0][(turns/90)%3]
   var before:float=b.time
@@ -63,6 +63,8 @@ func run():
   was=now
  print("boss ",b.boss," bout ",b.bout," stage ",b.stage," result ",b.result)
  print("looked at ",turns," ticks, ",seen," of them with him in the sword fight")
- for what in found: print(what,": ",found[what].size()," times, ",found[what].slice(0,12))
+ for what in found: print(what,": ",found[what].size()," times, ",found[what].slice(0,12)," ... later ones: ",found[what].filter(func(x): return not x.begins_with(found[what][0].get_slice(" ",0)+" ")).slice(0,14))
  if plant: print("planted faults found: ",found.size()==2)
- quit(0 if found.size()==(2 if plant else 0) else 1)
+ # A check that has seen nothing has found nothing out (January 1: it was green without ever having seen him).
+ if seen<300: print("SAW HIM FOR ONLY ",seen," TICKS")
+ quit(0 if seen>=300 and found.size()==(2 if plant else 0) else 1)
