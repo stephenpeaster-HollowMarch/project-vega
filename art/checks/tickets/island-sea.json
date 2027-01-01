@@ -1,0 +1,29 @@
+{
+ "scene": "the world around the gate, layers",
+ "purpose": "layer of the background: surface of the sea from above",
+ "method": "same sea, other camera",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "island",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/sea.jpg",
+   "take": "the water: colors, foam lines, hand",
+   "ignore": "the slanted view, the sun glitter"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/now.jpg",
+   "take": "colors and hand",
+   "ignore": "land, sky"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Picture 1 is a hand painted anime sea for a game, seen at a slant. Picture 2 is the whole landscape it belongs to, for the colors and the hand. Paint the surface of THIS SAME SEA once more, but seen STRAIGHT FROM ABOVE, as if a camera hangs high over the open water and looks exactly downward. It becomes an endless pattern in the game, laid side by side in all directions, so the whole picture is filled evenly from edge to edge, nothing is larger or smaller at the top than at the bottom, no horizon, no perspective, no darker or brighter corner. WHAT IS SEEN: many long, gently curved wave crests, all running roughly from left to right, one behind the other from top to bottom at different distances, each crest a thin, broken, lively line of white foam with small white splashes and fine threads, like the foam lines in picture 1. Between them the smooth water in flat painted steps of color: deep turquoise blue, a lighter turquoise just in front of every crest, a darker blue just behind it, and very fine light ripples. About eight to ten crests from top to bottom, some long, some short, none alike, none straight, they never cross each other. The left edge fits the right edge and the upper edge fits the lower edge, so that the pattern goes on without a visible seam. Crisp, clean, highly detailed anime painting with clear edges, no blur, no grain. No sun glitter, no land, no rocks, no boats, no birds, no fish, no text."
+}
