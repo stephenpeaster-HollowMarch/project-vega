@@ -82,6 +82,7 @@ void fragment() {
   ALPHA = soft * mix(0.74, 0.40, smoothstep(0.0, 1.6, rise));
  } else {
  vec4 c = texture(sheet, UV);
+ float solid = c.a;
  if (plait.z > 0.0) {
   vec2 p = (UV - rect.xy) / rect.zw;
   c.rgb *= 1.0 - 0.30 * braid(p + vec2(0.030, -0.006), dFdx(UV), dFdy(UV)).a;
@@ -108,9 +109,9 @@ void fragment() {
  ALBEDO = mix(ALBEDO, vec3(max(ALBEDO.r, most * 0.985), ALBEDO.g, min(ALBEDO.b, most * 1.02)), pale);
  if (ward > 0.0) {
   // One drawn line of blue light just inside her outline.
-  vec2 o = rect.zw * vec2(0.010 * box.w / box.z, 0.010);
+  vec2 o = rect.zw * vec2(0.008 * box.w / box.z, 0.008);
   float inside = min(min(textureLod(sheet, UV + vec2(o.x, 0.0), 1.5).a, textureLod(sheet, UV - vec2(o.x, 0.0), 1.5).a), min(textureLod(sheet, UV + vec2(0.0, o.y), 1.5).a, textureLod(sheet, UV - vec2(0.0, o.y), 1.5).a));
-  ALBEDO = mix(ALBEDO, vec3(0.36, 0.80, 1.0), (1.0 - smoothstep(0.35, 0.80, inside)) * ward * 0.85);
+  ALBEDO = mix(ALBEDO, vec3(0.36, 0.80, 1.0), (1.0 - smoothstep(0.35, 0.80, inside)) * smoothstep(0.3, 0.9, solid) * ward * 0.8); // never her swinging hair, which is laid over her;
  }
  ALPHA = c.a;
  }
