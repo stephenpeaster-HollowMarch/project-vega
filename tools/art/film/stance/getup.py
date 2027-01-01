@@ -24,7 +24,7 @@ def one(n):
     s=im[...,:3].astype(int); skin=(im[...,3]>200)&(s[...,0]>150)&(s[...,0]-s[...,2]>50)&(s[...,1]<150)&(s[...,1]>90); tone=np.median(s[skin],0)
     small=TALL/high; al=im[...,3]>0; idx=nd.distance_transform_edt(~al,return_distances=False,return_indices=True); rgb=im[...,:3][tuple(idx)]; z=round(im.shape[0]*small); small=z/im.shape[0]
     rgb=np.asarray(Image.fromarray(rgb).resize((z,z),Image.LANCZOS)); a=np.asarray(Image.fromarray(im[...,3]).resize((z,z),Image.LANCZOS)); ys=np.nonzero((a>6).any(1))[0]; xs=np.nonzero((a>6).any(0))[0]; x0,x1,y0,y1=max(0,xs[0]-3),xs[-1]+4,max(0,ys[0]-3),ys[-1]+4
-    lab,k=nd.label(nd.binary_opening(hair,iterations=2)); whole=lab==np.argmax(nd.sum(lab>0,lab,range(1,k+1)))+1; cap=np.nonzero(whole.any(1))[0][0]; crown=np.nonzero(whole[cap:cap+round(.075*im.shape[0])])[1]; head=[(float(np.median(crown))-mid)*small,(ground-cap)*small] # where her head is, for the glide between two drawings
+    lab,k=nd.label(nd.binary_opening(hair,iterations=2)); size=nd.sum(lab>0,lab,range(1,k+1)); top=min((i for i in range(k) if size[i]>.2*size.max()),key=lambda i:np.nonzero((lab==i+1).any(1))[0][0]); whole=lab==top+1; # the highest large piece of hair: in 67 her braid hangs free, is larger than what is seen of her head, and was taken for it: she stretched and sank  cap=np.nonzero(whole.any(1))[0][0]; crown=np.nonzero(whole[cap:cap+round(.075*im.shape[0])])[1]; head=[(float(np.median(crown))-mid)*small,(ground-cap)*small] # where her head is, for the glide between two drawings
     out=np.dstack([rgb,a])[y0:y1,x0:x1].copy(); out[...,:3][nd.distance_transform_edt(out[...,3]==0)>8]=0
     return out,x0-mid*small,y0-ground*small,w,tone,head
 with Pool(4) as pool: parts=pool.map(one,NAMES)
