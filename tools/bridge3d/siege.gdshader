@@ -151,7 +151,9 @@ void fragment() {
      c = mix(vec3(0.90, 0.10, 0.04), c, smoothstep(0.07 - r, 0.07 + r, down));
    }
    ALBEDO = c;
-   ALPHA = smoothstep(-w, w, in_it) * smoothstep(-r, r, down) * tint.a;
+   // At its foot the rims of the broad one run out into the splash, one after the other: no rim stops in a cut.
+   float out_to = (1.0 - step(0.5, tint.r)) * 0.33 * (1.0 - smoothstep(0.15, 1.0, down));
+   ALPHA = smoothstep(out_to - w, out_to + w, in_it) * smoothstep(-r, r, down) * tint.a;
   } else if (plasma > 0.5 && cut.y > 6.5 && cut.y < 7.5) {
    // Gathered power, and the splash where it bites: a star of plasma, another picture fourteen times a second. cut.z: how wild.
    // cut.w: 1 lies on the road, a crown that opens upward.

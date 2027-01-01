@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: Nyx goes down",
+ "purpose": "drawing for the game",
+ "his_yes": "4 Nyx sharper, same poses. (December 30)",
+ "method": "her fall in the game today drawn again with the sheet, same pose",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "nyx",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/fall/guide-17.jpg",
+   "take": "pose, place and size",
+   "ignore": "its soft lines and the torn edges"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/stance/neutral.jpg",
+   "take": "her looks from behind, line and colour",
+   "ignore": "the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/nyx.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "heavy energy cannon",
+   "carried_by": "nobody, it slips to the ground",
+   "touches": "the ground",
+   "points": "to the right",
+   "in_front": "nothing",
+   "behind": "the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Redraw exactly the FIRST picture as a clean, finished, sharp drawing: same woman seen from behind, same pose, same place and size, every limb exactly where it is there. It is a soft frame of a film: draw crisp dark ink outlines, flat steps of cel shading, clean hands with fingers only hinted. Line, colours and looks exactly as in the SECOND picture (the same woman, finished) and as on the THIRD, her complete reference sheet: deep purple hair in TWO long ponytails held high by black clips with a small cyan light, parting down the back of the head, short see-through iridescent lilac jacket with a stand-up collar, glowing light purple lines on its back and ribbed lilac cuffs and hem, black bodysuit with thin glowing purple lines, short see-through purple skirt with a glowing purple hem, bare thighs, tall black boots with buckles and a thin glowing purple line along the sole, black fingerless gloves, one heavy purple and dark grey energy cannon with a glowing purple channel in the barrel, a drum below, a carrying handle on top and a grip at the back. Nothing of their poses. Her head is turned exactly as in the FIRST picture, we see only hair, never her face. The pose: on both knees, the soles of both boots face us, the ponytails hang down on both sides of her back, both arms hang down with open hands, the cannon lies on the ground to the right of her, barrel to the right. One head, two ponytails, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, no halo and no glow round her or the weapon, nothing cut off, no writing."
+}

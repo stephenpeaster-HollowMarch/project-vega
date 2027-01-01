@@ -494,8 +494,9 @@ func gather(b:Battle,eye:Vector3,grown:float,f:float,gone:float,left:float):
   # The drawn ones stream in from both sides and from above, evenly spread. From below they would stand on the road like stakes.
   var way:=Vector2.from_angle(k*2.39996 if not plasma else lerpf(-.38,PI+.38,fposmod(k*.61803,1.0)))
   var far:=grown*(8.5+4.0*absf(sin(k*7.3)))*pow(1-life,1.6)
+  if plasma: far*=1-hush # the held breath: all that is still on its way flies in
   var at:=eye+Vector3(way.x*far,way.y*far*.75,.4)
-  var strong:=smoothstep(.0,.25,life)*smoothstep(0,.18,f)*(1-hush)
+  var strong:=smoothstep(.0,.25,life)*smoothstep(0,.18,f)*(1-hush if not plasma else 1-smoothstep(.75,.98,hush))
   # Drawn out along the way in, like a streak.
   needle(at,-way,grown*(.34 if not plasma else .36),grown*(lerpf(1.0,3.0,1-life) if not plasma else lerpf(.8,1.5,1-life)),Color(1,lerpf(.25,.62,life),lerpf(.12,.30,life),strong))
  # Rings close in on the visor, one for each pulse of the sound.
