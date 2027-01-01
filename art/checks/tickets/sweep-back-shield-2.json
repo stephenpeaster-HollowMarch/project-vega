@@ -2,7 +2,7 @@
  "scene": "the sword fight in the game, shield whole",
  "purpose": "key picture of the sword sweep",
  "method": "3D pose model of him as the guide, then drawn, the whole reference sheet and the approved front view attached",
- "tries": 0,
+ "tries": 1,
  "subjects": [
   {
    "who": "dreadnought",

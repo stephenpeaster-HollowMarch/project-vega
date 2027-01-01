@@ -1,0 +1,118 @@
+{
+ "scene": "the sword fight in the game, shield whole",
+ "purpose": "key picture of the sword sweep",
+ "method": "edit of single parts of the good drawing",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "shield",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sweep/end-shield.jpg",
+   "take": "everything except the named parts",
+   "ignore": "the named wrong parts"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase2.jpg",
+   "take": "his whole design from every side, colors, line art",
+   "ignore": "the layout, the writing, the blue shield, that no clamp is drawn"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "take": "both arms from the front, how the shield sits on the clamp",
+   "ignore": "the standing pose, the gray background, the electric arcs"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "to the right and slightly down",
+   "in_front": "nothing",
+   "behind": "the other arm, the shield"
+  },
+  {
+   "thing": "shield",
+   "carried_by": "the clamp on the left forearm (right in the picture)",
+   "touches": "the round disc of the clamp",
+   "points": "its face toward us",
+   "in_front": "the sword arm",
+   "behind": "forearm, belly, thigh"
+  }
+ ],
+ "look": [
+  {
+   "what": "both legs",
+   "picture": [
+    0.32,
+    0.45,
+    0.78,
+    0.95
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0.13,
+    0.45,
+    0.9,
+    0.98
+   ]
+  },
+  {
+   "what": "sword arm and blade",
+   "picture": [
+    0.4,
+    0.25,
+    0.82,
+    0.62
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0,
+    0.08,
+    0.36,
+    0.82
+   ]
+  },
+  {
+   "what": "the other arm",
+   "picture": [
+    0.52,
+    0.18,
+    0.8,
+    0.68
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0.32,
+    0.08,
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "what": "head and chest",
+   "picture": [
+    0.42,
+    0.05,
+    0.68,
+    0.42
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0.28,
+    0.04,
+    0.72,
+    0.48
+   ]
+  }
+ ],
+ "set": [
+  "art/bosses/dreadnought/kneel/kneel-bare.jpg"
+ ],
+ "prompt": "Edit picture 1, change ONLY one thing: the red fins on the helmet beside the head, between the golden horns, are far too tall and look like extra horns. Make them SHORT as in pictures 2 and 3: small pointed fins, only as tall as the green gem, ending below the top of the helmet. Where they stood, show what is behind: flat green or the red back armor. Everything else stays exactly as it is in picture 1: pose, size, place in the picture, both legs, both feet, both arms, sword, face, horns, colors, ink lines, flat pure green background. The blue shield stays exactly as it is, with its bands, disc and rim."
+}
