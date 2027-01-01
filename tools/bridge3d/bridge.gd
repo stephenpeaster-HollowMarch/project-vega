@@ -746,18 +746,31 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
 
 # The foreground rails move faster than the distant island plane.
 var surf:=ShaderMaterial.new()
-# The world around the gate moves (Stephen, 178): painted layers instead of one still painting. Off until he has seen it.
+# The world around the gate moves (Stephen, 178): painted layers instead of one still painting.
 # The old painting stays until all sheets are there, and only one is fetched per picture, so nothing stutters
 # (measured by Codex, December 31).
-var alive:=OS.has_environment("ALIVE") # the world around the gate moves (178)
+var alive:=not OS.has_environment("STILL") # the world around the gate moves (178, his yes January 1)
 const WORLD:=["sky_map:world_sky.jpg","cloud_map:world_strips.png","land_map:world_land.png","ridge_map:world_ridge.png","mist_map:world_mist.png","mill_map:world_turbine.png","left_0:world_sea_left0.png","left_1:world_sea_left1.png","right_0:world_sea_right0.png","right_1:world_sea_right1.png","coast_map:island.png"]
 const SEA_DRAWN:=40
 var woken:=0
 var world_ink:ShaderMaterial
 var horizon:MeshInstance3D
 var taster:MeshInstance3D # a single point that looks at each new sheet once, so its first real picture does not stutter (Codex)
+# A phone that cannot keep up gets the still painting back, and the sheets leave its memory. Once, not to and fro.
+func still_world():
+ if not alive: return
+ alive=false
+ if world_ink and surf==world_ink:
+  surf=painted
+  horizon.mesh.material=surf
+ if is_instance_valid(taster): taster.queue_free()
+ world_ink=null
+var painted:ShaderMaterial
+var woke_at:=-1000
+const WAKES:=180 # milliseconds between two sheets: whoever starts at once plays while they come
 func wake_world():
- if woken>WORLD.size(): return
+ if woken>WORLD.size() or Time.get_ticks_msec()-woke_at<WAKES: return
+ woke_at=Time.get_ticks_msec()
  if not world_ink:
   world_ink=ShaderMaterial.new()
   world_ink.shader=load("res://stage/world.gdshader")
@@ -775,6 +788,7 @@ func wake_world():
   taster.mesh.material.albedo_texture=sheet
  else:
   taster.queue_free()
+  painted=surf
   surf=world_ink
   horizon.mesh.material=surf
  woken+=1
@@ -1189,6 +1203,7 @@ var wrecks:RefCounted
 var row:=731.0
 # Seconds since she fell, for the last stand. Negative is off.
 var fallen_for:=-1.0
+var getting_up:=false
 var danger:RefCounted
 var siege:RefCounted
 # Every spot that is about to be hit, burned into the road.
@@ -2586,6 +2601,8 @@ func sync(b:Battle,x:float,formation):
  film.hop=hop
  nyx_film.paint.set_shader_parameter("surge",surge)
  nyx_film.hop=hop
+ film.rising=getting_up
+ nyx_film.rising=getting_up
  if b.hero==Battle.Hero.VEGA:
   film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
   vega_muzzle=film.tip
@@ -2595,7 +2612,7 @@ func sync(b:Battle,x:float,formation):
   nyx_tip=nyx_film.tip
   if nyx_film.bare: retry_sheet=nyx_film.bare_sheet
  # No defeat: she blinks while nothing can touch her.
- for each in [film,nyx_film]: each.quad.visible=not b.shielded or fposmod(t*7,1)<.62
+ for each in [film,nyx_film]: each.quad.visible=not b.shielded or b.spared_until>=b.time or fposmod(t*7,1)<.62
  sync_threats(b)
  light_fort(b)
  pose_boss(b)

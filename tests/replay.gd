@@ -70,9 +70,11 @@ func _init():
  var rows:=Marshalls.base64_to_raw(record.state.rows) if record.state.has("rows") else PackedByteArray()
  var aims:=Marshalls.base64_to_raw(record.state.aims) if record.state.has("aims") else PackedByteArray()
  var changes:Array=record.state.get("level_changes",[])
+ var continues:Array=record.state.get("continues",[])
  var ticks:=0
  for code in record.inputs.to_ascii_buffer():
   for change in changes: if int(change[0])==ticks: b.change_level(int(change[1]))
+  for at in continues: if int(at)==ticks: b.get_up()
   ticks+=1
   # One character per tick: lane, then skill, aim switch and orbital flags.
   var keys:int=code-48

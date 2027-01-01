@@ -14,6 +14,7 @@ const STEPS:=[
 const WINDOW:=75 # frames per verdict
 const SLOW:=1.0/50
 const HOPELESS:=1.0/36
+const STILL:=3 # from this step on the world around the gate is a still painting again
 var step:=0
 var count:=0
 var slow:=0

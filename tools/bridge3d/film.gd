@@ -304,6 +304,7 @@ func enter(next:String):
  since=0.0
 
 # speed: sideways motion from -1 to 1. effort: 0 standing, 1 running.
+var rising:=false # after CONTINUE the same drawings bring her back to her feet
 func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,hurt:=-1.0):
  # What the menu had no time for comes in while she walks up, a piece at a time.
  if since_piece>=PIECE_EVERY:
@@ -317,7 +318,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  last=now
  if fall>=0:
   # Two short white blinks as the last blow lands, then her own colours.
-  paint.set_shader_parameter("burn",.9 if fall<.07 or (fall>.16 and fall<.23) else 0.0)
+  paint.set_shader_parameter("burn",.9 if not rising and (fall<.07 or (fall>.16 and fall<.23)) else 0.0)
   var way_down:float=clampf(fall/FALL_TIME,0,1)*(clips.fall.frames.size()-1)
   if not sink(now,way_down): show_frame("fall",int(way_down))
   return

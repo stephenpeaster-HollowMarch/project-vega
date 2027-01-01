@@ -247,6 +247,8 @@ func begin_run():
  playing = true
  history.clear()
  level_changes.clear()
+ continues.clear()
+ up_for=-1.0
  run_goals.clear()
  row_goals.clear()
  formation.row=Formation.HOME
@@ -604,7 +606,37 @@ func build_stage():
  quality.apply(get_viewport())
  recorder.mark("stage")
 
+# The ticks at which she got up again, so a recording can be played back.
+var continues:=[]
+# The camera dives back into the glass, she lies where she fell and gets up. Only then does the battle go on.
+var up_for:=-1.0
+const LIES:=.55
+const GETS_UP:=1.15
+func get_up():
+ menu.hide()
+ # EASY, MEDIUM and HARD stand on that screen: whoever picks another one goes on with it.
+ if b.level!=level: change_level(level)
+ b.get_up()
+ continues.append(history.size())
+ # Her help comes running, nobody stands there from the first moment.
+ if battlefield:
+  battlefield.squad_seen=0
+  battlefield.fallen.clear()
+ finish_time=-1
+ up_for=0.0
+ cabinet_shown=false
+ release_steering()
+ # Taps from before she fell are forgotten, and she stays where she is.
+ for what in ["pick","mark","spot","volley","hornet","hire"]: set("pending_"+what,-1)
+ for what in ["boss","skill","orbital","hurry","release"]: set("pending_"+what,false)
+ formation.goal=x
+ formation.goal_row=formation.row
+ sound.seen.result=""
+ jolted_at=b.time
+ queue_redraw()
+
 func play_again():
+ if arcade.resumes and playing and b.result!="" and b.result!="Bridge secured": return get_up()
  menu.hide()
  # While the camera dives into the glass there is time to fetch and unpack it.
  sound.need(sound.wish("battle"))
@@ -696,6 +728,10 @@ func _process(_dt):
   var duration:float=VICTORY_TIME if b.result=="Bridge secured" else (last_stand.TIME if in_3d() else BREACH_TIME)
   if finish_time>=duration: finish_time=-1
   queue_redraw()
+ if up_for>=0 and not paused and not dev.visible and not feedback.modal.visible:
+  up_for+=_dt
+  if up_for>=LIES+GETS_UP: up_for=-1.0
+  queue_redraw()
  cutscene.wait(paused or dev.visible or feedback.modal.visible)
  cutscene.advance(_dt)
  duel_view.wait(paused or dev.visible or feedback.modal.visible)
@@ -705,18 +741,19 @@ func _process(_dt):
  # Her countdown waits while a comment is being written.
  arcade.set_process(not feedback.modal.visible and not feedback.capturing)
  sound.hall=arcade.show in [arcade.Show.MENU,arcade.Show.BOARD,arcade.Show.CONTINUE]
- # While the cabinet stands still, Vega's pictures come in one by one.
- if arcade.show==arcade.Show.MENU and arcade.hero==0 and arcade.press_at<0 and in_3d():
+ # While the cabinet stands still, Vega's pictures come in one by one, and then the world around the gate.
+ if arcade.show==arcade.Show.MENU and arcade.press_at<0 and in_3d():
   piece_wait+=_dt
   if piece_wait>.30 and battlefield.warm_frames<0:
    piece_wait=0
-   battlefield.film.fetch_piece()
+   if (arcade.hero!=0 or not battlefield.film.fetch_piece()) and battlefield.alive: battlefield.wake_world()
  if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   feedback.frame(b)
   if recorder.wanted() and in_3d(): recorder.frame(self)
   if in_3d() and not speed_test.on and quality.frame(_dt,busy_us/1e6):
    quality.apply(get_viewport())
    reactions.gunfire.density=quality.sparks()
+   if quality.step>=quality.STILL: battlefield.still_world()
  else:
   recorder.rest()
   # A fight that is over is a calm moment to hand the rest over.
@@ -800,6 +837,7 @@ func _physics_process(dt):
    if lesson.advance(dt): sound.play("blip",-9,1.0,.04)
    queue_redraw()
    return
+  if up_for>=0: return
   if knock.hold>0:
    knock.hold-=1
    queue_redraw()
@@ -2914,11 +2952,15 @@ func _draw():
    battlefield.proud=-1.0 if won_for<0 else won_for-.15 if knockout.filmed else won_for-knockout.DONE
   else: battlefield.cheer=won_for
   var falling:=finish_time if playing and finish_time>=0 and b.result!="" and b.result!="Bridge secured" else -1.0
-  battlefield.fallen_for=falling
+  battlefield.getting_up=up_for>=0
+  battlefield.fallen_for=falling if up_for<0 else battlefield.film.FALL_TIME*(1-smoothstep(0,1,clampf((up_for-LIES)/GETS_UP,0,1)))
   var hopping:float=b.time-marked_at-MARK_FALL
   battlefield.hop=hopping if mark%100==0 and mark>0 else -1.0
   var lifted:float=triumph.surge(b.time-b.picked_at)
   battlefield.surge=Color(Battle.Powers.LIST[b.picked].tint,lifted*.9)
+  # Nothing can touch her yet: she and her soldiers glow in the blue of her side, and it runs out.
+  var spared:float=b.spared_until-b.time
+  if spared>0 and up_for<0: battlefield.surge=Color(.35,.80,1,smoothstep(0,.6,spared)*(.34+.26*sin(spared*TAU*1.4)))
   battlefield.sync(b,x,formation)
   if b.boss>0:
    ko_at=battlefield.boss_focus

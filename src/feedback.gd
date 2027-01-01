@@ -182,6 +182,7 @@ func describe(game)->Dictionary:
   state.stages=b.stages
   state.level=b.level
   if not game.level_changes.is_empty(): state.merge({"level_changes":game.level_changes.duplicate(),"first_level":game.first_level})
+  if not game.continues.is_empty(): state.continues=game.continues.duplicate()
   state.stage=b.stage
   state.hazards=b.hazards
   state.fierce=b.fierce

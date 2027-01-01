@@ -325,7 +325,10 @@ func ring():
   sound.call("coin",2)
 
 # Back into the glass, and the game runs again.
+# The dive leads back into the fight she fell in, not into a new one.
+var resumes:=false
 func dive():
+ resumes=show==Show.CONTINUE
  to_menu=show==Show.MENU and attract()
  turn(Show.DIVE)
  sound.call("zoom_in",-3)
@@ -1290,6 +1293,16 @@ func scene_words():
   # Before he counts the ten flashes, like a machine that still waits for you.
   if n==10 and coin_at<0: lit=1.0 if fmod(maxf(0,age-BACK),.62)<.40 else .10
   digit(str(n),Vector2(346,74),lit*(1-gone),(.23 if n==10 else .32)*(1.0 if coin_at>=0 or n==10 else 1+.14*pow(maxf(0,1-beat),6)))
+ # What it costs, seen before she pays and counted down when she does (Stephen, January 1).
+ if act!=Act.SULK and age>=BACK and score>0:
+  var took:=smoothstep(.15,1.05,age-act_at) if act==Act.RISE else 0.0
+  var word:="SCORE %d"%roundi(lerpf(score,score/2,took))
+  var mine:=Color("ffd76a").lerp(Color("ff5a78"),sin(PI*took))
+  for i in 5: pen.draw_rect(Rect2(0,352+i*8,416,9),dark(.52*smoothstep(0,3,i)))
+  if act==Act.RISE: text(Vector2(208,362),word,28+4*sin(PI*took),mine)
+  else:
+   text(Vector2(208-62,362),word,26,mine)
+   text(Vector2(208-62+word.length()*10.4+12,362),"> %d"%(score/2),26,Color("ff5a78"),0)
  if act==Act.RISE: return
  for i in 10: pen.draw_rect(Rect2(0,396+i*16,416,17),dark(.72*smoothstep(0,6,i)))
  if act==Act.PANT and fmod(clock,1.0)<.62: text(Vector2(208,402),"PRESS START" if paid() else "INSERT COIN",32,Color("8ffcff") if not paid() else Color("a8ff9a"))

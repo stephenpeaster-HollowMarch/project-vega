@@ -301,11 +301,12 @@ func tick_duel(dt:float):
   ward_at=time
   blows=0
   lull=maxf(lull,REELS if not keen else KNEELS+.35)
- else:
-  # He keeps it and comes again, from then on in the shorter version.
-  if keen: plan=AGAIN[bout_round%2].duplicate()
-  bout_round=mini(bout_round+1,Duel.ROUNDS.size()-1)
-  lull=maxf(lull,1.6)
+ else: keep_ward()
+# He keeps it and comes again, from then on in the shorter version.
+func keep_ward():
+ if keen: plan=AGAIN[bout_round%2].duplicate()
+ bout_round=mini(bout_round+1,Duel.ROUNDS.size()-1)
+ lull=maxf(lull,1.6)
 var ward:=Ward.OFF
 var ward_at:=-10.0 # when it broke
 var ward_up_at:=0.0 # when the next one stands
@@ -1197,6 +1198,49 @@ func fall():
   shielded=recruits<SQUAD_BACK
  else: result="Vega fell"
 
+# CONTINUE (Stephen, January 1): "you should get back up from where you died and keep playing the same wave at the same
+# spot where you died." The battle has stood still since the blow. She is whole again, a handful of soldiers is with her,
+# whoever was upon her is blown away, and for a moment nothing can touch her. Dying is no drama, but it costs: "getting a
+# Continue screen seriously hurts your overall score for the run." Half of it, every time.
+var continues:=0
+var spared_until:=-1.0
+const SPARED:=3.5
+const HELP:=12
+const ELBOW_ROOM:=300.0
+func after_continue()->int: return score()/2
+func get_up():
+ if result=="" or result=="Bridge secured": return
+ banked-=score()-after_continue()
+ continues+=1
+ result=""
+ health=5
+ recruits=mini(cap(),maxi(recruits,HELP))
+ shielded=true
+ spared_until=time+SPARED
+ var taken:=0
+ for i in range(head,threats.size()):
+  if threats[i]<LINE-ELBOW_ROOM: break
+  if gone.has(first_id+i-head): continue
+  gone[first_id+i-head]=true
+  taken+=1
+ for foe in foes.active:
+  foes.burst(3 if foe.kind==Foes.Kind.WALKER else 2,foe.x,foe.y,time,false)
+  taken+=1
+ foes.active.clear()
+ foes.shells.clear()
+ # They are gone, but she gets no points for them.
+ kills+=taken
+ kills_banked+=taken
+ close_gaps()
+ if ward==Ward.SIGHTS:
+  ward=Ward.UP
+  keep_ward()
+ if boss>0:
+  special_on=false
+  coming=false
+  strike_left=0
+  lull=maxf(lull,SPARED*.6)
+
 func wound():
  if result!="" or wounds>0 or shielded: return
  if not invincible: health-=1
@@ -1740,7 +1784,7 @@ func tick(dt: float):
  opened=false
  casualties=0
  wounds=0
- if shielded and (recruits>=SQUAD_BACK or not unbeaten): shielded=false
+ if shielded and time>=spared_until and (recruits>=SQUAD_BACK or not unbeaten): shielded=false
  if warded and swords():
   tick_ward(dt)
   # Under the film the battle stands still.
