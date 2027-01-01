@@ -793,5 +793,17 @@
   ],
   "file": "boss1_final.mp4",
   "at": "2027-01-01 05:27"
+ },
+ "24556a45e8d06a1e453dfd40e21b0ac48718f0a77c93ad4b2d2cc60557ad3359": {
+  "game": "movement test, boss 1 sweep without shield, today beside the new movement",
+  "art": "nothing new drawn: the existing 3D model of boss 1, posed on its skeleton, as a movement test",
+  "small": [
+   "358 to 374: shoulder plates gape open in the over-swing",
+   "358 to 380: right foot drifts a little after landing",
+   "347 to 362: blade and trail of light are simple placeholders",
+   "71 to 432: the 3D body is softer in its drawing than today's film"
+  ],
+  "file": "move.mp4",
+  "at": "2027-01-01 06:10"
  }
 }

@@ -3,19 +3,33 @@ extends SceneTree
 const Game=preload("res://src/main.gd")
 const Moves=preload("res://tests/moves.gd")
 func _init(): call_deferred("run")
-const BLOW:=46.5 # the picture of the movement in which the blade reaches the first soldiers
+const BLOW:=50.0 # the picture of the movement in which the blade reaches the first soldiers
 var him
 var g
 var keys:=Moves.sweep()
 var blow:=-1.0
-func put():
+var start=null
+func hide_film():
  # Right before the picture is drawn: the drawn film is put away, the moving body stands in its place.
  if him==null or g.battlefield==null: return
+ g.battlefield.sword.quad.visible=false
+ g.battlefield.sword.edge.visible=false
+func put():
+ # At the start of a frame, so skin, blade and light are all of the same moment.
+ if him==null or g.battlefield==null: return
  var f=g.battlefield
- f.sword.quad.visible=false
- f.sword.edge.visible=false
- him.parent.position=f.boss.position-Vector3(f.sword.aside*.75+.18,0,0)
+ him.parent.position=f.boss.position-Vector3(f.sword.aside*.75+.10,0,0)
  him.parent.scale=f.boss.scale
+ # He comes forward with two long steps and goes back with two. A foot stays on its spot until it is its turn.
+ var fwd:float=clampf(f.sword.forward/f.sword.LUNGE,0,1)
+ if start==null: start=f.boss.position
+ if fwd>.03:
+  var whole:Vector3=(f.boss.position-start)/fwd/f.boss.scale.y
+  for side in ["Left","Right"]:
+   var done:=smoothstep(0.0,.55,fwd) if side=="Left" else smoothstep(.42,1.0,fwd)
+   him.stride[side]=Vector3(0,sin(PI*done)*.22,whole.z*(done-fwd))
+ else:
+  for side in him.stride: him.stride[side]=Vector3.ZERO
  var frame:=0.0
  if blow>=0: frame=BLOW+(g.b.time-blow)*60
  # A longer warning is a longer stillness, not a slower movement.
@@ -55,15 +69,16 @@ func run():
      skin=StandardMaterial3D.new(); skin.albedo_color=Color(.42,.42,.48); skin.diffuse_mode=BaseMaterial3D.DIFFUSE_TOON; skin.specular_mode=BaseMaterial3D.SPECULAR_DISABLED
     else: skin=g.battlefield.titan.hull
     him=Moves.new(spot,g.battlefield.BOSS_HEIGHT,skin)
-    RenderingServer.frame_pre_draw.connect(put)
+    RenderingServer.frame_pre_draw.connect(hide_film)
+    process_frame.connect(put)
   if c and b.special_on and not c.zones.is_empty():
    var here:=Vector2(b.stand(),b.stand_y)
    if c.phase==0 or c.kind=="laser":
     var way:Vector2=c.refuge(here); x=move_toward(x,way.x,30); if i%2==0: g.steer(Vector2(way.x,way.y),true)
     g.formation.goal_row=way.y
-  elif i%3==0: g.steer(Vector2(200,731),true); g.formation.goal_row=731
+  elif i%3==0: g.steer(Vector2(262,731),true); g.formation.goal_row=731
   RenderingServer.render_loop_enabled=from>=0
   await process_frame
   if from>=0: root.get_texture().get_image().save_jpg("%s/%03d.jpg"%[out,shot],.9); shot+=1
-  if shot>=150: break
+  if shot>=165: break
  print("done ",mode," shots ",shot); quit()

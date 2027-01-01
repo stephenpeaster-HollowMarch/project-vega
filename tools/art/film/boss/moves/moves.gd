@@ -2,6 +2,7 @@ extends "res://stage/puppet.gd"
 # Boss 1's attacks as movement of the whole body (Stephen, January 1, 185). Everything is set in his own space:
 # x to picture right, y up, z toward the player. Lengths are in legs. Angles in degrees, turning to picture right is plus.
 var model:Node3D
+var stride:={"Left":Vector3.ZERO,"Right":Vector3.ZERO} # where each foot is beside its place in the pose, y is how high
 var parent:Node3D
 var blade:MeshInstance3D
 var leg:=1.0
@@ -37,7 +38,7 @@ func _init(where:Node3D,height:float,skin:Material):
  # the energy sword on the stump of his right arm
  blade=MeshInstance3D.new()
  var prism:=PrismMesh.new()
- prism.size=Vector3(.30,1.0,.07)
+ prism.size=Vector3(.20,1.0,.06)
  blade.mesh=prism
  var hot:=StandardMaterial3D.new()
  hot.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -46,7 +47,7 @@ func _init(where:Node3D,height:float,skin:Material):
  where.add_child(blade)
  var heart:=MeshInstance3D.new()
  var inner:=PrismMesh.new()
- inner.size=Vector3(.17,.90,.085)
+ inner.size=Vector3(.115,.90,.075)
  heart.mesh=inner
  heart.position.y=-.03
  var white:=StandardMaterial3D.new()
@@ -75,6 +76,10 @@ func show_at(keys:Array,frame:float):
   pose(at(keys,when))
   path.append([blade.transform*Vector3(0,-.18,0),blade.transform*Vector3(0,.5,0)])
  pose(at(keys,frame))
+ parent.force_update_transform()
+ blade.force_update_transform()
+ for part in blade.get_children(): part.force_update_transform()
+ skeleton.force_update_all_bone_transforms()
  var mesh:ImmediateMesh=streak.mesh
  mesh.clear_surfaces()
  var far:=0.0
@@ -114,7 +119,8 @@ func pose(p:Dictionary):
  for side in ["Left","Right"]:
   var spot:Vector3=p["left" if side=="Left" else "right"]
   var raised:float=p["left_up" if side=="Left" else "right_up"]
-  var goal:Vector3=home[side]+Vector3(spot.x,raised,spot.z)*leg
+  raised+=stride[side].y
+  var goal:Vector3=home[side]+Vector3(spot.x,raised,spot.z)*leg+Vector3(stride[side].x,0,stride[side].z)
   var sign:=1.0 if side=="Left" else -1.0
   var toward:Vector3=out(Vector3(sin(deg_to_rad(p["left_yaw" if side=="Left" else "right_yaw"])),0,1).normalized()+Vector3(sign*.35,0,0))
   reach(side+"UpLeg",side+"Leg",side+"Foot",parent.global_transform*goal,toward)
@@ -167,16 +173,16 @@ static func sweep()->Array:
   "arm":Vector3(-.90,-.02,-.44),"fore":Vector3(-.88,.10,-.46),"gun_arm":Vector3(.55,-.50,.67),"gun_fore":Vector3(.30,-.15,.94)})
  var k4:=with(k3,{"hips":Vector3(.10,-.38,.14),"yaw":30.0,"roll":6.0,"twist":-18.0,"bow":24.0,"tilt":4.0,"look":4.0,"nod":6.0,"left_up":0.0,
   "arm":Vector3(-.62,-.28,.73),"fore":Vector3(-.40,-.36,.84),"gun_arm":Vector3(.85,-.45,.25),"gun_fore":Vector3(.75,-.25,.60)})
- var k5:=with(k4,{"hips":Vector3(.12,-.38,.14),"yaw":42.0,"roll":8.0,"twist":14.0,"bow":22.0,"tilt":8.0,"look":8.0,"right_yaw":4.0,
+ var k5:=with(k4,{"hips":Vector3(.12,-.38,.14),"yaw":34.0,"roll":8.0,"twist":10.0,"bow":22.0,"tilt":8.0,"look":8.0,"right_yaw":4.0,
   "arm":Vector3(.18,-.32,.93),"fore":Vector3(.62,-.34,.71),"gun_arm":Vector3(.90,-.40,-.15),"gun_fore":Vector3(.95,-.20,.20)})
- var k6:=with(k5,{"hips":Vector3(.14,-.30,.08),"yaw":58.0,"roll":10.0,"twist":38.0,"bow":14.0,"tilt":14.0,"look":26.0,"nod":4.0,"right":Vector3(-.02,0,.10),"right_up":.14,"right_yaw":40.0,
-  "arm":Vector3(.70,-.06,.71),"fore":Vector3(.97,.22,-.10),"gun_arm":Vector3(.62,-.52,-.58),"gun_fore":Vector3(.85,-.35,-.38)})
- var k7:=with(k6,{"hips":Vector3(.14,-.40,.06),"yaw":46.0,"twist":22.0,"bow":24.0,"tilt":10.0,"look":14.0,"nod":8.0,"right_up":0.0,"right":Vector3(.02,0,.06),
-  "arm":Vector3(.52,-.50,.69),"fore":Vector3(.82,-.50,.28),"gun_arm":Vector3(.80,-.58,-.10),"gun_fore":Vector3(.72,-.55,.42)})
+ var k6:=with(k5,{"hips":Vector3(.10,-.30,.08),"yaw":40.0,"roll":9.0,"twist":26.0,"bow":16.0,"tilt":12.0,"look":14.0,"nod":4.0,"right":Vector3(-.02,0,.10),"right_up":.14,"right_yaw":40.0,
+  "arm":Vector3(.38,-.36,.85),"fore":Vector3(.89,.06,.45),"gun_arm":Vector3(.62,-.52,-.58),"gun_fore":Vector3(.85,-.35,-.38)})
+ var k7:=with(k6,{"hips":Vector3(.14,-.40,.06),"yaw":32.0,"twist":14.0,"bow":24.0,"tilt":9.0,"look":8.0,"nod":8.0,"right_up":0.0,"right":Vector3(.02,0,.06),
+  "arm":Vector3(.34,-.52,.78),"fore":Vector3(.66,-.60,.45),"gun_arm":Vector3(.80,-.58,-.10),"gun_fore":Vector3(.72,-.55,.42)})
  var k8:=with(k0,{"hips":Vector3(.06,-.14,.03),"yaw":18.0,"twist":8.0,"bow":14.0,"look":4.0,"left":Vector3(.46,0,.16),"right":Vector3(-.04,0,.03),
   "arm":Vector3(.02,-.84,.54),"fore":Vector3(.22,-.82,.52),"gun_arm":Vector3(.72,-.68,.05),"gun_fore":Vector3(.25,-.52,.82)})
  # [pose, pictures at 60 a second on the way to it, how it gets there, pictures it is held]
- return [[k0,0,"",0],[k1,8,"out",0],[k2,11,"out",22],[k3,4,"in",0],[k4,3,"",0],[k5,3,"",7],[k6,8,"out",2],[k7,10,"both",3],[k8,18,"both",0],[k0,16,"both",0]]
+ return [[k0,0,"",0],[k1,8,"out",0],[k2,11,"out",22],[k3,7,"in",0],[k4,5,"",0],[k5,5,"",2],[k6,10,"out",0],[k7,10,"both",0],[k8,22,"both",0],[k0,20,"both",0]]
 const NAMES:=["stance","sink","wound up","hips first","blade passes","contact","over-swing","caught","push up","stance"]
 
 static func length(keys:Array)->int:
@@ -190,14 +196,18 @@ static func at(keys:Array,frame:float)->Dictionary:
   var k:Array=keys[i]
   if t<k[1]:
    var u:float=t/k[1]
+   if i==3: return mix(keys[i-1][0],k[0],{"all":ease_of("out",u),"twist":u*u*u,"bow":u*u,"tilt":u*u,"arm":u*u*u,"fore":u*u*u*u,"look":u*u})
    return mix(keys[i-1][0],k[0],{"all":ease_of(k[2],u),"arm":ease_of(k[2],lag(u,.10)),"fore":ease_of(k[2],lag(u,.20)),"twist":ease_of(k[2],lag(u,.06)),"look":ease_of(k[2],lag(u,.12)),"gun_fore":ease_of(k[2],lag(u,.12))})
   t-=k[1]
   if t<k[3]:
    # Held, but alive: a tremble that grows while he is wound up.
    var held:Dictionary=k[0].duplicate()
-   var shake:float=sin(frame*2.3)*.8*(t/k[3]) if i==2 else 0.0
-   held.twist+=shake
-   held.hips+=Vector3(0,-.02*smoothstep(0,1,t/k[3]),0)
+   if i==2:
+    var coil:float=smoothstep(0,1,t/k[3])
+    held.twist+=-9*coil+sin(frame*2.3)*2.2*coil
+    held.yaw+=-4*coil
+    held.hips+=Vector3(-.02,-.05,0)*coil
+    held.fore=(held.fore+Vector3(.06,.16,-.06)*coil+Vector3(0,.02*sin(frame*2.9),0)*coil).normalized()
    return held
   t-=k[3]
  return keys[-1][0]
