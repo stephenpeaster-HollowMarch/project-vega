@@ -36,3 +36,6 @@ From back to front. Every picture is generated whole in our style with the paint
 2. The layers from that picture, one by one.
 3. Waves and mist as films from exact first picture to the same last picture, so the loop closes.
 4. Into the game, measured, reviewed picture by picture, shown to him, live.
+
+## The sea (December 31, 10:55 PM)
+A picture of the sea from straight above was tried once (`art/places/island/sea-above.jpg`): beautiful, but it is painted at a slant all the same and its edges do not meet. Not used. Next: a film of the sea in the game's own painting, with the painting as exact first and last picture, so that the slant, the colours and the edge at the shore are right by themselves. From it a small sheet of drawings that runs as a loop, no film player.

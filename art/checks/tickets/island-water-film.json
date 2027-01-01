@@ -1,0 +1,32 @@
+{
+ "scene": "the world around the gate, layers",
+ "purpose": "film of a move in the game",
+ "his_yes": "Yes, exact pictures (December 31, 10:14 PM)",
+ "method": "exact first and last picture, a loop",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "island",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/water.jpg",
+   "take": "the exact first picture",
+   "ignore": "nothing",
+   "made_by": "the game"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/water.jpg",
+   "take": "the exact last picture",
+   "ignore": "nothing",
+   "made_by": "the game"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "5 seconds, square 1:1, 24 frames per second. @Image1 is the exact opening picture and the definitive reference for the sea and the shore. @Image2 is the exact closing picture, the same picture once more. Strictly preserve the rocks and cliffs at the top, the line of the shore, the blue and turquoise colors, the white foam, the warm sun glints and the painted hand. Full-screen footage from the very first frame. Do not show concept art or a collage.\n\n(Video Concept) A living sea in front of a rocky island on a bright, breezy day: the waves roll steadily toward the viewer, foam forms on their crests and dissolves, and at the far shore the surf breaks against the rocks. It is an endless loop, the last picture is the same as the first, and the movement goes on through it without a rest.\n\n(Character) The sea fills almost the whole picture, seen from high above at a slant: far away at the top small fine waves, toward the bottom larger and larger ones. Each wave is a long, gently curved crest that runs roughly from left to right, with a thin broken line of white foam on it, smooth turquoise water in front of it and a darker blue hollow behind it. At the top edge stand the brown rocks and green slopes of the island, with a band of white surf at their feet.\n\n(Background and Lighting) Nothing else is in the picture: no boat, no bird, no person, no bridge. Bright sunlight, clear air. Deep blue water near the shore, turquoise toward the bottom, white foam, a few warm golden glints. The brightness and the colors stay the same in every frame. No typography.\n\n(Camera Work and Animation) One continuous shot. The film becomes the moving background of a game, so the camera stays locked: no zoom, no pan, no tilt, no cut. Only the water moves. Hand-painted 2D anime, clean clear shapes, drawn smoothly from frame to frame, the painted strokes flow with the water and never tremble. Everything moves at one even, calm speed from the first frame to the last, no starting, no stopping, no slowing down, never a jump.\n\n(0-1.6 seconds) Exactly from the opening picture @Image1 on, without any rest, all the wave crests roll slowly downward in the picture, toward the viewer, the near ones visibly, the far ones only a little. The foam on each crest stretches, tears into threads and slides down the front of the wave. At the far shore the white surf rises against the feet of the rocks. The golden glints flicker softly on the small waves. The camera stays locked.\n\n(1.6-3.4 seconds) The crests roll on in the same direction at the same speed. The old foam thins out behind them into fine lace and dissolves, fresh white foam forms on the next crests. At the shore the surf sinks back from the rocks and runs out flat, while the next wave comes in. The camera stays locked.\n\n(3.4-5 seconds) The crests roll on in the same direction, never backward: each wave arrives at the place of the one that was in front of it and takes on its shape and its foam, until the sea looks exactly as in the closing picture @Image2. The surf stands at the rocks again as at the beginning. Even in this last frame everything is still moving at the same speed and in the same direction as in the first frame. The camera stays locked.\n\n(Must Stay the Same) The rocks, the cliffs, the green slopes and the line of the shore stand completely still and keep every painted detail in every frame. The water always stays below the shore line. The size of the waves stays the same, calm open water, no storm. The number and the kind of waves stay about the same in every frame.\n\n(Music and Sound) Sound effects: none. Music: none. Voices: none.\n\n(Prohibited) A huge breaking wave, a storm, a tunnel of water, waves that run backward, water that flows like a river to one side, rocks or land that move, bend or melt, boats, birds, people, a horizon that tilts, flicker, a change of brightness. Text, subtitles, logos, watermarks, photorealism, 3D render look."
+}

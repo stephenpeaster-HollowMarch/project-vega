@@ -2,7 +2,7 @@
  "scene": "the world around the gate, layers",
  "purpose": "layer of the background: surface of the sea from above",
  "method": "same sea, other camera",
- "tries": 0,
+ "tries": 1,
  "subjects": [
   {
    "who": "island",

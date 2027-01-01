@@ -326,9 +326,17 @@ func show(b,at:Vector3,tall:float):
 # HE KNEELS: dust where he slides to a stop, smoke out of the torn shoulder, sparks at the
 # blade he leans on, and a burst of dust as he stamps back onto his feet.
 const PLANT:=Vector2(-.26,0) # places on him, in his heights from the middle of his feet
-const TIP:=Vector2(-.252,-.01)
+const TIP:=Vector2(-.287,-.07)
 const SHOULDER:=Vector2(.25,.69)
 const HEEL:=Vector2(.18,.02)
+# How high his chest is above where it was when he fell: he breathes, gets the foot under him, pushes himself up. Measured in the pictures.
+const HEAVE:=[Vector2(.2,0),Vector2(.5,.076),Vector2(.67,.1),Vector2(1,.1),Vector2(1.33,.04),Vector2(1.5,0),Vector2(2,0),Vector2(2.17,.093),Vector2(2.33,.117),Vector2(2.5,.058),Vector2(2.67,0),Vector2(2.83,.023),Vector2(3,.1),Vector2(3.17,.163),Vector2(3.33,.198),Vector2(3.5,.222)]
+static func heave(now:float)->float:
+ var last:Vector2=HEAVE[0]
+ for p:Vector2 in HEAVE:
+  if now<p.x: return lerpf(last.y,p.y,clampf((now-last.x)/maxf(p.x-last.x,.001),0,1))
+  last=p
+ return last.y
 var knelt:=-10.0
 # The lunge lands: dust to both sides of his feet, low, never over the legs.
 func lunge_dust(b,_spot):
@@ -358,8 +366,8 @@ func kneel_dust(b,_spot):
  for k in 7:
   var age:=fposmod(now*.62+k/7.0,1.0)
   if now*.62+k/7.0<1.0 and k>2: continue
-  parent.siege.puff(on.call(SHOULDER+Vector2(.05*sin(k*2.4)+.05*age,.34*age),.35),tall*(.10+.11*age),age,fposmod(k*.61,1.0),Color(.30,.25,.27,.8*smokes))
- if now<2.0:
+  parent.siege.puff(on.call(SHOULDER+Vector2(.05*sin(k*2.4)+.05*age,.34*age+heave(now-age/.62)),.35),tall*(.10+.11*age),age,fposmod(k*.61,1.0),Color(.30,.25,.27,.8*smokes))
+ if now<1.75: # as long as the blade stands in the road
   var beat:=.75+.25*sin(now*37)*sin(now*23)
   parent.siege.burn(on.call(TIP,.5),5.0,.9*beat)
   for k in 5:
@@ -368,5 +376,5 @@ func kneel_dust(b,_spot):
    parent.siege.needle(on.call(TIP+Vector2(way.x*.10*life,.02+.16*life*(1-life*.7)),.7),way,tall*.010,tall*.045*(1-life),Color(1,.66,.25,1-life))
  # His foot comes down: a low ring of dust round the sole, nothing in front of the leg.
  for k in 10:
-  var age:float=(now-3.24-k*.012)/.6
+  var age:float=(now-2.65-k*.012)/.6
   parent.siege.puff(on.call(Vector2(PLANT.x+.030*(k-4.5),.012),.25),tall*(.07+.015*(k%3)),age,fposmod(k*.43,1.0))
