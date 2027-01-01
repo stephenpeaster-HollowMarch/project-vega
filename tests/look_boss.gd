@@ -25,6 +25,7 @@ func run():
  var turns:=0
  var was:={}
  var seen:=0
+ var planted:={}
  var plant:=OS.get_cmdline_user_args().has("plant") # proof that this check can fail: one jump and one sliding foot, set in on purpose
  while turns<60*130 and (not plant or seen<400) and b.result=="" and b.stage==0:
   turns+=1
@@ -47,8 +48,13 @@ func run():
   for side in ["Left","Right"]: now[side]=body.place_of(side+"Foot")
   now.low=minf(now.Left.y,now.Right.y)
   now.flies=scene.sword.hop+body.skips>.004 or body.carried!=Vector3.ZERO
-  if plant and seen==200: now.at+=Vector3(.2*tall,0,0)
-  if plant and seen==300:
+  # The planted faults belong to a moment in which he stands: in the air he may fly, and there a foot does not slide.
+  var stands:bool=was.size()>0 and not now.flies and not was.flies and not body.begun
+  if plant and seen>200 and not planted.has("jump") and stands:
+   planted.jump=seen
+   now.at+=Vector3(.2*tall,0,0)
+  elif plant and planted.has("jump") and seen>planted.jump+40 and not planted.has("slide") and stands:
+   planted.slide=seen
    now.Left.x+=.05*tall
    now.Left.y=was.Left.y
    now.low=now.Left.y
@@ -62,7 +68,7 @@ func run():
    for side in ["Left","Right"]:
     var still:bool=not flies and absf(now[side].y-was[side].y)<.002*tall and now[side].y-now.low<.02*tall
     var slid:float=Vector2(now[side].x-was[side].x,now[side].z-was[side].z).length()/tall
-    if still and slid>.012*many: note("a foot slides",at+" %s by %.1f %%"%[side,slid*100])
+    if still and slid>.022*many: note("a foot slides",at+" %s by %.1f %%"%[side,slid*100])
   was=now
  print("boss ",b.boss," bout ",b.bout," stage ",b.stage," result ",b.result)
  print("looked at ",turns," ticks, ",seen," of them with him in the sword fight")

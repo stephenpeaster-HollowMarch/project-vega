@@ -522,7 +522,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
   for side in stood:
    stood[side]=parent.position
    goes[side]=1.0
- var rushing:bool=kind=="charge" and frame>strikes-34 and frame<strikes+5
+ var rushing:=begun
  set_feet(dt,tall,rushing or kneels or sword.hop+skips>.004 or carried.y>.02*tall and b.time<carried_at+CARRIES,frame>=0)
  # A new movement, or none any more: out of the pose that is on screen now.
  var starts:bool=(frame>=0)!=(shown_at>=0) or frame>=0 and frame<shown_at-1
@@ -552,7 +552,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
   var part:=k/float(passes)
   var want:Dictionary=at_picture(lerpf(shown_at,frame,part) if passes>1 else frame,still)
   if begun: want=strides(frame-strikes)
-  if frame>=0: want=mix(want,still,{"all":smoothstep(length(keys)-34,length(keys)-12,frame),"left":0.0,"right":0.0}) # his feet get there with steps of their own
+  if frame>=0: want=mix(want,still,{"all":smoothstep(length(keys)-34,length(keys)-12,frame),"left":0.0,"right":0.0,"left_up":0.0,"right_up":0.0}) # his feet get there with steps of their own
   pose_now=mix(pose_was,want,{"all":smoothstep(0,1,blend)}) if blend<1 else want
   if blend<1:
    for side in ["left","right"]: # into another stance with a step, not on his soles
