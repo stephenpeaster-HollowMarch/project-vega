@@ -1,0 +1,126 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "key picture of the sword sweep",
+ "method": "3D pose model of him as the guide, then drawn, the whole reference sheet and the approved front view attached",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sweep/pose-middle-bare.jpg",
+   "take": "pose, camera, size and place, where each limb is",
+   "ignore": "colors, facets, the blue cannon, the empty stump, red parts poking through the glass"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase2.jpg",
+   "take": "his whole design from every side, colors, line art",
+   "ignore": "the layout, the writing, the blue shield, that no clamp is drawn"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "both arms from the front, the clamp with its round gray plate, the cannon",
+   "ignore": "the standing pose, the gray background, the electric arcs"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "toward us and down",
+   "in_front": "nothing",
+   "behind": "green and his right leg"
+  },
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm (right in the picture)",
+   "touches": "the round red collar",
+   "points": "to the left side of the picture",
+   "in_front": "nothing",
+   "behind": "his belly and thighs"
+  },
+  {
+   "thing": "clamp",
+   "carried_by": "the left forearm, between pod and collar",
+   "touches": "the red forearm all round",
+   "points": "its round plate faces us",
+   "in_front": "nothing",
+   "behind": "the red forearm"
+  }
+ ],
+ "look": [
+  {
+   "what": "both legs",
+   "picture": [
+    0.32,
+    0.45,
+    0.78,
+    0.95
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.13,
+    0.45,
+    0.9,
+    0.98
+   ]
+  },
+  {
+   "what": "sword arm and blade",
+   "picture": [
+    0.33,
+    0.2,
+    0.52,
+    0.8
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0,
+    0.08,
+    0.36,
+    0.82
+   ]
+  },
+  {
+   "what": "the other arm",
+   "picture": [
+    0.45,
+    0.18,
+    0.78,
+    0.66
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.32,
+    0.08,
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "what": "head and chest",
+   "picture": [
+    0.42,
+    0.05,
+    0.68,
+    0.42
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.28,
+    0.04,
+    0.72,
+    0.48
+   ]
+  }
+ ],
+ "set": [
+  "art/bosses/dreadnought/kneel/kneel-bare.jpg"
+ ],
+ "prompt": "Hand-drawn 2D anime game art, cel shading, bold clean ink outlines. Picture 1 is a rough 3D pose model: take ONLY the pose, camera, size, place and where each limb is, never its plain shapes or colors. Picture 2 is the complete reference sheet of ONE crimson war robot, picture 3 the same robot from the front: take his whole design from them exactly, with all the rich detail: panel lines, vents, bolts, scratches, bullet holes. Draw him ONCE, complete from horn tips to toes, exactly in the pose of picture 1. POSE: middle of a wide sweep, chest leaning forward, facing us, the sword arm hangs forward in front of the body, the sword points toward us and down in front of the leg at the LEFT, shortened by perspective. BOTH LEGS complete: thigh, knee pistons, kneecap, gold V, lower leg, gray ankle disc, whole foot with three gray toes. SWORD ARM at the LEFT of the picture: shoulder plate with ONE golden spike and one orange light, upper arm, red collar, torn stump with hanging wires, out of it one broad straight plasma sword, parallel edges, short point, white core, orange red edge, no hand. CANNON ARM at the RIGHT, as in picture 3: shoulder plate with ONE golden spike and one orange light, upper arm firmly in the shoulder, gray elbow disc, red forearm across the body, dark steel clamp with round gray plate facing us, red collar, rusty brown cannon pointing to the lower left. Nothing hangs under it. No shield. HEAD: two whole golden horns, two SHORT red fins no taller than a quarter of a horn, dark emerald gem, glowing orange eyes, orange face plate. Background one flat pure green #00FF00, nothing else: no ground, shadow, fire trail, lightning, smoke, sparks or text."
+}
