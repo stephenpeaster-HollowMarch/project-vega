@@ -5,7 +5,7 @@ render_mode unshaded, cull_back;
 // UV.y along from the arm (0) to the point (1).
 #include "res://stage/body_behind.gdshaderinc"
 uniform float tip = 0.80;
-void vertex() { POSITION = behind_her(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, (MODEL_MATRIX * vec4(VERTEX, 1.0)).y, -above(UV.y)); }
+void vertex() { POSITION = behind_her(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, (MODEL_MATRIX * vec4(VERTEX, 1.0)).y, 0.0, above(UV.y)); }
 float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float mist(vec2 p) {
  vec2 i = floor(p), f = fract(p);

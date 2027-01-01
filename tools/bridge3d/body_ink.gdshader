@@ -12,7 +12,7 @@ void vertex() {
  float px = -p.z * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
  p.xyz += n * px * wide * VIEWPORT_SIZE.y / 960.0;
  // a hair deeper than the body itself, so that it never shows through
- vec4 deep = behind_her(PROJECTION_MATRIX, p.xyz, (MODEL_MATRIX * vec4(VERTEX, 1.0)).y, 0.07 - blade * above(UV.y));
+ vec4 deep = behind_her(PROJECTION_MATRIX, p.xyz, (MODEL_MATRIX * vec4(VERTEX, 1.0)).y, 0.07, blade * above(UV.y));
  POSITION = PROJECTION_MATRIX * p;
  POSITION.z = deep.z / deep.w * POSITION.w;
 }

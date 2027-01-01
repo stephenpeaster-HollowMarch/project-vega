@@ -15,7 +15,7 @@ varying vec3 at;
 varying vec3 way;
 varying vec3 lamp;
 varying vec3 hue;
-void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; way = mat3(MODEL_MATRIX) * NORMAL; vec3 tint; lamp = lamplight(at, tint); hue = tint; POSITION = behind_her(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, at.y, 0.0); }
+void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; way = mat3(MODEL_MATRIX) * NORMAL; vec3 tint; lamp = lamplight(at, tint); hue = tint; POSITION = behind_her(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, at.y, 0.0, 0.0); }
 void fragment() {
  vec3 c = texture(paint, UV).rgb;
  vec3 n = normalize(way);
