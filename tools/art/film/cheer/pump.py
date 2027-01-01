@@ -5,7 +5,7 @@ He lies in his cell 0.82 times as large as in the other rows, as in the film, or
 import sys,subprocess,tempfile,glob,cv2,numpy as np
 from bake import key
 R='/home/user/project-vega/'; S=R+'tools/bridge3d/allies_cheer.png'; PICK=[13,16,18,19,22,33,35,39,40,41,45,54,56,60,62,63,64,68,74,84,95,99,100,105] # down into the knees, up, three times, and back to his side
-TAKE=[18,30,40,50,62] # from his side to his shoulder (row 3, the last five cells)
+TAKE=[6,22,34,54,62] # from his side to his shoulder (row 3, the last five cells)
 def pictures(film): d=tempfile.mkdtemp(dir='/dev/shm'); subprocess.run(['ffmpeg','-v','error','-i',film,'-vsync','0',d+'/%03d.png'],check=True); return sorted(glob.glob(d+'/*.png'))
 def main():
     F=pictures(R+'art/characters/soldier/cheer/film.mp4'); A=pictures(R+'art/characters/soldier/aim/film.mp4')
