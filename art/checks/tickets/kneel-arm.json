@@ -1,0 +1,142 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "start picture of a film: he gets up from his knee",
+ "method": "edit of single parts of the good drawing",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/kneel.jpg",
+   "take": "everything except the named parts",
+   "ignore": "the named wrong parts"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase2.jpg",
+   "take": "his whole design from every side, colors, line art",
+   "ignore": "the layout, the writing, the blue shield, that no clamp is drawn"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "both arms from the front, the clamp with its round gray plate, the cannon",
+   "ignore": "the standing pose, the gray background, the electric arcs"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "straight down, the point on the ground",
+   "in_front": "nothing",
+   "behind": "green, a part of the kneeling leg"
+  },
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm (right in the picture)",
+   "touches": "the round red collar",
+   "points": "down to the left side of the picture",
+   "in_front": "nothing",
+   "behind": "his belly and thighs"
+  },
+  {
+   "thing": "clamp",
+   "carried_by": "the left forearm, between pod and collar",
+   "touches": "the red forearm all round",
+   "points": "its round plate faces us",
+   "in_front": "nothing",
+   "behind": "the red forearm"
+  }
+ ],
+ "look": [
+  {
+   "what": "the kneeling leg (left in the picture)",
+   "picture": [
+    0.06,
+    0.6,
+    0.44,
+    0.86
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.13,
+    0.48,
+    0.48,
+    0.98
+   ]
+  },
+  {
+   "what": "sword arm and blade",
+   "picture": [
+    0.18,
+    0.34,
+    0.46,
+    0.94
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0,
+    0.08,
+    0.36,
+    0.82
+   ]
+  },
+  {
+   "what": "cannon arm with the clamp",
+   "picture": [
+    0.46,
+    0.38,
+    0.88,
+    0.68
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.32,
+    0.08,
+    0.9,
+    0.66
+   ]
+  },
+  {
+   "what": "head and chest",
+   "picture": [
+    0.34,
+    0.32,
+    0.72,
+    0.64
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.28,
+    0.04,
+    0.72,
+    0.48
+   ]
+  },
+  {
+   "what": "the standing leg (right in the picture)",
+   "picture": [
+    0.56,
+    0.6,
+    0.86,
+    0.88
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.54,
+    0.48,
+    0.9,
+    0.98
+   ]
+  }
+ ],
+ "set": [
+  "art/bosses/dreadnought/sword-keys/rest-bare.jpg"
+ ],
+ "prompt": "Edit picture 1. Picture 2 is the complete reference sheet of this robot, picture 3 the same robot from the front. First: The arm at the RIGHT of the picture is drawn wrong: its big red FOREARM is missing, the steel clamp sits directly at the elbow. Redraw this whole arm exactly as the arm at the right side of picture 3, from the shoulder outward: shoulder plate, short dark upper arm with its red cuff, gray elbow disc far out at the right, then the BIG ANGULAR RED FOREARM BLOCK as thick as his thigh, clearly visible to the right of the round plate, then the dark steel clamp with its large round flat gray plate facing us, the red collar, and the rusty brown cannon with one steel band round the middle of its barrels and one ring of clean round holes, pointing to the lower left. In this kneeling pose the forearm and the cannon lie across the front of his belly above his raised knee at the right. The red ball under the cannon and the red arches above it are wrong: remove them, there is his chest with the three yellow chevrons and his belly. Second: the sword arm at the LEFT of the picture needs its parts as in picture 3: short dark upper arm, one whole ROUND RED COLLAR, and below it the torn metal stump with hanging wires, out of which the sword grows straight down as now. Third: both shoulder plates without the small triangle marks, angular plates as in picture 3, each with one golden spike and one orange light. Everything else stays exactly as it is in picture 1: the deep kneeling pose, size, place in the picture, both complete legs and feet, the sword with its point in the ground, head, horns, short fins, colors, ink lines, flat pure green background #00FF00."
+}

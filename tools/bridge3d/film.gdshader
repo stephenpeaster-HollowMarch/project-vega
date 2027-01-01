@@ -14,6 +14,7 @@ uniform vec2 bend; // how far its root and its tip swing
 uniform float burn; // white-hot at the moment of a direct hit
 uniform vec3 heat : source_color;
 uniform vec4 surge : source_color;
+uniform float upright; // 1: all of her stands as deep as her feet, so the glass of a gate passes her in one piece
 varying vec3 lamp;
 varying vec3 hue;
 const float TILT = 0.2443461;
@@ -33,6 +34,11 @@ void vertex() {
  vec3 cast;
  lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);
  hue = cast;
+ POSITION = PROJECTION_MATRIX * VIEW_MATRIX * MODEL_MATRIX * vec4(VERTEX, 1.0);
+ if (shade < 0.5) {
+  vec4 foot_at = PROJECTION_MATRIX * VIEW_MATRIX * MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0);
+  POSITION.z = mix(POSITION.z, foot_at.z / foot_at.w * POSITION.w, upright);
+ }
 }
 vec4 braid(vec2 p, vec2 gx, vec2 gy) {
  float s = clamp((p.y - plait_at.y) / plait_at.w, 0.0, 1.0);

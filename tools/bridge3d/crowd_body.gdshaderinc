@@ -25,6 +25,9 @@ uniform float weak;
 varying vec3 lamp;
 varying vec3 hue;
 varying float held;
+#ifdef ONLY_DEPTH
+uniform float upright; // 1: his whole body stands as deep as his feet, so a pane of glass is before him or behind him, never through him
+#endif
 const float TILT = 0.2443461;
 varying float haze;
 varying float shade; // 1 for the silhouette that lies on the road
@@ -93,6 +96,9 @@ void vertex() {
  VERTEX += vec3(0.0, sin(TILT), cos(TILT)) * 0.12;
 #ifdef ONLY_DEPTH
  if (shade > 0.5) VERTEX = vec3(0.0);
+ POSITION = PROJECTION_MATRIX * VIEW_MATRIX * MODEL_MATRIX * vec4(VERTEX, 1.0);
+ vec4 foot_at = PROJECTION_MATRIX * VIEW_MATRIX * MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0);
+ POSITION.z = mix(POSITION.z, foot_at.z / foot_at.w * POSITION.w, upright);
 #endif
  haze = friendly ? 0.0 : 0.34 * smoothstep(20.0, 130.0, -MODEL_MATRIX[3].z);
  light = (friendly ? 0.86 : 1.06) + 0.2 * seed;

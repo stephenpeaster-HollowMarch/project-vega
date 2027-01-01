@@ -1627,6 +1627,37 @@ func interlock(on:bool):
   var value:Variant=march.get_shader_parameter(what)
   if value!=null: ranks_ink.set_shader_parameter(what,value)
 
+# While the light of a gate rolls over them, the squad is drawn once more, only as depth
+# and every body as deep as its feet: the glass colours whoever it has passed, whole, and
+# nobody who still stands in front of it (Stephen, December 31, 169).
+const SQUAD_SHARED:=["sheet","party","friendly","clock","recoil","glee","glee_end"]
+var rows:MultiMeshInstance3D
+var rows_ink:ShaderMaterial
+func stand_apart(on:bool):
+ if not rows:
+  if not on: return
+  rows=MultiMeshInstance3D.new()
+  rows.multimesh=allies
+  rows_ink=ShaderMaterial.new()
+  rows_ink.shader=preload("res://stage/crowd_depth.gdshader")
+  rows_ink.render_priority=5
+  rows_ink.set_shader_parameter("upright",1.0)
+  rows.material_override=rows_ink
+  rows.sorting_offset=-1000
+  rows.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  rows.custom_aabb=AABB(Vector3(-60,-5,-300),Vector3(120,60,400))
+  add_child(rows)
+ if rows.visible!=on or on:
+  film.paint.set_shader_parameter("upright",float(on))
+  nyx_film.paint.set_shader_parameter("upright",float(on))
+  # As long as it comes up the road everybody of hers stands in front of it.
+  for paint in gate_paints: paint.render_priority=7 if on else 0
+ rows.visible=on
+ if not on: return
+ for what in SQUAD_SHARED:
+  var value:Variant=support.get_shader_parameter(what)
+  if value!=null: rows_ink.set_shader_parameter(what,value)
+
 # One camera-facing quad per soldier, textured from the baked sheets.
 func soldier_quad(top:float)->ArrayMesh:
  var st:=surface()
@@ -2176,8 +2207,9 @@ func init_threats():
   var gate:=Node3D.new()
   add_child(gate)
   var paint:=ShaderMaterial.new()
-  # After her and the squad, so that whoever stands behind the glass takes its colour.
-  paint.render_priority=5
+  # After her and the squad once it reaches them (stand_apart), so that whoever stands
+  # behind the glass takes its colour.
+  paint.render_priority=0
   var face:=panel(Vector2(widths[i]-.5,GATE_HIGH),paint)
   face.position.y=GATE_HIGH*.5
   gate.add_child(face)
@@ -2185,12 +2217,13 @@ func init_threats():
   filter.mesh=face.mesh
   var ink:=ShaderMaterial.new()
   ink.shader=preload("res://stage/gate_filter.gdshader")
-  ink.render_priority=4
+  ink.render_priority=6
   filter.material_override=ink
   filter.position=face.position
   filter.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   gate.add_child(filter)
   gate_filters.append(ink)
+  gate_panes.append([face,filter])
   var st:=surface()
   for side in [-1,1]:
    var post:=Vector3(side*(widths[i]*.5-.15),GATE_HIGH*.5,0)
@@ -2201,6 +2234,7 @@ func init_threats():
   var frame:=MeshInstance3D.new()
   frame.mesh=st.commit()
   gate.add_child(frame)
+  gate_frames.append(frame)
   gate.hide()
   gates.append(gate)
   gate_paints.append(paint)
@@ -2264,7 +2298,11 @@ func sync_threats(b:Battle):
  for i in range(used[0],walkers.size()): walkers[i].root.hide()
  for i in range(used[1],runners.size()): runners[i].root.hide()
  var showing:=not b.powers.offers.is_empty() and b.since_row()>=Battle.GATE_FROM-GATES_COME
- if showing: unfold(b)
+ if showing:
+  unfold(b)
+  stand_apart(b.gate_progress()>.9)
+  for frame in gate_frames: frame.position.y=0
+  pane_high(1)
  if not showing: roll_on(b)
  for i in 3:
   if not showing: break
@@ -2300,6 +2338,13 @@ func wall_hits(b:Battle)->PackedVector4Array:
 # seen through it, in its colour, row after row.
 var gate_glow:=[1.0,1.0,1.0]
 var gate_filters:Array[ShaderMaterial]=[]
+var gate_frames:Array[MeshInstance3D]=[]
+var gate_panes:=[]
+func pane_high(k:float):
+ for pair in gate_panes:
+  for pane in pair:
+   pane.scale.y=k
+   pane.position.y=GATE_HIGH*.5*k
 var gates_were:=-10.0 # the last moment they stood before her
 const GATES_OUT:=1.8
 func roll_on(b:Battle):
@@ -2309,14 +2354,17 @@ func roll_on(b:Battle):
  var z:=from+8.0*gone+6.5*gone*gone
  var near:=cam.global_position.z
  on=on and z<near-.6
+ stand_apart(on)
+ # Close to the lens it has to be taller, or she looks out over its top edge.
+ if on: pane_high(1+2.4*smoothstep(0,.45,gone))
  for i in 3:
   gates[i].visible=on
   if not on: continue
   var side:=i-1
-  # The posts slide up as it rolls over her: the beam leaves at the top and never
-  # cuts through her face.
-  var tall:=1+1.6*smoothstep(0,.42,gone)
-  gates[i].transform=Transform3D(Basis().scaled(Vector3(1,tall,1)),Vector3(side*(ROAD_HALF+BELT_WIDTH*.5),0,z))
+  # The frame lifts off and lets her through, only its coloured light rolls on: no post
+  # and no beam ever goes through her or a soldier.
+  gate_frames[i].position.y=GATE_HIGH*1.7*smoothstep(0,.30,gone)
+  gates[i].transform=Transform3D(Basis(),Vector3(side*(ROAD_HALF+BELT_WIDTH*.5),0,z))
   gate_paints[i].set_shader_parameter("clock",b.time)
   gate_paints[i].set_shader_parameter("strength",gate_glow[i]*lerpf(1,.30,smoothstep(0,.30,gone))*(1-smoothstep(near-6,near-1,z)))
   gate_filters[i].set_shader_parameter("deep",.72*smoothstep(0,.22,gone)*(1-smoothstep(near-6,near-1,z)))
