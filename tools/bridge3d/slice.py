@@ -2,11 +2,11 @@
 """Cuts Vega's big sheets into rows, one picture each. A phone unpacks a sheet in one
 go and stands still meanwhile; rows are fetched one by one in the menu instead.
 Same pixels: vega_run.png -> vega_run_0.png ... Run after changing a sheet."""
-import json
+import json, sys
 from pathlib import Path
 from PIL import Image
 H = Path(__file__).parent
-for name in ('run', 'fall'):
+for name in sys.argv[1:] or ('run', 'fall', 'up'):
     d = json.loads((H / f'vega_{name}.json').read_text()); im = Image.open(H / f'vega_{name}.png')
     cuts = sorted((c for v in d.values() if isinstance(v, list) and v and isinstance(v[0], list) and len(v[0]) >= 6 for c in v), key=lambda c: c[1])
     starts, end = [], 0

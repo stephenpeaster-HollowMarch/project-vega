@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: she gets up again after Continue",
+ "purpose": "drawing for the game",
+ "his_yes": "She needs an actual standing back up animation. (January 1)",
+ "method": "frame of the movement film drawn again with the sheet",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/getup/guide-075.jpg",
+   "take": "pose, place and size",
+   "ignore": "its soft lines"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/neutral.jpg",
+   "take": "her looks from behind, line and colour",
+   "ignore": "the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "her right hand",
+   "touches": "her right hand",
+   "points": "as in the first picture",
+   "in_front": "her arm or hand",
+   "behind": "the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Redraw exactly the FIRST picture as a clean, finished, sharp drawing: same woman, same pose, same place and size, every limb exactly where it is there. It is a soft frame of a film: draw crisp dark ink outlines, flat steps of cel shading, clean hands with fingers only hinted. Her looks come from the SECOND picture (from behind) and the THIRD (her complete reference sheet): silver white hair, ONE braid with gold bands, black headset only where the FIRST picture shows it, orange see-through MESH jacket with black ribbed cuffs and two black chevrons on each sleeve, black crop top, black shorts, belt with gold loops, a pouch on each hip, bare thighs, tall black lace-up boots with gold buckles, black fingerless gloves, chunky black cannon with gold trim, open stock, pistol grip and orange vents. Nothing of their poses. Her head is turned exactly as in the FIRST picture, we see only hair, never her face. Her one braid swings back over her right shoulder exactly as in the FIRST picture: it starts behind her neck, lies across the right shoulder and its loose tip with the gold band points to the right. On her back there is no braid. The pose: nearly upright, the head comes up, the cannon hangs from her right hand beside her right leg, muzzle down. One head, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
+}
