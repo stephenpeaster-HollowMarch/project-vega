@@ -17,7 +17,7 @@ POSE={
  'out':'she comes to a stop after running to the right: both boots on the road, legs apart, the right knee bent a little, the body upright again. Her left arm is in front of her body.'}
 for k,p in POSE.items():
     n='nyx-run-'+k; f=f'art/characters/nyx/run/guide-right-{k}.jpg'; t=json.loads(json.dumps(base)); t['tries']=0
-    t['scene']='the battle in the game: Nyx runs to the right'; t['his_yes']='Nyx as sharp as Vega (72)'; t['method']="today's running picture drawn again with the sheet, model replicate:google/nano-banana-3"
+    t['scene']='the battle in the game: Nyx runs'; t['his_yes']='Nyx as sharp as Vega (72)'; t['method']="today's running picture drawn again with the sheet, model replicate:google/nano-banana-3"
     t['refs'][0]={'file':B+f,'take':'pose, place and size','ignore':'its soft lines'}
     t['holds']=[{'thing':'heavy energy cannon','carried_by':'her right hand from above on the carrying handle','touches':'her right hand, its back end at her waist','points':'to the right and a little up','in_front':'her hand and sleeve','behind':'the green'}]
     t['prompt']=head+' The pose: '+p+GUN+tail; json.dump(t,open(R+f'art/checks/tickets/{n}.json','w'),indent=1,ensure_ascii=False)
