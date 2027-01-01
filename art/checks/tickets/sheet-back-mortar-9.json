@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: back-mortar",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "the walking figure taken away, the pale forearm from behind painted solid",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "back-mortar",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/back-mortar-8.jpg",
+   "take": "everything except the walking figure and the two pale forearms",
+   "ignore": "those"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every line, every colour, every frame, the light background. Correct ONLY these two things:\n\n1. At the bottom left stand two small full figures. Take away the FIRST one, on the left, the one that walks toward us, completely, with both legs and his tube. Where he was there is only the plain very light grey background. The second one, who fires, stays exactly as he is, with flame and shell.\n\n2. The fourth and the fifth large figure in the top row, seen from behind: his forearm on the left of the picture, between the elbow and his waist, is pale and washed out. Paint this forearm in the same full royal blue as his upper arm, with the same clean dark ink outline, solid, only one step darker because it is in the shade.\n\nNothing is moved into the gap, nothing new is drawn. Nothing else is touched. No writing."
+}

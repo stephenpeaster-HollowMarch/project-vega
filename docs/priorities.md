@@ -62,7 +62,7 @@ NEXT, before 5, his wishes of this afternoon:
        again on his next run. Codex finds the causes, I fix.
 6. [~] **Reference sheets** (117, 130). 11 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp, nyx, brute,
        heavy-laser. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
-       January 1, 7:15 AM: thresher CLEARED and stamped. back-mortar: drawn new, third review running. dreadnought-phase1: review
+       January 1, 7:05 AM: thresher CLEARED and stamped. back-mortar: drawn new, third review running. dreadnought-phase1: review
        running. dreadnought-bare and dreadnought-shield: orders ready. STILL WRONG on the shield sheet: both views from behind, there the
        cannon arm hangs down, in the approved front it lies across him. They must be made from the solid 3D body with the clamp, like the
        surface of boss 1, and then seen by Stephen. crawler: waits for his word, six legs or eight. Then the two item sheets.
