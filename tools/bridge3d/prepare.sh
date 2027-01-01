@@ -1,6 +1,6 @@
 set -eu
 cd "$(dirname "$0")/../.."
-out=$(mktemp -d "$PWD/build/bridge.XXXXXX")
+out=$(mktemp -d "${BUILD_ROOT:-$PWD/build}/bridge.XXXXXX") # BUILD_ROOT=/dev/shm builds in memory when the disk is full
 mkdir -p "$out/stage" "$out/build/web"
 touch "$out/build/.gdignore"
 cp -r assets src tests project.godot export_presets.cfg "$out/"

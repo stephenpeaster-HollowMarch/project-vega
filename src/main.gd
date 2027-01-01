@@ -623,7 +623,10 @@ func get_up():
  continues.append(history.size())
  # Her help comes running, nobody stands there from the first moment.
  if battlefield:
-  battlefield.squad_seen=0
+  battlefield.coming.clear()
+  battlefield.rising.clear()
+  for i in mini(b.recruits,battlefield.ALLIES_SHOWN): battlefield.rising[i]=b.time+.03+.05*i # on their way from now on: none of them fires before he is there
+  battlefield.squad_seen=b.recruits
   battlefield.fallen.clear()
   battlefield.wrecks.settle()
  # Shots, flashes and the "-1 LIFE" of the last blow do not hang in the air while she gets up.
@@ -632,6 +635,9 @@ func get_up():
  reactions=Reactions.new()
  reactions.gunfire.embers=embers
  reactions.gunfire.density=quality.sparks()
+ # The last shot before she fell is not a new one: it came from a squad that is no longer there.
+ reactions.last_shot=b.shot_number
+ reactions.gunfire.last_shot=b.shot_number
  finish_time=-1
  up_for=0.0
  cabinet_shown=false
