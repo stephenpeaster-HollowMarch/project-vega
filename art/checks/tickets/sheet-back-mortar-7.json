@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: back-mortar",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one thing taken away, the pale far leg of the side view",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "back-mortar",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/back-mortar-6.jpg",
+   "take": "everything except the pale far leg of the side view",
+   "ignore": "the pale far leg of the side view"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every line, every colour, every frame, the light background. Correct ONE place only: the third large figure in the top row, seen from the side.\n\nTo the left of his solid blue near leg a second leg is painted, pale and half see-through, from the hip down to a pale foot. Take this pale leg away completely, with its thigh, knee, shin and foot. He stands with both feet side by side, so the far leg is exactly hidden behind the near leg and only ONE leg and ONE foot are seen from this side. Where the pale leg was there is only the plain very light grey background. The solid near leg with its clean dark outline, the shells, the belt and everything above stay as they are.\n\nNothing else in the whole picture is touched. No writing."
+}
