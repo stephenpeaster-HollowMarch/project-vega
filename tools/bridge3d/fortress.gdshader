@@ -22,7 +22,11 @@ void vertex() {
  POSITION.z = near.z / near.w * POSITION.w;
 }
 // Where the water stands at the rocks: white foam and blue sea, never the brown stone.
-float foam_at(vec2 uv) { vec4 c = textureLod(paint, uv, 1.0); return smoothstep(0.62, 0.86, min(c.r, min(c.g, c.b))) * c.a; }
+float foam_at(vec2 uv) {
+ vec4 c = textureLod(paint, uv, 1.0);
+ float dim = 0.16 * smoothstep(0.60, 0.70, uv.x); // the cliff at the right lies in the shade
+ return smoothstep(0.62 - dim, 0.86 - dim, min(c.r, min(c.g, c.b))) * smoothstep(-0.02, 0.05, c.b - c.r + 0.02) * c.a;
+}
 void fragment() {
  // The fortress itself takes up the middle of the painting, the cliffs the rest.
  vec2 fort = (UV - vec2(0.178548, 0.140504)) / vec2(0.642906, 0.692606);
@@ -31,10 +35,10 @@ void fragment() {
  float shore = smoothstep(0.78, 0.86, fort.y) * smoothstep(0.30, 0.36, abs(fort.x - 0.5));
  if (shore > 0.001) {
   float swell = sin(UV.x * 61.0 - clock * 1.5), chop = sin(UV.x * 173.0 + UV.y * 90.0 + clock * 2.6);
-  float wet = smoothstep(0.02, 0.12, c.b - c.r) + foam_at(UV);
+  float wet = smoothstep(0.22, 0.34, c.b - c.r) + foam_at(UV);
   vec2 drift = vec2(0.0016 * chop, 0.0042 * swell + 0.0016 * chop) * shore;
   vec4 sea = texture(paint, UV + drift);
-  float sea_wet = smoothstep(0.02, 0.12, sea.b - sea.r) + smoothstep(0.62, 0.86, min(sea.r, min(sea.g, sea.b)));
+  float sea_wet = smoothstep(0.22, 0.34, sea.b - sea.r) + smoothstep(0.62, 0.86, min(sea.r, min(sea.g, sea.b)));
   c = mix(c, sea, clamp(min(wet, sea_wet), 0.0, 1.0) * shore);
   // Every few seconds a wave strikes: the spray shoots up the stone, hangs and falls back.
   float beat = UV.x * 9.0 + sin(UV.x * 23.0) * 1.3 - clock * 0.42;

@@ -37,3 +37,5 @@ you, and growing is something you see.
 7. **Rings that show their own clock** in the duel, and look clearly struck when hit. The
    shorter second duel is announced.
 - The war train runs right through its own raiders. It could throw them aside, they fly off like bowling pins (from "nothing passes through anything", Stephen, December 31). His word first.
+- After a gate the squad spreads wider on the new stretch, evenly, so it looks bigger without one more soldier (Muse, December 31; people read a wider, evenly spaced crowd as about a tenth larger).
+- Behind every gate one bright thing in the middle of the picture: the next landmark or the first threat (Muse, December 31).

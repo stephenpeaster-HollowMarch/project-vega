@@ -705,5 +705,52 @@
   ],
   "file": "rocks_today_and_new.jpg",
   "at": "2027-01-01 00:01"
+ },
+ "5254811f63173130b76f031d0f99f2d23d5b75d10b8143e5c4c42f18cc17b741": {
+  "game": "capture kit, first seconds of wave 1, the cliffs beside the tunnel",
+  "art": "generated: nano-banana-3, edit of the approved idea",
+  "small": [
+   "46 to 68: Right, small boulder in the surf (x 835 to 870, y 325 to 340): black outline lies 2 to 3 points beside the stone in the water, blue shows between them. Seen only enlarged.",
+   "46 to 88: Same boulder: the top moves from round to pointed and the right shoulder melts, the rock is dragged a little by the water. Slow, seen only enlarged.",
+   "46 to 89: Right surf is much calmer than the left one: both crests stay in place, no spray shoots up in the free pictures. Measured about half the movement of the left side.",
+   "0 to 24 and 64 to 89: Left headland: the foam in front of the stones is drawn out into thin curled white lines that look like scratches on the rock. Seen only enlarged.",
+   "16 to 34: Left large boulder: the outline of its right side breaks into a dotted line. Seen only enlarged.",
+   "60 to 89: Right, sand-coloured foam strokes stand still in the blue water. Seen only enlarged.",
+   "10 to 22 and 62 to 82: older: boulders behind +6 and +8 look pale and see-through in the blue light of the capsules."
+  ],
+  "file": "cliffs2.mp4",
+  "at": "2027-01-01 01:01"
+ },
+ "a7061930aec603948a3c4bed7cc6a446aadf8fbfe0dffd0d4e32abf16fa636af": {
+  "game": "capture kit, the squad goes through two gates",
+  "art": "nothing new drawn",
+  "small": [
+   "31 to 32 and 119 to 120: Level straight edge of the glass over the whole width, across sea and fortress, with a clear strip between it and the frame. Two pictures under the white flash.",
+   "121 to 124: Second gate: dark posts with free lower ends fly up over the fortress after the flash has faded, last stumps under the top bar at 124. Four pictures, reads as the lifting frame.",
+   "122: Lower end of the right post is a loose dark patch with sparks. One picture.",
+   "102 to 115: Purple glass ends ragged beside her left leg, along the see-through soldiers, at 110 with a short upright cut; behind these soldiers the deck is not coloured. Seen only enlarged.",
+   "30 to 46 and 118 to 138: Soldiers in the front row are coloured down to the feet at once, the light on the road comes to them only later. The rolling is read on the road, hardly on the bodies.",
+   "66 to 70 and 154 to 158: The end is quick: most of the colour goes in about four pictures, everywhere at once, while the banner still stands. No jump, believable, but it does not roll out.",
+   "38 to 66: Flying cartridge cases turn olive green in the blue light.",
+   "31 to 46 and 119 to 132: older: the light column lies with straight upright edges over her body.",
+   "88 to 164: older: left soldiers beside her are see-through and blurred."
+  ],
+  "file": "gate_light5.mp4",
+  "at": "2027-01-01 01:01"
+ },
+ "19c0215f9c18b8a75427f195c7570ab1f972f33470d65a9f0ec949040de4e49b": {
+  "prompt": true,
+  "file": "kneel-rise-5.txt",
+  "at": "2027-01-01 01:08"
+ },
+ "2064f6f4939b492b2d8c85674147e041c8804f2f7c085f37d3f8adef041409b9": {
+  "prompt": true,
+  "file": "sweep-film3-bare.txt",
+  "at": "2027-01-01 01:08"
+ },
+ "d204715d98be080c79c1abdc3fd7b004905f7cac5a6dafb5a5dc59e31df69d75": {
+  "prompt": true,
+  "file": "sweep-film3-shield.txt",
+  "at": "2027-01-01 01:08"
  }
 }
