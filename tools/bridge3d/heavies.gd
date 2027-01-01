@@ -238,7 +238,7 @@ func shells(b:Battle,scene,t:float):
   var from:=tip(scene,1,whose)
   var to:Vector3
   if b.boss>0 or shell[3]<=0: to=scene.boss.position+Vector3(sin(shell[0]*7)*1.6,scene.BOSS_HEIGHT*scene.boss.scale.x*.45,1.5)
-  else: to=scene.foe_world(270.0 if bolts else shell[2],shell[3])+own(shell)
+  else: to=scene.foe_world(270.0 if bolts and single(shell) else shell[2],shell[3])+own(shell)
   var age:float=t-shell[0]
   var u:=age/Heavies.FLIGHT
   if u<1 and not (bolts and u<.022): # the first moment it is still in the tube
@@ -293,7 +293,7 @@ func smoke(b:Battle,_spot):
   var from:=tip(scene,1,shell[4])
   var to:Vector3
   if b.boss>0 or shell[3]<=0: to=scene.boss.position+Vector3(sin(shell[0]*7)*1.6,scene.BOSS_HEIGHT*scene.boss.scale.x*.45,1.5)
-  else: to=scene.foe_world(270.0 if bolts else shell[2],shell[3])+own(shell)
+  else: to=scene.foe_world(270.0 if bolts and single(shell) else shell[2],shell[3])+own(shell)
   var high:=arc(from,to)
   # Only near the tube: higher up the smoke stood before the raiders and cut the bolts into pieces.
   for n in 9:
@@ -317,7 +317,9 @@ func smoke(b:Battle,_spot):
    if age<.32: scene.siege.puff(from+Vector3((k-1.0 if alone else 0.0)*.6*(.4+age),-.5+age*2.4,0)+LENS*.8,.9+age*.9,age/.32,shell[0]*3.1+k*.41)
 
 # Two tubes fire at the same moment: one shell comes down left, one right, never into each other.
-func own(shell:Array)->Vector3: return Vector3((1.0 if shell[4]%2==0 else -1.0)*3.2,0,(shell[4]%3)*1.6) if bolts else Vector3.ZERO
+func own(shell:Array)->Vector3: return Vector3((1.0 if shell[4]%2==0 else -1.0)*3.2,0,(shell[4]%3)*1.6) if bolts and single(shell) else Vector3.ZERO
+# One shot of a mortar, not one of the fourteen of a tapped volley: those keep the places the fight gave them.
+func single(shell:Array)->bool: return shell[6]<2
 func swerve(u:float)->Vector3: return Vector3(3.2*sin(PI*minf(u*1.6,1.0))*(1-u),0,0) if bolts else Vector3.ZERO
 # Does the line of fire run behind her on the screen? Then he holds his fire this time, the others go on.
 func through_her(scene,from:Vector3,to:Vector3)->bool:
