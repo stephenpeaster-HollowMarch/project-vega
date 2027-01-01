@@ -1,0 +1,118 @@
+{
+ "scene": "the sword fight in the game, shield whole",
+ "purpose": "key picture of the sword sweep",
+ "method": "the good drawing without shield, the shield drawn on",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "shield",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/end2-bare.jpg",
+   "take": "everything except the clamp plate",
+   "ignore": "that the shield is missing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase2.jpg",
+   "take": "his whole design from every side, the shield",
+   "ignore": "the layout, the writing, smoke and lightning"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "take": "the shield: shape, size, bands, glass, place on the arm",
+   "ignore": "the pose, the gray background, lightning"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "to the right and slightly down",
+   "in_front": "nothing",
+   "behind": "the other arm, the shield"
+  },
+  {
+   "thing": "shield",
+   "carried_by": "the clamp on the left forearm (right in the picture)",
+   "touches": "the round disc of the clamp",
+   "points": "its face toward us",
+   "in_front": "the sword arm",
+   "behind": "forearm, belly, thigh"
+  }
+ ],
+ "look": [
+  {
+   "what": "both legs",
+   "picture": [
+    0.32,
+    0.45,
+    0.78,
+    0.95
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0.13,
+    0.45,
+    0.9,
+    0.98
+   ]
+  },
+  {
+   "what": "sword arm and blade",
+   "picture": [
+    0.4,
+    0.25,
+    0.82,
+    0.62
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0,
+    0.08,
+    0.36,
+    0.82
+   ]
+  },
+  {
+   "what": "the other arm",
+   "picture": [
+    0.52,
+    0.18,
+    0.8,
+    0.68
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0.32,
+    0.08,
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "what": "head and chest",
+   "picture": [
+    0.42,
+    0.05,
+    0.68,
+    0.42
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0.28,
+    0.04,
+    0.72,
+    0.48
+   ]
+  }
+ ],
+ "set": [
+  "art/bosses/dreadnought/kneel/kneel-bare.jpg"
+ ],
+ "prompt": "Edit picture 1: give this crimson war robot his ENERGY SHIELD. Picture 2 is his complete reference sheet, picture 3 the same robot from the front with the shield: take the shield from it exactly, same shape, same size compared with his body, same place on his arm. The shield sits on the clamp of the arm at the RIGHT, its round white disc exactly where the round gray plate is now, upright, its face toward us, from the height of his chin down to the ankle of the leg at the right. ONE whole tall shield: cut corners, blunt point at the bottom, clear pale blue glassy rim with light facets, white glowing bands that meet in the round white disc and again below it, and a clear light blue pane. Through the pane his red armor, forearm and leg are seen a little darker and bluish; where only background is behind it the pane is plain light blue, never green. The red elbow and a part of the forearm stick out at the right edge of the shield, the brown cannon end sticks out at its left edge. The sword arm, the torn stump and the sword pass in FRONT of the shield and hide a part of it; they stay exactly as they are. The shield ends in a hard clean edge, no glow on the green around it. Everything else stays EXACTLY as it is in picture 1, line for line: pose, size, place, both legs, both feet, sword arm, sword, head, face, horns, colors, ink lines, flat pure green background #00FF00. No lightning, no sparks."
+}
