@@ -253,11 +253,17 @@ const STEPS:={
  "left_out":[["left",1],["steps",3],[],[]]}
 # Nyx: eighteen drawings a stride as in her film, then one leaning into the run (18) and one of the first push (19). -1 is her stance.
 # Setting off she pushes with the right boot, pushes with the left one (14), and from there the stride goes on. She stops on the boot
-# that is down: on the right one she comes back through the push, on the left one she puts the right one down and leans.
+# that is down, and if she is in the air she lands first (she popped from flying to standing, January 1).
 const NYX_IN:=[18,19,14]
 const NYX_STARTS:=15
-const NYX_NEAR:=[19,19,18,-1]
-const NYX_FAR:=[18,18,-1,-1]
+func nyx_stops(at:int)->Array:
+ if at in [2,3,4,5]: return [19,18] # the right boot stands: back through the push
+ if at in [16,17,0,1]: return [2,19,18] # the right boot is about to land
+ var way:=[]
+ while at+2<=14: # the left boot carries her, the right one swings through and comes down beside it
+  at+=2
+  way.append(at)
+ return way+[18]
 var shown:=-1 # the drawing of her run that is on the screen, -1: none
 var in_stride:=0 # the drawing of the stride she was in last
 func nyx_on(now:float,kick:float)->bool:
@@ -273,7 +279,7 @@ func nyx_on(now:float,kick:float)->bool:
   var next:Array=cuts.heads[(pick+1)%18]
   glide=Vector2((next[0]-here[0])/here[1]*(-1 if left else 1),next[1]/here[1]-1)*(at-pick)
  else:
-  var way:Array=NYX_IN if state.ends_with("_in") else NYX_FAR if in_stride in range(7,16) else NYX_NEAR
+  var way:Array=NYX_IN if state.ends_with("_in") else nyx_stops(in_stride)+[-1]
   pick=way[mini(int(since*STRIDE),way.size()-1)]
   if state.ends_with("_in"): in_stride=0 # stopped at once, she still stands on the right boot
   if pick<0:
@@ -539,7 +545,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   elif state.ends_with("_in") and since*STRIDE>=clips[state].frames.size(): enter(name)
  elif state!="idle":
   if not state.ends_with("_out"): enter(("right" if side>0 else "left")+"_out")
-  elif since*STRIDE>=clips[state].frames.size(): enter("idle")
+  elif since*STRIDE>=(nyx_stops(in_stride).size() if who=="nyx" and nyx_runs and sharp else clips[state].frames.size()): enter("idle")
  if state=="idle" and stand(now,kick): return
  var frames:int=clips[state].frames.size()
  var index:int

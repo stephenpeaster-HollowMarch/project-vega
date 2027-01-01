@@ -55,7 +55,8 @@ def lift(i):
 # best (the guide has that picture at the same size), made larger or smaller by what fits. To the left she is the mirrored picture, as before.
 RUN=[f'{i:02d}' for i in range(18)]+['in','go']
 # How far above the road her lowest boot is: where a boot stands it stands (in the film she hovered over her own shadow), between them she flies.
-AIR=[40,20,0,0,0,0,0,14,26,37,8,-3,0,0,0,0,12,42,0,0]; RK=TALL/(452*1.75)*1.02961; RCX={'in':447.25,'go':447.25}
+# Her head rises at the push and sinks softly after it, 575 to 626 sheet pixels (it dipped there, January 1).
+AIR=[46,26,6,8,5,2,0,6,28,44,16,0,3,2,0,0,6,54,0,0]; RK=TALL/(452*1.75)*1.02961; RCX={'in':447.25,'go':447.25}
 # Her skin and the pink of her skirt as in her stance: the running drawings came out a little paler and bluer, and it popped when she set off.
 SKIN,PINK=np.array([235.,163.,134.]),np.array([174.,126.,158.])
 def tone(im):
