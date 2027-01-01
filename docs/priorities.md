@@ -50,8 +50,8 @@ NEXT, before 5, his wishes of this afternoon:
        [?] **Continue: she gets up where she fell, half the score** (183, 184): built, tested, seen in the browser, video in the chat 3:10 AM,
            January 1. Waits for his word.
        [~] **Boss 1 moves with his whole body** (185): kneeling, getting up, standing, chop, sweep and charge are one solid body with a
-           surface painted from his sheet. Built, switched off (SOLID_ON), six fresh reviews so far. January 1, 5:05 AM: last review
-           running, then the video to him. If yes: live, then the same for the phase with the shield. If not: the drawn films stay.
+           surface painted from his sheet. Built, switched off (SOLID_ON), reviewed again and again by fresh eyes, mended each time. January 1, 5:52 AM:
+           played through in the real browser build (duel, kneeling, all moves), final review running, then the video to him. If yes: live, then the same for the phase with the shield. If not: the drawn films stay.
        [~] **Lasers and mortars of the special soldiers** (181): hard drawn bolts, star at the barrel, fire out of the tube, shells with an
            arc, smoke, shadow and their own explosion. Built, switched off (BOLTS). Last review running, then the video to him.
        [x] Found on the way, January 1, 5:00 AM: every explosion far away pushed the whole squad aside in one picture. Mended, in the
