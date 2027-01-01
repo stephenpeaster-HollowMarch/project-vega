@@ -393,3 +393,12 @@ Notes read up to 1798740608756-3 (checked again 2:39 PM, nothing new).
 178. THE WORLD AROUND THE GATE IS ALIVE (December 31, 9:51 PM, with his yes to the gate light and the cliffs): "This looks good I also would like if the water was actually moving around a little clouds are moving in the background smoke was moving around the far distance in the hills and mountains surrounding the gate and so on basically I wish the environment was more dynamic alive and moving well not looking stretched copy and pasted or like resolutions are being obviously manipulated all the animations should look polished complete original no shortcuts and very clean"
 
 179. DONE, a permission (December 31, 10:31 PM, pop-up): "Yes, every film for the game". I may download films I ordered myself for Bullet Belles from the storage of the film service RFab (rfab-media on Amazon) into the project. Only those, only from there.
+
+180. THE CHEST WAITS FOR HIS TAP (note in the game, December 31, 10:27 PM, id 1798774035580-1, wave 2, Vega, at 194 s, with picture of the treasure chest): "I do not want the test th- to open unless you tap open. It should just stay on that screen forever. Unless the player taps open or closes the run or game or something else. It needs to wait for player action, not proceed without being tapped."
+
+181. SHOCK TROOPERS AFTER CONTINUE (note in the game, December 31, 10:31 PM, id 1798774278769-2, wave 1, Vega, at 7 s, picture: 00:00, squad 0, two blue beams still run over the empty bridge): "I continued after dying after having the shock troopers. It was the tax rate. The shock trooper lasers and mortars don't look very good right now. It's hard to say exactly why. Something just looks off with them." Two things: (a) a fault: the beams of a squad that no longer exists; (b) the look of laser and mortar of the special soldiers.
+
+182. LEVEL TWO HAS TOO MANY TRAPS (same note): "Also, level two has way too many traps. It feels like I can't be in a power up land at all without taking serious losses. Even being very careful. I was playing on hard, but it just felt unfair and not super fun."
+
+Notes read up to 1798774278769-2 (December 31, 11:05 PM).
+

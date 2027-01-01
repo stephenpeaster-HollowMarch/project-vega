@@ -60,6 +60,13 @@ NEXT, before 5, his wishes of this afternoon:
 9. [ ] **Nyx as sharp as Vega** (72): stance, run, hop, fall, and a proper reference of how she holds the cannon.
 10. [ ] **Determine the next ten.**
 
+## New from Stephen, tonight (before number 4, after boss 1)
+- [ ] 180 The chest waits for his tap, forever.
+- [ ] 181a Beams of the shock troopers stay on the bridge after Continue: a fault.
+- [ ] 182 Wave 2 on hard: far fewer traps on the power-up belts, fair and fun.
+- [ ] 181b Laser and mortar of the special soldiers look "off": find out why, show him better ones.
+- [~] 178 The world around the gate is alive: in work, sea, clouds, mist, wind turbines.
+
 ## Next in line (material for the next ten)
 - Hive Queen and Thresher at the Dreadnought's level (72): first a short proposal with pictures.
 - Passports and missing sheets (117): mortar walker, hornet, war train, the Dreadnought breaking apart, clamp views.
