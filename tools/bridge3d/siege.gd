@@ -24,7 +24,7 @@ const PACE:=[.012,.012,.016,.02,.025,.04,.05,.05,.05,.05,.06,.06,.07,.08,.09,.09
 # boss or in the air.
 # Beams in ink and flat colour. Off until Stephen has seen them.
 static var cel:=false
-static var plasma:=OS.has_environment("PLASMA") # his laser like his sword (133): off until Stephen has said yes
+static var plasma:=true # his laser like his sword (133): Stephen's yes January 1, 10:41 AM
 # Drawn smoke and dust. Off until he has said yes.
 static var smoke:=false
 var art:Texture2D=preload("res://stage/siege.png")
@@ -542,6 +542,11 @@ func thinning(b:Battle):
   var left:=1-age/THIN
   stand(l[0],l[2]*1.2*left,l[2]*1.2*left,0,Color(-1,7,1,0),Color.WHITE)
   stroke(l[0],l[1],l[2]*left*left,1+.5*(1-left))
+  # Its light on the road and on everybody dies with it, not before it.
+  shine(l[0],l[1],11.0,2.6*left)
+  burn(l[1],7.0,1.6*left)
+  spill(l[0].lerp(l[1],.30),l[1],24,.80*left)
+  lay(l[1]+Vector3(0,0,.3),11,7,Color(-1,3,0,0),Color(1,.46,.14,.7*left),.09)
  ended=ended.filter(func(l): return b.time>=l[3] and b.time-l[3]<=THIN)
 func place_beam(from:Vector3,to:Vector3,wide:float,tint:Color):
  var along:=from-to

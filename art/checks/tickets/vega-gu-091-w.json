@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: she gets up again after Continue",
+ "purpose": "drawing for the game",
+ "his_yes": "She needs an actual standing back up animation. (January 1)",
+ "method": "one fault of the finished drawing mended, nothing else, model replicate:google/nano-banana-3",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/getup/091.jpg",
+   "take": "everything but the one fault",
+   "ignore": "the one fault"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/neutral.jpg",
+   "take": "her looks from behind, line and colour",
+   "ignore": "the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "her right hand",
+   "touches": "her right hand",
+   "points": "as in the first picture",
+   "in_front": "her arm or hand",
+   "behind": "the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same woman seen from behind, same pose, same place and size, same lines and colours, same cannon, same green ground. Change only ONE thing. Her cannon is drawn too plain, like a flat black slab. Draw it with all the parts it has on the THIRD picture (lower right corner), held upright with its stock end at the top and its round mouth pointing down: the open frame of the stock with its gold edge, the pistol grip with the gold cap under her fist, the small window with glowing yellow-orange slits in the middle of the body, the large window with exactly THREE glowing orange bars near the thick end, the gold corner pieces, and at the lower end the thick round mouth with its glowing orange ring. Both windows face us. It stays at exactly the same place, exactly as long and as wide as it is now, and her hand stays where it is. How she looks is shown by the SECOND picture (from behind) and the THIRD (her complete reference sheet), nothing of their poses. One head, two arms, two hands, two legs, two boots, one braid, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
+}

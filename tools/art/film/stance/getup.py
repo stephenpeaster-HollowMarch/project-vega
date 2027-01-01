@@ -21,8 +21,9 @@ def one(n):
     s=im[...,:3].astype(int); skin=(im[...,3]>200)&(s[...,0]>150)&(s[...,0]-s[...,2]>50)&(s[...,1]<150)&(s[...,1]>90); tone=np.median(s[skin],0)
     small=TALL/high; al=im[...,3]>0; idx=nd.distance_transform_edt(~al,return_distances=False,return_indices=True); rgb=im[...,:3][tuple(idx)]; z=round(im.shape[0]*small); small=z/im.shape[0]
     rgb=np.asarray(Image.fromarray(rgb).resize((z,z),Image.LANCZOS)); a=np.asarray(Image.fromarray(im[...,3]).resize((z,z),Image.LANCZOS)); ys=np.nonzero((a>6).any(1))[0]; xs=np.nonzero((a>6).any(0))[0]; x0,x1,y0,y1=max(0,xs[0]-3),xs[-1]+4,max(0,ys[0]-3),ys[-1]+4
+    cap=np.nonzero(hair.any(1))[0][0]; crown=np.nonzero(hair[cap:cap+round(.075*im.shape[0])])[1]; head=[(float(np.median(crown))-mid)*small,(ground-cap)*small] # where her head is, for the glide between two drawings
     out=np.dstack([rgb,a])[y0:y1,x0:x1].copy(); out[...,:3][nd.distance_transform_edt(out[...,3]==0)>8]=0
-    return out,x0-mid*small,y0-ground*small,w,tone
+    return out,x0-mid*small,y0-ground*small,w,tone,head
 with Pool(4) as pool: parts=pool.map(one,NAMES)
 for n,p in zip(NAMES,parts): print(n,p[0].shape[1],p[0].shape[0],'hair',p[3],'skin',p[4])
 W=2048; x=y=row=0; place=[]
@@ -34,4 +35,4 @@ H=(y+row+3)//4*4; sheet=np.zeros((H,W,4),'uint8'); clip=[None]*len(parts)
 for k,x,y in place:
     o,ox,oy=parts[k][:3]; h,w=o.shape[:2]; sheet[y:y+h,x:x+w]=o; clip[k]=[int(x),int(y),int(w),int(h),round(float(ox),1),round(float(oy),1)]
 Image.fromarray(sheet).save(P+'vega_up.png',optimize=True) # only for slice.py, not kept in the repo
-json.dump({'size':[W,H],'tall':TALL,'up':clip},open(P+'vega_up.json','w')); print('sheet',W,H)
+json.dump({'size':[W,H],'tall':TALL,'up':clip,'head':[[round(v,1) for v in p[5]] for p in parts]},open(P+'vega_up.json','w')); print('sheet',W,H)

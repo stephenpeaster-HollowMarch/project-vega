@@ -354,6 +354,7 @@ const UP_TIME:=1.64
 # Vega has her own drawings for it: up on her forearm, one knee, she takes the cannon, stands up and swings it
 # onto her shoulder. How long each drawing stays, in sixtieths of a second. The first one is her lying there.
 const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,4,6,8,4,3,3,3,3,4,4,3,4,4,4,6,3,3,3,4,3,3,3,3,7,4,4,3]
+const STANDS:=16 # from this drawing on both boots or one of them carry her
 const LAIN:=Vector2(-.0261,-.0340) # her own drawings have the spot of her left boot as their middle, so the lying one moves there
 func up_time()->float:
  if who!="vega": return UP_TIME
@@ -376,11 +377,16 @@ func rise(now:float)->bool:
    return true
   lay("up",up_cuts,up_cuts.up[i-1])
   paint.set_shader_parameter("fine",5.0) # her outline lights her: softly, or the end of the cannon draws a line across her leg
-  # Between two drawings she goes on growing or sinking toward the next one, the boots stay where they are.
-  var here:Array=up_cuts.up[i-1]
-  var next:Array=up_cuts.up[mini(i,up_cuts.up.size()-1)]
-  var toward:float=clampf(float(next[5])/float(here[5]),.97,1.03) if i<29 else 1.0 # later the cannon is the highest thing, not her head
-  paint.set_shader_parameter("sway",Vector2(0,lerpf(1.0,toward,.8*t/RISE[i])))
+  # Between two drawings her head glides on, over to the next one, while the boots stay where they are (as when she runs).
+  var heads:Array=up_cuts.head
+  var here:=Vector2(heads[i-1][0],heads[i-1][1])
+  var before:Vector2=here if i<2 else Vector2(heads[i-2][0],heads[i-2][1])
+  var after:Vector2=here if i>=heads.size() else Vector2(heads[i][0],heads[i][1])
+  var u:float=t/RISE[i]
+  var to:=(here+before)*.5
+  to=to.lerp(here,u*2) if u<.5 else here.lerp((here+after)*.5,u*2-1)
+  var carried:=i>=STANDS # as long as she lies and kneels she only grows
+  paint.set_shader_parameter("sway",Vector2(clampf((to.x-here.x)/here.y,-.05,.05) if carried else 0.0,clampf(to.y/here.y,.955,1.045)))
   return true
  return stand(now,0)
 func up_frame(seconds:float)->float:
