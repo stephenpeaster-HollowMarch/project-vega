@@ -70,6 +70,7 @@ The template filled in as an example: `art/bosses/duel/films/template.txt` (our 
 - "It" for two things in one sentence. Name the thing.
 
 ## After every film
+Downloading a finished film from the storage of the film service (rfab-media on Amazon) is allowed for every film ordered for Bullet Belles (Stephen, December 31, pop-up: "Yes, every film for the game").
 Look at it four pictures a second, from start to end. Write down here what worked and what did not, in one line each.
 - December 30, charge, first prompt, 30 s: the shield holds perfectly, everything far too slow.
 - December 30, charge, action prompt, 5 s: crouch, white impact frame, sprint, leap, all as written. Shield right in every picture. The label bar never showed. At the end he fills the picture as asked. Weak: from 1.2 to 3.7 s he hardly comes closer, and in some strides the shield is cut by the right edge and the cannon points at us. Next time: say how large he is at the end of each beat, and "the whole shield stays inside the picture".
