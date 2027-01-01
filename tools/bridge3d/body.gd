@@ -552,8 +552,12 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
   var part:=k/float(passes)
   var want:Dictionary=at_picture(lerpf(shown_at,frame,part) if passes>1 else frame,still)
   if begun: want=strides(frame-strikes)
-  if frame>=0: want=mix(want,still,{"all":smoothstep(length(keys)-34,length(keys)-12,frame)})
+  if frame>=0: want=mix(want,still,{"all":smoothstep(length(keys)-34,length(keys)-12,frame),"left":0.0,"right":0.0}) # his feet get there with steps of their own
   pose_now=mix(pose_was,want,{"all":smoothstep(0,1,blend)}) if blend<1 else want
+  if blend<1:
+   for side in ["left","right"]: # into another stance with a step, not on his soles
+    var far:float=((want[side] as Vector3)-(pose_was[side] as Vector3)).length()
+    if far>.035: pose_now[side+"_up"]=maxf(pose_now[side+"_up"],minf(.16,.04+far*.5)*sin(PI*smoothstep(0,1,blend)))
   pose_now=leap(pose_now,sword,frame,b.time-dt*(1-part))
   pose(pose_now)
   remember(b.time-dt*(1-part))
@@ -629,6 +633,9 @@ func straighten(name:String,axis:Vector3,way:Vector3):
  skeleton.set_bone_pose_rotation(bone,above.inverse()*turn*above*skeleton.get_bone_pose_rotation(bone))
 # One pose: a dictionary with every channel. All of them are numbers or vectors, so two poses can be mixed.
 const CHANNELS:=["hips","yaw","lean","roll","twist","bow","tilt","look","nod","left","right","left_up","right_up","arm","fore","gun_arm","gun_fore","left_yaw","right_yaw","heel","knee"] # heel: his right sole turned up behind him, knee: that knee lies on the road
+func goal_of(side:String,p:Dictionary)->Vector3:
+ var spot:Vector3=p[side.to_lower()]
+ return home[side]+Vector3(spot.x,p[side.to_lower()+"_up"]+stride[side].y,spot.z)*leg+Vector3(stride[side].x,0,stride[side].z)
 func pose(p:Dictionary):
  skeleton.reset_bone_poses()
  model.position=Vector3(0,ground,0)
@@ -636,6 +643,14 @@ func pose(p:Dictionary):
  whole("Hips",Quaternion(Vector3.UP,deg_to_rad(p.yaw))*Quaternion(Vector3.BACK,deg_to_rad(-p.roll))*Quaternion(Vector3.RIGHT,deg_to_rad(p.lean)))
  var now:=local(place_of("Hips"))
  model.position+=rest_hips+p.hips*leg-now
+ # Is his leg too short for the spot his foot stands on, he bends his knees: the hips come down, the foot is not dragged along.
+ var sinks:=0.0
+ for side in ["Left","Right"]:
+  if p[side.to_lower()+"_up"]+stride[side].y>.05: continue
+  var far:Vector3=local(place_of(side+"UpLeg"))-goal_of(side,p)
+  var flat_far:=Vector2(far.x,far.z).length()
+  sinks=maxf(sinks,far.y-sqrt(maxf(.05,pow(leg*.985,2)-flat_far*flat_far)))
+ model.position.y-=minf(sinks,leg*.45)
  # the chest turns further than the hips, a third in each part of the spine
  var share:=0.0
  for name in ["Spine","Spine1","Spine2"]:
@@ -644,10 +659,8 @@ func pose(p:Dictionary):
  whole("Head",Quaternion(Vector3.UP,deg_to_rad(p.look))*Quaternion(Vector3.RIGHT,deg_to_rad(p.nod)))
  # feet stay where they are set, the knees follow
  for side in ["Left","Right"]:
-  var spot:Vector3=p["left" if side=="Left" else "right"]
-  var raised:float=p["left_up" if side=="Left" else "right_up"]
-  raised+=stride[side].y
-  var goal:Vector3=home[side]+Vector3(spot.x,raised,spot.z)*leg+Vector3(stride[side].x,0,stride[side].z)
+  var raised:float=p[side.to_lower()+"_up"]+stride[side].y
+  var goal:=goal_of(side,p)
   var sign:=1.0 if side=="Left" else -1.0
   var toward:Vector3=out(Vector3(sin(deg_to_rad(p["left_yaw" if side=="Left" else "right_yaw"])),0,1).normalized()+Vector3(sign*.35,0,0))
   if side=="Right" and p.get("knee",0.0)>0: toward=toward.lerp(out(Vector3(.55,-1.0,.45).normalized()),p.knee)

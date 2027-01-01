@@ -46,6 +46,7 @@ func run():
   var now:={"at":body.parent.global_position}
   for side in ["Left","Right"]: now[side]=body.place_of(side+"Foot")
   now.low=minf(now.Left.y,now.Right.y)
+  now.flies=scene.sword.hop+body.skips>.004 or body.carried!=Vector3.ZERO
   if plant and seen==200: now.at+=Vector3(.2*tall,0,0)
   if plant and seen==300:
    now.Left.x+=.05*tall
@@ -56,10 +57,10 @@ func run():
    seen+=1
    var gone:float=now.at.distance_to(was.at)/tall
    # In the air he may go as far as he wants: both feet are off the road (his hop, the leap back). On his feet he stays on them.
-   var flies:bool=scene.sword.hop+body.skips>.004 or body.carried!=Vector3.ZERO
+   var flies:bool=now.flies or was.flies # the picture in which he lands belongs to the leap
    if gone>(.27 if body.begun else .10)*many and (not flies or body.begun): note("he jumps",at+" by %.0f %% of his height"%(gone*100))
    for side in ["Left","Right"]:
-    var still:bool=absf(now[side].y-was[side].y)<.002*tall and now[side].y-now.low<.02*tall
+    var still:bool=not flies and absf(now[side].y-was[side].y)<.002*tall and now[side].y-now.low<.02*tall
     var slid:float=Vector2(now[side].x-was[side].x,now[side].z-was[side].z).length()/tall
     if still and slid>.012*many: note("a foot slides",at+" %s by %.1f %%"%[side,slid*100])
   was=now
