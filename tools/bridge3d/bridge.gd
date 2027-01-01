@@ -2181,6 +2181,16 @@ func init_threats():
   var face:=panel(Vector2(widths[i]-.5,GATE_HIGH),paint)
   face.position.y=GATE_HIGH*.5
   gate.add_child(face)
+  var filter:=MeshInstance3D.new()
+  filter.mesh=face.mesh
+  var ink:=ShaderMaterial.new()
+  ink.shader=preload("res://stage/gate_filter.gdshader")
+  ink.render_priority=4
+  filter.material_override=ink
+  filter.position=face.position
+  filter.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  gate.add_child(filter)
+  gate_filters.append(ink)
   var st:=surface()
   for side in [-1,1]:
    var post:=Vector3(side*(widths[i]*.5-.15),GATE_HIGH*.5,0)
@@ -2263,6 +2273,8 @@ func sync_threats(b:Battle):
   gate_paints[i].set_shader_parameter("clock",b.time)
   gate_glow[i]=lerpf(.42,1,gate_lit[i])*(.34 if not b.can_pay(i) else 1.25 if i==b.lane else .62)
   gate_paints[i].set_shader_parameter("strength",gate_glow[i])
+  gate_filters[i].set_shader_parameter("tint",gate_paints[i].get_shader_parameter("tint"))
+  gate_filters[i].set_shader_parameter("deep",0.0)
   gates_were=b.time
  wall.sync(foe_world(270,Battle.Powers.WALL_Y+6),b.powers.wall/maxf(1,Battle.Powers.WALL_HP*b.powers.count(Battle.Powers.BARRICADE)),wall_hits(b),b.time)
 
@@ -2287,6 +2299,7 @@ func wall_hits(b:Battle)->PackedVector4Array:
 # over her and the whole squad and out past the camera. Whoever is behind the glass is
 # seen through it, in its colour, row after row.
 var gate_glow:=[1.0,1.0,1.0]
+var gate_filters:Array[ShaderMaterial]=[]
 var gates_were:=-10.0 # the last moment they stood before her
 const GATES_OUT:=1.8
 func roll_on(b:Battle):
@@ -2305,7 +2318,8 @@ func roll_on(b:Battle):
   var tall:=1+1.6*smoothstep(0,.42,gone)
   gates[i].transform=Transform3D(Basis().scaled(Vector3(1,tall,1)),Vector3(side*(ROAD_HALF+BELT_WIDTH*.5),0,z))
   gate_paints[i].set_shader_parameter("clock",b.time)
-  gate_paints[i].set_shader_parameter("strength",gate_glow[i]*lerpf(1,1.35,smoothstep(0,.25,gone))*(1-smoothstep(near-6,near-1,z)))
+  gate_paints[i].set_shader_parameter("strength",gate_glow[i]*lerpf(1,.30,smoothstep(0,.30,gone))*(1-smoothstep(near-6,near-1,z)))
+  gate_filters[i].set_shader_parameter("deep",.72*smoothstep(0,.22,gone)*(1-smoothstep(near-6,near-1,z)))
 
 func gate_row(b:Battle)->float: return lerpf(262,742,pow(b.gate_progress(),1.7))
 
