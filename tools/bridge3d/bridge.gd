@@ -746,13 +746,33 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
 
 # The foreground rails move faster than the distant island plane.
 var surf:=ShaderMaterial.new()
+# The world around the gate moves (Stephen, 178): painted layers instead of one still painting. Off until he has seen it.
+var alive:=OS.has_environment("ALIVE")
+const SEA:=Vector4(5,8,232,480) # the sheet of the sea: columns, rows, and where it lies in the painting
+const SEA_DRAWN:=40
+func world():
+ surf.shader=load("res://stage/world.gdshader")
+ for name in ["sky_map:world_sky.jpg","cloud_map:world_strips.png","land_map:world_land.png","ridge_map:world_ridge.png","mist_map:world_mist.png","mill_map:world_turbine.png","sea_map:world_sea.png","coast_map:island.png"]:
+  surf.set_shader_parameter(name.get_slice(":",0),load("res://stage/"+name.get_slice(":",1)))
+ surf.set_shader_parameter("sea_grid",SEA)
+# Everything here goes round without a seam. The speeds have no common beat, so the same picture never comes back.
+func breathe(now:float):
+ surf.set_shader_parameter("drift",Vector2(fposmod(now/310.0+.30,1),fposmod(now/190.0+.62,1)))
+ surf.set_shader_parameter("mills",Vector3(floorf(fposmod(now*8.0,24)),floorf(fposmod(now*6.6+9,24)),floorf(fposmod(now*7.3+16,24))))
+ surf.set_shader_parameter("banks",Vector4(fposmod(now/29.0,1),fposmod(now/29.0+.5,1),fposmod(now/23.0+.3,1),fposmod(now/23.0+.8,1)))
+ var haze:=fposmod(now*4.0,20)
+ surf.set_shader_parameter("haze",Vector3(floorf(haze),fposmod(floorf(haze)+1,20),haze-floorf(haze)))
+ var wave:=fposmod(now*SEA_DRAWN/5.0,SEA_DRAWN)
+ surf.set_shader_parameter("wave",Vector3(floorf(wave),fposmod(floorf(wave)+1,SEA_DRAWN),wave-floorf(wave)))
 func coast():
  var distance:=600.0
  var quad:=QuadMesh.new()
  var units:=distance/FOCAL
  quad.size=Vector2(640,1138)*units
- surf.shader=preload("res://stage/surf.gdshader")
- surf.set_shader_parameter("coast_map",preload("res://stage/island.png"))
+ if alive: world()
+ else:
+  surf.shader=preload("res://stage/surf.gdshader")
+  surf.set_shader_parameter("coast_map",preload("res://stage/island.png"))
  quad.material=surf
  var island:=place(quad,cam.position+cam.basis*Vector3(0,-86*units,-distance))
  island.basis=cam.basis
@@ -2491,7 +2511,8 @@ func sync(b:Battle,x:float,formation):
   posed_for=b.hero
   rig.pose(formation,t,kick,lean)
  march.set_shader_parameter("newest",b.first_id+b.threats.size()-b.head-1)
- surf.set_shader_parameter("clock",t)
+ if alive: breathe(t)
+ else: surf.set_shader_parameter("clock",t)
  march.set_shader_parameter("clock",t)
  support.set_shader_parameter("clock",t)
  support.set_shader_parameter("recoil",kick)
