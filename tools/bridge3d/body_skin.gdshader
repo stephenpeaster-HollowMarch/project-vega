@@ -15,7 +15,7 @@ varying vec3 at;
 varying vec3 way;
 varying vec3 lamp;
 varying vec3 hue;
-void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; way = mat3(MODEL_MATRIX) * NORMAL; lamp = lamplight(at, hue); POSITION = behind_her(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, at.y, 0.0); }
+void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; way = mat3(MODEL_MATRIX) * NORMAL; vec3 tint; lamp = lamplight(at, tint); hue = tint; POSITION = behind_her(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, at.y, 0.0); }
 void fragment() {
  vec3 c = texture(paint, UV).rgb;
  vec3 n = normalize(way);
@@ -23,6 +23,8 @@ void fragment() {
  float w = max(fwidth(lit), 0.01);
  float step_one = smoothstep(-0.12 - w, -0.12 + w, lit);
  float step_two = smoothstep(0.62 - w, 0.62 + w, lit);
+ float shines = smoothstep(0.86, 0.96, c.r) * smoothstep(0.38, 0.50, c.g) * smoothstep(0.50, 0.30, c.b);
+ vec3 own = min(c * 1.22 + vec3(0.06, 0.03, 0.0), vec3(1.0));
  c *= mix(vec3(0.60, 0.56, 0.74), vec3(1.0), step_one);
  c = mix(c, min(c * 1.16 + 0.015, vec3(1.0)), step_two);
  vec3 along = blade_to - blade_from;
@@ -30,6 +32,7 @@ void fragment() {
  float far = length(near);
  float warm = max(dot(n, near / max(far, 0.001)), 0.0) * smoothstep(2.6, 0.2, far) * blade_light;
  c += vec3(1.0, 0.46, 0.14) * (smoothstep(0.16, 0.20, warm) * 0.16 + smoothstep(0.42, 0.47, warm) * 0.22) * (0.35 + c);
+ c = mix(c, own, shines);
  // Blasts, beams and muzzle fire, the same lamps as for everybody else.
  c = lamplit(c, lamp, hue, n.xy);
  c = mix(c, vec3(1.0, 0.90, 0.84), burn);

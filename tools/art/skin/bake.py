@@ -43,6 +43,8 @@ def fit(paint, photo):
     f = cv2.GaussianBlur(f, (0, 0), 9); f = np.clip(f, -14, 14); by = lambda f: float(np.corrcoef(pi, ink(cv2.remap(cv2.cvtColor(near, cv2.COLOR_BGR2GRAY), (np.mgrid[0:n, 0:n][1] + f[..., 0]).astype(np.float32), (np.mgrid[0:n, 0:n][0] + f[..., 1]).astype(np.float32), cv2.INTER_LINEAR))[body])[0, 1]); old, new = by(f * 0), by(f); print('    part by part: from', round(old, 3), 'to', round(new, 3)); f = f if new > old + .02 else f * 0; print('   moved', np.round(M[:, 2], 1), 'scaled', np.round([M[0, 0], M[1, 1]], 3), 'parts by up to', round(float(np.abs(f).max()), 1), 'of 1024')
     y, x = np.mgrid[0:n, 0:n].astype(np.float32); x2, y2 = x + f[..., 0], y + f[..., 1]; mx = M[0, 0] * x2 + M[0, 1] * y2 + M[0, 2]; my = M[1, 0] * x2 + M[1, 1] * y2 + M[1, 2]; k = paint.shape[0] / n
     N = paint.shape[0]; return cv2.remap(paint, (cv2.resize(mx, (N, N)) * k).astype(np.float32), (cv2.resize(my, (N, N)) * k).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+# Where a painter did not keep to the photograph (head and shoulders drawn from the front again): left out.
+NOT = {'front_down': [(0, 0, .72, .345)], 'under': [(.74, .17, .92, .285)], 'right': [(.69, .38, .80, .53)]} # and the mouth of the cannon, drawn too large from below
 def look_up(img, q):
     """Colours at a long list of places (remap takes no row longer than 32767)."""
     n = -len(q) % 4096; a = np.concatenate([q, np.repeat(q[-1:], n, 0)]).astype(np.float32).reshape(-1, 4096, 2); r = np.concatenate([cv2.remap(img, k[..., 0], k[..., 1], cv2.INTER_LINEAR) for k in np.array_split(a, max(1, len(a) // 8192 + 1))]); return r.reshape(len(q) + n, -1)[:len(q)]
@@ -66,6 +68,7 @@ def main():
         zb = cv2.dilate(zb, np.ones((3, 3)))
         q, d = sx(at), deep(at); face = nn @ back; seen = zb[np.clip(np.round(q[:, 1]).astype(int), 0, Z - 1), np.clip(np.round(q[:, 0]).astype(int), 0, Z - 1)] - d < .012
         mask = (np.abs(good.astype(int) - paint[6, 6]).sum(2) > 40).astype(np.uint8); mask = cv2.erode(mask, np.ones((5, 5))).astype(np.float32); inside = look_up(mask, q)[:, 0]
+        for x0, y0, x1, y1 in NOT.get(name, []): inside = inside * ~((q[:, 0] > x0 * Z) & (q[:, 0] < x1 * Z) & (q[:, 1] > y0 * Z) & (q[:, 1] < y1 * Z))
         col = look_up(good, q)
         k = np.where(seen & (face > .12), np.clip(face, 0, 1) ** 7, 0) * inside * here * look_up(off, q)[:, 0]; total += col * k[:, None]; weight += k; print('   sees', round(float((k > 1e-4).mean() * 100)), 'percent of him')
     new = total / np.maximum(weight, 1e-9)[:, None]; know = weight > .02; had = old[y, x].astype(float); pick = np.random.default_rng(1).choice(np.nonzero(know)[0], 60000); L = lambda c: np.concatenate([c, c ** 2 / 255, (c[:, :1] * c[:, 2:]) / 255, np.ones((len(c), 1)) * 255], 1); T = np.linalg.lstsq(L(had[pick]), new[pick], rcond=None)[0]; had = np.clip(L(had) @ T, 0, 255)

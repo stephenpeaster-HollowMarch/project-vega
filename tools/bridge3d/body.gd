@@ -9,6 +9,7 @@ var stride:={"Left":Vector3.ZERO,"Right":Vector3.ZERO} # where each foot is besi
 var parent:Node3D
 var blade:MeshInstance3D
 var body:MeshInstance3D
+var digs:=false # only the chop puts the point into the road
 var armless:=false # the right cannon is gone from the mesh itself
 var sleeve:MeshInstance3D
 var clamp_ring:MeshInstance3D
@@ -23,8 +24,8 @@ var rest:={} # world turn of each bone at rest
 
 # One broad blade, one unit long: a flat diamond in cross section, straight sides, one point.
 static func sword()->ArrayMesh:
- var wide:=.083 # half of it
- var deep:=.040
+ var wide:=.088 # half of it
+ var deep:=.036
  var tip:=.80
  var tool:=SurfaceTool.new()
  tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -200,7 +201,7 @@ var broad:=false # the blade comes straight at us: its trail is a band across, n
 # (and two or three places between two pictures), so it costs next to nothing and fits at any frame rate.
 var been:=[] # [time, near end, far end] in the world, the newest last
 func remember(when:float):
- var ends:=[Vector3(-.083,.72,0),Vector3(.083,.72,0)] if broad else [Vector3(0,.20,0),Vector3(0,.74,0)]
+ var ends:=[Vector3(-.088,.72,0),Vector3(.088,.72,0)] if broad else [Vector3(0,.20,0),Vector3(0,.74,0)]
  var to_world:=parent.global_transform*blade.transform
  been.append([when,to_world*ends[0],to_world*ends[1]])
  while been.size()>40: been.pop_front()
@@ -368,6 +369,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  still.roll+=14.0*lean
  still.tilt-=10.0*lean
  still.twist+=22.0*lean
+ digs=kind=="chop" and frame>strikes-4 and frame<strikes+26
  var swift:bool=frame>=0 and absf(frame-strikes)<16
  var passes:=3 if swift and shown_at>=0 and frame-shown_at>.5 else 1
  for k in range(1,passes+1):
@@ -381,7 +383,8 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  parent.force_update_transform()
  blade.force_update_transform()
  skeleton.force_update_all_bone_transforms()
- draw_trail(b.time)
+ if kind in ["sweep","chop"] and absf(frame-strikes)<15: draw_trail(b.time)
+ else: (streak.mesh as ImmediateMesh).clear_surfaces()
  keep_behind(her+Vector3.UP*.9)
 func at_picture(frame:float,still:Dictionary)->Dictionary: return at_(keys,frame) if frame>=0 else still
 
@@ -394,9 +397,10 @@ const RIGHT_AXIS:=Vector3(.885,-.337,.322)
 const RIGHT_END:=Vector3(.088,.545,.295)
 const LEFT_AXIS:=Vector3(.890,-.377,-.257)
 const LEFT_END:=Vector3(.090,.5495,-.3095)
-const SLEEVE:=.195 # how large the torn sleeve is, in heights of his model
+const SLEEVE:=.172 # how large the torn sleeve is, in heights of his model
+const LONG:=.52 # the blade from the sleeve to the point, as on his sheet
 const SEAT:=-.024 # how far out of the collar it starts
-const COLLAR:=.101 # outer radius of the round collar of his sword arm
+const COLLAR:=.093 # outer radius of the round collar of his sword arm
 const COLLAR_AT:=-.078 # its middle
 const CLAMP:=.078 # inner radius of the clamp
 const CLAMP_AT:=-.075 # behind the collar
@@ -441,13 +445,22 @@ func pose(p:Dictionary):
  aim("RightArm","RightForeArm",p.arm)
  aim("RightForeArm","RightHand",p.fore)
  straighten("RightForeArm",RIGHT_AXIS,p.fore)
+ if not digs:
+  var carried:=on_bone("RightForeArm")
+  var points:=(carried.basis*RIGHT_AXIS).normalized()
+  var starts:Vector3=carried*(RIGHT_END+RIGHT_AXIS*SEAT)
+  var lowest:float=(.045*unit-starts.y)/(unit*(LONG+SLEEVE*.34))
+  if points.y<lowest:
+   var flat_way:=Vector3(points.x,0,points.z).normalized()
+   var up:=clampf(lowest,-.98,.5)
+   straighten("RightForeArm",RIGHT_AXIS,flat_way*sqrt(1-up*up)+Vector3.UP*up)
  aim("LeftArm","LeftForeArm",p.gun_arm)
  aim("LeftForeArm","LeftHand",p.gun_fore)
  if not armless: skeleton.set_bone_pose_scale(bones["RightHand"],Vector3.ONE*.02)
  var carry:=on_bone("RightForeArm")
  var way:=(carry.basis*RIGHT_AXIS).normalized()
  var to:Vector3=carry*(RIGHT_END+RIGHT_AXIS*SEAT)
- var long:float=leg*1.75
+ var long:float=unit*LONG
  var flat:=way.cross(Vector3(0,0,1))
  if flat.length()<.05: flat=Vector3.RIGHT
  flat=flat.normalized()
@@ -473,7 +486,7 @@ func pose(p:Dictionary):
 func keep_behind(her:Vector3):
  var cam:=parent.get_viewport().get_camera_3d()
  if cam==null: return
- var deep:float=-(cam.global_transform.affine_inverse()*her).z
+ var deep:float=-(cam.global_transform.affine_inverse()*her).z-3.2
  for thing in [body,blade,sleeve,clamp_ring,collar,streak]:
   if thing==null: continue
   var look:Material=thing.material_override
@@ -508,8 +521,8 @@ static func with(base:Dictionary,change:Dictionary)->Dictionary:
 static func sweep()->Array:
  var k0:=STANCE
  var k1:=with(k0,{"hips":Vector3(-.10,-.20,0),"yaw":-16.0,"lean":9.0,"twist":-10.0,"bow":15.0,"tilt":-4.0,"look":-2.0,"nod":2.0,"arm":Vector3(-.78,-.55,-.10),"fore":Vector3(-.66,-.66,.18),"gun_arm":Vector3(.55,-.72,.35),"gun_fore":Vector3(-.10,-.30,.95)})
- var k2:=with(k0,{"hips":Vector3(-.24,-.36,-.06),"yaw":-42.0,"lean":12.0,"roll":-6.0,"twist":-46.0,"bow":22.0,"tilt":-10.0,"look":-8.0,"nod":0.0,"left_yaw":4.0,"right_yaw":-34.0,
-  "arm":Vector3(-.72,.06,-.70),"fore":Vector3(-.50,.46,-.74),"gun_arm":Vector3(.20,-.52,.83),"gun_fore":Vector3(-.10,-.05,.99)})
+ var k2:=with(k0,{"hips":Vector3(-.24,-.36,-.06),"yaw":-34.0,"lean":8.0,"roll":-6.0,"twist":-34.0,"bow":9.0,"tilt":-4.0,"look":22.0,"nod":-4.0,"left_yaw":4.0,"right_yaw":-34.0,
+  "arm":Vector3(-.86,.10,-.50),"fore":Vector3(-.62,.46,-.63),"gun_arm":Vector3(.34,-.86,.38),"gun_fore":Vector3(-.22,-.42,.88)}) # the chest stays low enough to see his face over the shoulder
  var k3:=with(k2,{"hips":Vector3(-.04,-.33,.06),"yaw":14.0,"lean":10.0,"roll":2.0,"twist":-62.0,"bow":18.0,"tilt":-4.0,"look":-2.0,"left":Vector3(.46,0,.24),"left_up":.05,"left_yaw":26.0,"right_yaw":-20.0,
   "arm":Vector3(-.90,-.02,-.44),"fore":Vector3(-.88,.10,-.46),"gun_arm":Vector3(.55,-.50,.67),"gun_fore":Vector3(.30,-.15,.94)})
  var k4:=with(k3,{"hips":Vector3(.10,-.38,.14),"yaw":30.0,"roll":6.0,"twist":-18.0,"bow":24.0,"tilt":4.0,"look":4.0,"nod":6.0,"left_up":0.0,

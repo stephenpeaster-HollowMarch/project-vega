@@ -150,6 +150,8 @@ func frame_at(age:float)->int:
   if t<0: return k
  return PACE.size()
 
+var nearer:=0.0 # metres toward the camera
+var to_eye:=Vector3.ZERO
 var blasting:=0 # frames until the last blast is surely gone
 func blast(at:Vector3,wide:float,age:float,mirror:bool,low:=false):
  var k:=frame_at(age)
@@ -162,6 +164,11 @@ func blast(at:Vector3,wide:float,age:float,mirror:bool,low:=false):
  # The ground blast stands on the road with its flat foot. The round one hangs
  # just above it, so the road never cuts it flat.
  var tall:=wide*grow
+ if nearer>0:
+  # Against a solid body the fire stands before all of him: moved along the line of sight, so it looks the same.
+  var eye:=to_eye-at
+  at+=eye.normalized()*nearer
+  tall*=1-nearer/eye.length()
  # The smoke thins early, so the road can be read again.
  stand(at+UP*tall*(.38 if low else MIDDLE),(-tall if mirror else tall),tall,0,cell,Color(1,1,1,1-.7*smoothstep(.55,1.05,age)))
 

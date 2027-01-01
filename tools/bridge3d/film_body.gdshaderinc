@@ -1,5 +1,6 @@
 #include "light.gdshaderinc"
 // One frame of the commander, cut from video, on a quad that faces the lens.
+uniform float nearer = 0.0;
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 rect; // where the frame sits in the sheet, 0 to 1
 uniform vec4 box;  // left, bottom, width and height on the ground, in metres
@@ -40,6 +41,12 @@ void vertex() {
  vec4 deep_at = PROJECTION_MATRIX * VIEW_MATRIX * vec4(wall_at, 1.0);
  POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(body_at, 1.0);
  POSITION.z = deep_at.z / deep_at.w * POSITION.w;
+#else
+ // Before the fire and before whatever the boss swings: the same place in the picture, only nearer in depth.
+ vec4 seen = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+ POSITION = PROJECTION_MATRIX * seen;
+ vec4 close_up = PROJECTION_MATRIX * vec4(seen.xy, seen.z + (shade > 0.5 ? 0.0 : nearer), 1.0);
+ POSITION.z = close_up.z / close_up.w * POSITION.w;
 #endif
 }
 vec4 braid(vec2 p, vec2 gx, vec2 gy) {

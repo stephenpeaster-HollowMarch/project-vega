@@ -73,6 +73,7 @@ def collar():
     """The whole round red collar of his right forearm, along y, radius 1. Its ends are closed by dark rings, the arm goes through."""
     s = Shape(); n = 48; r = [(.80, .62), (.93, .60), (1.0, .50), (1.0, .17), (.955, .13), (.955, -.13), (1.0, -.17), (1.0, -.50), (.93, -.60), (.80, -.62)]
     for (r0, y0), (r1, y1), c in zip(r, r[1:], (STEEL, RED, RED, DARK, STEEL, DARK, RED, RED, STEEL)): drum(s, r0, r1, y0, y1, c, n)
+    for k in range(n): a, b = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n; s.tri((0, .55, 0), at(.56, a, .60), at(.56, b, .60), DARK); s.tri((0, -.55, 0), at(.56, b, -.60), at(.56, a, -.60), DARK) # closed, nobody looks through it
     for k in range(n): a, b = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n; s.quad(at(.55, b, .60), at(.55, a, .60), at(.80, a, .62), at(.80, b, .62), DARK); s.quad(at(.55, a, -.60), at(.55, b, -.60), at(.80, b, -.62), at(.80, a, -.62), DARK)
     for k in range(10):
         a = 2 * math.pi * (k + .5) / 10; out = (math.sin(a), 0, math.cos(a)); side = (math.cos(a), 0, -math.sin(a)); box(s, at(.985, a, .335 if k % 2 else -.335), (side, (0, 1, 0), out), (.10, .085, .035), STEEL)

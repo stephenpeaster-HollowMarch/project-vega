@@ -2132,6 +2132,7 @@ func pose_boss(b:Battle):
  if not sword.active(b):
   sword.quad.visible=sword.rehearsing()
   if sword.body: sword.body.hide()
+  stand_before(false)
   sword.edge.visible=sword.rehearsing()
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
  # trench later, but that must never replay the entrance or its impact.
@@ -2202,6 +2203,7 @@ func pose_boss(b:Battle):
   sword.paint.set_shader_parameter("surge",surge)
   sword.show(b,boss.position,BOSS_HEIGHT*size)
   if sword.there(): boss.visible=false
+  stand_before(sword.body!=null and sword.body.visible())
   boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
   boss_row=anchor
   boss_focus=on_glass(boss.position+Vector3.UP*size*BOSS_HEIGHT*.60)
@@ -2232,6 +2234,15 @@ func pose_boss(b:Battle):
  boss_focus=on_glass(titan.place_of("Head") if rise<.5 else titan.chest())
 
 const FRONT_ROW:=706.0
+# While he is a solid body: he at the back, the fire of his blows before him, and she before both, always.
+const BEFORE:=3.4
+var before:=false
+func stand_before(on:bool):
+ siege.nearer=2.5 if on else 0.0
+ siege.to_eye=get_viewport().get_camera_3d().global_position if on else Vector3.ZERO
+ if on==before: return
+ before=on
+ for who in [film,nyx_film]: who.paint.set_shader_parameter("nearer",BEFORE if on else 0.0)
 func leader()->Vector3: return (hero if hero.visible else alternate).global_position
 const Sword:=preload("res://stage/sword.gd")
 const Spots:=preload("res://stage/spots.gd")
