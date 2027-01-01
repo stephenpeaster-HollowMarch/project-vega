@@ -2,8 +2,8 @@
  "scene": "the battle in the game: she gets up again after Continue",
  "purpose": "drawing for the game",
  "his_yes": "She needs an actual standing back up animation. (January 1)",
- "method": "rough guide set together from two finished drawings, drawn new with the sheet, model replicate:google/nano-banana-3",
- "tries": 1,
+ "method": "frame of the movement film drawn again with the sheet, model replicate:google/nano-banana-3",
+ "tries": 0,
  "subjects": [
   {
    "who": "vega",
@@ -13,9 +13,9 @@
  ],
  "refs": [
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/getup/guide-0937.jpg",
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/getup/guide-0938.jpg",
    "take": "pose, place and size",
-   "ignore": "its cut edges"
+   "ignore": "its soft lines"
   },
   {
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/neutral.jpg",
@@ -40,5 +40,5 @@
  ],
  "look": [],
  "set": [],
- "prompt": "Redraw exactly the FIRST picture as a clean, finished, sharp drawing: same woman, same pose, same place and size, every limb exactly where it is there. It is a rough guide, put together from pieces, with hard cut edges round the lower half of the cannon: leave none of these edges, draw crisp dark ink outlines, flat steps of cel shading, clean hands with fingers only hinted. Her looks come from the SECOND picture (from behind) and the THIRD (her complete reference sheet): silver white hair, ONE braid with gold bands, black headset only where the FIRST picture shows it, orange see-through MESH jacket with black ribbed cuffs and two black chevrons on each sleeve, black crop top, black shorts, belt with gold loops, a pouch on each hip, bare thighs, tall black lace-up boots with gold buckles, black fingerless gloves, chunky black cannon with gold trim, open stock, pistol grip and orange vents. Nothing of their poses. Her head is turned exactly as in the FIRST picture, we see only hair, never her face. The pose: she stands on both flat boots, legs apart, her right fist in the black glove holds the cannon by its grip beside her head; the open stock is at the top; the cannon is swinging FORWARD, so its lower half points away from us and looks short: it gets a little narrower toward its lower end, ends at the height of her belt with a dark rounded rim, and its glowing mouth cannot be seen; the two windows with orange slits stay; her left arm hangs away from her body, the hand near her left hip; her braid falls down over her back. One head, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
+ "prompt": "Redraw exactly the FIRST picture as a clean, finished, sharp drawing: same woman, same pose, same place and size, every limb exactly where it is there. It is a soft frame of a film: draw crisp dark ink outlines, flat steps of cel shading, clean hands with fingers only hinted. Her looks come from the SECOND picture (from behind) and the THIRD (her complete reference sheet): silver white hair, ONE braid with gold bands, black headset only where the FIRST picture shows it, orange see-through MESH jacket with black ribbed cuffs and two black chevrons on each sleeve, black crop top, black shorts, belt with gold loops, a pouch on each hip, bare thighs, tall black lace-up boots with gold buckles, black fingerless gloves, chunky black cannon with gold trim, open stock, pistol grip and orange vents. Nothing of their poses. Her head is turned exactly as in the FIRST picture, we see only hair, never her face. The pose: she stands on both flat boots, legs apart. Her right elbow is raised to the right at the height of her shoulder, the forearm goes behind the cannon. The cannon is held upright at her right side and is swinging forward, away from us, so we see it from behind and it looks SHORT: its flat stock end with the thin gold rim points up and toward us and is exactly as high as the top of her head, its dark rounded lower end is at the height of her belt. It is not longer than that, nothing of it is above her head, there is wide empty green above it; its glowing mouth cannot be seen. Her left hand is on its way to her left hip. Her braid swings to the lower right over her back. One head, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
 }
