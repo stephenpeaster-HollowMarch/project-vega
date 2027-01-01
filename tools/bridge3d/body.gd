@@ -870,13 +870,12 @@ static func charge(warning:=86,leaps:=false)->Array:
   "arm":Vector3(-.92,-.34,.06),"fore":Vector3(-.80,.34,.44),"gun_arm":Vector3(.74,-.66,-.04),"gun_fore":Vector3(-.10,-.52,.85)})
  var k10:=with(k0,{"hips":Vector3(.0,-.24,.14),"lean":12.0,"bow":24.0,"nod":8.0,"left":Vector3(.26,0,.42),"right":Vector3(-.24,0,-.18),"arm":Vector3(-.74,-.60,.30),"fore":Vector3(-.62,-.66,.42),"gun_arm":Vector3(.74,-.62,.24),"gun_fore":Vector3(.30,-.56,.77)})
  # As much run-up as the warning leaves: twice over the road, once, or straight down into the crouch. The rest is stillness.
- var leap:=12 if leaps else 0 # first he is in the air
+ var leap:=11 if leaps else 0 # first he is in the air, and comes down crouched
  warning-=leap
  var scrapes:=2 if warning>=94 else 1 if warning>=72 else 0
- var keys:=[[k0,0,"",0],[k1,9,"out",0]]
- if leaps: keys.insert(1,[k0,leap,"both",0])
+ var keys:=[[k0,0,"",0],[k1,20,"both",0,"air"] if leaps else [k1,9,"out",0]]
  for i in scrapes: keys.append_array([[k2,7,"in",0],[k3,7,"out",1]])
- keys.append([k4,9,"out",maxi(3,warning-9-15*scrapes-9-31)])
+ keys.append([k4,12,"both",maxi(3,warning-9-15*scrapes-12-31)])
  keys.append_array([[k5,7,"in",0],[k6,9,"",0],[k7,9,"",0],[k8,6,"in",4],[k9,13,"both",9],[k10,20,"both",0],[k0,22,"both",0]])
  return keys
 # The picture in which a move strikes: the end of the way to its pose number so many from the end.
@@ -902,13 +901,18 @@ static func at_(keys:Array,frame:float)->Dictionary:
    if i==3 and k.size()<5: return mix(a,k[0],{"all":ease_of("both",u),"twist":u*u*u,"bow":u*u,"tilt":u*u,"arm":u*u*u,"fore":u*u*u*u,"look":u*u})
    var out_:=mix(a,k[0],{"all":ease_of(k[2],u),"arm":ease_of(k[2],lag(u,.10)),"fore":ease_of(k[2],lag(u,.20)),"twist":ease_of(k[2],lag(u,.06)),"look":ease_of(k[2],lag(u,.12)),"gun_fore":ease_of(k[2],lag(u,.12))})
    # Nobody slides on his soles: in the quiet parts one foot is lifted and set down, then the other.
-   if k[1]>=9:
+   if k[1]>=9 and not (k.size()>4 and k[4]=="air"):
+    var moves:=[]
+    for side in ["left","right"]:
+     if ((k[0][side] as Vector3)-(a[side] as Vector3)).length()>=.035: moves.append(side)
     for side in ["left","right"]:
      var far:float=((k[0][side] as Vector3)-(a[side] as Vector3)).length()
      if far<.035 or a[side+"_up"]>.03 or k[0][side+"_up"]>.03: continue
-     var w:float=clampf(u/.52,0,1) if side=="left" else clampf((u-.46)/.54,0,1)
+     # One foot alone takes its time, and his weight goes over to the other one (in half the time it was a twitch, January 1).
+     var w:float=u if moves.size()<2 else clampf(u/.52,0,1) if side=="left" else clampf((u-.46)/.54,0,1)
+     if moves.size()<2: out_.hips+=Vector3((-.07 if side=="left" else .07)*sin(PI*w),.02*sin(PI*w),0)
      out_[side]=(a[side] as Vector3).lerp(k[0][side],smoothstep(0,1,w))
-     out_[side+"_up"]=minf(.24,.05+far*.6)*sin(PI*w)
+     out_[side+"_up"]=minf(.24 if moves.size()>1 else .15,.05+far*.6)*sin(PI*w)
    return out_
   t-=k[1]
   if t<k[3]: return held(keys,i,t/k[3],t)
