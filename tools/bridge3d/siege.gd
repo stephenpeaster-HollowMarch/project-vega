@@ -271,9 +271,10 @@ func burst(at:Vector3,when:float,wide:float):
 
 # half: how far from its middle the squad had to clear.
 # cold: a blow without fire, only broken road, dust and a green flash.
-func scar(at:Vector3,when:float,wide:float,half:=-1.0,cold:=false):
+# bare: only the crater, dust and light, whoever calls draws the fire himself.
+func scar(at:Vector3,when:float,wide:float,half:=-1.0,cold:=false,bare:=false):
  if scars.size()>=24: scars.pop_front()
- scars.append([at,when,wide,scars.size()%2==1,half if half>0 else wide*.5,cold])
+ scars.append([at,when,wide,scars.size()%2==1,half if half>0 else wide*.5,cold,bare])
 
 # spot turns a battle place into metres. titan: his body. grown: how large he
 # stands.
@@ -319,11 +320,11 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
  for s in scars:
   # The bite of the impact: a short warm glow on the spot, never the screen.
   var age:float=b.time-s[1]
-  if age>=0 and age<.22: stand(s[0]+UP*s[2]*.5+Vector3(0,0,1),s[2]*3.4,s[2]*3.4,0,Color(-1,3,0,0),(Color(venom_bright(),1-age/.22) if green>.5 else Color(1,.93,.80,.8*(1-age/.22))) if s[5] else Color(1,.80,.46,1-age/.22))
+  if age>=0 and age<.22: stand(s[0]+UP*s[2]*.5+Vector3(0,0,1),s[2]*3.4,s[2]*3.4,0,Color(-1,3,0,0),(Color(venom_bright(),1-age/.22) if green>.5 else Color(1,.93,.80,(.8 if nearer<=0 else .22)*(1-age/.22))) if s[5] else Color(1,.80,.46,1-age/.22))
  for s in scars:
   if b.time>=s[1]: dust(s[0],s[2],b.time-s[1],fposmod(s[0].x*.37,1.0),false,s[5])
  for s in scars:
-  if not s[5]: blast(s[0]+Vector3(0,0,1.2),s[2]*2.0,b.time-s[1],s[3],fposmod(s[0].x*1.7,1.0)>.5)
+  if not s[5] and not s[6]: blast(s[0]+Vector3(0,0,1.2),s[2]*2.0,b.time-s[1],s[3],fposmod(s[0].x*1.7,1.0)>.5)
   if b.time>=s[1]: dust(s[0],s[2],b.time-s[1],fposmod(s[0].x*.37,1.0),true)
  while not bursts.is_empty() and b.time-bursts[0][1]>2: bursts.pop_front()
  for s in bursts: if b.time>=s[1]: blast(s[0]-UP*s[2]*MIDDLE,s[2],b.time-s[1],fposmod(s[0].x,.2)>.1)

@@ -80,3 +80,15 @@ hand of its sheet. Every move can be changed in minutes, every picture is sharp,
 - **The ink line pointed inward for hours** because PROJECTION_MATRIX[1][1] is negative here: always abs().
 - **Effects through the siege only as guests.** Whatever is added from the squad's or the boss's own turn is wiped before it is drawn.
 - **Rounds lead a moving boss,** or the hit sparks hang in the air where he was.
+
+## What the last three fresh reviews of boss 1 taught (January 1, 5:30 AM)
+- **A joint between two hard parts needs something soft in it.** A cylinder between shoulder and ring looked like a loose tin can in
+  three reviews, whatever its colour. Nine rubber ribs on a curve from the upper arm into the ring (gaiter in body.gd) closed it in
+  every pose at once.
+- **Lift a whole limb before the fire, never half of it.** The blade alone in front of the blast looked like a loose piece.
+- **A sheet of the model that is open behind gets a closed body** (spikes.py). Look at every part from behind before the first film.
+- **In a charge the shoulders work against the hips.** Running legs under a still chest read as a statue that is pushed.
+- **Several slow rhythms that never come to rest together** keep a standing figure alive. One breath alone reads as standing still.
+- **Floor light belongs behind the feet.** The light walls of the red field shone through his shins.
+- **Measure before mending.** The fire sat at the right place the whole time; the blade was drawn over it.
+- **A change for one shot is looked at with the full volley as well.** Two places for two shells would have been two places for fourteen.
