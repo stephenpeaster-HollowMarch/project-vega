@@ -55,6 +55,9 @@ static func grown(foe)->float:
 static func plays(stage:int)->bool: return stage>0
 
 # spot turns a foe's place into metres. shine: the glow of a marked one.
+# While the battle waits after CONTINUE (bridge.gd): how far behind their places they still are, and for how long it has waited.
+var behind:=0.0
+var waited:=0.0
 func sync(b,spot:Callable,shine:Callable):
  var used:=0
  if plays(b.stage):
@@ -62,6 +65,7 @@ func sync(b,spot:Callable,shine:Callable):
   line.sort_custom(func(p,q): return p.y<q.y)
   for foe in line:
    if used>=MOST: break
+   if foe.y-behind<115: continue
    var part:Array=CAST["%d:%d"%[b.stage,foe.kind]]
    var age:float=b.time-foe.born
    var come:=smoothstep(0,.7,age)
@@ -71,7 +75,7 @@ func sync(b,spot:Callable,shine:Callable):
    var beat:=0.0
    var glow:Color=shine.call(foe)
    if foe.kind==Foes.Kind.WALKER:
-    walks=1-smoothstep(Foes.HOLD_Y-14,Foes.HOLD_Y,foe.y)
+    walks=1-smoothstep(Foes.HOLD_Y-14,Foes.HOLD_Y,foe.y-behind)
     # It rears up as it lobs a shell.
     var since:float=b.time-(foe.fire_at-Foes.RELOAD*b.tune.pace)
     if since>=0 and since<.45 and foe.fire_at-foe.born>4: beat=sin(PI*since/.45)
@@ -81,7 +85,7 @@ func sync(b,spot:Callable,shine:Callable):
     var blink:=pow(.5+.5*sin(age*(9+foe.y*.03)),3)
     if glow.a<=0: glow=Color(.72,1,.55,.34*blink) if b.stage==1 else Color(1,.42,.10,.40*blink)
    # Standing still it only breathes.
-   var frame:int=int(age*part[3])%8 if walks>.05 else [0,0,1,1][int(age*2.4)%4]
+   var frame:int=int((age+waited)*part[3])%8 if walks>.05 else [0,0,1,1][int((age+waited)*2.4)%4]
    var at:Vector3=spot.call(foe.x,foe.y)
    var hit:=clampf(1-(b.time-foe.hit_at)/.1,0,1)
    var wide:=size*(1+.07*beat)

@@ -51,12 +51,18 @@ func once(who:int):
  var still:float=b.time
  var up:float=g.LIES+g.gets_up()
  var cheered:=-1.0
+ var far:float=scene.behind
+ assert(far>200,"the enemies march up again while she gets up")
  var waited:=0.0
  turns=0
  while g.up_for>=0 and turns<900:
   turns+=1
   await process_frame
   waited=maxf(waited,g.up_for)
+  # They come closer all the time and never hurry: nobody runs on the spot, nobody jumps when the battle goes on.
+  if turns>3 and g.up_for>=0: assert(scene.behind<far)
+  if g.up_for<0: assert(far<84*.12 and scene.behind==0,"the enemies jump to their places")
+  far=scene.behind
   assert(g.up_for<0 or b.time==still)
   if turns>3 and g.up_for>=0: assert(float(scene.support.get_shader_parameter("glee"))>=0,"whoever has arrived aims at nothing before he cheers")
   if cheered<0 and scene.rejoiced>=0:

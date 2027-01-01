@@ -1871,7 +1871,7 @@ func sync_swarm(b:Battle):
  var repelled:=first<b.repulse_first+b.repulse_offsets.size()
  for j in count:
   var i:=count-1-j
-  var y:=b.enemy_y(i) if repelled else b.threats[b.head+i]
+  var y:=(b.enemy_y(i) if repelled else b.threats[b.head+i])-behind
   # Inline approach for this hot loop. Only the fort exit needs the helpers.
   var remaining:=maxf(0,NEAR_Y-y)
   var feet:=raider_feet(y) if y<205 else y+remaining*remaining*(COMPRESSION/RUNWAY)+8
@@ -1879,7 +1879,7 @@ func sync_swarm(b:Battle):
   var k:=ZOOM+offset*SLOPE
   packed[cursor]=enemy_columns[first+i]*(wave_width(feet) if feet<OPEN_ROAD else WAVE_HALF)/74
   packed[cursor+8]=offset/(DEPTH_SCALE*k)
-  var size:=0.0 if gaps and b.gone.has(first+i) else RAIDER_CELL
+  var size:=0.0 if gaps and b.gone.has(first+i) or y<115 else RAIDER_CELL
   packed[cursor+4]=0
   packed[cursor-3]=size*CELL_WIDTH
   packed[cursor+2]=size
@@ -2461,33 +2461,35 @@ func hornet_screen(b:Battle,i:int)->Vector2:
 func sync_threats(b:Battle):
  var used:=[0,0]
  troops.dress(b.stage,march,wrecks.paint,first_army)
- troops.sync(b,foe_world,func(foe)->Color: return Color(1,.72,.22,.34*lit_power) if foe.id==lit_foe else Color(1,.22,.10,.20+.12*sin(b.time*12)) if foe.id==b.marked else Color(0,0,0,0))
- var bulks:PackedVector4Array=troops.bulks(b,foe_world,3.0)
+ troops.behind=behind
+ troops.waited=lingered
+ troops.sync(b,func(x:float,y:float)->Vector3: return foe_world(x,y-behind),func(foe)->Color: return Color(1,.72,.22,.34*lit_power) if foe.id==lit_foe else Color(1,.22,.10,.20+.12*sin(b.time*12)) if foe.id==b.marked else Color(0,0,0,0))
+ var bulks:PackedVector4Array=troops.bulks(b,func(x:float,y:float)->Vector3: return foe_world(x,y-behind),3.0)
  march.set_shader_parameter("bulk_count",bulks.size())
  bulks.resize(4)
  march.set_shader_parameter("bulks",bulks)
  for foe in ([] if troops.plays(b.stage) else b.foes.active):
   var pool:Array[Stalker]=walkers if foe.kind==Foes.Kind.WALKER else runners
-  if used[foe.kind]>=pool.size(): continue
+  if used[foe.kind]>=pool.size() or foe.y-behind<115: continue
   var actor:Stalker=pool[used[foe.kind]]
   used[foe.kind]+=1
   actor.root.show()
   var age:float=b.time-foe.born
-  actor.root.position=foe_world(foe.x,foe.y)-Vector3.UP*actor.height*(1-smoothstep(0,.7,age))
+  actor.root.position=foe_world(foe.x,foe.y-behind)-Vector3.UP*actor.height*(1-smoothstep(0,.7,age))
   var flash:=clampf(1-(b.time-foe.hit_at)/.1,0,1)*.6
   if foe.kind==Foes.Kind.WALKER:
-   var march_on:=1-smoothstep(Foes.HOLD_Y-14,Foes.HOLD_Y,foe.y)
+   var march_on:=1-smoothstep(Foes.HOLD_Y-14,Foes.HOLD_Y,foe.y-behind)
    var since:float=b.time-(foe.fire_at-Foes.RELOAD*b.tune.pace)
    var kick:=clampf(1-since/.45,0,1) if since>=0 and foe.fire_at-foe.born>4 else 0.0
    # A marked walker burns red. In a lesson it shines gold.
    var shine:=Color(0,0,0,0)
    if foe.id==lit_foe: shine=Color(1,.72,.22,.34*lit_power)
    elif foe.id==b.marked: shine=Color(1,.22,.10,.13+.09*sin(b.time*12))
-   actor.pose(age/1.25,march_on,flash,shine,kick)
+   actor.pose((age+lingered)/1.25,march_on,flash,shine,kick)
   else:
    # The charge blinks faster as it nears the squad.
    var beat:=pow(.5+.5*sin(age*(9+foe.y*.03)),3)
-   actor.pose(age/.62,1,flash,Color(1,.25,.05,.55*beat),0)
+   actor.pose((age+lingered)/.62,1,flash,Color(1,.25,.05,.55*beat),0)
  for i in range(used[0],walkers.size()): walkers[i].root.hide()
  for i in range(used[1],runners.size()): runners[i].root.hide()
  var showing:=not b.powers.offers.is_empty() and b.since_row()>=Battle.GATE_FROM-GATES_COME
@@ -2654,8 +2656,11 @@ var cheer:=-1.0
 # After CONTINUE the battle waits until she stands and her troops are there and cheer (Stephen, January 1, 191).
 # lingered: how long it has waited in all, so that they breathe, run and cheer while its clock stands still.
 var lingered:=0.0
+# How far behind their places the enemies are drawn while it waits, in units of the road: they march up again at their own
+# pace and are exactly where they were when the battle goes on. Nobody runs on the spot, nobody is a statue.
+var behind:=0.0
 var rejoiced:=-1.0
-const REJOICE:=1.45 # two rounds; when the battle goes on, everybody aims again
+const REJOICE:=1.68 # two rounds; when the battle goes on, everybody aims again
 var eager:=false # they run in to cheer: whoever is there already has his arm half up and does not aim first
 func rejoice():
  rejoiced=lingered+squad_time
@@ -2686,7 +2691,7 @@ func sync(b:Battle,x:float,formation):
  if alive: wake_world()
  if alive and woken>WORLD.size(): breathe(t+idle)
  else: surf.set_shader_parameter("clock",t)
- march.set_shader_parameter("clock",t+lingered*.7) # they tread on the spot while the battle waits, nobody is a statue
+ march.set_shader_parameter("clock",t+lingered)
  support.set_shader_parameter("clock",t+lingered)
  support.set_shader_parameter("recoil",kick)
  var joy:=t+lingered-rejoiced if rejoiced>=0 else 0.0 if eager else -1.0
