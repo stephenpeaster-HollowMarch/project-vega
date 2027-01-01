@@ -19,10 +19,12 @@ var burst_for:={}
 var kicks:=[-9.0,-9.0,-9.0,-9.0]
 
 func _init(parent:Node3D):
+ stage=parent
  var quad:=QuadMesh.new()
  var paint:=ShaderMaterial.new()
  paint.shader=preload("res://stage/heavies.gdshader")
  paint.set_shader_parameter("sheet",preload("res://stage/heavies.png"))
+ if bolts: paint.set_shader_parameter("bolts",load("res://stage/bolts.png"))
  # Over the raiders, behind the squad.
  paint.render_priority=1
  quad.material=paint
@@ -83,49 +85,59 @@ func sync(b:Battle,scene,t:float):
  batch.visible_instance_count=used
 
 # SHOTS INSTEAD OF STICKS (Stephen, 181: "something just looks off"). The beams stood in the air all the time like rods
-# from the rifle to the target, with a sun in front of each barrel. Now every laser fires short hard bolts, one after the
-# other: it cracks out thin, swells, and is gone; the barrel flashes, the target spits sparks. Off until he has seen it.
+# from the rifle to the target, with a sun in front of each barrel. Now every laser fires one short drawn bolt after the
+# other: bright head, thin tail, aimed once when it leaves the barrel, and it flies. Off until he has seen it.
 static var bolts:=OS.has_environment("BOLTS")
-const BEAT:=.58 # seconds from one bolt of a soldier to his next
-const LIT:=.30 # so long it is seen
+const BEAT:=.44 # seconds from one bolt of a soldier to his next
+const FLY:=.22 # from the barrel to the target
+const SPARK:=.18
+const BOLT:=[.34,1.55] # its length as a share of the way (it flies away from us and is seen shortened), its height in metres
+var stage # the bridge
+var aimed:={} # soldier: [which shot, from, to]
 func fire(b:Battle,scene,t:float):
  var h=b.heavies
- var to:=goal(b,scene)
  var struck:=0.0
+ var spot:=Vector3.ZERO
  for k in h.count[0]:
   if PLACES[0][k]>=b.recruits: continue
   var clock:float=t+k*BEAT/maxi(1,h.count[0])
   var age:float=fposmod(clock,BEAT)
-  var turn:float=floorf(clock/BEAT)
-  if age>LIT or t-h.held_since<.05: continue
-  var from:=tip(scene,0,k)
-  # Each bolt goes a hand's breadth elsewhere, like aimed fire, not like a pointer.
-  var way:Vector3=to+Vector3(sin(turn*2.4+k)*.55,cos(turn*3.1+k*2)*.45,0)-from
-  var long:float=way.length()
-  if long<1.0: continue
-  var along:Vector3=way/long
-  var side:Vector3=LENS.cross(along).normalized()
-  # Head first: in a twentieth of a second it is there, then the tail follows.
-  var head:float=clampf(age/.05,0,1)
-  var tail:float=smoothstep(.12,LIT,age)
-  var body:float=(1-tail)*head
-  var wide:float=1.25*sin(PI*clampf((age+.03)/(LIT+.03),0,1))
-  var middle:Vector3=from+way*(tail+(head-tail)*.5)
-  if (head-tail)*long>.4: put(Basis(along*long*(head-tail),side*maxf(.12,wide),LENS),middle,Color(0,long*(head-tail)/9.0,fposmod(t*5.2+k*.37,1.0),.22))
-  var flash:float=1-clampf(age/.11,0,1)
-  if flash>0:
-   flat(from+along*.35+LENS*.2,.55+.75*flash,turn*1.9+k,1,flash)
-   scene.lamps.extra.append([from+along*1.5+Vector3.UP*.3,4.5,.8*flash,Color(.35,.8,1),1.0])
-  if age>.04 and age<.24:
-   var hit:float=1-(age-.04)/.20
-   flat(from+way+LENS*.3+UP*.3,1.0+1.5*(1-hit)+.5*body,turn*2.7,2,hit)
+  var turn:int=floori(clock/BEAT)
+  if not aimed.has(k) or aimed[k][0]!=turn:
+   # Aimed once. Whoever it was meant for may fall meanwhile: the bolt flies on where it was sent.
+   if age>.07: continue
+   var goal_:=goal(b,scene)
+   aimed[k]=[turn,tip(scene,0,k),goal_+Vector3(sin(turn*2.4+k)*.28,cos(turn*3.1+k*2)*.22,0)]
+  var from:Vector3=aimed[k][1]
+  var to:Vector3=aimed[k][2]
+  var way:=to-from
+  var far:=way.length()
+  if far<1.0: continue
+  var along:=way/far
+  var side:=LENS.cross(along).normalized()
+  if age<FLY:
+   var head:float=minf(far,2.0+far*age/FLY)
+   var whole:=clampf(far*BOLT[0],5.0,40.0)
+   var long:float=minf(whole,head) # it slides out of the barrel, it does not appear in the air
+   put(Basis(along*long,side*BOLT[1],LENS),from+along*(head-long*.5),Color(4+posmod(turn+floori(age*30),3),0,0,long/whole))
+   scene.lamps.extra.append([from+along*head+UP*.3,5.0,.55,Color(.35,.82,1),1.0])
+  if age<.09:
+   var flash:float=1-age/.09
+   flat(from+along*.5+LENS*.2,1.1+1.3*flash,turn*1.9+k,2,.5+.5*flash)
+   scene.lamps.extra.append([from+along*1.5+UP*.3,4.5,.8*flash,Color(.35,.8,1),1.0])
+  if age>=FLY-.02 and age<FLY+SPARK:
+   var hit:float=1-(age-FLY+.02)/(SPARK+.02)
+   flat(to+LENS*.3,2.2+1.6*(1-hit),turn*2.7,2,smoothstep(0,.5,hit))
    struck=maxf(struck,hit)
- if struck>0: scene.lamps.extra.append([to+LENS,6.5,1.1*struck,Color(.35,.82,1),1.0])
+   spot=to
+ if struck>0: scene.lamps.extra.append([spot+LENS,6.5,1.1*struck,Color(.35,.82,1),1.0])
 
 func beams(b:Battle,scene,t:float):
  var h=b.heavies
  if h.aim==Heavies.Aim.NONE or h.count[0]==0: return
- if bolts: return fire(b,scene,t)
+ if bolts:
+  fire(b,scene,t)
+  return
  var to:=goal(b,scene)
  var since:float=t-h.held_since
  # The beam shoots out, thin at first, then stands.
@@ -201,7 +213,7 @@ func shells(b:Battle,scene,t:float):
   var u:=age/Heavies.FLIGHT
   if u<1:
    # Up in a high arc and down on them, nose first.
-   var high:float=11.0+.05*from.distance_to(to)
+   var high:float=arc(from,to)
    var at:=from.lerp(to,u)+Vector3.UP*high*4*u*(1-u)
    var next:=from.lerp(to,u+.02)+Vector3.UP*high*4*(u+.02)*(.98-u)
    var turn:=Vector2((next-at).dot(Vector3.RIGHT),(next-at).dot(UP)).angle()-PI*.5
@@ -209,18 +221,42 @@ func shells(b:Battle,scene,t:float):
     flat(at,1.9,turn,3)
     if age<.30: scene.siege.puff(from+Vector3.UP*.5,2.2+age*4,age*1.6,shell[0]*3.1)
    else:
-    # The shell is as big as the tube it came from, small up in the sky, and drags a thin tail of smoke through its arc.
-    for n in 7:
-     var back:=u-.030*(n+1)
-     if back<0: break
-     var was:=from.lerp(to,back)+Vector3.UP*high*4*back*(1-back)
-     scene.siege.puff(was,.55+.13*n,.10+n*.12,shell[0]*3.1+n*.37)
-    flat(at,1.25-.25*sin(PI*u),turn,3)
-    # The tube spits fire, warm, not the cold light of the lasers.
-    if age<.14: scene.siege.stand(from+Vector3.UP*.55+LENS*.2,2.6*(1-age/.14)+.6,2.6*(1-age/.14)+.6,0,Color(-1,3,0,0),Color(1,.78,.42,1-age/.14))
-    if age<.45: scene.siege.puff(from+Vector3.UP*(.5+age*2.2),1.1+age*2.4,age/.45,shell[0]*3.1)
+    # Larger on its way down, or nobody would see what hits them. Smoke and fire of it: see smoke() below.
+    flat(at,lerpf(1.7,3.0,smoothstep(.35,1,u)),turn,3)
   elif not burst_for.has(shell[0]):
    burst_for[shell[0]]=true
    if burst_for.size()>60: burst_for.clear()
    scene.siege.burst(to+Vector3.UP*.4,shell[1],3.4)
    scene.siege.scar(to,shell[1],1.5)
+
+# How high a shell flies. The new ones stay under the score, so the eye never loses them.
+func arc(from:Vector3,to:Vector3)->float: return 11.0+.05*from.distance_to(to) if not bolts else 5.2+.012*from.distance_to(to)
+
+# The smoke of the shells and the fire of the tube. The siege empties its list when its turn comes, so it calls this
+# itself (guests in siege.gd). Drawn from the squad's turn it was wiped away every single time.
+func smoke(b:Battle,_spot):
+ if not bolts or not b.elites: return
+ var scene=stage
+ var t:float=b.time
+ for shell in b.heavies.shells:
+  var age:float=t-shell[0]
+  var u:=age/Heavies.FLIGHT
+  if age<0 or age>Heavies.FLIGHT+.9: continue
+  var from:=tip(scene,1,shell[4])
+  var to:Vector3
+  if b.boss>0 or shell[3]<=0: to=scene.boss.position+Vector3(sin(shell[0]*7)*1.6,scene.BOSS_HEIGHT*scene.boss.scale.x*.45,1.5)
+  else: to=scene.foe_world(shell[2],shell[3])
+  var high:=arc(from,to)
+  # Every puff is left behind at its place and opens up there.
+  for n in 26:
+   var back:=n*.045
+   if back>u: break
+   var old:float=(u-back)*Heavies.FLIGHT/.62
+   if old>1 or back>1: continue
+   var was:=from.lerp(to,back)+Vector3.UP*high*4*back*(1-back)
+   scene.siege.puff(was-LENS*.2,lerpf(1.5,2.5,back),.10+.90*old,shell[0]*3.1+n*.37)
+  if age<.13: scene.siege.stand(from+UP*.9+LENS*.3,4.2*(1-age/.13)+1.4,4.2*(1-age/.13)+1.4,0,Color(-1,3,0,0),Color(1,.78,.42,1-age/.13))
+  # A volley of fourteen shells may not hide the road: then one small puff for each.
+  var alone:=b.heavies.shells.size()<5
+  for k in 3 if alone else 1:
+   if age<.40: scene.siege.puff(from+Vector3((k-1.0 if alone else 0.0)*.8*(.4+age),.7+age*1.9,0),1.25+age*1.2,age/.40,shell[0]*3.1+k*.41)

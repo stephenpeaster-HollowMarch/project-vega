@@ -1620,7 +1620,9 @@ var veiled_at:=0.0
 var heavies:Heavies
 func sync_allies(b:Battle,formation,t:float):
  last_formation=formation
- if not heavies: heavies=Heavies.new(self)
+ if not heavies:
+  heavies=Heavies.new(self)
+  siege.guests.append(heavies.smoke)
  heavies.muster(b)
  newcomers(b,t)
  var count:=mini(b.recruits,ALLIES_SHOWN)

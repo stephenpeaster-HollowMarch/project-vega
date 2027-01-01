@@ -2,7 +2,7 @@
  "scene": "reference sheet: heavy-laser",
  "purpose": "effect of the special soldier in the running game: one short bolt instead of a standing beam",
  "method": "new drawing from the soldier's sheet and his approved laser light",
- "tries": 1,
+ "tries": 2,
  "subjects": [
   {
    "who": "heavy-laser",
