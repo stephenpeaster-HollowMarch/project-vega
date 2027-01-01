@@ -1,0 +1,59 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "surface of a 3D part of boss 1",
+ "method": "photographs of the modelled part painted over from the sheet, then laid back on to it",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/skin/collar-3d.jpg",
+   "take": "shape, place and size of all four views",
+   "ignore": "its plain surface"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
+   "take": "hand, colours, lines, how the part looks on him",
+   "ignore": "everything else"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "how the part looks from the front",
+   "ignore": "everything else"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "collar",
+   "carried_by": "the right forearm, which goes through it",
+   "touches": "the forearm all around and the torn sleeve below it",
+   "points": "in line with the arm",
+   "in_front": "nothing",
+   "behind": "the forearm"
+  }
+ ],
+ "look": [
+  {
+   "what": "whole",
+   "picture": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "view": "art/bosses/dreadnought/skin/collar-3d.jpg",
+   "there": [
+    0,
+    0,
+    1,
+    1
+   ]
+  }
+ ],
+ "prompt": "Repaint the FIRST picture. It shows one object from four sides, photographs of a plain 3D model: the round armour collar on the forearm of this red war robot's sword arm. Keep every one of the four views exactly where it is in the picture, edge on edge, same size, same shape, on the same pure white background. Nothing is moved, turned, added to the outline or taken away. Do not copy the plain flat surface of the model.\n\nPaint it the way the SECOND picture (his complete approved reference sheet) and the THIRD picture (his approved front view) show it above the torn sleeve of his sword arm: a whole, strong, round deep red armour collar with two thick raised rims, a narrow dark grey steel groove running round its middle, small dark grey square screw plates, a few scratches and chipped edges, one small bullet hole, and dark steel at both open ends.\n\nAll four views show the same object and must agree with each other. Crisp hand-drawn cartoon, clean dark ink lines round every part, flat steps of colour, scratches, dents and chipped edges, exactly the same hand, the same deep red and thickness of line as on the sheet. Even, soft light from all sides, so that every part shows its own true colour: no cast shadows, no glow. No lightning, no sparks, no smoke, no sword, no blade, no fire, no robot, no arm. No text."
+}
