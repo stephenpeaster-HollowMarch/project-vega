@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: she gets up again after Continue",
+ "purpose": "drawing for the game",
+ "his_yes": "She needs an actual standing back up animation. (January 1)",
+ "method": "one fault of the finished drawing mended, nothing else",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/getup/033.jpg",
+   "take": "everything but the one fault",
+   "ignore": "the one fault"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/neutral.jpg",
+   "take": "her looks from behind, line and colour",
+   "ignore": "the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "the ground",
+   "touches": "the ground",
+   "points": "as in the first picture",
+   "in_front": "her arm or hand",
+   "behind": "the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same woman seen from behind, same pose, same place and size, same lines and colours, same cannon, same green ground. Change only ONE thing. Her headset goes away: no band over her hair, no ear cup, no microphone. Her silver white hair lies there unbroken, drawn like the rest of her hair. How she looks is shown by the SECOND picture (from behind) and the THIRD (her complete reference sheet), nothing of their poses. One head, two arms, two hands, two legs, two boots, one braid, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
+}
