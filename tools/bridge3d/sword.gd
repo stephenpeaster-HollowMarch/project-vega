@@ -327,7 +327,6 @@ func show(b,at:Vector3,tall:float):
 # blade he leans on, and a burst of dust as he stamps back onto his feet.
 const PLANT:=Vector2(-.26,0) # places on him, in his heights from the middle of his feet
 const TIP:=Vector2(-.287,-.07)
-const SHOULDER:=Vector2(.25,.69)
 const HEEL:=Vector2(.18,.02)
 # How high his chest is above where it was when he fell: he breathes, gets the foot under him, pushes himself up. Measured in the pictures.
 const HEAVE:=[Vector2(.2,0),Vector2(.5,.076),Vector2(.67,.1),Vector2(1,.1),Vector2(1.33,.04),Vector2(1.5,0),Vector2(2,0),Vector2(2.17,.093),Vector2(2.33,.117),Vector2(2.5,.058),Vector2(2.67,0),Vector2(2.83,.023),Vector2(3,.1),Vector2(3.17,.163),Vector2(3.33,.198),Vector2(3.5,.222)]
@@ -370,7 +369,7 @@ func kneel_dust(b,_spot):
   var born:float=now-age/.55 # a cloud keeps the place where it was born, he moves on below it
   if born<.2: continue
   var side:=-1.0 if k%2 else 1.0
-  parent.siege.puff(on.call(Vector2(side*(.17+.05*age+.02*sin(k*2.4)),.70+.46*age+heave(born)),-.8),tall*(.10+.10*age),age,fposmod(k*.61+floorf(run)*.37,1.0),Color(.30,.25,.27,smokes))
+  parent.siege.puff(on.call(Vector2(side*(.17+.05*age+.02*sin(k*2.4)),.52+.64*age+heave(born)),-.8),tall*(.10+.10*age),age,fposmod(k*.61+floorf(run)*.37,1.0),Color(.30,.25,.27,smokes))
  if now<1.75: # as long as the blade stands in the road
   var beat:=.75+.25*sin(now*37)*sin(now*23)
   parent.siege.burn(on.call(TIP,.5),5.0,.9*beat)
