@@ -1,0 +1,123 @@
+{
+ "scene": "the sword fight in the game, shield whole",
+ "purpose": "key picture of the sword sweep",
+ "method": "the good drawing without shield, the shield drawn on",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "shield",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/middle2-bare.jpg",
+   "take": "everything except the clamp plate",
+   "ignore": "that the shield is missing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase2.jpg",
+   "take": "his whole design from every side, the shield",
+   "ignore": "the layout, the writing, smoke and lightning"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "take": "the shield: shape, size, bands, glass, place on the arm",
+   "ignore": "the pose, the gray background, lightning"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/back2-shield.jpg",
+   "take": "the shield exactly: shape, size, place, rim, bands, pane",
+   "ignore": "the sword arm"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "toward us and down",
+   "in_front": "nothing",
+   "behind": "green and his right leg"
+  },
+  {
+   "thing": "shield",
+   "carried_by": "the clamp on the left forearm (right in the picture)",
+   "touches": "the round disc of the clamp",
+   "points": "its face toward us",
+   "in_front": "nothing",
+   "behind": "forearm, belly, thigh"
+  }
+ ],
+ "look": [
+  {
+   "what": "both legs",
+   "picture": [
+    0.32,
+    0.45,
+    0.78,
+    0.95
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0.13,
+    0.45,
+    0.9,
+    0.98
+   ]
+  },
+  {
+   "what": "sword arm and blade",
+   "picture": [
+    0.33,
+    0.2,
+    0.52,
+    0.8
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0,
+    0.08,
+    0.36,
+    0.82
+   ]
+  },
+  {
+   "what": "the other arm",
+   "picture": [
+    0.45,
+    0.18,
+    0.78,
+    0.66
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0.32,
+    0.08,
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "what": "head and chest",
+   "picture": [
+    0.42,
+    0.05,
+    0.68,
+    0.42
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0.28,
+    0.04,
+    0.72,
+    0.48
+   ]
+  }
+ ],
+ "set": [
+  "art/bosses/dreadnought/kneel/kneel-bare.jpg"
+ ],
+ "prompt": "Edit picture 1: give this crimson war robot his ENERGY SHIELD, exactly the one of picture 4. Picture 4 is the same robot a moment earlier, in the same place and the same size: copy his shield from there, same shape, same size, same place in the picture, same clear glassy rim with facets, same white bands, same round white disc, same light blue pane without any green, the red forearm seen through it, NO gray round plate beside the disc. Picture 2 is his complete reference sheet, picture 3 the shield from the front. The round gray plate of picture 1 is gone, it is hidden behind the white disc. THE SWORD ARM STAYS AS IN PICTURE 1, NOT as in picture 4: it comes straight toward us, we look onto the front of the round red collar and the torn stump, and the sword hangs straight DOWN in front of the leg at the left, its point on the height of the shin. It stays in front of everything, the shield does not touch it. The brown cannon end sticks out at the left edge of the shield, the red elbow at its right edge. Where only background is behind the pane it is plain light blue, never green. Everything else stays EXACTLY as it is in picture 1, line for line: pose, place, both legs, both feet, sword arm, sword, head, face, horns, colors, ink lines, flat pure green background #00FF00 outside the shield, no glow on the green. No lightning, no sparks."
+}
