@@ -82,7 +82,8 @@ NEXT, before 5, his wishes:
 8. [ ] **One living world, effects still left** (78, 81): drone beams, sword blade, power gates, black hole, shield, pickup sparkle.
 9. [~] **Nyx as sharp as Vega** (72): stance, fall and getting up are live (January 1). HER RUN: drawn January 1, 4:55 to 6:08 PM, eighteen drawings a stride and two
        to set off and stop, in the game, switched off (nyx_runs in film.gd) until he has seen it; the shot leaves the barrel now when she runs left, her boots
-       stand on the road. Her hop: four drawings, in work since 6:13 PM. Left after that: a drawing that turns her when the cannon changes sides.
+       stand on the road, one drawing turns her when the cannon changes sides. Her hop: four drawings, in the game since 6:25 PM, off with the run.
+       FOUND on the way: the big "100 TROOPS" stands right over her and hides the hop of both heroines. Tried higher (mark_high in main.gd, off), he sees it in the same video.
 10. [ ] **Determine the next ten.**
 
 ## New from Stephen, tonight (before number 4, after boss 1)

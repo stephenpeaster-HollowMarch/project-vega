@@ -673,3 +673,11 @@ They are also in `prompts/`, one file each. Numbers 1 and 6 are close to what I 
 17. Stop. Open the picture. One sentence about what is wrong. Find the cause. Send one thing that is right.
 
 **Never say "it is right". Say what you see.**
+
+## Learnt at Nyx's run (January 1): redrawing soft film pictures one after the other
+- Words do not beat the picture. What must not be drawn (a skirt that flies up, a pouch) is painted over in the guide: a flat patch in the right size.
+- Every hand, leg and tail of a model drawing comes along as a third one. The finished neighbour goes along WITHOUT its legs, moved to where the body is in this pose.
+- A finished drawing of the same move is too strong as a model when the pose differs: the result is a copy. Take the model from another move.
+- A fault in one drawing is handed on to the next. Mend it before its neighbour is ordered.
+- A changed reference needs a NEW FILE NAME, the address is cached for minutes.
+- First run with half the poses, a fresh reviewer, then the poses in between: the causes are found before the other half is paid for.
