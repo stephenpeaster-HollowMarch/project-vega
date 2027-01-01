@@ -1,0 +1,55 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "surface of a 3D part of boss 1, the joint of his right elbow",
+ "method": "3D photograph painted over from the sheet, then laid back on to the model",
+ "tries": 2,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/skin/elbow-3d.jpg",
+   "take": "shape, place and size of all four views",
+   "ignore": "its plain surface"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
+   "take": "the drawing hand, colours and lines, how his joints look",
+   "ignore": "everything else"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "how the joints at his knees and elbows look from the front",
+   "ignore": "everything else"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/skin/ref-elbow.jpg",
+   "take": "his round grey joint discs with a slot and the dark steel beside them, large",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [
+  {
+   "what": "whole",
+   "picture": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "view": "art/bosses/dreadnought/skin/elbow-3d.jpg",
+   "there": [
+    0,
+    0,
+    1,
+    1
+   ]
+  }
+ ],
+ "prompt": "Repaint the FIRST picture. The FIRST picture shows one machine part of a red war robot, the round steel joint of his elbow, photographed from four sides on a white background: top left and bottom left the round disc with a slot, top right and bottom right the joint from the side with its ribs. Keep all four views exactly where they are, edge on edge, at the same size, on the same pure white background. Nothing is moved, turned, added or taken away.\n\nPaint it as the SECOND picture, his complete approved reference sheet, the THIRD picture, his approved front view, and the FOURTH picture, his joints enlarged, show the joints at his knees: a crisp hand-drawn cartoon machine part with clean dark ink lines round every edge and flat steps of colour. The discs middle grey steel with a lighter rim, one dark slot, a few fine scratches. The three ribs middle grey steel with a lighter upper edge, the two grooves between them almost black rubber with three fine rings each. A little brown grime in the corners. No red, no gold.\n\nAll four views show the same part with the same colours. Even, soft light from all sides: no cast shadows, no strong highlights, no glow, no sparks, no lightning. No robot, no arm, no text."
+}

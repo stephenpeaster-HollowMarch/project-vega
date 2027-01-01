@@ -69,6 +69,17 @@ def clamp():
     for side in (-1, 1):
         a = side * 1.28; out = (math.sin(a), 0, math.cos(a)); w = (math.cos(a), 0, -math.sin(a)); box(s, at(1.19, a, 0), (w, (0, 1, 0), out), (.22, .40, .10), STEEL)
     return s
+def elbow():
+    """The round joint of his right elbow, as at his knees: a hinge along z, radius 1, a grey disc with a slot on each side."""
+    s = Shape(); n = 40; p = lambda a, r, z: (r * math.cos(a), r * math.sin(a), z)
+    R = [(.60, -1.0), (.66, -.93), (.70, -.86), (.92, -.86), (1.0, -.78), (1.0, -.55), (.90, -.50), (.90, -.24), (.97, -.20), (.97, .20), (.90, .24), (.90, .50), (1.0, .55), (1.0, .78), (.92, .86), (.70, .86), (.66, .93), (.60, 1.0)]
+    C = [STEEL, DARK, STEEL, STEEL, STEEL, DARK, DARK, DARK, STEEL, DARK, DARK, DARK, STEEL, STEEL, STEEL, DARK, STEEL]
+    for k in range(n):
+        a, b = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        for (r0, z0), (r1, z1), c in zip(R, R[1:], C): s.quad(p(a, r0, z0), p(b, r0, z0), p(b, r1, z1), p(a, r1, z1), c)
+        s.tri((0, 0, 1.0), p(a, .60, 1.0), p(b, .60, 1.0), STEEL); s.tri((0, 0, -1.0), p(b, .60, -1.0), p(a, .60, -1.0), STEEL)
+    for z in (1, -1): box(s, (0, 0, z), ((.8, .6, 0), (-.6, .8, 0), (0, 0, 1)), (.44, .075, .03), DARK)
+    return s
 def collar():
     """The whole round red collar of his right forearm, along y, radius 1. Its ends are closed by dark rings, the arm goes through."""
     s = Shape(); n = 48; r = [(.80, .62), (.93, .60), (1.0, .50), (1.0, .17), (.955, .13), (.955, -.13), (1.0, -.17), (1.0, -.50), (.93, -.60), (.80, -.62)]
@@ -86,4 +97,4 @@ def save(s, path):
     j = json.dumps({'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'mesh': 0}], 'meshes': [{'primitives': [{'attributes': {'POSITION': 0, 'NORMAL': 1, 'COLOR_0': 2, 'TEXCOORD_0': 3}}]}], 'accessors': acc, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}]}).encode(); j += b' ' * (-len(j) % 4)
     open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 20 + len(j) + 8 + len(blob)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(blob), b'BIN\0') + blob); print(path, len(p) // 3, 'triangles', np.round(p.min(0), 2), np.round(p.max(0), 2))
 if __name__ == '__main__':
-    save(sleeve(), sys.argv[1] + '/sleeve.glb'); save(clamp(), sys.argv[1] + '/clamp.glb'); save(collar(), sys.argv[1] + '/collar.glb')
+    save(sleeve(), sys.argv[1] + '/sleeve.glb'); save(clamp(), sys.argv[1] + '/clamp.glb'); save(collar(), sys.argv[1] + '/collar.glb'); save(elbow(), sys.argv[1] + '/elbow.glb')

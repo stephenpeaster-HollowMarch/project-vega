@@ -316,7 +316,7 @@ func due_picture(b)->float:
   measured=serial
   var row:={"sweep":(c.zones[0].rect.end.y if not c.zones.is_empty() else 720.0)-4,"chop":748.0,"charge":735.0}[c.kind] as float
   edge=scene.actor_world(270,row).z
-  if c.kind=="charge": reaches=1.02*leg
+  if c.kind=="charge": reaches=1.30*leg
   else:
    pose(keys[4 if c.kind=="sweep" else 5][0])
    var point:Vector3=blade.transform*Vector3.UP
@@ -336,9 +336,9 @@ var dropping:=0.0
 func standing(t:float,her:Vector3)->Dictionary:
  var breath:=sin(t*2.5)
  var heave:=sin(t*2.5-.7) # the shoulders follow the chest
- var sway:=sin(t*1.15)
+ var sway:=sin(t*1.6)
  var to_her:=clampf(rad_to_deg(atan2(her.x-parent.position.x,maxf(1.0,her.z-parent.position.z))),-26,26)
- return with(STANCE,{"hips":Vector3(.075*sway,-.10-.030*breath-.02*absf(sway),.02*sin(t*.7)),"roll":3.2*sway,"tilt":-3.6*sway,"bow":10.0+4.2*breath,"twist":to_her*.3+5.0*sin(t*.9),"look":to_her*.8,"nod":5-3.0*breath,
+ return with(STANCE,{"hips":Vector3(.105*sway,-.10-.042*breath-.02*absf(sway),.02*sin(t*.7)),"roll":4.2*sway,"tilt":-4.8*sway,"bow":10.0+5.4*breath,"twist":to_her*.3+5.0*sin(t*.9),"look":to_her*.8,"nod":5-3.0*breath,
   "arm":Vector3(-.64,-.70+.06*heave,.10+.07*sin(t*1.5)),"fore":Vector3(-.44+.09*sin(t*1.3),-.76+.05*heave,.44+.11*sin(t*1.7)),
   "gun_arm":Vector3(.64,-.72+.05*heave,.10-.06*sway),"gun_fore":Vector3(-.15+.07*sway,-.45+.08*sin(t*1.4),.88)})
 
@@ -382,7 +382,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  if frame>=0 and frame>length(keys)-26: goal=Vector3.ZERO
  moved=goal if fresh else moved.move_toward(goal,dt*3.4)
  var lean_in:=Vector3.ZERO
- if kind=="charge": lean_in.x=-sword.aside+sword.lane*1.20*clampf(sword.forward/.94,0,1)
+ if kind=="charge": lean_in.x=-sword.aside+sword.lane*1.30*clampf(sword.forward/.94,0,1)
  parent.scale=Vector3.ONE*tall/high
  parent.position=at+moved+lean_in
  # He leaps there and back, he never glides.
@@ -424,6 +424,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  still.roll+=14.0*lean
  still.tilt-=10.0*lean
  still.twist+=22.0*lean
+ jumps=kind
  digs=kind=="chop" and frame>strikes-4 and frame<strikes+26 or kneels and frame<108
  if dropping>0:
   # one foot after the other goes out to the side, his weight comes down on them
@@ -436,6 +437,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
   var part:=k/float(passes)
   var want:Dictionary=at_picture(lerpf(shown_at,frame,part) if passes>1 else frame,still)
   pose_now=mix(pose_was,want,{"all":smoothstep(0,1,blend)}) if blend<1 else want
+  pose_now=leap(pose_now,sword,frame)
   pose(pose_now)
   remember(b.time-dt*(1-part))
  if frame<0: been.clear()
@@ -448,6 +450,22 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  spark(b.time)
  covered=1.0 if kind!="chop" or frame<strikes else 1-smoothstep(1,5,frame-strikes)
  keep_behind(her+Vector3.UP*.9)
+# HE LEAPS with his whole weight: down into the knees first, legs drawn up in the air, the back one trailing.
+func leap(p:Dictionary,sword,frame:float)->Dictionary:
+ var air:float=clampf(sword.hop/(sword.HOP*1.5),0,1)
+ var before:float=(strikes-frame)-({"chop":18.0,"sweep":14.4}.get(jumps,-99.0)) # pictures until he takes off
+ var dip:float=sin(PI*clampf(1-before/11.0,0,1)) if before>-1 and before<11 else 0.0
+ if air<.01 and dip<.01: return p
+ var o:=p.duplicate()
+ o.hips+=Vector3(0,-.13*dip-.05*air,-.03*dip)
+ o.lean+=7.0*dip
+ o.bow+=6.0*dip
+ o.left_up+=.24*air
+ o.right_up+=.33*air
+ o.left+=Vector3(-.05,0,.05)*air
+ o.right+=Vector3(.05,0,-.20)*air
+ return o
+var jumps:=""
 func at_picture(frame:float,still:Dictionary)->Dictionary: return at_(keys,frame) if frame>=0 else still
 
 func local(point:Vector3)->Vector3: return parent.global_transform.affine_inverse()*point
@@ -597,11 +615,11 @@ static func kneel()->Array:
  var k0:=STANCE
  # The leg he kneels on lies out to the side: both legs are to be seen at every moment.
  var down:=with(k0,{"hips":Vector3(.06,-.50,-.02),"yaw":6.0,"lean":8.0,"roll":-3.0,"twist":-8.0,"bow":11.0,"tilt":-5.0,"look":0.0,"nod":22.0,
-  "left":Vector3(.26,0,.26),"left_yaw":18.0,"right":Vector3(-.46,.0,-.30),"right_up":.02,"right_yaw":-78.0,"heel":.45,"knee":1.0,
+  "left":Vector3(.26,0,.26),"left_yaw":18.0,"right":Vector3(-.46,.0,-.30),"right_up":.02,"right_yaw":-72.0,"heel":.10,"knee":1.0,
   "arm":Vector3(-.92,-.06,.34),"fore":Vector3(-.20,-.88,.42),"gun_arm":Vector3(.66,-.68,.30),"gun_fore":Vector3(-.26,-.58,.77)})
  var torn:=with(down,{"hips":Vector3(.02,-.42,.0),"yaw":-10.0,"twist":-18.0,"bow":12.0,"tilt":3.0,"roll":0.0,"nod":0.0,
   "arm":Vector3(-.86,-.30,.42),"fore":Vector3(-.84,.02,.54)})
- var over_:=with(torn,{"hips":Vector3(.08,-.36,.08),"yaw":-2.0,"lean":12.0,"roll":6.0,"twist":-12.0,"bow":22.0,"tilt":5.0,"nod":4.0,"right":Vector3(-.38,0,-.06),"right_up":.22,"right_yaw":-34.0,"heel":.30,"knee":.25,
+ var over_:=with(torn,{"hips":Vector3(.08,-.36,.08),"yaw":-2.0,"lean":12.0,"roll":6.0,"twist":-12.0,"bow":22.0,"tilt":5.0,"nod":4.0,"right":Vector3(-.32,0,-.10),"right_up":.13,"right_yaw":-34.0,"heel":.20,"knee":.25,
   "arm":Vector3(-.88,-.34,.33),"fore":Vector3(-.88,-.10,.46)})
  var stamp:=with(k0,{"hips":Vector3(-.02,-.36,.06),"lean":14.0,"bow":30.0,"twist":-6.0,"nod":-6.0,"left":Vector3(.26,0,.26),"left_yaw":18.0,"heel":0.0,"knee":0.0,
   "arm":Vector3(-.84,-.46,.28),"fore":Vector3(-.80,-.34,.50),"gun_arm":Vector3(.74,-.60,.30),"gun_fore":Vector3(.10,-.45,.88)})
@@ -662,24 +680,24 @@ static func chop()->Array:
 static func charge(warning:=86)->Array:
  var k0:=STANCE
  var k1:=with(k0,{"hips":Vector3(-.05,-.26,-.06),"lean":14.0,"bow":36.0,"nod":12.0,"left":Vector3(.26,0,.26),"right":Vector3(-.26,0,-.18),"left_yaw":12.0,"right_yaw":-22.0,
-  "arm":Vector3(-.72,-.66,-.20),"fore":Vector3(-.58,-.60,.55),"gun_arm":Vector3(.52,-.82,-.18),"gun_fore":Vector3(-.34,-.56,.75)})
+  "arm":Vector3(-.88,-.42,-.10),"fore":Vector3(-.60,.72,-.18),"gun_arm":Vector3(.52,-.82,-.18),"gun_fore":Vector3(-.34,-.56,.75)})
  # he scrapes the back foot over the road, his weight rocks with it
  var k2:=with(k1,{"hips":Vector3(.06,-.28,.04),"roll":5.0,"tilt":6.0,"bow":40.0,"nod":16.0,"right":Vector3(-.28,0,-.66),"right_up":.12})
  var k3:=with(k1,{"hips":Vector3(-.02,-.32,-.08),"roll":-2.0,"tilt":-2.0,"bow":38.0,"nod":13.0,"right":Vector3(-.26,0,-.06),"right_up":.02})
  # coiled, as low as he gets, quite still, the horns on her
  var k4:=with(k1,{"hips":Vector3(-.02,-.46,-.24),"lean":24.0,"bow":44.0,"nod":8.0,"right":Vector3(-.30,0,-.50),
-  "arm":Vector3(-.78,-.52,-.34),"fore":Vector3(-.66,-.44,.61),"gun_arm":Vector3(.56,-.74,-.36),"gun_fore":Vector3(-.36,-.46,.81)})
+  "arm":Vector3(-.90,-.30,-.24),"fore":Vector3(-.60,.70,-.34),"gun_arm":Vector3(.56,-.74,-.36),"gun_fore":Vector3(-.36,-.46,.81)})
  var k5:=with(k4,{"hips":Vector3(.0,-.24,.26),"lean":32.0,"bow":46.0,"nod":6.0,"left":Vector3(.06,0,.34),"right":Vector3(-.14,0,-.66),"right_up":.10})
  var k6:=with(k5,{"hips":Vector3(-.05,-.18,.32),"yaw":14.0,"twist":-24.0,"roll":-4.0,"tilt":-7.0,"left":Vector3(.02,0,-.60),"left_up":.22,"right":Vector3(-.02,0,.72),"right_up":.02,"right_yaw":-6.0,
-  "arm":Vector3(-.70,-.66,-.28),"gun_arm":Vector3(.78,-.50,-.36)})
+  "arm":Vector3(-.88,-.38,-.20),"gun_arm":Vector3(.78,-.50,-.36)})
  var k7:=with(k5,{"hips":Vector3(.05,-.18,.32),"yaw":-14.0,"twist":24.0,"roll":4.0,"tilt":7.0,"left":Vector3(-.02,0,.74),"left_up":.02,"left_yaw":6.0,"right":Vector3(-.04,0,-.62),"right_up":.22,
-  "arm":Vector3(-.82,-.44,-.36),"gun_arm":Vector3(.68,-.68,-.26)})
+  "arm":Vector3(-.92,-.24,-.24),"gun_arm":Vector3(.68,-.68,-.26)})
  # impact: one line from the back heel to the horns
  var k8:=with(k7,{"hips":Vector3(.02,-.38,.40),"yaw":-4.0,"twist":4.0,"lean":34.0,"bow":52.0,"tilt":2.0,"roll":0.0,"nod":14.0,"right_up":0.0,"right":Vector3(-.18,0,-.24),
-  "arm":Vector3(-.80,-.46,-.38),"fore":Vector3(-.70,-.36,.61),"gun_arm":Vector3(.56,-.70,-.44),"gun_fore":Vector3(-.36,-.42,.83)})
+  "arm":Vector3(-.92,-.24,-.28),"fore":Vector3(-.64,.66,-.36),"gun_arm":Vector3(.56,-.70,-.44),"gun_fore":Vector3(-.36,-.42,.83)})
  # he tears his head up, chest open, arms flung wide: they fly
  var k9:=with(k8,{"hips":Vector3(.0,-.10,.36),"yaw":0.0,"twist":0.0,"lean":-4.0,"bow":-20.0,"tilt":0.0,"nod":-26.0,
-  "arm":Vector3(-.88,-.44,.06),"fore":Vector3(-.78,-.34,.52),"gun_arm":Vector3(.74,-.66,-.04),"gun_fore":Vector3(-.10,-.52,.85)})
+  "arm":Vector3(-.92,-.34,.06),"fore":Vector3(-.80,.34,.44),"gun_arm":Vector3(.74,-.66,-.04),"gun_fore":Vector3(-.10,-.52,.85)})
  var k10:=with(k0,{"hips":Vector3(.0,-.24,.14),"lean":12.0,"bow":24.0,"nod":8.0,"left":Vector3(.26,0,.42),"right":Vector3(-.24,0,-.18),"arm":Vector3(-.74,-.60,.30),"fore":Vector3(-.62,-.66,.42),"gun_arm":Vector3(.74,-.62,.24),"gun_fore":Vector3(.30,-.56,.77)})
  # As much run-up as the warning leaves: twice over the road, once, or straight down into the crouch. The rest is stillness.
  var scrapes:=2 if warning>=94 else 1 if warning>=72 else 0
@@ -708,7 +726,7 @@ static func at_(keys:Array,frame:float)->Dictionary:
   if keys[i-1][3]>0 and keys[i-1][4 if keys[i-1].size()>4 else 2]!="pant": a=held(keys,i-1,1.0)
   if t<k[1]:
    var u:float=t/k[1]
-   if i==3 and k.size()<5: return mix(a,k[0],{"all":ease_of("out",u),"twist":u*u*u,"bow":u*u,"tilt":u*u,"arm":u*u*u,"fore":u*u*u*u,"look":u*u})
+   if i==3 and k.size()<5: return mix(a,k[0],{"all":ease_of("both",u),"twist":u*u*u,"bow":u*u,"tilt":u*u,"arm":u*u*u,"fore":u*u*u*u,"look":u*u})
    var out_:=mix(a,k[0],{"all":ease_of(k[2],u),"arm":ease_of(k[2],lag(u,.10)),"fore":ease_of(k[2],lag(u,.20)),"twist":ease_of(k[2],lag(u,.06)),"look":ease_of(k[2],lag(u,.12)),"gun_fore":ease_of(k[2],lag(u,.12))})
    # Nobody slides on his soles: in the quiet parts one foot is lifted and set down, then the other.
    if k[1]>=14:

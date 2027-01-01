@@ -1,0 +1,55 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "surface of the head of the 3D model, seen exactly from the front",
+ "method": "3D photograph painted over from the sheet, then laid back on to the model",
+ "tries": 2,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/skin/head-3d.jpg",
+   "take": "outline, size, camera, place of every part",
+   "ignore": "its smeared, blotchy face"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
+   "take": "how he looks",
+   "ignore": "poses, sword, sparks, smoke"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "how head and chest look from this side",
+   "ignore": "the pose, the sword, lightning, smoke"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/skin/ref-head.jpg",
+   "take": "his face, large: eyes, face plate, mouth guard, gem",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [],
+ "look": [
+  {
+   "what": "whole",
+   "picture": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "view": "art/bosses/dreadnought/skin/head-3d.jpg",
+   "there": [
+    0,
+    0,
+    1,
+    1
+   ]
+  }
+ ],
+ "prompt": "Repaint the FIRST picture. The FIRST picture is a photograph of the head and upper chest of a 3D model of a red war robot, seen exactly from the front. It decides the outline, the size, the camera and where every part is. Keep every part exactly where it is, edge on edge, at the same size, on the same plain flat grey background. Nothing is moved, turned, added to the outline or taken away. Only its face is smeared and blotchy: that is what must become crisp and clean.\n\nPaint him the way the SECOND picture, his complete approved reference sheet, the THIRD picture, his approved front view, and the FOURTH picture, his approved head enlarged, show him. A crisp hand-drawn cartoon robot with clean dark ink lines round every plate, sharp panel lines and flat steps of colour.\n\nTHE FACE, exactly mirror-symmetrical left and right, in the place where it is in the FIRST picture: under the pointed edge of the red helmet two narrow slanted eyes, evenly glowing bright yellow with an orange rim, angry, the same size on both sides. Between and below them one clean orange face plate that narrows downward. Below it a dark red mouth guard with two vertical grooves. Left and right of it red cheek plates, symmetrical, with a clean ink line, dark steel behind them. No stain, no blotch, no scratch and no shadow on the face.\n\nExactly TWO golden horns with clean flat steps of yellow and dark gold, two small red fins between them, one small bright green gem on the forehead, glowing orange cracks and two bullet holes on the chest as in the FIRST picture.\n\nEven, soft light from all sides, so that every plate shows its own true colour: no cast shadows, no strong highlights, no glow on the surroundings, no smoke, no sparks, no lightning, no sword. No text."
+}

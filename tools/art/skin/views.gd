@@ -21,10 +21,17 @@ func run():
  var cam:=Camera3D.new(); world.add_child(cam); cam.projection=Camera3D.PROJECTION_ORTHOGONAL; cam.size=wide; cam.near=.01; cam.far=20; cam.current=true
  root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED; root.content_scale_size=Vector2i.ZERO; root.size=Vector2i(1536,1536); root.msaa_3d=Viewport.MSAA_4X
  var out:=OS.get_environment("OUT"); DirAccess.make_dir_recursive_absolute(out); var book:={"middle":[middle.x,middle.y,middle.z],"wide":wide,"views":{}}
- for name in SIDES:
-  var turn:=Basis(Vector3.UP,deg_to_rad(SIDES[name][0]+90))*Basis(Vector3.RIGHT,-deg_to_rad(SIDES[name][1]))
+ # HEAD=1: one picture of the head alone, large, for a sharp face. It carries its own middle and width (bake.py).
+ var sides:=SIDES if not OS.has_environment("HEAD") else {"head":[0,4]}
+ if OS.has_environment("HEAD"):
+  var bone:=skeleton.find_bone("mixamorig_Head")
+  middle=skeleton.global_transform*skeleton.get_bone_global_pose(bone).origin+Vector3.UP*box.size.y*.060
+  wide*=.30
+  cam.size=wide
+ for name in sides:
+  var turn:=Basis(Vector3.UP,deg_to_rad(sides[name][0]+90))*Basis(Vector3.RIGHT,-deg_to_rad(sides[name][1]))
   cam.global_transform=Transform3D(turn,middle+turn.z*wide*2)
   for i in 3: await process_frame
   root.get_texture().get_image().save_png("%s/%s.png"%[out,name])
-  book.views[name]=[[turn.x.x,turn.x.y,turn.x.z],[turn.y.x,turn.y.y,turn.y.z],[turn.z.x,turn.z.y,turn.z.z]]
+  book.views[name]=[[turn.x.x,turn.x.y,turn.x.z],[turn.y.x,turn.y.y,turn.y.z],[turn.z.x,turn.z.y,turn.z.z],[middle.x,middle.y,middle.z],wide]
  FileAccess.open(out+"/views.json",FileAccess.WRITE).store_string(JSON.stringify(book)); print("done"); quit()
