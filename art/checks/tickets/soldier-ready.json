@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: the troops cheer",
+ "purpose": "drawing for the game",
+ "his_yes": "After you get back up from the game over, all the troops should do a cheer using the same cheer sound effect from the end of level 1. (January 1)",
+ "method": "one pose between cheering and aiming, model replicate:google/nano-banana-3",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "soldier",
+   "state": "",
+   "side": "back"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/raise-fist.jpg",
+   "take": "place, size, legs, body, head, line and colour",
+   "ignore": "his arms and the thin rifle"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/aim-back.jpg",
+   "take": "his big rifle: its shape, size and colours",
+   "ignore": "his turned pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/soldier.jpg",
+   "take": "his complete design",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "the big rifle",
+   "carried_by": "both hands before his chest, right hand below at the grip, left hand further up",
+   "touches": "both hands",
+   "points": "up and a little to the right",
+   "in_front": "his body, head and right shoulder hide its middle",
+   "behind": "nothing"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture: the same drawing of the same soldier seen from behind, same place and size, same head, back, hips, legs and feet, same dark ink lines and flat blue colours, same green ground. Change only his arms and his weapon. The thin rifle in his hand is gone. He has just brought his arms down and holds his own big rifle ready with BOTH hands in front of his chest: both elbows are bent and stick out a little to the left and to the right of his body, both forearms go forward and disappear in front of him, his hands are hidden by his body. The rifle is upright in front of him, leaning a little to the right: we only see its upper end above and beside his right shoulder, the thick square dark grey barrel with the light blue glowing box, exactly the heavy rifle of the SECOND picture, and as big as there compared with his head. His middle part is hidden behind his body. His complete design is shown by the THIRD picture, nothing of its poses. One head, two arms, two legs, two feet, one rifle. Flat solid pure green background, no shadow, no glow on the ground, nothing cut off, no writing."
+}
