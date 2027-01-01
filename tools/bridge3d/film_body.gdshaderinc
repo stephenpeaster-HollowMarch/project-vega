@@ -8,6 +8,7 @@ uniform vec4 box;  // left, bottom, width and height on the ground, in metres
 uniform float glow;
 uniform float fine = 2.0; // larger drawings need softer steps
 uniform float pure = 0.0;
+uniform float ward = 0.0; // blue light along her outline
 uniform vec2 sway = vec2(0.0, 1.0); // between two drawings: how far she leans on, how tall she is
 uniform vec4 plait; // her braid, its own drawing in the sheet, none when empty
 uniform vec4 plait_at; // where it hangs, in parts of her picture
@@ -105,6 +106,7 @@ void fragment() {
  float pale = pure * smoothstep(0.50, 0.72, min(min(c.r, c.g), c.b));
  float most = max(ALBEDO.r, ALBEDO.g);
  ALBEDO = mix(ALBEDO, vec3(max(ALBEDO.r, most * 0.985), ALBEDO.g, min(ALBEDO.b, most * 1.02)), pale);
+ ALBEDO += vec3(0.16, 0.58, 1.0) * ward * smoothstep(0.50, 0.95, length(n));
  ALPHA = c.a;
  }
 }

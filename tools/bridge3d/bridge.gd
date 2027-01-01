@@ -1208,7 +1208,7 @@ var fallen_for:=-1.0
 var risen:=0.0
 var getting_up:=false
 var idle:=0.0 # how long the battle has stood still: sea, clouds and mist never do
-var her_glow:=1.0 # she takes less of the light of a new power than her squad when it only means that she is spared
+var ward:=0.0 # while nothing can touch her after CONTINUE: blue light runs along her outline, her own colours stay
 var danger:RefCounted
 var siege:RefCounted
 # Every spot that is about to be hit, burned into the road.
@@ -1510,6 +1510,10 @@ var fallen:Dictionary={}
 var coming:Dictionary={} # place: when he is there
 var rising:Dictionary={} # place: when he set out
 const CATCH_UP:=.85
+# After CONTINUE they come from further back, out of the edge of the picture and not out of nothing.
+const COMES:=1.3
+const FAR:=13.0
+const STRIDE:=3.4 # metres he covers with two steps: his legs go as fast as he does
 var squad_seen:=-1
 var squad_time:=0.0
 var squad_of
@@ -1693,14 +1697,17 @@ func sync_allies(b:Battle,formation,t:float):
   var pos:=ally_place(i)+shoved[i]
   var here:=1.0
   var hurried:=0.0
+  var paced:=0.0
   if coming.has(i):
    here=clampf((t-coming[i]+.08)/.14,0,1)
    if here>=1: coming.erase(i)
   elif rising.has(i):
-   var run:float=clampf((t+lingered-rising[i])/CATCH_UP,0,1)
+   var run:float=clampf((t+lingered-rising[i])/(COMES if getting_up else CATCH_UP),0,1)
    here=float(t+lingered>=rising[i])
    hurried=1-smoothstep(.8,1,run)
-   pos.z+=9.5*(1-run*(2-run))
+   var left:float=(FAR if getting_up else 9.5)*(1-run*(2-run))
+   pos.z+=left
+   paced=-left/STRIDE
    if run>=1: rising.erase(i)
   elif makes_room.has(i):
    var walk:float=clampf((t-makes_room[i][0])/ROOM,0,1)
@@ -1714,7 +1721,7 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+7]=pos.y
   packed[base+11]=pos.z
   packed[base+12]=maxf(formation.jogging[rank],maxf(hurry[i],hurried))
-  packed[base+13]=fposmod(formation.stride[rank]+maxf(hurry[i],hurried)*(t+lingered)*1.7+i*.37+(t+lingered)*.035*sin(i*7.31),1.0)
+  packed[base+13]=fposmod(formation.stride[rank]+(maxf(hurry[i],hurried)*(t+lingered)*1.7 if paced==0 else paced)+i*.37+(t+lingered)*.035*sin(i*7.31),1.0)
   packed[base+14]=i+64*int(heavies.kinds.get(i,0))
   # Allies may crowd the commander. Anyone in front of her turns see-through.
   packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero_x)))
@@ -2688,8 +2695,10 @@ func sync(b:Battle,x:float,formation):
  runway.sync(b,self)
  pod.sync(b,self,hero.position+Vector3.UP*2.9)
  drop.sync(b,actor_world(Battle.WEAPON_SPOT.x,Battle.WEAPON_SPOT.y),hero.position+Vector3.UP*3.2)
- var hers:=Color(surge,surge.a*her_glow)
+ var hers:=surge
  film.paint.set_shader_parameter("surge",hers)
+ film.paint.set_shader_parameter("ward",ward)
+ nyx_film.paint.set_shader_parameter("ward",ward)
  film.hop=hop
  nyx_film.paint.set_shader_parameter("surge",hers)
  nyx_film.hop=hop

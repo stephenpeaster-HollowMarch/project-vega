@@ -639,7 +639,7 @@ func get_up():
   battlefield.rising.clear()
   battlefield.rejoiced=-1.0
   var many:int=mini(b.recruits,battlefield.ALLIES_SHOWN)
-  for i in many: battlefield.rising[i]=b.time+battlefield.lingered+LIES+gets_up()+THERE-battlefield.CATCH_UP-.55*(1-i/float(many)) # the last one is there when she stands
+  for i in many: battlefield.rising[i]=b.time+battlefield.lingered+LIES+gets_up()+THERE-battlefield.COMES-.45*(1-i/float(many)) # the last one is there when she stands
   battlefield.squad_seen=b.recruits
   battlefield.fallen.clear()
   battlefield.wrecks.settle()
@@ -3007,8 +3007,11 @@ func _draw():
   battlefield.surge=Color(Battle.Powers.LIST[b.picked].tint,lifted*.9)
   # Nothing can touch her yet: she and her soldiers glow in the blue of her side, and it runs out.
   var spared:float=b.spared_until-b.time
-  battlefield.her_glow=.72 if spared>0 else 1.0
-  if spared>0 and up_for<0: battlefield.surge=Color(.35,.80,1,smoothstep(0,.6,spared)*(.34+.26*sin(spared*TAU*1.4)))
+  battlefield.ward=0.0
+  if spared>0 and up_for<0:
+   var runs_out:=smoothstep(0,.6,spared)
+   battlefield.surge=Color(.35,.80,1,runs_out*(.16+.14*sin(spared*TAU*1.4)))
+   battlefield.ward=runs_out*(.62+.38*sin(spared*TAU*1.4))
   battlefield.sync(b,x,formation)
   if b.boss>0:
    ko_at=battlefield.boss_focus

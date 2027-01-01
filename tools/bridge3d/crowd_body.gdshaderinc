@@ -47,10 +47,16 @@ void vertex() {
  // Running or firing, nothing in between: with half a value the picture slid through its frame and cut him in two.
  float row = friendly ? step(0.5, INSTANCE_CUSTOM.x) : 0.0;
  joy = 0.0;
- if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) joy = step(seed * 0.35, glee) * step(glee, glee_end - seed * 0.7);
- if (joy > 0.5) {
-  row = step(0.5, fract(seed * 7.3));
-  frame = floor(fract(clock * mix(1.75, 2.1, row) + seed * 5.0) * 8.0);
+ if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) {
+  // He starts with his arms down and stops with his arms down, after whole rounds, each at his own pace.
+  float way = step(0.5, fract(seed * 7.3));
+  float beat = mix(1.75, 2.1, way) * (0.86 + 0.28 * fract(seed * 3.1));
+  float since = glee - seed * 0.16;
+  joy = step(0.0, since) * step(since * beat, max(1.0, floor((glee_end - seed * 0.16) * beat)));
+  if (joy > 0.5) {
+   row = way;
+   frame = floor(fract(since * beat) * 8.0);
+  }
  }
  if (friendly && joy < 0.5) UV = vec2((UV.x + frame) / 8.0, (UV.y + row + 2.0 * sort_of) / 6.0);
  else UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) * 0.5 : UV.y);

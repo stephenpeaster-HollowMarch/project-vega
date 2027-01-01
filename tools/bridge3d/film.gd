@@ -354,13 +354,12 @@ const UP:=[[33,.20],[31,.12],[30,.13],[29,.14],[24,.12],[14,.30],[12,.14],[10,.1
 const UP_TIME:=1.64
 # Vega has her own drawings for it: up on her forearm, one knee, she takes the cannon, stands up and swings it
 # onto her shoulder. How long each drawing stays, in sixtieths of a second. The first one is her lying there.
-const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,3,3,6,8,4,3,3,3,3,4,4,3,4,4,4,8,3,3,3,3,3,3,3,3,7,4,4,3]
-const STANDS:=17 # from this drawing on both boots or one of them carry her
+const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,3,3,3,5,8,4,3,3,3,3,4,4,3,4,4,4,7,3,3,3,3,3,3,3,3,3,7,4,5]
+const STANDS:=18 # from this drawing on both boots or one of them carry her
 # Nyx: a breath on her knees, she leans over and takes her cannon by the handle, one boot, a step, up, and the barrel snaps round.
 const NYX_RISE:=[10,8,5,5,6,7,5,4,6,8,5,4,4,4,4,4,4,4,4,4,4,4,5,4,6]
 const NYX_STANDS:=13
 func rises()->Array: return RISE if who=="vega" else NYX_RISE
-const LAIN:=Vector2(-.0261,-.0340) # her own drawings have the spot of her left boot as their middle, so the lying one moves there
 func up_time()->float:
  if not drawn(): return UP_TIME
  var all:=0.0
@@ -375,11 +374,12 @@ func rise(now:float)->bool:
   if t>=long[i]:
    t-=long[i]
    continue
-  paint.set_shader_parameter("lain",.45*(1-smoothstep(17,20.5,i+t/long[i])) if who=="vega" else .16*(1-smoothstep(11,14,i+t/long[i]))) # Nyx kneels: her cannon lies a little further back than her boots
+  paint.set_shader_parameter("lain",.45*(1-smoothstep(18,21.5,i+t/long[i])) if who=="vega" else .16*(1-smoothstep(11,14,i+t/long[i]))) # Nyx kneels: her cannon lies a little further back than her boots
   if i==0:
-   sink(now,(FALLS if who=="vega" else NYX_FALLS).size()-1)
-   var low:Vector4=paint.get_shader_parameter("box")
-   if who=="vega": paint.set_shader_parameter("box",Vector4(low.x+LAIN.x*TALL,low.y+LAIN.y*TALL,low.z,low.w))
+   lay("up",up_cuts,up_cuts.up[0])
+   paint.set_shader_parameter("pure",1.0)
+   paint.set_shader_parameter("fine",5.0)
+   paint.set_shader_parameter("sway",Vector2(0,1+.010*sin(now*3.4))) # she breathes
    return true
   lay("up",up_cuts,up_cuts.up[i-1])
   paint.set_shader_parameter("pure",1.0)
