@@ -353,7 +353,7 @@ func rise(now:float)->bool:
   if t>=RISE[i]:
    t-=RISE[i]
    continue
-  paint.set_shader_parameter("lain",.45*(1-smoothstep(13,18,i+t/RISE[i])))
+  paint.set_shader_parameter("lain",.45*(1-smoothstep(16,19.5,i+t/RISE[i])))
   if i==0:
    sink(now,FALLS.size()-1)
    var low:Vector4=paint.get_shader_parameter("box")
