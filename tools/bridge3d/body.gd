@@ -37,7 +37,7 @@ static func sword()->ArrayMesh:
  tool.begin(Mesh.PRIMITIVE_TRIANGLES)
  var ring:Array[Vector2]=[Vector2(1,0),Vector2(0,1),Vector2(-1,0),Vector2(0,-1)]
  var steps:=PackedFloat32Array()
- for n in 25: steps.append(tip*n/24.0)
+ for n in 49: steps.append(tip*n/48.0)
  for n in range(1,9): steps.append(lerpf(tip,1.0,n/8.0))
  for k in 4:
   var a:=ring[k]
@@ -51,7 +51,8 @@ static func sword()->ArrayMesh:
     tool.set_normal(out_of)
     tool.set_tangent(Plane(out_of,1.0))
     tool.set_uv(Vector2(c.x*scale,v))
-    tool.add_vertex(Vector3(c.x*wide*scale,v,c.y*deep*scale))
+    var gush:=smoothstep(.166,.195,v)*(1-smoothstep(.21,.33,v)) # where it comes out of the cuff it fills it
+    tool.add_vertex(Vector3(c.x*wide*scale*(1+.24*gush),v,c.y*deep*scale*(1+2.7*gush)))
  # Through plain arrays: a mesh straight from the tool loses what TANGENT carries for the line round it.
  var arrays:=tool.commit_to_arrays()
  var out:=ArrayMesh.new()
@@ -355,10 +356,12 @@ const DROPS:=.42
 var dropping:=0.0
 
 # He stands: weight from leg to leg, breath in the chest, the blade never quite still, his eyes on her.
+var busy_at:=-9.0 # when his last move ended
 func standing(t:float,her:Vector3)->Dictionary:
  # Several rhythms that never come to rest together: weight, breath, a slow bob like a fighter's, the sword that will not wait.
- var breath:=sin(t*3.1)
- var heave:=sin(t*3.1-.7) # the shoulders follow the chest
+ var spent:=exp(-maxf(0,t-busy_at)*.9)
+ var breath:=sin(t*3.1)+1.5*spent*sin(t*7.0)
+ var heave:=sin(t*3.1-.7)+1.5*spent*sin(t*7.0-.7) # the shoulders follow the chest
  var sway:=.80*sin(t*2.7)+.25*sin(t*5.4+1.0)
  var bob:=sin(t*5.4)
  var to_her:=clampf(rad_to_deg(atan2(her.x-parent.position.x,maxf(1.0,her.z-parent.position.z))),-26,26)
@@ -449,6 +452,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
   blend=0.0
  blend=minf(1,blend+dt/(DROPS if dropping>0 else MIX))
  if frame>=0 or blend>=1: dropping=0
+ if frame>=0: busy_at=b.time
  var still:=standing(b.time,her)
  var steps:float=maxf(stride.Left.y,stride.Right.y)
  var lean:float=(stride.Left.y-stride.Right.y)
@@ -468,6 +472,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  for k in range(1,passes+1):
   var part:=k/float(passes)
   var want:Dictionary=at_picture(lerpf(shown_at,frame,part) if passes>1 else frame,still)
+  if frame>=0: want=mix(want,still,{"all":smoothstep(length(keys)-34,length(keys)-12,frame)})
   pose_now=mix(pose_was,want,{"all":smoothstep(0,1,blend)}) if blend<1 else want
   pose_now=leap(pose_now,sword,frame,b.time-dt*(1-part))
   pose(pose_now)
