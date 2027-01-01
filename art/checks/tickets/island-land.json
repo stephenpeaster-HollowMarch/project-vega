@@ -2,11 +2,12 @@
  "scene": "the world around the gate, layers",
  "purpose": "layer of the background: land and sea",
  "method": "edit of the painting of today, one layer",
- "tries": 0,
+ "tries": 2,
  "subjects": [
   {
    "who": "island",
-   "side": "front"
+   "side": "front",
+   "state": ""
   }
  ],
  "refs": [

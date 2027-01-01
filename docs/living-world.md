@@ -6,7 +6,7 @@ basically I wish the environment was more dynamic alive and moving well not look
 resolutions are being obviously manipulated all the animations should look polished complete original no shortcuts and very
 clean"
 
-## What is wrong today (looked at in 1080 by 1920, December 31, 10:42 PM)
+## What is wrong today (looked at in 1080 by 1920, December 31, 10:34 PM)
 - Sky, hills and sea are ONE painting (`tools/bridge3d/island.png`, 941 by 1672). On his phone it is enlarged about one and a half
   times, so it is softer than the gate in front of it. That is the "resolution" he sees.
 - `surf.gdshader` only bends that painting. Waves do not roll, they wobble in place. That is the "stretched" he sees.
