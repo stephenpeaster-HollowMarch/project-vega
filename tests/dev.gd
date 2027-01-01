@@ -86,7 +86,7 @@ func every_list(g)->int:
    press(g,g.dev.cell(0).get_center())
    assert(not g.dev.visible,"play now does not play")
    if row[2]=="unbeaten": assert(g.dev.no_defeat==was)
-   if row[2]=="boss" or row[2] in ["move","hive","yard","sword","film"]:
+   if row[2]=="boss" or row[2] in ["move","hive","yard","sword","bare","film"]:
     play(g,240) # the last boss walks out slowly
     assert(g.b.boss>0 or g.b.result!="" or row[2]=="film","no boss after "+row[0])
  return tapped
@@ -104,6 +104,7 @@ func did(g,row:Array,foes:int,was:bool):
   "chest": assert(b.showy and b.ranks[-1]==row[3] and b.chest_age()>=0 and b.chest_age()<b.CHEST_LANDS)
   "move","hive","yard": assert(b.preview and b.only_move==row[3] and b.stage=={"move":0,"hive":1,"yard":2}[row[2]])
   "sword": assert(b.go_soon and b.stage==0)
+  "bare": assert(b.bare_soon and b.stage==0)
   "film": assert(g.dev_finish and b.stage==0)
   "spawn":
    if row[3]==0: assert(g.dev_raiders>0 or b.boss>0)

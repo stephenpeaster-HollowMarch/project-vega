@@ -340,6 +340,12 @@ func dev_choice(what:String,value:int):
    b.boss_locked=true
    b.duel_soon=true
    b.bout_round=value
+  "bare":
+   dev_jump(0,true)
+   b.boss_at=b.time+.02
+   b.go_soon=true
+   b.bare_soon=true
+   b.boss_locked=true
   "sword":
    dev_jump(0,true)
    b.boss_at=b.time+.02

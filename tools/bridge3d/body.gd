@@ -146,7 +146,7 @@ func _init(where:Node3D,height:float,skin:Material):
   while dress is ShaderMaterial:
    dress.set_shader_parameter("arm",1.0)
    dress=dress.next_pass
- if gaiter: (gaiter.material_override as ShaderMaterial).set_shader_parameter("tone",Vector3(.34,.34,.40))
+ if gaiter: (gaiter.material_override as ShaderMaterial).set_shader_parameter("tone",Vector3(.52,.51,.55))
  if skin is ShaderMaterial: make_arcs()
  streak=MeshInstance3D.new()
  streak.mesh=ImmediateMesh.new()
@@ -359,14 +359,17 @@ func standing(t:float,her:Vector3)->Dictionary:
  # Several rhythms that never come to rest together: weight, breath, a slow bob like a fighter's, the sword that will not wait.
  var breath:=sin(t*3.1)
  var heave:=sin(t*3.1-.7) # the shoulders follow the chest
- var sway:=.80*sin(t*1.9)+.28*sin(t*4.3+1.0)
- var bob:=sin(t*4.3)
+ var sway:=.80*sin(t*2.7)+.25*sin(t*5.4+1.0)
+ var bob:=sin(t*5.4)
  var to_her:=clampf(rad_to_deg(atan2(her.x-parent.position.x,maxf(1.0,her.z-parent.position.z))),-26,26)
- return with(STANCE,{"hips":Vector3(.110*sway,-.12-.030*breath-.034*bob,.03*sin(t*2.3)),"roll":4.4*sway,"tilt":-5.0*sway,"bow":11.0+4.6*breath+2.2*bob,"twist":to_her*.3+7.0*sin(t*1.5),"look":to_her*.8+4.0*sin(t*1.5+2.0),"nod":5-3.4*breath+1.8*sin(t*4.3-.9),
+ return with(STANCE,{"hips":Vector3(.165*sway,-.14-.030*breath-.050*bob,.05*sin(t*2.7+.9)),"roll":6.0*sway,"tilt":-7.5*sway,"bow":12.0+4.6*breath+3.4*bob,"twist":to_her*.3+10.0*sin(t*2.7-.5),"look":to_her*.8+4.0*sin(t*1.5+2.0),"nod":5-3.4*breath+1.8*sin(t*5.4-.9),
   "arm":Vector3(-.64,-.70+.07*heave,.10+.09*sin(t*2.1)),"fore":Vector3(-.44+.14*sin(t*2.1-.5),-.74+.07*heave,.44+.16*sin(t*2.9)),
   "gun_arm":Vector3(.66+.05*sway,-.70+.08*heave,.10-.10*sway),"gun_fore":Vector3(-.12+.16*sway,-.45+.14*sin(t*2.3+.6),.88)})
 
 # His feet stand on the road. When he is moved, one after the other follows with a step.
+var shift_to:=Vector3.ZERO
+var shift_far:=0.0
+var skips:=0.0 # how high the short jump aside is now, in his heights
 func set_feet(dt:float,tall:float,free:bool,quick:bool):
  var here:=parent.position
  pace=pace.lerp((here-place_was)/dt if dt>.0001 else Vector3.ZERO,minf(1,dt*12))
@@ -404,13 +407,17 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  # Each movement wants its own room: a step back for the long blade, or a little aside.
  var goal:Vector3={"sweep":Vector3(-.10,0,0),"chop":Vector3(lands_at,0,-1.15),"charge":Vector3(0,0,-.8)}.get(kind,Vector3.ZERO)
  if frame>=0 and frame>length(keys)-26: goal=Vector3.ZERO
- moved=goal if fresh else moved.move_toward(goal,dt*3.4)
+ if fresh or goal.distance_to(shift_to)>.01:
+  shift_to=goal
+  shift_far=0.0 if fresh else goal.distance_to(moved)
+ moved=goal if fresh else moved.move_toward(goal,dt*(5.2 if shift_far>.6 else 3.4))
+ skips=.075*sin(PI*clampf(1-moved.distance_to(goal)/shift_far,0,1)) if shift_far>.6 else 0.0
  var lean_in:=Vector3.ZERO
  if kind=="charge": lean_in.x=-sword.aside+sword.lane*1.30*clampf(sword.forward/.94,0,1)
  parent.scale=Vector3.ONE*tall/high
  parent.position=at+moved+lean_in
  # He leaps there and back, he never glides.
- parent.position+=Vector3.UP*sword.hop*tall
+ parent.position+=Vector3.UP*(sword.hop+skips)*tall
  # How near he comes: what reaches furthest ends where the red ends. The sword never lies in the green, his foot comes
  # down before hers, and the blow of the chop is seen on the road and not under the buttons.
  var excess:=0.0
@@ -433,7 +440,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
    stood[side]=parent.position
    goes[side]=1.0
  var rushing:bool=kind=="charge" and absf(frame-strikes)<34 and frame<strikes+8
- set_feet(dt,tall,rushing or kneels or sword.hop>.004,frame>=0)
+ set_feet(dt,tall,rushing or kneels or sword.hop+skips>.004,frame>=0)
  # A new movement, or none any more: out of the pose that is on screen now.
  var starts:bool=(frame>=0)!=(shown_at>=0) or frame>=0 and frame<shown_at-1
  if starts and not pose_now.is_empty():
@@ -478,7 +485,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
 # HE LEAPS with his whole weight: down into the knees first, legs drawn up in the air, the back one trailing.
 var aloft:=-9.0 # when he was last seen in the air
 func leap(p:Dictionary,sword,frame:float,now:float)->Dictionary:
- var air:float=clampf(sword.hop/(sword.HOP*1.5),0,1)
+ var air:float=clampf(sword.hop/(sword.HOP*1.5)+skips*7.0,0,1)
  var before:float=(strikes-frame)-({"chop":18.0,"sweep":14.4}.get(jumps,-99.0)) # pictures until he takes off
  var dip:float=sin(PI*clampf(1-before/11.0,0,1)) if before>-1 and before<11 else 0.0
  if air>.02: aloft=now
@@ -512,14 +519,14 @@ const RIGHT_AXIS:=Vector3(.885,-.337,.322)
 const RIGHT_END:=Vector3(.088,.545,.295)
 const LEFT_AXIS:=Vector3(.890,-.377,-.257)
 const LEFT_END:=Vector3(.090,.5495,-.3095)
-const SLEEVE:=.160 # how large the torn sleeve is, in heights of his model
+const SLEEVE:=.132 # how large the torn sleeve is, in heights of his model
 const LONG:=.465 # the blade from the sleeve to the point, as on his sheet
-const SEAT:=-.024 # how far out of the collar it starts
-const COLLAR:=.089 # outer radius of the round collar of his sword arm
+const SEAT:=-0.048 # how far out of the collar it starts
+const COLLAR:=.072 # outer radius of the round collar of his sword arm
 const COLLAR_AT:=-.078 # its middle
 const CUFF:=Vector3(-.098,.605,.306) # the middle of the end of his upper arm, on the model at rest
 const UPPER_AXIS:=Vector3(.31,-.53,.79) # the way the upper arm runs there
-const RIBS:=9
+const RIBS:=7
 const CLAMP:=.078 # inner radius of the clamp
 const CLAMP_AT:=-.075 # behind the collar
 const CLAMP_FACES:=Vector3(.35,.30,-1.0) # the way its disc looks
@@ -584,16 +591,16 @@ func pose(p:Dictionary):
  if flat.length()<.05: flat=Vector3.RIGHT
  flat=flat.normalized()
  var thick:float=unit*SLEEVE
- var mouth:Vector3=to+way*thick*.34
+ var mouth:Vector3=to+way*thick*.12
  blade.transform=Transform3D(Basis(flat*long,way*long,flat.cross(way)*long),mouth)
  if sleeve: sleeve.transform=Transform3D(Basis(flat*thick,-way*thick,-flat.cross(way)*thick),to)
- if collar: collar.transform=Transform3D(Basis(flat,-way,-flat.cross(way))*Basis.from_scale(Vector3.ONE*unit*COLLAR),carry*(RIGHT_END+RIGHT_AXIS*COLLAR_AT))
+ if collar: collar.transform=Transform3D(Basis(flat,-way,-flat.cross(way))*Basis.from_scale(Vector3(1,.78,1)*unit*COLLAR),carry*(RIGHT_END+RIGHT_AXIS*COLLAR_AT))
  if gaiter:
   var upper:=on_bone("RightArm")
   var from:Vector3=upper*CUFF
   var lead:Vector3=(upper.basis*UPPER_AXIS).normalized()*unit
   var into:Vector3=carry*(RIGHT_END+RIGHT_AXIS*COLLAR_AT)
-  var bend:=[from-lead*.045,from+lead*.045,into-way*unit*.085,into+way*unit*.015]
+  var bend:=[from-lead*.045,from+lead*.045,into-way*unit*.066,into+way*unit*.012]
   var last:=-1.0
   for k in RIBS:
    var u:=k/float(RIBS-1)
@@ -601,8 +608,8 @@ func pose(p:Dictionary):
    var along:Vector3=bend[0].bezier_derivative(bend[1],bend[2],bend[3],u).normalized()
    var aside:=along.cross(Vector3.FORWARD if absf(along.z)<.8 else Vector3.UP).normalized()
    var gap:float=bend[0].distance_to(bend[3])/(RIBS-1)
-   var round_:float=unit*(.056+.010*u)*(1.0 if k%2==0 else .90)
-   gaiter.multimesh.set_instance_transform(k,Transform3D(Basis(aside*round_,along.cross(aside)*round_,along*maxf(gap,unit*.012)*.62),spot))
+   var round_:float=unit*(.043+.008*u)*(1.0 if k%2==0 else .74)
+   gaiter.multimesh.set_instance_transform(k,Transform3D(Basis(aside*round_,along.cross(aside)*round_,along*maxf(gap,unit*.012)*(.58 if k%2==0 else .80)),spot))
  if clamp_ring:
   var other:=on_bone("LeftForeArm")
   var along:=(other.basis*LEFT_AXIS).normalized()

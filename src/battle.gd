@@ -256,6 +256,7 @@ const REELS:=4.0 # so long he only takes it after his shield is gone
 var duels:=false # off for older recordings
 var duel:=Duel.new()
 var duel_soon:=false # the test menu does not wait for his first blow
+var bare_soon:=false # and here his shield breaks at once, as after a won duel
 # HIS SECOND HALF (Stephen, December 31, 168, 170 and 174): "snappy and lethal". He shows
 # his shield charge three times, harder to dodge each time, with other blows between. The
 # next one cannot be dodged at all: that is the duel. Lost: ten to twenty seconds more of
@@ -352,6 +353,13 @@ func poke(spot:int):
 func tick_ward(dt:float):
  match ward:
   Ward.UP:
+   if bare_soon and shield_held() and boss_y>=LINE and boss>0:
+    bare_soon=false
+    ward=Ward.BROKEN
+    ward_at=time
+    blows=0
+    lull=maxf(lull,KNEELS+.35)
+    return
    if special_on: struck_since=true
    if duel_soon and shield_held(): struck_since=true
    if struck_since and shield_held() and (duel_soon or time-special_at>=(KEEN_LOOK if keen else WARD_LOOK) and (not keen or plan.is_empty())) and boss_y>=LINE and not well_open() and boss>0:
