@@ -46,7 +46,11 @@ static func sword()->ArrayMesh:
     tool.set_tangent(Plane(out_of,1.0))
     tool.set_uv(Vector2(c.x*scale,v))
     tool.add_vertex(Vector3(c.x*wide*scale,v,c.y*deep*scale))
- return tool.commit()
+ # Through plain arrays: a mesh straight from the tool loses what TANGENT carries for the line round it.
+ var arrays:=tool.commit().surface_get_arrays(0)
+ var out:=ArrayMesh.new()
+ out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ return out
 
 # The same mesh, every point also carries the mean of all normals at its place (for the ink line).
 # Whatever hangs on the bones in without (the lost cannon) is left away, his round collar stays whole.

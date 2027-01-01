@@ -1,8 +1,8 @@
 extends SceneTree
 # Writes the shapes of boss 1 the way the game needs them (body.gd): body_mesh.res without the right cannon and with the
-# (needs the parts of art/bosses/dreadnought/skin/parts as stage/body_<name>.glb and an older body.gd as tests/body_maker.gd)
+# (needs the parts of art/bosses/dreadnought/skin/parts as stage/body_<name>.glb and shapes.gd as tests/shapes.gd)
 # mean of all normals in TANGENT for the ink line, and his three parts. OUT = folder. Run again when a shape changes.
-const Body=preload("res://tests/body_maker.gd")
+const Body=preload("res://tests/shapes.gd")
 func _init(): go()
 func go():
  var out:=OS.get_environment("OUT")
