@@ -49,7 +49,7 @@ NEXT, before 5, his wishes:
        [x] **Level or boss music goes on in every film and in the QTE** (171), live 10:01 PM.
        [x] LIVE January 1, 8:24 AM: **the world around the gate is alive** (178), **boss 1 moves with his whole body** (185), **lasers and
            mortars of the special soldiers** (181). His yes to each, pop-ups of this morning.
-       [~] IN WORK, FIRST OF ALL: **SHE REALLY STANDS UP** (187): "It looks like you just reversed her following down." Her own getting up, every
+       [~] IN WORK, FIRST OF ALL (January 1, 9:05 AM: Vega's 37 drawings are in the game, switched off, fresh review running, then video to him, then Nyx the same way): **SHE REALLY STANDS UP** (187): "It looks like you just reversed her following down." Her own getting up, every
            pose drawn new with the whole sheet, a film only as a guide for the movement. Vega, then Nyx. With it Continue goes live: she
            gets up where she fell, half the score (183, 184), built and tested, switch: goes_on in arcade.gd. He sees it first.
        [x] Found on the way, January 1, 5:00 AM: every explosion far away pushed the whole squad aside in one picture. Mended, live
