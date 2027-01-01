@@ -28,6 +28,7 @@ HEM.update({'01':[(415,462),(470,455),(515,460),(535,480),(542,530),(542,585),(5
  '15':[(418,462),(495,455),(528,480),(548,535),(556,588),(510,608),(450,608),(392,594),(365,565),(382,510)],
  '17':[(405,450),(490,440),(520,460),(538,510),(545,570),(505,590),(440,590),(388,572),(368,545),(378,490)]})
 # the finished neighbour shows line, cannon and skirt, but never its legs: they came along as a third one
+SECOND={'11':'-b'} # a changed model drawing needs a new name: the address is cached for minutes, the old one came along again
 LEGLESS=[k for k in HEM if int(k)%2]+['16']+(['10'] if __import__('os').path.exists(R+'art/characters/nyx/run/right-09.jpg') else []) # 10 had a scrap of a hand on the rear grip
 def upper(k):
     # the finished neighbour without its legs, moved to where head, arms and cannon are in THIS pose: else the body would not ride up and down
@@ -37,7 +38,7 @@ def upper(k):
     else: q=HEM[n]; lo=[(x,y-4) for x,y in sorted(q) if y>=max(v[1] for v in q)-45]
     hem=np.interp(np.arange(1024),[v[0] for v in lo],[v[1] for v in lo]); a[np.arange(1024)[:,None]>hem[None,:]]=G
     m=lambda q:(lambda g:~((g[...,1]>g[...,0]+60)&(g[...,1]>g[...,2]+60)))(np.asarray(Image.open(A+f'guide-right-{q}.jpg').convert('RGB')).astype(int)); f,t=m(n),m(k); best=max((( (w:=np.roll(np.roll(f,dy,0),dx,1)[150:440]) & t[150:440]).sum()/(w|t[150:440]).sum(),dx,dy) for dy in range(-44,45,2) for dx in range(-30,31,2))
-    o=np.empty_like(a); o[:]=G; dx,dy=best[1:]; ys,xs=np.nonzero(np.abs(a.astype(int)-G).max(2)>6); o[np.clip(ys+dy,0,1023),np.clip(xs+dx,0,1023)]=a[ys,xs]; Image.fromarray(o).save(A+f'look-upper-{k}.jpg',quality=95); print('model for',k,'from',n,'moved',dx,dy,round(float(best[0]),2)); return f'look-upper-{k}.jpg'
+    o=np.empty_like(a); o[:]=G; dx,dy=best[1:]; ys,xs=np.nonzero(np.abs(a.astype(int)-G).max(2)>6); o[np.clip(ys+dy,0,1023),np.clip(xs+dx,0,1023)]=a[ys,xs]; Image.fromarray(o).save(A+f'look-upper-{k}{SECOND.get(k,"")}.jpg',quality=95); print('model for',k,'from',n,'moved',dx,dy,round(float(best[0]),2)); return f'look-upper-{k}{SECOND.get(k,"")}.jpg'
 def patch(k):
     from PIL import Image,ImageDraw
     A=R+'art/characters/nyx/run/guide-right-'; im=Image.open(A+k+'.jpg').convert('RGB'); d=ImageDraw.Draw(im); q=HEM[k]; n=max(range(len(q)),key=lambda i:q[i][0])
