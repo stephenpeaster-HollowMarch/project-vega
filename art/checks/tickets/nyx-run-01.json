@@ -3,7 +3,7 @@
  "purpose": "drawing for the game",
  "his_yes": "Nyx as sharp as Vega (72)",
  "method": "today's running picture drawn again with the sheet, model replicate:google/nano-banana-3",
- "tries": 1,
+ "tries": 0,
  "subjects": [
   {
    "who": "nyx",
@@ -18,7 +18,7 @@
    "ignore": "its soft lines"
   },
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/run/look-upper.jpg",
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/run/look-upper-01.jpg",
    "take": "line, colour, looks, how she carries the cannon in this run, her skirt, the bare grip",
    "ignore": "her legs, her left arm, where her hair flies"
   },
