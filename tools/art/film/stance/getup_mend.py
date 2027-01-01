@@ -27,6 +27,8 @@ M['048-x']=("Her left boot has not touched the ground yet: lift the whole left b
 M['101-x']=("Her left arm is missing. Draw only this: the left UPPER arm in its orange sleeve, hanging straight down close beside her body, with exactly TWO black chevrons, ending in a round bent elbow beside the black hem of the jacket. The forearm and the hand are in front of her body and cannot be seen: no cuff, no wrist, no hand, not on her hip. It looks exactly like the left arm in the SECOND picture."+BARE,'101')
 for n in ['089','0905','0935']: M[n+'-w']=(GUN+" Exactly this cannon, held like this, is drawn on the FOURTH picture: the same parts, colours and glow.",n)
 M['048-y']=("Her left foot is just touching down: the left boot stands on the TIP of its toe, one boot width further to the LEFT than now, the heel lifted high off the ground, so that we see a little of its sole; the shin leans from the toe up to the knee, and the knee points up and away from us. The left hand stays on the thigh."+BARE,'049')
+# after the fourth review: her long braid was gone from one picture to the next
+M['055-e']=("Her braid. Now only its root can be seen. Draw the whole braid: from the nape of her neck it slides over her RIGHT shoulder and hangs down along the right edge of her right upper arm, a little swung out to the right, its tip with the golden ring ends beside her right elbow. It is as thick and as long as in the SECOND picture."+SAME.replace('The brown','The brown'),'055')
 if __name__=='__main__':
     for k,(w,n) in M.items():
         t=json.load(open(R+'art/checks/tickets/vega-gu-077.json')); t['prompt']=KEEP+w+LOOK; t['method']='one fault of the finished drawing mended, nothing else, model replicate:google/nano-banana-3'; t['tries']=1
