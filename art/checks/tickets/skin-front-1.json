@@ -1,0 +1,91 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "surface of the 3D model, seen from the front",
+ "method": "3D photograph of the finished model painted over from the sheet, then laid back on to the model",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/skin/front-3d.jpg",
+   "take": "pose, outline, size, camera, place of every part",
+   "ignore": "its blurred surface"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
+   "take": "how he looks: colours, plates, ink lines, damage",
+   "ignore": "the poses, sword, sparks and smoke"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "how each plate looks from the front",
+   "ignore": "the pose, the sword, lightning, smoke"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm (right in the picture)",
+   "touches": "the round red collar",
+   "points": "straight at us",
+   "in_front": "nothing",
+   "behind": "the forearm and its red pod"
+  }
+ ],
+ "look": [
+  {
+   "what": "head and chest",
+   "picture": [
+    0.28,
+    0.05,
+    0.72,
+    0.55
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.25,
+    0.05,
+    0.75,
+    0.5
+   ]
+  },
+  {
+   "what": "arms",
+   "picture": [
+    0.1,
+    0.2,
+    0.97,
+    0.55
+   ],
+   "view": "art/bosses/dreadnought/skin/front-3d.jpg",
+   "there": [
+    0.1,
+    0.2,
+    0.97,
+    0.55
+   ]
+  },
+  {
+   "what": "legs",
+   "picture": [
+    0.15,
+    0.45,
+    0.85,
+    0.95
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.12,
+    0.5,
+    0.88,
+    0.97
+   ]
+  }
+ ],
+ "prompt": "Repaint the FIRST picture. The FIRST picture is a photograph of a rough 3D model of a red war robot, seen exactly from the front. It decides the pose, the outline, the size, the camera and where every part is. Keep every part exactly where it is, edge on edge, at the same size, on the same plain flat grey background. Nothing is moved, turned, added to the outline or taken away. Do not copy its blurry, smeared surface.\n\nPaint him the way the SECOND picture, his complete approved reference sheet, and the THIRD picture, his approved front view, show him: a crisp hand-drawn cartoon robot with clean dark ink lines round every armour plate, sharp panel lines, rivets and screws, and flat steps of colour. Deep red armour plates, black grey steel joints and belly plates, golden horns and golden shoulder spikes, two small red fins between the horns, glowing orange eyes and an orange face plate, a small bright green gem on the forehead, three glowing yellow chevrons on the chest, one small orange light on each shoulder plate, a gold V under both knees, round grey discs at knees and ankles, three dark grey toes on each foot. Battle damage as on the sheet: a few small bullet holes, scratches and chipped edges on the red plates.\n\nThe arm at the LEFT of the picture ends behind the round red collar in a short torn stump of dented red and dark metal with a few hanging wires, without a sword and without a cannon. The arm at the RIGHT of the picture carries the grey gatling cannon that points at us, its round mouth with a full ring of dark holes, the red pod with its vent slots outside on the forearm.\n\nEven, soft light from all sides, so that every plate shows its own true colour: no cast shadows, no strong highlights, no glow on the surroundings, no smoke, no sparks, no lightning. No text."
+}

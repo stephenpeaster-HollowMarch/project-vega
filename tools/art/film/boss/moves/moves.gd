@@ -187,25 +187,27 @@ static func sweep()->Array:
 static func chop()->Array:
  var k0:=STANCE
  # sinks, the blade swings back past his hip, the chest turns away from it
- var k1:=with(k0,{"hips":Vector3(-.04,-.24,.02),"yaw":-10.0,"lean":12.0,"twist":-14.0,"bow":22.0,"look":0.0,"nod":-4.0,"arm":Vector3(-.60,-.74,-.30),"fore":Vector3(-.46,-.76,-.46),"gun_arm":Vector3(.58,-.70,.42),"gun_fore":Vector3(.10,-.40,.91)})
+ var k1:=with(k0,{"hips":Vector3(-.06,-.36,.04),"yaw":-14.0,"lean":16.0,"twist":-16.0,"bow":32.0,"look":0.0,"nod":-4.0,"arm":Vector3(-.60,-.74,-.30),"fore":Vector3(-.46,-.76,-.46),"gun_arm":Vector3(.58,-.70,.42),"gun_fore":Vector3(.10,-.40,.91)})
  # up on his legs, arched backward, the blade high behind his head, the cannon out in front for balance. HELD
  var k2:=with(k0,{"hips":Vector3(-.02,.02,-.16),"yaw":-16.0,"lean":-10.0,"twist":-16.0,"bow":-20.0,"tilt":-4.0,"look":0.0,"nod":12.0,"left":Vector3(.26,0,.20),"left_yaw":10.0,"right_yaw":-26.0,
-  "arm":Vector3(-.34,.92,-.18),"fore":Vector3(.10,.72,-.69),"gun_arm":Vector3(.46,-.34,.82),"gun_fore":Vector3(.18,.02,.98)})
+  "arm":Vector3(-.66,.72,-.20),"fore":Vector3(-.46,.70,-.55),"gun_arm":Vector3(.46,-.34,.82),"gun_fore":Vector3(.18,.02,.98)})
  # hips and the front foot go first, the chest still leans back, the blade is still behind him
  var k3:=with(k2,{"hips":Vector3(.02,-.12,.20),"yaw":4.0,"lean":8.0,"twist":-18.0,"bow":-8.0,"nod":6.0,"left":Vector3(.24,0,.62),"left_up":.04,"left_yaw":6.0,
-  "arm":Vector3(-.32,.94,.10),"fore":Vector3(-.02,.86,-.51),"gun_arm":Vector3(.66,-.50,.56),"gun_fore":Vector3(.45,-.20,.87)})
+  "arm":Vector3(-.52,.84,.12),"fore":Vector3(-.28,.84,-.46),"gun_arm":Vector3(.66,-.50,.56),"gun_fore":Vector3(.45,-.20,.87)})
  # the blade comes over the top
  var k4:=with(k3,{"hips":Vector3(.03,-.26,.30),"yaw":8.0,"lean":18.0,"twist":-4.0,"bow":24.0,"nod":8.0,"left_up":0.0,
   "arm":Vector3(-.26,.46,.85),"fore":Vector3(-.02,.52,.85),"gun_arm":Vector3(.82,-.52,.10),"gun_fore":Vector3(.72,-.42,.55)})
  # in the road: deep on the front leg, chest over the knee, the back leg long behind him
  var k5:=with(k4,{"hips":Vector3(.04,-.46,.34),"yaw":12.0,"lean":26.0,"twist":8.0,"bow":46.0,"tilt":4.0,"nod":4.0,"right":Vector3(-.24,0,-.22),"right_yaw":-30.0,
-  "arm":Vector3(-.16,-.44,.88),"fore":Vector3(.04,-.58,.81),"gun_arm":Vector3(.78,-.28,-.56),"gun_fore":Vector3(.80,-.10,-.59)})
+  "arm":Vector3(-.18,-.50,.85),"fore":Vector3(.02,-.80,.60),"gun_arm":Vector3(.78,-.28,-.56),"gun_fore":Vector3(.80,-.10,-.59)})
  # the weight goes on after it: shoulder down, head over the blade
  var k6:=with(k5,{"hips":Vector3(.05,-.52,.38),"bow":54.0,"lean":30.0,"tilt":7.0,"nod":14.0,"gun_arm":Vector3(.72,-.02,-.69),"gun_fore":Vector3(.78,.18,-.60)})
  # he looks up at her first, then tears it out
  var k7:=with(k6,{"hips":Vector3(.03,-.42,.28),"bow":38.0,"lean":20.0,"tilt":2.0,"nod":-8.0,"arm":Vector3(-.30,-.62,.72),"fore":Vector3(-.16,-.62,.77),"gun_arm":Vector3(.80,-.55,-.20),"gun_fore":Vector3(.72,-.50,.48)})
+ var pull:=with(k6,{"hips":Vector3(-.02,-.34,.14),"yaw":-8.0,"twist":-10.0,"bow":30.0,"lean":12.0,"tilt":-5.0,"nod":2.0,"arm":Vector3(-.10,-.62,.78),"fore":Vector3(.04,-.86,.51),"gun_arm":Vector3(.66,-.40,.64),"gun_fore":Vector3(.30,-.20,.93)})
+ var free:=with(k7,{"hips":Vector3(-.10,-.24,.06),"yaw":-22.0,"twist":-20.0,"bow":8.0,"lean":4.0,"tilt":-8.0,"nod":-4.0,"arm":Vector3(-.84,-.12,.53),"fore":Vector3(-.82,.20,.54)})
  var k8:=with(k0,{"hips":Vector3(.0,-.16,.10),"yaw":2.0,"lean":8.0,"bow":18.0,"nod":0.0,"left":Vector3(.24,0,.30),"right":Vector3(-.22,0,-.08),"arm":Vector3(-.56,-.74,.38),"fore":Vector3(-.50,-.66,.56),"gun_arm":Vector3(.66,-.72,.10),"gun_fore":Vector3(.10,-.48,.87)})
- return [[k0,0,"",0],[k1,9,"out",0],[k2,13,"out",20],[k3,7,"in",0],[k4,4,"",0],[k5,4,"",6],[k6,5,"out",10],[k7,12,"both",0],[k8,18,"both",0],[k0,18,"both",0]]
+ return [[k0,0,"",0],[k1,11,"out",1],[k2,11,"out",19],[k3,7,"in",0],[k4,4,"",0],[k5,4,"",6],[k6,5,"out",7],[pull,9,"out",3],[free,5,"in",0],[k8,16,"both",0],[k0,18,"both",0]]
 # THE CHARGE: a bull. Horns down, face to us, arms laid back like wings. He paws the road, coils, three huge strides, rams
 # through them and throws his head up. (First try: shoulder first. From the front that was a heap without a face.)
 static func charge(warning:=86)->Array:

@@ -21,7 +21,7 @@ func put():
  # At the start of a frame, so skin, blade and light are all of the same moment.
  if him==null or g.battlefield==null: return
  var f=g.battlefield
- him.parent.position=f.boss.position-Vector3(f.sword.aside*.75+.10 if kind=="sweep" else -.12 if kind=="chop" else 0.0,0,0)
+ him.parent.position=f.boss.position-Vector3(f.sword.aside*.75+.10 if kind=="sweep" else -.12 if kind=="chop" else 0.0,0,1.15 if kind=="chop" else .35 if kind=="charge" else 0.0)
  him.parent.scale=f.boss.scale
  # He comes forward with two long steps and goes back with two. A foot stays on its spot until it is its turn.
  var fwd:float=clampf(f.sword.forward/f.sword.LUNGE,0,1)
