@@ -1,0 +1,25 @@
+{
+ "scene": "reference sheet: dreadnought-phase1",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "two small drawings with a washed-out leg taken away",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "phase1",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/dreadnought-phase1-4.jpg",
+   "take": "everything except the walking and the charging small figure",
+   "ignore": "those two"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep this character reference sheet exactly as it is: every drawing, every position, every size, every line, every colour, the light background. Only TWO small drawings are taken away.\n\nAt the bottom left stand six small full figures in two rows of three.\n\n1. Take away the FIRST one of the upper row, the walking figure on the left, completely, with both legs, its shadow on the ground and the small dust strokes beside its feet.\n\n2. Take away the MIDDLE one of the lower row, the figure that leans forward and charges, completely, with both legs and the small dark strokes beside its feet.\n\nThe other four small figures stay exactly where they are: in the upper row the one that fires both cannons to the right and the one that fires upward, in the lower row the one that fires to both sides, with its flames, and the one that kicks.\n\nWhere the two figures were there is only the plain very light background. Nothing is moved into the gaps, nothing new is drawn. No writing."
+}
