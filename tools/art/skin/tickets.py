@@ -7,13 +7,15 @@ S = {
  'left': ('side-sword', 'p2-side.jpg', 'seen exactly from the side, he looks to the LEFT of the picture', 'his approved side view, in which he looks the other way', '''Seen from the side: one golden horn in front of the other, the side of the red helmet with one orange eye, the red shoulder plate with its golden spike and one small orange light, the near arm with its round red collar, the red pod with vent slots on the forearm and the grey gatling cannon pointing to the left, red thigh, knee and calf plates, big round grey discs at knee and ankle, dark grey toes at the left. No yellow chevrons from the side.'''),
  'front_up': ('front', 'p2-bare-front.jpg', 'seen from the front and from above, the camera looks down on him', 'his approved front view', '''Seen from above and in front: the top of the red helmet with its plates, the two golden horns, the upper sides of the red shoulder plates with their golden spikes and small orange lights, the chest plates with the yellow chevrons below, the tops of the thighs, knees and feet. The arm at the LEFT of the picture ends in a short stump of dented red metal. The arm at the RIGHT carries the grey gatling cannon with its round mouth, seen from above, the red pod beside it.'''),
  'back_up': ('back', 'p2-back.jpg', 'seen from behind and from above, the camera looks down on him', 'his approved back view', '''Seen from above and behind: the top and back of the red helmet, the golden horns, the upper sides of the red shoulder plates with their golden spikes, the dark steel back block with its vents and pipes, the red hip plates, the calves and heels. No face, no eyes, no gem, no chevrons. The arm at the RIGHT of the picture ends in a short stump of dented red metal. The arm at the LEFT is the cannon arm with the red pod.''')}
+# From above the painted front picture pulled the drawing to itself (four horns, legs too long): there it stays at home.
+ABOVE = 'He has exactly TWO horns, one on each side of the helmet, as in the FIRST picture, nothing golden behind them. The camera looks down, so the legs look short: the thighs are partly hidden under the chest and the feet end exactly where they end in the FIRST picture. '
 def write(side, tries=1):
-    key, view, how, what, parts = S[side]
+    key, view, how, what, parts = S[side]; up = side.endswith('_up')
     prompt = f'''Repaint the FIRST picture. The FIRST picture is a photograph of a rough 3D model of a red war robot, {how}. It decides the pose, the outline, the size, the camera and where every part is. Keep every part exactly where it is, edge on edge, at the same size, on the same plain flat grey background. Nothing is moved, turned, added to the outline or taken away. Do not copy its blurry, smeared surface.
 
-Paint him the way the SECOND picture, his complete approved reference sheet, and the THIRD picture, {what}, show him. The FOURTH picture is the same model, already painted from the front: the same hand, the same colours, the same thickness of line. A crisp hand-drawn cartoon robot with clean dark ink lines round every armour plate, sharp panel lines, rivets and screws, and flat steps of colour. Deep red armour plates, black grey steel joints, golden horns and golden shoulder spikes. Battle damage as on the sheet: a few small bullet holes, scratches and chipped edges on the red plates.
+Paint him the way the SECOND picture, his complete approved reference sheet, and the THIRD picture, {what}, show him.{'' if up else ' The FOURTH picture is the same model, already painted from the front: the same hand, the same colours, the same thickness of line.'} A crisp hand-drawn cartoon robot with clean dark ink lines round every armour plate, sharp panel lines, rivets and screws, and flat steps of colour. Deep red armour plates, black grey steel joints, golden horns and golden shoulder spikes. Battle damage as on the sheet: a few small bullet holes, scratches and chipped edges on the red plates.
 
-{parts}
+{ABOVE if up else ''}{parts}
 
 Even, soft light from all sides, so that every plate shows its own true colour: no cast shadows, no strong highlights, no glow on the surroundings, no smoke, no sparks, no lightning, no sword. No text.'''
     t = {'scene': 'the sword fight in the game, after the shield is broken', 'purpose': 'surface of the 3D model, ' + how, 'method': '3D photograph of the finished model painted over from the sheet, then laid back on to the model', 'tries': tries, 'subjects': [{'who': 'dreadnought', 'state': 'bare', 'side': key}],
@@ -21,7 +23,7 @@ Even, soft light from all sides, so that every plate shows its own true colour: 
       {'file': B + 'art/bosses/dreadnought/views/' + view, 'take': 'how each plate looks from this side', 'ignore': 'the pose, the sword, lightning, smoke'}, {'file': B + 'art/bosses/dreadnought/skin/front.jpg', 'take': 'the hand, colours and lines', 'ignore': 'the pose and the side'}],
      'holds': [{'thing': 'cannon', 'carried_by': 'the end of the left forearm', 'touches': 'the round red collar', 'points': 'forward, away from his chest', 'in_front': 'nothing', 'behind': 'the forearm and its red pod'}],
      'look': [{'what': 'whole', 'picture': [0, 0, 1, 1], 'view': 'art/bosses/dreadnought/skin/%s-3d.jpg' % side, 'there': [0, 0, 1, 1]}], 'prompt': prompt}
-    json.dump(t, open(ROOT + '/art/checks/tickets/skin-%s-1.json' % side.replace('_', '-'), 'w'), indent=1); return prompt
+    if up: t['refs'] = t['refs'][:3]
+    json.dump(t, open(ROOT + '/art/checks/tickets/skin-%s-%d.json' % (side.replace('_', '-'), tries), 'w'), indent=1); return prompt
 if __name__ == '__main__':
-    for s in S: write(s)
-    print(write(sys.argv[1]))
+    print(write(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 1))

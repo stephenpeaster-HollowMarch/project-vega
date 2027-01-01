@@ -1,0 +1,59 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "surface of the 3D model, seen from the front and from above, the camera looks down on him",
+ "method": "3D photograph of the finished model painted over from the sheet, then laid back on to the model",
+ "tries": 2,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/skin/front_up-3d.jpg",
+   "take": "pose, outline, size, camera, place of every part",
+   "ignore": "its blurred surface"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
+   "take": "how he looks",
+   "ignore": "poses, sword, sparks, smoke"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "how each plate looks from this side",
+   "ignore": "the pose, the sword, lightning, smoke"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm",
+   "touches": "the round red collar",
+   "points": "forward, away from his chest",
+   "in_front": "nothing",
+   "behind": "the forearm and its red pod"
+  }
+ ],
+ "look": [
+  {
+   "what": "whole",
+   "picture": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "view": "art/bosses/dreadnought/skin/front_up-3d.jpg",
+   "there": [
+    0,
+    0,
+    1,
+    1
+   ]
+  }
+ ],
+ "prompt": "Repaint the FIRST picture. The FIRST picture is a photograph of a rough 3D model of a red war robot, seen from the front and from above, the camera looks down on him. It decides the pose, the outline, the size, the camera and where every part is. Keep every part exactly where it is, edge on edge, at the same size, on the same plain flat grey background. Nothing is moved, turned, added to the outline or taken away. Do not copy its blurry, smeared surface.\n\nPaint him the way the SECOND picture, his complete approved reference sheet, and the THIRD picture, his approved front view, show him. A crisp hand-drawn cartoon robot with clean dark ink lines round every armour plate, sharp panel lines, rivets and screws, and flat steps of colour. Deep red armour plates, black grey steel joints, golden horns and golden shoulder spikes. Battle damage as on the sheet: a few small bullet holes, scratches and chipped edges on the red plates.\n\nHe has exactly TWO horns, one on each side of the helmet, as in the FIRST picture, nothing golden behind them. The camera looks down, so the legs look short: the thighs are partly hidden under the chest and the feet end exactly where they end in the FIRST picture. Seen from above and in front: the top of the red helmet with its plates, the two golden horns, the upper sides of the red shoulder plates with their golden spikes and small orange lights, the chest plates with the yellow chevrons below, the tops of the thighs, knees and feet. The arm at the LEFT of the picture ends in a short stump of dented red metal. The arm at the RIGHT carries the grey gatling cannon with its round mouth, seen from above, the red pod beside it.\n\nEven, soft light from all sides, so that every plate shows its own true colour: no cast shadows, no strong highlights, no glow on the surroundings, no smoke, no sparks, no lightning, no sword. No text."
+}
