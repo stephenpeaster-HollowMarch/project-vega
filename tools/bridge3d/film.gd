@@ -125,14 +125,17 @@ func stand_proud(effort:float)->bool:
 # One drawing of her body and one of her braid. The braid swings and she breathes
 # in the same rhythm as the film frames it replaced. His yes: December 31.
 var sharp:=true
+# Nyx the same way: stance with swinging ponytails and the fall. Off until Stephen has seen it beside today's.
+static var nyx_sharp:=OS.has_environment("NYX_SHARP")
+func drawn()->bool: return sharp and (who=="vega" or nyx_sharp)
 var stance_sheet:Texture2D
 var stance:Dictionary={}
 const SWING:=2.0 # seconds there and back
 func fetch_stance():
- stance_sheet=load("res://stage/vega_stance.png")
- stance=JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_stance.json"))
+ stance_sheet=load("res://stage/%s_stance.png"%who)
+ stance=JSON.parse_string(FileAccess.get_file_as_string("res://stage/%s_stance.json"%who))
 func stand(now:float,kick:float)->bool:
- if not sharp or who!="vega": return false
+ if not drawn(): return false
  if stance_sheet==null: fetch_stance()
  var unit:float=TALL/float(stance.tall)
  var size:=Vector2(stance.size[0],stance.size[1])
@@ -147,7 +150,8 @@ func stand(now:float,kick:float)->bool:
  paint.set_shader_parameter("box",Vector4(at[4]*unit,-(at[5]+at[3])*unit,at[2]*unit,at[3]*unit))
  paint.set_shader_parameter("plait",Vector4(plait[0]/size.x,plait[1]/size.y,plait[2]/size.x,plait[3]/size.y))
  paint.set_shader_parameter("plait_at",Vector4((plait[4]-at[4])/at[2],(plait[5]-at[5])/at[3],plait[2]/float(at[2]),plait[3]/float(at[3])))
- paint.set_shader_parameter("bend",Vector2(-root_swing,-tip_swing)*118.0/at[2])
+ # Vega's braid swings out to one side, Nyx's two ponytails blow to and fro.
+ paint.set_shader_parameter("bend",Vector2(-root_swing,-tip_swing)*118.0/at[2] if who=="vega" else Vector2(.35*sin(turn),sin(turn-.95))*46.0/at[2])
  paint.set_shader_parameter("sway",Vector2(.004*sin(turn),breath))
  paint.set_shader_parameter("fine",4.0)
  paint.set_shader_parameter("glow",kick)
@@ -160,6 +164,7 @@ func stand(now:float,kick:float)->bool:
 # no single moment has to unpack them all. A row that is missing is fetched at once.
 var run_cuts:Dictionary=cuts_of("run")
 var fall_cuts:Dictionary=cuts_of("fall")
+var nyx_cuts:Dictionary={} # her fall, only read when it is needed
 var up_cuts:Dictionary={} # getting up after CONTINUE, only read when it is needed
 var rows:Dictionary={}
 const PIECE_EVERY:=9 # pictures between two pieces
@@ -167,7 +172,7 @@ var since_piece:=0
 static func cuts_of(name:String)->Dictionary: return JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_%s.json"%name))
 func row(name:String,index:int)->Texture2D:
  var key:="%s_%d"%[name,index]
- if not rows.has(key): rows[key]=load("res://stage/vega_%s.png"%key)
+ if not rows.has(key): rows[key]=load("res://stage/%s_%s.png"%[who,key])
  return rows[key]
 # Getting up: fetched row by row while the countdown runs, given back once she stands. False when everything is there.
 func fetch_rise()->bool:
@@ -245,6 +250,8 @@ func run_on(now:float,kick:float)->bool:
 const FALLS:=[-1,-1,-1,0,0,1,1,1,2,2,3,3,4,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,8,9,10,11,11,11]
 # The hop: she winds up, swings the cannon and holds it high.
 const HOPS:=[-1,-1,0,1,2,3,3,3]
+# Nyx goes down on both knees and stays there, the wind in her hair.
+const NYX_FALLS:=[-1,-1,-1,0,0,1,1,2,2,3,3,4,4,5,6,6,7,7,7,7,7,7,8,8,8,8,8,9,9,9,9,9,10,10,10,10]
 func leap(now:float,frame:int)->bool:
  if not sharp or who!="vega": return false
  var pick:int=HOPS[clampi(frame,0,HOPS.size()-1)]
@@ -252,13 +259,20 @@ func leap(now:float,frame:int)->bool:
  lay("fall",fall_cuts,fall_cuts.hop[pick])
  return true
 func sink(now:float,frame:float)->bool:
- if not sharp or who!="vega": return false
- var at:=clampf(frame,0,FALLS.size()-1)
- var pick:int=FALLS[int(at)]
+ if not drawn(): return false
+ var steps:Array=FALLS if who=="vega" else NYX_FALLS
+ var at:=clampf(frame,0,steps.size()-1)
+ var pick:int=steps[int(at)]
  if pick<0:
   if not stand(now,0): return false
   # Her knees give a little before the weapon slips.
   paint.set_shader_parameter("sway",Vector2(-.004*at,1-.011*at))
+  return true
+ if who=="nyx":
+  if nyx_cuts.is_empty(): nyx_cuts=JSON.parse_string(FileAccess.get_file_as_string("res://stage/nyx_fall.json"))
+  lay("fall",nyx_cuts,nyx_cuts.fall[pick])
+  var on:=at-steps.find(pick)
+  paint.set_shader_parameter("sway",Vector2(0,1-.014*on if pick<5 else 1+.014*sin(at*1.15)))
   return true
  lay("fall",fall_cuts,fall_cuts.fall[pick])
  # On her knees she breathes heavily, on the ground only faintly. Before that
