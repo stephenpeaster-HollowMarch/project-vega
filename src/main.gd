@@ -2977,7 +2977,7 @@ func _draw():
   battlefield.surge=Color(Battle.Powers.LIST[b.picked].tint,lifted*.9)
   # Nothing can touch her yet: she and her soldiers glow in the blue of her side, and it runs out.
   var spared:float=b.spared_until-b.time
-  battlefield.her_glow=.5 if spared>0 else 1.0
+  battlefield.her_glow=.72 if spared>0 else 1.0
   if spared>0 and up_for<0: battlefield.surge=Color(.35,.80,1,smoothstep(0,.6,spared)*(.34+.26*sin(spared*TAU*1.4)))
   battlefield.sync(b,x,formation)
   if b.boss>0:

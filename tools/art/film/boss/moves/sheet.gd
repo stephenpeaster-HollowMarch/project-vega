@@ -18,7 +18,8 @@ func run():
  root.size=Vector2i(480,480)
  root.msaa_3d=Viewport.MSAA_4X
  var out:=OS.get_environment("OUT"); DirAccess.make_dir_recursive_absolute(out)
- var keys:=Moves.sweep()
+ var what:=OS.get_environment("MOVE") if OS.has_environment("MOVE") else "sweep"
+ var keys:Array=Moves.charge() if what=="charge" else Moves.chop() if what=="chop" else Moves.sweep()
  for i in keys.size():
   him.pose(keys[i][0])
   for k in 3: await process_frame

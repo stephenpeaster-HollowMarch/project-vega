@@ -1313,7 +1313,8 @@ func digit(n:String,at:Vector2,bright:float,grow:float):
  pen.draw_set_transform_matrix(Transform2D(0,Vector2.ONE*grow,0,at))
  for ring in [[44,Color(1,.05,.2,.10)],[30,Color(1,.08,.24,.18)],[18,Color(1,.15,.3,.85)],[8,Color("ffd0d8")]]:
   pen.draw_string_outline(TYPE,Vector2(-wide*.5,100),n,HORIZONTAL_ALIGNMENT_LEFT,-1,size,ring[0],Color(ring[1],ring[1].a*bright))
- pen.draw_string(TYPE,Vector2(-wide*.5,100),n,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color("1c0826"))
+ # The number glows from inside: only as an outline it was a dark patch on the small monitor.
+ pen.draw_string(TYPE,Vector2(-wide*.5,100),n,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color("1c0826").lerp(Color("ff4a63"),.72*clampf(bright,0,1)))
  pen.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 # From the panel to the slot, edge first, and in. What is inside is not drawn.

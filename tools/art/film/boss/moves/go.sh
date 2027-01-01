@@ -5,8 +5,10 @@ python3 -I - <<'P'
 from PIL import Image,ImageDraw
 S='/tmp/claude-0/s/083671405296/scratchpad/a3/'
 N=["stance","sink","wound up","hips first","blade passes","contact","over-swing","caught","push up","stance"]
-o=Image.new('RGB',(5*380,2*380)); d=ImageDraw.Draw(o)
-for i in range(10):
-    im=Image.open(S+'out/k%d.png'%i).convert('RGB').resize((378,378)); o.paste(im,(i%5*380,i//5*380)); d.text((i%5*380+6,i//5*380+6),'K%d %s'%(i,N[i]),fill=(180,0,0))
+import glob
+T=len(glob.glob(S+'out/k*.png')); N+=['']*9; W=5 if T<=10 else 7
+o=Image.new('RGB',(W*380,2*380)); d=ImageDraw.Draw(o)
+for i in range(T):
+    im=Image.open(S+'out/k%d.png'%i).convert('RGB').resize((378,378)); o.paste(im,(i%W*380,i//W*380)); d.text((i%W*380+6,i//W*380+6),'K%d %s'%(i,N[i]),fill=(180,0,0))
 o.save(S+'keys.jpg',quality=90)
 P
