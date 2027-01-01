@@ -40,7 +40,8 @@ func draw_world(canvas,since:float,tint:Color,feet:Vector2,spots:Array):
   canvas.draw_arc(Vector2.ZERO,40+430*sqrt(t),0,TAU,64,Color(Color.WHITE,(1-t)),6*(1-t)+1,true)
  canvas.draw_set_transform(Vector2.ZERO)
  # A pillar of light on her, and sparks climbing off every soldier.
- var pillar:=smoothstep(0,.08,since)*(1-smoothstep(.45,1.0,since))
+ # Thin enough that she is seen in the colour of her new power (Stephen, December 31, 169).
+ var pillar:=smoothstep(0,.08,since)*(1-smoothstep(.28,.72,since))*.5
  for k in 5: canvas.draw_line(feet,feet-Vector2(0,430+k*40),Color(tint if k<3 else Color.WHITE,pillar*(.10+.07*k)),(150-k*30)*(.5+.5*pillar))
  var climb:=1-smoothstep(1.1,1.6,since)
  for spot in spots:
