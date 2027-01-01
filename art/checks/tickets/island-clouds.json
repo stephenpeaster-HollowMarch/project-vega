@@ -1,0 +1,24 @@
+{
+ "scene": "the world around the gate, layers",
+ "purpose": "layer of the background: clouds",
+ "method": "new layer in the hand of the painting of today",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "island",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/now.jpg",
+   "take": "the clouds: their shapes, their hand, their light from the upper left, their white, cream and pale blue tones",
+   "ignore": "land, sea, turbines, sky"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "The picture is a hand painted anime landscape for a game. Paint a SHEET OF SINGLE CLOUDS for it, exactly in the same hand as the big white summer clouds in the picture: soft anime painting, billowing rounded heaps, bright white and warm cream where the sun from the upper left hits them, pale blue and lilac in the shade, flatter and softer at the bottom. The clouds are later moved slowly across the sky of the game, so every one is COMPLETE, seen whole from its left end to its right end, with a natural outline all around and a loose, slightly feathered edge. Nothing is cut off by the edge of the picture and no cloud touches another one. Six clouds, clearly apart from each other, all different in shape: two large towering ones with several heaps, two middle sized wide ones, two small flat ones. No two alike, no mirrored copies, no striking figure, face or animal in them. BACKGROUND: one flat pure green #00FF00 everywhere between and around the clouds, no gradient, no sky, no shadow on it, no green tint inside the clouds. Crisp, highly detailed, sharp like a high resolution original, no blur, no grain. No land, no sea, no birds, no text."
+}

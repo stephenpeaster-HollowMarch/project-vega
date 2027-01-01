@@ -1,0 +1,24 @@
+{
+ "scene": "the world around the gate, layers",
+ "purpose": "layer of the background: sky",
+ "method": "new layer in the hand of the painting of today",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "island",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/now.jpg",
+   "take": "the blue of the sky, its light, lighter toward the horizon, the thin high streaks",
+   "ignore": "clouds, land, sea, turbines"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "The picture is a hand painted anime landscape for a game. Paint ONLY ITS SKY as an empty backdrop, in the same hand and with the same colors: deep clear summer blue at the top, slowly and evenly lighter toward the bottom, a bright pale blue haze just above the horizon, the left side a little warmer and brighter, because the sun stands at the upper left outside the picture. A few very thin, soft, high streaks of cloud in the upper half, as in the picture, no others. NO big white clouds, no land, no hills, no sea, no wind turbines, no sun disk, no birds, no text. The sky fills the whole picture from edge to edge. Smooth and clean, no banding, no stains, no brush marks, no grain, no blur where the streaks are."
+}
