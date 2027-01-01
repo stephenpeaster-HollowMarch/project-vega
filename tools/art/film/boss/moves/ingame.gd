@@ -21,7 +21,7 @@ func put():
  # At the start of a frame, so skin, blade and light are all of the same moment.
  if him==null or g.battlefield==null: return
  var f=g.battlefield
- var aside:float=f.sword.aside*.75+.10 if kind=="sweep" else -.12
+ var aside:float=f.sword.aside*.75+.10 if kind=="sweep" else -.26
  if kind=="charge":
   # He runs in at a slant. (Before, he glided into the lane first, with both feet on the ground.)
   aside=f.sword.aside-f.sword.lane*.80*clampf(f.sword.forward/.94,0,1)
@@ -82,6 +82,7 @@ func run():
     elif mode=="sharp": skin=Moves.painted(OS.get_environment("SKIN"))
     else: skin=g.battlefield.titan.hull
     him=Moves.new(spot,g.battlefield.BOSS_HEIGHT,skin)
+    him.broad=kind=="chop"
     RenderingServer.frame_pre_draw.connect(hide_film)
     process_frame.connect(put)
   if c and b.special_on and not c.zones.is_empty():

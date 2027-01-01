@@ -156,6 +156,7 @@ func _init(where:Node3D,height:float,skin:Material):
    if who.ends_with("RightForeArm"): fore.append(i)
   armless=not hand.is_empty()
   shape.mesh=with_round_normals(shape.mesh,hand,fore)
+  for look in [skin,skin.next_pass]: (look as ShaderMaterial).set_shader_parameter("give",.45)
  shape.extra_cull_margin=6
  if ResourceLoader.exists("res://stage/cast.gdshader"):
   var cast:=ShaderMaterial.new()
@@ -196,19 +197,21 @@ func _init(where:Node3D,height:float,skin:Material):
  where.add_child(streak)
 
 var streak:MeshInstance3D
+var broad:=false # the blade comes straight at us: its trail is a band across, not a crescent
 # The last moments of the blade as one drawn sweep: white at the edge, orange behind it, gone after nine pictures.
 func show_at(keys:Array,frame:float):
  var path:=[]
- for i in 17:
-  var when:=frame-i*.375
+ for i in (10 if broad else 29):
+  var when:=frame-i*.20
   if when<0: break
   pose(at(keys,when))
-  path.append([blade.transform*Vector3(0,.20,0),blade.transform*Vector3(0,.985,0)])
+  path.append([blade.transform*Vector3(-.083,.72,0),blade.transform*Vector3(.083,.72,0)] if broad else [blade.transform*Vector3(0,.20,0),blade.transform*Vector3(0,.74,0)])
  pose(at(keys,frame))
  parent.force_update_transform()
  blade.force_update_transform()
  for part in blade.get_children(): part.force_update_transform()
  skeleton.force_update_all_bone_transforms()
+ (streak.material_override as ShaderMaterial).set_shader_parameter("back",1.7 if broad else .10)
  var mesh:ImmediateMesh=streak.mesh
  mesh.clear_surfaces()
  var far:=0.0
@@ -228,8 +231,14 @@ func show_at(keys:Array,frame:float):
     var edge:=[0.0,cream,minf(orange,wide),wide]
     var tip:Vector3=path[i+k][1]
     var root:Vector3=path[i+k][0]
-    row.append([tip.lerp(root,edge[band]),tip.lerp(root,edge[band+1])])
-   var tone:Color=[Color(1,.97,.88,.95),Color(1,.66,.26,.92),Color(.95,.30,.10,.86)][band]
+    if broad:
+     var slim:float=.30*pow(left,1.1)
+     var side:float=[-slim,-slim*.55,slim*.55][band]
+     var other:float=[-slim*.55,slim*.55,slim][band]
+     row.append([tip.lerp(root,.5+side),tip.lerp(root,.5+other)])
+    else: row.append([tip.lerp(root,edge[band]),tip.lerp(root,edge[band+1])])
+   var tone:Color=[Color(1,.97,.88,.92),Color(1,.80,.42,.84),Color(1,.58,.20,.72)][band]
+   if broad: tone=[Color(1,.64,.24,.80),Color(1,.95,.80,.88),Color(1,.64,.24,.80)][band]
    for v in [row[0][0],row[0][1],row[1][1],row[0][0],row[1][1],row[1][0]]:
     mesh.surface_set_color(tone)
     mesh.surface_add_vertex(v)
@@ -302,7 +311,7 @@ func pose(p:Dictionary):
  if flat.length()<.05: flat=Vector3.RIGHT
  flat=flat.normalized()
  var thick:float=unit*SLEEVE
- var mouth:Vector3=to+way*thick*.66
+ var mouth:Vector3=to+way*thick*.34
  blade.transform=Transform3D(Basis(flat*long,way*long,flat.cross(way)*long),mouth)
  if sleeve: sleeve.transform=Transform3D(Basis(flat*thick,-way*thick,-flat.cross(way)*thick),to)
  if collar: collar.transform=Transform3D(Basis(flat,-way,-flat.cross(way))*Basis.from_scale(Vector3.ONE*unit*COLLAR),carry*(RIGHT_END+RIGHT_AXIS*COLLAR_AT))
@@ -398,6 +407,8 @@ static func chop()->Array:
  var pull:=with(k6,{"hips":Vector3(-.02,-.34,.14),"yaw":-8.0,"twist":-10.0,"bow":30.0,"lean":12.0,"tilt":-5.0,"nod":2.0,"arm":Vector3(-.10,-.62,.78),"fore":Vector3(.04,-.86,.51),"gun_arm":Vector3(.66,-.40,.64),"gun_fore":Vector3(.30,-.20,.93)})
  var free:=with(k7,{"hips":Vector3(-.10,-.24,.06),"yaw":-22.0,"twist":-20.0,"bow":8.0,"lean":4.0,"tilt":-8.0,"nod":-4.0,"arm":Vector3(-.84,-.12,.53),"fore":Vector3(-.82,.20,.54)})
  var k8:=with(k0,{"hips":Vector3(.0,-.16,.10),"yaw":2.0,"lean":8.0,"bow":18.0,"nod":0.0,"left":Vector3(.24,0,.30),"right":Vector3(-.22,0,-.08),"arm":Vector3(-.56,-.74,.38),"fore":Vector3(-.50,-.66,.56),"gun_arm":Vector3(.66,-.72,.10),"gun_fore":Vector3(.10,-.48,.87)})
+ # his right foot stays out of the lane she dodged into
+ for k in [k1,k2,k3,k4,k5,k6,k7,pull,free]: k.right=Vector3(k.right.x+.24,k.right.y,k.right.z)
  return [[k0,0,"",0],[k1,11,"out",1],[k2,11,"out",19],[k3,7,"in",0],[k4,4,"",0],[k5,4,"",6],[k6,5,"out",7],[pull,9,"out",3],[free,5,"in",0],[k8,16,"both",0],[k0,18,"both",0]]
 # THE CHARGE: a bull. Horns down, face to us, arms laid back like wings. He paws the road, coils, three huge strides, rams
 # through them and throws his head up. (First try: shoulder first. From the front that was a heap without a face.)
