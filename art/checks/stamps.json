@@ -897,5 +897,22 @@
   "prompt": true,
   "file": "prompt.txt",
   "at": "2027-01-01 15:19"
+ },
+ "3476c64bbfd3b8aeac2b8e8c519f1da1d5603c6fb8c065c3b9c59b362f556c64": {
+  "game": "the running game, Vega after CONTINUE, before and new, trial build of January 1, 2:25 PM",
+  "art": "generated: by replicate:google/nano-banana-3, every pose; the soldiers' cheer and aim by seegen:kling-4.5-preview",
+  "small": [
+   "100 to 103: Soldiers switch hard from the soft glossy running drawing to the inked cheer drawing in one picture, and the standing leg changes sides in the same step. The moment of stopping hides most of it. Still the closest of the small ones to being visible.",
+   "59 to 60: Rest of the old braid fault: the braid changes from behind the right arm to in front of it in one step, and the new drawing stands for only one picture. At normal speed it now reads as a swing. Was visible, is now small.",
+   "157 to 160: Double image during the blend into the battle drawing: two barrels, two shoulder edges, transparent rims, for about a tenth of a second.",
+   "146 to 149: The raised left forearm and fist of each soldier disappear in front of the chest in one step. No drawing shows the hand on its way to the rifle.",
+   "86 to 87: The cannon changes from beside the hip to completely above the shoulder in one picture.",
+   "66 to 67: The black top under the see-through jacket back is missing for two pictures and then returns.",
+   "64 to 65: The three light bars on the cannon are scribbled into a W shape.",
+   "93: The gold ring at the end of the braid is missing.",
+   "64 to 71: Faint dark greenish fringe in the loose hair at the neck."
+  ],
+  "file": "vega_getup.mp4",
+  "at": "2027-01-01 19:24"
  }
 }
