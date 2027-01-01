@@ -52,11 +52,14 @@ void fragment() {
  } else {
   vec2 at = clamp(UV, vec2(0.002), vec2(0.998));
   vec3 c = texture(film, vec2(at.x, at.y * 0.66667)).rgb;
+  // Where the shield has nothing of him behind it, the film is plain deep blue. It is glass: the road shows through, tinted.
+  float glass = smoothstep(0.14, 0.32, c.b - 1.6 * max(c.r, c.g));
+  c = mix(c, vec3(0.20, 0.50, 0.95), glass);
   vec2 n = vec2((UV.x - 0.5) * 1.2, 0.0);
   c = lamplit(c, lamp * 0.35, hue, clamp(n, -1.0, 1.0));
   c = mix(c, vec3(1.0, 0.90, 0.84), burn);
   c += surge.rgb * surge.a * (0.25 + 0.7 * dot(c, vec3(0.3, 0.59, 0.11)));
   ALBEDO = c;
-  ALPHA = smoothstep(0.10, 0.90, outline(UV)) * mix(1.0, smoothstep(0.0, 1.3, rise), dust);
+  ALPHA = smoothstep(0.10, 0.90, outline(UV)) * mix(1.0, smoothstep(0.0, 1.3, rise), dust) * (1.0 - 0.60 * glass);
  }
 }

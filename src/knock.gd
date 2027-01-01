@@ -45,6 +45,7 @@ class Body:
  var grow:=1.0
  var turns:=0.0
  var place:=Vector3.INF # where he stood, for the light that falls on him
+ var faint:=1.0 # how solid he was drawn in the squad just before
 var bodies:Array[Body]=[]
 
 func reset():
@@ -225,7 +226,7 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
   var t:float=now-body.at
   if t<0 and t>-.4 and world and body.place.is_finite():
    # His place in the squad is empty already, and he is only torn off in a moment: until then he stands here.
-   world.body(body.from,.5*body.tall,body.tall*BODY,0,Rect2(Vector2(1%8,(body.id%2)*2)*CELL,Vector2.ONE*CELL),Color(.88,.88,.90,.8),0.0)
+   world.body(body.from,.5*body.tall,body.tall*BODY,0,Rect2(Vector2(1%8,(body.id%2)*2)*CELL,Vector2.ONE*CELL),Color(.88,.88,.90,lerpf(minf(.8,body.faint),.8,smoothstep(-.1,0,t))),0.0)
    continue
   if t<0 or t>=BODY_LIFE: continue
   var frozen:=hold>0 and t<.05

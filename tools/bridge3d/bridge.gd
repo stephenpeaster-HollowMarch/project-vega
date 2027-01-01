@@ -749,7 +749,7 @@ var surf:=ShaderMaterial.new()
 # The world around the gate moves (Stephen, 178): painted layers instead of one still painting. Off until he has seen it.
 # The old painting stays until all sheets are there, and only one is fetched per picture, so nothing stutters
 # (measured by Codex, December 31).
-var alive:=OS.has_environment("ALIVE")
+var alive:=OS.has_environment("ALIVE") # the world around the gate moves (178)
 const WORLD:=["sky_map:world_sky.jpg","cloud_map:world_strips.png","land_map:world_land.png","ridge_map:world_ridge.png","mist_map:world_mist.png","mill_map:world_turbine.png","left_0:world_sea_left0.png","left_1:world_sea_left1.png","right_0:world_sea_right0.png","right_1:world_sea_right1.png","coast_map:island.png"]
 const SEA_DRAWN:=40
 var woken:=0
@@ -1491,7 +1491,9 @@ const CATCH_UP:=.85
 var squad_seen:=-1
 var squad_time:=0.0
 var squad_of
-func absent(i:int)->bool: return coming.has(i) or rising.has(i)
+func absent(i:int)->bool: return coming.has(i) or rising.has(i) or away(i)
+# Torn off and nobody in his place yet. The next blow cannot take him: a group was there all at once that nobody had seen.
+func away(i:int)->bool: return fallen.has(i) and squad_time>fallen[i]-REFILL-.75 and squad_time<fallen[i]+.1
 func newcomers(b:Battle,t:float):
  if b!=squad_of or t<squad_time:
   coming.clear()

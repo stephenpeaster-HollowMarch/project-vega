@@ -762,5 +762,20 @@
   "prompt": true,
   "file": "sweep7-a-bare.txt",
   "at": "2027-01-01 03:33"
+ },
+ "e7ec5198a17d5b3d0a80cfea7107e69d1fb5798e788e4d88be7938c399f4cab2": {
+  "game": "draft build with the living world, start of wave 1, 720x1280",
+  "art": "generated: Kling 4.5 (sea) and nano-banana (sky, hills, turbines) from the approved background",
+  "small": [
+   "165 to 290: a tiny bit of spray at the far right edge has straight edges",
+   "0 to 329: the sea at the left is choppier than at the right",
+   "140 to 180 and 290 to 325: the right sea sparkles more once every 5 seconds",
+   "0 to 329: turbine blades turn in very fine steps",
+   "0 to 329: the splashes at the near rocks only shimmer, they do not rise and fall",
+   "180 to 270: two puffs of mist at the right look alike",
+   "60 to 83: a white blade nearly vanishes in front of the white cloud"
+  ],
+  "file": "world_final.mp4",
+  "at": "2027-01-01 05:17"
  }
 }

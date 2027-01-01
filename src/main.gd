@@ -1057,7 +1057,9 @@ func fling_soldiers():
 func hide_thrown():
  for body in knock.bodies:
   battlefield.fallen[body.slot]=body.at+battlefield.REFILL+.75
-  if not body.place.is_finite(): body.place=battlefield.ally_place(body.slot)
+  if not body.place.is_finite():
+   body.place=battlefield.ally_place(body.slot)
+   if body.slot<battlefield.veil.size(): body.faint=battlefield.veil[body.slot]
 
 const RISES:=2.26 # seconds after the lost duel
 func mow():
