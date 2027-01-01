@@ -1,0 +1,41 @@
+{
+ "scene": "the battle in the game: she gets up again after Continue",
+ "purpose": "film of a move in the game",
+ "his_yes": "She needs an actual standing back up animation. (January 1) / Yes, exact pictures (December 31, 10:14 PM)",
+ "method": "exact first and last picture, a guide for the movement only",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/fall/34.jpg",
+   "take": "the exact first picture",
+   "ignore": "nothing",
+   "made_by": "the game"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/neutral.jpg",
+   "take": "the exact last picture",
+   "ignore": "nothing",
+   "made_by": "the game"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "nobody at first, it lies on the ground; then her right hand, at the end both hands and the right shoulder",
+   "touches": "the ground, then the pistol grip in her right hand, then the shoulder",
+   "points": "to the right of the picture at first, down while she rises, away from us and up at the end",
+   "in_front": "her shoulders and hair at first, nothing later",
+   "behind": "the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "5 seconds, square 1:1, 24 frames per second. @Image1 is the exact opening picture and the definitive reference for the woman's design. @Image2 is the exact closing picture. Both show the same single woman in the same place and in the same size. Strictly preserve the silver white hair, the one thick braid with gold bands, the orange see-through jacket with black cuffs and two black chevrons on each sleeve, the black shorts with belt and pouches, the tall black lace-up boots, the black fingerless gloves, the chunky black cannon with gold trim and orange vents, the build, the line art and the color scheme. Full-screen footage from the very first frame. Do not show concept art or a collage.\n\n(Video Concept) A tough soldier who was knocked down gets back on her feet by her own strength. It costs her something at first, then the will takes over: slow and heavy on the ground, strong in the middle, sure at the end. The film opens with her lying on the ground in @Image1 and ends with her standing ready in @Image2. Every stage is a clean, sharp, complete drawing.\n\n(Character) Adult athletic woman of 30, warm brown skin, silver white tousled hair with ONE thick braid down her back. In the opening picture she lies stretched out on the ground on her side, feet to the left of the picture, head to the right, her face turned away from us, the arm nearer to us lies on the ground in front of her. Her cannon lies on the ground behind her shoulders, its stock to the left, its muzzle to the right. In the closing picture she stands upright and we see her from behind, legs apart, the cannon on her right shoulder, held with both hands. Exactly two arms, two hands, two legs, two boots in every frame.\n\n(Background and Lighting) One flat pure green background, nothing else: no floor line, no shadow, no dust, no smoke. Bright even light from the upper left. The orange vents of the cannon glow with the same steady brightness in every frame. No typography.\n\n(Camera Work and Animation) One continuous shot. The figure is cut out for a game, so the camera stays locked: no zoom, no pan, no cut. All movement comes from her. Hand-drawn 2D anime, cel shading, bold ink outlines, every drawing sharp and complete. Her whole body works with real weight: first the hands press, then the chest lifts, then the hips, the head comes last and the braid follows a moment later. What carries her weight stays planted on the ground and does not slide.\n\n(0-0.9 seconds) She lies as in @Image1. The hand nearer to us closes to a fist, then opens and presses flat on the ground beside her chest. The other hand is set on the ground too. The camera stays locked.\n\n(0.9-1.9 seconds) She pushes her chest up with both straight arms, head hanging, the braid slides off her shoulder. At the same time she draws both knees under her hips and turns her hips, so that she is now on her hands and knees, seen from behind and a little from the side. The camera stays locked.\n\n(1.9-2.8 seconds) She sets her left boot flat on the ground in front of her and kneels upright on her right knee, seen from behind. Her right hand reaches to the right and closes round the pistol grip of the cannon that lies there on the ground. Her left hand rests on her left thigh. The camera stays locked.\n\n(2.8-3.9 seconds) She leans forward over the planted left boot and pushes herself up with both legs, the back straightens, the right boot is set beside the left one, legs apart. The cannon comes up with her, hanging heavily from her right hand, its muzzle pointing down. The camera stays locked.\n\n(3.9-5 seconds) With one strong swing she lifts the cannon onto her right shoulder, her left hand catches it from below at the front, her knees give a little under the weight and straighten again. The film ends in the closing picture @Image2 and she stands still. The camera stays locked.\n\n(Must Stay the Same) There is always exactly one woman, one cannon and one braid. Her face, hair, jacket, shorts, boots and gloves stay exactly as in @Image1 in every frame. She never turns her face to us. She keeps the same size. The cannon keeps its shape and length. Her boots end exactly where they stand in @Image2.\n\n(Music and Sound) Sound effects: none. Music: none. Voices: none.\n\n(Prohibited) Turning her into another person, a second person, a second cannon, a third arm or leg, a missing boot, simplifying the costume, floating up without using her hands and knees, standing up in one jerk, sliding feet, motion blur, trails, glowing effects, text, subtitles, logos, watermarks, photorealism, 3D render look."
+}

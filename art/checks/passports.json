@@ -106,8 +106,11 @@
   ],
   "approved": true,
   "said": "December 29, master picture and sheet",
-  "views": {},
-  "full_sheet": "art/sheets/vega.jpg"
+  "views": {
+   "from behind": "art/characters/vega/stance/neutral.jpg"
+  },
+  "full_sheet": "art/sheets/vega.jpg",
+  "views_said": "from behind: December 30, \"Vega's neutral firing stance ... KEEP\", \"I like her current neutral stance\". Live in the game."
  },
  "nyx": {
   "sheet": "art/characters/nyx/sheet.jpg",
