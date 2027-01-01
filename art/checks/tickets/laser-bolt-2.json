@@ -1,0 +1,32 @@
+{
+ "scene": "reference sheet: heavy-laser",
+ "purpose": "effect of the special soldier in the running game: one short bolt instead of a standing beam",
+ "method": "new drawing from the soldier's sheet and his approved laser light",
+ "tries": 2,
+ "subjects": [
+  {
+   "who": "heavy-laser",
+   "side": "front",
+   "state": ""
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/special/laser-light.jpg",
+   "take": "colours, core, ink outline, licks",
+   "ignore": "its endless length"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/heavy-laser.jpg",
+   "take": "the drawing hand, the glow of cannon and tanks",
+   "ignore": "the soldier himself"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/special/laser_3.jpg",
+   "take": "colour of the glow",
+   "ignore": "everything else"
+  }
+ ],
+ "holds": [],
+ "prompt": "Three drawings of ONE hard laser bolt fired by the cannon of the heavy laser trooper, flying to the right, seen exactly from the side, one below the other on a plain pure white background, each centered with white space around it, all three the same length. FIRST picture: the light of his laser, take the exact cyan and ice blue tones, the white hot core, the dark teal ink outline, the flat cartoon steps. Ignore its endless length and its waves. SECOND picture: the whole reference sheet of the heavy laser trooper, take the drawing hand and the glow of his cannon and tanks. Do not draw him. THIRD picture: how he looks from the front with his cannon, only for the colour of the glow. SHAPE: a hard straight spear of light, like a shot from a science fiction blaster in an anime. Long and slim, about six times as long as high. Perfectly straight edges. On the right a sharp pointed tip, the widest place right behind the tip, from there it narrows in a dead straight line to one fine needle point on the left. In the middle a white core that runs as a straight line from the tip to the needle point, around it one step of ice blue, then one step of cyan, then the dark teal ink line. Three or four short straight speed lines, thin like needles, beside the rear half, parallel to the bolt. The three drawings show the same bolt one moment apart: same outline, only the speed lines sit at other places and the white core is a little shorter or longer. Crisp cel shaded cartoon, clean closed ink lines, flat colours. No waves, no flames, no drops, no curls, no water, no fire, no smoke, no soldier, no weapon, no person, no text, no frame, no shadow, no soft blur, no glow on the background."
+}

@@ -1,0 +1,37 @@
+{
+ "scene": "reference sheet: heavy-laser",
+ "purpose": "effect of the two special soldiers in the running game: what comes out of the barrel in the moment of the shot",
+ "method": "new drawing from the soldier's sheet and his approved laser light",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "heavy-laser",
+   "side": "front",
+   "state": ""
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/special/laser-light.jpg",
+   "take": "colours, core, ink outline, licks",
+   "ignore": "its endless length"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/heavy-laser.jpg",
+   "take": "the drawing hand, the glow of cannon and tanks",
+   "ignore": "the soldier himself"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/special/laser_3.jpg",
+   "take": "colour of the glow",
+   "ignore": "everything else"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/docs/art-style.jpg",
+   "take": "how fire is drawn in this game: ink outline, flat steps of cream, yellow and orange",
+   "ignore": "everything else"
+  }
+ ],
+ "holds": [],
+ "prompt": "Four small drawings in two rows of two on a plain pure white background, each alone in its quarter of the picture with white space around it. They are muzzle flashes of a cartoon game: what bursts out of a barrel in the very moment of a shot. TOP LEFT: the flash of the laser cannon of the heavy laser trooper, seen from the side, the barrel would be at the left: a hard star of light with six sharp straight spikes, the longest spike points to the right, white hot middle, one step of ice blue, one step of cyan, dark teal ink outline. TOP RIGHT: the same flash one moment later: smaller, only four thin spikes left, the middle already open. BOTTOM LEFT: the flash of a mortar tube, seen from the side, the tube would be at the bottom: a short pointed tongue of fire that shoots straight up out of one narrow point at the bottom, with two shorter pointed tongues beside it, cream white inside, then yellow, then orange, dark brown red ink outline. BOTTOM RIGHT: the same fire one moment later: thinner, the three tongues torn apart, two small puffs of light grey smoke with ink outline at their feet. FIRST picture: the light of his laser, take the exact cyan and ice blue tones, the ink line, the flat steps. SECOND picture: the whole reference sheet of the heavy laser trooper, take the drawing hand and the small star at his barrel. Do not draw him. THIRD picture: only the colour of the glow. FOURTH picture: how fire is drawn in this game, take its colours, its ink line and its flat steps, nothing else. Crisp cel shaded cartoon, clean closed ink lines, flat colours. No soldier, no weapon, no barrel, no person, no circle, no ring, no text, no frame, no shadow, no soft blur, no glow on the background."
+}
