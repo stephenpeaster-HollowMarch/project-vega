@@ -2131,6 +2131,7 @@ func pose_boss(b:Battle):
  sword.prepare(b)
  if not sword.active(b):
   sword.quad.visible=sword.rehearsing()
+  if sword.body: sword.body.hide()
   sword.edge.visible=sword.rehearsing()
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
  # trench later, but that must never replay the entrance or its impact.
@@ -2200,8 +2201,7 @@ func pose_boss(b:Battle):
   boss.scale=Vector3.ONE*size
   sword.paint.set_shader_parameter("surge",surge)
   sword.show(b,boss.position,BOSS_HEIGHT*size)
-  if not sword.quad.visible: pass
-  else: boss.visible=false
+  if sword.there(): boss.visible=false
   boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
   boss_row=anchor
   boss_focus=on_glass(boss.position+Vector3.UP*size*BOSS_HEIGHT*.60)
@@ -2232,6 +2232,7 @@ func pose_boss(b:Battle):
  boss_focus=on_glass(titan.place_of("Head") if rise<.5 else titan.chest())
 
 const FRONT_ROW:=706.0
+func leader()->Vector3: return (hero if hero.visible else alternate).global_position
 const Sword:=preload("res://stage/sword.gd")
 const Spots:=preload("res://stage/spots.gd")
 var spots:Spots
@@ -2635,7 +2636,7 @@ func sync(b:Battle,x:float,formation):
   for layer in [power.behind,power.before,power.floor_marks]: layer.visible_instance_count=0
  lamps.sync(b,self,her_muzzle(b))
  brass.tick(b.time)
- siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint,barrier.paint]+barrier.steel+([thresher.paint] if thresher else [])+coins.inks()+brass.inks+troops.inks+hornets.inks()+([sword.paint] if sword else []))
+ siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint,barrier.paint]+barrier.steel+([thresher.paint] if thresher else [])+coins.inks()+brass.inks+troops.inks+hornets.inks()+(sword.inks() if sword else []))
  brace_squad(b,t)
  var hole:=world(270,b.WELL_ROW)
  march.set_shader_parameter("well",Vector4(hole.x,5.2,hole.z,preload("res://src/well.gd").opening(b)))

@@ -45,6 +45,17 @@ const TOUCH:=31/RATE # when the blade is really in the ground
 func blow_of(kind:String)->float: return TOUCH if lands and kind=="chop" else BLOW[kind]
 var glance:=0.0 # 0 the camera is with her, 1 halfway to the lane he strikes
 const LUNGE:=.7
+# HE HAS A SOLID BODY once his shield is broken (Stephen, January 1, 185): stands, walks, sweeps, chops and charges are
+# no films any more but the whole of him in movement (body.gd). Rising, the breaking shield and the kneel stay films.
+# OFF until he has seen it and said yes.
+static var solid:=OS.has_environment("SOLID")
+const BODY:=["waitc","chopc","sweepc","chargec"]
+const LONG_RUSH:=.52 # his charge is a run now, not a shove
+var body:RefCounted
+func rush()->float: return LONG_RUSH if solid and bare else RUSH
+var bare:=false # no shield on his arm
+func there()->bool: return quad.visible or body!=null and body.visible()
+func inks()->Array: return [paint]+(body.inks() if body else [])
 const HOP:=.085 # how high he leaps in the lunge, in his heights
 var hop:=0.0
 const LEAP:=.24 # seconds of the lunge that goes with the sweep
@@ -142,7 +153,14 @@ func rehearse(name:String,_b):
   ink.set_shader_parameter("box",Vector4(-.02,0,.04,.04))
  for card in [quad,edge]: card.position=parent.world(270,600)
 
+func make_body():
+ var place:=Node3D.new()
+ parent.add_child(place)
+ body=preload("res://stage/body.gd").new(place,parent.BOSS_HEIGHT,preload("res://stage/body.gd").painted("res://stage/body_skin.jpg"))
+ body.hide()
+
 func drop():
+ if body: body.hide()
  quad.hide()
  edge.hide()
  shown=""
@@ -249,6 +267,7 @@ func plain_choice(b)->Array:
 # How far he leaves his place, and to which side.
 func step(b):
  var cycle=b.special
+ bare=b.warded and b.ward==Battle.Ward.BROKEN
  forward=0
  hop=0
  aside=0
@@ -300,20 +319,29 @@ func step(b):
    # The blade lies over the troops for as long as it is down among them.
    over=0.0 if warn else smoothstep(0,.05,since)*(1-smoothstep(SWING+.25,SWING+.45,since) if not b.keen else 1-smoothstep(BACKS-.15,BACKS+.1,since))
   "charge":
-   aside=lane*(1-smoothstep(RUSH,STAMP,left) if warn else 1-smoothstep(.5,BACK,since))
-   forward=pow(1-clampf(left/RUSH,0,1),1.6)*.94 if warn else .94*(1-smoothstep(.35,BACK,since))
+   aside=lane*(1-smoothstep(rush(),STAMP,left) if warn else 1-smoothstep(.5,BACK,since))
+   forward=pow(1-clampf(left/rush(),0,1),1.6)*.94 if warn else .94*(1-smoothstep(.35,BACK,since))
    if lands:
     # He ploughs on through the front rows before he stops.
-    forward=pow(1-clampf(left/RUSH,0,1),1.6) if warn else lerpf(1.0,1.18,smoothstep(0,.16,since))*(1-smoothstep(.6,BACK+.2,since))
+    forward=pow(1-clampf(left/rush(),0,1),1.6) if warn else lerpf(1.0,1.18,smoothstep(0,.16,since))*(1-smoothstep(.6,BACK+.2,since))
     glance=smoothstep(.85,.35,left) if warn else 1-smoothstep(.75,1.5,since)
 var lane:=0.0
 
 # at: where his feet are. tall: his height in metres.
 func show(b,at:Vector3,tall:float):
  var pick:=choose(b)
- if not players.has(pick[0]): return
  at_feet=at
  tall_now=tall
+ if solid and pick[0] in BODY:
+  if body==null: make_body()
+  quad.hide()
+  edge.hide()
+  shown=""
+  wanted=""
+  body.show(b,at,tall,self,parent.leader())
+  return
+ if body: body.hide()
+ if not players.has(pick[0]): return
  # In slow motion the battle clock hardly moves, the clock of the spots does.
  var frozen:bool=b.time+b.sights==last
  last=b.time+b.sights
@@ -373,7 +401,7 @@ const STAMPS:=2.24 # his foot comes down (main.gd shakes the picture at the same
 # The lunge lands: dust to both sides of his feet, low, never over the legs.
 func lunge_dust(b,_spot):
  var cycle=b.special
- if not b.keen or not cycle or cycle.kind!="sweep" or b.special_on or b.special_at<b.down_at or not quad.visible: return
+ if not b.keen or not cycle or cycle.kind!="sweep" or b.special_on or b.special_at<b.down_at or not there(): return
  var since:float=b.time-b.special_at
  if since<0 or since>HEAVY+(BACKS+.36-HEAVY)/1.8+.8: return
  for k in 12:

@@ -1,0 +1,59 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "surface of the 3D model, seen from directly BELOW, the camera looks straight up at him",
+ "method": "3D photograph of the finished model painted over from the sheet, then laid back on to the model",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/skin/under-3d.jpg",
+   "take": "pose, outline, size, camera, place of every part",
+   "ignore": "its dark and smeared surfaces"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
+   "take": "how he looks",
+   "ignore": "poses, sword, sparks, smoke"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "plates, colours, lines",
+   "ignore": "the pose, the sword, lightning, smoke"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm",
+   "touches": "the round red collar",
+   "points": "forward",
+   "in_front": "nothing",
+   "behind": "the forearm and its red box"
+  }
+ ],
+ "look": [
+  {
+   "what": "whole",
+   "picture": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "view": "art/bosses/dreadnought/skin/under-3d.jpg",
+   "there": [
+    0,
+    0,
+    1,
+    1
+   ]
+  }
+ ],
+ "prompt": "Repaint the FIRST picture. The FIRST picture is a photograph of a 3D model of a red war robot, seen from directly BELOW, the camera looks straight up at him. It decides the pose, the outline, the size, the camera and where every part is. Keep every part exactly where it is, edge on edge, at the same size, on the same plain flat grey background. Nothing is moved, turned, added to the outline or taken away. He has exactly TWO horns and ONE cannon with ONE round mouth.\n\nSome of its surfaces are already painted well, keep those. Many surfaces that face down are only dark or smeared blotches: paint them anew as clean armour, the way the SECOND picture, his complete approved reference sheet, and the THIRD picture, his approved front view, would look from there: deep red armour plates with clean dark ink lines, panel lines, rivets and a few scratches, black grey steel joints with pistons and rings between them.\n\nSeen from below: the soles of both feet are flat dark grey steel with simple grooves. Between them the underside of the red hip plate, the dark steel belly and the tip of the yellow chevrons. At the RIGHT of the picture the underside of the cannon arm: the round red collar, the red box, and the one grey gatling cannon as a clean bundle of round grey pipes with its round mouth at the top. At the LEFT of the picture the underside of the short arm, which ends exactly as in the FIRST picture, nothing is added to it.\n\nCrisp hand-drawn cartoon, flat steps of colour, exactly the same hand, colours and thickness of line as on the sheet. Even, soft light from all sides, so that every plate shows its own true colour, the undersides are NOT darker than the rest: no cast shadows, no strong highlights, no glow on the surroundings, no smoke, no sparks, no lightning, no sword. No text."
+}

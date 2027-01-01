@@ -1,7 +1,7 @@
 extends SceneTree
 # Photographs boss 1 in his rest pose, flat light, straight from six sides and two from above. Each photo is painted over sharply
 # from the approved sheet and then laid back on to the body (bake.py). Run with OUT=<folder> in a stage that has the models.
-const SIDES:={"front":[0,0],"back":[180,0],"left":[90,0],"right":[-90,0],"front_up":[0,42],"back_up":[180,42]}
+const SIDES:={"front":[0,0],"back":[180,0],"left":[90,0],"right":[-90,0],"front_up":[0,42],"back_up":[180,42],"front_down":[0,-40],"under":[0,-82]}
 func _init(): call_deferred("run")
 func run():
  var world:=Node3D.new(); root.add_child(world)
