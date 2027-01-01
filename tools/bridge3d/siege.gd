@@ -488,16 +488,16 @@ func gather(b:Battle,eye:Vector3,grown:float,f:float,gone:float,left:float):
  var hush:=1-smoothstep(.10,.20,left) # the held breath before the blow
  var full:=f*f*(1-.75*hush)
  var throb:=1+(.14*sin(gone*lerpf(9,46,f)) if not plasma else 0.0)
- for k in 34 if not plasma else 22:
+ for k in 34 if not plasma else 30:
   var pace:=lerpf(.7,2.1,f)
   var life:=fposmod(gone*pace+k*(.61803 if not plasma else .75488),1.0) # plasma: from every side at once, not in a spiral
   var way:=Vector2.from_angle(k*2.39996)
-  if plasma and way.y<-.22: way=Vector2(signf(way.x)*.975,-.22) # none of them comes up through the road
   var far:=grown*(8.5+4.0*absf(sin(k*7.3)))*pow(1-life,1.6)
+  if plasma and way.y<0: far=minf(far,(eye.y-1.6)/(-way.y*.75)) # none of them comes up through the road
   var at:=eye+Vector3(way.x*far,way.y*far*.75,.4)
   var strong:=smoothstep(.0,.25,life)*smoothstep(0,.18,f)*(1-hush)
   # Drawn out along the way in, like a streak.
-  needle(at,-way,grown*(.34 if not plasma else .50),grown*(lerpf(1.0,3.0,1-life) if not plasma else lerpf(1.0,1.9,1-life)),Color(1,lerpf(.25,.62,life),lerpf(.12,.30,life),strong))
+  needle(at,-way,grown*(.34 if not plasma else .36),grown*(lerpf(1.0,3.0,1-life) if not plasma else lerpf(.8,1.5,1-life)),Color(1,lerpf(.25,.62,life),lerpf(.12,.30,life),strong))
  # Rings close in on the visor, one for each pulse of the sound.
  for beat in PULSES:
   var age:float=beat-left
@@ -530,7 +530,7 @@ func stroke(from:Vector3,to:Vector3,wide:float,splash:float):
  var slant:=clampf(right.dot(UP)/maxf(way.dot(UP),.05),-1.6,1.6)
  if splash>0: stand(to+UP*wide*splash*.03,wide*1.62*splash,wide*.56*splash,0,Color(-1,7,.45,1),Color.WHITE)
  var low_end:=to-way*(absf(slant)+.2)*wide*.5
- place(Basis(right*wide,from-low_end,LENS),(from+low_end)*.5,Color(-1,9,from.distance_to(low_end)/(wide*2.4),slant),Color.WHITE)
+ place(Basis(right*wide,from-low_end,LENS),(from+low_end)*.5,Color(-1,9,from.distance_to(low_end)/(wide*2.4),slant),Color(1.0 if wide<1.6 else 0.0,1,1,1))
 # A beam that has just ended thins out instead of vanishing: from, to, width, when.
 var ended:=[]
 const THIN:=.17

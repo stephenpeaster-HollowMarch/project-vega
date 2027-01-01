@@ -144,10 +144,12 @@ void fragment() {
    c = mix(c, vec3(1.0, 0.74, 0.28), smoothstep(0.33 - v, 0.33 + v, inner) * smoothstep(0.19, 0.22, deep));
    c = mix(c, vec3(1.0, 0.97, 0.87), smoothstep(0.47 - v, 0.47 + v, inner + flare * 0.1) * smoothstep(0.19, 0.22, deep));
    float r = max(fwidth(down), 0.01);
-   // Towards the road the same steps once more: yellow, orange, red.
-   c = mix(vec3(1.0, 0.74, 0.28), c, smoothstep(0.34 - r, 0.34 + r, down + (1.0 - smoothstep(0.33, 0.36, inner))));
-   c = mix(vec3(1.0, 0.42, 0.08), c, smoothstep(0.20 - r, 0.20 + r, down));
-   c = mix(vec3(0.90, 0.10, 0.04), c, smoothstep(0.07 - r, 0.07 + r, down));
+   // A thin beam closes on the road with the same steps once more. A broad one runs into the bright heart of its splash.
+   if (tint.r > 0.5) {
+     c = mix(vec3(1.0, 0.74, 0.28), c, smoothstep(0.34 - r, 0.34 + r, down + (1.0 - smoothstep(0.33, 0.36, inner))));
+     c = mix(vec3(1.0, 0.42, 0.08), c, smoothstep(0.20 - r, 0.20 + r, down));
+     c = mix(vec3(0.90, 0.10, 0.04), c, smoothstep(0.07 - r, 0.07 + r, down));
+   }
    ALBEDO = c;
    ALPHA = smoothstep(-w, w, in_it) * smoothstep(-r, r, down) * tint.a;
   } else if (plasma > 0.5 && cut.y > 6.5 && cut.y < 7.5) {
