@@ -641,7 +641,7 @@ func get_up():
   battlefield.rejoiced=-1.0
   battlefield.eager=true
   var many:int=mini(b.recruits,battlefield.ALLIES_SHOWN)
-  for i in many: battlefield.rising[i]=b.time+battlefield.lingered+LIES+gets_up()+THERE-battlefield.COMES-.20*(1-i/float(many)) # the last one is there when she stands
+  for i in many: battlefield.rising[i]=b.time+battlefield.lingered+LIES+gets_up()+THERE-battlefield.COMES-.10*(1-i/float(many)) # the last one is there when she stands
   battlefield.squad_seen=b.recruits
   battlefield.fallen.clear()
   battlefield.wrecks.settle()
@@ -750,7 +750,7 @@ func wake():
  woke_us=Time.get_ticks_usec()
 func note_work(): busy_us=Time.get_ticks_usec()-woke_us if woke_us>0 else 0
 
-var piece_wait:=0.0
+var piece_wait:=.30 # the first piece at once
 func _process(_dt):
  fetch_stage()
  if paused: still.queue_redraw()
@@ -782,6 +782,8 @@ func _process(_dt):
  # Her countdown waits while a comment is being written.
  arcade.set_process(not feedback.modal.visible and not feedback.capturing)
  sound.hall=arcade.show in [arcade.Show.MENU,arcade.Show.BOARD,arcade.Show.CONTINUE]
+ # The first sound of every run is ready before anybody can press anything.
+ if in_3d() and not sound.streams.has("ui_move"): sound.sample("ui_move")
  # While the cabinet stands still, Vega's pictures come in one by one, and then the world around the gate.
  if arcade.show==arcade.Show.MENU and arcade.press_at<0 and in_3d():
   piece_wait+=_dt

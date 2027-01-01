@@ -1227,6 +1227,7 @@ func get_up():
  shielded=true
  spared_until=time+SPARED
  crowded=true
+ flash=0.0
  if ward==Ward.SIGHTS:
   ward=Ward.UP
   keep_ward()
@@ -1236,7 +1237,7 @@ func get_up():
   strike_left=0
   lull=maxf(lull,SPARED*.6)
 
-# In the first moment of the battle that goes on, not before: until she stands, they stand as well.
+# With her first shot when the battle goes on, not before: until she stands, they stand as well.
 var crowded:=false
 func make_room():
  crowded=false
@@ -1799,7 +1800,8 @@ func tick(dt: float):
  opened=false
  casualties=0
  wounds=0
- if crowded: make_room()
+ # Her first shot clears the front, or else half a second: nobody bursts before somebody has fired.
+ if crowded and (flash>0 or time>=spared_until-SPARED+.5): make_room()
  if shielded and time>=spared_until and (recruits>=SQUAD_BACK or not unbeaten): shielded=false
  if warded and swords():
   tick_ward(dt)

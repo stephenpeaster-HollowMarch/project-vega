@@ -768,10 +768,14 @@ func still_world():
  world_ink=null
 var painted:ShaderMaterial
 var woke_at:=-1000
+var woke_frame:=-100
+const WAKE_FRAMES:=5
 const WAKES:=180 # milliseconds between two sheets: whoever starts at once plays while they come
 func wake_world():
- if woken>WORLD.size() or Time.get_ticks_msec()-woke_at<WAKES: return
+ # By time and by pictures: a slow device would otherwise find the time up in every picture and take all of it at once (Codex, 931).
+ if woken>WORLD.size() or Time.get_ticks_msec()-woke_at<WAKES or Engine.get_process_frames()-woke_frame<WAKE_FRAMES: return
  woke_at=Time.get_ticks_msec()
+ woke_frame=Engine.get_process_frames()
  if not world_ink:
   world_ink=ShaderMaterial.new()
   world_ink.shader=load("res://stage/world.gdshader")
