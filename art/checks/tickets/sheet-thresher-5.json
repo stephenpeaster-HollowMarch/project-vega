@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: thresher",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one wrong part corrected, the middle pipe, with the pipes of the approved design enlarged",
+ "tries": 2,
+ "subjects": [
+  {
+   "who": "thresher",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/thresher.jpg",
+   "take": "everything except the middle pipe",
+   "ignore": "the middle pipe"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/thresher/ref-pipes.jpg",
+   "take": "how the middle pipe is built, from the front, the side and the back",
+   "ignore": "the look of a 3D model"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture, a character reference sheet, exactly as it is: every drawing, every position, every size, every line, every colour, the light background. Correct ONE part only, in every drawing where it is seen: the MIDDLE one of the three brown pipes behind his head.\n\nThe SECOND picture shows the three pipes on the approved design, enlarged: from the front, from the side, from the back. The two outer pipes are open chimneys and are right in the FIRST picture, leave them as they are. The middle pipe is different: it has NO opening and no glow. It is a closed loop of brown pipe. It comes up behind his head, bends backward in a round arch, and runs down again into the iron block on his back.\n\nIn the first large figure and the three heads, from the front: only the round brown crown of the arch is seen above the middle of his helmet, a low dome, half as high as the outer pipes, closed, no open end.\nIn the second large figure, three-quarters from the front: the same low round crown behind the helmet.\nIn the third large figure, from the side: behind the outer pipe the arch is seen from its side, a round brown hook that bends backward and comes down into his back, with the light background seen through the loop.\nIn the fourth and the fifth large figure, from behind: the arch comes toward us over the iron block and runs straight down the middle of it, a smooth brown pipe with a round top, its lower end goes into the block. No opening, no orange light on it.\nIn the close-up of his head: the same low round crown behind the helmet.\n\nLook out in the third large figure, from the side: the red handle at his waist, a long narrow loop, sticks out far to the left behind his arm. It stays exactly as long and as it is in the FIRST picture.\n\nEverything else stays untouched. No writing."
+}
