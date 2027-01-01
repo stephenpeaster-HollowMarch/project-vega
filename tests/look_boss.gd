@@ -39,7 +39,7 @@ func run():
   # A busy computer puts several ticks into one picture, then everything may go that much further.
   var many:=maxf(1.0,(b.time-before)*60)
   var body=scene.sword.body
-  if body==null or not body.visible() or not body.shown():
+  if body==null or not body.visible() or not body.shown() or b.beaten_back(): # thrown back by his own shield he may slide
    was={}
    continue
   var tall:float=scene.BOSS_HEIGHT
@@ -55,7 +55,9 @@ func run():
   if was.size()>0:
    seen+=1
    var gone:float=now.at.distance_to(was.at)/tall
-   if gone>.10*many: note("he jumps",at+" by %.0f %% of his height"%(gone*100))
+   # In the air he may go as far as he wants: both feet are off the road (his hop, the leap back). On his feet he stays on them.
+   var flies:bool=scene.sword.hop+body.skips>.004 or body.carried!=Vector3.ZERO
+   if gone>(.27 if body.begun else .10)*many and (not flies or body.begun): note("he jumps",at+" by %.0f %% of his height"%(gone*100))
    for side in ["Left","Right"]:
     var still:bool=absf(now[side].y-was[side].y)<.002*tall and now[side].y-now.low<.02*tall
     var slid:float=Vector2(now[side].x-was[side].x,now[side].z-was[side].z).length()/tall

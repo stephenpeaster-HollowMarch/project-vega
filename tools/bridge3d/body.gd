@@ -332,7 +332,8 @@ func due_picture(b)->float:
   if not warn: return -1.0
   serial=c.serial
   broad=c.kind=="chop"
-  keys=charge(c.ticks_left) if c.kind=="charge" else longest_of(c.kind)
+  runs=c.kind=="charge" and c.ticks_left>=RUNUP
+  keys=charge(c.ticks_left,runs) if c.kind=="charge" else longest_of(c.kind)
   strikes=strikes_at(keys,4) if c.kind=="charge" else {"sweep":50.0,"chop":56.0}[c.kind]
  if measured!=serial:
   # Measured once for this blow: where the point of the blade (or his front foot) is when it strikes.
@@ -400,6 +401,79 @@ func set_feet(dt:float,tall:float,free:bool,quick:bool):
   var off:Vector3=(stood[side]-here)/parent.scale.x
   stride[side]=Vector3(off.x,high*(.22 if quick else .20),off.z)
 
+# HE RUNS, HE DOES NOT GLIDE (found by tests/look_boss.gd, January 1). He had room for one step, pretended three and ran on the
+# spot. With a long warning he leaps back first and comes in three strides, with a short one he lunges off his back leg. The foot
+# that carries him stays on its spot of the road, the other one goes to where he will be.
+const RUNUP:=72 # ticks of warning that are enough for the leap back
+const COILED:=31.0 # pictures before the blow: from here the strides have the say
+var runs:=false
+var begun:=false
+var start_z:=0.0
+var spots:={} # where each foot stands on the road
+var lifts:={} # where it left the road
+var steps_done:=[] # 0 to come, 1 in the air, 2 on the road
+# foot, leaves the road, comes down (pictures before the blow), and where beside him it comes down, in lengths of his leg
+const STRIDES:=[["Left",-28.0,-16.0,Vector3(-.02,0,.42)],["Right",-18.0,-6.0,Vector3(-.10,0,.40)],["Left",-8.0,0.0,Vector3(-.02,0,.74)],["Right",-3.0,5.0,Vector3(-.18,0,-.24)]]
+const LUNGES:=[["Left",-15.0,0.0,Vector3(-.02,0,.74)],["Right",-8.0,4.0,Vector3(-.18,0,-.24)]]
+func way_in(before:float)->float:
+ return lerpf(start_z,edge-reaches*parent.scale.x,pow(clampf(1+before/(30.0 if runs else 17.0),0,1),1.35))
+func set_off():
+ begun=true
+ start_z=parent.position.z
+ for side in ["Left","Right"]: spots[side]=parent.position+(pose_now[side.to_lower()]*leg+Vector3(stride[side].x,0,stride[side].z))*parent.scale.x
+ steps_done=[0,0,0,0]
+ moved=Vector3(0,0,-.8) # from here way_in says where he is
+ shift_to=moved
+ shift_far=0.0
+# What the strides make of his pose: chest and arms swing with the foot that is in front, and both feet are where they stand.
+func strides(before:float)->Dictionary:
+ var size:float=leg*parent.scale.x
+ var o:Dictionary
+ if before>=0: o=keys[-4][0].duplicate()
+ elif runs:
+  var front:=smoothstep(-28,-16,before)-2*smoothstep(-16,-6,before) # 1: the left foot, -1: the right foot
+  o=mix(mix(keys[-7][0],mix(keys[-6][0],keys[-5][0],{"all":.5+.5*front}),{"all":smoothstep(-30,-22,before)}),keys[-4][0],{"all":smoothstep(-7,0,before)})
+ else: o=mix(mix(keys[-8][0],keys[-7][0],{"all":smoothstep(-17,-9,before)}),keys[-4][0],{"all":smoothstep(-10,0,before)})
+ var up:={"Left":0.0,"Right":0.0}
+ var plan:Array=STRIDES if runs else LUNGES
+ for k in plan.size():
+  var step:Array=plan[k]
+  var side:String=step[0]
+  if before<step[1] or steps_done[k]==2: continue
+  if steps_done[k]==0:
+   steps_done[k]=1
+   lifts[side]=spots[side]
+  var u:=clampf((before-step[1])/(step[2]-step[1]),0,1)
+  spots[side]=lifts[side].lerp(Vector3(parent.position.x,parent.position.y,way_in(step[2]))+step[3]*size,smoothstep(0,1,u))
+  up[side]=sin(PI*u)
+  if u>=1: steps_done[k]=2
+ for side in up:
+  var off:Vector3=(spots[side]-parent.position)/size
+  o[side.to_lower()]=Vector3(off.x,0,off.z)
+  o[side.to_lower()+"_up"]=(.34 if runs else .24)*up[side]
+ o.hips=o.hips+Vector3.UP*.30*minf(up.Left,up.Right) # for a moment nothing carries him
+ return o
+
+# A new attack may begin while he is still in the air from the last one. He finishes his leap first: what is left of it is
+# carried over and runs out, instead of standing him on the road in one picture (found by tests/look_boss.gd, January 1).
+const CARRIES:=.20
+var carried:=Vector3.ZERO
+var carried_at:=-9.0
+var stood_at:=Vector3.ZERO
+var move_was:=""
+func carry_over(now:float,move:String,fresh:bool,tall:float):
+ if fresh: carried=Vector3.ZERO
+ elif move!=move_was:
+  var gap:Vector3=stood_at-parent.position
+  if gap.length()>.06*tall:
+   carried=gap
+   carried_at=now
+ move_was=move
+ var left:=clampf(1-(now-carried_at)/CARRIES,0,1)
+ parent.position+=Vector3(carried.x*left*left*(3-2*left),carried.y*(1-(1-left)*(1-left)),carried.z*left*left*(3-2*left))
+ stood_at=parent.position
+ if left==0: carried=Vector3.ZERO
+
 func show(b,at:Vector3,tall:float,sword,her:Vector3):
  scene=sword.parent
  parent.show()
@@ -409,13 +483,13 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  var frame:=due_picture(b)
  var kind:String="" if frame<0 else "kneel" if kneels else str(b.special.kind)
  # Each movement wants its own room: a step back for the long blade, or a little aside.
- var goal:Vector3={"sweep":Vector3(-.10,0,0),"chop":Vector3(lands_at,0,-1.15),"charge":Vector3(0,0,-.8)}.get(kind,Vector3.ZERO)
+ var goal:Vector3={"sweep":Vector3(-.10,0,0),"chop":Vector3(lands_at,0,-1.15),"charge":Vector3(0,0,-1.5*leg*tall/high if runs and not begun and frame<strikes-COILED else -.8)}.get(kind,Vector3.ZERO)
  if frame>=0 and frame>length(keys)-26: goal=Vector3.ZERO
  if fresh or goal.distance_to(shift_to)>.01:
   shift_to=goal
   shift_far=0.0 if fresh else goal.distance_to(moved)
- moved=goal if fresh else moved.move_toward(goal,dt*(5.2 if shift_far>.6 else 3.4))
- skips=.075*sin(PI*clampf(1-moved.distance_to(goal)/shift_far,0,1)) if shift_far>.6 else 0.0
+ moved=goal if fresh else moved.move_toward(goal,dt*(maxf(5.2,shift_far/.34) if shift_far>.6 else 3.4))
+ skips=(.075+.10*clampf((shift_far-3)/7,0,1))*sin(PI*clampf(1-moved.distance_to(goal)/shift_far,0,1)) if shift_far>.6 else 0.0
  var lean_in:=Vector3.ZERO
  if kind=="charge": lean_in.x=-sword.aside+sword.lane*1.30*clampf(sword.forward/.94,0,1)
  parent.scale=Vector3.ONE*tall/high
@@ -426,8 +500,13 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  # down before hers, and the blow of the chop is seen on the road and not under the buttons.
  var excess:=0.0
  if kind in ["sweep","chop","charge"]: excess=maxf(0,parent.position.z+reaches*parent.scale.x-edge)
- held_back=excess if fresh else move_toward(held_back,excess,dt*60)
+ var move:=kind+str(serial if frame>=0 else -1)
+ held_back=excess if fresh or move!=move_was else move_toward(held_back,excess,dt*60)
  parent.position.z-=held_back
+ if kind!="charge" or frame<strikes-COILED or frame>=strikes+5 or fresh: begun=false
+ elif not begun and not pose_now.is_empty(): set_off()
+ if begun and frame<strikes: parent.position.z=way_in(frame-strikes)
+ carry_over(b.time,move,fresh,tall)
  if fresh:
   place_was=parent.position
   pose_now={}
@@ -443,8 +522,8 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
   for side in stood:
    stood[side]=parent.position
    goes[side]=1.0
- var rushing:bool=kind=="charge" and absf(frame-strikes)<34 and frame<strikes+8
- set_feet(dt,tall,rushing or kneels or sword.hop+skips>.004,frame>=0)
+ var rushing:bool=kind=="charge" and frame>strikes-34 and frame<strikes+5
+ set_feet(dt,tall,rushing or kneels or sword.hop+skips>.004 or carried.y>.02*tall and b.time<carried_at+CARRIES,frame>=0)
  # A new movement, or none any more: out of the pose that is on screen now.
  var starts:bool=(frame>=0)!=(shown_at>=0) or frame>=0 and frame<shown_at-1
  if starts and not pose_now.is_empty():
@@ -472,6 +551,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  for k in range(1,passes+1):
   var part:=k/float(passes)
   var want:Dictionary=at_picture(lerpf(shown_at,frame,part) if passes>1 else frame,still)
+  if begun: want=strides(frame-strikes)
   if frame>=0: want=mix(want,still,{"all":smoothstep(length(keys)-34,length(keys)-12,frame)})
   pose_now=mix(pose_was,want,{"all":smoothstep(0,1,blend)}) if blend<1 else want
   pose_now=leap(pose_now,sword,frame,b.time-dt*(1-part))
@@ -745,7 +825,7 @@ static func chop()->Array:
  return [[k0,0,"",0],[k1,11,"out",0],[k2,14,"both",17],[k3,6,"in",0],[k4,4,"",0],[k5,4,"",5],[k6,6,"out",8],[pull,12,"both",2],[free,9,"both",0],[k8,16,"both",0],[k0,18,"both",0]]
 # THE CHARGE: a bull. Horns down, face to us, arms laid back like wings. He paws the road, coils, three huge strides, rams
 # through them and throws his head up. (First try: shoulder first. From the front that was a heap without a face.)
-static func charge(warning:=86)->Array:
+static func charge(warning:=86,leaps:=false)->Array:
  var k0:=STANCE
  var k1:=with(k0,{"hips":Vector3(-.05,-.26,-.06),"lean":14.0,"bow":36.0,"nod":12.0,"left":Vector3(.10,0,.26),"right":Vector3(-.12,0,-.18),"left_yaw":12.0,"right_yaw":-22.0,
   "arm":Vector3(-.90,-.42,.02),"fore":Vector3(-.88,.38,.28),"gun_arm":Vector3(.52,-.82,-.18),"gun_fore":Vector3(-.34,-.56,.75)})
@@ -768,10 +848,13 @@ static func charge(warning:=86)->Array:
   "arm":Vector3(-.92,-.34,.06),"fore":Vector3(-.80,.34,.44),"gun_arm":Vector3(.74,-.66,-.04),"gun_fore":Vector3(-.10,-.52,.85)})
  var k10:=with(k0,{"hips":Vector3(.0,-.24,.14),"lean":12.0,"bow":24.0,"nod":8.0,"left":Vector3(.26,0,.42),"right":Vector3(-.24,0,-.18),"arm":Vector3(-.74,-.60,.30),"fore":Vector3(-.62,-.66,.42),"gun_arm":Vector3(.74,-.62,.24),"gun_fore":Vector3(.30,-.56,.77)})
  # As much run-up as the warning leaves: twice over the road, once, or straight down into the crouch. The rest is stillness.
+ var leap:=12 if leaps else 0 # first he is in the air
+ warning-=leap
  var scrapes:=2 if warning>=94 else 1 if warning>=72 else 0
  var keys:=[[k0,0,"",0],[k1,9,"out",0]]
+ if leaps: keys.insert(1,[k0,leap,"both",0])
  for i in scrapes: keys.append_array([[k2,7,"in",0],[k3,7,"out",1]])
- keys.append([k4,8,"out",maxi(3,warning-9-15*scrapes-8-31)])
+ keys.append([k4,9,"out",maxi(3,warning-9-15*scrapes-9-31)])
  keys.append_array([[k5,7,"in",0],[k6,9,"",0],[k7,9,"",0],[k8,6,"in",4],[k9,13,"both",9],[k10,20,"both",0],[k0,22,"both",0]])
  return keys
 # The picture in which a move strikes: the end of the way to its pose number so many from the end.
@@ -800,7 +883,7 @@ static func at_(keys:Array,frame:float)->Dictionary:
    if k[1]>=9:
     for side in ["left","right"]:
      var far:float=((k[0][side] as Vector3)-(a[side] as Vector3)).length()
-     if far<.13 or a[side+"_up"]>.03 or k[0][side+"_up"]>.03: continue
+     if far<.035 or a[side+"_up"]>.03 or k[0][side+"_up"]>.03: continue
      var w:float=clampf(u/.52,0,1) if side=="left" else clampf((u-.46)/.54,0,1)
      out_[side]=(a[side] as Vector3).lerp(k[0][side],smoothstep(0,1,w))
      out_[side+"_up"]=minf(.24,.05+far*.6)*sin(PI*w)
