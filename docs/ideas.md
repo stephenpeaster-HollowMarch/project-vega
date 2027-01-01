@@ -43,3 +43,5 @@ you, and growing is something you see.
 - The Dreadnought's body turns along with the sweep (chest, hips, knees). Today only shoulder and sword arm move. Three short films, about $1.05.
 - The kneeling drawing once more without the second dark red block behind the shin, which one reviewer took for a third foot. One picture and two films, about $0.80.
 
+
+- **Vega's fall and getting up, drawn richer** (seen by a reviewer, January 1): her fall at the end of a run has only twelve drawings, in the close-up a strip of bright ground lies between body and shadow, and her second leg is only a boot behind the knee. Getting up after CONTINUE shows the same drawings the other way round. New: one film from standing to lying and one from lying to standing, drawn from her sheet, about 24 drawings each (about $2).

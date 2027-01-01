@@ -628,6 +628,7 @@ func get_up():
   battlefield.wrecks.settle()
  # Shots, flashes and the "-1 LIFE" of the last blow do not hang in the air while she gets up.
  knock.reset()
+ embers.clear()
  reactions=Reactions.new()
  reactions.gunfire.embers=embers
  reactions.gunfire.density=quality.sparks()

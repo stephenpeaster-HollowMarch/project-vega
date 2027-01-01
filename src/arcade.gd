@@ -1287,12 +1287,12 @@ func scene_words():
   # It swells and shrinks slowly, asking.
   var swell:=1+.05*sin(clock*3.4)
   var hue:=Color("7ff6ff").lerp(Color.WHITE,.35+.35*sin(clock*3.4))
-  text(Vector2(166,70-19*swell),"CONTINUE?",38*swell,Color(hue,1-gone))
+  text(Vector2(166,80-19*swell),"CONTINUE?",38*swell,Color(hue,1-gone))
   var n:=number() if coin_at<0 else held_at
-  var lit:=.45 if coin_at>=0 else .75+.25*pow(maxf(0,1-beat),2)
+  var lit:=.80 if coin_at>=0 else .75+.25*pow(maxf(0,1-beat),2)
   # Before he counts the ten flashes, like a machine that still waits for you.
-  if n==10 and coin_at<0: lit=1.0 if fmod(maxf(0,age-BACK),.62)<.40 else .10
-  digit(str(n),Vector2(346,74),lit*(1-gone),(.23 if n==10 else .32)*(1.0 if coin_at>=0 or n==10 else 1+.14*pow(maxf(0,1-beat),6)))
+  if n==10 and coin_at<0: lit=1.0 if fmod(maxf(0,age-BACK),.62)<.40 else .34
+  digit(str(n),Vector2(352,84),lit*(1-gone),(.23 if n==10 else .32)*(1.0 if coin_at>=0 or n==10 else 1+.14*pow(maxf(0,1-beat),6)))
  # What it costs, seen before she pays and counted down when she does (Stephen, January 1).
  if act!=Act.SULK and age>=BACK and score>0:
   var took:=smoothstep(.15,1.05,age-act_at) if act==Act.RISE else 0.0
@@ -1304,7 +1304,7 @@ func scene_words():
    text(Vector2(30+word.length()*17.6+12,19),"> %d"%(score/2),22,Color("ff5a78"),0)
  if act==Act.RISE: return
  for i in 10: pen.draw_rect(Rect2(0,396+i*16,416,17),dark(.72*smoothstep(0,6,i)))
- if act==Act.PANT and fmod(clock,1.0)<.62: text(Vector2(208,402),"PRESS START" if paid() else "INSERT COIN",32,Color("8ffcff") if not paid() else Color("a8ff9a"))
+ if act==Act.PANT and fmod(clock,1.0)<.62: text(Vector2(208,394),"PRESS START" if paid() else "INSERT COIN",32,Color("8ffcff") if not paid() else Color("a8ff9a"))
  draw_buttons()
 
 func digit(n:String,at:Vector2,bright:float,grow:float):

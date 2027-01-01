@@ -1217,6 +1217,20 @@ func get_up():
  recruits=mini(cap(),maxi(recruits,HELP))
  shielded=true
  spared_until=time+SPARED
+ crowded=true
+ if ward==Ward.SIGHTS:
+  ward=Ward.UP
+  keep_ward()
+ if boss>0:
+  special_on=false
+  coming=false
+  strike_left=0
+  lull=maxf(lull,SPARED*.6)
+
+# In the first moment of the battle that goes on, not before: until she stands, they stand as well.
+var crowded:=false
+func make_room():
+ crowded=false
  var taken:=0
  for i in range(head,threats.size()):
   if threats[i]<LINE-ELBOW_ROOM: break
@@ -1232,14 +1246,6 @@ func get_up():
  kills+=taken
  kills_banked+=taken
  close_gaps()
- if ward==Ward.SIGHTS:
-  ward=Ward.UP
-  keep_ward()
- if boss>0:
-  special_on=false
-  coming=false
-  strike_left=0
-  lull=maxf(lull,SPARED*.6)
 
 func wound():
  if result!="" or wounds>0 or shielded: return
@@ -1784,6 +1790,7 @@ func tick(dt: float):
  opened=false
  casualties=0
  wounds=0
+ if crowded: make_room()
  if shielded and time>=spared_until and (recruits>=SQUAD_BACK or not unbeaten): shielded=false
  if warded and swords():
   tick_ward(dt)
