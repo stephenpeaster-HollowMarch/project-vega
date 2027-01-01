@@ -11,6 +11,16 @@ FREE = r'^/api/(chat|tokens?|user|music|sound|tts|text-to-speech|transcri|3d|ima
 class No(Exception): pass
 def say_no(why):
     print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny', 'permissionDecisionReason': why}})); sys.exit(0)
+def exact_film(t):
+    """Stephen's one exception to the sheet (December 31, 10:14 PM, pop-up: "Yes, exact pictures"): a film of a move in the
+    game with its exact first and last picture. Only those two, and each is a picture out of the game or was drawn with the sheet."""
+    refs = t.get('refs') or []
+    if t.get('purpose') != 'film of a move in the game' or len(refs) != 2: return False
+    for r in refs:
+        by = str(r.get('made_by', ''))
+        if by == 'the game': continue
+        if not by or not os.path.exists(at('tickets', by + '.json')) or not any('sheet' in x.get('file', '') for x in load('tickets', by + '.json').get('refs') or []): return False
+    return True
 def ticket_faults(t):
     """What is wrong with a ticket, before a single picture is paid for."""
     book, story, bad = load('passports.json'), load('story.json'), []
@@ -25,14 +35,15 @@ def ticket_faults(t):
         if not p: bad.append('no passport ' + name); continue
         view = (p.get('views') or {}).get(s.get('side')); sheet = p.get('sheet') or ''
         # Stephen, December 31: "you should always reference its full reference materials, including its entire reference sheet. Every single time."
-        if t.get('purpose') != 'reference' and name != 'lettering':
+        exact = exact_film(t)
+        if t.get('purpose') != 'reference' and name != 'lettering' and not exact:
             if not sheet: bad.append('NO REFERENCE SHEET of %s. Stop, make it first' % name)
             elif not any(sheet in r.get('file', '') or 'art/sheets/%s.jpg' % name in r.get('file', '') for r in refs): bad.append('the whole reference sheet of %s (%s) is not among the refs' % (name, sheet))
         if t.get('purpose') == 'reference':
             if len(str(t.get('his_yes', ''))) < 2: bad.append('a new reference needs his yes, in his words')
         elif not p.get('approved') is True: bad.append(name + ' is not approved (approved must be exactly true)')
         elif not view: bad.append('NO APPROVED VIEW of %s from "%s". Stop, make that reference first' % (name, s.get('side')))
-        elif not any(view in r.get('file', '') for r in refs): bad.append('the approved view %s is not among the refs' % view)
+        elif not exact and not any(view in r.get('file', '') for r in refs): bad.append('the approved view %s is not among the refs' % view)
     for i, r in enumerate(refs, 1):
         for k in ('file', 'take', 'ignore'):
             if not r.get(k): bad.append('ref %d has no "%s" (what to take from it, what to ignore, or "nothing")' % (i, k))
