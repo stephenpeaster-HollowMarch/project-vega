@@ -305,7 +305,7 @@ func smoke(b:Battle,_spot):
   if u>=1:
    # It bursts on the road, flat at its foot, each a little different in size and time.
    var late:float=age-Heavies.FLIGHT+.02-.05*(shell[4]%2)
-   if late>=0: scene.siege.blast(to+Vector3.UP*.1,(7.0 if shell[6]<2 else 5.0)*(1.0-.16*(shell[4]%2)),late*1.25,shell[4]%2==1,true)
+   if late>=0: scene.siege.blast(to+Vector3.UP*.1,(10.0 if shell[6]<2 else 6.5)*(1.0-.16*(shell[4]%2)),late*1.25,shell[4]%2==1,true)
   # its shadow runs over the road below it and gathers where it will come down
   if u<1:
    var ground:=from.lerp(to,u)
