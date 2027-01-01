@@ -48,6 +48,7 @@ void vertex() {
  // Running or firing, nothing in between: with half a value the picture slid through its frame and cut him in two.
  float row = friendly ? step(0.5, INSTANCE_CUSTOM.x) : 0.0;
  joy = 0.0;
+ float big = 1.0;
  if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) {
   if (glee_end < 3.0) {
    // She is back on her feet (Stephen, January 1, 191): out of the run into one movement of 24 drawings. He stands, pumps his
@@ -59,6 +60,7 @@ void vertex() {
     bool armed = since > PUMPS;
     row = armed ? 2.0 : 3.0 + floor(drawing / 8.0);
     frame = armed ? 3.0 : mod(drawing, 8.0);
+    big = armed ? 1.0 : 1.0 / 0.82; // drawn smaller in its cell, so the raised rifle has room
    }
   } else {
    // He starts with his arms down and stops with his arms down, after whole rounds, each at his own pace.
@@ -78,16 +80,16 @@ void vertex() {
  if (friendly && joy < 0.5) UV = vec2((UV.x + frame) / 8.0, (UV.y + row + 2.0 * sort_of) / 6.0);
  else UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) / 6.0 : UV.y);
  // Face the camera's fixed pitch. The sheets keep 9.4% below the soles.
- float h = VERTEX.y - 0.094;
+ float h = (VERTEX.y - 0.094) * big;
  shade = UV2.x;
  rise = h;
  if (friendly) h -= recoil * 0.012 * (1.0 - row) * (1.0 - joy);
- VERTEX = vec3(VERTEX.x, h * cos(TILT), -h * sin(TILT));
+ VERTEX = vec3(VERTEX.x * big, h * cos(TILT), -h * sin(TILT));
  if (shade > 0.5) {
   // The same frame laid along the ground. Far ranks need none.
   float up = max(h, 0.0) * step(-95.0, MODEL_MATRIX[3].z);
   float squeeze = length(MODEL_MATRIX[1].xyz) / max(length(MODEL_MATRIX[0].xyz), 0.0001);
-  VERTEX = vec3(step(-95.0, MODEL_MATRIX[3].z) * (UV2.y + SUN.x * up * squeeze), 0.006, SUN.y * up);
+  VERTEX = vec3(step(-95.0, MODEL_MATRIX[3].z) * (UV2.y * big + SUN.x * up * squeeze), 0.006, SUN.y * up);
  }
  if (!friendly) {
   vec3 at = MODEL_MATRIX[3].xyz;
