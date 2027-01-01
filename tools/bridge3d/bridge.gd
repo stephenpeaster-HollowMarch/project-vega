@@ -1740,7 +1740,9 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+7]=pos.y
   packed[base+11]=pos.z
   packed[base+12]=maxf(formation.jogging[rank],maxf(hurry[i],hurried))
-  if getting_up and rising.has(i) and t+lingered-rising[i]>=COMES: packed[base+12]=-1.0
+  if getting_up and rising.has(i):
+   var on_way:float=t+lingered-rising[i]-COMES
+   packed[base+12]=-1.0 if on_way>=0 else 1+smoothstep(-.45,-.03,on_way) # over 1: how far his soft drawing has come towards the inked one of the cheer
   packed[base+13]=fposmod(formation.stride[rank]+(maxf(hurry[i],hurried)*(t+lingered)*1.7 if paced==0 else paced)+i*.37+(t+lingered)*.035*sin(i*7.31),1.0)
   packed[base+14]=i+64*int(heavies.kinds.get(i,0))
   # Allies may crowd the commander. Anyone in front of her turns see-through.

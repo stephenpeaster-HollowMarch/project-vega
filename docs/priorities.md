@@ -52,9 +52,10 @@ NEXT, before 5, his wishes:
        [x] **Level or boss music goes on in every film and in the QTE** (171), live 10:01 PM.
        [x] LIVE January 1, 8:24 AM: **the world around the gate is alive** (178), **boss 1 moves with his whole body** (185), **lasers and
            mortars of the special soldiers** (181). His yes to each, pop-ups of this morning.
-       [~] IN WORK, FIRST OF ALL (January 1, 11:20 AM: Vega's 40 drawings are in the game, five fresh reviews; Nyx's 24 are in, one review; every fault a player would see is being mended, last films running at 12:20 PM; **the troops cheer when she stands** (191) is built with a test of its own; all switched off until he has seen it): **SHE REALLY STANDS UP** (187): "It looks like you just reversed her following down." Her own getting up, every
-           pose drawn new with the whole sheet, a film only as a guide for the movement. Vega, then Nyx. With it Continue goes live: she
-           gets up where she fell, half the score (183, 184), built and tested, switch: goes_on in arcade.gd. He sees it first.
+       [~] IN WORK, FIRST OF ALL: **CONTINUE goes on where she fell** (183, 184, 187, 191). Vega: HIS YES January 1, 2:58 PM. Nyx: last reviewer's
+           visible point (the drawing style of the troops flips when they stop) is being mended, then her video, then both go live
+           together with the leaner start (193) and the shadows that begin at the boots.
+       [ ] THEN HIS PICK from his video of January 1, 3:02 PM (194, docs/ideas.md): swinging gate, dam, boss seen from afar, so close.
        [x] Found on the way, January 1, 5:00 AM: every explosion far away pushed the whole squad aside in one picture. Mended, live
            January 1, 8:24 AM.
        [x] BULLET BELLES on the score screens (172), live 5:40 PM.

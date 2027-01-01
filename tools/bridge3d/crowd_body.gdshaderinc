@@ -14,6 +14,8 @@ uniform vec2 lead; // where she stands, and how far her cannon reaches to her ri
 varying flat float joy;
 // From the inked drawing into his softer drawing for the battle, both in the same pose: one flows into the other.
 varying flat float melt;
+// His drawing for the run is soft, the one for the cheer is inked: on his last steps the ink comes, so nothing flips when he stops (a reviewer, January 1).
+varying flat float inked;
 varying flat vec2 then_cell;
 varying vec2 then_at;
 uniform float recoil;
@@ -54,6 +56,7 @@ void vertex() {
  float row = friendly ? step(0.5, INSTANCE_CUSTOM.x) : 0.0;
  joy = 0.0;
  melt = 0.0;
+ inked = friendly && sort_of < 0.5 ? clamp(INSTANCE_CUSTOM.x - 1.0, 0.0, 1.0) : 0.0;
  then_cell = vec2(frame, 2.0 * sort_of);
  float big = 1.0;
  if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) {
@@ -188,6 +191,12 @@ void fragment() {
   }
  }
  else c = texture(sheet, UV);
+ if (inked > 0.0) {
+  vec2 o = vec2(2.2) / vec2(textureSize(sheet, 0));
+  float inside = min(min(texture(sheet, UV + vec2(o.x, 0.0)).a, texture(sheet, UV - vec2(o.x, 0.0)).a), min(texture(sheet, UV + vec2(0.0, o.y)).a, texture(sheet, UV - vec2(0.0, o.y)).a));
+  vec3 firm = clamp((c.rgb - vec3(0.10, 0.10, 0.12)) * vec3(1.35, 1.32, 1.10) + vec3(0.04, 0.03, 0.09), 0.0, 1.0); // measured on both sheets
+  c.rgb = mix(c.rgb, firm * mix(0.18, 1.0, smoothstep(0.15, 0.85, inside)), inked);
+ }
  if (friendly) c.rgb += surge.rgb * surge.a * (0.35 + 0.9 * dot(c.rgb, vec3(0.3, 0.59, 0.11)));
  if (!friendly) c.rgb += vec3(0.46, 0.14, 0.85) * (weak * (0.22 + 0.16 * sin(clock * 9.0)) + held * 0.30) * (0.35 + dot(c.rgb, vec3(0.4)));
  vec2 n = clamp(across * vec2(2.3, 0.8), -1.0, 1.0);
