@@ -1,7 +1,7 @@
 extends Node2D
 # The harder fight of boss 1 (168, 170, 174) waits for its new drawings: getting up from the
 # knee and the sword sweep are generated anew, never cut together (175). Then: true.
-const KEEN_ON:=false
+const KEEN_ON:=true
 const Records=preload("res://src/records.gd")
 # Only the playable scene writes records. Test and benchmark instances are in memory.
 @export var save_records:=false

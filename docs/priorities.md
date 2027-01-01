@@ -37,8 +37,8 @@ NEXT, before 5, his wishes of this afternoon:
        [x] Trap: clear losses, red edges (167), live 5:16 PM, camera shake 5:31 PM.
        [x] Soldiers run to her before they stand in the squad, as many as the pack says (164, 165), live 5:31 PM.
        [~] **The cliffs beside the tunnel** (166): his yes to the idea at 7:28 PM ("Yes, build it like this"). Painted new, built into the
-       game with moving surf, in the last check at 7:57 PM, then the video goes to him, then live.
-       [~] **The light of the reward gate** (169): her gate's colour lies on her and the squad once they are behind it. In the last check.
+       game with moving surf, checked, video sent 8:03 PM and 8:41 PM; the pop-up was closed twice by a restart, ask again. Build with them is ready.
+       [~] **The light of the reward gate** (169): her gate's colour lies on her and the squad once they are behind it. Checked and stamped (shots/gate_light5.mp4), video to him after the cliffs.
        [ ] **Boss 1 after his shield breaks: harder, and the way into the QTE** (168): more and faster melee, less damage while he
            cannot attack, three or more shield charges first, each harder to dodge, the last one impossible and that is the QTE.
            Failed: 10 to 20 seconds of fighting and charges, then the next chance. THE QTE ITSELF STAYS.

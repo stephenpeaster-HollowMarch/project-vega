@@ -311,9 +311,9 @@ func show(b,at:Vector3,tall:float):
 
 # HE KNEELS: dust where he slides to a stop, smoke out of the torn shoulder, sparks at the
 # blade he leans on, and a burst of dust as he stamps back onto his feet.
-const KNEE:=Vector2(-.19,.05) # places on him, in his heights from the middle of his feet
-const TIP:=Vector2(-.36,.0)
-const SHOULDER:=Vector2(.21,.70)
+const PLANT:=Vector2(-.26,0) # places on him, in his heights from the middle of his feet
+const TIP:=Vector2(-.252,-.01)
+const SHOULDER:=Vector2(.25,.69)
 const HEEL:=Vector2(.18,.02)
 var knelt:=-10.0
 func kneel_dust(b,_spot):
@@ -334,17 +334,14 @@ func kneel_dust(b,_spot):
   var age:=fposmod(now*.62+k/7.0,1.0)
   if now*.62+k/7.0<1.0 and k>2: continue
   parent.siege.puff(on.call(SHOULDER+Vector2(.05*sin(k*2.4)+.05*age,.34*age),.35),tall*(.10+.11*age),age,fposmod(k*.61,1.0),Color(.30,.25,.27,.8*smokes))
- if now<2.35:
+ if now<2.0:
   var beat:=.75+.25*sin(now*37)*sin(now*23)
   parent.siege.burn(on.call(TIP,.5),5.0,.9*beat)
   for k in 5:
    var life:=fposmod(now*1.9+k*.21,1.0)
    var way:=Vector2(sin(k*12.9+floorf(now*1.9+k*.21)*3.1),1.0)
    parent.siege.needle(on.call(TIP+Vector2(way.x*.10*life,.02+.16*life*(1-life*.7)),.7),way,tall*.010,tall*.045*(1-life),Color(1,.66,.25,1-life))
- # He tears his knee out of the hole it made, and stamps.
- for k in 11:
-  var age:float=(now-2.20-k*.035)/.85
-  parent.siege.puff(on.call(KNEE+Vector2(.045*sin(k*2.1),.035*cos(k*1.7)),.75),tall*(.24+.05*(k%3)),age,fposmod(k*.57,1.0))
- for k in 14:
-  var age:float=(now-2.56-k*.018)/.75
-  parent.siege.puff(on.call(Vector2(-.24+.037*k,.02+.03*(k%3)),.7),tall*(.19+.04*(k%4)),age,fposmod(k*.43,1.0))
+ # His foot comes down: a low ring of dust round the sole, nothing in front of the leg.
+ for k in 10:
+  var age:float=(now-3.24-k*.012)/.6
+  parent.siege.puff(on.call(Vector2(PLANT.x+.030*(k-4.5),.012),.25),tall*(.07+.015*(k%3)),age,fposmod(k*.43,1.0))
