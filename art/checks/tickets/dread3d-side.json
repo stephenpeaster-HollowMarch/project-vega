@@ -1,0 +1,60 @@
+{
+ "scene": "reference sheet: dreadnought-phase1",
+ "purpose": "reference",
+ "his_yes": "January 1, pop-up: three sheets of the boss from photographs of the solid body, start",
+ "method": "3D photograph of the one solid body painted over, side",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "phase1",
+   "side": "side-right"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet3d/phase1-side-3d.jpg",
+   "take": "pose, outline, size, camera, place of every part",
+   "ignore": "its blurred surface and blue steel"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase1.jpg",
+   "take": "how he looks",
+   "ignore": "the poses, the writing, the boxes"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p1-side.jpg",
+   "take": "how each plate looks from this side",
+   "ignore": "the pose of the arms"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "two gatling cannons",
+   "carried_by": "the ends of both forearms",
+   "touches": "the round red collars",
+   "points": "forward, away from his chest",
+   "in_front": "nothing",
+   "behind": "the forearm and its red pod"
+  }
+ ],
+ "look": [
+  {
+   "what": "whole",
+   "picture": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "view": "art/bosses/dreadnought/sheet3d/phase1-side-3d.jpg",
+   "there": [
+    0,
+    0,
+    1,
+    1
+   ]
+  }
+ ],
+ "prompt": "Repaint the FIRST picture. The FIRST picture is a photograph of a rough 3D model of a red war robot, seen exactly from the side, he looks to the RIGHT of the picture. It decides the pose, the outline, the size, the camera and where every part is. Keep every part exactly where it is, edge on edge, at the same size. Nothing is moved, turned, added to the outline or taken away. Do not copy its blurry, smeared surface and its bluish steel.\n\nPaint him the way the SECOND picture, his complete approved reference sheet, and the THIRD picture, his approved side view, show him: a crisp hand-drawn cartoon robot with clean dark ink lines round every armour plate, sharp panel lines, rivets and screws, and flat steps of colour. Deep red armour plates, neutral dark grey steel joints, golden horns and golden shoulder spikes. He is new and undamaged: no holes, no cracks, no scratches.\n\nHe has exactly TWO horns, as in the FIRST picture. Horns, shoulders, hips, knees and feet sit at exactly the same height in the picture as in the FIRST picture, and the feet end exactly where they end there. Seen from the side: one golden horn in front of the other, the side of the red helmet with one orange eye, the red shoulder plate with its golden spike and one small orange light, the near arm with the round red collar at the elbow, the red forearm with its red pod and vent slots on the outer side, and the grey gatling cannon pointing to the right, red thigh, knee and calf plates, big round grey discs at knee and ankle, dark grey toes at the right. No chevrons and no gem from the side.\n\nEven, soft light from all sides, so that every plate shows its own true colour: no cast shadows, no glow on the surroundings, no smoke, no sparks, no fire, no sword, no shield, no hands. Plain flat very light grey background, nothing else in the picture. No text."
+}

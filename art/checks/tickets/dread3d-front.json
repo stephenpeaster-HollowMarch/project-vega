@@ -1,0 +1,60 @@
+{
+ "scene": "reference sheet: dreadnought-phase1",
+ "purpose": "reference",
+ "his_yes": "January 1, pop-up: three sheets of the boss from photographs of the solid body, start",
+ "method": "3D photograph of the one solid body painted over, front",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "phase1",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet3d/phase1-front-3d.jpg",
+   "take": "pose, outline, size, camera, place of every part",
+   "ignore": "its blurred surface and blue steel"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase1.jpg",
+   "take": "how he looks",
+   "ignore": "the poses, the writing, the boxes"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/phase1.jpg",
+   "take": "how each plate looks from this side",
+   "ignore": "the pose of the arms"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "two gatling cannons",
+   "carried_by": "the ends of both forearms",
+   "touches": "the round red collars",
+   "points": "forward, away from his chest",
+   "in_front": "nothing",
+   "behind": "the forearm and its red pod"
+  }
+ ],
+ "look": [
+  {
+   "what": "whole",
+   "picture": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "view": "art/bosses/dreadnought/sheet3d/phase1-front-3d.jpg",
+   "there": [
+    0,
+    0,
+    1,
+    1
+   ]
+  }
+ ],
+ "prompt": "Repaint the FIRST picture. The FIRST picture is a photograph of a rough 3D model of a red war robot, seen exactly from the front. It decides the pose, the outline, the size, the camera and where every part is. Keep every part exactly where it is, edge on edge, at the same size. Nothing is moved, turned, added to the outline or taken away. Do not copy its blurry, smeared surface and its bluish steel.\n\nPaint him the way the SECOND picture, his complete approved reference sheet, and the THIRD picture, his approved front view, show him: a crisp hand-drawn cartoon robot with clean dark ink lines round every armour plate, sharp panel lines, rivets and screws, and flat steps of colour. Deep red armour plates, neutral dark grey steel joints, golden horns and golden shoulder spikes. He is new and undamaged: no holes, no cracks, no scratches.\n\nHe has exactly TWO horns, as in the FIRST picture. Horns, shoulders, hips, knees and feet sit at exactly the same height in the picture as in the FIRST picture, and the feet end exactly where they end there. Seen from the front: two small red fins between the horns, glowing orange eyes and an orange face plate, a small BRIGHT green gem on the forehead, three glowing yellow chevrons on the chest, a dark steel belly, one small orange light on each shoulder plate, a gold V under both knees, round grey discs at knees and ankles, three dark grey toes on each foot. BOTH arms are the same, one the mirror of the other: the round red collar at the elbow, the red forearm with its red pod and vent slots on the outer side, and the grey gatling cannon that points at us, its round steel mouth with a full ring of eight dark holes, four of them glowing softly orange.\n\nEven, soft light from all sides, so that every plate shows its own true colour: no cast shadows, no glow on the surroundings, no smoke, no sparks, no fire, no sword, no shield, no hands. Plain flat very light grey background, nothing else in the picture. No text."
+}
