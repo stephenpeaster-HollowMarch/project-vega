@@ -64,6 +64,8 @@ NEXT, before 5, his wishes of this afternoon:
 - [~] 180 The chest waits for his tap, forever: built and tested (two minutes), goes live with the next update.
 - [~] 181a Beams of the shock troopers stayed on the bridge after Continue: found and mended, goes live with the next update.
 - [~] 182 Traps: with a full squad 46 of 100 things on the belts were traps, on both sides at once in a third of the time. Now 16 of 100, never on both sides, each costs less than half. Next update.
+- [ ] 183 Continue: she gets up where she fell, same wave, same moment. Right after boss 1 is live.
+- [ ] 184 With it: every Continue costs a big part of the score (half), shown on the screen. Dying itself is no drama.
 - [~] 181b Laser and mortar of the special soldiers: short hard bolts instead of fixed rods, shells with a tail of smoke. Built, switched off, he sees it first.
 - [~] 178 The world around the gate is alive: in work, sea, clouds, mist, wind turbines.
 

@@ -400,5 +400,9 @@ Notes read up to 1798740608756-3 (checked again 2:39 PM, nothing new).
 
 182. LEVEL TWO HAS TOO MANY TRAPS (same note): "Also, level two has way too many traps. It feels like I can't be in a power up land at all without taking serious losses. Even being very careful. I was playing on hard, but it just felt unfair and not super fun."
 
+183. CONTINUE GOES ON WHERE SHE FELL (January 1, 12:18 AM, chat): "If you choose to "Continue" you should get back up from where you died and keep playing the same wave at the same spot where you died."
+
+184. A CONTINUE COSTS SCORE, NOT FUN (January 1, 12:19 AM, chat, belongs to 183): "This is a casual game and I do not want the player too worry too much about dying, however, getting a "Continue" screen seriously hurts your overall score for the run." My plan: each Continue halves the score, and the screen shows it.
+
 Notes read up to 1798774278769-2 (December 31, 11:05 PM).
 

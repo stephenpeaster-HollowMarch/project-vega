@@ -1056,7 +1056,8 @@ func fling_soldiers():
 
 func hide_thrown():
  for body in knock.bodies:
-  battlefield.fallen[body.slot]=body.at+battlefield.REFILL+.75
+  # Those from the blow before are still in this list. They must not count as back any sooner for that.
+  battlefield.fallen[body.slot]=maxf(battlefield.fallen.get(body.slot,-INF),body.at+battlefield.REFILL+.75)
   if not body.place.is_finite():
    body.place=battlefield.ally_place(body.slot)
    if body.slot<battlefield.veil.size(): body.faint=battlefield.veil[body.slot]
