@@ -7,11 +7,15 @@ uniform float newest;
 uniform bool friendly;
 // A boss is down: half of them pump a fist, the others clap.
 uniform sampler2D party : source_color, filter_linear_mipmap, repeat_disable;
-const float LIFT = 0.10, PUMPS = 1.44, TAKES = 0.30; // seconds
+const float LIFT = 0.10, PUMPS = 1.32, TAKES = 0.34, MELTS = 0.12; // seconds
 uniform float glee = -1.0;
 uniform float glee_end;
 uniform vec2 lead; // where she stands, and how far her cannon reaches to her right
 varying flat float joy;
+// From the inked drawing into his softer drawing for the battle, both in the same pose: one flows into the other.
+varying flat float melt;
+varying flat vec2 then_cell;
+varying vec2 then_at;
 uniform float recoil;
 // The second wave marches in the Queen's colors.
 // A new power runs through the ranks as light.
@@ -49,18 +53,21 @@ void vertex() {
  // Running or firing, nothing in between: with half a value the picture slid through its frame and cut him in two.
  float row = friendly ? step(0.5, INSTANCE_CUSTOM.x) : 0.0;
  joy = 0.0;
+ melt = 0.0;
+ then_cell = vec2(frame, 2.0 * sort_of);
  float big = 1.0;
  if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) {
   if (glee_end < 3.0) {
-   // She is back on her feet (Stephen, January 1, 191): out of the run and his last step into one movement of 24 drawings. He stands, pumps his
-   // rifle and his fist three times with his whole body, stands again and takes the rifle to his shoulder, five drawings more.
+   // She is back on her feet (Stephen, January 1, 191): out of the run and his last step into one movement of 22 drawings. He stands, pumps his
+   // rifle and his fist three times with his whole body and takes it from up there to his shoulder, five drawings more.
    float since = max(glee - seed * 0.07, 0.0);
-   joy = step(since, PUMPS + TAKES);
+   joy = step(since, PUMPS + TAKES + MELTS);
+   melt = joy * smoothstep(PUMPS + TAKES, PUMPS + TAKES + MELTS, since);
    if (joy > 0.5) {
-    float drawing = min(floor(since / PUMPS * 24.0), 23.0);
+    float drawing = min(floor(since / PUMPS * 22.0), 21.0);
     // Close to the right of Nyx the high fist would go behind her cannon: he repeats the first pump, his fist stays beside his helmet.
     float beside = MODEL_MATRIX[3].x - lead.x;
-    if (beside > 0.0 && beside < lead.y) drawing = drawing < 7.0 ? drawing : drawing < 19.0 ? 1.0 + mod(drawing - 1.0, 6.0) : min(drawing + 2.0, 23.0);
+    if (beside > 0.0 && beside < lead.y) drawing = drawing < 7.0 || drawing > 20.0 ? drawing : 1.0 + mod(drawing - 1.0, 6.0);
     bool armed = since > PUMPS;
     row = armed ? 2.0 : 3.0 + floor(drawing / 8.0);
     frame = armed ? 3.0 + min(floor((since - PUMPS) / TAKES * 5.0), 4.0) : mod(drawing, 8.0);
@@ -87,6 +94,7 @@ void vertex() {
   row = 2.0;
   frame = 2.0;
  }
+ then_at = vec2((UV.x - 0.5) * big + 0.5, 0.906 - (0.906 - UV.y) * big);
  if (friendly && joy < 0.5) UV = vec2((UV.x + frame) / 8.0, (UV.y + row + 2.0 * sort_of) / 6.0);
  else UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) / 6.0 : UV.y);
  // Face the camera's fixed pitch. The sheets keep 9.4% below the soles.
@@ -97,7 +105,8 @@ void vertex() {
  VERTEX = vec3(VERTEX.x * big, h * cos(TILT), -h * sin(TILT));
  if (shade > 0.5) {
   // The same frame laid along the ground. Far ranks need none.
-  float up = max(h, 0.0) * step(-95.0, MODEL_MATRIX[3].z);
+  // Straight from his soles: held at zero here, the one quad stretched it from the lower edge of the picture, and it began a hand's width beside his boots.
+  float up = h * step(-95.0, MODEL_MATRIX[3].z);
   float squeeze = length(MODEL_MATRIX[1].xyz) / max(length(MODEL_MATRIX[0].xyz), 0.0001);
   VERTEX = vec3(step(-95.0, MODEL_MATRIX[3].z) * (UV2.y * big + SUN.x * up * squeeze), 0.006, SUN.y * up);
  }
@@ -156,15 +165,28 @@ void fragment() {
  ALPHA = 0.0;
 }
 #else
+vec4 battle(float blur) {
+ if (then_at.x < 0.0 || then_at.x > 1.0 || then_at.y < 0.0 || then_at.y > 1.0) return vec4(0.0);
+ return textureLod(sheet, (then_at + then_cell) / vec2(8.0, 6.0), blur);
+}
 void fragment() {
  if (shade > 0.5) {
-  float blur = 2.2 + 1.6 * clamp(rise, 0.0, 1.0);
+  // Sharp where he stands, softer the further up: blurred all the way it began a hand's width below his boots and he hovered (a reviewer, January 1).
+  float blur = mix(0.4, 2.2, smoothstep(0.02, 0.22, rise)) + 1.6 * clamp(rise, 0.0, 1.0);
   float soft = joy > 0.5 ? textureLod(party, UV, blur).a : textureLod(sheet, UV, blur).a;
+  if (melt > 0.0) soft = mix(soft, battle(blur).a, melt);
   ALBEDO = vec3(0.055, 0.076, 0.16);
   ALPHA = soft * mix(0.74, 0.44, smoothstep(0.0, 0.5, rise)) * shown * (1.0 - haze * 2.4) * (1.0 - held);
  } else {
  vec4 c;
- if (joy > 0.5) c = texture(party, UV);
+ if (joy > 0.5) {
+  c = texture(party, UV);
+  if (melt > 0.0) {
+   vec4 to = battle(0.0);
+   float a = mix(c.a, to.a, melt);
+   c = vec4(mix(c.rgb * c.a, to.rgb * to.a, melt) / max(a, 0.001), a);
+  }
+ }
  else c = texture(sheet, UV);
  if (friendly) c.rgb += surge.rgb * surge.a * (0.35 + 0.9 * dot(c.rgb, vec3(0.3, 0.59, 0.11)));
  if (!friendly) c.rgb += vec3(0.46, 0.14, 0.85) * (weak * (0.22 + 0.16 * sin(clock * 9.0)) + held * 0.30) * (0.35 + dot(c.rgb, vec3(0.4)));

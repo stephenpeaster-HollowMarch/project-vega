@@ -28,7 +28,7 @@ void vertex() {
  shade = UV2.x;
  rise = p.y;
  if (shade > 0.5) {
-  float up = max(p.y + 0.12, 0.0);
+  float up = max(p.y + mix(0.02, 0.12, clamp(lain * 4.0, 0.0, 1.0)), 0.0); // standing, it begins right at her heels (a reviewer, January 1); lying, a part of her is below the line of her feet
   VERTEX = vec3(p.x + SUN.x * up, 0.02, SUN.y * up - lain) + vec3(0.0, sin(TILT), cos(TILT)) * 0.05;
  } else
  VERTEX = vec3(p.x, p.y * cos(TILT), -p.y * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.10;
@@ -77,7 +77,7 @@ void fragment() {
 #else
 void fragment() {
  if (shade > 0.5) {
-  float soft = textureLod(sheet, UV, 2.0 + 0.5 * clamp(rise, 0.0, 4.0)).a;
+  float soft = textureLod(sheet, UV, mix(0.8, 2.0, smoothstep(0.0, 0.5, rise)) + 0.5 * clamp(rise, 0.0, 4.0)).a; // sharp at her feet, softer further up
   ALBEDO = vec3(0.055, 0.076, 0.16);
   ALPHA = soft * mix(0.74, 0.40, smoothstep(0.0, 1.6, rise));
  } else {
