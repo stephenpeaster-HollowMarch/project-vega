@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: Nyx stands and fires",
+ "purpose": "drawing for the game",
+ "his_yes": "4 Nyx sharper, same poses. (December 30)",
+ "method": "the body alone, so that the two ponytails can swing in the wind as Vega's braid does (his yes for Vega, December 31)",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "nyx",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/stance/neutral.jpg",
+   "take": "everything but the two ponytails",
+   "ignore": "the two ponytails"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/stance/from-behind.jpg",
+   "take": "her gloves with the strap and the light purple lines",
+   "ignore": "the pose, the empty hands"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/nyx.jpg",
+   "take": "her complete design, above all the close-up of the glove",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "heavy energy cannon",
+   "carried_by": "her right hand on the handle on top of it, her left hand on the grip behind at her hip",
+   "touches": "both hands, at her right hip",
+   "points": "up to the right and away from us",
+   "in_front": "nothing",
+   "behind": "her right hip and the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same woman seen from behind, same pose, same hold, same place and size, same lines and colours, same gloves, same cannon, same green ground. Change only ONE thing: the two long ponytails are gone. The hair on her head stays, combed tightly to the two black clips, and the two clips with their small cyan light stay where they are, nothing grows out of them. Where the ponytails hung there is only the flat green ground, and her collar, shoulders and sleeves are drawn complete. How she looks is shown by the SECOND picture (from behind) and the THIRD (her complete reference sheet). One head, no ponytails, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
+}
