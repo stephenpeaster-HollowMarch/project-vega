@@ -750,7 +750,7 @@ var surf:=ShaderMaterial.new()
 var alive:=OS.has_environment("ALIVE")
 const SEA:=Vector4(5,8,232,480) # the sheet of the sea: columns, rows, and where it lies in the painting
 const SEA_DRAWN:=40
-func world():
+func living_world():
  surf.shader=load("res://stage/world.gdshader")
  for name in ["sky_map:world_sky.jpg","cloud_map:world_strips.png","land_map:world_land.png","ridge_map:world_ridge.png","mist_map:world_mist.png","mill_map:world_turbine.png","sea_map:world_sea.png","coast_map:island.png"]:
   surf.set_shader_parameter(name.get_slice(":",0),load("res://stage/"+name.get_slice(":",1)))
@@ -762,14 +762,15 @@ func breathe(now:float):
  surf.set_shader_parameter("banks",Vector4(fposmod(now/29.0,1),fposmod(now/29.0+.5,1),fposmod(now/23.0+.3,1),fposmod(now/23.0+.8,1)))
  var haze:=fposmod(now*4.0,20)
  surf.set_shader_parameter("haze",Vector3(floorf(haze),fposmod(floorf(haze)+1,20),haze-floorf(haze)))
- var wave:=fposmod(now*SEA_DRAWN/5.0,SEA_DRAWN)
- surf.set_shader_parameter("wave",Vector3(floorf(wave),fposmod(floorf(wave)+1,SEA_DRAWN),wave-floorf(wave)))
+ for side in 2:
+  var wave:=fposmod(now*SEA_DRAWN/5.0+side*SEA_DRAWN*.5,SEA_DRAWN)
+  surf.set_shader_parameter(["wave_left","wave_right"][side],Vector3(floorf(wave),fposmod(floorf(wave)+1,SEA_DRAWN),wave-floorf(wave)))
 func coast():
  var distance:=600.0
  var quad:=QuadMesh.new()
  var units:=distance/FOCAL
  quad.size=Vector2(640,1138)*units
- if alive: world()
+ if alive: living_world()
  else:
   surf.shader=preload("res://stage/surf.gdshader")
   surf.set_shader_parameter("coast_map",preload("res://stage/island.png"))
@@ -1578,7 +1579,9 @@ func sync_allies(b:Battle,formation,t:float):
  newcomers(b,t)
  var count:=mini(b.recruits,ALLIES_SHOWN)
  allies.visible_instance_count=count
- if count==0: return
+ if count==0:
+  heavies.sync(b,self,t) # nobody left: their beams go too, they stood on the empty bridge after Continue (Stephen, 181)
+  return
  var hero_x:=hero.position.x
  var hazards:bool=not (siege.covers.is_empty() and danger.covers.is_empty() and siege.paths.is_empty())
  var sources:=[siege.covers,danger.covers] if hazards else []

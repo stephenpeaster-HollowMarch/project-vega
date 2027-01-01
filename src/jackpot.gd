@@ -214,7 +214,7 @@ func with_chest(canvas,b,age:float,her:Vector2):
   var leave:=1-smoothstep(HANG_UP-.15,HANG_UP+.1,age)
   headline(canvas,b,age,age-crossing(b),smoothstep(0,.22,age-RUN)*leave,Vector2.ZERO)
   meter(canvas,b,age,age-crossing(b),smoothstep(0,.22,age-RUN)*leave*(1-smoothstep(HIT+.1,HIT+.3,age)))
- var wait:float=age-b.CHEST_LANDS-.45
+ var wait:float=age-b.CHEST_LANDS-.45+b.chest_held
  if wait>0 and age<b.CHEST_OPENS:
   var beat:=.5+.5*sin(wait*7.5)
   var at:=Vector2(270,487)

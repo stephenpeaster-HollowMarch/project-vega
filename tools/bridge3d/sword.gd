@@ -44,8 +44,11 @@ const STILL:={"chop":.12,"charge":.07}
 const TOUCH:=31/RATE # when the blade is really in the ground
 func blow_of(kind:String)->float: return TOUCH if lands and kind=="chop" else BLOW[kind]
 var glance:=0.0 # 0 the camera is with her, 1 halfway to the lane he strikes
-const LUNGE:=.85
+const LUNGE:=.7
+const HOP:=.085 # how high he leaps in the lunge, in his heights
+var hop:=0.0
 const LEAP:=.24 # seconds of the lunge that goes with the sweep
+const BACKS:=1.30 # when he leaps back, on the clock of step()
 const HEAVY:=.45 # seconds after a blow at its own speed, then QUICK
 const QUICK:=2.3
 var rate:=1.0 # how fast the film has to run now
@@ -57,11 +60,15 @@ func _init(on:Node3D):
  parent=on
  var st:=SurfaceTool.new()
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
- for shade in [1.0,0.0]:
-  for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
-   st.set_uv(uv)
-   st.set_uv2(Vector2(shade,0))
-   st.add_vertex(Vector3(uv.x-.5,1-uv.y,0))
+ for uv in [Vector2(0,0),Vector2(1,0),Vector2(0,1),Vector2(0,1),Vector2(1,0),Vector2(1,1)]:
+  st.set_uv(uv)
+  st.set_uv2(Vector2(1,0))
+  st.add_vertex(Vector3(uv.x-.5,1-uv.y,0))
+ # He himself in two parts, above and below the height of his soles: z tells which corners lie at the fold.
+ for uv in [Vector3(0,0,0),Vector3(1,0,0),Vector3(0,.5,1),Vector3(0,.5,1),Vector3(1,0,0),Vector3(1,.5,1),Vector3(0,.5,1),Vector3(1,.5,1),Vector3(0,1,0),Vector3(0,1,0),Vector3(1,.5,1),Vector3(1,1,0)]:
+  st.set_uv(Vector2(uv.x,uv.y))
+  st.set_uv2(Vector2(0,uv.z))
+  st.add_vertex(Vector3(uv.x-.5,1-uv.y,0))
  quad.mesh=st.commit()
  quad.custom_aabb=AABB(Vector3(-14,-2,-10),Vector3(28,24,20))
  paint.shader=preload("res://stage/sword.gdshader")
@@ -138,6 +145,7 @@ func drop():
  shown=""
  wanted=""
  forward=0
+ hop=0
  aside=0
  rehearsal=0
  if players.is_empty(): return
@@ -226,6 +234,7 @@ func plain_choice(b)->Array:
 func step(b):
  var cycle=b.special
  forward=0
+ hop=0
  aside=0
  over=0
  glance=0
@@ -259,7 +268,11 @@ func step(b):
    forward=LUNGE*(smoothstep(.35*tight,1.1*tight,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,1.9,since))
    # He stands like a rock while he draws back, and throws himself forward only with the blow:
    # sliding slowly on stiff legs looked like ice.
-   if b.keen: forward=LUNGE*(pow(1-clampf(left/LEAP,0,1),1.6) if warn else 1-smoothstep(1.30,1.62,since))
+   # He leaps, he never slides: while he moves his feet are in the air.
+   if b.keen:
+    var way:float=1-clampf(left/LEAP,0,1) if warn else clampf((since-BACKS)/.36,0,1)
+    forward=LUNGE*(way if warn else 1-way)
+    hop=HOP*4*way*(1-way)
    # The blade lies over the troops for as long as it is down among them.
    over=0.0 if warn else smoothstep(0,.05,since)*(1-smoothstep((SWING if not b.keen else .31)+.25,(SWING if not b.keen else .31)+.45,since))
   "charge":
@@ -309,7 +322,11 @@ func show(b,at:Vector3,tall:float):
  paint.set_shader_parameter("film",film)
  paint.set_shader_parameter("plain",film)
  var c:Dictionary=clips[shown]
- paint.set_shader_parameter("dust",1.0 if lands and strikes(shown,"chop") else 0.0)
+ # His soles thin out only while the dust of the blow really lies there, never before it.
+ var struck:float=b.time-b.special_at
+ var dusty:float=smoothstep(.0,.08,struck)*(1-smoothstep(.9,1.3,struck)) if lands and strikes(shown,"chop") and not b.special_on else 0.0
+ paint.set_shader_parameter("dust",dusty)
+ paint.set_shader_parameter("hop",hop*tall)
  paint.set_shader_parameter("box",Vector4(c.left*tall,(c.top-c.high)*tall,c.wide*tall,c.high*tall))
  paint.set_shader_parameter("burn",maxf(0,1-b.down_for()/.22)*.9)
  quad.position=at
@@ -319,65 +336,55 @@ func show(b,at:Vector3,tall:float):
   edge.position=at
   edge_paint.set_shader_parameter("film",film)
   edge_paint.set_shader_parameter("plain",film)
-  edge_paint.set_shader_parameter("box",paint.get_shader_parameter("box"))
+  edge_paint.set_shader_parameter("box",paint.get_shader_parameter("box")+Vector4(0,hop*tall,0,0))
   edge_paint.set_shader_parameter("over",over)
   edge_paint.set_shader_parameter("dust",1.0 if strikes(shown,"chop") else 0.0)
 
-# HE KNEELS: dust where he slides to a stop, smoke out of the torn shoulder, sparks at the
-# blade he leans on, and a burst of dust as he stamps back onto his feet.
-const PLANT:=Vector2(-.26,0) # places on him, in his heights from the middle of his feet
-const TIP:=Vector2(-.287,-.07)
-const HEEL:=Vector2(.18,.02)
-# How high his chest is above where it was when he fell: he breathes, gets the foot under him, pushes himself up. Measured in the pictures.
-const HEAVE:=[Vector2(.2,0),Vector2(.5,.076),Vector2(.67,.1),Vector2(1,.1),Vector2(1.33,.04),Vector2(1.5,0),Vector2(2,0),Vector2(2.17,.093),Vector2(2.33,.117),Vector2(2.5,.058),Vector2(2.67,0),Vector2(2.83,.023),Vector2(3,.1),Vector2(3.17,.163),Vector2(3.33,.198),Vector2(3.5,.222)]
-static func heave(now:float)->float:
- var last:Vector2=HEAVE[0]
- for p:Vector2 in HEAVE:
-  if now<p.x: return lerpf(last.y,p.y,clampf((now-last.x)/maxf(p.x-last.x,.001),0,1))
-  last=p
- return last.y
-var knelt:=-10.0
+# HE KNEELS: dust where he comes sliding in, a glowing crack where he rams the blade into the road and leans on
+# it, sparks at it, and a burst of dust as he stamps back onto his foot. Nothing ever lies in front of a limb.
+const TIP:=Vector2(-.287,-.07) # places on him, in his heights from the middle of his feet
+const PLANT:=Vector2(-.17,0)
+const DRAWN:=1.67 # seconds: he pulls the blade out of the road
+const STAMPS:=2.38 # his foot comes down (main.gd shakes the picture at the same moment)
 # The lunge lands: dust to both sides of his feet, low, never over the legs.
 func lunge_dust(b,_spot):
  var cycle=b.special
  if not b.keen or not cycle or cycle.kind!="sweep" or b.special_on or b.special_at<b.down_at or not quad.visible: return
  var since:float=b.time-b.special_at
- if since<0 or since>.8: return
+ if since<0 or since>HEAVY+(BACKS+.36-HEAVY)/1.8+.8: return
  for k in 12:
   var side:=-1.0 if k%2 else 1.0
   var far:float=.10+.05*(k/2)*(.4+.6*minf(1,since/.3))
   parent.siege.puff(at_feet+Vector3(side*(.17+far*.5)*tall_now,(.010+.006*(k%3))*tall_now,.25),tall_now*(.06+.012*(k%4)),(since-k*.010)/.62,fposmod(k*.37,1.0))
+  # And once more where he lands from the leap back.
+  parent.siege.puff(at_feet+Vector3(side*(.17+far*.4)*tall_now,(.010+.006*(k%3))*tall_now,.25),tall_now*(.05+.010*(k%4)),(since-(HEAVY+(BACKS+.36-HEAVY)/1.8)-k*.010)/.55,fposmod(k*.53,1.0))
 
 func kneel_dust(b,_spot):
  if not b.beaten_back() or not quad.visible: return
  var now:float=b.time-b.ward_at
  var tall:=tall_now
- var on:=func(p:Vector2,near:=.3)->Vector3: return at_feet+Vector3(p.x*tall,p.y*tall,near)
- if knelt!=b.ward_at:
-  knelt=b.ward_at
-  parent.siege.scar(on.call(TIP),b.ward_at,1.5)
+ var siege=parent.siege
+ # A place on the drawing, as a place on the road: lower in the picture is nearer to us.
+ var road:=func(p:Vector2)->Vector3: return at_feet+Vector3(p.x*tall,0,-p.y*tall/sin(siege.TILT))
  for k in 12:
-  # He slides back: the dust stays where he ripped the road open.
-  var age:float=(now-k*.032)/.95
+  # He slides in: the dust stays where his feet grind over the road, beside them and behind.
   var side:float=(-1.0 if k%2 else 1.0)
-  parent.siege.puff(on.call(Vector2(side*(.16+.02*(k%5)),.03+.02*(k%3)),.6+k*.16),tall*(.20+.03*(k%3)),age,fposmod(k*.37,1.0))
- # His engine is overheated: with every breath two columns of smoke rise behind his back. Always behind him, never in front of a limb.
- var smokes:float=smoothstep(.25,.6,now)*(1-smoothstep(3.3,4.0,now))
- for k in 22:
-  var run:float=now*.55+(k/2)/11.0
-  var age:=fposmod(run,1.0)
-  var born:float=now-age/.55 # a cloud keeps the place where it was born, he moves on below it
-  if born<.2: continue
-  var side:=-1.0 if k%2 else 1.0
-  parent.siege.puff(on.call(Vector2(side*(.17+.05*age+.02*sin(k*2.4)),.52+.64*age+heave(born)),-.8),tall*(.10+.10*age),age,fposmod(k*.61+floorf(run)*.37,1.0),Color(.30,.25,.27,smokes))
- if now<1.75: # as long as the blade stands in the road
-  var beat:=.75+.25*sin(now*37)*sin(now*23)
-  parent.siege.burn(on.call(TIP,.5),5.0,.9*beat)
+  siege.puff(at_feet+Vector3(side*(.30+.03*(k%5))*tall,(.02+.015*(k%3))*tall,-.3),tall*(.10+.02*(k%3)),(now-k*.030)/.8,fposmod(k*.37,1.0))
+ # The leg that lies on the road has its shadow under it, until he lifts it.
+ siege.lay(road.call(Vector2(-.37,.088)),tall*.62,tall*.42,Color(-1,0,.55,0),Color(1,1,1,1-smoothstep(DRAWN+.1,DRAWN+.45,now)),.05)
+ var spot:Vector3=road.call(TIP+Vector2(.004,.012))
+ var hot:=smoothstep(.1,.25,now)*(1-smoothstep(DRAWN,DRAWN+1.5,now))
+ var left:=smoothstep(.1,.2,now)*(1-smoothstep(3.0,3.6,now))
+ if left>.01: siege.lay(spot,tall*.19,tall*.30,siege.picture(siege.CRATER),Color(1,1,1,left),.05)
+ if hot>.01:
+  var beat:=.85+.15*sin(now*31)*sin(now*19)
+  siege.lay(spot,tall*.20,tall*.34,Color(-1,3,0,0),Color(1,.52,.14,.95*hot*beat),.08)
+  siege.burn(spot,4.0,.7*hot*beat)
+ if now<DRAWN:
   for k in 5:
    var life:=fposmod(now*1.9+k*.21,1.0)
    var way:=Vector2(sin(k*12.9+floorf(now*1.9+k*.21)*3.1),1.0)
-   parent.siege.needle(on.call(TIP+Vector2(way.x*.10*life,.02+.16*life*(1-life*.7)),.7),way,tall*.010,tall*.045*(1-life),Color(1,.66,.25,1-life))
+   siege.needle(spot+Vector3(way.x*.10*life*tall,(.02+.16*life*(1-life*.7))*tall,.1),way,tall*.010,tall*.045*(1-life),Color(1,.66,.25,1-life))
  # His foot comes down: a low ring of dust round the sole, nothing in front of the leg.
  for k in 10:
-  var age:float=(now-2.65-k*.012)/.6
-  parent.siege.puff(on.call(Vector2(PLANT.x+.030*(k-4.5),.012),.25),tall*(.07+.015*(k%3)),age,fposmod(k*.43,1.0))
+  siege.puff(at_feet+Vector3((PLANT.x+.030*(k-4.5))*tall,.012*tall,.25),tall*(.07+.015*(k%3)),(now-STAMPS-k*.012)/.6,fposmod(k*.43,1.0))

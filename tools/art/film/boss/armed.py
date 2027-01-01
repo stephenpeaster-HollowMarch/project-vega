@@ -65,7 +65,9 @@ BLOW={'vb':[4,10,14,22,34,43,52,61],'ub':[5,11,14,20,35,41,47,56]}
 def sweep(a,b,c): return along(a,0,71,28,.72)+still(a,72,3)+[(b,k) for k in BLOW[b]]+along(b,63,72,9,.6)+along(c,0,72,33,1.0)
 C['sweeps']=sweep('va','vb','vc'); C['sweepc']=sweep('ua','ub','uc')
 # On his knee he breathes once, heavily. Then the foot comes under him, a short stop in the crouch, and he pushes himself up.
-C['kneel']=along('rk',0,72,40)+along('ra',4,96,26,.95)+along('rb',2,72,22,.85)
+# Kling drew the breath on threes and the foot on sixes. Every finished drawing is used once and for an even time: two heavy
+# breaths of pictures on twos, then one hard yank of the foot, a stamp that is held, and up without a stop.
+C['kneel']=[('rk',k) for k,n in ((0,5),(10,2),(13,2),(16,2),(19,2),(22,2),(25,2),(28,2),(31,5),(46,2),(49,2),(52,2),(55,2),(58,2),(61,2),(64,2),(67,2)) for _ in range(n)]+[('ra',k) for k,n in ((13,2),(19,2),(25,2),(31,2),(37,1),(43,1),(49,1),(55,1),(61,1),(67,1),(73,1),(79,1),(85,2),(91,2),(96,1)) for _ in range(n)]+[('rb',k) for k in range(1,70,3)]+[('rb',72)]*4
 bake.C=C; bake.SRC=Src({**bake.SRC,'idleb':(1.0,384,711),'runb':(1.0,384,711),'kneel':(1.0,384,711),'sbreak':(1.0,384,711)})
 AT['wbx']=AT['wb']; finish.SC.update({p:1/AT[p][0][1] for p in ('wbx',)})
 if __name__=='__main__':

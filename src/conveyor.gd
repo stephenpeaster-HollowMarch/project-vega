@@ -72,6 +72,12 @@ var tracks:=[[],[],[]]
 var focus:Array[Pickup]=[null,null,null]
 var mild:=false # traps cost soldiers only, from a few to very many
 const HARM:=[.55,1.0,1.7,.8,2.4,1.3]
+# FAIR TRAPS (Stephen, 182: "way too many traps", "unfair and not super fun"). With a full squad every second thing
+# on the belts of wave 2 was a trap, often on both sides at once. Now one in trap_every, a little more often for a
+# full squad, never two in a row and never on both sides at once. Off for older recordings.
+var fairer:=false
+const KINDER:=[.5,.8,1.3,.6,2.0,.9]
+func between()->int: return maxi(5,trap_every-(2 if maxed else 0))
 var last_hit:Pickup
 var inside:=Callable() # which packs hold a special soldier
 var smart_targets:=true
@@ -184,6 +190,7 @@ func biter(lane:int)->Pickup:
 
 func is_trap(lap:int,i:int,lane:int,seconds:float)->bool:
  if seconds<traps_from or seconds>=traps_until: return false
+ if fairer: return (lap*ROWS+i+(between()/2 if lane==2 else 0))%between()==0
  return (lap*ROWS+i+(2 if lane==2 else 0))%trap_every==0
 static func armor_scale(squad:int,pad:bool)->float:
  var damage:=1+mini(squad,4)+maxi(0,squad-4)/4
@@ -245,12 +252,12 @@ func advance(seconds:float,squad:int):
    if mixed:
     # A full squad still has to watch what it shoots. Repairs stay honest.
     var turn:=lap*ROWS+i+(3 if lane==2 else 0)
-    item.trap=item.trap or maxed and turn%maxi(3,trap_every-1)==1
+    item.trap=item.trap or not fairer and maxed and turn%maxi(3,trap_every-1)==1
     if item.effect==HEAL or closed or peaceful or easing or thinned(turn): item.trap=false
     item.deadly=item.trap and turn%3==0
     item.bites=item.trap and bites
     item.mild=mild
-    item.harm=HARM[(turn*5+lap)%HARM.size()] if mild else 1.0
+    item.harm=1.0 if not mild else KINDER[(turn*5+lap)%KINDER.size()] if fairer else HARM[(turn*5+lap)%HARM.size()]
    item.maximum=(1+item.effect*2 if lane==0 else ARMOR[i])
    item.hp=item.maximum if squad<most or maxed else 0
    item.gem=maxed and pays(item)

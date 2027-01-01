@@ -210,7 +210,9 @@ func begin_run():
  b.elites=b.fierce
  b.showy=b.fierce
  b.keen=b.fierce and KEEN_ON
+ b.fairer=b.fierce
  b.straight=b.fierce and ENDING
+ b.patient=b.straight
  b.taps_boss=b.fierce
  b.slow=b.fierce
  b.late_gates=b.fierce
@@ -373,6 +375,7 @@ func dev_chest(rank:int):
  dev_jump(0,true)
  b.showy=true
  b.straight=ENDING
+ b.patient=ENDING
  b.recruits=maxi(b.recruits,60)
  b.threats.clear()
  b.head=0
@@ -765,7 +768,9 @@ func select(index: int):
  b.elites=b.fierce
  b.showy=b.fierce
  b.keen=b.fierce and KEEN_ON
+ b.fairer=b.fierce
  b.straight=b.fierce and ENDING
+ b.patient=b.straight
  b.taps_boss=b.fierce
  b.slow=b.fierce
  b.late_gates=b.fierce
@@ -1054,7 +1059,7 @@ func hide_thrown():
   battlefield.fallen[body.slot]=body.at+battlefield.REFILL+.75
   if not body.place.is_finite(): body.place=battlefield.ally_place(body.slot)
 
-const RISES:=2.65 # seconds after the lost duel
+const RISES:=2.38 # seconds after the lost duel
 func mow():
  knock.mowing=b.swords() and b.special and b.special.kind=="sweep" and b.special_on
  knock.mow_from=b.mows().x

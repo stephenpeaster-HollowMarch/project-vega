@@ -247,10 +247,11 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
     for n in 3:
      var back:=maxf(0,fly-.05*(n+1))
      var place:Vector2=body.from.lerp(body.land,1-pow(1-back,1.25))-Vector2(0,rise+body.high*4*back*(1-back))
-     canvas.draw_circle(place,tall*(.13-.03*n),Color(.80,.74,.68,.30*(1-fly*2)),true,-1,true)
+     cloud(canvas,place,tall*(.34-.07*n),.15+fly*1.4,body.id+n*.37,.50*(1-fly*2))
    var dust:=after/.36
    if dust>0 and dust<1:
-    for n in 5: canvas.draw_circle(feet+Vector2((n-2)*tall*(.12+.26*dust),-12*dust*(n%2+1)),tall*(.08+.12*dust),Color(.86,.80,.74,.50*(1-dust)),true,-1,true)
+    # Three drawn clouds roll out to both sides, none like the other.
+    for n in 3: cloud(canvas,feet+Vector2((n-1)*tall*(.10+.34*dust)+tall*.06*noise(body.id+n),-tall*(.03+.05*dust*(1+n%2))),tall*(.30+.10*noise(body.id*1.7+n)+.30*dust),dust,body.id+n*.31,.80*(1-dust*dust))
   var tint:=Color(7,7,7) if frozen else Color(.88,.88,.90,fade)
   if not frozen and body.place.is_finite() and canvas.battlefield:
    var lit:float=canvas.battlefield.siege.glow_at(body.place+Vector3(0,2.0+3.0*sin(PI*fly),0))
@@ -262,6 +263,17 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
   var spin:float=0.0 if frozen else body.turns*TAU*smoothstep(0,1,fly)
   canvas.draw_set_transform(spot,spin)
   canvas.draw_texture_rect_region(sheet,Rect2(-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(cell,Vector2.ONE*CELL),tint)
+ canvas.draw_set_transform(Vector2.ZERO)
+
+# One cloud of the dust that is painted for the bosses, so dust looks the same everywhere.
+func cloud(canvas,at:Vector2,wide:float,age:float,id:float,strong:float):
+ if strong<=.01: return
+ if not canvas.battlefield:
+  canvas.draw_circle(at,wide*.3,Color(.86,.80,.74,.5*strong),true,-1,true)
+  return
+ var siege=canvas.battlefield.siege
+ canvas.draw_set_transform(at,noise(id)*TAU+age*.5)
+ canvas.draw_texture_rect_region(siege.art,Rect2(-Vector2(wide,wide)*.5,Vector2(wide,wide)),siege.PUFF,Color(.93,.88,.82,strong))
  canvas.draw_set_transform(Vector2.ZERO)
 
 func draw_blast(canvas,age:float):

@@ -6,6 +6,7 @@ render_mode unshaded, cull_disabled, depth_prepass_alpha;
 uniform sampler2D film : source_color, filter_linear, repeat_disable;
 uniform sampler2D plain : filter_linear, repeat_disable; // the same film, for the outline
 uniform vec4 box; // left, bottom, width and height, in metres from his feet
+uniform float hop; // how high he is in the air, his shadow stays on the road
 uniform float dust; // 1 when dust lies at his feet: it thins out toward the floor, which would cut it off
 uniform float burn; // white-hot when he is hit hard
 uniform vec4 surge : source_color;
@@ -19,13 +20,25 @@ float outline(vec2 at) {
  return texture(plain, vec2(at.x * 0.5, 0.66667 + at.y * 0.33333)).r;
 }
 void vertex() {
- vec2 p = box.xy + vec2(UV.x, 1.0 - UV.y) * box.zw;
  shade = UV2.x;
+ float foot = box.y + hop * (1.0 - shade);
+ // The middle row of corners lies exactly at the road.
+ if (UV2.y > 0.5) UV.y = clamp(1.0 + foot / box.w, 0.0, 1.0);
+ vec2 p = vec2(box.x + UV.x * box.z, foot + (1.0 - UV.y) * box.w);
  rise = p.y;
  if (shade > 0.5) {
   float up = max(p.y + 0.12, 0.0);
   VERTEX = vec3(p.x + SUN.x * up, 0.02, SUN.y * up) + vec3(0.0, sin(TILT), cos(TILT)) * 0.05;
- } else VERTEX = vec3(p.x, p.y * cos(TILT), -p.y * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.10;
+ } else {
+  VERTEX = vec3(p.x, p.y * cos(TILT), -p.y * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.10;
+  // What is drawn lower than his soles stands nearer to us: it lies on the road there, seen at the same
+  // place. Before, the road cut it off like a ruler: the tip of the shield, the point of the sword.
+  if (p.y < -0.0001) {
+   vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, eye = CAMERA_POSITION_WORLD;
+   float road = MODEL_MATRIX[3].y + 0.10 * sin(TILT);
+   VERTEX = eye + (at - eye) * ((eye.y - road) / (eye.y - at.y)) - MODEL_MATRIX[3].xyz;
+  }
+ }
  vec3 cast;
  lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);
  hue = cast;

@@ -209,7 +209,17 @@ func sync(b,stage):
   if since<.5: lift=.9*absf(sin(PI*clampf((since-.10)/.30,0,1)))*(1-since)*float(since>.10)
  var lifted:=0.0 # the lid, in radians
  var glow:=0.0
- var power:=.42+.30*sin(age*5.2)
+ var power:=.42+.30*sin((age+b.chest_held)*5.2)
+ if b.chest_held>.5 and age<b.CHEST_OPENS:
+  # It waits for his tap, and it cannot wait: it breathes, and every few seconds something inside kicks against the lid.
+  var kick:float=fposmod(b.chest_held-.5,2.7)
+  squash+=.018*sin(b.chest_held*3.1)
+  if kick<.8:
+   lift=.55*sin(PI*minf(1,kick/.36))*float(kick<.36)
+   lean=.055*sin(kick*31.0)*exp(-kick*3.0)
+   lifted=.13*maxf(0,sin(PI*minf(1,kick/.55)))
+   squash+=-.05*sin(PI*minf(1,kick/.36))+.07*exp(-maxf(0,kick-.36)*12)*float(kick>.36)
+   glow=.45*sin(PI*kick/.8)
  if age>=b.CHEST_OPENS and age<b.CHEST_POPS:
   var u:float=(age-b.CHEST_OPENS)/(b.CHEST_POPS-b.CHEST_OPENS)
   # Three jolts, each stronger than the last one.
@@ -256,7 +266,7 @@ func sync(b,stage):
  ink.set_shader_parameter("tint",tint)
  ink.set_shader_parameter("power",power)
  ink.set_shader_parameter("inside",glow)
- ink.set_shader_parameter("clock",age)
+ ink.set_shader_parameter("clock",age+b.chest_held)
  ink.set_shader_parameter("flash",maxf(.75*exp(-maxf(0,since)*14)*float(since>=0),.8*exp(-(age-open_at)*9)*float(age>=open_at)))
  behind(b,stage,age,rank,tint,open_at,stop,last,run)
  if age>=open_at and age<last-.62: light(b,age,rank,open_at,stop,run,knock)

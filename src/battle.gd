@@ -554,6 +554,10 @@ var straight:=false:
   CHEST_OPENS=4.6 if on else 8.4
   CHEST_POPS=5.55 if on else 9.35
   CHEST_REST=4.8 if on else 3.0
+# The chest stays shut until he taps it, for as long as he likes (Stephen, 180). Its own clock stands still
+# just before it would open; chest_held counts on, so it keeps moving. Off for older recordings.
+var patient:=false
+var chest_held:=0.0
 const CHEST_MORE:=[14.55,12.7,10.85,9.0]
 const HURRY:=142 # how the tap is recorded
 
@@ -897,6 +901,9 @@ func advance_stage():
  foes=Foes.new()
  # Barrels belong to the second wave alone. Its killers come at full pace.
  if hazards and fierce and stage==2: belt.trap_every=tune.traps+1
+ if fairer:
+  belt.fairer=true
+  if hazards and stage==2: belt.trap_every=FAIR_TRAPS[level]
  cores.clear()
  heavies.clear()
  if drops and stage==2: foes.begin(stage_from,killer_pace())
@@ -906,7 +913,14 @@ func advance_stage():
   belt.traps_until=boss_at-4 if not fierce else INF
   belt.trap_every=tune.traps
   belt.trap_scale=tune.strike
+  if fairer:
+   belt.trap_every=FAIR_TRAPS[level]
+   belt.trap_scale=FAIR_COST[level]
 
+# One trap in so many, and what it costs: easy, medium, hard (Stephen, 182). Off for older recordings.
+var fairer:=false
+const FAIR_TRAPS:=[17,10,8]
+const FAIR_COST:=[.6,.6,.7]
 # Medium is the reference tuning. The others scale the same rules.
 enum Level { EASY, MEDIUM, HARD }
 const LEVELS:=["EASY","MEDIUM","HARD"]
@@ -1729,6 +1743,12 @@ func tick(dt: float):
   if dueling(): return
   if aiming(): dt*=SLOW
  time += dt
+ if patient:
+  var shut:=chest_age()
+  if shut>=CHEST_OPENS-.02 and shut<CHEST_OPENS:
+   skip(-dt)
+   chest_held+=dt
+  elif shut<CHEST_LANDS: chest_held=0
  if opening!=Opening.NONE: tick_opening(dt)
  if not bare(): charge = minf(1, charge + dt * powers.charge_scale() / CHARGE_TIME)
  if belt:

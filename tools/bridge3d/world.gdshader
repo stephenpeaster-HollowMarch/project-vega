@@ -16,7 +16,8 @@ uniform vec2 drift;      // how far the far and the near clouds have gone round,
 uniform vec3 mills;      // which of the 24 drawings each turbine shows
 uniform vec4 banks;      // the four banks of mist: how far each is on its way, 0 to 1
 uniform vec3 haze;       // drawing of the mist, the next one, how much of the next
-uniform vec3 wave;       // drawing of the sea, the next one, how much of the next
+uniform vec3 wave_left;  // drawing of the sea left of the bridge, the next one, how much of the next
+uniform vec3 wave_right; // and right of it, half a round apart, so the whole sea never swells in one beat
 uniform vec4 sea_grid;   // columns, rows, first line of the sea film in the painting, its height there
 const vec2 PAINT = vec2(941., 1672.);
 const float LAND = 403.;
@@ -39,21 +40,23 @@ vec3 mist(vec2 p, vec2 from, float way, float wide, float run, vec2 gx, vec2 gy)
  vec3 b = textureGrad(mist_map, (vec2(mod(haze.y, 4.), floor(haze.y / 4.)) + q) / vec2(4., 5.), gx * s, gy * s).rgb;
  return mix(a, b, haze.z) * smoothstep(0., .22, run) * (1. - smoothstep(.7, 1., run));
 }
+vec3 water(vec2 p, vec2 gx, vec2 gy) {
+ vec2 q = clamp(vec2(p.x / PAINT.x, (p.y - sea_grid.z) / sea_grid.w), vec2(.002), vec2(.998));
+ vec2 grid = sea_grid.xy, s = vec2(1. / (PAINT.x * grid.x), 1. / (sea_grid.w * grid.y));
+ vec3 wave = q.x < .5 ? wave_left : wave_right;
+ vec3 a = textureGrad(sea_map, (vec2(mod(wave.x, grid.x), floor(wave.x / grid.x)) + q) / grid, gx * s, gy * s).rgb;
+ vec3 b = textureGrad(sea_map, (vec2(mod(wave.y, grid.x), floor(wave.y / grid.x)) + q) / grid, gx * s, gy * s).rgb;
+ return mix(a, b, wave.z);
+}
 void fragment() {
  vec2 p = UV * PAINT;
  vec2 gx = dFdx(p), gy = dFdy(p);
  vec3 colour;
  if (p.y > 318.) {
-  // Open water.
-  vec2 q = vec2(UV.x, (p.y - sea_grid.z) / sea_grid.w);
-  vec2 grid = sea_grid.xy;
-  if (q.y < .995) {
-   q = clamp(q, vec2(.002), vec2(.998));
-   vec2 s = vec2(1. / (PAINT.x * grid.x), 1. / (sea_grid.w * grid.y));
-   vec3 a = textureGrad(sea_map, (vec2(mod(wave.x, grid.x), floor(wave.x / grid.x)) + q) / grid, gx * s, gy * s).rgb;
-   vec3 b = textureGrad(sea_map, (vec2(mod(wave.y, grid.x), floor(wave.y / grid.x)) + q) / grid, gx * s, gy * s).rgb;
-   colour = mix(a, b, wave.z);
-  } else colour = textureGrad(coast_map, UV, gx / PAINT, gy / PAINT).rgb;
+  // Open water. Below the film the bridge and the squad cover the sea, there the old painting goes on.
+  float below = smoothstep(.93, .99, (p.y - sea_grid.z) / sea_grid.w);
+  colour = water(p, gx, gy);
+  if (below > 0.) colour = mix(colour, textureGrad(coast_map, UV, gx / PAINT, gy / PAINT).rgb, below);
  } else {
   vec4 land = textureGrad(land_map, vec2(UV.x, p.y / LAND), gx / vec2(PAINT.x, LAND), gy / vec2(PAINT.x, LAND));
   colour = vec3(0.);
@@ -81,14 +84,7 @@ void fragment() {
   }
   // The surf of the sea film covers the painted one.
   float shore = smoothstep(262., 300., p.y);
-  if (shore > 0.) {
-   vec2 q = clamp(vec2(UV.x, (p.y - sea_grid.z) / sea_grid.w), vec2(.002), vec2(.998));
-   vec2 grid = sea_grid.xy;
-   vec2 s = vec2(1. / (PAINT.x * grid.x), 1. / (sea_grid.w * grid.y));
-   vec3 a = textureGrad(sea_map, (vec2(mod(wave.x, grid.x), floor(wave.x / grid.x)) + q) / grid, gx * s, gy * s).rgb;
-   vec3 b = textureGrad(sea_map, (vec2(mod(wave.y, grid.x), floor(wave.y / grid.x)) + q) / grid, gx * s, gy * s).rgb;
-   colour = mix(colour, mix(a, b, wave.z), shore);
-  }
+  if (shore > 0.) colour = mix(colour, water(p, gx, gy), shore);
  }
  ALBEDO = colour;
 }

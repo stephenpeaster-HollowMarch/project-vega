@@ -51,6 +51,25 @@ func _init():
   assert(b.ranks[-1]==rank and b.coins==coins and is_equal_approx(b.boss_at-b.stage_from,gap) and is_equal_approx(b.foes.next_walker-b.stage_from,walker))
   print("SABC"[rank]," untouched ",snappedf(b.CHEST_POPS+b.CHEST_PAYS[rank]+b.CHEST_REST,.1)," s, with taps ",snappedf(ticks/60.0,.1)," s")
  assert(lengths[0]>lengths[1] and lengths[1]>lengths[2] and lengths[2]>lengths[3])
+ # It waits for his tap (Stephen, 180): a minute, two minutes, and everything that follows waits with it.
+ for rank in 4:
+  var w:=after_boss(rank,true)
+  w.patient=true
+  var apart:float=w.boss_at-w.stage_from
+  for i in 60*120:
+   w.health=5
+   w.tick(DT)
+  assert(w.chest_age()<w.CHEST_OPENS and w.chest_age()>w.CHEST_OPENS-.05,"it opened by itself after %.2f"%w.chest_age())
+  assert(w.since_clear()<0 and w.chest_held>100 and is_equal_approx(snappedf(w.boss_at-w.stage_from,.001),snappedf(apart,.001)))
+  w.mark(w.HURRY)
+  for i in 20: w.tick(DT)
+  assert(w.chest_age()>w.CHEST_OPENS+.2,"his tap did not open it")
+  var after:=0
+  while w.since_clear()<0 and after<3000:
+   w.health=5
+   w.tick(DT)
+   after+=1
+  assert(after<3000)
  # A tap at any other time does nothing.
  var c:=after_boss(2)
  for age in [0.0,2.0,6.0,8.6,9.4]:
