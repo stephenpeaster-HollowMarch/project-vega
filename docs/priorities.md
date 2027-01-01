@@ -85,6 +85,8 @@ NEXT, before 5, his wishes:
        stand on the road, one drawing turns her when the cannon changes sides. Her hop: four drawings, in the game since 6:25 PM, off with the run.
        Her standing boot slid 3.1 metres a step over the road (so does Vega's, today): new rhythm since 6:47 PM, a moment on the road and
        longer in the air, 0.6 metres now. NEXT, if he likes it: the same rhythm for Vega. Every shot leaves the open end of the barrel now, also in the hop, for both.
+       Reviewed six times, last 6:56 PM: nothing visible left. SMALL, for the next round: a shot that falls into the turn jumps with the cannon; two nearly
+       equal drawings in every second leap (17 and 0); the start step still slides (today too).
        FOUND on the way: the big "100 TROOPS" stands right over her and hides the hop of both heroines. Tried higher (mark_high in main.gd, off), he sees it in the same video.
 10. [ ] **Determine the next ten.**
 
