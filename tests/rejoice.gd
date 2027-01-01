@@ -6,21 +6,22 @@ const Game=preload("res://src/main.gd")
 func _init(): call_deferred("run")
 func run():
  preload("res://src/arcade.gd").goes_on=true
- for who in 2: await once(who)
+ for who in 2: await once(who,0)
+ await once(0,1) # after the first boss his own cheer is long over: they cheer for her all the same
  # A check that fails ends only the function it stands in, so the good ones are counted.
  if plant:
   print("planted fault found: ",passed==0)
   quit(0 if passed==0 else 1)
   return
- if passed!=2:
-  print("FAILED: only ",passed," of 2")
+ if passed!=3:
+  print("FAILED: only ",passed," of 3")
   quit(1)
   return
  print("Both heroines: up, everybody there, everybody cheers, then the battle goes on.")
  quit()
 var passed:=0
 var plant:=OS.get_cmdline_user_args().has("plant") # rejoice.gd -- plant: one soldier is still on his way, the test must notice
-func once(who:int):
+func once(who:int,wave:int):
  var g=Game.new()
  g.save_records=false
  root.add_child(g)
@@ -34,8 +35,11 @@ func once(who:int):
  g.films=false
  var b=g.b
  b.opening=b.Opening.NONE
+ for k in wave: b.advance_stage()
+ var start:float=b.time
+ if wave>0: b.cleared_at=b.time-60
  var turns:=0
- while b.time<4 and turns<900:
+ while b.time<start+4 and turns<900:
   turns+=1
   b.health=5
   b.recruits=maxi(20,b.recruits)

@@ -2704,11 +2704,13 @@ func sync(b:Battle,x:float,formation):
  support.set_shader_parameter("clock",t+lingered)
  support.set_shader_parameter("recoil",kick)
  var joy:=t+lingered-rejoiced if rejoiced>=0 else 0.0 if eager else -1.0
- if joy>=REJOICE or proud>=0:
+ # The cheer after a boss goes first, for as long as it lasts. (proud runs on through the whole next wave.)
+ var still_proud:bool=proud>=0 and (after==2 or proud<GLEE)
+ if joy>=REJOICE or still_proud:
   rejoiced=-1.0
   eager=false
   joy=-1.0
- support.set_shader_parameter("glee",proud if proud>=0 and (after==2 or proud<GLEE) else joy)
+ support.set_shader_parameter("glee",proud if still_proud else joy)
  support.set_shader_parameter("glee_end",1e6 if after==2 else REJOICE if joy>=0 else GLEE)
  support.set_shader_parameter("surge",surge)
  support.set_shader_parameter("lead_x",hero.position.x)

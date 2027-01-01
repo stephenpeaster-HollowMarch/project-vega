@@ -1228,6 +1228,12 @@ func get_up():
  spared_until=time+SPARED
  crowded=true
  flash=0.0
+ # What the last blow did was shown when she fell, it does not hang over the road while she gets up.
+ casualties=0
+ wounds=0
+ gained=0
+ bonus=""
+ opened=false
  if ward==Ward.SIGHTS:
   ward=Ward.UP
   keep_ward()
