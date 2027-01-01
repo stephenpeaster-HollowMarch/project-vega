@@ -53,13 +53,13 @@ void vertex() {
  if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) {
   if (glee_end < 3.0) {
    // She is back on her feet (Stephen, January 1, 191): out of the run he stands with his rifle at his side, thrusts it up
-   // three times, and has it at his side again before he aims. To her right they raise the rifle, to her left the fist:
-   // always the outer arm, so no hand goes behind her.
+   // three times, and has it at his side again before he aims. Most raise the rifle over their heads, a few
+   // to her left the fist. To her right nobody raises the left hand: it would go behind her cannon.
    float since = max(glee - seed * 0.07, 0.0) - READY;
    float over = CALLS * BEAT + LIFT;
    joy = step(since, over + LIFT + TAKES);
    if (joy > 0.5) {
-    float which = MODEL_MATRIX[3].x > lead_x ? 3.0 : 5.0;
+    float which = MODEL_MATRIX[3].x < lead_x && fract(seed * 7.3) < 0.3 ? 5.0 : 3.0;
     bool up = since > LIFT && since < over && fract((since - LIFT) / BEAT) < 0.58;
     row = 2.0;
     frame = since < 0.0 || since > over + LIFT ? 2.0 : up ? which + 1.0 : which;
