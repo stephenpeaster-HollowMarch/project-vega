@@ -395,5 +395,21 @@
    "No visible seam between the rocks and the green coast behind, same light and same drawing.",
    "No text, no people, no new buildings."
   ]
+ },
+ "island": {
+  "approved": true,
+  "sheet": "art/places/island/now.jpg",
+  "views": {
+   "front": "art/places/island/now.jpg"
+  },
+  "note": "The painting behind the gate in the live game (tools/bridge3d/island.png, its upper part). Stephen plays with it and is 'largely happy with the game as it stands' (December 30). On December 31, 9:51 PM (178) he asks for it to be alive, moving and sharp. Its look is the approved one: same hills, same hand, same light.",
+  "items": [
+   "The same island: shape of every hill, cliff, meadow and rock as in now.jpg, nothing moved, added or lost.",
+   "The same drawing: soft anime painting, sunlight from the upper left, fresh greens, warm gray brown rock.",
+   "Sharper than now.jpg, never blurred, no grain, no noise, no photo.",
+   "What belongs to another layer is really gone and what was behind it is painted on completely, without a seam.",
+   "Flat key color without shadows, no halo of it on the edges of trees and grass.",
+   "No text, no people, no new buildings."
+  ]
  }
 }

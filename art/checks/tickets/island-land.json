@@ -1,0 +1,23 @@
+{
+ "scene": "the world around the gate, layers",
+ "purpose": "layer of the background: land and sea",
+ "method": "edit of the painting of today, one layer",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "island",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/now.jpg",
+   "take": "everything: shapes, places, colors, light, hand",
+   "ignore": "sky, clouds, mist, wind turbines, its softness"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Edit this picture, a hand painted anime landscape for a game. It becomes one LAYER of a moving background: only the land and the sea, everything that moves in the air is taken away, because it is added again later as separate moving layers. CHANGE ONLY THIS: 1. The whole SKY with ALL clouds becomes one flat pure magenta #FF00FF, without clouds, without a gradient, without haze, right up to a clean, natural outline of the hills, trees and bushes. 2. All MIST and low white clouds between the hills are gone: the meadows, trees and rock faces that were hidden behind them are painted on completely, in the same hand, as if the air were perfectly clear. 3. The three white WIND TURBINES are gone completely, mast and blades, and the hill and bushes behind them are painted on. EVERYTHING ELSE STAYS EXACTLY as it is, at the same place and in the same size: the shape of every hill, cliff, meadow, bush and rock, the surf with its white foam at the foot of the cliffs, the blue sea with its small waves and the glitter of the sun at the left, the sunlight from the upper left, all colors. Draw it crisp and highly detailed, every leaf edge, crack and blade of grass clean, like a sharp high resolution original, not enlarged, no blur, no grain. No magenta on the land, no halo, no outline around the hills. No text, no people, no buildings, no birds."
+}

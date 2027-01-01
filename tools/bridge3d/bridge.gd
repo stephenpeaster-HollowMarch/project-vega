@@ -1305,6 +1305,7 @@ func _ready():
  hive=preload("res://stage/hive.gd").new(self,siege,queen)
  sword=preload("res://stage/sword.gd").new(self)
  siege.guests.append(sword.kneel_dust)
+ siege.guests.append(sword.lunge_dust)
  titan=preload("res://stage/dreadnought.gd").new(boss,BOSS_HEIGHT,debris[0].mesh.surface_get_material(0))
  hero=Node3D.new()
  add_child(hero)

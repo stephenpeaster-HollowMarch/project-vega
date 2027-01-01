@@ -45,6 +45,7 @@ const TOUCH:=31/RATE # when the blade is really in the ground
 func blow_of(kind:String)->float: return TOUCH if lands and kind=="chop" else BLOW[kind]
 var glance:=0.0 # 0 the camera is with her, 1 halfway to the lane he strikes
 const LUNGE:=.85
+const LEAP:=.24 # seconds of the lunge that goes with the sweep
 const HEAVY:=.45 # seconds after a blow at its own speed, then QUICK
 const QUICK:=2.3
 var rate:=1.0 # how fast the film has to run now
@@ -256,6 +257,9 @@ func step(b):
     glance=smoothstep(.75,.25,left) if warn else 1-smoothstep(.75,1.5,since)
   "sweep":
    forward=LUNGE*(smoothstep(.35*tight,1.1*tight,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,1.9,since))
+   # He stands like a rock while he draws back, and throws himself forward only with the blow:
+   # sliding slowly on stiff legs looked like ice.
+   if b.keen: forward=LUNGE*(pow(1-clampf(left/LEAP,0,1),1.6) if warn else 1-smoothstep(1.30,1.62,since))
    # The blade lies over the troops for as long as it is down among them.
    over=0.0 if warn else smoothstep(0,.05,since)*(1-smoothstep((SWING if not b.keen else .31)+.25,(SWING if not b.keen else .31)+.45,since))
   "charge":
@@ -321,6 +325,17 @@ const TIP:=Vector2(-.252,-.01)
 const SHOULDER:=Vector2(.25,.69)
 const HEEL:=Vector2(.18,.02)
 var knelt:=-10.0
+# The lunge lands: dust to both sides of his feet, low, never over the legs.
+func lunge_dust(b,_spot):
+ var cycle=b.special
+ if not b.keen or not cycle or cycle.kind!="sweep" or b.special_on or b.special_at<b.down_at or not quad.visible: return
+ var since:float=b.time-b.special_at
+ if since<0 or since>.8: return
+ for k in 12:
+  var side:=-1.0 if k%2 else 1.0
+  var far:float=.10+.05*(k/2)*(.4+.6*minf(1,since/.3))
+  parent.siege.puff(at_feet+Vector3(side*(.17+far*.5)*tall_now,(.010+.006*(k%3))*tall_now,.25),tall_now*(.06+.012*(k%4)),(since-k*.010)/.62,fposmod(k*.37,1.0))
+
 func kneel_dust(b,_spot):
  if not b.beaten_back() or not quad.visible: return
  var now:float=b.time-b.ward_at
