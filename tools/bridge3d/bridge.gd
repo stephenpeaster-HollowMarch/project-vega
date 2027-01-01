@@ -1522,7 +1522,7 @@ var specials_seen:=[0,0]
 func muster_in(b:Battle,t:float):
  # The places that are new in this moment.
  var free:=[]
- for i in rising: if rising[i]>=t: free.append(i)
+ for i in rising: if rising[i]>=t+lingered: free.append(i)
  for kind in 2:
   var now:int=b.heavies.count[kind]
   for k in range(specials_seen[kind],now):
@@ -1543,9 +1543,9 @@ func muster_in(b:Battle,t:float):
    if chain.size()>1 and free.has(chain[-1]):
     free.erase(chain[-1])
     rising.erase(chain[-1])
-   rising[i]=t+wait+.10
+   rising[i]=t+lingered+wait+.10
   specials_seen[kind]=now
-func absent(i:int)->bool: return coming.has(i) or rising.has(i) or away(i)
+func absent(i:int)->bool: return coming.has(i) or rising.has(i) or away(i) or rejoiced>=0 # whoever still cheers does not fire
 # Torn off and nobody in his place yet. The next blow cannot take him: a group was there all at once that nobody had seen.
 func away(i:int)->bool: return fallen.has(i) and squad_time>fallen[i]-REFILL-.75 and squad_time<fallen[i]+.1
 func newcomers(b:Battle,t:float):
@@ -1558,7 +1558,7 @@ func newcomers(b:Battle,t:float):
   specials_seen=b.heavies.count.duplicate()
  squad_time=t
  for i in range(maxi(0,squad_seen),mini(b.recruits,ALLIES_SHOWN)):
-  if not coming.has(i): rising[i]=t+.05*(i-squad_seen)+(.03 if getting_up else 0.0)
+  if not coming.has(i): rising[i]=t+lingered+.05*(i-squad_seen)+(.03 if getting_up else 0.0)
  if musters and b.elites: muster_in(b,t)
  for book in [coming,rising,makes_room]: for i in book.keys(): if i>=b.recruits: book.erase(i)
  squad_seen=b.recruits
@@ -1697,8 +1697,8 @@ func sync_allies(b:Battle,formation,t:float):
    here=clampf((t-coming[i]+.08)/.14,0,1)
    if here>=1: coming.erase(i)
   elif rising.has(i):
-   var run:float=clampf((t-rising[i])/CATCH_UP,0,1)
-   here=float(t>=rising[i])
+   var run:float=clampf((t+lingered-rising[i])/CATCH_UP,0,1)
+   here=float(t+lingered>=rising[i])
    hurried=1-smoothstep(.8,1,run)
    pos.z+=9.5*(1-run*(2-run))
    if run>=1: rising.erase(i)
@@ -1714,7 +1714,7 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+7]=pos.y
   packed[base+11]=pos.z
   packed[base+12]=maxf(formation.jogging[rank],maxf(hurry[i],hurried))
-  packed[base+13]=fposmod(formation.stride[rank]+maxf(hurry[i],hurried)*t*1.7+i*.37+t*.035*sin(i*7.31),1.0)
+  packed[base+13]=fposmod(formation.stride[rank]+maxf(hurry[i],hurried)*(t+lingered)*1.7+i*.37+(t+lingered)*.035*sin(i*7.31),1.0)
   packed[base+14]=i+64*int(heavies.kinds.get(i,0))
   # Allies may crowd the commander. Anyone in front of her turns see-through.
   packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero_x)))
@@ -2628,6 +2628,12 @@ var row_was:=0.0
 var close_up:=0.0
 const CLOSE_LOW:=3.3
 var cheer:=-1.0
+# After CONTINUE the battle waits until she stands and her troops are there and cheer (Stephen, January 1, 191).
+# lingered: how long it has waited in all, so that they breathe, run and cheer while its clock stands still.
+var lingered:=0.0
+var rejoiced:=-1.0
+const REJOICE:=2.2
+func rejoice(): rejoiced=lingered+squad_time
 # After a boss, in seconds, for her and for the troops around her.
 var proud:=-1.0
 var after:=0
@@ -2655,10 +2661,14 @@ func sync(b:Battle,x:float,formation):
  if alive and woken>WORLD.size(): breathe(t+idle)
  else: surf.set_shader_parameter("clock",t)
  march.set_shader_parameter("clock",t)
- support.set_shader_parameter("clock",t)
+ support.set_shader_parameter("clock",t+lingered)
  support.set_shader_parameter("recoil",kick)
- support.set_shader_parameter("glee",proud if proud>=0 and (after==2 or proud<GLEE) else -1.0)
- support.set_shader_parameter("glee_end",1e6 if after==2 else GLEE)
+ var joy:=t+lingered-rejoiced if rejoiced>=0 else -1.0
+ if joy>=REJOICE or proud>=0:
+  rejoiced=-1.0
+  joy=-1.0
+ support.set_shader_parameter("glee",proud if proud>=0 and (after==2 or proud<GLEE) else joy)
+ support.set_shader_parameter("glee_end",1e6 if after==2 else REJOICE if joy>=0 else GLEE)
  support.set_shader_parameter("surge",surge)
  var climbing:=clampf(absf(row-row_was)*.6,0,1)
  row_was=row
@@ -2688,11 +2698,11 @@ func sync(b:Battle,x:float,formation):
  nyx_film.rising=getting_up
  nyx_film.risen=risen
  if b.hero==Battle.Hero.VEGA:
-  film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
+  film.pose(t+lingered+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
   vega_muzzle=film.tip
   if film.bare: retry_sheet=film.bare_sheet
  else:
-  nyx_film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
+  nyx_film.pose(t+lingered+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
   nyx_tip=nyx_film.tip
   if nyx_film.bare: retry_sheet=nyx_film.bare_sheet
  # No defeat: she blinks while nothing can touch her.

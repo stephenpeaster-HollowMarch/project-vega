@@ -619,6 +619,9 @@ var continues:=[]
 # The camera dives back into the glass, she lies where she fell and gets up. Only then does the battle go on.
 var up_for:=-1.0
 const LIES:=.55
+# Her help comes running while she gets up, and as soon as she stands all of them cheer, before the battle goes on (191).
+const THERE:=.15
+const CHEERS:=1.25
 func gets_up()->float: return (battlefield.film if b.hero==Battle.Hero.VEGA else battlefield.nyx_film).up_time()
 func rising_at(seconds:float)->float:
  var film=battlefield.film if b.hero==Battle.Hero.VEGA else battlefield.nyx_film
@@ -634,7 +637,9 @@ func get_up():
  if battlefield:
   battlefield.coming.clear()
   battlefield.rising.clear()
-  for i in mini(b.recruits,battlefield.ALLIES_SHOWN): battlefield.rising[i]=b.time+.03+.05*i # on their way from now on: none of them fires before he is there
+  battlefield.rejoiced=-1.0
+  var many:int=mini(b.recruits,battlefield.ALLIES_SHOWN)
+  for i in many: battlefield.rising[i]=b.time+battlefield.lingered+LIES+gets_up()+THERE-battlefield.CATCH_UP-.55*(1-i/float(many)) # the last one is there when she stands
   battlefield.squad_seen=b.recruits
   battlefield.fallen.clear()
   battlefield.wrecks.settle()
@@ -756,8 +761,13 @@ func _process(_dt):
   queue_redraw()
  if battlefield and (up_for>=0 or finish_time>=0) and not paused and not dev.visible and not feedback.modal.visible: battlefield.idle+=_dt
  if up_for>=0 and not paused and not dev.visible and not feedback.modal.visible:
+  var was:=up_for
   up_for+=_dt
-  if up_for>=LIES+gets_up():
+  battlefield.lingered+=_dt
+  if was<LIES+gets_up()+THERE and up_for>=LIES+gets_up()+THERE:
+   battlefield.rejoice()
+   sound.hooray()
+  if up_for>=LIES+gets_up()+CHEERS:
    up_for=-1.0
    for each in [battlefield.film,battlefield.nyx_film]: each.drop_rise()
   queue_redraw()
