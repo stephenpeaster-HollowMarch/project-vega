@@ -63,9 +63,9 @@ func run():
   while runner.fetch_piece():
    got+=1
    assert(runner.rows.size()==got and got<8)
-  assert(got==runner.her_run().rows.size() and runner.her_run().run.size()==11 and runner.her_run().heads.size()==11)
+  assert(got==runner.her_run().rows.size() and runner.her_run().run.size()==20 and runner.her_run().heads.size()==20)
   if OS.get_cmdline_user_args().has("plant"): runner.her_run().run[4][2]+=2048 # a planted fault: this has to be found
-  for pick in 11:
+  for pick in 20:
    var boxes:=[]
    for mirrored in [false,true]:
     var cut:Array=runner.her_run().run[pick]

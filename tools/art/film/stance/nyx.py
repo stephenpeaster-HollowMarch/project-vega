@@ -53,7 +53,9 @@ def lift(i):
     q=TALL/(452*1.75)*k; return o+([(float(np.median(crown))/Z-cx)*q,(floor-top/Z)*q],)
 # Her run: nine drawings of one stride and the step into it. Laid so that hips and legs cover the film picture of today
 # best (the guide has that picture at the same size), made larger or smaller by what fits. To the left she is the mirrored picture, as before.
-RUN=['00','02','04','06','08','10','12','14','16','in','go']; RK=TALL/(452*1.75)*1.02961; RCX={'in':447.25,'go':447.25}
+RUN=[f'{i:02d}' for i in range(18)]+['in','go']
+# How far above the road her lowest boot is: where a boot stands it stands (in the film she hovered over her own shadow), between them she flies.
+AIR=[40,14,0,0,0,0,0,14,26,18,5,0,0,0,0,0,12,34,0,0]; RK=TALL/(452*1.75)*1.02961; RCX={'in':447.25,'go':447.25}
 def dash(k):
     path=A+f'run/right-{k}.jpg'; im=free(path); g=np.asarray(Image.open(A+f'run/guide-right-{k}.jpg').convert('RGB').resize((1024,1024))).astype(int); g=~((g[...,1]>g[...,0]+60)&(g[...,1]>g[...,2]+60)); a0=Image.fromarray(im[...,3]).resize((1024,1024)); best=None
     low=np.zeros((1024,1024),bool); low[600:]=1; cx0=RCX.get(k,495.4)
@@ -63,10 +65,12 @@ def dash(k):
             for dx in range(-10,11):
                 t=np.roll(np.roll(m[::4,::4],dy,0),dx,1)[:256,:256]; v=((t&b)*w).sum()/((t|b)*w).sum()
                 if best is None or v>best[0]: best=(v,sc,dx*4,dy*4)
-    v,sc,dx,dy=best; print(k,'fit %.2f size %.2f move %d %d'%best); o=trim(im,RK*sc,(cx0-dx)/sc,(950-dy)/sc)
+    low_=np.nonzero((np.asarray(a0.resize((round(1024*best[1]),)*2))>120).any(1))[0][-1]; dy=950-AIR[RUN.index(k)]/RK-low_-1
+    v,sc,dx=best[:3]; print(k,'fit %.2f size %.2f move %d %d'%best,'set down by %d'%(dy-best[3])); o=trim(im,RK*sc,(cx0-dx)/sc,(950-dy)/sc)
+    pix=o[0][...,3]>150; end=np.nonzero(pix.any(0))[0][-1]; rows=np.nonzero(pix[:,end-10:end+1].any(1))[0]; tip=[end-6+o[1],-(rows.mean()+o[2])]
     c=im[...,:3].astype(int); hair=(im[...,3]>200)&(c[...,2]>c[...,1]*1.3)&(c[...,0]>c[...,1]*1.05)&(c[...,1]<120); hair[int(360*Z):]=False; hair=nd.binary_opening(hair,iterations=5*Z); ys,xs=np.nonzero(hair); top=ys.min(); band=ys<top+95*Z; right=xs[band].max(); cap=band&(xs>right-105*Z) # her head: the hair at the top right, the ponytails fly to the left
     if k=='in': cap=band # seen straight from behind
-    return o+([(float(np.median(xs[cap]))/Z*sc+dx-cx0)*RK,(950-dy-top/Z*sc)*RK],)
+    return o+([(float(np.median(xs[cap]))/Z*sc+dx-cx0)*RK,(950-dy-top/Z*sc)*RK],tip)
 def pack(parts,name,**more):
     W=2048; x=y=row=0; place=[]
     for k in sorted(range(len(parts)),key=lambda k:-parts[k][0].shape[0]):
@@ -83,6 +87,6 @@ if __name__=='__main__':
     if 'stance' in what: stance()
     with Pool(4) as pool:
         if 'fall' in what: pack(pool.map(one,FALL),'fall')
-        if 'run' in what: parts=pool.map(dash,RUN); pack(parts,'run',heads=[[round(v,1) for v in p[3]] for p in parts])
+        if 'run' in what: parts=pool.map(dash,RUN); pack(parts,'run',heads=[[round(float(v),1) for v in p[3]] for p in parts],tips=[[round(float(v),1) for v in p[4]] for p in parts])
         if 'up' in what:
             import os; UP=[i for i in UP if os.path.exists(A+f'getup/{i:03d}.jpg')]; parts=pool.map(lift,UP); pack(parts,'up',head=[[round(v,1) for v in p[3]] for p in parts]); print('drawings',UP)

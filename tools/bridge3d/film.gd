@@ -251,23 +251,34 @@ const STEPS:={
  "right_out":[["right",1],["right",2],["steps",1],[]],
  "left_in":[["steps",2],["left",5],["left",6]],
  "left_out":[["left",1],["steps",3],[],[]]}
-# Nyx: nine drawings a stride, then one leaning into the run (9) and one of the first push (10). -1 is her stance.
-const NYX_LEADS:={"in":[9,10,7],"out":[7,10,9,-1]}
+# Nyx: eighteen drawings a stride as in her film, then one leaning into the run (18) and one of the first push (19). -1 is her stance.
+# Setting off she pushes with the right boot, pushes with the left one (14), and from there the stride goes on. She stops on the boot
+# that is down: on the right one she comes back through the push, on the left one she puts the right one down and leans.
+const NYX_IN:=[18,19,14]
+const NYX_STARTS:=15
+const NYX_NEAR:=[19,19,18,-1]
+const NYX_FAR:=[18,18,-1,-1]
+var shown:=-1 # the drawing of her run that is on the screen, -1: none
+var stride:=0 # the drawing of the stride she was in last
 func nyx_on(now:float,kick:float)->bool:
  var cuts:=her_run()
  var left:=state.begins_with("left")
  var pick:=0
  var glide:=Vector2.ZERO
  if state in ["right","left"]:
-  var at:=fposmod(since*STRIDE*.5,9)
+  var at:=fposmod(since*STRIDE+NYX_STARTS,18)
   pick=int(at)
+  stride=pick
   var here:Array=cuts.heads[pick]
-  var next:Array=cuts.heads[(pick+1)%9]
+  var next:Array=cuts.heads[(pick+1)%18]
   glide=Vector2((next[0]-here[0])/here[1]*(-1 if left else 1),next[1]/here[1]-1)*(at-pick)
  else:
-  var way:Array=NYX_LEADS["in" if state.ends_with("_in") else "out"]
+  var way:Array=NYX_IN if state.ends_with("_in") else NYX_FAR if stride in range(7,16) else NYX_NEAR
   pick=way[mini(int(since*STRIDE),way.size()-1)]
-  if pick<0: return stand(now,kick)
+  if pick<0:
+   shown=-1
+   return stand(now,kick)
+ shown=pick
  lay("run",cuts,cuts.run[pick],left)
  paint.set_shader_parameter("sway",Vector2(glide.x,(1+glide.y)*(1-.010*kick)))
  paint.set_shader_parameter("glow",kick)
@@ -544,3 +555,9 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  var stand:Vector3=TIPS[who][0]
  var run_at:Vector2=TIPS[who][1]
  tip=Vector3(lerpf(stand.x,run_at.x*side,reach),lerpf(stand.y,run_at.y,reach),stand.z)
+ # Nyx in the mirror has her cannon on the other side from the first step on (the shot burst out of her back, January 1), and in her
+ # own drawings the end of the barrel is measured in every single one.
+ if who=="nyx" and state.begins_with("left"): tip.x=lerpf(-stand.x,run_at.x*side,reach)
+ if who=="nyx" and nyx_runs and sharp and state!="idle" and shown>=0:
+  var unit:float=TALL/float(her_run().tall)
+  tip=Vector3(her_run().tips[shown][0]*unit*(-1 if state.begins_with("left") else 1),her_run().tips[shown][1]*unit,stand.z)
