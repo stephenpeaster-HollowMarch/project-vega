@@ -2,7 +2,7 @@
  "scene": "reference sheet: dreadnought-phase1",
  "purpose": "reference",
  "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
- "method": "three small parts put right in the six small figures, with head and chest enlarged",
+ "method": "three small parts put right, with head and chest enlarged",
  "tries": 1,
  "subjects": [
   {
@@ -26,5 +26,5 @@
  "holds": [],
  "look": [],
  "set": [],
- "prompt": "Keep the FIRST picture, a character reference sheet, exactly as it is: every drawing, every position, every size, every line, every colour, every flame, the light background. Correct ONLY these small parts, and only in the SIX SMALL full figures at the bottom left (walking, firing both cannons, firing upward, firing to both sides, charging, kicking):\n\n1. The small gem in the middle of his forehead is BRIGHT GREEN and glows, in every one of the six, as in the SECOND picture, which shows head and chest enlarged.\n\n2. On his chest sit THREE glowing yellow chevrons, one below the other, as in the SECOND picture. Where one of the six shows only two, draw all three.\n\n3. In the first small figure (walking) and in the fifth (charging) the leg that is further back is pale and looks see-through. Paint this leg solid, in the same full red and dark grey as his other leg, with the same dark ink lines, only one step darker because it is in the shade.\n\nThe five large figures, the three heads and the five framed close-ups are not touched at all. Nothing else is touched. No writing."
+ "prompt": "Keep the FIRST picture, a character reference sheet, exactly as it is: every drawing, every position, every size, every line, every colour, every flame, the light background. Correct ONLY these small parts:\n\n1. The small gem in the middle of his forehead. In EVERY drawing of the sheet where it is seen from the front (the first two large figures, the six small figures, the three heads, the first framed close-up) it is a pure BRIGHT EMERALD GREEN, glowing, with a small light point. Now it is dull grey green or dark. Same place, same size, same long six-sided shape as in the SECOND picture, which shows head and chest enlarged.\n\n2. In the SIX SMALL full figures at the bottom left (walking, firing both cannons, firing upward, firing to both sides, charging, kicking): on his chest sit THREE glowing yellow chevrons, one below the other, as in the SECOND picture. Where one of the six shows only two, draw all three.\n\n3. In the first small figure (walking) and in the fifth (charging) the leg that is further back is pale and looks see-through. Paint this leg solid, in the same full red and dark grey as his other leg, with the same dark ink lines, only one step darker because it is in the shade.\n\nNothing else is touched. No writing."
 }
