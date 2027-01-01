@@ -22,7 +22,9 @@ func run():
  root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED; root.content_scale_size=Vector2i.ZERO; root.size=Vector2i(1536,1536); root.msaa_3d=Viewport.MSAA_4X
  var out:=OS.get_environment("OUT"); DirAccess.make_dir_recursive_absolute(out); var book:={"middle":[middle.x,middle.y,middle.z],"wide":wide,"views":{}}
  # HEAD=1: one picture of the head alone, large, for a sharp face. It carries its own middle and width (bake.py).
- var sides:=SIDES if not OS.has_environment("HEAD") else {"head":[0,4]}
+ var sides:Dictionary=SIDES if not OS.has_environment("HEAD") else {"head":[0,4]}
+ # SHEET=1: the five sides of a reference sheet, seen from a little above like in his approved sheet (January 1)
+ if OS.has_environment("SHEET"): sides={"front":[0,2],"quarter":[-38,2],"side":[-90,2],"quarter_back":[-142,2],"back":[180,2]}
  if OS.has_environment("HEAD"):
   var bone:=skeleton.find_bone("mixamorig_Head")
   middle=skeleton.global_transform*skeleton.get_bone_global_pose(bone).origin+Vector3.UP*box.size.y*.060

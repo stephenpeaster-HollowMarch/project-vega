@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: Nyx runs",
+ "purpose": "drawing for the game",
+ "his_yes": "Nyx as sharp as Vega (72)",
+ "method": "her approved stance, arms and cannon drawn anew, cannon upright in front of her, model replicate:google/nano-banana-3",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "nyx",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/stance/neutral.jpg",
+   "take": "everything but arms and cannon",
+   "ignore": "both arms and the place of the cannon"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/hop/4.jpg",
+   "take": "how her cannon looks when it stands upright",
+   "ignore": "the pose, the legs and the hair"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/nyx.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "heavy energy cannon",
+   "carried_by": "both hands in front of her body",
+   "touches": "both hands, not seen",
+   "points": "up, leaning a little to the right",
+   "in_front": "her whole body, her jacket, her right ponytail",
+   "behind": "the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture as it is: the same finished drawing of the same woman seen straight from behind, same head, same hair, same back, same skirt, same legs and boots, same place and size, same lines and colours, same green ground. Change only her arms and the cannon. At this moment she swings her heavy cannon past in FRONT of her body from the right side to the left side and holds it almost upright for it: its barrel points up and leans a little to the right. Her own body is between us and the cannon and hides its lower half with the rear grip, the drum and both her hands. Its upper half is SEEN: the thick purple and dark grey barrel with the glowing purple channel rises from behind her right shoulder, passes behind her right ponytail and ends with its open muzzle beside her head, as high as the top of her head, with green ground between the muzzle and her head. It is as thick and as long as in the FIRST picture and looks like the upright cannon in the SECOND picture. Nothing of the cannon is seen any more at her right hip, there is only flat green ground. Both her upper arms hang close to her sides, both elbows are bent and stick out a little, left and right alike, both forearms go forward and are hidden by her body, no hand is seen and no fist on the hip. Both sleeves are the see-through iridescent lilac sleeves of her jacket. The THIRD picture is her complete reference sheet, nothing of its poses. One head, two ponytails, two arms with two elbows, no hand seen, ONE cannon, two legs, two boots. Flat solid pure green background, no shadow, no halo and no glow round her, nothing cut off, no writing."
+}
