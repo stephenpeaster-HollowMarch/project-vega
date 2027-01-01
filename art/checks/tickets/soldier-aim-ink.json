@@ -1,0 +1,49 @@
+{
+ "scene": "the battle in the game: the troops cheer",
+ "purpose": "drawing for the game",
+ "his_yes": "After you get back up from the game over, all the troops should do a cheer using the same cheer sound effect from the end of level 1. (January 1)",
+ "method": "the aiming drawing of the game drawn again in ink, model replicate:google/nano-banana-3",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "soldier",
+   "state": "",
+   "side": "back"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/cheer/aim-guide.jpg",
+   "take": "pose, place and size, every limb and the rifle",
+   "ignore": "its soft shading"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/stand.jpg",
+   "take": "line, colours and the look of every armor part",
+   "ignore": "the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/soldier.jpg",
+   "take": "his complete design",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/back-try2.jpg",
+   "take": "his back",
+   "ignore": "the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "the big rifle",
+   "carried_by": "both hands at his right shoulder",
+   "touches": "his right shoulder and both hands",
+   "points": "forward, away from us, and a little up to the right",
+   "in_front": "his head and right shoulder hide its lower part",
+   "behind": "nothing"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Redraw exactly the FIRST picture as a clean, finished, sharp drawing: the same soldier seen from behind, same pose, same place and size, every limb, both feet, the head and the rifle exactly where they are there. He aims: his upper body is turned to the right, his head leans to the rifle, the rifle rises over his right shoulder, his arms are in front of him. The FIRST picture is soft: draw crisp dark ink outlines and flat steps of blue as in the SECOND picture, the same soldier, finished: blue helmet with two short horns, blue back plate with seams and bolts, round shoulder plates, dark grey segments of the lower back, blue hip, thigh and shin armor, dark grey elbow and knee joints, dark grey boots and gloves, the long heavy square grey rifle with the light blue glowing box. His complete design is shown by the THIRD picture, his reference sheet, and by the FOURTH, his back. Nothing of their poses. One head, two arms, two legs, two feet, one rifle. Flat solid pure green background, no shadow, no glow on the ground, nothing cut off, no writing."
+}

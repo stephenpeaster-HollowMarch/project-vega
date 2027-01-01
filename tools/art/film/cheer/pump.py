@@ -4,7 +4,7 @@ order in which they are shown. Run after bake.py and raise.py (rows 1 to 3).
 He lies in his cell 0.82 times as large as in the other rows, as in the film, or the raised rifle would be cut off: the shader makes him larger again."""
 import sys,subprocess,tempfile,glob,cv2,numpy as np
 from bake import key
-R='/home/user/project-vega/'; S=R+'tools/bridge3d/allies_cheer.png'; PICK=[13,16,18,19,22,33,35,39,40,41,45,54,56,60,62,63,64,68,74,84,95,98,100,105] # down into the knees, up, three times, and back to his side
+R='/home/user/project-vega/'; S=R+'tools/bridge3d/allies_cheer.png'; PICK=[13,16,18,19,22,33,35,39,40,41,45,54,56,60,62,63,64,68,74,84,95,99,100,105] # down into the knees, up, three times, and back to his side
 def main():
     film=sys.argv[1]; d=tempfile.mkdtemp(dir='/dev/shm'); subprocess.run(['ffmpeg','-v','error','-i',film,'-vsync','0',d+'/%03d.png'],check=True); F=sorted(glob.glob(d+'/*.png'))
     pick=eval(sys.argv[2]) if len(sys.argv)>2 else PICK; assert len(pick)==24
