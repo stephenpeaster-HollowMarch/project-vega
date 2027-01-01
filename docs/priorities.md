@@ -62,9 +62,10 @@ NEXT, before 5, his wishes of this afternoon:
        again on his next run. Codex finds the causes, I fix.
 6. [~] **Reference sheets** (117, 130). 11 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp, nyx, brute,
        heavy-laser. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
-       back-mortar: only the first view is like the original; fists low on the two rod handles in views 2 and 3 and the hands
-       close-up, forearms and hands in the back views, tube mouth glows orange, two shells a side. thresher: middle pipe a short
-       stub, no opening from behind, as in the earlier drawing. Then the three Dreadnought states, crawler, two item sheets.
+       January 1, 7:15 AM: thresher CLEARED and stamped. back-mortar: drawn new, third review running. dreadnought-phase1: review
+       running. dreadnought-bare and dreadnought-shield: orders ready. STILL WRONG on the shield sheet: both views from behind, there the
+       cannon arm hangs down, in the approved front it lies across him. They must be made from the solid 3D body with the clamp, like the
+       surface of boss 1, and then seen by Stephen. crawler: waits for his word, six legs or eight. Then the two item sheets.
 7. [ ] **Drawn laser for the Dreadnought**, better than the one he turned down (81, 133). He sees it first.
 8. [ ] **One living world, effects still left** (78, 81): drone beams, sword blade, power gates, black hole, shield, pickup sparkle.
 9. [ ] **Nyx as sharp as Vega** (72): stance, run, hop, fall, and a proper reference of how she holds the cannon.

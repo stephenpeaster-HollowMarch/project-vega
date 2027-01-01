@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: dreadnought-bare",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one small part put right, the gem, with the head enlarged",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
+   "take": "everything except the places named",
+   "ignore": "the places named"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/ref-gem-chest.jpg",
+   "take": "the shape and place of the gem",
+   "ignore": "everything else"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture, a character reference sheet, exactly as it is: every drawing, every position, every size, every line, every colour, every spark and flame, the light background. Correct ONE small part only:\n\nThe small gem in the middle of his forehead. In EVERY drawing of the sheet where it is seen from the front it is a pure BRIGHT EMERALD GREEN, glowing, with a small light point. Same place, same size, same long six-sided shape as in the SECOND picture, which shows head and chest enlarged. This is meant for the large figures seen from the front, the six small figures at the bottom left, the three heads and the framed close-up of the head. Now it is dull or dark in most of them.\n\nNothing else is touched. No writing."
+}

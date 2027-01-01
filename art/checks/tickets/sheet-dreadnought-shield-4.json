@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: dreadnought-shield",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "six small drawings and a pale leg taken away, the gem put right",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "shield",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-shield.jpg",
+   "take": "everything except the places named",
+   "ignore": "the places named"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/ref-gem-chest.jpg",
+   "take": "the shape and place of the gem",
+   "ignore": "everything else"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture, a character reference sheet, exactly as it is: every drawing, every position, every size, every line, every colour, the light background. Correct ONLY these places:\n\n1. At the bottom left stand six small full figures with sword and shield in two rows of three. Take all SIX away completely, with their swords, shields, sparks and trails. Where they were there is only the plain very light background. Nothing is moved there, nothing new is drawn.\n\n2. The third large figure in the top row, seen from the side: behind his near leg a second foot and shin are painted, pale and half see-through. Take this pale leg away completely, so that only ONE solid leg and ONE solid foot are seen from this side, with the plain light background behind. His sword and the thin shield in front of him stay as they are.\n\n3. The small gem in the middle of his forehead. In EVERY drawing of the sheet where it is seen from the front it is a pure BRIGHT EMERALD GREEN, glowing, with a small light point. Same place, same size, same long six-sided shape as in the SECOND picture, which shows head and chest enlarged.\n\nThe five large figures, the three heads and the framed close-ups stay where they are. Nothing else is touched. No writing."
+}
