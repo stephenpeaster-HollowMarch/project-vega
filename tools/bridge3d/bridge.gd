@@ -684,7 +684,7 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
     shelf_positions[2*i+side]=at
     if item.broken_at>freed_at:
      freed=maxf(freed,item.broken_at)
-     for one in joiners.free_all(item.broken_at,at,1 if lane==2 else -1,item.gave,item.stood,ALLIES_SHOWN): coming[one[0]]=one[1]
+     for one in joiners.free_all(item.broken_at,at,1 if lane==2 else -1,item.gave-(1 if musters and item.special>=0 and item.gave>0 else 0),item.stood,ALLIES_SHOWN): coming[one[0]]=one[1]
     continue
    var pos:=world(supply_x(lane,row),row)+Vector3.UP*(.1-3.9*(1-lift))
    if stock_goods:
@@ -1510,6 +1510,26 @@ const CATCH_UP:=.85
 var squad_seen:=-1
 var squad_time:=0.0
 var squad_of
+# A special soldier runs in like everybody else, and the rifleman on his spot walks back to the new place (146).
+# Off until Stephen has seen it and said yes.
+static var musters:=OS.has_environment("MUSTER")
+const ROOM:=.62 # how long the rifleman walks
+var makes_room:Dictionary={} # place: when he set out, and the place he gives up
+var specials_seen:=[0,0]
+func muster_in(b:Battle,t:float):
+ for kind in 2:
+  var now:int=b.heavies.count[kind]
+  for k in range(specials_seen[kind],now):
+   var i:int=heavies.PLACES[kind][k]
+   if i>=b.recruits: continue
+   var wait:float=.14*(k-int(specials_seen[kind]))
+   var last:=mini(b.recruits,ALLIES_SHOWN)-1
+   while last>i and (makes_room.has(last) or coming.has(last)): last-=1
+   if last>i:
+    rising.erase(last)
+    makes_room[last]=[t+wait,i]
+   rising[i]=t+wait+.10
+  specials_seen[kind]=now
 func absent(i:int)->bool: return coming.has(i) or rising.has(i) or away(i)
 # Torn off and nobody in his place yet. The next blow cannot take him: a group was there all at once that nobody had seen.
 func away(i:int)->bool: return fallen.has(i) and squad_time>fallen[i]-REFILL-.75 and squad_time<fallen[i]+.1
@@ -1519,10 +1539,13 @@ func newcomers(b:Battle,t:float):
   rising.clear()
   squad_seen=b.recruits
   squad_of=b
+  makes_room.clear()
+  specials_seen=b.heavies.count.duplicate()
  squad_time=t
  for i in range(maxi(0,squad_seen),mini(b.recruits,ALLIES_SHOWN)):
   if not coming.has(i): rising[i]=t+.05*(i-squad_seen)+(.03 if getting_up else 0.0)
- for book in [coming,rising]: for i in book.keys(): if i>=b.recruits: book.erase(i)
+ if musters and b.elites: muster_in(b,t)
+ for book in [coming,rising,makes_room]: for i in book.keys(): if i>=b.recruits: book.erase(i)
  squad_seen=b.recruits
 func ally_spots(squad:int)->Array:
  var spots:=[]
@@ -1664,6 +1687,11 @@ func sync_allies(b:Battle,formation,t:float):
    hurried=1-smoothstep(.8,1,run)
    pos.z+=9.5*(1-run*(2-run))
    if run>=1: rising.erase(i)
+  elif makes_room.has(i):
+   var walk:float=clampf((t-makes_room[i][0])/ROOM,0,1)
+   hurried=sin(PI*walk)
+   pos+=(ally_place(makes_room[i][1])-ally_place(i))*(1-smoothstep(0,1,walk))
+   if walk>=1: makes_room.erase(i)
   packed[base]=ALLY_CELL*CELL_WIDTH
   packed[base+5]=ALLY_CELL
   packed[base+10]=ALLY_CELL
