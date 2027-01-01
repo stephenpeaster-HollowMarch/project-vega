@@ -13,7 +13,7 @@ BOOT={55:918,63:921,65:924,67:931,69:937,71:945,73:953,75:960,75.5:965,76.5:965,
 def lie(n):
     k=min(1,max(0,(n-55)/(87-55))); high=797.3+(826-797.3)*k*k*(3-2*k); left=383.5 if n<80 else 380
     return high,left+.1598*high,float(np.interp(n,list(BOOT),list(BOOT.values())))+5*high/826
-NAMES=[17,19,21,23,25,33,37,39,41,43,45,46.5,47.5,48,48.5,49,55,63,65,67,69,71,73,75,75.5,76.5,84,87,90.5,90.7,91,93.5,93.7,94,95,97,99,101,103,106,109,112]
+NAMES=[17,19,21,23,25,33,37,39,41,43,45,46.5,47.5,48,48.5,49,55,63,65,67,69,70,71,73,75,75.5,76.5,84,87,90.5,90.7,91,93.5,93.8,93,94,95,97,99,101,103,106,109,112]
 FILE=lambda n: A+(f'{n:03d}.jpg' if n==int(n) else f'{int(n*10):04d}.jpg') # 46.5: drawn between two
 def fingers(im,path): # bare fingertips are thin and have no ink round them: their own warm colour stays, they do not become grey glass
     a=np.asarray(Image.open(path).convert('RGB')).astype(float); r,g,b=a[...,0],a[...,1],a[...,2]; warm=(r>105)&(r>g+14)&(r>b+14)&(im[...,3]>25)&(im[...,3]<252)

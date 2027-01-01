@@ -354,7 +354,7 @@ const UP:=[[33,.20],[31,.12],[30,.13],[29,.14],[24,.12],[14,.30],[12,.14],[10,.1
 const UP_TIME:=1.64
 # Vega has her own drawings for it: up on her forearm, one knee, she takes the cannon, stands up and swings it
 # onto her shoulder. How long each drawing stays, in sixtieths of a second. The first one is her lying there.
-const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,3,3,3,5,8,4,3,3,3,3,4,4,3,4,4,4,7,3,3,3,3,3,3,3,3,3,3,7,4,5]
+const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,3,3,3,5,8,4,3,3,3,3,3,4,4,3,4,4,4,7,3,3,3,3,3,3,3,3,3,3,3,7,4,5]
 const STANDS:=18 # from this drawing on both boots or one of them carry her
 # Nyx: a breath on her knees, she leans over and takes her cannon by the handle, one boot, a step, up, and the barrel snaps round.
 const NYX_RISE:=[10,8,5,4,4,5,4,4,4,5,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,5,5]

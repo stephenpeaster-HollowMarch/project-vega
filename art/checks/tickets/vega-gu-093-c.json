@@ -3,7 +3,7 @@
  "purpose": "drawing for the game",
  "his_yes": "She needs an actual standing back up animation. (January 1)",
  "method": "one fault of the finished drawing mended, nothing else, model replicate:google/nano-banana-3",
- "tries": 1,
+ "tries": 2,
  "subjects": [
   {
    "who": "vega",
@@ -26,6 +26,11 @@
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
    "take": "her complete design",
    "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/getup/094.jpg",
+   "take": "the back of her jacket",
+   "ignore": "the pose"
   }
  ],
  "holds": [
@@ -40,5 +45,5 @@
  ],
  "look": [],
  "set": [],
- "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same woman seen from behind, same pose, same place and size, same lines and colours, same cannon, same green ground. Change only ONE thing. On her left sleeve there are THREE black chevrons, one too many. Her design has exactly TWO. Take the lowest of the three away and draw plain orange sleeve in its place. Not one other line changes. The whole back of her jacket stays as it is too: the big dark brown SEE-THROUGH MESH panel between her shoulder blades down to the black hem, its seams and the shadows in it. It is never filled with plain orange. The cannon, both hands, her braid and the legs stay exactly as they are. How she looks is shown by the SECOND picture (from behind) and the THIRD (her complete reference sheet), nothing of their poses. One head, two arms, two hands, two legs, two boots, one braid, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same woman seen from behind, same pose, same place and size, same lines and colours, same cannon, same green ground. Change only ONE thing. On her left sleeve there are THREE black chevrons, one too many. Her design has exactly TWO. Take the lowest of the three away and draw plain orange sleeve in its place. Not one other line changes. Her back is not repainted: the top of her back below the collar stays ORANGE, the brown see-through mesh begins at the middle of her back with a round edge and is exactly as large as it is now, just as on the FOURTH picture. The cannon, both hands, her braid and the legs stay exactly as they are. How she looks is shown by the SECOND picture (from behind) and the THIRD (her complete reference sheet), nothing of their poses. One head, two arms, two hands, two legs, two boots, one braid, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
 }
