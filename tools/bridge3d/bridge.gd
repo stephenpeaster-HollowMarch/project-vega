@@ -747,12 +747,37 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
 # The foreground rails move faster than the distant island plane.
 var surf:=ShaderMaterial.new()
 # The world around the gate moves (Stephen, 178): painted layers instead of one still painting. Off until he has seen it.
+# The old painting stays until all sheets are there, and only one is fetched per picture, so nothing stutters
+# (measured by Codex, December 31).
 var alive:=OS.has_environment("ALIVE")
+const WORLD:=["sky_map:world_sky.jpg","cloud_map:world_strips.png","land_map:world_land.png","ridge_map:world_ridge.png","mist_map:world_mist.png","mill_map:world_turbine.png","left_0:world_sea_left0.png","left_1:world_sea_left1.png","right_0:world_sea_right0.png","right_1:world_sea_right1.png","coast_map:island.png"]
 const SEA_DRAWN:=40
-func living_world():
- surf.shader=load("res://stage/world.gdshader")
- for name in ["sky_map:world_sky.jpg","cloud_map:world_strips.png","land_map:world_land.png","ridge_map:world_ridge.png","mist_map:world_mist.png","mill_map:world_turbine.png","left_0:world_sea_left0.png","left_1:world_sea_left1.png","right_0:world_sea_right0.png","right_1:world_sea_right1.png","coast_map:island.png"]:
-  surf.set_shader_parameter(name.get_slice(":",0),load("res://stage/"+name.get_slice(":",1)))
+var woken:=0
+var world_ink:ShaderMaterial
+var horizon:MeshInstance3D
+var taster:MeshInstance3D # a single point that looks at each new sheet once, so its first real picture does not stutter (Codex)
+func wake_world():
+ if woken>WORLD.size(): return
+ if not world_ink:
+  world_ink=ShaderMaterial.new()
+  world_ink.shader=load("res://stage/world.gdshader")
+  var dot:=QuadMesh.new()
+  dot.size=Vector2(.02,.02)
+  var look:=StandardMaterial3D.new()
+  look.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+  dot.material=look
+  taster=place(dot,cam.position-cam.basis.z*30)
+  return
+ if woken<WORLD.size():
+  var part:String=WORLD[woken]
+  var sheet:Texture2D=load("res://stage/"+part.get_slice(":",1))
+  world_ink.set_shader_parameter(part.get_slice(":",0),sheet)
+  taster.mesh.material.albedo_texture=sheet
+ else:
+  taster.queue_free()
+  surf=world_ink
+  horizon.mesh.material=surf
+ woken+=1
 # Everything here goes round without a seam. The speeds have no common beat, so the same picture never comes back.
 func breathe(now:float):
  surf.set_shader_parameter("drift",Vector2(fposmod(now/310.0+.30,1),fposmod(now/190.0+.62,1)))
@@ -768,13 +793,12 @@ func coast():
  var quad:=QuadMesh.new()
  var units:=distance/FOCAL
  quad.size=Vector2(640,1138)*units
- if alive: living_world()
- else:
-  surf.shader=preload("res://stage/surf.gdshader")
-  surf.set_shader_parameter("coast_map",preload("res://stage/island.png"))
+ surf.shader=preload("res://stage/surf.gdshader")
+ surf.set_shader_parameter("coast_map",preload("res://stage/island.png"))
  quad.material=surf
  var island:=place(quad,cam.position+cam.basis*Vector3(0,-86*units,-distance))
  island.basis=cam.basis
+ horizon=island
 
 func deck():
  # Bake one repeatable aggregate map for all lanes. World UVs keep the
@@ -2519,7 +2543,8 @@ func sync(b:Battle,x:float,formation):
   posed_for=b.hero
   rig.pose(formation,t,kick,lean)
  march.set_shader_parameter("newest",b.first_id+b.threats.size()-b.head-1)
- if alive: breathe(t)
+ if alive: wake_world()
+ if alive and woken>WORLD.size(): breathe(t)
  else: surf.set_shader_parameter("clock",t)
  march.set_shader_parameter("clock",t)
  support.set_shader_parameter("clock",t)

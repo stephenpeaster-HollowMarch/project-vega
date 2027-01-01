@@ -225,8 +225,8 @@ func plain_choice(b)->Array:
    if lands and cycle.kind=="chop": since=maxf(0,since-STILL.chop)
    # The blow is seen in full, then he is up again at twice the speed.
    if b.keen and since>HEAVY:
-    # Out of the deep bend of the chop he has to be up before the next blow may begin.
-    rate=QUICK if cycle.kind!="chop" else 2.9
+    # Out of the deep bend of the chop he has to be up before the next blow may begin (UPRIGHT in battle.gd).
+    rate=QUICK if cycle.kind!="chop" else 3.3
     since=HEAVY+(since-HEAVY)*rate
    if blow_of(cycle.kind)+since<length(cycle.kind)-.06: return [cycle.kind,blow_of(cycle.kind)+since]
  return ["charge" if b.boss_y<Battle.LINE-1 and gone>Battle.DOWN_TIME+Battle.WALKS_AFTER else "wait",-1.0]
@@ -270,6 +270,8 @@ func step(b):
      hop=HOP*1.5*4*fly*(1-fly)
     aside=(lane+.4)*near
     over=smoothstep(.10,.0,left) if warn else 1-smoothstep(.60,.85,since)
+    # Once the fire stands, blade and arm are both behind it. Before, the blade alone lay on top, without an arm.
+    if b.keen and not warn: over=1-smoothstep(.05,.14,since)
     glance=smoothstep(.75,.25,left) if warn else 1-smoothstep(.75,1.5,since)
   "sweep":
    forward=LUNGE*(smoothstep(.35*tight,1.1*tight,(cycle.warned-cycle.ticks_left)/60.0) if warn else 1-smoothstep(1.0,1.9,since))

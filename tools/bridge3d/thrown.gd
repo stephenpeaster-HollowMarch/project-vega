@@ -73,7 +73,17 @@ func body(feet:Vector2,high:float,wide:float,spin:float,cell:Rect2,tint:Color,ho
  var at:=road(feet)
  var unit:=metre(at)
  var right:=Vector3.RIGHT*cos(-spin)+UP*sin(-spin)
- bodies.set_instance_transform(used,Transform3D(Basis(right*wide*unit,LENS.cross(right)*wide*unit,LENS),at+UP*high*unit+LENS*.15))
+ var middle:=at+UP*high*unit+LENS*.15
+ var size:=wide*unit
+ # Whoever lies on the road would sink into it with his lower half, cut off in a straight line. He comes a step
+ # nearer on the same line of sight and gets smaller by as much: the picture stays the same, the cut is gone.
+ var low:float=middle.y-size*.5*UP.y
+ if low<.06:
+  var eye:Vector3=stage.cam.global_position
+  var nearer:float=(eye.y-.06)/(eye.y-low)
+  middle=eye+(middle-eye)*nearer
+  size*=nearer
+ bodies.set_instance_transform(used,Transform3D(Basis(right*size,LENS.cross(right)*size,LENS),middle))
  bodies.set_instance_custom_data(used,Color(cell.position.x/sheet_size.x,cell.position.y/sheet_size.y,cell.size.x/sheet_size.x,hot))
  bodies.set_instance_color(used,tint)
  used+=1

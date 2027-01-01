@@ -11,7 +11,7 @@ def land():
     x=cv2.imread('/tmp/claude-0/s/083671405296/scratchpad/kn/g/land-2k.png').astype(np.float32); b,g,r=x[...,0],x[...,1],x[...,2]
     a=1-np.clip((np.minimum(b,r)-g-40)/150,0,1); a[cv2.GaussianBlur(a,(0,0),6)>.985]=1
     a=np.clip((a-.35)/.6,0,1); x=spread(x,a)
-    x=np.dstack([x,a*255]); x=cv2.resize(x,(2048,878),interpolation=cv2.INTER_AREA); cv2.imwrite(O+'world_land.png',x.clip(0,255).astype(np.uint8)); print('land',x.shape)
+    x=np.dstack([x,a*255]); x=cv2.resize(x,(2048,880),interpolation=cv2.INTER_AREA); cv2.imwrite(O+'world_land.png',x.clip(0,255).astype(np.uint8)); print('land',x.shape)
 def clouds():
     x=cv2.imread('/tmp/claude-0/s/083671405296/scratchpad/kn/g/clouds.png').astype(np.float32); b,g,r=x[...,0],x[...,1],x[...,2]
     a=1-np.clip((g-np.maximum(b,r)-4)/190,0,1); x=np.dstack([b,np.minimum(g,np.maximum(b,r)*1.0),r]); x=spread(np.clip(x/np.maximum(a,.35)[...,None],0,255)*1.0,a) # what the green shone through is taken out again

@@ -103,6 +103,7 @@ var special_end:=-10.0
 # A breath between two attacks, so only one danger is ever on the road.
 const LULL:=1.2
 var lull:=0.0
+const UPRIGHT:={"chop":.95,"sweep":1.14,"charge":.9} # seconds after a keen blow until he stands again
 var coming:=false
 var drone_down:=-10.0
 
@@ -182,6 +183,9 @@ func tick_special():
    if ward==Ward.UP: lull=KEEN_GAP[level] if not plan.is_empty() else KEEN_LOOK+.6
    # Without his shield he comes in threes, blow after blow, then he needs a breath.
    else: lull=KEEN_BREATH[level] if blows%3==0 else KEEN_CHAIN[level]
+   # First he has to be out of the last blow: the next one cut him off in the middle of the bend, he jumped upright
+   # in a single picture.
+   lull=maxf(lull,UPRIGHT.get(special.kind,0.0)-(time-special_at))
   coming=not swords() and preview and only_move>=0 or special.kind=="twins" and (big_guns() or preview)
 
 func land_special(share:float):
