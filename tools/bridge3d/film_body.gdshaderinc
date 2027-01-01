@@ -29,6 +29,8 @@ void vertex() {
   VERTEX = vec3(p.x + SUN.x * up, 0.02, SUN.y * up) + vec3(0.0, sin(TILT), cos(TILT)) * 0.05;
  } else
  VERTEX = vec3(p.x, p.y * cos(TILT), -p.y * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.10;
+ // Lying down, her picture reaches below the line of her feet. There it lies on the road and not under it.
+ float below = max(0.0, -box.y * sway.y);
  vec3 cast;
  lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);
  hue = cast;
@@ -37,7 +39,7 @@ void vertex() {
  // As deep as an upright wall through the feet, seen along the same line of sight: the
  // glass of a gate is such a wall too, so it is before the whole body or behind it.
  vec3 body_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, eye = CAMERA_POSITION_WORLD;
- vec3 wall_at = eye + (body_at - eye) * ((MODEL_MATRIX[3].z + 0.06 - eye.z) / (body_at.z - eye.z));
+ vec3 wall_at = eye + (body_at - eye) * ((MODEL_MATRIX[3].z + 0.06 + below / sin(TILT) - eye.z) / (body_at.z - eye.z));
  vec4 deep_at = PROJECTION_MATRIX * VIEW_MATRIX * vec4(wall_at, 1.0);
  POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(body_at, 1.0);
  POSITION.z = deep_at.z / deep_at.w * POSITION.w;
@@ -45,7 +47,7 @@ void vertex() {
  // Before the fire and before whatever the boss swings: the same place in the picture, only nearer in depth.
  vec4 seen = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
  POSITION = PROJECTION_MATRIX * seen;
- vec4 close_up = PROJECTION_MATRIX * vec4(seen.xy, seen.z + (shade > 0.5 ? 0.0 : nearer), 1.0);
+ vec4 close_up = PROJECTION_MATRIX * vec4(seen.xy, seen.z + (shade > 0.5 ? 0.0 : nearer + below / tan(TILT)), 1.0);
  POSITION.z = close_up.z / close_up.w * POSITION.w;
 #endif
 }
