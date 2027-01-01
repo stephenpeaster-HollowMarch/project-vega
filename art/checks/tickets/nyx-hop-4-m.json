@@ -1,0 +1,49 @@
+{
+ "scene": "the battle in the game: Nyx stands and fires",
+ "purpose": "drawing for the game",
+ "his_yes": "Nyx as sharp as Vega (72)",
+ "method": "faults of the finished drawing mended, nothing else",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "nyx",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/hop/4-a.jpg",
+   "take": "everything but the second glove",
+   "ignore": "the second glove behind her right wrist"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/hop/3.jpg",
+   "take": "line, colour, looks, the cannon and how her fist holds its handle",
+   "ignore": "the angle of the cannon, where arm and boots are"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/nyx.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/stance/neutral.jpg",
+   "take": "her clothes from behind",
+   "ignore": "the pose, both hands, the hair"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "heavy energy cannon",
+   "carried_by": "her right hand from above on the carrying handle",
+   "touches": "her right hand",
+   "points": "straight up",
+   "in_front": "her hand and sleeve",
+   "behind": "the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same woman seen from behind, same pose, same place and size, same lines and colours, same hair, same cannon at the same angle, same green ground. Change only this. Behind her right wrist, to the left of it and above her sleeve, a second black glove with a bit of skin is seen by mistake: her left hand. Take this second glove away completely, there is only flat green ground between her right forearm and her head. Her right hand in the black glove on the carrying handle stays exactly as it is, as in the SECOND picture, the same move a moment earlier. The design of the cannon is shown by the close-ups on the THIRD picture, her complete reference sheet; the FOURTH picture shows her clothes, nothing of its hands. One head, two ponytails, only ONE hand seen, two legs, two boots, one weapon. Flat solid pure green background, no shadow, no glow, nothing cut off, no writing."
+}
