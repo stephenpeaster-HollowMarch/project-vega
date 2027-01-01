@@ -30,9 +30,9 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 4. [~] **Every arrival makes sense in this world** (146). THE FURNACE ROLLER STAYS AS IT IS (155, his word). Looked at and fine:
        raiders, mortar walkers, barrels. The war train waits inside the tunnel (156, live 4:04 PM). Laser gates roll out of the tunnel folded together (157, live 4:50 PM). Power gates roll out as a
        glass front and swing open (158, live 4:50 PM). The barricade slides in from both sides (159, live 4:50 PM).
-       Looked at and fine: runners. Still to look at: hornets, supplies far away on the belts, special soldiers.
+       Looked at and fine: runners, hornets (out of the tunnel), supplies (out of the foot of the rock at the start of the belt).
        FOUND January 1, 3:56 AM: a special soldier (laser, mortar) is suddenly there in the place of a rifleman, everybody else runs in.
-       BUILT January 1, 6:55 AM, switched off (musters in bridge.gd): he runs in from behind, the ranks on his side move one place
+       BUILT January 1, 6:44 AM, switched off (musters in bridge.gd): he runs in from behind, the ranks on his side move one place
        back, nobody fires before he is there. Film shots are in, still to do: the video old beside new, a fresh reviewer, then to him,
        AFTER he has answered the three videos that wait already.
 NEXT, before 5, his wishes of this afternoon:
