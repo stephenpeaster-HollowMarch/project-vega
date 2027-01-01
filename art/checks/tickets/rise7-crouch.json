@@ -1,7 +1,7 @@
 {
  "scene": "the sword fight in the game, after the shield is broken",
  "purpose": "key picture of getting up, between the knee and standing",
- "method": "edit of the picture he stands in",
+ "method": "edit of the kneeling drawing: one leg and the sword arm",
  "tries": 1,
  "subjects": [
   {
@@ -12,9 +12,9 @@
  ],
  "refs": [
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/rise-last.jpg",
-   "take": "everything except the pose",
-   "ignore": "how upright he stands"
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/rise-first.jpg",
+   "take": "everything except the leg at the left and the sword arm",
+   "ignore": "nothing"
   },
   {
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
@@ -22,9 +22,9 @@
    "ignore": "the layout, the writing, the smoke"
   },
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/rise-first.jpg",
-   "take": "how low and how far forward the body is",
-   "ignore": "the kneeling leg, the sword in front of it"
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/rise-last.jpg",
+   "take": "where the foot at the left stands, how the sword arm looks when it is beside the body",
+   "ignore": "how upright he stands"
   },
   {
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
@@ -120,5 +120,5 @@
   "art/bosses/dreadnought/film/rise-first.jpg",
   "art/bosses/dreadnought/film/rise-last.jpg"
  ],
- "prompt": "Edit picture 1: the same crimson war robot in the same place, in the same size, at the same moment of a fight. Only his POSE changes: he has just got off his knee and is about to push himself up. Picture 2 is his complete reference sheet, for the design only. Picture 3 shows him a moment before, on one knee: take from it only how low and how far forward chest, shoulders and head are, never the kneeling leg. Picture 4 shows him from the front, for the details. NEW POSE: a deep, heavy crouch on BOTH feet, like a weightlifter at the bottom of his lift. Both feet stand exactly where they stand in picture 1, flat on the ground, toes toward us, legs wide apart. Both knees are bent deeply and point outward and toward us, both lower legs stand upright and are seen in full from the knee to the toes, both thighs are seen from the front, short because they come toward us. The hips hang low between the knees. Belly, chest, shoulders and head with the horns are all about one quarter of his height LOWER than in picture 1, leaning a little forward, his face looks straight at us. The whole cannon arm at the right side of the picture sinks with the body as one solid piece: big red forearm block, the EMPTY gray round plate (he has NO shield), collar and cannon, in front of belly and thighs, the cannon points to the lower left as in picture 1. SWORD ARM at the left side of the picture: it is held out to the left, away from the leg: shoulder plate with one golden spike and one orange light, short dark upper arm, one whole ROUND RED COLLAR, torn red metal stump with hanging wires and small white blue lightning, and out of it the same broad straight plasma sword with white hot core and orange red edge, parallel sides and a short point, as long and as wide as in picture 1, no hand. The sword points to the LEFT and a little down, over the green background, beside the leg, never in front of a leg, its point higher than the feet. TWO legs, TWO feet, one sword, one cannon. Everything else stays as it is in picture 1: face, both golden horns, short fins, small dark gray stone on the forehead, chest with the yellow chevrons, bullet marks, size of every part, colors, ink lines, flat pure green background #00FF00. No green on him, no glow on the green around the sword, no light trail, no smoke, no ground, no shadow."
+ "prompt": "Edit picture 1: the same crimson war robot in the same place, in the same size, a moment later: he has just set his second foot on the ground and is about to push himself up. Picture 2 is his complete reference sheet, for the design only. Picture 3 shows him later, standing upright: take from it only the place where the foot at the left stands. Picture 4 shows him from the front, for the details. ONLY TWO THINGS CHANGE. FIRST, THE LEG AT THE LEFT SIDE OF THE PICTURE: he does not kneel on it any more. It now stands on the ground exactly like the leg at the right in picture 1, as its mirror image: the whole foot flat with three gray toes toward us, at the same height as the other foot and at the place where it stands in picture 3, the ankle, the red lower leg upright and seen in full, the gold V under the knee, the knee bent deeply and pointing a little outward, above it the short thigh that comes toward us. Nothing lies on the ground at the left any more: no foot, no lower leg, no knee, only the flat green background. SECOND, THE SWORD ARM AT THE LEFT: it is lifted out to the left side, away from the leg. Shoulder plate with one golden spike and one orange light, short dark upper arm, one whole ROUND RED COLLAR, torn red metal stump with hanging wires, and out of it the same broad straight plasma sword with white hot core and orange red edge, parallel sides and a short point, as long and as wide as in picture 1, no hand. The sword points to the LEFT and a little down, over the green background beside the leg, never in front of a leg, its point higher than the feet. So he crouches low and heavy on BOTH feet, legs apart, like a weightlifter at the bottom of his lift. Everything else stays EXACTLY as it is in picture 1, line for line: head with both golden horns, short fins, small dark gray stone on the forehead, face, chest, bullet marks, the leg and the foot at the right, the whole cannon arm with its big red forearm block, the EMPTY gray round plate (he has NO shield), collar and cannon, their low height, size, colors, ink lines, flat pure green background #00FF00. TWO legs, TWO feet, one sword, one cannon. No lightning, no sparks, no green on him, no glow on the green around the sword, no light trail, no smoke, no ground, no shadow."
 }
