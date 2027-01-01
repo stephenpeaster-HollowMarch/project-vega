@@ -174,6 +174,7 @@ func _init(where:Node3D,height:float,skin:Material):
  rim.shader=load("res://stage/body_ink.gdshader")
  rim.set_shader_parameter("ink",Color(.42,.05,.02))
  rim.set_shader_parameter("wide",2.0)
+ rim.set_shader_parameter("blade",1.0)
  hot.next_pass=rim
  var before:ShaderMaterial=rim
  for step in [[8.0,Color(1,.50,.14,.40)],[17.0,Color(1,.34,.08,.20)]]:

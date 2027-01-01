@@ -10,7 +10,7 @@ void vertex() {
  float px = -p.z * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
  float lick = 1.0 + 0.30 * sin(UV.y * 34.0 - TIME * 17.0 + UV.x * 2.0) + 0.16 * sin(UV.y * 71.0 - TIME * 29.0);
  p.xyz += n * px * wide * lick * VIEWPORT_SIZE.y / 960.0;
- vec4 deep = behind_her(PROJECTION_MATRIX, p.xyz, (MODEL_MATRIX * vec4(VERTEX, 1.0)).y, 0.12);
+ vec4 deep = behind_her(PROJECTION_MATRIX, p.xyz, (MODEL_MATRIX * vec4(VERTEX, 1.0)).y, 0.12 - above(UV.y));
  POSITION = PROJECTION_MATRIX * p;
  POSITION.z = deep.z / deep.w * POSITION.w;
 }
