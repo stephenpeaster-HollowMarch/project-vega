@@ -1203,6 +1203,7 @@ var wrecks:RefCounted
 var row:=731.0
 # Seconds since she fell, for the last stand. Negative is off.
 var fallen_for:=-1.0
+var risen:=0.0
 var getting_up:=false
 var idle:=0.0 # how long the battle has stood still: sea, clouds and mist never do
 var her_glow:=1.0 # she takes less of the light of a new power than her squad when it only means that she is spared
@@ -2681,6 +2682,7 @@ func sync(b:Battle,x:float,formation):
  nyx_film.paint.set_shader_parameter("surge",hers)
  nyx_film.hop=hop
  film.rising=getting_up
+ film.risen=risen
  nyx_film.rising=getting_up
  if b.hero==Battle.Hero.VEGA:
   film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)

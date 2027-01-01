@@ -20,6 +20,26 @@ func run():
     var tex:Texture2D=film.paint.get_shader_parameter("sheet")
     assert(r.x>=0 and r.y>=0 and r.x+r.z<=1.0001 and r.y+r.w<=1.0001)
     assert(absf(r.w*tex.get_height()-cut[3])<.01 and absf(r.z*tex.get_width()-cut[2])<.01)
+ # Getting up after CONTINUE: row by row, one drawing for every step, and given back in the end.
+ var before:int=film.rows.size()
+ var up:=0
+ while film.fetch_rise():
+  up+=1
+  assert(film.rows.size()==before+up and up<12)
+ assert(up==film.up_cuts.rows.size() and film.RISE.size()==film.up_cuts.up.size()+1)
+ for cut in film.up_cuts.up:
+  film.lay("up",film.up_cuts,cut)
+  var r:Vector4=film.paint.get_shader_parameter("rect")
+  var tex:Texture2D=film.paint.get_shader_parameter("sheet")
+  assert(r.x>=0 and r.y>=0 and r.x+r.z<=1.0001 and r.y+r.w<=1.0001)
+  assert(absf(r.w*tex.get_height()-cut[3])<.01 and absf(r.z*tex.get_width()-cut[2])<.01)
+ var t:=0.0
+ while t<film.up_time()+.2:
+  film.risen=t
+  assert(film.rise(t))
+  t+=1.0/60
+ film.drop_rise()
+ assert(film.rows.size()==before)
  # A piece that is missing is fetched when a pose asks for it.
  var late=load("res://stage/film.gd").new(home)
  late.lay("run",late.run_cuts,late.run_cuts.right[0])

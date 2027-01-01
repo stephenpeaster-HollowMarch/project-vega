@@ -16,3 +16,4 @@ __pycache__/
 # The full playbook, private
 docs/private/
 art/checks/job.json
+tools/bridge3d/vega_up.png

@@ -54,3 +54,5 @@ download it (free) and look at the pictures.
 - January 1, 4:27 AM, boss 1: his face in 2k and the elbow joint in 1k, about 8,400 tokens = $0.17. Both in use, first try.
 - January 1, 4:40 AM, special soldiers (181): hard laser bolt and muzzle flashes, two pictures in 1k, about $0.14. Both in use, first try. The first, wavy bolt is not used any more (two reviewers said water).
 - January 1, 6:50 to 7:10 AM, reference sheets (117, 130): 15 pictures in 2k at 5,040 tokens = 75,600 tokens, about $1.51. Thresher 5 (cleared), mortar soldier 6, Dreadnought 4.
+- January 1, 8:20 to 8:52 AM, Vega really stands up (187): two films of the movement at 480p, 58,500 tokens = $1.17 (the first thrown away: she went on all fours), 39 drawings plus six once more at 3,360 tokens = 151,200 tokens, about $3.02. 37 in use. LESSON: say where the braid hangs and that the cannon keeps its length, or the picture from behind creeps in.
+- January 1, about 8:10 AM, Nyx cannon from behind (117): one picture in 2k, 5,040 tokens = $0.10. In use on her sheet only.

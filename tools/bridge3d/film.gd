@@ -160,6 +160,7 @@ func stand(now:float,kick:float)->bool:
 # no single moment has to unpack them all. A row that is missing is fetched at once.
 var run_cuts:Dictionary=cuts_of("run")
 var fall_cuts:Dictionary=cuts_of("fall")
+var up_cuts:Dictionary={} # getting up after CONTINUE, only read when it is needed
 var rows:Dictionary={}
 const PIECE_EVERY:=9 # pictures between two pieces
 var since_piece:=0
@@ -168,6 +169,17 @@ func row(name:String,index:int)->Texture2D:
  var key:="%s_%d"%[name,index]
  if not rows.has(key): rows[key]=load("res://stage/vega_%s.png"%key)
  return rows[key]
+# Getting up: fetched row by row while the countdown runs, given back once she stands. False when everything is there.
+func fetch_rise()->bool:
+ if not sharp or who!="vega": return false
+ if up_cuts.is_empty(): up_cuts=cuts_of("up")
+ for i in up_cuts.rows.size():
+  if not rows.has("up_%d"%i):
+   row("up",i)
+   return true
+ return false
+func drop_rise():
+ for i in up_cuts.get("rows",[]).size(): rows.erase("up_%d"%i)
 # The next piece she will need. False when everything is there.
 func fetch_piece()->bool:
  if not sharp or who!="vega": return false
@@ -304,11 +316,42 @@ func enter(next:String):
  since=0.0
 
 # speed: sideways motion from -1 to 1. effort: 0 standing, 1 running.
-var rising:=false # after CONTINUE the same drawings bring her back to her feet
+var rising:=false # after CONTINUE she gets back on her feet
+var risen:=0.0 # for how long she has been getting up
 # Getting up after CONTINUE, drawing by drawing: how long she takes for each one (film frame, seconds). On her knees she
 # takes a breath. Played simply backward she shot up from the ground in a tenth of a second.
 const UP:=[[33,.20],[31,.12],[30,.13],[29,.14],[24,.12],[14,.30],[12,.14],[10,.12],[8,.11],[6,.10],[3,.10],[0,.06]]
 const UP_TIME:=1.64
+# Vega has her own drawings for it: up on her forearm, one knee, she takes the cannon, stands up and swings it
+# onto her shoulder. How long each drawing stays, in sixtieths of a second. The first one is her lying there.
+const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,3,5,8,3,3,3,3,3,3,3,3,3,4,4,3,3,3,3,3,2,3,4,4,3,3,3]
+const LAIN:=Vector2(-.0261,-.0340) # her own drawings have the spot of her left boot as their middle, so the lying one moves there
+func up_time()->float:
+ if who!="vega": return UP_TIME
+ var all:=0.0
+ for ticks in RISE: all+=ticks
+ return all/60.0
+func rise(now:float)->bool:
+ if not sharp or who!="vega": return false
+ if up_cuts.is_empty(): up_cuts=cuts_of("up")
+ var t:=risen*60.0
+ for i in RISE.size():
+  if t>=RISE[i]:
+   t-=RISE[i]
+   continue
+  if i==0:
+   sink(now,FALLS.size()-1)
+   var low:Vector4=paint.get_shader_parameter("box")
+   paint.set_shader_parameter("box",Vector4(low.x+LAIN.x*TALL,low.y+LAIN.y*TALL,low.z,low.w))
+   return true
+  lay("up",up_cuts,up_cuts.up[i-1])
+  # Between two drawings she goes on growing or sinking toward the next one, the boots stay where they are.
+  var here:Array=up_cuts.up[i-1]
+  var next:Array=up_cuts.up[mini(i,up_cuts.up.size()-1)]
+  var toward:float=clampf(float(next[5])/float(here[5]),.97,1.03) if i<26 else 1.0 # later the cannon is the highest thing, not her head
+  paint.set_shader_parameter("sway",Vector2(0,lerpf(1.0,toward,.8*t/RISE[i])))
+  return true
+ return stand(now,0)
 func up_frame(seconds:float)->float:
  var t:=seconds
  var last:float=clips.fall.frames.size()-1
@@ -330,6 +373,9 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  last=now
  if fall>=0:
   # Two short white blinks as the last blow lands, then her own colours.
+  if rising and rise(now):
+   paint.set_shader_parameter("burn",0.0)
+   return
   paint.set_shader_parameter("burn",.9 if not rising and (fall<.07 or (fall>.16 and fall<.23)) else 0.0)
   var way_down:float=clampf(fall/FALL_TIME,0,1)*(clips.fall.frames.size()-1)
   if not sink(now,way_down): show_frame("fall",int(way_down))

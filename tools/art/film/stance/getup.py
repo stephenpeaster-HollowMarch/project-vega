@@ -1,17 +1,22 @@
-# Her getting up after CONTINUE: thirty-one drawings, one for each moment of the guide film,
+# Her getting up after CONTINUE: thirty-seven drawings, one for each moment of the guide film,
 # cut free and laid where the film has them. The film begins in the lying drawing of her fall
 # and ends in her stance. gu_place.py measured how large and where both are on the film.
+# Her left boot is set down in 47 and never moves again: every drawing is laid so that this boot stays on
+# its spot on the road (the film itself drifts sixty pixels while she stands up). Until then nothing drifts.
 import sys,json; sys.path.insert(0,'/tmp/claude-0/s/083671405296/scratchpad/fight')
 from bake import *
 from multiprocessing import Pool
 P='/home/user/project-vega/tools/bridge3d/'; A='/home/user/project-vega/art/characters/vega/getup/'
 TALL=452*1.75*.8
-LYING=(797.3,490.1,950.2); STANDING=(826.0,512.0,982.0) # whole height, middle and ground in film pixels
-NAMES=[17,19,21,23,25,33,37,39,41,43,45,47,49,55,63,65,67,69,71,73,77,87,89,91,93,95,97,99,101,103,106]
+# whole height, middle and ground in film pixels: lying (797.3, 490.1, 950.2), standing (826, 512, 982)
+BOOT={55:918,63:921,65:924,67:931,69:937,71:945,73:953,75:960,77:965,80:979,84:975,87:977,91:977,93:977,95:974,101:974,103:977,116:977} # its lowest line
+def lie(n):
+    k=min(1,max(0,(n-55)/(87-55))); high=797.3+(826-797.3)*k*k*(3-2*k); left=383.5 if n<80 else 380
+    return high,left+.1598*high,float(np.interp(n,list(BOOT),list(BOOT.values())))+5*high/826
+NAMES=[17,19,21,23,25,33,37,39,41,43,45,47,49,55,63,65,67,69,71,73,75,77,80,84,87,89,91,93,95,97,99,101,103,106,109,112,116]
 SIZE={103:.98} # this one was drawn two hundredths too tall
 def one(n):
-    im=cut(A+f'{n:03d}.jpg',apart=4000).copy(); k=min(1,max(0,(n-33)/(87-33))); k=k*k*(3-2*k)
-    high,mid,ground=[a+(b-a)*k for a,b in zip(LYING,STANDING)]
+    im=cut(A+f'{n:03d}.jpg',apart=4000).copy(); high,mid,ground=lie(n)
     c=im[...,:3].astype(int); hair=(im[...,3]>200)&(c.min(2)>165)&(c.max(2)-c.min(2)<40); w=np.median(im[hair][:,:3],0); im[...,:3]=np.clip(im[...,:3]*(np.array([219.,214.,214.])/w)**.8,0,255).astype('uint8')
     s=im[...,:3].astype(int); skin=(im[...,3]>200)&(s[...,0]>150)&(s[...,0]-s[...,2]>50)&(s[...,1]<150)&(s[...,1]>90); tone=np.median(s[skin],0)
     small=TALL/high*SIZE.get(n,1); al=im[...,3]>0; idx=nd.distance_transform_edt(~al,return_distances=False,return_indices=True); rgb=im[...,:3][tuple(idx)]; z=round(im.shape[0]*small); small=z/im.shape[0]
@@ -28,5 +33,5 @@ for k in sorted(range(len(parts)),key=lambda k:-parts[k][0].shape[0]):
 H=(y+row+3)//4*4; sheet=np.zeros((H,W,4),'uint8'); clip=[None]*len(parts)
 for k,x,y in place:
     o,ox,oy=parts[k][:3]; h,w=o.shape[:2]; sheet[y:y+h,x:x+w]=o; clip[k]=[int(x),int(y),int(w),int(h),round(float(ox),1),round(float(oy),1)]
-Image.fromarray(sheet).save(P+'vega_up.png',optimize=True)
+Image.fromarray(sheet).save(P+'vega_up.png',optimize=True) # only for slice.py, not kept in the repo
 json.dump({'size':[W,H],'tall':TALL,'up':clip},open(P+'vega_up.json','w')); print('sheet',W,H)

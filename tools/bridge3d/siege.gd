@@ -491,9 +491,9 @@ func gather(b:Battle,eye:Vector3,grown:float,f:float,gone:float,left:float):
  for k in 34 if not plasma else 30:
   var pace:=lerpf(.7,2.1,f)
   var life:=fposmod(gone*pace+k*(.61803 if not plasma else .75488),1.0) # plasma: from every side at once, not in a spiral
-  var way:=Vector2.from_angle(k*2.39996)
+  # The drawn ones stream in from both sides and from above, evenly spread. From below they would stand on the road like stakes.
+  var way:=Vector2.from_angle(k*2.39996 if not plasma else lerpf(-.38,PI+.38,fposmod(k*.61803,1.0)))
   var far:=grown*(8.5+4.0*absf(sin(k*7.3)))*pow(1-life,1.6)
-  if plasma and way.y<0: far=minf(far,(eye.y-1.6)/(-way.y*.75)) # none of them comes up through the road
   var at:=eye+Vector3(way.x*far,way.y*far*.75,.4)
   var strong:=smoothstep(.0,.25,life)*smoothstep(0,.18,f)*(1-hush)
   # Drawn out along the way in, like a streak.
