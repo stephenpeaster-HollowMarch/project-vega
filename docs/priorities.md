@@ -34,8 +34,8 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
        FOUND January 1, 3:56 AM: a special soldier (laser, mortar) is suddenly there in the place of a rifleman, everybody else runs in.
        BUILT January 1, 6:44 AM, switched off (musters in bridge.gd): he runs in from behind, the ranks on his side move one place
        back, nobody fires before he is there. Film shots are in, still to do: the video old beside new, a fresh reviewer, then to him,
-       AFTER he has answered the three videos that wait already.
-NEXT, before 5, his wishes of this afternoon:
+       after her getting up (he has answered the three videos).
+NEXT, before 5, his wishes:
        [x] Cabinet: joystick, gear and settings, glass, arcade sound (160 to 163), live 5:16 PM.
        [x] Trap: clear losses, red edges (167), live 5:16 PM, camera shake 5:31 PM.
        [x] Soldiers run to her before they stand in the squad, as many as the pack says (164, 165), live 5:31 PM.
@@ -47,15 +47,13 @@ NEXT, before 5, his wishes of this afternoon:
            from left to right: sharp (he looked blurred) and fluid.
            With 174: his melee snappy and lethal, his huge laser much harder to dodge.
        [x] **Level or boss music goes on in every film and in the QTE** (171), live 10:01 PM.
-       [?] **The world around the gate is alive** (178): built, tested, in the finished build, his yes of 12:31 AM. Goes live with the next one.
-       [?] **Continue: she gets up where she fell, half the score** (183, 184): built, tested, seen in the browser, video in the chat 3:10 AM,
-           January 1. Waits for his word.
-       [?] **Boss 1 moves with his whole body** (185): kneeling, getting up, waiting, chop, sweep and charge are one solid body with a
-           surface painted from his sheet. Played through in the real browser build. VIDEO SENT January 1, 6:31 AM, waits for his
-           word. If yes: live, then the same for the phase with the shield. If not: the drawn films stay. Switch: SOLID_ON.
-       [?] **Lasers and mortars of the special soldiers** (181): VIDEO SENT January 1, 5:57 AM, waits for his word. Switch: bolts.
-       [x] Found on the way, January 1, 5:00 AM: every explosion far away pushed the whole squad aside in one picture. Mended, in the
-           next update.
+       [x] LIVE January 1, 8:24 AM: **the world around the gate is alive** (178), **boss 1 moves with his whole body** (185), **lasers and
+           mortars of the special soldiers** (181). His yes to each, pop-ups of this morning.
+       [~] IN WORK, FIRST OF ALL: **SHE REALLY STANDS UP** (187): "It looks like you just reversed her following down." Her own getting up, every
+           pose drawn new with the whole sheet, a film only as a guide for the movement. Vega, then Nyx. With it Continue goes live: she
+           gets up where she fell, half the score (183, 184), built and tested, switch: goes_on in arcade.gd. He sees it first.
+       [x] Found on the way, January 1, 5:00 AM: every explosion far away pushed the whole squad aside in one picture. Mended, live
+           January 1, 8:24 AM.
        [x] BULLET BELLES on the score screens (172), live 5:40 PM.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
@@ -71,9 +69,13 @@ NEXT, before 5, his wishes of this afternoon:
        dreadnought-bare: gem mended, not reviewed yet. dreadnought-shield: six wrong small poses and a pale leg are off, gem mended, but both views from behind
        contradict the approved front (cannon arm hangs down instead of lying across him).
        THE WAY FOR ALL THREE: photograph the solid 3D body of boss 1 in each state from every side and have it painted over, as done for
-       his surface tonight. Then all arms are the same arm. Starts when he has said yes to the solid body (185).
-       crawler: waits for his word, six legs or eight. Then the two item sheets.
-7. [ ] **Drawn laser for the Dreadnought**, better than the one he turned down (81, 133). He sees it first.
+       his surface tonight. Then all arms are the same arm. HE HAS SAID YES (January 1): start.
+       crawler: waits for his word, six legs or eight. 
+       items-gear: CLEARED January 1 (one small knob too many on the new view of Nyx's cannon from behind, to mend). items-pickups: better
+       pictures of each turn to be chosen, the broken capsule and the open vault need clean drawings without smoke.
+7. [~] **Drawn laser for the Dreadnought**, better than the one he turned down (81, 133). He sees it first. BUILT January 1, switched off (plasma in
+       siege.gd): flat steps and an ink edge like his sword, beam and splash are one shape, his big laser and both arm beams. A first fresh
+       reviewer said not yet, all his points are mended. To do: film again, second review, video to him.
 8. [ ] **One living world, effects still left** (78, 81): drone beams, sword blade, power gates, black hole, shield, pickup sparkle.
 9. [ ] **Nyx as sharp as Vega** (72): stance, run, hop, fall, and a proper reference of how she holds the cannon.
 10. [ ] **Determine the next ten.**
@@ -82,13 +84,15 @@ NEXT, before 5, his wishes of this afternoon:
 - [x] 180 The chest waits for his tap, forever: live January 1, 12:33 AM.
 - [x] 181a Beams of the shock troopers stayed on the bridge after Continue: found and mended, live January 1, 12:33 AM.
 - [x] 182 Traps: with a full squad 46 of 100 things on the belts were traps, on both sides at once in a third of the time. Now 16 of 100, never on both sides, each costs less than half. Live January 1, 12:33 AM.
-- [~] **185 Boss 1 moves with his whole body** (his word: stiff, not professional): sweep first, then chop and charge. Strong key poses (deep wind-up, hips first, blade late, over-swing, settle), advice asked from the Hollow March Claude. He sees old beside new.
-- [ ] 183 Continue: she gets up where she fell, same wave, same moment. Right after boss 1 is live.
+- [x] LIVE January 1, 8:24 AM. **185 Boss 1 moves with his whole body** (his word: stiff, not professional): sweep first, then chop and charge. Strong key poses (deep wind-up, hips first, blade late, over-swing, settle), advice asked from the Hollow March Claude. He sees old beside new.
+- [~] 183 Continue: she gets up where she fell, same wave, same moment. Waits for her own getting up (187).
 - [ ] 184 With it: every Continue costs a big part of the score (half), shown on the screen. Dying itself is no drama.
-- [~] 181b Laser and mortar of the special soldiers: short hard bolts instead of fixed rods, shells with a tail of smoke. Built, switched off, he sees it first. Fresh reviewer, January 1, 3:50 AM: NOT ready (bolts still full length, swing to another enemy in flight, no smoke on the shells, shells lost behind the score bar). To be rebuilt: a real short bolt with a bright head, aimed once, shells with launch flash and thick drawn smoke, a lower arc.
-- [~] 178 The world around the gate is alive: HIS YES, switched on in the next update together with 183 and 184.
+- [x] LIVE January 1, 8:24 AM. 181b Laser and mortar of the special soldiers: short hard bolts instead of fixed rods, shells with a tail of smoke. Built, switched off, he sees it first. Fresh reviewer, January 1, 3:50 AM: NOT ready (bolts still full length, swing to another enemy in flight, no smoke on the shells, shells lost behind the score bar). To be rebuilt: a real short bolt with a bright head, aimed once, shells with launch flash and thick drawn smoke, a lower arc.
+- [x] LIVE January 1, 8:24 AM. 178 The world around the gate is alive.
 
 ## Next in line (material for the next ten)
+- The same solid body for boss 1 WITH his shield: guard, march, chops, sweeps (185, his yes of January 1).
+- What is sent first at the start: 53 of 63 warm-up programs for boss 1 come too late (Codex 891).
 - Hive Queen and Thresher at the Dreadnought's level (72): first a short proposal with pictures.
 - Passports and missing sheets (117): mortar walker, hornet, war train, the Dreadnought breaking apart, clamp views.
 - Tidy up: comments in the code that call live things "switched off", old notes in art-style.md and art/sheets/README.md.
