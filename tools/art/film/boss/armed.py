@@ -59,7 +59,10 @@ C={'chops':run('sc',13,37,24/26)+[('sc',37),('sc',38),('sc',39),('sc',40),('sc',
 # along(p, from, to, how many pictures, bend): bend above 1 starts slowly and ends fast, below 1 the other way round.
 def along(p,a,b,n,bend=1.0): return [(p,int(round(a+(b-a)*(k/max(1,n-1))**bend))) for k in range(n)]
 # Drawn back in 28 with a hold at the end, held for 3, across in 9, held in motion for 8, back in 33: 81 pictures, as before.
-def sweep(a,b,c): return along(a,0,71,28,.72)+still(a,72,3)+along(b,8,64,8,1.12)+along(b,67,72,9,.6)+along(c,0,72,33,1.0)
+# The blow itself: pictures chosen by the angle of the blade (measured), about fifteen degrees from one to the next, no picture twice.
+# The film without the shield rests for a moment while the sword hangs straight down: left out.
+BLOW={'vb':[4,10,14,22,34,43,52,61],'ub':[5,11,14,20,35,41,47,56]}
+def sweep(a,b,c): return along(a,0,71,28,.72)+still(a,72,3)+[(b,k) for k in BLOW[b]]+along(b,63,72,9,.6)+along(c,0,72,33,1.0)
 C['sweeps']=sweep('va','vb','vc'); C['sweepc']=sweep('ua','ub','uc')
 # On his knee he breathes once, heavily. Then the foot comes under him, a short stop in the crouch, and he pushes himself up.
 C['kneel']=along('rk',0,72,40)+along('ra',4,96,26,.95)+along('rb',2,72,22,.85)
