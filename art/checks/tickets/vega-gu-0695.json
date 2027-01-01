@@ -3,7 +3,7 @@
  "purpose": "drawing for the game",
  "his_yes": "She needs an actual standing back up animation. (January 1)",
  "method": "one fault of the finished drawing mended, nothing else, model replicate:google/nano-banana-3",
- "tries": 1,
+ "tries": 2,
  "subjects": [
   {
    "who": "vega",
@@ -40,5 +40,5 @@
  ],
  "look": [],
  "set": [],
- "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same woman seen from behind, same pose, same place and size, same lines and colours, same cannon, same green ground. Change only ONE thing. Her braid is at another point of its swing: it has just slipped over her right shoulder and still hangs down. It comes from the nape of her neck over the top of her right shoulder and hangs down along the OUTSIDE of her right arm, in front of the arm for us, almost straight, only its lower third swings a little out to the right. Its tip with the golden ring and the loose white end is at the height of her right wrist, just to the right of it. It is as thick and as long as in the SECOND picture. The whole back of her jacket stays as it is too: the big dark brown SEE-THROUGH MESH panel between her shoulder blades down to the black hem, its seams and the shadows in it. It is never filled with plain orange. Both sleeves keep their two black chevrons, the cannon, arms, legs and boots stay exactly as they are. How she looks is shown by the SECOND picture (from behind) and the THIRD (her complete reference sheet), nothing of their poses. One head, two arms, two hands, two legs, two boots, one braid, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same woman seen from behind, same pose, same place and size, same lines and colours, same cannon, same green ground. Change only ONE thing. Only the lower half of her braid. It stays on the side where it is now, on the RIGHT side of the picture, the side of the cannon. It starts exactly as now, over the same shoulder and down along the outside of the sleeve with the two chevrons. But now it does not swing out at its end: from her elbow it hangs straight DOWN, in front of her right forearm, toward the cannon. Its golden ring is beside her wrist, the loose white end beside her hand in the black glove. There is no braid on the left side of the picture. The whole back of her jacket stays as it is too: the big dark brown SEE-THROUGH MESH panel between her shoulder blades down to the black hem, its seams and the shadows in it. It is never filled with plain orange. Both sleeves keep their two black chevrons, the cannon, arms, legs and boots stay exactly as they are. How she looks is shown by the SECOND picture (from behind) and the THIRD (her complete reference sheet), nothing of their poses. One head, two arms, two hands, two legs, two boots, one braid, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
 }
