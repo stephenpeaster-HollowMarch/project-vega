@@ -43,6 +43,7 @@ func put():
  # A longer warning is a longer stillness, not a slower movement.
  if frame<0: frame=0
  him.show_at(keys,clampf(frame,0,Moves.length(keys)))
+ him.keep_behind(f.hero.global_position+Vector3.UP*.9)
 func run():
  seed(5)
  var mode:String=OS.get_cmdline_user_args()[0]
@@ -78,6 +79,7 @@ func run():
     var skin:Material=null
     if mode=="gray":
      skin=StandardMaterial3D.new(); skin.albedo_color=Color(.42,.42,.48); skin.diffuse_mode=BaseMaterial3D.DIFFUSE_TOON; skin.specular_mode=BaseMaterial3D.SPECULAR_DISABLED
+    elif mode=="sharp": skin=Moves.painted(OS.get_environment("SKIN"))
     else: skin=g.battlefield.titan.hull
     him=Moves.new(spot,g.battlefield.BOSS_HEIGHT,skin)
     RenderingServer.frame_pre_draw.connect(hide_film)

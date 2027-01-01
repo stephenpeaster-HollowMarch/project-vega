@@ -5,12 +5,115 @@ var model:Node3D
 var stride:={"Left":Vector3.ZERO,"Right":Vector3.ZERO} # where each foot is beside its place in the pose, y is how high
 var parent:Node3D
 var blade:MeshInstance3D
+var body:MeshInstance3D
+var armless:=false # the right cannon is gone from the mesh itself
+var sleeve:MeshInstance3D
+var clamp_ring:MeshInstance3D
+var unit:=1.0 # one length of his model in the scene
 var leg:=1.0
 var high:=1.0
 var home:={} # feet at rest
 var rest_hips:Vector3
 var ground:=0.0
 var rest:={} # world turn of each bone at rest
+
+# One broad blade, one unit long: a flat diamond in cross section, straight sides, one point.
+static func sword()->ArrayMesh:
+ var wide:=.083 # half of it
+ var deep:=.040
+ var tip:=.80
+ var tool:=SurfaceTool.new()
+ tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var ring:Array[Vector2]=[Vector2(1,0),Vector2(0,1),Vector2(-1,0),Vector2(0,-1)]
+ var steps:=PackedFloat32Array()
+ for n in 25: steps.append(tip*n/24.0)
+ for n in range(1,9): steps.append(lerpf(tip,1.0,n/8.0))
+ for k in 4:
+  var a:=ring[k]
+  var b:=ring[(k+1)%4]
+  for n in steps.size()-1:
+   for q in [[a,0],[b,0],[b,1],[a,0],[b,1],[a,1]]:
+    var c:Vector2=q[0]
+    var v:float=steps[n+int(q[1])]
+    var scale:=minf(1.0,(1.0-v)/(1.0-tip))
+    var out_of:=Vector3(c.x*.7,0.0 if v<.999 else 1.0,c.y).normalized()
+    tool.set_normal(out_of)
+    tool.set_tangent(Plane(out_of,1.0))
+    tool.set_uv(Vector2(c.x*scale,v))
+    tool.add_vertex(Vector3(c.x*wide*scale,v,c.y*deep*scale))
+ return tool.commit()
+
+# The same mesh, every point also carries the mean of all normals at its place (for the ink line).
+# Whatever hangs on the bones in without (the lost cannon) is left away, his round collar stays whole.
+# So is what stands off his right forearm (the red box beside the lost cannon).
+static func with_round_normals(mesh:Mesh,without:Array=[],slim:Array=[])->ArrayMesh:
+ var arrays:=mesh.surface_get_arrays(0)
+ var points:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+ var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
+ var sum:={}
+ for i in points.size():
+  var key:=Vector3i(points[i]*20000.0)
+  var so_far:Vector3=sum.get(key,Vector3.ZERO)
+  sum[key]=so_far+normals[i]
+ var tangents:=PackedFloat32Array()
+ tangents.resize(points.size()*4)
+ for i in points.size():
+  var all:Vector3=sum[Vector3i(points[i]*20000.0)]
+  var n:Vector3=all.normalized() if all.length()>.01 else normals[i]
+  tangents[i*4]=n.x; tangents[i*4+1]=n.y; tangents[i*4+2]=n.z; tangents[i*4+3]=1.0
+ arrays[Mesh.ARRAY_TANGENT]=tangents
+ if not without.is_empty():
+  var who:PackedInt32Array=arrays[Mesh.ARRAY_BONES]
+  var much:PackedFloat32Array=arrays[Mesh.ARRAY_WEIGHTS]
+  var each:=who.size()/points.size()
+  var lost:=PackedByteArray()
+  lost.resize(points.size())
+  for i in points.size():
+   var sum_of:=0.0
+   for k in each:
+    if who[i*each+k] in without: sum_of+=much[i*each+k]
+   var arm:=sum_of
+   for k in each:
+    if who[i*each+k] in slim: arm+=much[i*each+k]
+   var off:=points[i]-RIGHT_END
+   off-=RIGHT_AXIS*off.dot(RIGHT_AXIS)
+   lost[i]=1 if sum_of>.86 or (arm>.5 and off.length()>.100) else 0
+  var order:PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+  var kept:=PackedInt32Array()
+  for i in range(0,order.size(),3):
+   if lost[order[i]]+lost[order[i+1]]+lost[order[i+2]]<1: kept.append_array([order[i],order[i+1],order[i+2]])
+  arrays[Mesh.ARRAY_INDEX]=kept
+ var out:=ArrayMesh.new()
+ out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+ return out
+
+# A part he wears: the torn sleeve, the clamp. Same light and same ink line as the body.
+func part(name:String,skin:Material)->MeshInstance3D:
+ var folder:=OS.get_environment("PARTS")
+ if not skin is ShaderMaterial or not FileAccess.file_exists(folder+"/"+name+"-worn.glb"): return null
+ var doc:=GLTFDocument.new()
+ var state:=GLTFState.new()
+ doc.append_from_file(folder+"/"+name+"-worn.glb",state)
+ var thing:=doc.generate_scene(state)
+ var from:MeshInstance3D=thing.find_children("*","MeshInstance3D",true,false)[0]
+ var out:=MeshInstance3D.new()
+ out.mesh=with_round_normals(from.mesh)
+ out.material_override=painted(folder+"/"+name+"-tex.jpg")
+ parent.add_child(out)
+ thing.free()
+ return out
+
+# His painted surface, the sun, the light of his blade and the ink line.
+static func painted(file:String)->ShaderMaterial:
+ var image:=Image.load_from_file(file)
+ image.generate_mipmaps()
+ var skin:=ShaderMaterial.new()
+ skin.shader=load("res://stage/boss_skin.gdshader")
+ skin.set_shader_parameter("paint",ImageTexture.create_from_image(image))
+ var ink:=ShaderMaterial.new()
+ ink.shader=load("res://stage/boss_ink.gdshader")
+ skin.next_pass=ink
+ return skin
 
 func _init(where:Node3D,height:float,skin:Material):
  parent=where
@@ -19,7 +122,18 @@ func _init(where:Node3D,height:float,skin:Material):
  where.add_child(model)
  attach(model,["walk"])
  var shape:MeshInstance3D=model.find_children("*","MeshInstance3D",true,false)[0]
+ body=shape
  if skin: shape.material_override=skin
+ if skin is ShaderMaterial:
+  var hand:=[]
+  var fore:=[]
+  for i in shape.skin.get_bind_count():
+   var who:String=shape.skin.get_bind_name(i)
+   if who=="" and shape.skin.get_bind_bone(i)>=0: who=skeleton.get_bone_name(shape.skin.get_bind_bone(i))
+   if "RightHand" in who: hand.append(i)
+   if who.ends_with("RightForeArm"): fore.append(i)
+  armless=not hand.is_empty()
+  shape.mesh=with_round_normals(shape.mesh,hand,fore)
  shape.extra_cull_margin=6
  if ResourceLoader.exists("res://stage/cast.gdshader"):
   var cast:=ShaderMaterial.new()
@@ -37,24 +151,19 @@ func _init(where:Node3D,height:float,skin:Material):
  for name in ["Hips","Spine","Spine1","Spine2","Head","LeftFoot","RightFoot"]: rest[name]=world_turn(name)
  # the energy sword on the stump of his right arm
  blade=MeshInstance3D.new()
- var prism:=PrismMesh.new()
- prism.size=Vector3(.20,1.0,.06)
- blade.mesh=prism
- var hot:=StandardMaterial3D.new()
- hot.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
- hot.albedo_color=Color(1,.62,.28)
+ blade.mesh=sword()
+ var hot:=ShaderMaterial.new()
+ hot.shader=load("res://stage/boss_blade.gdshader")
+ var rim:=ShaderMaterial.new()
+ rim.shader=load("res://stage/boss_ink.gdshader")
+ rim.set_shader_parameter("ink",Color(.42,.05,.02))
+ rim.set_shader_parameter("wide",2.0)
+ hot.next_pass=rim
  blade.material_override=hot
  where.add_child(blade)
- var heart:=MeshInstance3D.new()
- var inner:=PrismMesh.new()
- inner.size=Vector3(.115,.90,.075)
- heart.mesh=inner
- heart.position.y=-.03
- var white:=StandardMaterial3D.new()
- white.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
- white.albedo_color=Color(1,.97,.90)
- heart.material_override=white
- blade.add_child(heart)
+ unit=height/box.size.y
+ sleeve=part("sleeve",skin)
+ clamp_ring=part("clamp",skin)
  streak=MeshInstance3D.new()
  streak.mesh=ImmediateMesh.new()
  var glow:=StandardMaterial3D.new()
@@ -100,6 +209,28 @@ func show_at(keys:Array,frame:float):
 func local(point:Vector3)->Vector3: return parent.global_transform.affine_inverse()*point
 func out(v:Vector3)->Vector3: return parent.global_basis*v
 
+# Where his arms end, measured on the model at rest (in its own space): the axis of each round collar and the point
+# where the gun begins in it.
+const RIGHT_AXIS:=Vector3(.885,-.337,.322)
+const RIGHT_END:=Vector3(.088,.545,.295)
+const LEFT_AXIS:=Vector3(.890,-.377,-.257)
+const LEFT_END:=Vector3(.090,.5495,-.3095)
+const SLEEVE:=.195 # how large the torn sleeve is, in heights of his model
+const SEAT:=-.024 # how far out of the collar it starts
+const CLAMP:=.078 # inner radius of the clamp
+const CLAMP_AT:=-.075 # behind the collar
+const CLAMP_FACES:=Vector3(.35,.30,-1.0) # the way its disc looks
+# What carries a point of the model at rest to where that bone has it now, in the space of his parent.
+func on_bone(name:String)->Transform3D:
+ var bone:int=bones[name]
+ return parent.global_transform.affine_inverse()*skeleton.global_transform*skeleton.get_bone_global_pose(bone)*skeleton.get_bone_global_rest(bone).affine_inverse()
+func straighten(name:String,axis:Vector3,way:Vector3):
+ var bone:int=bones[name]
+ var now:=(parent.global_basis*(on_bone(name).basis*axis)).normalized()
+ var want:=(parent.global_basis*way).normalized()
+ var turn:=Quaternion(now,want)
+ var above:=(skeleton.global_transform*skeleton.get_bone_global_pose(skeleton.get_bone_parent(bone))).basis.get_rotation_quaternion()
+ skeleton.set_bone_pose_rotation(bone,above.inverse()*turn*above*skeleton.get_bone_pose_rotation(bone))
 # One pose: a dictionary with every channel. All of them are numbers or vectors, so two poses can be mixed.
 const CHANNELS:=["hips","yaw","lean","roll","twist","bow","tilt","look","nod","left","right","left_up","right_up","arm","fore","gun_arm","gun_fore","left_yaw","right_yaw"]
 func pose(p:Dictionary):
@@ -128,17 +259,45 @@ func pose(p:Dictionary):
  # arms: where the upper arm points and where the forearm points. The blade is the forearm made longer.
  aim("RightArm","RightForeArm",p.arm)
  aim("RightForeArm","RightHand",p.fore)
+ straighten("RightForeArm",RIGHT_AXIS,p.fore)
  aim("LeftArm","LeftForeArm",p.gun_arm)
  aim("LeftForeArm","LeftHand",p.gun_fore)
- skeleton.set_bone_pose_scale(bones["RightHand"],Vector3.ONE*.02)
- var from:=local(place_of("RightForeArm"))
- var to:=local(place_of("RightHand"))
- var way:=(to-from).normalized()
+ if not armless: skeleton.set_bone_pose_scale(bones["RightHand"],Vector3.ONE*.02)
+ var carry:=on_bone("RightForeArm")
+ var way:=(carry.basis*RIGHT_AXIS).normalized()
+ var to:Vector3=carry*(RIGHT_END+RIGHT_AXIS*SEAT)
  var long:float=leg*1.75
  var flat:=way.cross(Vector3(0,0,1))
  if flat.length()<.05: flat=Vector3.RIGHT
  flat=flat.normalized()
- blade.transform=Transform3D(Basis(flat*long*.75,way*long,flat.cross(way)*long*.75),to+way*long*.46)
+ var thick:float=unit*SLEEVE
+ var mouth:Vector3=to+way*thick*.66
+ blade.transform=Transform3D(Basis(flat*long,way*long,flat.cross(way)*long),mouth)
+ if sleeve: sleeve.transform=Transform3D(Basis(flat*thick,-way*thick,-flat.cross(way)*thick),to)
+ if clamp_ring:
+  var other:=on_bone("LeftForeArm")
+  var along:=(other.basis*LEFT_AXIS).normalized()
+  var outward:=other.basis*CLAMP_FACES
+  outward=(outward-along*outward.dot(along)).normalized()
+  clamp_ring.transform=Transform3D(Basis(along.cross(outward),along,outward)*Basis.from_scale(Vector3.ONE*unit*CLAMP),other*(LEFT_END+LEFT_AXIS*CLAMP_AT))
+ for thing in [body,sleeve,clamp_ring]:
+  var dress:ShaderMaterial=thing.material_override as ShaderMaterial if thing else null
+  if dress==null: continue
+  dress.set_shader_parameter("blade_from",parent.global_transform*to)
+  dress.set_shader_parameter("blade_to",parent.global_transform*(to+way*long))
+  dress.set_shader_parameter("blade_light",1.0 if blade.visible else 0.0)
+
+# How deep the heroine stands, for everything that must stay behind her.
+func keep_behind(her:Vector3):
+ var cam:=parent.get_viewport().get_camera_3d()
+ if cam==null: return
+ var deep:float=-(cam.global_transform.affine_inverse()*her).z
+ for thing in [body,blade,sleeve,clamp_ring]:
+  if thing==null: continue
+  var look:Material=thing.material_override
+  while look is ShaderMaterial:
+   look.set_shader_parameter("hers",deep)
+   look=look.next_pass
 
 func whole(name:String,turned:Quaternion):
  var bone:int=bones[name]
