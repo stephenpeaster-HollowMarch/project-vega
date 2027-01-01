@@ -251,6 +251,7 @@ func begin_run():
  level_changes.clear()
  continues.clear()
  up_for=-1.0
+ if battlefield: battlefield.eager=false
  run_goals.clear()
  row_goals.clear()
  formation.row=Formation.HOME
@@ -638,6 +639,7 @@ func get_up():
   battlefield.coming.clear()
   battlefield.rising.clear()
   battlefield.rejoiced=-1.0
+  battlefield.eager=true
   var many:int=mini(b.recruits,battlefield.ALLIES_SHOWN)
   for i in many: battlefield.rising[i]=b.time+battlefield.lingered+LIES+gets_up()+THERE-battlefield.COMES-.20*(1-i/float(many)) # the last one is there when she stands
   battlefield.squad_seen=b.recruits

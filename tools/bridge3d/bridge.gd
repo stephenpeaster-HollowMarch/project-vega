@@ -2652,7 +2652,10 @@ var cheer:=-1.0
 var lingered:=0.0
 var rejoiced:=-1.0
 const REJOICE:=1.45 # two rounds; when the battle goes on, everybody aims again
-func rejoice(): rejoiced=lingered+squad_time
+var eager:=false # they run in to cheer: whoever is there already has his arm half up and does not aim first
+func rejoice():
+ rejoiced=lingered+squad_time
+ eager=false
 # After a boss, in seconds, for her and for the troops around her.
 var proud:=-1.0
 var after:=0
@@ -2682,9 +2685,10 @@ func sync(b:Battle,x:float,formation):
  march.set_shader_parameter("clock",t+lingered*.7) # they tread on the spot while the battle waits, nobody is a statue
  support.set_shader_parameter("clock",t+lingered)
  support.set_shader_parameter("recoil",kick)
- var joy:=t+lingered-rejoiced if rejoiced>=0 else -1.0
+ var joy:=t+lingered-rejoiced if rejoiced>=0 else 0.0 if eager else -1.0
  if joy>=REJOICE or proud>=0:
   rejoiced=-1.0
+  eager=false
   joy=-1.0
  support.set_shader_parameter("glee",proud if proud>=0 and (after==2 or proud<GLEE) else joy)
  support.set_shader_parameter("glee_end",1e6 if after==2 else REJOICE if joy>=0 else GLEE)

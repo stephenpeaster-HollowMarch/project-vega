@@ -7,10 +7,19 @@ func _init(): call_deferred("run")
 func run():
  preload("res://src/arcade.gd").goes_on=true
  for who in 2: await once(who)
- assert(passed==2) # a check that fails ends only the function it stands in
+ # A check that fails ends only the function it stands in, so the good ones are counted.
+ if plant:
+  print("planted fault found: ",passed==0)
+  quit(0 if passed==0 else 1)
+  return
+ if passed!=2:
+  print("FAILED: only ",passed," of 2")
+  quit(1)
+  return
  print("Both heroines: up, everybody there, everybody cheers, then the battle goes on.")
  quit()
 var passed:=0
+var plant:=OS.get_cmdline_user_args().has("plant") # rejoice.gd -- plant: one soldier is still on his way, the test must notice
 func once(who:int):
  var g=Game.new()
  g.save_records=false
@@ -49,8 +58,10 @@ func once(who:int):
   await process_frame
   waited=maxf(waited,g.up_for)
   assert(g.up_for<0 or b.time==still)
+  if turns>3 and g.up_for>=0: assert(float(scene.support.get_shader_parameter("glee"))>=0,"whoever has arrived aims at nothing before he cheers")
   if cheered<0 and scene.rejoiced>=0:
    cheered=g.up_for
+   if plant: scene.rising[0]=1e9
    assert(scene.rising.is_empty(),"somebody is still on his way while the others cheer")
    assert(g.sound.last_play.has("cheering"),"the crowd of level 1 is not heard")
   if cheered>=0 and g.up_for>=0: assert(float(scene.support.get_shader_parameter("glee"))>=0 and scene.absent(0))
