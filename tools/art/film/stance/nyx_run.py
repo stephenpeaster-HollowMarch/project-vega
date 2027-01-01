@@ -1,12 +1,14 @@
 # Nyx's run (number 9 of the list: as sharp as Vega): one order for each pose of today's run. nyx_run.py writes the tickets.
 import json
 R='/home/user/project-vega/'; B='https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/'
-base=json.load(open(R+'art/checks/tickets/nyx-gu-028.json')); head=base['prompt'][:base['prompt'].index(' The pose:')]; tail=base['prompt'][base['prompt'].index(' One head, two ponytails'):]
+base=json.load(open(R+'art/checks/tickets/nyx-gu-028.json')); head=base['prompt'][:base['prompt'].index(' The pose:')].replace(' Her short skirt always covers her hips.',''); tail=base['prompt'][base['prompt'].index(' One head, two ponytails'):]
+# Her skirt stays down (me, January 1): in the soft film it flies up and shows her from below. That is not drawn.
+SKIRT=' ONE THING IS DIFFERENT from the first picture: her skirt does not fly up. It is a little longer, hangs down to the middle of her thighs all the way round, lies close, and covers her seat and hips completely; only its hem swings. Her bare thighs have no strap and no band.'
 GUN=' Her right hand in the black glove holds the cannon from above by its carrying handle, the cannon hangs at her right hip, its back end at her waist, the barrel points to the right and a little up.'
 POSE={
  '00':'she runs to the right. Both feet are off the road: her left leg is stretched out far behind her to the lower left, we look at the dark sole of its boot, her right leg comes forward to the right, slightly bent, the foot about to land. Her left arm swings out to the left, bent, its glove beside her hip.',
  '02':'she runs to the right. Her right foot stands on the road under her, toe to the right, the knee bent. Her left leg is bent and swings up behind her to the left, we look at the sole of its boot. Her left arm is bent and close to her side.',
- '04':'she runs to the right. Her right leg stands straight under her on the road. Her left leg is bent at the knee, its boot crosses behind the right leg at the height of the knee, pointing to the left. Her left arm is bent behind her back.',
+ '04':'she runs to the right. Her right leg stands straight under her on the road. Her left leg is bent at the knee, its boot crosses behind the right leg at the height of the knee, pointing to the left. Her left arm is bent, the elbow to the left.',
  '06':'she runs to the right. She pushes off with her right foot, which is at the lower left on its toes. Her left knee comes forward to the right, its boot hangs under it. Her left arm is in front of her body and not seen.',
  '08':'she runs to the right. Both feet are off the road: her right leg is stretched out behind her to the lower left, her left leg reaches forward to the right, the foot about to land. Her left arm is in front of her body and not seen.',
  '10':'she runs to the right. Her left foot stands on the road under her, a little to the right, the knee bent. Her right leg is bent and swings up behind her to the left, we look at the sole of its boot. Her left arm is in front of her body and not seen.',
@@ -20,4 +22,4 @@ for k,p in POSE.items():
     t['scene']='the battle in the game: Nyx runs'; t['his_yes']='Nyx as sharp as Vega (72)'; t['method']="today's running picture drawn again with the sheet, model replicate:google/nano-banana-3"
     t['refs'][0]={'file':B+f,'take':'pose, place and size','ignore':'its soft lines'}
     t['holds']=[{'thing':'heavy energy cannon','carried_by':'her right hand from above on the carrying handle','touches':'her right hand, its back end at her waist','points':'to the right and a little up','in_front':'her hand and sleeve','behind':'the green'}]
-    t['prompt']=head+' The pose: '+p+GUN+tail; json.dump(t,open(R+f'art/checks/tickets/{n}.json','w'),indent=1,ensure_ascii=False)
+    t['prompt']=head+' The pose: '+p+GUN+(' Her left hand holds the grip at the back of the cannon, its forearm passes in front of her waist.' if 'left arm is in front' in p or k=='04' else '')+SKIRT+tail; json.dump(t,open(R+f'art/checks/tickets/{n}.json','w'),indent=1,ensure_ascii=False)
