@@ -28,7 +28,7 @@ HEM.update({'01':[(415,462),(470,455),(515,460),(535,480),(542,530),(542,585),(5
  '15':[(418,462),(495,455),(528,480),(548,535),(556,588),(510,608),(450,608),(392,594),(365,565),(382,510)],
  '17':[(405,450),(490,440),(520,460),(538,510),(545,570),(505,590),(440,590),(388,572),(368,545),(378,490)]})
 # the finished neighbour shows line, cannon and skirt, but never its legs: they came along as a third one
-LEGLESS=[k for k in HEM if int(k)%2]+['16']
+LEGLESS=[k for k in HEM if int(k)%2]+['16']+(['10'] if __import__('os').path.exists(R+'art/characters/nyx/run/right-09.jpg') else []) # 10 had a scrap of a hand on the rear grip
 def upper(k):
     # the finished neighbour without its legs, moved to where head, arms and cannon are in THIS pose: else the body would not ride up and down
     import numpy as np; from PIL import Image
