@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: the troops cheer",
+ "purpose": "drawing for the game",
+ "his_yes": "After you get back up from the game over, all the troops should do a cheer using the same cheer sound effect from the end of level 1. (January 1)",
+ "method": "the last step of the run: one leg of the standing drawing moves, model replicate:google/nano-banana-3",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "soldier",
+   "state": "",
+   "side": "back"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/stand.jpg",
+   "take": "everything but the legs",
+   "ignore": "the left leg"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/soldier.jpg",
+   "take": "his complete design",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/back-try2.jpg",
+   "take": "his back",
+   "ignore": "the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "the big rifle",
+   "carried_by": "his right hand, beside his hip",
+   "touches": "his right hand",
+   "points": "straight up",
+   "in_front": "his fingers",
+   "behind": "nothing"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture: the same drawing of the same soldier seen from behind, same place and size, same head, back, hips, both arms, hands and the rifle, same dark ink lines and flat blue colours, same green ground. Change only his legs. He comes to a stop after running, this is his last step: his RIGHT leg, on the right side of the picture, stands on the ground where it is, its knee bent a little more than now. His LEFT leg, on the left side, is still in the air behind him: the thigh points down, the knee is bent, and the lower leg is folded back toward us, so that we look at the dark grey sole of the left boot with its tread at the height of his other shin. The left leg is complete: blue thigh armor, dark knee joint, blue shin armor foreshortened, boot with its sole. His complete design is shown by the SECOND picture, his reference sheet, and by the THIRD, his back. Nothing of their poses. One head, two arms, two hands, two legs, two feet, one rifle. Flat solid pure green background, no shadow, no glow on the ground, nothing cut off, no writing."
+}
