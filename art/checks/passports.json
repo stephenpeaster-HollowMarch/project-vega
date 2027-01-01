@@ -379,12 +379,12 @@
   }
  },
  "tunnel": {
-  "approved": false,
-  "sheet": "",
+  "approved": true,
+  "sheet": "art/places/tunnel/idea-a.jpg",
   "views": {
-   "front": "art/places/tunnel/now.jpg"
+   "front": "art/places/tunnel/idea-a.jpg"
   },
-  "note": "The fortress with the tunnel at the end of the bridge, as it stands in the game. Rocks beside it: talk with Stephen, number 166.",
+  "note": "Stephen's yes, December 31, 7:28 PM (number 166): 'Yes, build it like this' to idea-a.jpg. The fortress itself stays as in tools/bridge3d/gate.png.",
   "items": [
    "The gray fortress, its tunnel with red lights and yellow black stripes: the same as in the picture of today, nothing added or lost.",
    "Bridge, both conveyor belts, capsules, golden vaults and numbers: the same as today.",

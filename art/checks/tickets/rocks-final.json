@@ -1,0 +1,63 @@
+{
+ "scene": "the tunnel in the game, an idea",
+ "purpose": "reference",
+ "his_yes": "what Ideas do you have to make this setting look more seamless? Lets discuss when you are ready",
+ "method": "the approved idea A, painted clean on green for the game",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "tunnel",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/tunnel/canvas.jpg",
+   "take": "the fortress exactly, its size and place",
+   "ignore": "the old short cliffs"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/tunnel/idea-a.jpg",
+   "take": "the cliffs, boulders and surf at both sides",
+   "ignore": "bridge, belts, capsules, numbers, sea, sky, mountains"
+  }
+ ],
+ "holds": [],
+ "look": [
+  {
+   "what": "rocks at the left",
+   "picture": [
+    0.05,
+    0.2,
+    0.45,
+    0.55
+   ],
+   "view": "art/places/tunnel/now.jpg",
+   "there": [
+    0.05,
+    0.2,
+    0.45,
+    0.55
+   ]
+  },
+  {
+   "what": "rocks at the right",
+   "picture": [
+    0.6,
+    0.2,
+    1,
+    0.55
+   ],
+   "view": "art/places/tunnel/now.jpg",
+   "there": [
+    0.6,
+    0.2,
+    1,
+    0.55
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "Hand-drawn anime game background art, painted detail, clean dark ink outlines. Picture 1 is a cut-out painting for a game: a gray war fortress with a tunnel and short brown cliffs at both sides, on flat green. Picture 2 is the approved scene that shows how the cliffs must look. Repaint ONLY the cliffs of picture 1 so that they look like those in picture 2, and use the free width at both sides. Keep the gray fortress exactly as it is in picture 1, line for line: towers, antennas, radar dish, rails, gate, yellow and black stripes, tunnel with red lights, rust, colors, size and place in the picture. CLIFFS, left and right of the fortress: warm brown layered rock with green bushes and grass on top, highest where they touch the fortress, about two thirds as high as its walls, then falling outward in natural broken steps, lower and lower, each side as wide as picture 2 shows, ending in single boulders in the sea. No straight vertical cut, no flat bottom edge, nothing ends at the edge of the picture: there is free green left and right of the last boulder. The bush outlines are natural, drawn whole. WATER LINE: along the feet of cliffs and fortress corners and round every boulder white surf: foam edges, small splashes, a little turquoise shallow water right at the rock, wet dark stone just above it. The water is only a narrow strip at the rocks, then flat green background again. In front of the tunnel opening and its threshold nothing changes, no water there. Light from the upper left like the fortress. Background one flat pure green #00FF00, no sky, no sea, no mountains, no bridge, no people, no text."
+}
