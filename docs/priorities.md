@@ -61,10 +61,10 @@ NEXT, before 5, his wishes of this afternoon:
 10. [ ] **Determine the next ten.**
 
 ## New from Stephen, tonight (before number 4, after boss 1)
-- [ ] 180 The chest waits for his tap, forever.
-- [ ] 181a Beams of the shock troopers stay on the bridge after Continue: a fault.
-- [ ] 182 Wave 2 on hard: far fewer traps on the power-up belts, fair and fun.
-- [ ] 181b Laser and mortar of the special soldiers look "off": find out why, show him better ones.
+- [~] 180 The chest waits for his tap, forever: built and tested (two minutes), goes live with the next update.
+- [~] 181a Beams of the shock troopers stayed on the bridge after Continue: found and mended, goes live with the next update.
+- [~] 182 Traps: with a full squad 46 of 100 things on the belts were traps, on both sides at once in a third of the time. Now 16 of 100, never on both sides, each costs less than half. Next update.
+- [~] 181b Laser and mortar of the special soldiers: short hard bolts instead of fixed rods, shells with a tail of smoke. Built, switched off, he sees it first.
 - [~] 178 The world around the gate is alive: in work, sea, clouds, mist, wind turbines.
 
 ## Next in line (material for the next ten)
