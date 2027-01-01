@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: thresher",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one small part put right, the red handle in the side view, with this place enlarged",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "thresher",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/thresher-4.jpg",
+   "take": "everything except the short red bump at the waist of the side view",
+   "ignore": "that bump"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/thresher/ref-handle.jpg",
+   "take": "the long red handle",
+   "ignore": "everything else"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture, a character reference sheet, exactly as it is: every drawing, every position, every size, every line, every colour, every pipe and every glow, the light background. Correct ONE small part only, in ONE drawing: the third large figure in the top row, seen from the side.\n\nThe SECOND picture shows this place enlarged as it must look. At his waist, on the left of his arm, a red metal handle sticks out far to the left: a long narrow closed loop, level, with the light background seen through its slot, about as long as his forearm plate is wide. In the FIRST picture this handle is cut short to a small round bump. Draw the whole long handle again, as in the SECOND picture, in the same red, with the same dark ink line.\n\nNothing else in the whole picture is touched. No writing."
+}
