@@ -305,6 +305,18 @@ func enter(next:String):
 
 # speed: sideways motion from -1 to 1. effort: 0 standing, 1 running.
 var rising:=false # after CONTINUE the same drawings bring her back to her feet
+# Getting up after CONTINUE, drawing by drawing: how long she takes for each one (film frame, seconds). On her knees she
+# takes a breath. Played simply backward she shot up from the ground in a tenth of a second.
+const UP:=[[33,.20],[31,.12],[30,.13],[29,.14],[24,.12],[14,.30],[12,.14],[10,.12],[8,.11],[6,.10],[3,.10],[0,.06]]
+const UP_TIME:=1.64
+func up_frame(seconds:float)->float:
+ var t:=seconds
+ var last:float=clips.fall.frames.size()-1
+ if who!="vega": return last*(1-smoothstep(0,1,clampf(seconds/UP_TIME,0,1)))
+ for step in UP:
+  if t<step[1]: return float(step[0])
+  t-=step[1]
+ return 0.0
 func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,hurt:=-1.0):
  # What the menu had no time for comes in while she walks up, a piece at a time.
  if since_piece>=PIECE_EVERY:

@@ -611,7 +611,10 @@ var continues:=[]
 # The camera dives back into the glass, she lies where she fell and gets up. Only then does the battle go on.
 var up_for:=-1.0
 const LIES:=.55
-const GETS_UP:=1.15
+const GETS_UP:=1.64 # as long as UP_TIME in film.gd
+func rising_at(seconds:float)->float:
+ var film=battlefield.film if b.hero==Battle.Hero.VEGA else battlefield.nyx_film
+ return maxf(.001,film.FALL_TIME*film.up_frame(maxf(0,seconds))/float(film.clips.fall.frames.size()-1)+.0005)
 func get_up():
  menu.hide()
  # EASY, MEDIUM and HARD stand on that screen: whoever picks another one goes on with it.
@@ -622,6 +625,12 @@ func get_up():
  if battlefield:
   battlefield.squad_seen=0
   battlefield.fallen.clear()
+  battlefield.wrecks.settle()
+ # Shots, flashes and the "-1 LIFE" of the last blow do not hang in the air while she gets up.
+ knock.reset()
+ reactions=Reactions.new()
+ reactions.gunfire.embers=embers
+ reactions.gunfire.density=quality.sparks()
  finish_time=-1
  up_for=0.0
  cabinet_shown=false
@@ -728,6 +737,7 @@ func _process(_dt):
   var duration:float=VICTORY_TIME if b.result=="Bridge secured" else (last_stand.TIME if in_3d() else BREACH_TIME)
   if finish_time>=duration: finish_time=-1
   queue_redraw()
+ if battlefield and (up_for>=0 or finish_time>=0) and not paused and not dev.visible and not feedback.modal.visible: battlefield.idle+=_dt
  if up_for>=0 and not paused and not dev.visible and not feedback.modal.visible:
   up_for+=_dt
   if up_for>=LIES+GETS_UP: up_for=-1.0
@@ -2953,13 +2963,14 @@ func _draw():
   else: battlefield.cheer=won_for
   var falling:=finish_time if playing and finish_time>=0 and b.result!="" and b.result!="Bridge secured" else -1.0
   battlefield.getting_up=up_for>=0
-  battlefield.fallen_for=falling if up_for<0 else battlefield.film.FALL_TIME*(1-smoothstep(0,1,clampf((up_for-LIES)/GETS_UP,0,1)))
+  battlefield.fallen_for=falling if up_for<0 else rising_at(up_for-LIES)
   var hopping:float=b.time-marked_at-MARK_FALL
   battlefield.hop=hopping if mark%100==0 and mark>0 else -1.0
   var lifted:float=triumph.surge(b.time-b.picked_at)
   battlefield.surge=Color(Battle.Powers.LIST[b.picked].tint,lifted*.9)
   # Nothing can touch her yet: she and her soldiers glow in the blue of her side, and it runs out.
   var spared:float=b.spared_until-b.time
+  battlefield.her_glow=.5 if spared>0 else 1.0
   if spared>0 and up_for<0: battlefield.surge=Color(.35,.80,1,smoothstep(0,.6,spared)*(.34+.26*sin(spared*TAU*1.4)))
   battlefield.sync(b,x,formation)
   if b.boss>0:
@@ -2971,7 +2982,7 @@ func _draw():
   well.no_bolts=speed_test.off("sparks")
   battlefield.no_storm=well.no_bolts
   dark_world.show_at(Battle.OVERDRIVE_TIME-b.boost,b.boost if blazing else 0.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4),battlefield.goods_shapes(b) if blazing else {},battlefield.marks_from() if blazing else 2000.0)
-  embers.visible=playing and b.result=="" and not speed_test.off("sparks") and not on_stage()
+  embers.visible=playing and b.result=="" and up_for<0 and not speed_test.off("sparks") and not on_stage()
   embers.tick(b.time)
   well.show_for(b,battlefield,battlefield.on_glass(battlefield.muzzle_world(x,b.hero)),playing and b.result=="",battlefield.goods_shapes(b) if b.well_open() else {},battlefield.marks_from() if b.well_open() else 2000.0,battlefield.on_glass(battlefield.actor_world(x,formation.row)+Vector3.UP*2.4))
   attacks.show_for(b,battlefield,playing and b.result=="")

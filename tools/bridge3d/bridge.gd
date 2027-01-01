@@ -1204,6 +1204,8 @@ var row:=731.0
 # Seconds since she fell, for the last stand. Negative is off.
 var fallen_for:=-1.0
 var getting_up:=false
+var idle:=0.0 # how long the battle has stood still: sea, clouds and mist never do
+var her_glow:=1.0 # she takes less of the light of a new power than her squad when it only means that she is spared
 var danger:RefCounted
 var siege:RefCounted
 # Every spot that is about to be hit, burned into the road.
@@ -1517,7 +1519,7 @@ func newcomers(b:Battle,t:float):
   squad_of=b
  squad_time=t
  for i in range(maxi(0,squad_seen),mini(b.recruits,ALLIES_SHOWN)):
-  if not coming.has(i): rising[i]=t+.05*(i-squad_seen)
+  if not coming.has(i): rising[i]=t+.05*(i-squad_seen)+(.03 if getting_up else 0.0)
  for book in [coming,rising]: for i in book.keys(): if i>=b.recruits: book.erase(i)
  squad_seen=b.recruits
 func ally_spots(squad:int)->Array:
@@ -2571,7 +2573,7 @@ func sync(b:Battle,x:float,formation):
   rig.pose(formation,t,kick,lean)
  march.set_shader_parameter("newest",b.first_id+b.threats.size()-b.head-1)
  if alive: wake_world()
- if alive and woken>WORLD.size(): breathe(t)
+ if alive and woken>WORLD.size(): breathe(t+idle)
  else: surf.set_shader_parameter("clock",t)
  march.set_shader_parameter("clock",t)
  support.set_shader_parameter("clock",t)
@@ -2597,9 +2599,10 @@ func sync(b:Battle,x:float,formation):
  runway.sync(b,self)
  pod.sync(b,self,hero.position+Vector3.UP*2.9)
  drop.sync(b,actor_world(Battle.WEAPON_SPOT.x,Battle.WEAPON_SPOT.y),hero.position+Vector3.UP*3.2)
- film.paint.set_shader_parameter("surge",surge)
+ var hers:=Color(surge,surge.a*her_glow)
+ film.paint.set_shader_parameter("surge",hers)
  film.hop=hop
- nyx_film.paint.set_shader_parameter("surge",surge)
+ nyx_film.paint.set_shader_parameter("surge",hers)
  nyx_film.hop=hop
  film.rising=getting_up
  nyx_film.rising=getting_up
@@ -2639,7 +2642,7 @@ func sync(b:Battle,x:float,formation):
  march.set_shader_parameter("weak",1-smoothstep(b.WEAK_TIME-.6,b.WEAK_TIME,b.time-b.blast_at) if b.weak() else 0.0)
  wrecks.scan(b,buffers[0],world(270,LAST_ROW).z)
  # The battle clock stops when she falls. The wreckage still settles.
- if fallen_for>0: wrecks.paint.set_shader_parameter("clock",t+fallen_for)
+ if fallen_for>0 and not getting_up: wrecks.paint.set_shader_parameter("clock",t+fallen_for)
  sync_swarm(b)
  var drain:=0.0
  if b.full(): drain=t-formation.belt_stop if formation.belt_stop>=0 else INF

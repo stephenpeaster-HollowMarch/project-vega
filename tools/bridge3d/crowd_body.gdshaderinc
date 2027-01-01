@@ -44,7 +44,8 @@ void vertex() {
  float seed = fract(sin(unit * 12.9898) * 43758.547);
  float phase = friendly ? INSTANCE_CUSTOM.y : fract(seed + clock * 1.25);
  float frame = floor(fract(phase) * 8.0);
- float row = friendly ? INSTANCE_CUSTOM.x : 0.0;
+ // Running or firing, nothing in between: with half a value the picture slid through its frame and cut him in two.
+ float row = friendly ? step(0.5, INSTANCE_CUSTOM.x) : 0.0;
  joy = 0.0;
  if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) joy = step(seed * 0.35, glee) * step(glee, glee_end - seed * 0.7);
  if (joy > 0.5) {

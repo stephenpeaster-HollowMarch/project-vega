@@ -1298,11 +1298,10 @@ func scene_words():
   var took:=smoothstep(.15,1.05,age-act_at) if act==Act.RISE else 0.0
   var word:="SCORE %d"%roundi(lerpf(score,score/2,took))
   var mine:=Color("ffd76a").lerp(Color("ff5a78"),sin(PI*took))
-  for i in 5: pen.draw_rect(Rect2(0,352+i*8,416,9),dark(.52*smoothstep(0,3,i)))
-  if act==Act.RISE: text(Vector2(208,362),word,28+4*sin(PI*took),mine)
+  if act==Act.RISE: text(Vector2(30,19),word,22+3*sin(PI*took),mine,0)
   else:
-   text(Vector2(208-62,362),word,26,mine)
-   text(Vector2(208-62+word.length()*10.4+12,362),"> %d"%(score/2),26,Color("ff5a78"),0)
+   text(Vector2(30,19),word,22,mine,0)
+   text(Vector2(30+word.length()*17.6+12,19),"> %d"%(score/2),22,Color("ff5a78"),0)
  if act==Act.RISE: return
  for i in 10: pen.draw_rect(Rect2(0,396+i*16,416,17),dark(.72*smoothstep(0,6,i)))
  if act==Act.PANT and fmod(clock,1.0)<.62: text(Vector2(208,402),"PRESS START" if paid() else "INSERT COIN",32,Color("8ffcff") if not paid() else Color("a8ff9a"))

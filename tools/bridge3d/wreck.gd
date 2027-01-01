@@ -38,6 +38,11 @@ func _init(parent:Node3D,sheet:Texture2D):
  node.custom_aabb=AABB(Vector3(-40,-2,-260),Vector3(80,40,300))
  parent.add_child(node)
 
+# After CONTINUE: what burst before she fell is not seen bursting once more.
+func settle():
+ if ash: ash.clear()
+ for i in RING: batch.set_instance_custom_data(i,Color(-100,0,0,0))
+
 # old: the crowd's transforms from the last frame, back row first.
 func scan(b,old:PackedFloat32Array,line:float):
  var now:float=b.time
