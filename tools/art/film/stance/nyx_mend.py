@@ -30,3 +30,8 @@ t['prompt']=KEEP+"Add her cannon, lying on the ground to the right of her. Take 
 t['prompt']=t['prompt'].replace("It lies in front of the tip of nothing: her","Her")
 t['refs']=[{'file':N+'fall/alone-35.jpg','take':'everything','ignore':'nothing'},{'file':N+'fall/29.jpg','take':'the cannon and its place in the picture','ignore':'the woman and her pose'},t['refs'][2],{'file':N+'stance/neutral.jpg','take':'her looks from behind and the cannon','ignore':'the pose'}]
 json.dump(t,open(R+'art/checks/tickets/nyx-fall-35-p.json','w'),indent=1,ensure_ascii=False)
+# it lay a hand too far to the right
+t=json.load(open(R+'art/checks/tickets/nyx-fall-35-p.json')); t['tries']=2
+t['prompt']=KEEP+"Her cannon lies too far away from her. Move the whole cannon to the LEFT by the width of her hand, in the same size, the same angle and the same height, with every part as it is: its purple cap now lies directly beside her right boot, a little behind the edge of the boot, and the top of its black grip is just below the fingertips of her hanging right hand, exactly as in the SECOND picture. Nobody holds it. The design of the cannon is shown by the close-ups on the THIRD picture, her complete reference sheet, and by the FOURTH picture, nothing of their poses. "+LOOK
+t['refs'][0]={'file':N+'fall/far-35.jpg','take':'everything','ignore':'how far away the cannon lies'}
+json.dump(t,open(R+'art/checks/tickets/nyx-fall-35-q.json','w'),indent=1,ensure_ascii=False)
