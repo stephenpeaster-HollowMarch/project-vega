@@ -2134,7 +2134,7 @@ func pose_boss(b:Battle):
  sword.prepare(b)
  if not sword.active(b):
   sword.quad.visible=sword.rehearsing()
-  if sword.body: sword.body.hide()
+  if sword.body and not sword.warming(): sword.body.hide()
   stand_before(false)
   sword.edge.visible=sword.rehearsing()
  # Gate the entrance on elapsed battle time. Nyx can send him back to the
@@ -2210,6 +2210,14 @@ func pose_boss(b:Battle):
   boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
   boss_row=anchor
   boss_focus=on_glass(boss.position+Vector3.UP*size*BOSS_HEIGHT*.60)
+  if before:
+   boss_focus=on_glass(sword.body.chest())
+   # How fast he moves on the glass: a round is aimed at where he will be when it gets there.
+   var gone:float=b.time-focus_at
+   boss_runs=boss_runs.lerp((boss_focus-focus_was)/gone,.5).limit_length(1400) if gone>.001 and gone<.1 else Vector2.ZERO
+   focus_was=boss_focus
+   focus_at=b.time
+  else: boss_runs=Vector2.ZERO
   land_sword(b)
   var behind:bool=sword.behind_shield(b)
   if b.warded:
@@ -2227,6 +2235,7 @@ func pose_boss(b:Battle):
     aim_lens()
     boss_focus=on_glass(boss.position+Vector3.UP*size*BOSS_HEIGHT*.60)
    if behind and b.warding(): boss_focus=on_glass(Spots.on_him(boss.position,BOSS_HEIGHT*size,Vector2(560,560)))
+   if before: boss_focus=on_glass(sword.body.chest())
    spots.sync(b,boss.position,BOSS_HEIGHT*size,behind,lamps)
   return
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
@@ -2264,6 +2273,9 @@ func spot_at(b:Battle,at:Vector2)->int:
  return open if at.distance_to(middle)<=maxf(58,rim.x-middle.x+22) else -1
 # What his blows do to the road.
 var sword_blow:=-10.0
+var boss_runs:=Vector2.ZERO
+var focus_was:=Vector2.ZERO
+var focus_at:=-1.0
 var sword_down:=-10.0
 func land_sword(b:Battle):
  if b.down_at!=sword_down:
@@ -2275,6 +2287,10 @@ func land_sword(b:Battle):
  sword_blow=b.special_at
  match b.special.kind:
   "chop":
+   if before:
+    # The road bursts where the point really goes in.
+    var point:Vector3=sword.body.blade_line()[1]
+    siege.burst(Vector3(point.x,.6,point.z),b.special_at,6.5)
    for k in 4: siege.scar(actor_world(270+sword.lane/Battle.ACROSS,690+k*34.0),b.special_at+k*.035,3.4-.3*k)
   "charge":
    for k in 3: siege.scar(actor_world(270+sword.lane/Battle.ACROSS+(k-1)*46,735+absf(k-1)*14),b.special_at+k*.04,3.2)

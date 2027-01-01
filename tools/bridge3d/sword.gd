@@ -168,6 +168,7 @@ func rehearse(name:String,_b):
  for card in [quad,edge]: card.position=parent.world(270,600)
 
 var warmed:=0
+func warming()->bool: return warmed>0 and warmed<4 # the bridge leaves it visible so long (found by Codex: it was hidden again at once)
 func make_body():
  var place:=Node3D.new()
  parent.add_child(place)
@@ -348,6 +349,12 @@ func step(b):
     # He ploughs on through the front rows before he stops.
     forward=pow(1-clampf(left/rush(),0,1),1.6) if warn else lerpf(1.0,1.18,smoothstep(0,.16,since))*(1-smoothstep(.6,BACK+.2,since))
     glance=smoothstep(.85,.35,left) if warn else 1-smoothstep(.75,1.5,since)
+   if solid and bare and not warn:
+    # His own body: he rams through, tears his head up, and leaps back in one go. No gliding.
+    var fly:=clampf((since-.74)/.56,0,1)
+    forward=lerpf(1.0,1.10,smoothstep(0,.16,since))*(1-smoothstep(0,1,fly))
+    aside=lane*(1-smoothstep(0,1,fly))
+    hop=HOP*1.5*4*fly*(1-fly)
 var lane:=0.0
 
 # at: where his feet are. tall: his height in metres.

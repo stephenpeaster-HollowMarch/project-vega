@@ -76,5 +76,5 @@ func goal(b,scene,muzzle:Vector3,lead:bool)->Vector2:
   # It all breaks on his shield, or on him while it still grows.
   if scene.sword.behind_shield(b): return scene.on_shield(.5+spread.x*(.5 if lead else 1.0),.5+spread.y*(.5 if lead else 1.0))
   return scene.boss_focus+spread*Vector2(120,110)
- if b.boss_damage>0: return scene.boss_focus+spread*Vector2(86,74)*(.35 if lead else 1.0)
+ if b.boss_damage>0: return scene.boss_focus+scene.boss_runs*(TRACER_TIME+.05)+spread*Vector2(86,74)*(.35 if lead else 1.0)
  return scene.enemy_screen(270+(hashed(serial,2)-.5)*110,330)+spread*Vector2(16,20)
