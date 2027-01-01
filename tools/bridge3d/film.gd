@@ -267,6 +267,13 @@ func nyx_stops(at:int)->Array:
   at+=2
   way.append(at)
  return way+[18]
+# The moment the cannon changes sides: it swings past in front of her, hidden by her body (20). Before, it jumped across in one picture.
+const NYX_TURN:=20
+var gun_side:=1 # where her cannon is on the screen now, 1 is right
+var crossing:=false # the run that begins now goes to the other side
+func nyx_way()->Array:
+ if state.ends_with("_in"): return ([NYX_TURN] if crossing else [])+NYX_IN
+ return nyx_stops(in_stride)+([NYX_TURN] if state.begins_with("left") else [])
 var shown:=-1 # the drawing of her run that is on the screen, -1: none
 var in_stride:=0 # the drawing of the stride she was in last
 func nyx_on(now:float,kick:float)->bool:
@@ -282,13 +289,14 @@ func nyx_on(now:float,kick:float)->bool:
   var next:Array=cuts.heads[(pick+1)%18]
   glide=Vector2((next[0]-here[0])/here[1]*(-1 if left else 1),next[1]/here[1]-1)*(at-pick)
  else:
-  var way:Array=NYX_IN if state.ends_with("_in") else nyx_stops(in_stride)+[-1]
+  var way:Array=nyx_way()+([-1] if state.ends_with("_out") else [])
   pick=way[mini(int(since*STRIDE),way.size()-1)]
   if state.ends_with("_in"): in_stride=0 # stopped at once, she still stands on the right boot
   if pick<0:
    shown=-1
    return stand(now,kick)
  shown=pick
+ if pick!=NYX_TURN: gun_side=-1 if left else 1
  lay("run",cuts,cuts.run[pick],left)
  paint.set_shader_parameter("sway",Vector2(glide.x,(1+glide.y)*(1-.010*kick)))
  paint.set_shader_parameter("glow",kick)
@@ -410,7 +418,11 @@ func enter_stage(now:float):
  var squash:=1-.030*exp(-fresh*15)*cos(fresh*34)-.006*(.5-.5*cos(now*PI))
  paint.set_shader_parameter("sway",Vector2(.010*exp(-fresh*9)*sin(fresh*24),squash))
 
+# How many pictures setting off or stopping takes
+func steps_long()->int: return nyx_way().size() if who=="nyx" and nyx_runs and sharp else clips[state].frames.size()
 func enter(next:String):
+ if next=="idle": gun_side=1
+ elif next.ends_with("_in"): crossing=gun_side!=(-1 if next.begins_with("left") else 1)
  state=next
  since=0.0
 
@@ -554,10 +566,10 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   if way!=side or not state.begins_with(name) or state.ends_with("_out"):
    side=way
    enter(name+"_in")
-  elif state.ends_with("_in") and since*STRIDE>=clips[state].frames.size(): enter(name)
+  elif state.ends_with("_in") and since*STRIDE>=steps_long(): enter(name)
  elif state!="idle":
   if not state.ends_with("_out"): enter(("right" if side>0 else "left")+"_out")
-  elif since*STRIDE>=(nyx_stops(in_stride).size() if who=="nyx" and nyx_runs and sharp else clips[state].frames.size()): enter("idle")
+  elif since*STRIDE>=steps_long(): enter("idle")
  if state=="idle" and stand(now,kick): return
  var frames:int=clips[state].frames.size()
  var index:int
@@ -578,6 +590,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  # own drawings the end of the barrel is measured in every single one.
  if who=="nyx" and state.begins_with("left"): tip.x=lerpf(-stand.x,run_at.x*side,reach)
  if who=="nyx" and nyx_runs and sharp and shown<0: tip=stand # the last steps of stopping are her stance already
+ elif who=="nyx" and nyx_runs and sharp and shown==NYX_TURN: tip=Vector3(0,stand.y,stand.z) # the barrel points away from us
  elif who=="nyx" and nyx_runs and sharp and state!="idle":
   var unit:float=TALL/float(her_run().tall)
   tip=Vector3(her_run().tips[shown][0]*unit*(-1 if state.begins_with("left") else 1),her_run().tips[shown][1]*unit,stand.z)

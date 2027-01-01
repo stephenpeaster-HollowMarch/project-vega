@@ -63,9 +63,9 @@ func run():
   while runner.fetch_piece():
    got+=1
    assert(runner.rows.size()==got and got<8)
-  assert(got==runner.her_run().rows.size()+runner.nyx_hop.rows.size() and runner.nyx_hop.hop.size()==4 and runner.her_run().run.size()==20 and runner.her_run().heads.size()==20)
+  assert(got==runner.her_run().rows.size()+runner.nyx_hop.rows.size() and runner.nyx_hop.hop.size()==4 and runner.her_run().run.size()==21 and runner.her_run().heads.size()==21)
   if OS.get_cmdline_user_args().has("plant"): runner.her_run().run[4][2]+=2048 # a planted fault: this has to be found
-  for pick in 20:
+  for pick in 21:
    var boxes:=[]
    for mirrored in [false,true]:
     var cut:Array=runner.her_run().run[pick]
@@ -101,15 +101,26 @@ func run():
     var one=film_class.new(home,"nyx")
     var clock:=0.0
     var far:=0.0
+    var jumps:=0
+    var side_now:=1
+    var turned:=false
     var seen:=0 # the first try was green without ever having seen her run
     for i in 110:
      clock+=1.0/60
      one.pose(clock,1.0 if i<80 else 0.0,way if i<80 else 0.0,0,-1,-1)
-     if one.state=="idle": continue
+     # Her cannon goes to the other side only past the drawing that turns her, also when she stops.
+     if one.shown==one.NYX_TURN and one.state!="idle": turned=true
+     else:
+      var on:=-1 if one.paint.get_shader_parameter("rect").z<0 else 1
+      if on!=side_now and not turned: jumps+=1
+      side_now=on
+      turned=false
+     if one.state=="idle" or one.shown==one.NYX_TURN: continue
      seen+=1
      var box:Vector4=one.paint.get_shader_parameter("box")
      far=maxf(far,minf(absf(one.tip.x-box.x-box.z),absf(one.tip.x-box.x)))
     print("barrel ",drawn," ",way," off by ",snappedf(far,.01))
+    if drawn: assert(jumps==0,"the cannon jumps from one side to the other %d times"%jumps)
     assert(seen>75,"she hardly ran: %d"%seen)
     assert(far<.55,"the shot does not leave the barrel: %.2f"%far)
   film_class.nyx_runs=was

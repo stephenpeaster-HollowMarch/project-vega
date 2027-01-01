@@ -53,10 +53,10 @@ def lift(i):
     q=TALL/(452*1.75)*k; return o+([(float(np.median(crown))/Z-cx)*q,(floor-top/Z)*q],)
 # Her run: nine drawings of one stride and the step into it. Laid so that hips and legs cover the film picture of today
 # best (the guide has that picture at the same size), made larger or smaller by what fits. To the left she is the mirrored picture, as before.
-RUN=[f'{i:02d}' for i in range(18)]+['in','go']
+RUN=[f'{i:02d}' for i in range(18)]+['in','go','turn'] # turn: her stance with the cannon in front of her, 826 pixels tall like the stance
 # How far above the road her lowest boot is: where a boot stands it stands (in the film she hovered over her own shadow), between them she flies.
 # Her head rises at the push and sinks softly after it, 575 to 626 sheet pixels (it dipped there, January 1).
-AIR=[46,26,6,8,5,2,0,6,28,44,16,0,3,2,0,0,6,54,0,0]; RK=TALL/(452*1.75)*1.02961; RCX={'in':447.25,'go':447.25}
+AIR=[46,26,6,8,5,2,0,6,28,44,16,0,3,2,0,0,6,54,0,0,0]; RK=TALL/(452*1.75)*1.02961; RCX={'in':447.25,'go':447.25}
 # Her skin and the pink of her skirt as in her stance: the running drawings came out a little paler and bluer, and it popped when she set off.
 SKIN,PINK=np.array([235.,163.,134.]),np.array([174.,126.,158.])
 def tone(im):
@@ -69,6 +69,7 @@ def tone(im):
         k=np.clip(want/np.median(c[m],0),.82,1.12)**(.5 if want is SKIN else .7); w=nd.gaussian_filter(w,.7*Z)[...,None]; c=c*(1-w)+c*k*w
     im=im.copy(); im[...,:3]=np.clip(c,0,255); return im
 def dash(k):
+    if k=='turn': o=trim(free(A+'run/turn.jpg'),TALL/826,470,982); return o+([0,596.],[0,420.])
     path=A+f'run/right-{k}.jpg'; im=tone(free(path)); g=np.asarray(Image.open(A+f'run/guide-right-{k}.jpg').convert('RGB').resize((1024,1024))).astype(int); g=~((g[...,1]>g[...,0]+60)&(g[...,1]>g[...,2]+60)); a0=Image.fromarray(im[...,3]).resize((1024,1024)); best=None
     low=np.zeros((1024,1024),bool); low[600:]=1; cx0=RCX.get(k,495.4)
     for sc in np.arange(.94,1.07,.02):
