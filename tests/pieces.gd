@@ -77,8 +77,11 @@ func run():
     boxes.append(runner.paint.get_shader_parameter("box"))
    assert(absf(boxes[0].x+boxes[1].x+boxes[0].z)<.001 and boxes[0].y==boxes[1].y)
   # Her hop: every film picture has a drawing that lies in its row, up and down again.
-  for frame in 8:
-   assert(runner.leap(0.0,frame))
+  var order:Array=film_class.NYX_HOPS # from standing only over the drawing in which she leans, never straight into the hop or out of it
+  for k in order.size()-1: assert(not (order[k]==-1 and order[k+1]>=0) and not (order[k]>=0 and order[k+1]==-1))
+  assert(order[-1]==-2 and order[0]==-1)
+  for frame in 16:
+   assert(runner.leap(0.0,frame/2,frame/16.0))
    var r:Vector4=runner.paint.get_shader_parameter("rect")
    assert(r.x>=0 and r.y>=0 and r.x+r.z<=1.0001 and r.y+r.w<=1.0001)
   # Whoever stops comes to a stand over a few drawings, never straight out of the air (found by a fresh reviewer, January 1).

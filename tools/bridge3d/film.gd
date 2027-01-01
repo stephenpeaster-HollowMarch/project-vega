@@ -336,18 +336,24 @@ const FALLS:=[-1,-1,-1,0,0,1,1,1,2,2,3,3,4,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,8,9,1
 const HOPS:=[-1,-1,0,1,2,3,3,3]
 # Nyx goes down on both knees and stays there, the wind in her hair.
 const NYX_FALLS:=[-1,-1,-1,0,0,1,1,2,2,3,3,4,4,5,6,6,7,7,7,7,7,7,8,8,8,8,8,9,9,9,9,9,10,10,10,10]
-# Nyx lifts her cannon, holds it high and lets it down again.
-const NYX_HOPS:=[-1,0,1,2,3,2,1,0]
+# Nyx lifts her cannon, holds it high and lets it down again. -2 is the drawing in which she leans into her run: her weight shifts and her
+# hair starts to swing. Without it she jumped from standing into the hop in one picture (January 1).
+const NYX_HOPS:=[-1,-2,0,0,1,1,2,2,3,3,2,2,1,1,0,-2]
+const NYX_LEANS:=18
 var nyx_hop:Dictionary={}
 # The open end of the barrel in each hop drawing, from her middle on the ground. The shot came out of the air at her hip while the
 # weapon was up over her head (found by a fresh reviewer, January 1).
 const HOP_TIPS:={"vega":[[295,278],[344,573],[239,814],[76,810]],"nyx":[[281,478],[282,595],[217,694],[153,735]]}
 var hop_tip:=Vector2.ZERO
-func leap(now:float,frame:int)->bool:
+func leap(now:float,frame:int,part:float=0.0)->bool: # part: how much of the hop is over, 0 to 1
  hop_tip=Vector2.ZERO
  if sharp and who=="nyx" and nyx_runs:
-  var high:int=NYX_HOPS[clampi(frame,0,NYX_HOPS.size()-1)]
-  if high<0: return stand(now,0)
+  var high:int=NYX_HOPS[clampi(int(part*NYX_HOPS.size()),0,NYX_HOPS.size()-1)]
+  if high==-1: return stand(now,0)
+  if high==-2:
+   lay("run",her_run(),her_run().run[NYX_LEANS])
+   hop_tip=Vector2(her_run().tips[NYX_LEANS][0],her_run().tips[NYX_LEANS][1])*TALL/float(her_run().tall)
+   return true
   if nyx_hop.is_empty(): nyx_hop=my_cuts("hop")
   lay("hop",nyx_hop,nyx_hop.hop[high])
   hop_tip=Vector2(HOP_TIPS.nyx[high][0],HOP_TIPS.nyx[high][1])*TALL/float(nyx_hop.tall)
@@ -555,7 +561,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   # Crouch, spring up as the gun swings overhead, land and settle.
   # Nyx has no hop frames of her own yet and lifts off in her ready stance.
   var shot:=int(clips.hop.frames.size()*clampf(h/.86,0,.999)) if clips.has("hop") and h<.86 else 0
-  if leap(now,shot): pass
+  if leap(now,shot,clampf(h/.86,0,.999)): pass
   elif clips.has("hop"): show_frame("hop",shot)
   else: show_frame("idle",0)
   var squash:=1-.10*sin(PI*clampf(h/.16,0,1))-.08*sin(PI*clampf((h-.80)/.20,0,1))
