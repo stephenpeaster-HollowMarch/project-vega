@@ -22,6 +22,12 @@ Read [AGENTS.md](AGENTS.md) first. This rule is repeated here so it is never mis
 ## Every mistake Stephen finds gets a test (his pick, January 1)
 Whatever he finds by eye (a sliding foot, something floating, a part that jumps or is missing) gets a test of its own, so it never comes back. Mend the general cause, never only the one spot.
 
+## Honest tests, and what was NOT checked (Stephen's pick, January 1, 12:21 PM, from his playbook)
+- **A test counts only after it has caught a fault planted on purpose.** Every new test gets such a proof (`tools/look/drawings.py --prove` is the pattern). On January 1 a new test said "passed" although a check in it had failed.
+- **Every update tells him in one line what was NOT checked** ("not tried on a real phone"), at the end of the version notes and in the chat.
+- **His phone is the judge.** The game measures how smoothly it runs there and sends it with his notes. An update that runs worse is mended before anything new.
+- **An answer to a question of his is never left between two work steps.** He does not see it there ("Are you ignoring this?", January 1). Answer, and go to the pop-up at once.
+
 ## THE KLING RULE (Stephen, December 30). Before EVERY prompt for a cutscene or QTE
 "Please write a permanent rule that you always have to check that instructs you on how to correctly prompt for cutscenes and QTEs using Kling 4.5. Make this something you always check before giving me a prompt to pass over every single time."
 Read [docs/kling-prompts.md](docs/kling-prompts.md) and his template [docs/kling-template.md](docs/kling-template.md) completely, every time. Then `film_check.py look`, a stranger, `film_check.py pass`. The structure is always the one of his example of December 31 (opening with length and references, concept, character, background and light, camera and animation, beats in seconds, what stays, sound, prohibited). For every character, enemy and item that is seen, its full reference sheet (`art/sheets/<name>.jpg`) goes along, always. Without the stamp a prompt does not go out, not as a file (the lock refuses it) and not pasted into the chat. One prompt at a time, with its pictures and the app settings, the length first.

@@ -417,7 +417,7 @@ Notes read up to 1798740608756-3 (checked again 2:39 PM, nothing new).
 
 191. IN WORK with 183/187. THE TROOPS CHEER WHEN SHE IS BACK UP (January 1, 11:07 AM): "After you get back up from the game over, all the troops should do a cheer using the same cheer sound effect from the end of level 1."
 
-192. ANSWERED in chat January 1, 12:09 PM, his pick is open (pop-up after the two heroines). THE PLAYBOOK: "Can you read through this file and see if there's anything we could implement into our approach of game development from these best practices playbook?" Proposed: tests prove they can fail, a "not seen" list with every update, his phone measures and judges, reference videos for movement, old versions stay playable.
+192. ANSWERED in chat January 1, 12:09 PM, HIS PICK 12:21 PM: "Honest tests + not checked line" and "Your phone is the judge". The first is a rule in CLAUDE.md since then, the phone measuring is to be built (list of ten). He had asked twice ("Are you ignoring this?"): the first answer was buried between work steps. THE PLAYBOOK: "Can you read through this file and see if there's anything we could implement into our approach of game development from these best practices playbook?" Proposed: tests prove they can fail, a "not seen" list with every update, his phone measures and judges, reference videos for movement, old versions stay playable.
 
 Notes read up to 1798774278769-2 (December 31, 11:05 PM).
 
