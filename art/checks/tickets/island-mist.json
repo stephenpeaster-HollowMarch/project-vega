@@ -1,0 +1,24 @@
+{
+ "scene": "the world around the gate, layers",
+ "purpose": "layer of the background: mist between the hills",
+ "method": "one thing alone, large, on black",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "island",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/now.jpg",
+   "take": "the mist between the hills, its hand, color and light",
+   "ignore": "everything else"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "The picture is a hand painted anime landscape for a game. Between its hills lie low white banks of mist. Paint ONE such BANK OF MIST alone, large and complete, exactly in the same hand and with the same light as the mist in the picture: soft, billowing, a little torn, denser and brighter at the bottom, where it lies on the valley floor, loosening upward into a few thin wisps that rise and dissolve, both ends running out thinly into nothing. It is much wider than high, like a long flat cloud lying between two hills. Bright white with a little warm cream at the upper left, pale blue gray in the shade. It is seen whole: it does not touch any edge of the picture, there is free space all around. BACKGROUND: one flat pure black #000000, nothing else, because the mist is later laid over the hills as a transparent layer: where the mist is thin, it simply becomes darker toward black, no gray veil over the whole picture, no hard outline. Clean and soft, no grain, no stains. No hills, no trees, no sky, no sea, no text."
+}
