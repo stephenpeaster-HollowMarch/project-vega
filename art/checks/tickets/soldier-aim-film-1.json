@@ -1,0 +1,41 @@
+{
+ "scene": "the battle in the game: the troops cheer",
+ "purpose": "film of a move in the game",
+ "his_yes": "After you get back up from the game over, all the troops should do a cheer (January 1) / Yes, exact pictures (December 31, 10:14 PM)",
+ "method": "exact first and last picture, rifle from his side to his shoulder",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "soldier",
+   "state": "",
+   "side": "back"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/aim/first.jpg",
+   "take": "the exact first picture",
+   "ignore": "nothing",
+   "made_by": "the game"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/aim/last.jpg",
+   "take": "the exact last picture",
+   "ignore": "nothing",
+   "made_by": "the game"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "the big rifle",
+   "carried_by": "his right hand at first, then both hands at his right shoulder",
+   "touches": "his right hand, later both hands and his right shoulder",
+   "points": "straight up at first, up to the right at the end",
+   "in_front": "his fingers",
+   "behind": "nothing"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "3 seconds, square 1:1, 24 frames per second. @Image1 is the exact opening picture and the definitive reference for the soldier's design. @Image2 is the exact closing picture. Both show the same single soldier in armor from behind, in the same place and in the same size. Strictly preserve the blue helmet with two short horns, the blue back plate with its seams and bolts, the round blue shoulder plates, the dark grey segments of the lower back, the blue hip, thigh and shin armor, the dark grey elbow and knee joints, the dark grey boots and gloves, the long heavy square grey rifle with the light blue glowing box near its upper end, the build, the line art with bold dark outlines and the color scheme. Full-screen footage from the very first frame. Do not show concept art or a collage.\n\n(Video Concept) A trained soldier takes his rifle from his side to his shoulder and aims, in one firm movement with the weight of his whole body. It opens with him standing in @Image1 and ends with him aiming in @Image2. Every stage is a clean, sharp, complete drawing.\n\n(Character) A strong soldier in full blue armor, seen from behind the whole time. In the opening picture he stands with his legs apart, his right arm on the right side of the picture hangs down, the closed dark glove holds the rifle by the short handle in its lower third, the rifle stands upright beside his right hip and shoulder, his left arm on the left side hangs down with an open glove. In the closing picture his upper body is turned to the right and leans a little, his helmet is bent toward the rifle, the rifle rises over his right shoulder with its upper part to the upper right, both arms are in front of him, the right elbow stands out to the right, his legs are closer together. Exactly two arms, two hands, two legs, two boots, one head with two horns and one rifle in every frame.\n\n(Background and Lighting) One flat pure green background, nothing else. He stands on invisible level ground at the lower edge of his boots. Bright even light from the upper left. The box on the rifle glows with the same steady brightness in every frame. No typography.\n\n(Camera Work and Animation) One continuous shot. The figure is cut out for a game, so the camera stays locked: no zoom, no pan, no cut. All movement comes from him. Hand-drawn 2D anime, cel shading, bold ink outlines, every drawing sharp and complete. One even speed from start to end, hips first, then the chest, then the helmet.\n\n(0-1.2 seconds) He stands as in @Image1. The right elbow bends out to the right and lifts the rifle straight up beside his right shoulder, still upright. At the same time his left forearm swings in front of his body, its glove disappears in front of his chest and takes the rifle there. His knees give a little. The camera stays locked.\n\n(1.2-2.2 seconds) Both hands draw the rifle in to his right shoulder, its upper part leans a little to the right. His hips and his chest turn to the right, his left shoulder plate comes toward us, and with the turn his left boot takes one short step to the right and closer to the right boot, where it stands in @Image2. The camera stays locked.\n\n(2.2-3 seconds) His helmet bends to the rifle, his right elbow comes up, his knees straighten, and he stops firmly in the closing picture @Image2. The camera stays locked.\n\n(Must Stay the Same) There is always exactly one soldier and one rifle. The rifle never leaves his hands, it never changes its length, its thickness or its parts, and it never passes through his head or his body. We see him only from behind, he never shows his face. He keeps the same size. The whole rifle and both horns stay inside the picture in every frame, with green around them on all sides.\n\n(Music and Sound) Sound effects: none. Music: none. Voices: none.\n\n(Prohibited) Turning him into another figure, any second person, a second rifle, a different gun with stock or magazine, a third arm or leg, a missing boot, simplifying the armor, the rifle leaving his hands, any part leaving the picture, jumping, both boots off the ground, sliding feet, firing, a floor line, a shadow, dust, smoke, motion blur, trails, new glowing effects, text, subtitles, logos, watermarks, photorealism, 3D render look."
+}
