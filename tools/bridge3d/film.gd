@@ -272,10 +272,10 @@ var gun_side:=1 # where her cannon is on the screen now, 1 is right
 var crossing:=false # the run that begins now goes to the other side
 # The rhythm of her stride. Each step: six drawings on the ground, three in the air. She crosses the road three times faster than legs of her
 # length can step, so at an even pace the standing boot slid over the road (today's fault too). Now the boot is on the road for less than
-# a tenth of a second and she flies longer: the same number of steps, and the boot all but stands still.
-const STEP_TIME:=.30
+# a tenth of a second, then she flies. Steps as quick as in a real sprint: at the old number of steps she hung in the air for too long.
+const STEP_TIME:=.22
 const ON_GROUND:=.08
-const BOUND:=.26 # how high the flight carries her, in metres, on top of what the drawings have
+const BOUND:=.16 # how high the flight carries her, in metres, on top of what the drawings have
 func stride_at(seconds:float)->float: # the place in her eighteen drawings, 2 to 20
  var step:=seconds/STEP_TIME
  var one:=fposmod(step,1.0)*STEP_TIME
