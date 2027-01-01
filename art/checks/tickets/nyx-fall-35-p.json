@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: Nyx goes down",
+ "purpose": "drawing for the game",
+ "his_yes": "4 Nyx sharper, same poses. (December 30)",
+ "method": "two steps: first she alone without the cannon, then the cannon of the drawing before laid beside her",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "nyx",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/fall/alone-35.jpg",
+   "take": "everything",
+   "ignore": "nothing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/fall/29.jpg",
+   "take": "the cannon and its place in the picture",
+   "ignore": "the woman and her pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/nyx.jpg",
+   "take": "her complete design and the close-ups of cannon and glove",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "heavy energy cannon",
+   "carried_by": "nobody, it slips to the ground",
+   "touches": "the ground",
+   "points": "to the right",
+   "in_front": "nothing",
+   "behind": "the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same woman seen from behind, same pose, same place and size, same lines and colours, same hair, same green ground. Change only this. Add her cannon, lying on the ground to the right of her. Take it from the SECOND picture exactly as it lies there: the same cannon with every part, at the same place in the picture, the same size, the same angle: round drum on the ground, purple cap and black grip at the left end just right of her right boot, carrying handle standing up on top, barrel with the glowing channel to the right. Nobody holds it, the grip is empty. Her right boot and her hanging right hand stay whole and in front of it. The design of the cannon is shown by the close-ups on the THIRD picture, her complete reference sheet, nothing of its poses. One head, two ponytails, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, no glow, nothing cut off, no writing."
+}

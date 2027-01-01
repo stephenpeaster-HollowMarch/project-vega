@@ -19,3 +19,14 @@ t=json.load(open(R+'art/checks/tickets/nyx-fall-35-m.json')); t['tries']=2
 t['prompt']=KEEP+LIKE.split(' It lies')[0]+" The cannon has not moved since the SECOND picture: it lies at exactly the place in the picture where the SECOND picture has it, same size, same angle, same height, its round drum on the ground; only her own boot covers a little of its rear end. Nobody holds it, the black grip is empty. "+GLOVE+SHEET.strip()+' '+LOOK
 t['refs'][1]={'file':N+'fall/29.jpg','take':'the cannon and its place in the picture','ignore':'the pose'}
 json.dump(t,open(R+'art/checks/tickets/nyx-fall-35-n.json','w'),indent=1,ensure_ascii=False)
+# it kept its own cannon twice: first her without it, then the cannon of 29 laid beside her
+FREE=LOOK.replace('two boots, one weapon','two boots, NO weapon')
+t=json.load(open(R+'art/checks/tickets/nyx-fall-35-m.json')); t['tries']=1; t['method']='two steps: first she alone without the cannon, then the cannon of the drawing before laid beside her'
+t['prompt']=KEEP+"Take the whole cannon away: nothing of it is left, no grip, no drum, no handle. Where it lay there is only flat green ground. Her right boot, which was partly behind it, is seen whole, its dark ribbed sole toward us like the sole of her left boot. Her right arm and hand stay exactly as they are, hanging free. "+GLOVE+"How she looks is shown by the SECOND picture (from behind) and the THIRD picture, her complete reference sheet, nothing of their poses. "+FREE
+t['refs']=[t['refs'][0],{'file':N+'stance/neutral.jpg','take':'her looks from behind','ignore':'the pose and the cannon'},t['refs'][2]]
+json.dump(t,open(R+'art/checks/tickets/nyx-fall-35-o.json','w'),indent=1,ensure_ascii=False)
+t=json.load(open(R+'art/checks/tickets/nyx-fall-35-o.json'))
+t['prompt']=KEEP+"Add her cannon, lying on the ground to the right of her. Take it from the SECOND picture exactly as it lies there: the same cannon with every part, at the same place in the picture, the same size, the same angle: round drum on the ground, purple cap and black grip at the left end just right of her right boot, carrying handle standing up on top, barrel with the glowing channel to the right. Nobody holds it, the grip is empty. It lies in front of the tip of nothing: her right boot and her hanging right hand stay whole and in front of it. The design of the cannon is shown by the close-ups on the THIRD picture, her complete reference sheet, nothing of its poses. "+LOOK
+t['prompt']=t['prompt'].replace("It lies in front of the tip of nothing: her","Her")
+t['refs']=[{'file':N+'fall/alone-35.jpg','take':'everything','ignore':'nothing'},{'file':N+'fall/29.jpg','take':'the cannon and its place in the picture','ignore':'the woman and her pose'},t['refs'][2]]
+json.dump(t,open(R+'art/checks/tickets/nyx-fall-35-p.json','w'),indent=1,ensure_ascii=False)
