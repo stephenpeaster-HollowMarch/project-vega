@@ -82,9 +82,50 @@ func sync(b:Battle,scene,t:float):
   shells(b,scene,t)
  batch.visible_instance_count=used
 
+# SHOTS INSTEAD OF STICKS (Stephen, 181: "something just looks off"). The beams stood in the air all the time like rods
+# from the rifle to the target, with a sun in front of each barrel. Now every laser fires short hard bolts, one after the
+# other: it cracks out thin, swells, and is gone; the barrel flashes, the target spits sparks. Off until he has seen it.
+static var bolts:=OS.has_environment("BOLTS")
+const BEAT:=.58 # seconds from one bolt of a soldier to his next
+const LIT:=.30 # so long it is seen
+func fire(b:Battle,scene,t:float):
+ var h=b.heavies
+ var to:=goal(b,scene)
+ var struck:=0.0
+ for k in h.count[0]:
+  if PLACES[0][k]>=b.recruits: continue
+  var clock:=t+k*BEAT/maxi(1,h.count[0])
+  var age:=fposmod(clock,BEAT)
+  var turn:=floorf(clock/BEAT)
+  if age>LIT or t-h.held_since<.05: continue
+  var from:=tip(scene,0,k)
+  # Each bolt goes a hand's breadth elsewhere, like aimed fire, not like a pointer.
+  var way:=to+Vector3(sin(turn*2.4+k)*.55,cos(turn*3.1+k*2)*.45,0)-from
+  var long:=way.length()
+  if long<1.0: continue
+  var along:=way/long
+  var side:=LENS.cross(along).normalized()
+  # Head first: in a twentieth of a second it is there, then the tail follows.
+  var head:=clampf(age/.05,0,1)
+  var tail:=smoothstep(.12,LIT,age)
+  var body:=(1-tail)*head
+  var wide:=1.25*sin(PI*clampf((age+.03)/(LIT+.03),0,1))
+  var middle:=from+way*(tail+(head-tail)*.5)
+  if (head-tail)*long>.4: put(Basis(along*long*(head-tail),side*maxf(.12,wide),LENS),middle,Color(0,long*(head-tail)/9.0,fposmod(t*5.2+k*.37,1.0),.22))
+  var flash:=1-clampf(age/.11,0,1)
+  if flash>0:
+   flat(from+along*.35+LENS*.2,.55+.75*flash,turn*1.9+k,1,flash)
+   scene.lamps.extra.append([from+along*1.5+Vector3.UP*.3,4.5,.8*flash,Color(.35,.8,1),1.0])
+  if age>.04 and age<.24:
+   var hit:=1-(age-.04)/.20
+   flat(from+way+LENS*.3+UP*.3,1.0+1.5*(1-hit)+.5*body,turn*2.7,2,hit)
+   struck=maxf(struck,hit)
+ if struck>0: scene.lamps.extra.append([to+LENS,6.5,1.1*struck,Color(.35,.82,1),1.0])
+
 func beams(b:Battle,scene,t:float):
  var h=b.heavies
  if h.aim==Heavies.Aim.NONE or h.count[0]==0: return
+ if bolts: return fire(b,scene,t)
  var to:=goal(b,scene)
  var since:float=t-h.held_since
  # The beam shoots out, thin at first, then stands.
@@ -164,8 +205,19 @@ func shells(b:Battle,scene,t:float):
    var at:=from.lerp(to,u)+Vector3.UP*high*4*u*(1-u)
    var next:=from.lerp(to,u+.02)+Vector3.UP*high*4*(u+.02)*(.98-u)
    var turn:=Vector2((next-at).dot(Vector3.RIGHT),(next-at).dot(UP)).angle()-PI*.5
-   flat(at,1.9,turn,3)
-   if age<.30: scene.siege.puff(from+Vector3.UP*.5,2.2+age*4,age*1.6,shell[0]*3.1)
+   if not bolts:
+    flat(at,1.9,turn,3)
+    if age<.30: scene.siege.puff(from+Vector3.UP*.5,2.2+age*4,age*1.6,shell[0]*3.1)
+   else:
+    # The shell is as big as the tube it came from, small up in the sky, and drags a thin tail of smoke through its arc.
+    for n in 7:
+     var back:=u-.030*(n+1)
+     if back<0: break
+     var was:=from.lerp(to,back)+Vector3.UP*high*4*back*(1-back)
+     scene.siege.puff(was,.55+.13*n,.10+n*.12,shell[0]*3.1+n*.37)
+    flat(at,1.25-.25*sin(PI*u),turn,3)
+    if age<.16: flat(from+Vector3.UP*.45+LENS*.2,1.5*(1-age/.16)+.3,shell[0]*9,1,1-age/.16)
+    if age<.45: scene.siege.puff(from+Vector3.UP*(.5+age*2.2),1.1+age*2.4,age/.45,shell[0]*3.1)
   elif not burst_for.has(shell[0]):
    burst_for[shell[0]]=true
    if burst_for.size()>60: burst_for.clear()

@@ -274,7 +274,7 @@ func step(b):
     forward=LUNGE*(way if warn else 1-way)
     hop=HOP*4*way*(1-way)
    # The blade lies over the troops for as long as it is down among them.
-   over=0.0 if warn else smoothstep(0,.05,since)*(1-smoothstep((SWING if not b.keen else .31)+.25,(SWING if not b.keen else .31)+.45,since))
+   over=0.0 if warn else smoothstep(0,.05,since)*(1-smoothstep(SWING+.25,SWING+.45,since) if not b.keen else 1-smoothstep(BACKS-.15,BACKS+.1,since))
   "charge":
    aside=lane*(1-smoothstep(RUSH,STAMP,left) if warn else 1-smoothstep(.5,BACK,since))
    forward=pow(1-clampf(left/RUSH,0,1),1.6)*.94 if warn else .94*(1-smoothstep(.35,BACK,since))

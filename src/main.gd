@@ -1063,6 +1063,7 @@ const RISES:=2.26 # seconds after the lost duel
 func mow():
  knock.mowing=b.swords() and b.special and b.special.kind=="sweep" and b.special_on
  knock.mow_from=b.mows().x
+ if battlefield: knock.her=battlefield.on_glass(battlefield.hero.position)
  knock.mow_time=b.mows().y
 func throw_soldiers():
  var before:int=b.recruits+b.casualties

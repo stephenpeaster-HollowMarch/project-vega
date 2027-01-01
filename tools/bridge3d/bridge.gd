@@ -1582,6 +1582,11 @@ func sync_allies(b:Battle,formation,t:float):
  if count==0:
   heavies.sync(b,self,t) # nobody left: their beams go too, they stood on the empty bridge after Continue (Stephen, 181)
   return
+ # Nobody steps into a gap while a blow goes through it: he would stand in the blade unharmed.
+ if not fallen.is_empty() and b.special and b.swords():
+  var blow:float=b.time+b.special.ticks_left/60.0 if b.special_on and b.special.phase==b.special.Phase.WARNING else b.special_at
+  if b.time>blow-.8 and b.time<blow+.6:
+   for i in fallen: if fallen[i]>b.time and fallen[i]<blow+.6: fallen[i]=blow+.6
  var hero_x:=hero.position.x
  var hazards:bool=not (siege.covers.is_empty() and danger.covers.is_empty() and siege.paths.is_empty())
  var sources:=[siege.covers,danger.covers] if hazards else []

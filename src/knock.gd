@@ -181,8 +181,13 @@ func fling(blasts:Array,now:float,spots:Array,each:int):
    else: bodies.append(launch(spot,blast[0],now+blast[2]+.05*n,int(now*60)%97+spot[0]*7,true))
  bodies.sort_custom(func(a,b): return a.from.y<b.from.y)
 
-const CROWD:=26
+const CROWD:=40 # two blows right after each other each throw their own
 const BODY_LIFE:=1.9
+# Nobody comes down right behind her: the bodies are drawn over the stage, so he would lie in front of her. He lands beside her.
+var her:=Vector2(270,760) # her feet on the glass
+func beside(at:Vector2,id:int)->Vector2:
+ if at.y<her.y+6 and absf(at.x-her.x)<84: at.x=her.x+(84+34*noise(id*7.7))*(1.0 if at.x>=her.x else -1.0)
+ return at
 # Four ways to go: sky high, sideways, at the lens, or away up the road.
 func launch(spot:Array,hit:Vector2,when:float,id:int,wild:bool)->Body:
  var body:=Body.new()
@@ -194,13 +199,13 @@ func launch(spot:Array,hit:Vector2,when:float,id:int,wild:bool)->Body:
  var away:=body.from.x-hit.x
  var side:=signf(away) if absf(away)>8 else (1.0 if id%2==0 else -1.0)
  if not wild:
-  body.land=body.from+Vector2(side*lerpf(70,250,noise(id*1.7)),lerpf(-60,70,noise(id*4.3)))
+  body.land=beside(body.from+Vector2(side*lerpf(70,250,noise(id*1.7)),lerpf(-60,70,noise(id*4.3))),id)
   body.high=body.tall*.55
   return body
  var style:=int(noise(id*2.9+3)*4)
  var out:float=[lerpf(20,110,noise(id*1.7)),lerpf(190,360,noise(id*1.7)),lerpf(20,150,noise(id*1.7)),lerpf(60,200,noise(id*1.7))][style]
  var deep:float=[lerpf(-20,40,noise(id*4.3)),lerpf(-40,60,noise(id*4.3)),lerpf(110,190,noise(id*4.3)),lerpf(-150,-90,noise(id*4.3))][style]
- body.land=body.from+Vector2(side*out,deep)
+ body.land=beside(body.from+Vector2(side*out,deep),id)
  body.high=body.tall*[lerpf(2.6,3.9,noise(id*3.1)),lerpf(.9,1.5,noise(id*3.1)),lerpf(1.7,2.4,noise(id*3.1)),lerpf(1.6,2.6,noise(id*3.1))][style]
  body.grow=[1.0,1.0,1.55,.72][style]
  body.flight=[1.12,.78,.98,.95][style]+.12*noise(id*5.1)
@@ -238,16 +243,15 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
   var fade:=1-smoothstep(BODY_LIFE-.30,BODY_LIFE-.03,t)
   if not frozen:
    # The shadow stays on the deck and tells how high each body is.
-   canvas.draw_set_transform(feet,0,Vector2(1,.34))
-   canvas.draw_circle(Vector2.ZERO,tall*.30*(1-.45*sin(PI*fly)),Color(0,0,0,.34*fade),true,-1,true)
-   canvas.draw_set_transform(Vector2.ZERO)
+   # Behind her it would lie across her legs, so there it is left out.
+   var clear:float=smoothstep(30,58,absf(feet.x-her.x)) if feet.y<her.y and feet.y>her.y-190 else 1.0
+   if clear>.02:
+    canvas.draw_set_transform(feet,0,Vector2(1,.34))
+    canvas.draw_circle(Vector2.ZERO,tall*.30*(1-.45*sin(PI*fly)),Color(0,0,0,.34*fade*clear),true,-1,true)
+    canvas.draw_set_transform(Vector2.ZERO)
    if fly<.4: canvas.reactions.glow(canvas,spot+Vector2(0,size*.25),Vector2.ONE*size*(1-fly),Color("ff7a2e",.5*(1-fly*2.5)))
-   # A trail of dust on the way up, a puff where he comes down.
-   if fly<.5:
-    for n in 3:
-     var back:=maxf(0,fly-.05*(n+1))
-     var place:Vector2=body.from.lerp(body.land,1-pow(1-back,1.25))-Vector2(0,rise+body.high*4*back*(1-back))
-     cloud(canvas,place,tall*(.34-.07*n),.15+fly*1.4,body.id+n*.37,.50*(1-fly*2))
+   # Dust where he is torn off the road, dust where he comes down.
+   if fly<.5: cloud(canvas,body.from-Vector2(0,tall*.06),tall*(.35+.9*fly),fly*2,body.id*.37,.75*(1-fly*2))
    var dust:=after/.36
    if dust>0 and dust<1:
     # Three drawn clouds roll out to both sides, none like the other.

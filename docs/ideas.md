@@ -39,3 +39,7 @@ you, and growing is something you see.
 - The war train runs right through its own raiders. It could throw them aside, they fly off like bowling pins (from "nothing passes through anything", Stephen, December 31). His word first.
 - After a gate the squad spreads wider on the new stretch, evenly, so it looks bigger without one more soldier (Muse, December 31; people read a wider, evenly spaced crowd as about a tenth larger).
 - Behind every gate one bright thing in the middle of the picture: the next landmark or the first threat (Muse, December 31).
+- The glass of the Dreadnought's shield really see-through: today the bridge behind it is flat blue (two fresh reviewers, December 31). Changes existing art, so Stephen sees today beside new first.
+- The Dreadnought's body turns along with the sweep (chest, hips, knees). Today only shoulder and sword arm move. Three short films, about $1.05.
+- The kneeling drawing once more without the second dark red block behind the shin, which one reviewer took for a third foot. One picture and two films, about $0.80.
+
