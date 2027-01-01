@@ -209,10 +209,12 @@ func fetch_piece()->bool:
  if not sharp: return false
  if who!="vega":
   if not nyx_runs: return false
-  for i in her_run().rows.size():
-   if not rows.has("run_%d"%i):
-    row("run",i)
-    return true
+  if nyx_hop.is_empty(): nyx_hop=my_cuts("hop")
+  for name in ["run","hop"]:
+   for i in (her_run() if name=="run" else nyx_hop).rows.size():
+    if not rows.has("%s_%d"%[name,i]):
+     row(name,i)
+     return true
   return false
  if bare_sheet==null:
   bare_sheet=load("res://stage/vega_bare.png")
@@ -325,7 +327,16 @@ const FALLS:=[-1,-1,-1,0,0,1,1,1,2,2,3,3,4,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,8,9,1
 const HOPS:=[-1,-1,0,1,2,3,3,3]
 # Nyx goes down on both knees and stays there, the wind in her hair.
 const NYX_FALLS:=[-1,-1,-1,0,0,1,1,2,2,3,3,4,4,5,6,6,7,7,7,7,7,7,8,8,8,8,8,9,9,9,9,9,10,10,10,10]
+# Nyx lifts her cannon, holds it high and lets it down again.
+const NYX_HOPS:=[-1,0,1,2,3,2,1,0]
+var nyx_hop:Dictionary={}
 func leap(now:float,frame:int)->bool:
+ if sharp and who=="nyx" and nyx_runs:
+  var high:int=NYX_HOPS[clampi(frame,0,NYX_HOPS.size()-1)]
+  if high<0: return stand(now,0)
+  if nyx_hop.is_empty(): nyx_hop=my_cuts("hop")
+  lay("hop",nyx_hop,nyx_hop.hop[high])
+  return true
  if not sharp or who!="vega": return false
  var pick:int=HOPS[clampi(frame,0,HOPS.size()-1)]
  if pick<0: return stand(now,0)

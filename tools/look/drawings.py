@@ -10,12 +10,12 @@ from PIL import Image
 from scipy import ndimage as nd
 H=Path(__file__).resolve().parents[1]/'bridge3d'
 # clip: what stands in the json, does she touch the road all the time
-CLIPS={'vega_up':('up',True),'vega_fall':('fall',True),'vega_hop':('hop',False),'vega_run_right':('right',False),'vega_run_left':('left',False),'nyx_up':('up',True),'nyx_fall':('fall',True),'nyx_run':('run',False)}
+CLIPS={'vega_up':('up',True),'vega_fall':('fall',True),'vega_hop':('hop',False),'vega_run_right':('right',False),'vega_run_left':('left',False),'nyx_up':('up',True),'nyx_fall':('fall',True),'nyx_run':('run',False),'nyx_hop':('hop',False)}
 # limits in parts of her whole height (one part in a hundred is six pixels of a sheet)
 # (whoever lies on the road stretches toward us: for a low figure .08 instead of SINK)
 SLIDE,FLOAT,SINK,JUMP,MASS,SOFT,TINT=.012,.014,.030,.16,.24,.45,14.0
 def figures(name):
-    who,clip=name.split('_')[0],name.split('_')[1]; sheet={'hop':'fall','run':'run'}.get(clip,clip); d=json.loads((H/f'{who}_{sheet}.json').read_text()); rows=[Image.open(H/f'{who}_{sheet}_{i}.png').convert('RGBA') for i in range(len(d['rows']))]; tall=d['tall']; out=[]
+    who,clip=name.split('_')[0],name.split('_')[1]; sheet={'hop':'fall' if who=='vega' else 'hop','run':'run'}.get(clip,clip); d=json.loads((H/f'{who}_{sheet}.json').read_text()); rows=[Image.open(H/f'{who}_{sheet}_{i}.png').convert('RGBA') for i in range(len(d['rows']))]; tall=d['tall']; out=[]
     W,G,X=1500,1000,750
     for x,y,w,h,ox,oy in d[CLIPS[name][0]]:
         i=max(k for k,(top,_) in enumerate(d['rows']) if y>=top); part=np.asarray(rows[i].crop((x,y-d['rows'][i][0],x+w,y-d['rows'][i][0]+h))); c=np.zeros((1200,W,4),'uint8'); a,b=round(G+oy),round(X+ox); c[a:a+h,b:b+w]=part; out.append(c)
