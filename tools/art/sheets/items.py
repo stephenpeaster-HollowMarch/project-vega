@@ -49,8 +49,8 @@ if __name__=='__main__':
     o=Image.new('RGB',(W,H),BG); C='art/characters/'
     for r,who in enumerate(('vega','nyx')):
         frame(o,30,26+r*372,1980,26+r*372+356)
-        V=[flat(C+who+'/cannon/'+s+'.jpg') for s in ('left','right','front','back')]; side=min(300,620*V[0].height/V[0].width); k1=side/V[2].height # one gun, one size: front and back as high as from the side
-        for k,a in enumerate(V): hi=side if k<3 else a.height*k1; print(who,k,a.size,round(hi)); put(o,a,(370,1010,1450,1790)[k],26+r*372+178+side/2,hi)
+        V=[flat(C+who+'/cannon/'+s+'.jpg') for s in ('left','right','front','back-2' if who=='nyx' else 'back')]; side=min(300,620*V[0].height/V[0].width) # one gun, one size: front and back as high as from the side
+        for k,a in enumerate(V): hi=side; print(who,k,a.size,round(hi)); put(o,a,(370,1010,1450,1790)[k],26+r*372+178+side/2,hi)
     frame(o,2005,26,2690,26+728); icons=Image.open(G+'power_icons.png').convert('RGBA'); dark=Image.new('RGB',(655,698),(24,34,54)); 
     for k in range(8): a=icons.crop((k*128,0,k*128+128,128)).resize((168,168),Image.LANCZOS); dark.paste(a,(70+(k%2)*300+20,8+(k//2)*172),a)
     o.paste(dark,(2020,41)); y=26+2*372; frame(o,30,y,2690,H-26)
