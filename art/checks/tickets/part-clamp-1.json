@@ -1,0 +1,59 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "3D part for his left arm",
+ "method": "close-up from the sheet, drawn free, then made into a 3D object",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/skin/ref-clamp.jpg",
+   "take": "shape of disc, band, block and screws, colours",
+   "ignore": "the red arm and the joint"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
+   "take": "hand, colours, lines",
+   "ignore": "everything but the clamp"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "size against the forearm",
+   "ignore": "pose, sword, lightning"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "clamp",
+   "carried_by": "the left forearm, which goes through the ring",
+   "touches": "the red forearm all around",
+   "points": "the disc outward",
+   "in_front": "nothing",
+   "behind": "the forearm"
+  }
+ ],
+ "look": [
+  {
+   "what": "whole",
+   "picture": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "view": "art/bosses/dreadnought/skin/ref-clamp.jpg",
+   "there": [
+    0,
+    0.2,
+    1,
+    0.9
+   ]
+  }
+ ],
+ "prompt": "[part-clamp-1] Draw ONE single object alone: the grey steel clamp that sits round this red war robot's left forearm. The FIRST picture is the close-up of it from his approved reference sheet, the SECOND picture is the complete sheet, the THIRD picture shows where it sits on him.\n\nThe clamp is a strong closed steel ring like a wide bracelet, standing upright, with a big round flat steel disc fixed on its front. The disc faces us, slightly turned to the left so that its thick rim is seen. The disc is plain dark grey, a little scratched, with six small screws near its edge and nothing in its middle. The ring runs behind the disc, is half as wide as the disc is high, and carries one square block with one screw to the left of the disc. The ring is empty inside: nobody wears it, we can look through it.\n\nNo arm, no robot, no shield, no red armour, no light, no smoke. Nothing but the clamp.\n\nCrisp hand-drawn cartoon, clean dark ink lines, flat steps of colour, scratches, exactly the same hand and colours as the references. Even, soft light from all sides, no cast shadow. Plain pure white background. No text."
+}

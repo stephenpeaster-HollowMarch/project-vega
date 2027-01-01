@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_back;
 // Boss 1 as a solid body with his painted surface. The painting brings its own lines and steps of colour;
 // here the sun adds one flat step of shade, and the blade throws warm light on whatever faces it.
+#include "res://stage/boss_behind.gdshaderinc"
 uniform sampler2D paint : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 sun = vec3(-0.46, 0.74, 0.49);
 uniform vec3 blade_from = vec3(0.0, -50.0, 0.0);
@@ -10,7 +11,7 @@ uniform float blade_light = 0.0;
 uniform float flash = 0.0;
 varying vec3 at;
 varying vec3 way;
-void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; way = mat3(MODEL_MATRIX) * NORMAL; }
+void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; way = mat3(MODEL_MATRIX) * NORMAL; POSITION = behind_her(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, at.y); }
 void fragment() {
  vec3 c = texture(paint, UV).rgb;
  vec3 n = normalize(way);
