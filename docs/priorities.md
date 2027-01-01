@@ -60,12 +60,19 @@ NEXT, before 5, his wishes of this afternoon:
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
        again on his next run. Codex finds the causes, I fix.
-6. [~] **Reference sheets** (117, 130). 11 of 20 cleared: raider, runner, mantis, worker, racer, soldier, hive-queen, wasp, nyx, brute,
+6. [~] **Reference sheets** (117, 130). 12 of 20 cleared: thresher (January 1, 7:05 AM), raider, runner, mantis, worker, racer, soldier, hive-queen, wasp, nyx, brute,
        heavy-laser. The reviewer always gets the APPROVED ORIGINAL beside the sheet. Left to do:
-       January 1, 7:05 AM: thresher CLEARED and stamped. back-mortar: drawn new, third review running. dreadnought-phase1: review
-       running. dreadnought-bare and dreadnought-shield: orders ready. STILL WRONG on the shield sheet: both views from behind, there the
-       cannon arm hangs down, in the approved front it lies across him. They must be made from the solid 3D body with the clamp, like the
-       surface of boss 1, and then seen by Stephen. crawler: waits for his word, six legs or eight. Then the two item sheets.
+       State of January 1, 7:12 AM, the other eight:
+       back-mortar: drawn new, the reviewer would use it. NO STAMP: the left forearm from behind is pale, exactly as in the picture he
+       approved himself. HIS DECISION: leave it or make it solid blue.
+       dreadnought-phase1: NO after the fresh review. Limbs and sides are right, the gem is bright green now, but the ARM is drawn in
+       several ways: outer red drum on the pod missing from the front and the back, round collar here and square housing there, blade spike
+       and cone spike, a small extra tube in the forearm close-up. 6 holes in the muzzle, his approved sheet says 8 with 4 lit.
+       dreadnought-bare: gem mended, not reviewed yet. dreadnought-shield: six wrong small poses and a pale leg are off, gem mended, but both views from behind
+       contradict the approved front (cannon arm hangs down instead of lying across him).
+       THE WAY FOR ALL THREE: photograph the solid 3D body of boss 1 in each state from every side and have it painted over, as done for
+       his surface tonight. Then all arms are the same arm. Starts when he has said yes to the solid body (185).
+       crawler: waits for his word, six legs or eight. Then the two item sheets.
 7. [ ] **Drawn laser for the Dreadnought**, better than the one he turned down (81, 133). He sees it first.
 8. [ ] **One living world, effects still left** (78, 81): drone beams, sword blade, power gates, black hole, shield, pickup sparkle.
 9. [ ] **Nyx as sharp as Vega** (72): stance, run, hop, fall, and a proper reference of how she holds the cannon.

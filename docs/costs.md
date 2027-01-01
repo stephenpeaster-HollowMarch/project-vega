@@ -53,3 +53,4 @@ download it (free) and look at the pictures.
 - January 1, 3:59 AM, drawn bolt of the laser troopers (181): one picture, 1k, about $0.07. In use, first try.
 - January 1, 4:27 AM, boss 1: his face in 2k and the elbow joint in 1k, about 8,400 tokens = $0.17. Both in use, first try.
 - January 1, 4:40 AM, special soldiers (181): hard laser bolt and muzzle flashes, two pictures in 1k, about $0.14. Both in use, first try. The first, wavy bolt is not used any more (two reviewers said water).
+- January 1, 6:50 to 7:10 AM, reference sheets (117, 130): 15 pictures in 2k at 5,040 tokens = 75,600 tokens, about $1.51. Thresher 5 (cleared), mortar soldier 6, Dreadnought 4.
