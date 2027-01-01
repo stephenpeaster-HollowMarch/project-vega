@@ -830,5 +830,27 @@
   ],
   "file": "soldier_weapons.mp4",
   "at": "2027-01-01 10:56"
+ },
+ "52c893dd60327e76c01ec93eb59e25be84b987b0c70ca695af1787a31b7c6648": {
+  "game": "commit 2e72373, boss 1 after his shield is broken: gets up, chop, sweep, charge; old version first",
+  "art": "generated: replicate:google/nano-banana-3, his whole surface painted in generated pictures with his full sheet attached (art/bosses/dreadnought/skin, tickets skin-* and part-*), laid on the solid body the game already had. Made by code: the closed backs of the two golden shoulder spikes in their own painted gold, the ribs of the elbow from the painted elbow part, the plasma blade (animated light).",
+  "small": [
+   "349 to 353, weaker in 347 to 348 and 354 to 357: A flat cream-white patch with hard edges and a black sliver in the front of the cuff, about 0.2 seconds, at the upper edge of small.",
+   "246 to 250, 291 to 302, 311 to 332, 379 to 389: A smaller cream blob between the claws of the cuff.",
+   "245 to 246, 302 to 303, 345 to 346, 357 to 358, 378 to 379, 453 to 455: The black claws of the cuff appear or vanish from one picture to the next, the root of the blade changes its width.",
+   "438 to 452: Still the calmest stretch, reads as breathing, at the upper edge of small and a matter of feel.",
+   "346 to 348: The underside of the gun arm is smeared.",
+   "306 to 323: The lowest edge of the toes on picture left is tinted red, a thin pale line runs across them.",
+   "390 to 394, worst 392: In the charge the leg on picture left twists inward and back, the shin is longer for one picture.",
+   "391 to 393: The knee joint on picture left is a smeared brown lump, not the round steel joint of the reference.",
+   "334 to 336: The foot on picture left is covered and cannot be found in 335, before it points sideways, in 337 to the front.",
+   "349 to 357: The blade has wavy edges and looks slightly bent.",
+   "362 to 364: Leap back: he hangs with spread legs and lands almost without dust, so he seems light.",
+   "341 to 356: The foot on picture left sits slightly above its shadow.",
+   "237, 247, 301, 374, 446, 456: Narrow slits of sea beside the gun ring and a pale grey rim on the cuff.",
+   "246 to 247, 379 to 381, 454 to 456: The woman's muzzle flash sits on her head or the middle of her gun while she turns left."
+  ],
+  "file": "boss1_whole_body.mp4",
+  "at": "2027-01-01 11:30"
  }
 }

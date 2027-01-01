@@ -24,7 +24,10 @@ void fragment() {
  // pale streaks in the core
  float vein = mist(vec2(UV.x * 3.2 + 7.0, UV.y * 4.5 - TIME * 3.4));
  c = mix(c, vec3(1.0, 0.89, 0.62), smoothstep(0.66, 0.69, vein) * smoothstep(0.50, 0.54, in_it));
- // hottest where it leaves the arm
- c = mix(c, vec3(1.0), smoothstep(0.10, 0.0, UV.y) * smoothstep(0.2, 0.5, in_it));
+ // Inside the torn cuff it glows orange, in the same flat steps as its rim: white there looked like a hole through the arm.
+ float deep_in = UV.y + (mist(vec2(UV.x * 2.5, UV.y * 9.0 - TIME * 5.5)) - 0.5) * 0.035;
+ float wd = max(fwidth(deep_in), 0.003);
+ c = mix(vec3(1.0, 0.72, 0.28), c, smoothstep(0.262 - wd, 0.262 + wd, deep_in));
+ c = mix(vec3(1.0, 0.42, 0.08), c, smoothstep(0.232 - wd, 0.232 + wd, deep_in));
  ALBEDO = c;
 }
