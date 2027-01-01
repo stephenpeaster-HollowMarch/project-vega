@@ -1,0 +1,24 @@
+{
+ "scene": "the world around the gate, layers",
+ "purpose": "layer of the background: wind turbine",
+ "method": "one object alone, large",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "island",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/now.jpg",
+   "take": "the wind turbines, their hand, color and light",
+   "ignore": "everything else"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "The picture is a hand painted anime landscape for a game, with three white wind turbines on the hills. Paint ONE of these WIND TURBINES alone, large and complete, in the same hand, with the same colors and the same sunlight from the upper left. Seen straight from the front: a slim white round mast, a little wider at the bottom, standing exactly upright in the middle of the picture, a small rounded white hub exactly on top of it, and THREE long slim white blades, all exactly the same length and shape, evenly spread like a three pointed star: one blade points straight up, one to the lower right, one to the lower left. The blades taper to a fine point and are a little curved like real rotor blades. Sunlit sides bright white and warm cream, the shaded side of the mast pale blue and lilac, clean soft painted edges, no black outline. The whole turbine is inside the picture with space all around: the point of the upper blade does not touch the upper edge, the lower blades do not touch the sides, the mast ends near the lower edge. BACKGROUND: one flat pure green #00FF00, nothing else, no shadow on it, no green tint on the white. Crisp, sharp, highly detailed, no blur, no grain. No hill, no sky, no clouds, no text, no second turbine."
+}
