@@ -26,7 +26,7 @@ func _init(parent:Node3D):
  quad.size=Vector2(2,2)
  var paint:=ShaderMaterial.new()
  paint.shader=preload("res://stage/spots.gdshader")
- paint.set_shader_parameter("sheet",preload("res://stage/spots.png"))
+ paint.set_shader_parameter("sheet",preload("res://assets/duel/marks.png"))
  paint.render_priority=6
  quad.material=paint
  batch.transform_format=MultiMesh.TRANSFORM_3D

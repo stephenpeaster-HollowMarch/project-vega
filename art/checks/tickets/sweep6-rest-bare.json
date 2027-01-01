@@ -1,0 +1,131 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "key picture of the sword sweep",
+ "method": "the good drawing with the shield, the shield taken off",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/rest2-shield.jpg",
+   "take": "pose, feet, sword arm, place, size",
+   "ignore": "the shield"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase2.jpg",
+   "take": "his whole design from every side",
+   "ignore": "the layout, the writing, smoke and lightning"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "the details of arm, armor and face",
+   "ignore": "the gray background, the lightning"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/back2-bare.jpg",
+   "take": "everything that was behind the shield",
+   "ignore": "the sword arm"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "to the lower left",
+   "in_front": "nothing",
+   "behind": "green"
+  },
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm (right in the picture)",
+   "touches": "the round red collar",
+   "points": "to the left side of the picture",
+   "in_front": "nothing",
+   "behind": "his belly and thighs"
+  },
+  {
+   "thing": "clamp",
+   "carried_by": "the left forearm, between pod and collar",
+   "touches": "the red forearm all round",
+   "points": "its round plate faces us",
+   "in_front": "nothing",
+   "behind": "the red forearm"
+  }
+ ],
+ "look": [
+  {
+   "what": "both legs",
+   "picture": [
+    0.32,
+    0.45,
+    0.78,
+    0.95
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.13,
+    0.45,
+    0.9,
+    0.98
+   ]
+  },
+  {
+   "what": "sword arm and blade",
+   "picture": [
+    0.15,
+    0.05,
+    0.52,
+    0.62
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0,
+    0.08,
+    0.36,
+    0.82
+   ]
+  },
+  {
+   "what": "the other arm",
+   "picture": [
+    0.4,
+    0.05,
+    0.78,
+    0.65
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.32,
+    0.08,
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "what": "head and chest",
+   "picture": [
+    0.42,
+    0.02,
+    0.65,
+    0.4
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.28,
+    0.04,
+    0.72,
+    0.48
+   ]
+  }
+ ],
+ "set": [
+  "art/bosses/dreadnought/kneel/kneel-bare.jpg"
+ ],
+ "prompt": "Edit picture 1: take the blue ENERGY SHIELD off this crimson war robot. The shield, its rim, its white bands, its white disc and its blue glass are gone completely. What was behind it is now seen clear and uncovered, exactly as in picture 4, which shows the same robot in the same place and the same size without the shield: his face with orange eyes and orange face plate, the chest with the yellow chevrons, the whole cannon arm at the right (shoulder plate with golden spike and orange light, short dark upper arm with red cuff, gray elbow disc, BIG ANGULAR RED FOREARM BLOCK, dark steel clamp with its large round flat gray plate facing us, red collar, cannon with steel band), his belly and the whole leg at the right. Picture 2 is his complete reference sheet, picture 3 the same robot from the front without the shield. Everything that is not behind the shield stays EXACTLY as it is in picture 1, line for line: the sword arm at the left and the sword pointing to the lower left, both feet in the same places flat on the ground, the leg at the left, horns, shoulders, size, place, colors, ink lines, flat pure green background #00FF00. No lightning, no sparks, no glow on the green."
+}
