@@ -18,6 +18,8 @@ vec4 behind_her(mat4 projection, vec3 view, float height, float further, float l
  float from = -hers - 0.6;
  float z = view.z;
  if (hers < 999.0 && z > from) z = max(from + 0.5 * (1.0 - exp(-(z - from) / 0.5)), z - may_give(height));
+ // His feet stand before the light walls and lines at the edge of a zone: they never shine through his shins.
+ z += 2.4 * (1.0 - smoothstep(1.8, 4.2, height));
  z += lift - further;
  // But never before her. Well beside her it may come nearer.
  if (hers < 999.0) z = min(z, -hers - 0.08 - further + 7.0 * smoothstep(2.2, 3.6, abs(view.x - her_side)) * smoothstep(0.0, 1.0, lift));

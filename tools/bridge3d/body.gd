@@ -4,6 +4,11 @@ extends "res://stage/puppet.gd"
 # made: docs/animation-method.md. Off (SOLID_ON in main.gd) until he has said yes.
 # Everything is set in his own space: x to picture right, y up, z toward the player. Lengths are in legs. Angles in
 # degrees, turning to picture right is plus.
+# Everything he is made of comes with the loading at the start, not in the middle of the fight (measured by Codex).
+const READY:=[preload("res://stage/body_skin.jpg"),preload("res://stage/body_mesh.res"),
+ preload("res://stage/body_sleeve.res"),preload("res://stage/body_sleeve.jpg"),preload("res://stage/body_clamp.res"),preload("res://stage/body_clamp.jpg"),
+ preload("res://stage/body_collar.res"),preload("res://stage/body_collar.jpg"),preload("res://stage/body_elbow.res"),preload("res://stage/body_elbow.jpg"),
+ preload("res://stage/body_blade.gdshader"),preload("res://stage/body_ink.gdshader"),preload("res://stage/body_halo.gdshader"),preload("res://stage/body_trail.gdshader")]
 var model:Node3D
 var stride:={"Left":Vector3.ZERO,"Right":Vector3.ZERO} # where each foot is beside its place in the pose, y is how high
 var parent:Node3D
@@ -129,6 +134,7 @@ func _init(where:Node3D,height:float,skin:Material):
  collar=part("collar",skin)
  elbow=part("elbow",skin)
  piston=part("elbow",skin)
+ for thing in [elbow,piston]: if thing: (thing.material_override as ShaderMaterial).set_shader_parameter("tone",Vector3(.34,.34,.40))
  if skin is ShaderMaterial: make_arcs()
  streak=MeshInstance3D.new()
  streak.mesh=ImmediateMesh.new()
@@ -486,9 +492,9 @@ const LONG:=.465 # the blade from the sleeve to the point, as on his sheet
 const SEAT:=-.024 # how far out of the collar it starts
 const COLLAR:=.089 # outer radius of the round collar of his sword arm
 const COLLAR_AT:=-.078 # its middle
-const ELBOW:=.054 # radius of the hinge, it closes the end of his upper arm
-const CUFF:=Vector3(-.098,.605,.306) # the middle of that end, on the model at rest
-const PISTON:=.046
+const ELBOW:=.045 # radius of the hinge, it closes the end of his upper arm
+const CUFF:=Vector3(-.086,.603,.296) # the middle of that end, on the model at rest
+const PISTON:=.064 # it fills the open end of the ring
 var hinge_was:=Vector3.BACK
 const CLAMP:=.078 # inner radius of the clamp
 const CLAMP_AT:=-.075 # behind the collar
@@ -713,10 +719,10 @@ static func charge(warning:=86)->Array:
  var k4:=with(k1,{"hips":Vector3(-.02,-.46,-.24),"lean":24.0,"bow":44.0,"nod":8.0,"right":Vector3(-.15,0,-.44),
   "arm":Vector3(-.90,-.30,-.24),"fore":Vector3(-.60,.70,-.34),"gun_arm":Vector3(.56,-.74,-.36),"gun_fore":Vector3(-.36,-.46,.81)})
  var k5:=with(k4,{"hips":Vector3(.0,-.24,.26),"lean":32.0,"bow":46.0,"nod":6.0,"left":Vector3(.06,0,.34),"right":Vector3(-.14,0,-.66),"right_up":.10})
- var k6:=with(k5,{"hips":Vector3(-.05,-.18,.32),"yaw":14.0,"twist":-24.0,"roll":-4.0,"tilt":-7.0,"left":Vector3(.02,0,-.60),"left_up":.22,"right":Vector3(-.02,0,.72),"right_up":.02,"right_yaw":-6.0,
-  "arm":Vector3(-.88,-.38,-.20),"gun_arm":Vector3(.78,-.50,-.36)})
- var k7:=with(k5,{"hips":Vector3(.05,-.18,.32),"yaw":-14.0,"twist":24.0,"roll":4.0,"tilt":7.0,"left":Vector3(-.02,0,.74),"left_up":.02,"left_yaw":6.0,"right":Vector3(-.04,0,-.62),"right_up":.22,
-  "arm":Vector3(-.92,-.24,-.24),"gun_arm":Vector3(.68,-.68,-.26)})
+ var k6:=with(k5,{"hips":Vector3(-.09,-.30,.30),"yaw":18.0,"twist":-34.0,"roll":-8.0,"tilt":-15.0,"look":-12.0,"nod":16.0,"bow":54.0,"left":Vector3(.02,0,-.60),"left_up":.22,"right":Vector3(-.02,0,.72),"right_up":.02,"right_yaw":-6.0,
+  "arm":Vector3(-.74,-.44,.28),"fore":Vector3(-.46,.86,.20),"gun_arm":Vector3(.72,-.50,-.50),"gun_fore":Vector3(-.10,-.66,.68)})
+ var k7:=with(k5,{"hips":Vector3(.09,-.14,.34),"yaw":-18.0,"twist":34.0,"roll":8.0,"tilt":15.0,"look":12.0,"nod":2.0,"bow":38.0,"left":Vector3(-.02,0,.74),"left_up":.02,"left_yaw":6.0,"right":Vector3(-.04,0,-.62),"right_up":.22,
+  "arm":Vector3(-.92,-.06,-.44),"fore":Vector3(-.76,.44,-.50),"gun_arm":Vector3(.48,-.84,.20),"gun_fore":Vector3(-.52,-.30,.80)})
  # impact: one line from the back heel to the horns
  var k8:=with(k7,{"hips":Vector3(.02,-.38,.40),"yaw":-4.0,"twist":4.0,"lean":34.0,"bow":52.0,"tilt":2.0,"roll":0.0,"nod":14.0,"right_up":0.0,"right":Vector3(-.18,0,-.24),
   "arm":Vector3(-.92,-.24,-.28),"fore":Vector3(-.64,.66,-.36),"gun_arm":Vector3(.56,-.70,-.44),"gun_fore":Vector3(-.36,-.42,.83)})
@@ -754,10 +760,10 @@ static func at_(keys:Array,frame:float)->Dictionary:
    if i==3 and k.size()<5: return mix(a,k[0],{"all":ease_of("both",u),"twist":u*u*u,"bow":u*u,"tilt":u*u,"arm":u*u*u,"fore":u*u*u*u,"look":u*u})
    var out_:=mix(a,k[0],{"all":ease_of(k[2],u),"arm":ease_of(k[2],lag(u,.10)),"fore":ease_of(k[2],lag(u,.20)),"twist":ease_of(k[2],lag(u,.06)),"look":ease_of(k[2],lag(u,.12)),"gun_fore":ease_of(k[2],lag(u,.12))})
    # Nobody slides on his soles: in the quiet parts one foot is lifted and set down, then the other.
-   if k[1]>=14:
+   if k[1]>=9:
     for side in ["left","right"]:
      var far:float=((k[0][side] as Vector3)-(a[side] as Vector3)).length()
-     if far<.07 or a[side+"_up"]>.03 or k[0][side+"_up"]>.03: continue
+     if far<.05 or a[side+"_up"]>.03 or k[0][side+"_up"]>.03: continue
      var w:float=clampf(u/.52,0,1) if side=="left" else clampf((u-.46)/.54,0,1)
      out_[side]=(a[side] as Vector3).lerp(k[0][side],smoothstep(0,1,w))
      out_[side+"_up"]=minf(.16,.06+far*.3)*sin(PI*w)
@@ -793,8 +799,8 @@ static func held(keys:Array,i:int,part:float,t:=0.0)->Dictionary:
   o.fore=(o.fore+Vector3(.02*sin(t*2.9),.025*sin(t*2.5),0)*coil).normalized()
  elif part<1:
   var shake:=exp(-t*.30)*sin(t*1.55)
-  o.bow+=3.4*shake
-  o.tilt+=2.2*shake
+  o.bow+=5.5*shake
+  o.tilt+=3.4*shake
   o.hips+=Vector3(0,.016*shake,0)
  return o
 static func lag(u:float,by:float)->float: return clampf((u-by)/(1-by),0,1)

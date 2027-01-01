@@ -1591,6 +1591,8 @@ func brace_squad(battle:Battle,t:float):
    var half:float=scar[4]
    var side:=1.0 if dx>=0 else -1.0
    if age<0 or age>2.2: continue
+   # Only what comes down among them or right before them. A shell that hits raiders far away made the whole squad jump.
+   if absf(at.z-scar[0].z)>15.0: continue
    if absf(dx)<half*1.1:
     # Still out of the circle, then back into line.
     var k:=1-smoothstep(1.05+.35*nerve,1.75+.35*nerve,age)

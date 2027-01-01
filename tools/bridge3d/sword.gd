@@ -50,7 +50,7 @@ const LUNGE:=.7
 # The battle carries the switch (b.solid), so old recordings look as they did. OFF until he has seen it and said yes.
 var solid:=false
 const BODY:=["kneel","waitc","chopc","sweepc","chargec"]
-const LONG_RUSH:=.52 # his charge is a run now, not a shove
+const LONG_RUSH:=.46 # his charge is a run now, not a shove
 var body:RefCounted
 func rush()->float: return LONG_RUSH if solid and bare else RUSH
 var bare:=false # no shield on his arm
