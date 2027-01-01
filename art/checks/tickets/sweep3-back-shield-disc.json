@@ -1,0 +1,118 @@
+{
+ "scene": "the sword fight in the game, shield whole",
+ "purpose": "key picture of the sword sweep",
+ "method": "edit of one part of the good drawing",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "shield",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/back2-shield-blue.jpg",
+   "take": "everything except the gray plate behind the glass",
+   "ignore": "the gray plate"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase2.jpg",
+   "take": "his whole design from every side, the shield",
+   "ignore": "the layout, the writing, smoke and lightning"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "take": "the shield: shape, size, bands, glass, place on the arm",
+   "ignore": "the pose, the gray background, lightning"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "to the lower left",
+   "in_front": "nothing",
+   "behind": "green"
+  },
+  {
+   "thing": "shield",
+   "carried_by": "the clamp on the left forearm (right in the picture)",
+   "touches": "the round disc of the clamp",
+   "points": "its face toward us",
+   "in_front": "nothing",
+   "behind": "forearm, belly, thigh"
+  }
+ ],
+ "look": [
+  {
+   "what": "both legs",
+   "picture": [
+    0.32,
+    0.45,
+    0.78,
+    0.95
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0.13,
+    0.45,
+    0.9,
+    0.98
+   ]
+  },
+  {
+   "what": "sword arm and blade",
+   "picture": [
+    0.15,
+    0.05,
+    0.52,
+    0.62
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0,
+    0.08,
+    0.36,
+    0.82
+   ]
+  },
+  {
+   "what": "the other arm",
+   "picture": [
+    0.4,
+    0.05,
+    0.78,
+    0.65
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0.32,
+    0.08,
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "what": "head and chest",
+   "picture": [
+    0.42,
+    0.02,
+    0.65,
+    0.4
+   ],
+   "view": "art/bosses/dreadnought/views/p2-shield-clamp-front.jpg",
+   "there": [
+    0.28,
+    0.04,
+    0.72,
+    0.48
+   ]
+  }
+ ],
+ "set": [
+  "art/bosses/dreadnought/kneel/kneel-bare.jpg"
+ ],
+ "prompt": "Edit picture 1, change ONLY one thing behind the blue glass. Through the pane, to the upper left of the glowing white disc, a separate ROUND GRAY PLATE with bolts is seen on the robot's arm. This plate is wrong there: the shield is fastened with its white disc on that plate, so the plate is hidden behind the white disc. Remove the gray plate and its bolts: there the big angular red forearm with its panel lines and its dark steel ring simply goes on, seen through the blue glass, down to right behind the white disc. Picture 2 is the complete reference sheet of this robot, picture 3 the same robot from the front with the shield, there too no gray plate is seen beside the white disc. Everything else stays EXACTLY as it is in picture 1, line for line: the shield with its shape, size, place, rim, facets, white bands, white disc and light blue pane without any green, pose, both legs, both feet, sword arm, sword, cannon, head, face, horns, colors, ink lines, flat pure green background #00FF00 outside the shield."
+}

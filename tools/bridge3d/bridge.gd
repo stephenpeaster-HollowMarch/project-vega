@@ -1630,6 +1630,7 @@ func interlock(on:bool):
 # While the light of a gate rolls over them, the squad is drawn once more, only as depth
 # and every body as deep as its feet: the glass colours whoever it has passed, whole, and
 # nobody who still stands in front of it (Stephen, December 31, 169).
+const HERO_SHARED:=["sheet","rect","box","sway","plait","plait_at","bend"]
 const SQUAD_SHARED:=["sheet","party","friendly","clock","recoil","glee","glee_end"]
 var rows:MultiMeshInstance3D
 var rows_ink:ShaderMaterial
@@ -1647,11 +1648,21 @@ func stand_apart(on:bool):
   rows.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   rows.custom_aabb=AABB(Vector3(-60,-5,-300),Vector3(120,60,400))
   add_child(rows)
- if rows.visible!=on or on:
-  film.paint.set_shader_parameter("upright",float(on))
-  nyx_film.paint.set_shader_parameter("upright",float(on))
-  # As long as it comes up the road everybody of hers stands in front of it.
-  for paint in gate_paints: paint.render_priority=7 if on else 0
+ if rows.visible==on and not on: return
+ for who in [film,nyx_film]:
+  if not on:
+   who.quad.material_overlay=null
+   continue
+  if not who.quad.material_overlay:
+   var ink:=ShaderMaterial.new()
+   ink.shader=preload("res://stage/film_depth.gdshader")
+   ink.render_priority=5
+   who.quad.material_overlay=ink
+  for what in HERO_SHARED:
+   var value:Variant=who.paint.get_shader_parameter(what)
+   if value!=null: who.quad.material_overlay.set_shader_parameter(what,value)
+ # As long as it comes up the road everybody of hers stands in front of it.
+ for paint in gate_paints: paint.render_priority=7 if on else 0
  rows.visible=on
  if not on: return
  for what in SQUAD_SHARED:
@@ -2302,7 +2313,8 @@ func sync_threats(b:Battle):
   unfold(b)
   stand_apart(b.gate_progress()>.9)
   for frame in gate_frames: frame.position.y=0
-  pane_high(1)
+  pane_size(1,0)
+  gate_hers=clampi(b.lane,0,2)
  if not showing: roll_on(b)
  for i in 3:
   if not showing: break
@@ -2310,7 +2322,8 @@ func sync_threats(b:Battle):
   gate_paints[i].set_shader_parameter("tint",Battle.Powers.LIST[b.powers.offers[i]].tint if b.can_pay(i) else Color("9599a6"))
   gate_paints[i].set_shader_parameter("clock",b.time)
   gate_glow[i]=lerpf(.42,1,gate_lit[i])*(.34 if not b.can_pay(i) else 1.25 if i==b.lane else .62)
-  gate_paints[i].set_shader_parameter("strength",gate_glow[i])
+  # The last steps before her it grows thin, or its bright foot swallows her boots.
+  gate_paints[i].set_shader_parameter("strength",gate_glow[i]*lerpf(1,.42,smoothstep(.86,1,b.gate_progress())))
   gate_filters[i].set_shader_parameter("tint",gate_paints[i].get_shader_parameter("tint"))
   gate_filters[i].set_shader_parameter("deep",0.0)
   gates_were=b.time
@@ -2340,11 +2353,17 @@ var gate_glow:=[1.0,1.0,1.0]
 var gate_filters:Array[ShaderMaterial]=[]
 var gate_frames:Array[MeshInstance3D]=[]
 var gate_panes:=[]
-func pane_high(k:float):
- for pair in gate_panes:
-  for pane in pair:
-   pane.scale.y=k
-   pane.position.y=GATE_HIGH*.5*k
+var gate_hers:=1 # the one she goes through
+# After her gate has let her through its light spreads over the whole width, and the two
+# others go out: whoever goes with her stands in one colour, and no edge cuts a soldier.
+func pane_size(tall:float,spread:float):
+ for i in 3:
+  var side:=(i-1)*(ROAD_HALF+BELT_WIDTH*.5)
+  var wide:float=ROAD_HALF*2 if i==1 else BELT_WIDTH
+  for pane in gate_panes[i]:
+   pane.scale=Vector3(lerpf(1,90.0/wide,spread) if i==gate_hers else 1.0,tall,1)
+   pane.position=Vector3(-side*spread if i==gate_hers else 0.0,GATE_HIGH*.5*tall,0)
+   pane.visible=i==gate_hers or spread<.5
 var gates_were:=-10.0 # the last moment they stood before her
 const GATES_OUT:=1.8
 func roll_on(b:Battle):
@@ -2356,7 +2375,7 @@ func roll_on(b:Battle):
  on=on and z<near-.6
  stand_apart(on)
  # Close to the lens it has to be taller, or she looks out over its top edge.
- if on: pane_high(1+2.4*smoothstep(0,.45,gone))
+ if on: pane_size(1+2.4*smoothstep(0,.45,gone),smoothstep(.02,.24,gone))
  for i in 3:
   gates[i].visible=on
   if not on: continue
@@ -2366,7 +2385,7 @@ func roll_on(b:Battle):
   gate_frames[i].position.y=GATE_HIGH*1.7*smoothstep(0,.30,gone)
   gates[i].transform=Transform3D(Basis(),Vector3(side*(ROAD_HALF+BELT_WIDTH*.5),0,z))
   gate_paints[i].set_shader_parameter("clock",b.time)
-  gate_paints[i].set_shader_parameter("strength",gate_glow[i]*lerpf(1,.30,smoothstep(0,.30,gone))*(1-smoothstep(near-6,near-1,z)))
+  gate_paints[i].set_shader_parameter("strength",gate_glow[i]*lerpf(.42,.14,smoothstep(0,.25,gone))*(1-smoothstep(near-6,near-1,z)))
   gate_filters[i].set_shader_parameter("deep",.72*smoothstep(0,.22,gone)*(1-smoothstep(near-6,near-1,z)))
 
 func gate_row(b:Battle)->float: return lerpf(262,742,pow(b.gate_progress(),1.7))
