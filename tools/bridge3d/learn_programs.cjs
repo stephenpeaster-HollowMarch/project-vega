@@ -33,7 +33,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(dir,q.url==='/'?'index.htm
   if(!hero)for(const i of [0,1,2,3])await go('chest'+i,[[HOME,5],[6,i]],9);
   await go('chest'+(hero?1:4),[[HOME,5],[6,hero?1:4]],10);
   await go('dread',[[HOME,4],[4,0],[11,hero?1:0]],22,true);
-  if(!hero){for(const i of [2,3,4,5,6,7,9])await go('dread'+i,[[HOME,4],[4,0],[11,i]],i===9?30:14); // 9: his shield is broken, the solid body}
+  if(!hero){for(const i of [2,3,4,5,6,7,9])await go('dread'+i,[[HOME,4],[4,0],[11,i]],i===9?30:14); /* 9: his shield is broken, the solid body */}
   for(const i of [1,2])await go('wave'+i,[[HOME,3],[5,i]],10,true);
   for(const [q,m] of [[1,5],[2,5]])for(const i of [0,1,2,3])await go('boss'+q+i,[[HOME,4],[4,q],[m,i]],44);
   await go('fall',[[HOME,3],[5,3]],14);

@@ -364,7 +364,8 @@ func standing(t:float,her:Vector3)->Dictionary:
  var to_her:=clampf(rad_to_deg(atan2(her.x-parent.position.x,maxf(1.0,her.z-parent.position.z))),-26,26)
  return with(STANCE,{"hips":Vector3(.165*sway,-.14-.030*breath-.050*bob,.05*sin(t*2.7+.9)),"roll":6.0*sway,"tilt":-7.5*sway,"bow":12.0+4.6*breath+3.4*bob,"twist":to_her*.3+10.0*sin(t*2.7-.5),"look":to_her*.8+4.0*sin(t*1.5+2.0),"nod":5-3.4*breath+1.8*sin(t*5.4-.9),
   "arm":Vector3(-.64,-.70+.07*heave,.10+.09*sin(t*2.1)),"fore":Vector3(-.44+.14*sin(t*2.1-.5),-.74+.07*heave,.44+.16*sin(t*2.9)),
-  "gun_arm":Vector3(.66+.05*sway,-.70+.08*heave,.10-.10*sway),"gun_fore":Vector3(-.12+.16*sway,-.45+.14*sin(t*2.3+.6),.88)})
+  "right_up":.065*pow(maxf(0,sin(t*2.7)),3),"left_up":.065*pow(maxf(0,-sin(t*2.7)),3),
+  "gun_arm":Vector3(.68+.12*sway,-.66+.12*heave,.14-.18*sway),"gun_fore":Vector3(-.10-to_her*.012+.30*sin(t*2.7-.9),-.42+.22*sin(t*2.7+.8),.86)})
 
 # His feet stand on the road. When he is moved, one after the other follows with a step.
 var shift_to:=Vector3.ZERO
@@ -591,7 +592,7 @@ func pose(p:Dictionary):
  if flat.length()<.05: flat=Vector3.RIGHT
  flat=flat.normalized()
  var thick:float=unit*SLEEVE
- var mouth:Vector3=to+way*thick*.12
+ var mouth:Vector3=to-way*thick*.02
  blade.transform=Transform3D(Basis(flat*long,way*long,flat.cross(way)*long),mouth)
  if sleeve: sleeve.transform=Transform3D(Basis(flat*thick,-way*thick,-flat.cross(way)*thick),to)
  if collar: collar.transform=Transform3D(Basis(flat,-way,-flat.cross(way))*Basis.from_scale(Vector3(1,.78,1)*unit*COLLAR),carry*(RIGHT_END+RIGHT_AXIS*COLLAR_AT))

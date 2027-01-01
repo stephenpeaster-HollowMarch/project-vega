@@ -817,5 +817,18 @@
   ],
   "file": "c6_continue.mp4",
   "at": "2027-01-01 07:28"
+ },
+ "43078920bd6795d923711368efb42ab563f63f9c91198f1e9941fd3c25046218": {
+  "game": "build web1798800154, wave 2, three laser and two mortar soldiers, old version first",
+  "art": "generated: replicate:google/nano-banana-3, bolts and muzzle flashes drawn with the soldier's sheet (tickets laser-bolt, laser-bolt-2, muzzle-flash)",
+  "small": [
+   "118 to 121, 181 to 184, 208 to 210: The bolt arrives when its enemy has already fallen apart, the blue splash sits among the last pieces or on empty road.",
+   "165 to 169, 255 to 259: The fire is drawn over enemies who stand in front of it, only their legs show below its straight lower edge.",
+   "165, 255: Both shells burst in the same picture, nearly alike.",
+   "130 to 138, 220 to 229: The smoke trail is a row of round balls like beads and stops partway.",
+   "104, 110, 131, 149, 201, 214: The blue glow on the road lies to the left of the bolt instead of under it."
+  ],
+  "file": "soldier_weapons.mp4",
+  "at": "2027-01-01 10:56"
  }
 }

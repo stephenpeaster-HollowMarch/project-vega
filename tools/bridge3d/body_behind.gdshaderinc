@@ -23,7 +23,9 @@ vec4 behind_her(mat4 projection, vec3 view, float height, float further, float l
  if (hers < 999.0) z += 2.4 * (1.0 - smoothstep(1.8, 4.2, height));
  z += lift - further;
  // But never before her. Well beside her it may come nearer.
- if (hers < 999.0) z = min(z, -hers - 0.08 - further + 7.0 * smoothstep(2.2, 3.6, abs(view.x - her_side)) * smoothstep(0.0, 1.0, lift));
+ // His feet too: held behind her they sank under the red light of the floor, although they stood beside her.
+ float beside = abs(view.x - her_side);
+ if (hers < 999.0) z = min(z, -hers - 0.08 - further + 7.0 * max(smoothstep(2.2, 3.6, beside) * smoothstep(0.0, 1.0, lift), smoothstep(1.3, 2.3, beside) * (1.0 - smoothstep(1.8, 4.2, height))));
  vec4 q = projection * vec4(view.xy, z, 1.0);
  p.z = q.z / q.w * p.w;
  return p;

@@ -1211,6 +1211,7 @@ var siege:RefCounted
 # Every spot that is about to be hit, burned into the road.
 func mark_dangers(b:Battle):
  danger.begin()
+ danger.low=.34 if b.solid and b.ward==b.Ward.BROKEN and b.stage==0 else 1.0
  if b.result=="" and b.boss>0 and b.special_on and (b.stage!=0 or b.swords()): mark_special(b)
  if b.result=="" and b.boss>0 and b.special_on and b.stage==0 and b.special.keen and b.special.kind=="laser": mark_hunt(b)
  if b.result=="":

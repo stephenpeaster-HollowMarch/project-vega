@@ -4,6 +4,8 @@ extends RefCounted
 # its edge. The scene lists its zones every frame, and whatever was not listed
 # hides.
 const TALL:=7.5
+# The share of that height the walls have now: low while the solid body of boss 1 fights, or he stands behind red glass with one leg.
+var low:=1.0
 var zones:Array[MeshInstance3D]=[]
 var paints:Array[ShaderMaterial]=[]
 var walls:=[] # the far and the near half of each
@@ -134,7 +136,7 @@ func add(center:Vector3,half:Vector2,ready:float,strip:bool,seconds:float,safe:=
   wall.mesh=box if strip else tube
   wall.position=center+Vector3.UP*.1
   # It rises out of the road as the lock appears.
-  wall.scale=Vector3(half.x,TALL*(.62 if strip else 1.0)*smoothstep(0,.16,ready),half.y)
+  wall.scale=Vector3(half.x,TALL*(.62 if strip else 1.0)*low*smoothstep(0,.16,ready),half.y)
   wall.material_override.set_shader_parameter("clock",seconds)
   wall.material_override.set_shader_parameter("ready",clampf(ready,0,1))
   wall.material_override.set_shader_parameter("strip",1.0 if strip else 0.0)
