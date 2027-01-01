@@ -3,6 +3,19 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 1, 4:13 PM
+- CONTINUE goes on where you fell: same wave, same moment. It costs you half the score you had.
+- Vega and Nyx really get up now: 45 and 26 new drawings. Push up, grab the cannon, stand, cannon on the shoulder or to the hip.
+- Meanwhile the enemies march up again from the gate, your troops run in, each sets his last foot down, and they cheer three times with the crowd from the end of level 1. Then the rifle goes from up there to the shoulder. Then the battle goes on, and the front falls with her first shot.
+- At a boss he waits for her: he looks around and breathes.
+- Shadows of troops, enemies and both heroines start right at the boots now. Before, they began a hand's width beside them and everybody seemed to hover a little.
+- Nyx is drawn sharper when she stands, falls and gets up. Running and hopping are still the older drawings.
+- After a fall the troops' drawing no longer flips from one picture to the next when they stop: the ink lines grow while they still run.
+- Soldiers are no longer thrown sideways in one jump when boss 1's blasts push them.
+- The start needs about 200 MB less memory (for the iPhone), and the first second of a run stutters less.
+- KNOWN, comes later: when the cheer ends, the troops show two drawings at once for a tenth of a second. In single pictures a detail is missing (the gold ring on Vega's braid, one helmet fin).
+- NOT CHECKED: a real iPhone, and how smooth the getting up runs on your phone.
+
 ## January 1, 1:05 PM
 - iPhone: the game no longer waits for ever when the browser's storage does not answer. It starts without saved scores then.
 - The loading picture says STARTING, not START. It never was a button.

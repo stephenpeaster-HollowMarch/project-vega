@@ -328,7 +328,7 @@ func ring():
 # The dive leads back into the fight she fell in, not into a new one.
 var resumes:=false
 # Off until she has her own drawn getting up (Stephen, January 1, 187: "It looks like you just reversed her following down").
-static var goes_on:=OS.has_environment("GOES_ON")
+static var goes_on:=true # live since January 1, his yes for both (pop-ups)
 func dive():
  resumes=goes_on and show==Show.CONTINUE
  to_menu=show==Show.MENU and attract()

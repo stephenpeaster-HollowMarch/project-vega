@@ -141,7 +141,7 @@ func stand_proud(effort:float)->bool:
 # in the same rhythm as the film frames it replaced. His yes: December 31.
 var sharp:=true
 # Nyx the same way: stance with swinging ponytails and the fall. Off until Stephen has seen it beside today's.
-static var nyx_sharp:=OS.has_environment("NYX_SHARP")
+static var nyx_sharp:=true # live since January 1
 func drawn()->bool: return sharp and (who=="vega" or nyx_sharp)
 var stance_sheet:Texture2D
 var stance:Dictionary={}
