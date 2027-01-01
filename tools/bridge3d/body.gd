@@ -116,14 +116,11 @@ static func with_round_normals(mesh:Mesh,without:Array=[],slim:Array=[])->ArrayM
 # A part he wears: the torn sleeve, the clamp. Same light and same ink line as the body.
 func part(name:String,skin:Material)->MeshInstance3D:
  if not skin is ShaderMaterial: return null
- var thing:Node3D=load("res://stage/body_%s.glb"%name).instantiate()
- var from:MeshInstance3D=thing.find_children("*","MeshInstance3D",true,false)[0]
  var out:=MeshInstance3D.new()
- out.mesh=with_round_normals(from.mesh)
+ out.mesh=load("res://stage/body_%s.res"%name)
  out.material_override=painted("res://stage/body_%s.jpg"%name)
  out.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  parent.add_child(out)
- thing.free()
  return out
 
 # His painted surface, the sun, the light of his blade and the ink line.
@@ -146,16 +143,9 @@ func _init(where:Node3D,height:float,skin:Material):
  body=shape
  if skin: shape.material_override=skin
  if skin is ShaderMaterial:
-  var hand:=[]
-  var fore:=[]
-  for i in shape.skin.get_bind_count():
-   var who:String=shape.skin.get_bind_name(i)
-   if who=="" and shape.skin.get_bind_bone(i)>=0: who=skeleton.get_bone_name(shape.skin.get_bind_bone(i))
-   if "RightHand" in who: hand.append(i)
-   if who.ends_with("RightForeArm"): fore.append(i)
-  armless=not hand.is_empty()
-  shape.mesh=with_round_normals(shape.mesh,hand,fore)
-  for look in [skin,skin.next_pass]: (look as ShaderMaterial).set_shader_parameter("give",.45)
+  # Made ready beforehand (tools/art/skin/bake_mesh.gd): no cannon on the right arm, and the line round him without gaps.
+  armless=true
+  shape.mesh=preload("res://stage/body_mesh.res")
  shape.extra_cull_margin=6
  if ResourceLoader.exists("res://stage/cast.gdshader"):
   var cast:=ShaderMaterial.new()
