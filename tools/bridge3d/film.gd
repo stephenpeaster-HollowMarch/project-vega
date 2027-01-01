@@ -353,8 +353,8 @@ const UP:=[[33,.20],[31,.12],[30,.13],[29,.14],[24,.12],[14,.30],[12,.14],[10,.1
 const UP_TIME:=1.64
 # Vega has her own drawings for it: up on her forearm, one knee, she takes the cannon, stands up and swings it
 # onto her shoulder. How long each drawing stays, in sixtieths of a second. The first one is her lying there.
-const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,4,6,8,4,3,3,3,3,4,4,3,4,4,4,6,3,3,3,4,3,3,3,3,7,4,4,3]
-const STANDS:=16 # from this drawing on both boots or one of them carry her
+const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,3,3,6,8,4,3,3,3,3,4,4,3,4,4,4,8,3,3,3,3,3,3,3,3,7,4,4,3]
+const STANDS:=17 # from this drawing on both boots or one of them carry her
 const LAIN:=Vector2(-.0261,-.0340) # her own drawings have the spot of her left boot as their middle, so the lying one moves there
 func up_time()->float:
  if who!="vega": return UP_TIME
@@ -369,7 +369,7 @@ func rise(now:float)->bool:
   if t>=RISE[i]:
    t-=RISE[i]
    continue
-  paint.set_shader_parameter("lain",.45*(1-smoothstep(16,19.5,i+t/RISE[i])))
+  paint.set_shader_parameter("lain",.45*(1-smoothstep(17,20.5,i+t/RISE[i])))
   if i==0:
    sink(now,FALLS.size()-1)
    var low:Vector4=paint.get_shader_parameter("box")
