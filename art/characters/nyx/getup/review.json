@@ -1,0 +1,27 @@
+{
+ "pictures": [
+  "@Image1 (unchanged): locked camera at about the hip height of a standing woman, looking very slightly down, straight from behind; she kneels on both knees with both soles toward us, back leaning slightly right, right arm straight down with the hand on the far side of the cannon's back end, the cannon on its drum directly against her right boot; nothing is cut off by the frame, but the face, most of the left hand and the uppers of the boots are not visible.",
+  "@Image2 (unchanged): same camera, scale and ground line; she stands straight from behind with legs apart, ponytails swung outward, right hand on the carrying handle, left hand coming round the front of the waist onto the black grip, the cannon's back end over her right hip on our side and the barrel up to the right; nothing is cut off by the frame, and only the face and the left forearm are hidden."
+ ],
+ "beats": [
+  "0-0.7 s: on both knees, one sharp breath, shoulders jerk up and drop, head comes up, ponytails follow late, boots and cannon do not move.",
+  "0.7-1.7 s: she leans right and closes her right hand round the carrying handle from above while her hips sink back onto the right heel, the left knee comes up in front of her and the left boot rolls flat on its spot, right elbow bent, left forearm on the thigh, cannon still on the ground.",
+  "1.7-3.0 s: the left boot pushes, hips and right knee rise with the right boot tip still on its old spot, the right arm is pulled straight and the cannon lifts, hanging level to the right and closer to us, then the right boot steps one width to the right behind it into a crouch on both flat boots.",
+  "3.0-4.2 s: both legs drive her up to standing at 3.6 s, the cannon swings up to the right hip a moment later, the left hand comes round the waist, catches the black grip and pushes it down, and the barrel snaps up to the right.",
+  "4.2-5 s: knees give and straighten, back straight, ponytails swing outward and the film stops on @Image2 at their widest point."
+ ],
+ "faults": [
+  {
+   "grade": "small",
+   "quote": "her head lifts, the ponytails slide down her back",
+   "why": "In @Image1 only the right ponytail lies on her back; the left one hangs free outside her left shoulder, and in @Image2 both hang outside. Taken literally, the left ponytail would move onto her back and out again. It is a short secondary movement and does not spoil the film.",
+   "instead": "her head lifts, and both ponytails swing a moment later and settle where they hang"
+  },
+  {
+   "grade": "small",
+   "quote": "standing up in one jerk",
+   "why": "This ban pulls slightly against 'Both legs drive her up fast' and could make the rise softer than wanted. The stages in between are described clearly enough, so the risk is low.",
+   "instead": "jumping from kneeling to standing without the crouch in between"
+  }
+ ]
+}
