@@ -7,6 +7,7 @@ uniform vec4 rect; // where the frame sits in the sheet, 0 to 1
 uniform vec4 box;  // left, bottom, width and height on the ground, in metres
 uniform float glow;
 uniform float fine = 2.0; // larger drawings need softer steps
+uniform float pure = 0.0;
 uniform vec2 sway = vec2(0.0, 1.0); // between two drawings: how far she leans on, how tall she is
 uniform vec4 plait; // her braid, its own drawing in the sheet, none when empty
 uniform vec4 plait_at; // where it hangs, in parts of her picture
@@ -100,6 +101,9 @@ void fragment() {
  n = clamp(n * 0.36 + vec2(((UV.x - rect.x) / rect.z * 2.0 - 1.0) * 0.5, 0.0), -1.0, 1.0);
  // Her own colours stay hers: half of what the armour around her takes.
  ALBEDO = lamplit(sunlit(ALBEDO, n), lamp * 0.45, hue, n);
+ // While she gets up her braid swings out into the shade: white hair stays white there, grey, not blue.
+ float pale = pure * smoothstep(0.50, 0.72, min(min(c.r, c.g), c.b));
+ ALBEDO.b = mix(ALBEDO.b, min(ALBEDO.b, max(ALBEDO.r, ALBEDO.g) * 1.03), pale);
  ALPHA = c.a;
  }
 }

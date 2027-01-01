@@ -49,7 +49,7 @@ def lift(i):
     if i>=65:
         left,right,low=boots(path); k=353/(right-left) if i>=78 else 1; cx,floor=left+(CX-253)/k,low+1
     im=free(path); o=trim(im,TALL/(452*1.75)*k,cx,floor)
-    c=im[...,:3].astype(int); hair=(im[...,3]>200)&(c[...,2]>c[...,1]*1.3)&(c[...,0]>c[...,1]*1.05)&(c[...,1]<120); hair[int(750*Z):]=False; lab,n=nd.label(nd.binary_opening(hair,iterations=2*Z)); whole=lab==np.argmax(nd.sum(lab>0,lab,range(1,n+1)))+1; top=np.nonzero(whole.any(1))[0][0]; crown=np.nonzero(whole[top:top+int(70*Z)])[1]
+    c=im[...,:3].astype(int); hair=(im[...,3]>200)&(c[...,2]>c[...,1]*1.3)&(c[...,0]>c[...,1]*1.05)&(c[...,1]<120); hair[int(750*Z):]=False; lab,n=nd.label(nd.binary_opening(hair,iterations=Z)); size=nd.sum(lab>0,lab,range(n+1)); tops=[(np.nonzero((lab==k).any(1))[0][0],k) for k in range(1,n+1) if size[k]>900*Z*Z]; top=min(tops)[0]; whole=np.isin(lab,[k for t,k in tops if t<top+60*Z]); crown=np.nonzero(whole[top:top+int(70*Z)])[1]
     q=TALL/(452*1.75)*k; return o+([(float(np.median(crown))/Z-cx)*q,(floor-top/Z)*q],)
 def pack(parts,name,**more):
     W=2048; x=y=row=0; place=[]

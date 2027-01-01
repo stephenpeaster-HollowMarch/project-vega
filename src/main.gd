@@ -622,7 +622,7 @@ const LIES:=.55
 func gets_up()->float: return (battlefield.film if b.hero==Battle.Hero.VEGA else battlefield.nyx_film).up_time()
 func rising_at(seconds:float)->float:
  var film=battlefield.film if b.hero==Battle.Hero.VEGA else battlefield.nyx_film
- if b.hero==Battle.Hero.VEGA: return maxf(.001,film.FALL_TIME*(1-maxf(0,seconds)/film.up_time()))
+ if film.drawn(): return maxf(.001,film.FALL_TIME*(1-maxf(0,seconds)/film.up_time()))
  return maxf(.001,film.FALL_TIME*film.up_frame(maxf(0,seconds))/float(film.clips.fall.frames.size()-1)+.0005)
 func get_up():
  menu.hide()
@@ -759,7 +759,7 @@ func _process(_dt):
   up_for+=_dt
   if up_for>=LIES+gets_up():
    up_for=-1.0
-   battlefield.film.drop_rise()
+   for each in [battlefield.film,battlefield.nyx_film]: each.drop_rise()
   queue_redraw()
  cutscene.wait(paused or dev.visible or feedback.modal.visible)
  cutscene.advance(_dt)
@@ -781,7 +781,7 @@ func _process(_dt):
   piece_wait+=_dt
   if piece_wait>.12:
    piece_wait=0
-   if arcade.hero==0: battlefield.film.fetch_rise()
+   (battlefield.film if arcade.hero==0 else battlefield.nyx_film).fetch_rise()
  if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   feedback.frame(b)
   if recorder.wanted() and in_3d(): recorder.frame(self)

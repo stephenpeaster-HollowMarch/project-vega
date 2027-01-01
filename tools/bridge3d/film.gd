@@ -185,14 +185,15 @@ var rows:Dictionary={}
 const PIECE_EVERY:=9 # pictures between two pieces
 var since_piece:=0
 static func cuts_of(name:String)->Dictionary: return JSON.parse_string(FileAccess.get_file_as_string("res://stage/vega_%s.json"%name))
+func my_cuts(name:String)->Dictionary: return JSON.parse_string(FileAccess.get_file_as_string("res://stage/%s_%s.json"%[who,name]))
 func row(name:String,index:int)->Texture2D:
  var key:="%s_%d"%[name,index]
  if not rows.has(key): rows[key]=load("res://stage/%s_%s.png"%[who,key])
  return rows[key]
 # Getting up: fetched row by row while the countdown runs, given back once she stands. False when everything is there.
 func fetch_rise()->bool:
- if not sharp or who!="vega": return false
- if up_cuts.is_empty(): up_cuts=cuts_of("up")
+ if not drawn(): return false
+ if up_cuts.is_empty(): up_cuts=my_cuts("up")
  for i in up_cuts.rows.size():
   if not rows.has("up_%d"%i):
    row("up",i)
@@ -355,37 +356,43 @@ const UP_TIME:=1.64
 # onto her shoulder. How long each drawing stays, in sixtieths of a second. The first one is her lying there.
 const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,3,3,6,8,4,3,3,3,3,4,4,3,4,4,4,8,3,3,3,3,3,3,3,3,7,4,4,3]
 const STANDS:=17 # from this drawing on both boots or one of them carry her
+# Nyx: a breath on her knees, she leans over and takes her cannon by the handle, one boot, a step, up, and the barrel snaps round.
+const NYX_RISE:=[8,7,4,4,5,7,5,7,8,4,3,3,3,3,3,3,3,4,4,4,4,4]
+const NYX_STANDS:=10
+func rises()->Array: return RISE if who=="vega" else NYX_RISE
 const LAIN:=Vector2(-.0261,-.0340) # her own drawings have the spot of her left boot as their middle, so the lying one moves there
 func up_time()->float:
- if who!="vega": return UP_TIME
+ if not drawn(): return UP_TIME
  var all:=0.0
- for ticks in RISE: all+=ticks
+ for ticks in rises(): all+=ticks
  return all/60.0
 func rise(now:float)->bool:
- if not sharp or who!="vega": return false
- if up_cuts.is_empty(): up_cuts=cuts_of("up")
+ if not drawn(): return false
+ if up_cuts.is_empty(): up_cuts=my_cuts("up")
  var t:=risen*60.0
- for i in RISE.size():
-  if t>=RISE[i]:
-   t-=RISE[i]
+ var long:=rises()
+ for i in long.size():
+  if t>=long[i]:
+   t-=long[i]
    continue
-  paint.set_shader_parameter("lain",.45*(1-smoothstep(17,20.5,i+t/RISE[i])))
+  if who=="vega": paint.set_shader_parameter("lain",.45*(1-smoothstep(17,20.5,i+t/long[i])))
   if i==0:
-   sink(now,FALLS.size()-1)
+   sink(now,(FALLS if who=="vega" else NYX_FALLS).size()-1)
    var low:Vector4=paint.get_shader_parameter("box")
-   paint.set_shader_parameter("box",Vector4(low.x+LAIN.x*TALL,low.y+LAIN.y*TALL,low.z,low.w))
+   if who=="vega": paint.set_shader_parameter("box",Vector4(low.x+LAIN.x*TALL,low.y+LAIN.y*TALL,low.z,low.w))
    return true
   lay("up",up_cuts,up_cuts.up[i-1])
+  paint.set_shader_parameter("pure",1.0)
   paint.set_shader_parameter("fine",5.0) # her outline lights her: softly, or the end of the cannon draws a line across her leg
   # Between two drawings her head glides on, over to the next one, while the boots stay where they are (as when she runs).
   var heads:Array=up_cuts.head
   var here:=Vector2(heads[i-1][0],heads[i-1][1])
   var before:Vector2=here if i<2 else Vector2(heads[i-2][0],heads[i-2][1])
   var after:Vector2=here if i>=heads.size() else Vector2(heads[i][0],heads[i][1])
-  var u:float=t/RISE[i]
+  var u:float=t/long[i]
   var to:=(here+before)*.5
   to=to.lerp(here,u*2) if u<.5 else here.lerp((here+after)*.5,u*2-1)
-  var carried:=i>=STANDS # as long as she lies and kneels she only grows
+  var carried:=i>=(STANDS if who=="vega" else NYX_STANDS) # as long as she lies and kneels she only grows
   paint.set_shader_parameter("sway",Vector2(clampf((to.x-here.x)/here.y,-.05,.05) if carried else 0.0,clampf(to.y/here.y,.955,1.045)))
   return true
  return stand(now,0)
@@ -409,6 +416,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   dt=0
  last=now
  paint.set_shader_parameter("lain",0.0)
+ paint.set_shader_parameter("pure",0.0)
  if fall>=0:
   if rising and rise(now):
    paint.set_shader_parameter("burn",0.0)
