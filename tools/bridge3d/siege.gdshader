@@ -16,6 +16,12 @@ void vertex() {
  cut = INSTANCE_CUSTOM;
  tint = COLOR;
  foot = abs(normalize(MODEL_MATRIX[2].xyz).y) > 0.9 ? 9.0 : (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+ if (plasma > 0.5 && cut.x < 0.0 && (cut.y > 8.5 && cut.y < 9.5 || cut.y > 6.5 && cut.y < 7.5 || cut.y > 7.5 && cut.y < 8.5 && cut.z > 0.5)) {
+  // Plasma faces the lens: a little nearer on the same line of sight, so the road never saws a straight piece off it.
+  vec4 seen = VIEW_MATRIX * MODEL_MATRIX * vec4(VERTEX, 1.0);
+  POSITION = PROJECTION_MATRIX * vec4(seen.xyz * 0.93, 1.0);
+  foot = 9.0;
+ } else POSITION = PROJECTION_MATRIX * VIEW_MATRIX * MODEL_MATRIX * vec4(VERTEX, 1.0);
 }
 float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float mist(vec2 p) {
@@ -117,35 +123,42 @@ void fragment() {
    ALPHA = burnt * mix(0.72, 1.0, glow) * (1.0 - smoothstep(1.9, 2.8, cut.z)) * tint.a;
   } else if (plasma > 0.5 && cut.y > 8.5 && cut.y < 9.5) {
    // The great beam: one stream, narrow at the visor and broad where it bites, tongues of fire run down both sides.
-   float metres_ = UV.y * cut.z;
-   p.x /= mix(0.40, 1.0, pow(UV.y, 0.8));
+   // cut.z: length in widths / 2.4. cut.w: how far one side reaches the road before the other.
+   float along = UV.y * cut.z;
+   float down = (1.0 - UV.y) * cut.z * 4.8 - abs(cut.w) - 0.2 + p.x * cut.w; // to the road, in half widths
+   float neck = 1.0 - smoothstep(0.3, 2.4, along * 4.8);
+   float flare = 1.0 - smoothstep(0.0, 1.3, down);
+   p.x /= mix(0.40, 1.0, pow(UV.y, 0.8)) * (1.0 + 0.21 * flare * flare);
    float side = p.x < 0.0 ? 3.0 : 11.0;
-   float lick = mist(vec2(side, metres_ * 4.2 - clock * 13.0)) - 0.5;
-   float fine = mist(vec2(side + 5.0, metres_ * 11.0 - clock * 21.0)) - 0.5;
+   float lick = mist(vec2(side, along * 4.2 - clock * 13.0)) - 0.5;
+   float fine = mist(vec2(side + 5.0, along * 11.0 - clock * 21.0)) - 0.5;
    float in_it = 0.80 - abs(p.x) - lick * 0.34 - fine * 0.12;
-   float inner = 0.80 - abs(p.x) - (mist(vec2(p.x * 2.2 + 7.0, metres_ * 5.0 - clock * 17.0)) - 0.5) * 0.30;
-   // The foot: round and torn into tongues, never a straight cut.
-   float rest = (1.0 - UV.y) * cut.z * 4.8 - p.x * p.x * 0.95 - 0.44 + (mist(vec2(p.x * 3.4 + 20.0, clock * 9.0)) - 0.5) * 0.75;
-   in_it = min(in_it, rest * 0.55);
-   inner = min(inner, rest * 0.50);
+   float inner = 0.80 - abs(p.x) - (mist(vec2(p.x * 2.2 + 7.0, along * 5.0 - clock * 17.0)) - 0.5) * 0.30;
    float w = max(fwidth(in_it), 0.006), v = max(fwidth(inner), 0.006);
+   float deep = in_it + neck * 0.5; // it leaves him white-hot, without an edge inside his star
+   inner += neck * 0.5;
    vec3 c = vec3(0.22, 0.02, 0.05);
-   c = mix(c, vec3(0.90, 0.10, 0.04), smoothstep(0.055 - w, 0.055 + w, in_it));
-   c = mix(c, vec3(1.0, 0.42, 0.08), smoothstep(0.19 - w, 0.19 + w, in_it));
-   c = mix(c, vec3(1.0, 0.74, 0.28), smoothstep(0.33 - v, 0.33 + v, inner) * smoothstep(0.19, 0.22, in_it));
-   c = mix(c, vec3(1.0, 0.97, 0.87), smoothstep(0.47 - v, 0.47 + v, inner) * smoothstep(0.19, 0.22, in_it));
+   c = mix(c, vec3(0.90, 0.10, 0.04), smoothstep(0.055 - w, 0.055 + w, deep));
+   c = mix(c, vec3(1.0, 0.42, 0.08), smoothstep(0.19 - w, 0.19 + w, deep + flare * 0.25)); // and it runs into its splash without one
+   c = mix(c, vec3(1.0, 0.74, 0.28), smoothstep(0.33 - v, 0.33 + v, inner) * smoothstep(0.19, 0.22, deep));
+   c = mix(c, vec3(1.0, 0.97, 0.87), smoothstep(0.47 - v, 0.47 + v, inner + flare * 0.1) * smoothstep(0.19, 0.22, deep));
+   float r = max(fwidth(down), 0.01);
    ALBEDO = c;
-   ALPHA = smoothstep(-w, w, in_it) * tint.a;
+   ALPHA = smoothstep(-w, w, in_it) * smoothstep(-r, r, down) * tint.a;
   } else if (plasma > 0.5 && cut.y > 6.5 && cut.y < 7.5) {
    // Gathered power, and the splash where it bites: a star of plasma, another picture fourteen times a second. cut.z: how wild.
-   float beat = floor(clock * 14.0);
+   // cut.w: 1 lies on the road, a crown that opens upward.
+   float beat = floor(clock * (cut.w > 0.5 ? 14.0 : 11.0));
+   if (cut.w > 0.5 && p.y > 0.0) p.y *= 2.4;
+   d = length(p);
    vec2 way = d > 0.0001 ? p / d : vec2(0.0, 1.0);
    float spike = mist(way * 3.1 + vec2(beat * 3.7, beat * 1.9)) * 0.55 + mist(way * 7.0 - vec2(beat * 2.3, beat * 5.1)) * 0.45;
    float edge = mix(0.50, 0.34 + 0.62 * spike * spike * 1.9, mix(0.55, 1.0, cut.z));
-   float r = d / max(edge, 0.05);
+   float r = d / clamp(edge, 0.05, 0.96);
    float w = max(fwidth(r), 0.01);
    vec3 c = vec3(0.22, 0.02, 0.05);
-   c = mix(c, vec3(0.90, 0.10, 0.04), 1.0 - smoothstep(0.90 - w, 0.90 + w, r));
+   float line = cut.w > 0.5 ? 0.94 : 0.90;
+   c = mix(c, vec3(0.90, 0.10, 0.04), 1.0 - smoothstep(line - w, line + w, r));
    c = mix(c, vec3(1.0, 0.42, 0.08), 1.0 - smoothstep(0.76 - w, 0.76 + w, r));
    c = mix(c, vec3(1.0, 0.74, 0.28), 1.0 - smoothstep(0.60 - w, 0.60 + w, r));
    c = mix(c, vec3(1.0, 0.97, 0.87), 1.0 - smoothstep(0.44 - w, 0.44 + w, r));
@@ -153,13 +166,15 @@ void fragment() {
    ALPHA = (1.0 - smoothstep(1.0 - w, 1.0 + w, r)) * tint.a;
   } else if (plasma > 0.5 && cut.y > 7.5 && cut.y < 8.5 && cut.z > 0.5) {
    // A drop of plasma, its head leading, with the same steps.
-   float body = 0.92 * pow(1.0 - UV.y, 0.9) * smoothstep(0.0, 0.16, UV.y) - abs(p.x);
+   float body = 0.92 * pow(1.0 - UV.y, 0.9) * smoothstep(0.0, 0.16, UV.y) * smoothstep(0.0, 0.7, tint.a) - abs(p.x); // it grows and shrinks, it never fades
    float w = max(fwidth(body), 0.01);
-   vec3 c = vec3(0.92, 0.14, 0.04); // too thin for an ink edge: it would only look brown
-   c = mix(c, vec3(1.0, 0.42, 0.08), smoothstep(0.13 - w, 0.13 + w, body));
-   c = mix(c, vec3(1.0, 0.90, 0.60), smoothstep(0.36 - w, 0.36 + w, body));
+   float ink = 0.11 * smoothstep(0.09, 0.03, w); // too thin for an ink edge: it would only look brown
+   vec3 c = mix(vec3(0.92, 0.14, 0.04), vec3(0.22, 0.02, 0.05), step(0.001, ink));
+   c = mix(c, vec3(0.92, 0.14, 0.04), smoothstep(ink - w, ink + w, body));
+   c = mix(c, vec3(1.0, 0.42, 0.08), smoothstep(ink + 0.10 - w, ink + 0.10 + w, body));
+   c = mix(c, vec3(1.0, 0.90, 0.60), smoothstep(ink + 0.28 - w, ink + 0.28 + w, body));
    ALBEDO = c;
-   ALPHA = smoothstep(-w, w, body) * step(0.35, tint.a);
+   ALPHA = smoothstep(-w, w, body);
   } else if (cel > 0.5 && cut.y > 8.5 && cut.y < 9.5) {
    // The great beam, drawn by hand (tools/art/power_sheet.py): eight pictures.
    p.x /= mix(mix(0.42, 1.0, cut.w), 1.0, UV.y);

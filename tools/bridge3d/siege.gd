@@ -317,6 +317,7 @@ func sync(b:Battle,spot:Callable,titan,grown:float):
    "twins": twins(b,spot,titan,grown)
  if b.artillery(): single(b,spot,titan,grown)
  for guest in guests: guest.call(b,spot)
+ if plasma: thinning(b)
  scorch(b)
  cinders(b)
  # Far blasts first, so the near ones cover them.
@@ -450,10 +451,10 @@ func sweep(b:Battle,eye:Vector3,grown:float):
   lay(Vector3(at,0,middle.z),5,(low-top)*(1.2 if not cycle.keen else 1.0),Color(-1,3,0,0),Color(1,.40,.10,.55*(1-smoothstep(.3,1.0,age))),.07)
   blast(Vector3(at,0,spot.z+.8),5.6+1.0*sin(k*2.4),age*1.15,k%2==1,k%3!=0)
  # The unleash: far too wide for a moment, then a thick shaking column.
- var surge:=1.0+.9*exp(-since*8.0)
+ var surge:=1.0+(.9 if not plasma else .30)*exp(-since*8.0)
  var shake:=1.0+.10*sin(b.time*61)+.06*sin(b.time*97)
  var wide:=grown*2.3*surge*shake
- place_beam(eye,hit+Vector3(0,0,1.2),wide*1.05,Color(1,1,1,1))
+ if not plasma: place_beam(eye,hit+Vector3(0,0,1.2),wide*1.05,Color(1,1,1,1))
  shine(eye,hit,11.0,2.6*minf(surge,1.5))
  burn(hit,7.0,1.6)
  spill(eye.lerp(hit,.30),hit,24,.80*minf(surge,1.3))
@@ -468,10 +469,9 @@ func sweep(b:Battle,eye:Vector3,grown:float):
    var way:=Vector2.from_angle(k*TAU/20)
    needle(eye+Vector3(way.x,way.y*.8,.3)*grown*(1.5+10*sqrt(out)),way,grown*.5,grown*3.2,Color(1,.40,.20,1-out))
  if plasma:
-  # It bites: a splash of plasma low over the road, as broad as the beam, and warm light around it.
   lay(hit+Vector3(0,0,.3),11,7,Color(-1,3,0,0),Color(1,.46,.14,.7),.09)
-  var bite:=minf(wide*1.15,4.2) # a little broader than the beam, never a wall in front of her
-  stand(hit+UP*bite*.22+Vector3(0,0,1.3),bite*2.3,bite*.95,0,Color(-1,7,.7,0),Color.WHITE)
+  stroke(eye,hit,wide*1.05,1.0)
+  ended=[[eye,hit,wide*1.05,b.time]]
  else:
   stand(hit+UP*.9,10,10,0,Color(-1,3,0,0),Color(1,.50,.18,.95))
   stand(hit+UP*.6,4.4,4.4,0,Color(-1,3,0,0),Color(1,.97,.86,1))
@@ -487,10 +487,10 @@ func sweep(b:Battle,eye:Vector3,grown:float):
 func gather(b:Battle,eye:Vector3,grown:float,f:float,gone:float,left:float):
  var hush:=1-smoothstep(.10,.20,left) # the held breath before the blow
  var full:=f*f*(1-.75*hush)
- var throb:=1+.14*sin(gone*lerpf(9,46,f))
+ var throb:=1+(.14*sin(gone*lerpf(9,46,f)) if not plasma else 0.0)
  for k in 34 if not plasma else 22:
   var pace:=lerpf(.7,2.1,f)
-  var life:=fposmod(gone*pace+k*.61803,1.0)
+  var life:=fposmod(gone*pace+k*(.61803 if not plasma else .75488),1.0) # plasma: from every side at once, not in a spiral
   var way:=Vector2.from_angle(k*2.39996)
   var far:=grown*(8.5+4.0*absf(sin(k*7.3)))*pow(1-life,1.6)
   var at:=eye+Vector3(way.x*far,way.y*far*.75,.4)
@@ -509,8 +509,8 @@ func gather(b:Battle,eye:Vector3,grown:float,f:float,gone:float,left:float):
  if plasma:
   # The star in his visor swells with every pulse of the sound instead of rings round him.
   var swell:=0.0
-  for beat in PULSES: if beat>=left and beat-left<.22: swell=maxf(swell,1-(beat-left)/.22)
-  glow*=1+.45*swell
+  for beat in PULSES: if beat>=left and beat-left<.22: swell=maxf(swell,sin(PI*sqrt((beat-left)/.22)))
+  glow*=1+.30*swell
  if not plasma: stand(eye,glow*.10,glow*2.6*(1-hush),PI*.5,Color(-1,3,0,0),Color(1,.75,.65,f))
  stand(eye,glow*(1.0 if not plasma else .95),glow*(1.0 if not plasma else .95),0,Color(-1,7,.35+.65*f,0),Color(1,1,1,smoothstep(0,.12,f)))
  burn(Vector3(eye.x,0,eye.z+5),6+6*f,.9*full)
@@ -520,14 +520,31 @@ const PULSES:=[1.95,1.55,1.2,.92,.70,.52,.38]
 # A thin bright dart, its head leading the way it flies in the picture.
 func needle(at:Vector3,way:Vector2,wide:float,long:float,tint:Color,drop:=true): # drop: one of his laser's, not of the sword
  stand(at,wide,long,way.angle()-PI*.5,Color(-1,8,1.0 if drop else 0.0,0),tint)
+# One stroke of plasma: the splash on the road, over it the beam that ends open inside it. Seen from the lens it
+# ends level with the road, whatever slant it comes in at.
+func stroke(from:Vector3,to:Vector3,wide:float,splash:float):
+ if wide<=.02: return
+ var way:=(from-to).normalized()
+ var right:=(from-to).cross(LENS).normalized()
+ var slant:=clampf(right.dot(UP)/maxf(way.dot(UP),.05),-1.6,1.6)
+ if splash>0: stand(to+UP*wide*splash*.08,wide*1.95*splash,wide*.95*splash,0,Color(-1,7,.35,1),Color.WHITE)
+ var low_end:=to-way*(absf(slant)+.2)*wide*.5
+ place(Basis(right*wide,from-low_end,LENS),(from+low_end)*.5,Color(-1,9,from.distance_to(low_end)/(wide*2.4),slant),Color.WHITE)
+# A beam that has just ended thins out instead of vanishing: from, to, width, when.
+var ended:=[]
+const THIN:=.17
+func thinning(b:Battle):
+ for l in ended:
+  var age:float=b.time-l[3]
+  if age<=0 or age>THIN: continue
+  var left:=1-age/THIN
+  stand(l[0],l[2]*1.2*left,l[2]*1.2*left,0,Color(-1,7,1,0),Color.WHITE)
+  stroke(l[0],l[1],l[2]*left*left,1+.5*(1-left))
+ ended=ended.filter(func(l): return b.time>=l[3] and b.time-l[3]<=THIN)
 func place_beam(from:Vector3,to:Vector3,wide:float,tint:Color):
  var along:=from-to
  # The drawn one carries its coils and licks outside the beam, so it is wider.
  if cel: wide*=1.25
- if plasma:
-  # A broad beam that comes in at a slant would dip into the road with one corner and be cut off straight.
-  to.y+=absf(along.cross(LENS).normalized().y)*wide*.42
-  along=from-to
  var tiles:=maxf(1.0,roundf(along.length()/(wide*2.4)))
  place(Basis(along.cross(LENS).normalized()*wide,along,LENS),(from+to)*.5,Color(-1,9,tiles,0.0 if wide>4 else 1.0),tint)
 # The strip the last beam cut: middle, depth, how far it got, when.
@@ -576,7 +593,8 @@ func twins(b:Battle,spot:Callable,titan,grown:float):
     needle(arm+Vector3(way.x*far,way.y*far*.8,.5),-way,grown*.20,grown*1.3*(1-life*.6),Color(1,lerpf(.3,.65,life),.2,smoothstep(0,.25,life)*smoothstep(0,.15,f)))
    stand(arm+Vector3(0,0,.5),ball,ball,0,Color(-1,7,0,0),Color(1,1,1,smoothstep(0,.12,f)))
    # A thread of light finds the spot just before the blow.
-   if left<.35: place_beam(arm,land+UP*.1,.16*grown,Color(1,1,1,.5+.5*sin(left*90)))
+   if left<.35 and plasma: stroke(arm,land+UP*.1,.10*grown*smoothstep(.35,.22,left)*(1+.5*sin(left*60)),1.6)
+   elif left<.35: place_beam(arm,land+UP*.1,.16*grown,Color(1,1,1,.5+.5*sin(left*90)))
    continue
   var ending:=smoothstep(0,.22,left)
   path(land,clear,maxf(.02,ending),1.0)
@@ -590,13 +608,13 @@ func twins(b:Battle,spot:Callable,titan,grown:float):
     break
   if last.x==INF or last.distance_to(land)>STEP:
    trail.append([land,b.time,i])
-  var thick:=grown*.36*(1+1.2*exp(-since*10))*(1+.10*sin(b.time*67+i))*ending
-  place_beam(arm,land+Vector3(0,.1,.35),thick,Color.WHITE)
+  var thick:=grown*.36*(1+(1.2 if not plasma else .35)*exp(-since*10))*(1+.10*sin(b.time*67+i))*ending
+  if not plasma: place_beam(arm,land+Vector3(0,.1,.35),thick,Color.WHITE)
   var ball:=grown*(.80+.9*exp(-since*9))*ending
   stand(arm+Vector3(0,0,.5),ball,ball,0,Color(-1,7,0,0),Color.WHITE)
   if plasma:
    lay(land,3.6,2.6,Color(-1,3,0,0),Color(1,.46,.14,.7*ending),.09)
-   stand(land+UP*.34+Vector3(0,0,.38),2.9*ending,1.5*ending,0,Color(-1,7,.7,0),Color.WHITE)
+   stroke(arm+Vector3(0,0,.5),land+Vector3(0,.1,.2),thick*1.25,1.0)
   else:
    stand(land+UP*.5,3.0,3.0,0,Color(-1,3,0,0),Color(1,.55,.2,.95*ending))
    stand(land+UP*.4,1.3,1.3,0,Color(-1,3,0,0),Color(1,.97,.88,ending))
