@@ -58,3 +58,4 @@ Only the ideas, nothing of their look. Nothing is built before he picks.
 - **THE PRIZE ON THE BARREL.** A weapon stands in plain sight on a rolling barrel with a big number. Shoot it open in time and the whole squad carries that weapon for a while. Too slow, and the barrel rolls over your front row. You see what you can win and what it costs before you decide.
 - Small: when the squad grows, all of it lights up pale blue for a blink, old and new ones together.
 - January 1, 9:03 AM (me, while building 187): **hear her getting up.** A short breath, her boot set down, the cannon's clank when she takes it and when it lands on her shoulder. Today it is silent except for the music.
+- January 1, 9:24 AM (from Muse's note 905): **whoever is in a hurry may move at once.** If the player touches the screen while she gets up after a Continue, she skips the last third (lifting the cannon) and runs off with it. Nobody waits, whoever watches sees all of it.
