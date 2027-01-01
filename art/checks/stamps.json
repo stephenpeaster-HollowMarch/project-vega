@@ -863,5 +863,23 @@
   ],
   "file": "thresher.jpg",
   "at": "2027-01-01 12:06"
+ },
+ "c54444ba312179b85aa9644d7217b84090e10e14c9dae0fae144c62607596dfd": {
+  "game": "Boss 1: the drawn laser beside today's (133, number 7)",
+  "art": "nothing new drawn: beam, star, splash and drops are calculated by code (tools/bridge3d/siege.gdshader, placed by tools/bridge3d/siege.gd, switch plasma); these parts of the shader read no picture file. Look: star, drops, beam and splash now look like one drawn family: flat steps, orange rim, ink edge, fitting to the inked heroine and to the boss. The drops are a little harder and more angular than the rest, but they no longer look like stickers.",
+  "small": [
+   "66 to 70: Right side of the foot: red band and ink line end in cuts instead of running into the splash. 5 pictures, under the red tint and partly behind soldiers. Unchanged.",
+   "33 to 34: The drops do not finish their flight, they vanish from one picture to the next. The star shrinks at the same moment, so it reads as the end of the charging, but it is a small jump.",
+   "1, 2, 34, 110, 111: Drops that appear or vanish are thin, broken, dotted red and black lines. 1 or 2 pictures each time.",
+   "5 to 14: Drops overlap in a bunch on one side of the head. The spread is better than before but not fully even: in 10 to 14 most are on the left, in 19 to 22 and 31 to 33 most are on the right. Much the same arrangement comes back after 12 or 13 pictures (15 and 28, 19 and 31).",
+   "2 to 33: The big drops still have angular heads, more like crystals than drops.",
+   "51 to 73: Loose orange and red flecks in the cream at knee height. Unchanged.",
+   "72 to 75: Lower edge of the beam almost straight. 4 pictures. Unchanged.",
+   "73 to 75: Orange light on soldiers and heroine goes out while the beam is still bright. 3 pictures. Unchanged.",
+   "207 to 208: Blunt left tips with a hair-thin line at both arm splashes. 2 pictures. Unchanged.",
+   "38 to 42: Golden crate cut by the beam (known and left)."
+  ],
+  "file": "boss1_laser.mp4",
+  "at": "2027-01-01 14:04"
  }
 }
