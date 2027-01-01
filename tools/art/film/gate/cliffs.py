@@ -15,10 +15,11 @@ c=(x-(1-a[...,None])*np.float32([0,255,0]))/np.maximum(a[...,None],.05)
 edge=cv2.dilate((a<.97).astype(np.uint8),np.ones((7,7),np.uint8))>0; lim=np.maximum(c[...,2],c[...,0])*1.04+4; c[...,1]=np.where(edge,np.minimum(c[...,1],lim),c[...,1]); c=c.clip(0,255)
 # The strip of water belongs to the sea of the game: only the foam and the dark water right at the stone stay, the rest
 # runs out to nothing and takes the colour of that sea. No green of the ground is left in it.
-h,w=a.shape; B,G,R=c[...,0],c[...,1],c[...,2]; gy,gx=np.mgrid[0:h,0:w]; yy=gy/h; side=np.abs((gx/w-.178548)/.642906-.5); low=((yy>.70)&(side>.33)).astype(np.float32)
-foam=np.clip((np.minimum(R,np.minimum(G,B))-150)/60,0,1)*np.clip((B-R+14)/10,0,1)
+h,w=a.shape; B,G,R=c[...,0],c[...,1],c[...,2]; gy,gx=np.mgrid[0:h,0:w]; yy=gy/h; side=np.abs((gx/w-.178548)/.642906-.5); low=((yy>.70)&(side>.285)).astype(np.float32)
+least=np.minimum(R,np.minimum(G,B)); shade=((side>.385)&(gx>w/2)).astype(np.float32) # the cliff at the right lies in the shade, its foam is blue gray
+foam=np.clip((least-150+45*shade)/(60-12*shade),0,1)*np.clip((B-R+14)/10,0,1)
 # The sea is turquoise: far more green and blue than red. The stone in the shade is only a little bluish.
-blue=((G-R>20)&(B-R>24)&(a>.02)).astype(np.uint8); blue=cv2.morphologyEx(blue,cv2.MORPH_OPEN,np.ones((3,3),np.uint8)); rim=((a<.93)&(a>.01)&(yy>.735)).astype(np.uint8)
+blue=((G-R>32)&(B-R>36)&(a>.02)).astype(np.uint8); blue=cv2.morphologyEx(blue,cv2.MORPH_OPEN,np.ones((3,3),np.uint8)); rim=((a<.93)&(a>.01)&(yy>.735)).astype(np.uint8)
 wetly=cv2.morphologyEx(((blue+rim+(foam>.35))>0).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)); n,lab,st,_=cv2.connectedComponentsWithStats(wetly)
 wetly=np.isin(lab,[k for k in range(1,n) if st[k,4]>260]).astype(np.float32)*low; water=cv2.GaussianBlur(wetly,(0,0),1.1)*low
 stone=((wetly<.5)&(a>.6)).astype(np.uint8); n,lab,st,_=cv2.connectedComponentsWithStats(stone); stone=np.isin(lab,[k for k in range(1,n) if st[k,4]>500]).astype(np.uint8)
@@ -32,5 +33,8 @@ for s in (2,6,20):
     w=cv2.GaussianBlur(m,(0,0),s); v=cv2.GaussianBlur(k,(0,0),s)/np.maximum(w,1e-4)[...,None]; q=np.clip(w*30,0,1)*left; fill+=v*q[...,None]; left-=q
 rgb=np.where(al[...,None]>.02,pm/np.maximum(al,.02)[...,None],fill); rgb=rgb*al[...,None]+fill*(1-al[...,None])
 al[al<.03]=0
+n,lab,st,_=cv2.connectedComponentsWithStats((al>.12).astype(np.uint8)) # no lonely speck stays in the sea
+for k in range(1,n):
+    if st[k,4]<420 and st[k,1]>H*.69 and rgb[lab==k].min(1).mean()<165: al[lab==k]=0
 cv2.imwrite('tools/bridge3d/gate.png',np.dstack([rgb,al*255]).clip(0,255).astype(np.uint8),[cv2.IMWRITE_PNG_COMPRESSION,9]); print(W,H)
 sea=np.full((H,W,3),(190,140,40),np.float32); cv2.imwrite(sys.argv[1],(rgb*al[...,None]+sea*(1-al[...,None])).clip(0,255).astype(np.uint8)) if len(sys.argv)>1 else None

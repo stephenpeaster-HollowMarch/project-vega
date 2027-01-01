@@ -96,9 +96,13 @@ void vertex() {
  VERTEX += vec3(0.0, sin(TILT), cos(TILT)) * 0.12;
 #ifdef ONLY_DEPTH
  if (shade > 0.5) VERTEX = vec3(0.0);
- POSITION = PROJECTION_MATRIX * VIEW_MATRIX * MODEL_MATRIX * vec4(VERTEX, 1.0);
- vec4 foot_at = PROJECTION_MATRIX * VIEW_MATRIX * MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0);
- POSITION.z = mix(POSITION.z, foot_at.z / foot_at.w * POSITION.w, upright);
+ // As deep as an upright wall through the feet, seen along the same line of sight: the
+ // glass of a gate is such a wall too, so it is before the whole body or behind it.
+ vec3 body_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, eye = CAMERA_POSITION_WORLD;
+ vec3 wall_at = eye + (body_at - eye) * ((MODEL_MATRIX[3].z + 0.06 - eye.z) / (body_at.z - eye.z));
+ vec4 deep_at = PROJECTION_MATRIX * VIEW_MATRIX * vec4(wall_at, 1.0);
+ POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(body_at, 1.0);
+ POSITION.z = mix(POSITION.z, deep_at.z / deep_at.w * POSITION.w, upright);
 #endif
  haze = friendly ? 0.0 : 0.34 * smoothstep(20.0, 130.0, -MODEL_MATRIX[3].z);
  light = (friendly ? 0.86 : 1.06) + 0.2 * seed;

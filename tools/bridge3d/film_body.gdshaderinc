@@ -32,11 +32,14 @@ void vertex() {
  lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);
  hue = cast;
 #ifdef ONLY_DEPTH
- // All of her stands as deep as her feet, so the glass of a gate passes her in one piece.
  if (shade > 0.5) VERTEX = vec3(0.0);
- POSITION = PROJECTION_MATRIX * VIEW_MATRIX * MODEL_MATRIX * vec4(VERTEX, 1.0);
- vec4 foot_at = PROJECTION_MATRIX * VIEW_MATRIX * MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0);
- POSITION.z = foot_at.z / foot_at.w * POSITION.w;
+ // As deep as an upright wall through the feet, seen along the same line of sight: the
+ // glass of a gate is such a wall too, so it is before the whole body or behind it.
+ vec3 body_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, eye = CAMERA_POSITION_WORLD;
+ vec3 wall_at = eye + (body_at - eye) * ((MODEL_MATRIX[3].z + 0.06 - eye.z) / (body_at.z - eye.z));
+ vec4 deep_at = PROJECTION_MATRIX * VIEW_MATRIX * vec4(wall_at, 1.0);
+ POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(body_at, 1.0);
+ POSITION.z = deep_at.z / deep_at.w * POSITION.w;
 #endif
 }
 vec4 braid(vec2 p, vec2 gx, vec2 gy) {
