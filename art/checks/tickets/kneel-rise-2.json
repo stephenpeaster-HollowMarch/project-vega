@@ -1,0 +1,64 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "film",
+ "method": "filmed between two generated drawings, the whole reference sheet attached",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/kneel.jpg",
+   "take": "this exact pose at its moment",
+   "ignore": "nothing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/rise-end.jpg",
+   "take": "this exact pose at its moment",
+   "ignore": "nothing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase2.jpg",
+   "take": "his whole design from every side",
+   "ignore": "the layout and the writing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "the arm at the right side of the picture",
+   "ignore": "the gray background, the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "changes with the movement",
+   "in_front": "nothing",
+   "behind": "green, his legs"
+  },
+  {
+   "thing": "cannon",
+   "carried_by": "the end of the left forearm (right in the picture)",
+   "touches": "the round red collar",
+   "points": "down to the left side of the picture",
+   "in_front": "nothing",
+   "behind": "his belly and thighs"
+  },
+  {
+   "thing": "clamp",
+   "carried_by": "the left forearm, between pod and collar",
+   "touches": "the red forearm all round",
+   "points": "its round plate faces us",
+   "in_front": "nothing",
+   "behind": "the red forearm"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "4 seconds, square 1:1, 24 frames per second. @Image1 is the exact opening picture and the definitive reference for the robot's design. @Image2 is the exact closing picture. @Image3 is the full character reference sheet of the robot: the same single robot from all sides with close-ups. Take the design from it, never its layout. The writing on it is only a label, and the shield on it belongs to another state of the robot: here he carries none. @Image4 shows the same robot from the front, for the arm at the right side of the picture: forearm, dark steel clamp with its round flat gray plate, collar, cannon. Strictly preserve the face, the horns, the crimson armor, the build, both legs, both arms, the plasma sword, the cannon, the clamp, the line art and the color scheme. Full-screen footage from the very first frame. Do not show the reference pictures, concept art or a collage.\n\n(Video Concept) A beaten giant war robot kneels on one knee, exhausted, then gets up with all his weight and stands ready to fight again. It opens exactly as @Image1 and ends exactly as @Image2.\n\n(Character) Crimson red war robot with two curved golden horns, two short red fins no taller than the gem beside the head, a small dark emerald gem on the forehead, glowing orange eyes, three yellow chevrons on the chest. TWO COMPLETE LEGS at all times, each with thigh, knee, gold V under the knee, red armored lower leg, ankle and a whole foot with three gray toes. His sword arm is on the LEFT side of the picture: shoulder plate with one golden spike, upper arm, round red collar, torn metal stump with hanging wires, and out of the stump grows one broad straight plasma sword, white-hot core and orange-red edge, no hand. His cannon arm is on the RIGHT side of the picture: the red forearm lies across the front of his body, around it the dark steel clamp with its round flat gray plate facing us, at its end the round red collar and the brown cannon with its ring of barrels, pointing to the lower left of the picture. He carries no shield.\n\n(Background and Lighting) One flat pure green background, nothing else: no floor, no shadow, no dust, no smoke, no sparks, no lightning. Bright even light from the upper left. No typography.\n\n(Camera Work and Animation) One continuous shot. The figure is cut out for a game, so the camera stays locked: no zoom, no pan, no cut. All movement comes from his body. Hand-drawn 2D anime, cel shading, bold ink outlines, every drawing sharp and complete, with crisp edges on the sword too, and nothing but green behind the sword. The rising is one flowing movement at an even speed, with no jump and no pause.\n\n(0-1 seconds) Exactly the opening picture @Image1: down on the knee at the left side of the picture, its whole lower leg and foot lie on the ground to the left, the foot at the right side stands flat. He leans on the sword, whose point is in the ground. He breathes heavily, his shoulders sink and lift. The camera stays locked.\n\n(1-1.7 seconds) He breathes once more, his head comes up and his eyes flare orange. He shifts his weight onto the standing leg at the right side. The sword arm at the left lifts the sword out of the ground. The camera stays locked.\n\n(1.7-2.5 seconds) The leg at the right straightens and lifts his whole body. The knee at the left rises from the ground, its complete red lower leg comes forward from behind him, and the whole foot with three gray toes is planted flat on the ground at the left, legs apart. The camera stays locked.\n\n(2.5-3.2 seconds) Both legs straighten, his chest and head rise to full height, the cannon arm turns down with his chest until the cannon points to the lower left, the sword swings out to the left. The camera stays locked.\n\n(3.2-4 seconds) The film ends in the closing picture @Image2: upright, both whole feet flat on the ground, the sword at the left pointing to the lower left. He holds this pose, only his chest breathes. The camera stays locked.\n\n(Must Stay the Same) Both legs are complete in every frame, from the hip to the toes, two legs, never one and never three. The foot at the right side of the picture never leaves its place. Forearm, clamp and cannon move only as one solid piece together with his chest. The sword always grows out of the torn stump and keeps its length. He keeps the same size the whole time.\n\n(Music and Sound) Sound effects: none. Music: none. Voices: none.\n\n(Prohibited) Turning the robot into another one, a second robot, simplifying the armor, a shield, a missing leg, a missing foot, a leg that ends at the knee, a third leg, extra arms, hands, a second sword, a sword that grows, shrinks or bends, parts that vanish or multiply, sliding feet, tall fins like extra horns, a trail of light, motion blur. Text, subtitles, logos, watermarks, photorealism, 3D render look."
+}
