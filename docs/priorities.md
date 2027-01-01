@@ -36,14 +36,14 @@ NEXT, before 5, his wishes of this afternoon:
        [x] Cabinet: joystick, gear and settings, glass, arcade sound (160 to 163), live 5:16 PM.
        [x] Trap: clear losses, red edges (167), live 5:16 PM, camera shake 5:31 PM.
        [x] Soldiers run to her before they stand in the squad, as many as the pack says (164, 165), live 5:31 PM.
-       [x] **The cliffs beside the tunnel** (166) and **the light of the reward gate** (169): "Yes, both live", 9:49 PM.
+       [x] **The cliffs beside the tunnel** (166) and **the light of the reward gate** (169): live 10:01 PM.
        [ ] **Boss 1 after his shield breaks: harder, and the way into the QTE** (168): more and faster melee, less damage while he
            cannot attack, three or more shield charges first, each harder to dodge, the last one impossible and that is the QTE.
            Failed: 10 to 20 seconds of fighting and charges, then the next chance. THE QTE ITSELF STAYS.
            With 170: after a won QTE he is knocked back and kneels like at the end of the film, then melee hard and fast. The sweep
            from left to right: sharp (he looked blurred) and fluid.
            With 174: his melee snappy and lethal, his huge laser much harder to dodge.
-       [x] **Level or boss music goes on in every film and in the QTE** (171), softer while somebody speaks.
+       [x] **Level or boss music goes on in every film and in the QTE** (171), live 10:01 PM.
        [ ] **The world around the gate is alive** (178, after boss 1): water moves, clouds drift, smoke and mist in the far hills. Nothing
            stretched, copied or of visibly mixed sharpness; newly drawn, clean, complete. He sees it first.
        [x] BULLET BELLES on the score screens (172), live 5:40 PM.
