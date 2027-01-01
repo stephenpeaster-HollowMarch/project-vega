@@ -359,6 +359,13 @@ func due_picture(b)->float:
  var frame:float=strikes-c.ticks_left if warn else strikes+since*60
  return frame if frame<length(keys) else -1.0
 
+# How he stands at the end of the film in which he gets up. From there he drops into his fighting stance with a short hop.
+const UPRIGHT:={"hips":Vector3(0,.03,0),"yaw":0.0,"lean":1.0,"roll":0.0,"twist":0.0,"bow":3.0,"tilt":0.0,"look":0.0,"nod":6.0,
+ "left":Vector3(.02,0,.02),"right":Vector3(-.03,0,0),"left_up":0.0,"right_up":0.0,"left_yaw":12.0,"right_yaw":-12.0,
+ "arm":Vector3(-.66,-.72,.16),"fore":Vector3(-.40,-.84,.36),"gun_arm":Vector3(.62,-.70,.34),"gun_fore":Vector3(-.74,-.36,.57)}
+const DROPS:=.42
+var dropping:=0.0
+
 # He stands: weight from leg to leg, breath in the chest, the blade never quite still, his eyes on her.
 func standing(t:float,her:Vector3)->Dictionary:
  var breath:=sin(t*1.9)
@@ -416,6 +423,12 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
   been.clear()
   shown_at=-1
   blend=1.0
+  if frame<0:
+   # Straight out of the film: its last pose first.
+   pose_was=UPRIGHT
+   pose_now=UPRIGHT
+   blend=0.0
+   dropping=DROPS
   for side in stood:
    stood[side]=parent.position
    goes[side]=1.0
@@ -426,7 +439,8 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  if starts and not pose_now.is_empty():
   pose_was=pose_now
   blend=0.0
- blend=minf(1,blend+dt/MIX)
+ blend=minf(1,blend+dt/(DROPS if dropping>0 else MIX))
+ if frame>=0 or blend>=1: dropping=0
  var still:=standing(b.time,her)
  var steps:float=maxf(stride.Left.y,stride.Right.y)
  var lean:float=(stride.Left.y-stride.Right.y)
@@ -435,6 +449,11 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  still.tilt-=10.0*lean
  still.twist+=22.0*lean
  digs=kind=="chop" and frame>strikes-4 and frame<strikes+26
+ if dropping>0:
+  # one foot after the other goes out to the side, his weight comes down on them
+  still.left_up=.10*sin(PI*clampf(blend/.6,0,1))
+  still.right_up=.10*sin(PI*clampf((blend-.4)/.6,0,1))
+  still.hips.y-=.10*sin(PI*clampf((blend-.55)/.45,0,1))
  var swift:bool=frame>=0 and absf(frame-strikes)<16
  var passes:=3 if swift and shown_at>=0 and frame-shown_at>.5 else 1
  for k in range(1,passes+1):
@@ -463,10 +482,10 @@ const RIGHT_AXIS:=Vector3(.885,-.337,.322)
 const RIGHT_END:=Vector3(.088,.545,.295)
 const LEFT_AXIS:=Vector3(.890,-.377,-.257)
 const LEFT_END:=Vector3(.090,.5495,-.3095)
-const SLEEVE:=.172 # how large the torn sleeve is, in heights of his model
-const LONG:=.52 # the blade from the sleeve to the point, as on his sheet
+const SLEEVE:=.160 # how large the torn sleeve is, in heights of his model
+const LONG:=.465 # the blade from the sleeve to the point, as on his sheet
 const SEAT:=-.024 # how far out of the collar it starts
-const COLLAR:=.093 # outer radius of the round collar of his sword arm
+const COLLAR:=.089 # outer radius of the round collar of his sword arm
 const COLLAR_AT:=-.078 # its middle
 const CLAMP:=.078 # inner radius of the clamp
 const CLAMP_AT:=-.075 # behind the collar

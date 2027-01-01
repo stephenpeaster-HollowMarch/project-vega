@@ -26,7 +26,7 @@ void fragment() {
  float shines = smoothstep(0.86, 0.96, c.r) * smoothstep(0.38, 0.50, c.g) * smoothstep(0.50, 0.30, c.b);
  vec3 own = min(c * 1.22 + vec3(0.06, 0.03, 0.0), vec3(1.0));
  c *= mix(vec3(0.60, 0.56, 0.74), vec3(1.0), step_one);
- c = mix(c, min(c * 1.16 + 0.015, vec3(1.0)), step_two);
+ c = mix(c * 0.95, min(c * 1.05, vec3(1.0)), step_two);
  vec3 along = blade_to - blade_from;
  vec3 near = blade_from + along * clamp(dot(at - blade_from, along) / max(dot(along, along), 0.0001), 0.0, 1.0) - at;
  float far = length(near);
