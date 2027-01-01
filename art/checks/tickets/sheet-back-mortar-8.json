@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: back-mortar",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one object put right in two places, the shell, enlarged from the approved design",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "back-mortar",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/back-mortar-7.jpg",
+   "take": "everything except the two single shells",
+   "ignore": "the pointed noses"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/special/ref-mortar-shell.jpg",
+   "take": "the shape of the shell",
+   "ignore": "everything else"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture, a character reference sheet, exactly as it is: every figure, every position, every size, every line, every colour, every frame, the light background. Correct ONLY the shape of ONE object, the mortar shell, in TWO places.\n\nThe SECOND picture shows the right shell enlarged, hanging at his hip and lying alone: a fat rounded body, a BLUNT round nose that ends in a small flat cap of the same middle grey, one golden ring around the front part, a narrow tail with flat fins. It has no point and no dark cone.\n\n1. In the fourth of the five framed close-ups at the bottom right, the single shell has a long pointed dark nose. Draw this shell new inside the same frame, exactly like the shell on the right of the SECOND picture: blunt round nose, small flat cap, same grey, one golden ring.\n\n2. The shell that flies out of the tube of the second small figure at the bottom left: the same blunt shell, flying nose first to the upper left, and smaller than now, so slim that it fits through the mouth of his tube, as long as the shells at his hips.\n\nNothing else is touched. No writing."
+}
