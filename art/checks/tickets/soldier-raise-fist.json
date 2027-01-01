@@ -8,7 +8,7 @@
   {
    "who": "soldier",
    "state": "",
-   "side": "from behind"
+   "side": "back"
   }
  ],
  "refs": [
@@ -40,5 +40,5 @@
  ],
  "look": [],
  "set": [],
- "prompt": "Keep the FIRST picture: the same drawing of the same blue armoured soldier seen from behind, same place and size, same line and colours, same stance of the legs, same rifle, same green ground, but clean and sharp. Change only his pose above the belt. His RIGHT ARM is still on its way up: the upper arm hangs down beside his body, the elbow points to the lower right, the forearm is bent up in front of him and the closed fist is at the height of his chest at the right edge of his body. His left arm with the rifle stays exactly as it is. His design in every detail is shown by the SECOND picture, his complete reference sheet, and by the THIRD, his back. Nothing of their poses. One head with two short horns, two arms, two hands, two legs, two boots, one rifle. Flat solid pure green background, no shadow, no glow, nothing cut off, no writing."
+ "prompt": "Keep the FIRST picture: the same drawing of the same blue soldier seen from behind, same place and size, same line and colours, same stance of the legs, same rifle, same green ground, but clean and sharp. Change only his pose above the belt. His RIGHT ARM is still on its way up: the upper arm hangs down beside his body, the elbow points to the lower right, the forearm is bent up in front of him and the closed fist is at the height of his chest at the right edge of his body. His left arm with the rifle stays exactly as it is. His design in every detail is shown by the SECOND picture, his complete reference sheet, and by the THIRD, his back. Nothing of their poses. One head with two short horns, two arms, two hands, two legs, two boots, one rifle. Flat solid pure green background, no shadow, no glow, nothing cut off, no writing."
 }
