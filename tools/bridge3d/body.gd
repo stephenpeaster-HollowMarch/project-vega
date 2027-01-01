@@ -432,9 +432,12 @@ func strides(before:float)->Dictionary:
  if before>=0: o=keys[-4][0].duplicate()
  elif runs:
   var front:=smoothstep(-28,-16,before)-2*smoothstep(-16,-6,before) # 1: the left foot, -1: the right foot
-  o=mix(mix(keys[-7][0],mix(keys[-6][0],keys[-5][0],{"all":.5+.5*front}),{"all":smoothstep(-30,-22,before)}),keys[-4][0],{"all":smoothstep(-7,0,before)})
+  o=mix(keys[-8][0],keys[-7][0],{"all":smoothstep(-COILED,-22,before)}) # out of the crouch
+  o=mix(o,mix(keys[-6][0],keys[-5][0],{"all":.5+.5*front}),{"all":smoothstep(-27,-16,before)})
+  o=mix(o,keys[-4][0],{"all":smoothstep(-7,0,before)})
  else: o=mix(mix(keys[-8][0],keys[-7][0],{"all":smoothstep(-17,-9,before)}),keys[-4][0],{"all":smoothstep(-10,0,before)})
  var up:={"Left":0.0,"Right":0.0}
+ var rides:=0.0
  var plan:Array=STRIDES if runs else LUNGES
  for k in plan.size():
   var step:Array=plan[k]
@@ -446,12 +449,13 @@ func strides(before:float)->Dictionary:
   var u:=clampf((before-step[1])/(step[2]-step[1]),0,1)
   spots[side]=lifts[side].lerp(Vector3(parent.position.x,parent.position.y,way_in(step[2]))+step[3]*size,smoothstep(0,1,u))
   up[side]=sin(PI*u)
+  rides+=up[side]*up[side]*(1.0 if step[2]<=0 else 0.0)
   if u>=1: steps_done[k]=2
  for side in up:
   var off:Vector3=(spots[side]-parent.position)/size
   o[side.to_lower()]=Vector3(off.x,0,off.z)
   o[side.to_lower()+"_up"]=(.34 if runs else .24)*up[side]
- o.hips=o.hips+Vector3.UP*.30*minf(up.Left,up.Right) # for a moment nothing carries him
+ o.hips=o.hips+Vector3.UP*rides*(.11 if runs else .06) # each stride carries him up and lets him down again
  return o
 
 # A new attack may begin while he is still in the air from the last one. He finishes his leap first: what is left of it is
@@ -559,6 +563,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
     var far:float=((want[side] as Vector3)-(pose_was[side] as Vector3)).length()
     if far>.035: pose_now[side+"_up"]=maxf(pose_now[side+"_up"],minf(.16,.04+far*.5)*sin(PI*smoothstep(0,1,blend)))
   pose_now=leap(pose_now,sword,frame,b.time-dt*(1-part))
+  since_pose=1.0 if fresh else dt/passes
   pose(pose_now)
   remember(b.time-dt*(1-part))
  if frame<0: been.clear()
@@ -633,6 +638,8 @@ func straighten(name:String,axis:Vector3,way:Vector3):
  skeleton.set_bone_pose_rotation(bone,above.inverse()*turn*above*skeleton.get_bone_pose_rotation(bone))
 # One pose: a dictionary with every channel. All of them are numbers or vectors, so two poses can be mixed.
 const CHANNELS:=["hips","yaw","lean","roll","twist","bow","tilt","look","nod","left","right","left_up","right_up","arm","fore","gun_arm","gun_fore","left_yaw","right_yaw","heel","knee"] # heel: his right sole turned up behind him, knee: that knee lies on the road
+var sunk:=0.0
+var since_pose:=1.0 # seconds since the last pose
 func goal_of(side:String,p:Dictionary)->Vector3:
  var spot:Vector3=p[side.to_lower()]
  return home[side]+Vector3(spot.x,p[side.to_lower()+"_up"]+stride[side].y,spot.z)*leg+Vector3(stride[side].x,0,stride[side].z)
@@ -646,11 +653,13 @@ func pose(p:Dictionary):
  # Is his leg too short for the spot his foot stands on, he bends his knees: the hips come down, the foot is not dragged along.
  var sinks:=0.0
  for side in ["Left","Right"]:
-  if p[side.to_lower()+"_up"]+stride[side].y>.05: continue
+  var bears:=1-smoothstep(0.0,.16,p[side.to_lower()+"_up"]+stride[side].y) # a foot in the air holds nothing down
   var far:Vector3=local(place_of(side+"UpLeg"))-goal_of(side,p)
   var flat_far:=Vector2(far.x,far.z).length()
-  sinks=maxf(sinks,far.y-sqrt(maxf(.05,pow(leg*.985,2)-flat_far*flat_far)))
- model.position.y-=minf(sinks,leg*.45)
+  sinks=maxf(sinks,bears*(far.y-sqrt(maxf(.05,pow(leg*.985,2)-flat_far*flat_far))))
+ # Softly, and only so far: what is missing then he takes from his heel, which leaves the road first.
+ sunk=lerpf(sunk,minf(sinks,leg*.17),1-exp(-since_pose*16))
+ model.position.y-=sunk
  # the chest turns further than the hips, a third in each part of the spine
  var share:=0.0
  for name in ["Spine","Spine1","Spine2"]:
