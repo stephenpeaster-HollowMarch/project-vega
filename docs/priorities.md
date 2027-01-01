@@ -33,8 +33,11 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
        Looked at and fine: runners, hornets (out of the tunnel), supplies (out of the foot of the rock at the start of the belt).
        FOUND January 1, 3:56 AM: a special soldier (laser, mortar) is suddenly there in the place of a rifleman, everybody else runs in.
        BUILT January 1, 6:44 AM, switched off (musters in bridge.gd): he runs in from behind, the ranks on his side move one place
-       back, nobody fires before he is there. Film shots are in, still to do: the video old beside new, a fresh reviewer, then to him,
-       after her getting up (he has answered the three videos).
+       back, nobody fires before he is there. Fresh review January 1, 9:20 AM: NOT READY, busier than today. Stephen does not see it yet. To mend:
+       whoever is nearer to us is painted in front (today a fixed order by place number), the last man must not vanish when the ranks move
+       (pictures 29 to 30), the mortar waits until he stands, riflemen do not fire while they walk and step back instead of running forward
+       on the spot (moonwalk), running pictures follow one another (the phase jumps with hurry), a picture between running and standing.
+       Simpler idea to try first: the special soldier takes his place in the LAST rank and only walks up when a place in front is free.
 NEXT, before 5, his wishes:
        [x] Cabinet: joystick, gear and settings, glass, arcade sound (160 to 163), live 5:16 PM.
        [x] Trap: clear losses, red edges (167), live 5:16 PM, camera shake 5:31 PM.

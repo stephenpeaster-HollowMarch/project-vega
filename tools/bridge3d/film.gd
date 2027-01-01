@@ -339,12 +339,14 @@ func rise(now:float)->bool:
   if t>=RISE[i]:
    t-=RISE[i]
    continue
+  paint.set_shader_parameter("lain",.45*(1-smoothstep(12,17,i+t/RISE[i])))
   if i==0:
    sink(now,FALLS.size()-1)
    var low:Vector4=paint.get_shader_parameter("box")
    paint.set_shader_parameter("box",Vector4(low.x+LAIN.x*TALL,low.y+LAIN.y*TALL,low.z,low.w))
    return true
   lay("up",up_cuts,up_cuts.up[i-1])
+  paint.set_shader_parameter("fine",5.0) # her outline lights her: softly, or the end of the cannon draws a line across her leg
   # Between two drawings she goes on growing or sinking toward the next one, the boots stay where they are.
   var here:Array=up_cuts.up[i-1]
   var next:Array=up_cuts.up[mini(i,up_cuts.up.size()-1)]
@@ -371,11 +373,12 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   enter("idle")
   dt=0
  last=now
+ paint.set_shader_parameter("lain",0.0)
  if fall>=0:
-  # Two short white blinks as the last blow lands, then her own colours.
   if rising and rise(now):
    paint.set_shader_parameter("burn",0.0)
    return
+  # Two short white blinks as the last blow lands, then her own colours.
   paint.set_shader_parameter("burn",.9 if not rising and (fall<.07 or (fall>.16 and fall<.23)) else 0.0)
   var way_down:float=clampf(fall/FALL_TIME,0,1)*(clips.fall.frames.size()-1)
   if not sink(now,way_down): show_frame("fall",int(way_down))

@@ -1,0 +1,49 @@
+{
+ "scene": "the battle in the game: she gets up again after Continue",
+ "purpose": "drawing for the game",
+ "his_yes": "She needs an actual standing back up animation. (January 1)",
+ "method": "the picture between two finished drawings, drawn new",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/getup/046.jpg",
+   "take": "the moment before, line and colour",
+   "ignore": "nothing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/getup/047.jpg",
+   "take": "the moment after",
+   "ignore": "nothing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/neutral.jpg",
+   "take": "her looks from behind",
+   "ignore": "the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "the ground",
+   "touches": "the ground",
+   "points": "as in the first picture",
+   "in_front": "her arm or hand",
+   "behind": "the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "The FIRST and the SECOND picture are two moments of one movement of the same woman, seen from behind: she sets her left foot under her body. Draw the moment exactly halfway between them, as one clean finished drawing in the same style: crisp dark ink outlines, flat steps of cel shading. Same place and size on the picture. Her right hand stays on the ground, the cannon lies exactly where it is in both, the right knee and the right boot stay where they are. The only thing that moves is her left leg: its boot is in the air, lifted a hand's breadth over the ground, exactly in the middle between the place of the left boot in the FIRST picture and its place in the SECOND. The left knee is bent and points to the upper left, the shin slants, the toe of the boot points to the lower left. Her left hand is on its way to her thigh, fingers open. Her one braid hangs over her right shoulder. Looks as on the THIRD picture, her complete reference sheet, and from behind as in the FOURTH, nothing of their poses. One head, two arms, two hands, two legs, two boots, one braid, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
+}

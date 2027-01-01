@@ -1,6 +1,7 @@
 #include "light.gdshaderinc"
 // One frame of the commander, cut from video, on a quad that faces the lens.
 uniform float nearer = 0.0;
+uniform float lain = 0.0; // metres her shadow begins behind the line of her feet: what lies on the road further back touches its shadow too
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 rect; // where the frame sits in the sheet, 0 to 1
 uniform vec4 box;  // left, bottom, width and height on the ground, in metres
@@ -26,7 +27,7 @@ void vertex() {
  rise = p.y;
  if (shade > 0.5) {
   float up = max(p.y + 0.12, 0.0);
-  VERTEX = vec3(p.x + SUN.x * up, 0.02, SUN.y * up) + vec3(0.0, sin(TILT), cos(TILT)) * 0.05;
+  VERTEX = vec3(p.x + SUN.x * up, 0.02, SUN.y * up - lain) + vec3(0.0, sin(TILT), cos(TILT)) * 0.05;
  } else
  VERTEX = vec3(p.x, p.y * cos(TILT), -p.y * sin(TILT)) + vec3(0.0, sin(TILT), cos(TILT)) * 0.10;
  // Lying down, her picture reaches below the line of her feet. There it lies on the road and not under it.
