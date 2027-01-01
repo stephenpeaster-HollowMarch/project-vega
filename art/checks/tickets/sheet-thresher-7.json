@@ -1,0 +1,30 @@
+{
+ "scene": "reference sheet: thresher",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "two places put right after the fresh review, with both enlarged",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "thresher",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/thresher-6.jpg",
+   "take": "everything except the two places",
+   "ignore": "the dark patches on the shoulder of the side view and the fourth close-up"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/thresher/ref-shoulder-head.jpg",
+   "take": "left: the plain yellow outer face of the shoulder; right: the head with the closed middle pipe, yellow helmet side and lit boxes",
+   "ignore": "the look of a 3D model on the left"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture, a character reference sheet, exactly as it is: every drawing, every position, every size, every line, every colour, every pipe and every glow, the light background. Correct ONLY these two places.\n\n1. The third large figure in the top row, seen from the side: the broad outer face of his yellow shoulder plate, behind and between the two grey crane struts, has three dark stripe patches. Take these dark patches away. This face is plain worn yellow with a few scratches and a little rust, as on the left of the SECOND picture. The black warning stripes on the narrow front face of the plate, at its right end, stay.\n\n2. The fourth of the five framed close-ups at the bottom right, his head turned three-quarters. The right half of the SECOND picture shows the same head from the second large figure. Draw this close-up so that it agrees with it: behind the helmet, on the grey iron hump between his head and the outer pipe, the MIDDLE brown pipe is seen as a closed round arch, as in the SECOND picture, no opening. The side of his helmet is worn yellow, not dark grey, only the broad band over the top of the helmet and the round ear piece are dark. The small windows in the two brown boxes beside his head glow orange. Same head, same size, same place in the same frame.\n\nNothing else in the whole picture is touched. No writing."
+}
