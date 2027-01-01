@@ -44,5 +44,15 @@ func run():
  var late=load("res://stage/film.gd").new(home)
  late.lay("run",late.run_cuts,late.run_cuts.right[0])
  assert(late.rows.size()==1)
+ # Nyx's drawings the same way: one time for every drawing, and every drawing inside its row.
+ var nyx=load("res://stage/film.gd").new(home,"nyx") if load("res://stage/film.gd").nyx_sharp else null
+ if nyx:
+  while nyx.fetch_rise(): pass
+  assert(nyx.NYX_RISE.size()==nyx.up_cuts.up.size()+1 and nyx.up_cuts.head.size()==nyx.up_cuts.up.size())
+  t=0
+  while t<nyx.up_time()+.2:
+   nyx.risen=t
+   assert(nyx.rise(t))
+   t+=1.0/60
  print("Vega's pieces passed ",many)
  quit()

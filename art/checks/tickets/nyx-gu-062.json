@@ -2,7 +2,7 @@
  "scene": "the battle in the game: Nyx gets up again after Continue",
  "purpose": "drawing for the game",
  "his_yes": "She needs an actual standing back up animation. (January 1)",
- "method": "one change to a drawing whose legs are right, model replicate:google/nano-banana-3",
+ "method": "rough guide set together from two finished drawings, drawn new with the sheet, model replicate:google/nano-banana-3",
  "tries": 0,
  "subjects": [
   {
@@ -13,14 +13,9 @@
  ],
  "refs": [
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/getup/step-061.jpg",
-   "take": "legs, boots, hips, skirt, cannon, place and size",
-   "ignore": "how tall her upper body is"
-  },
-  {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/getup/060.jpg",
-   "take": "how far her upper body leans and how short it looks",
-   "ignore": "her legs"
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/getup/guide-062.jpg",
+   "take": "pose, place and size",
+   "ignore": "its cut edges"
   },
   {
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/stance/neutral.jpg",
@@ -45,5 +40,5 @@
  ],
  "look": [],
  "set": [],
- "prompt": "Keep the FIRST picture: the same drawing of the same woman seen from behind, same place and size, same lines and colours, same green ground. Her legs, both boots, her hips, her skirt and the cannon stay exactly as they are. Change only her UPPER BODY: it is too tall and too upright now. Her back bends further forward, away from us and to the right, so that we look at it foreshortened, and her shoulders and her head come DOWN by one and a half times the height of her head, as the upper body looks in the SECOND picture; the back of her jacket is as short as there. Her left arm hangs free beside her left hip, her right arm stays on the carrying handle, a little bent. Her short skirt always covers her hips. How she looks is shown by the THIRD picture and by the FOURTH, her complete reference sheet, nothing of their poses. One head, two ponytails, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, no halo and no glow round her or the weapon, nothing cut off, no writing."
+ "prompt": "Redraw exactly the FIRST picture as a clean, finished, sharp drawing: same woman seen from behind, same pose, same place and size, every limb exactly where it is there. It is a rough guide, put together from pieces, with hard cut edges at her left knee, at her right shin and round the cannon: leave none of these edges, draw crisp dark ink outlines, flat steps of cel shading, clean hands with fingers only hinted. Line, colours and looks exactly as in the SECOND picture (the same woman, finished) and as on the THIRD, her complete reference sheet: deep purple hair in TWO long ponytails held high by black clips with a small cyan light, parting down the back of the head, short see-through iridescent lilac jacket with a stand-up collar, glowing light purple lines on its back and ribbed lilac cuffs and hem, black bodysuit with thin glowing purple lines, short see-through purple skirt with a glowing purple hem, bare thighs, tall black boots with buckles and a thin glowing purple line along the sole, black fingerless gloves, one heavy purple and dark grey energy cannon with a glowing purple channel in the barrel, a drum below, a carrying handle on top and a grip at the back. Nothing of their poses. Her head is turned exactly as in the FIRST picture, we see only hair, never her face. Her short skirt always covers her hips. The pose: a deep crouch on both flat boots, heels toward us, both knees bent and apart, her bare left knee points to the left and runs smoothly into the top of the tall left boot, her right shin goes up from the right boot behind the cannon; her back is bent forward, head up, both ponytails swing to the sides, her left arm hangs a little away from her body, her straight right arm holds the cannon by its carrying handle, the cannon hangs on our side of her right shin, its drum close above the ground, barrel to the right. One head, two ponytails, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, no halo and no glow round her or the weapon, nothing cut off, no writing."
 }

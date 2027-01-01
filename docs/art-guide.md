@@ -663,6 +663,7 @@ They are also in `prompts/`, one file each. Numbers 1 and 6 are close to what I 
     **An animation: EVERY picture of it, enlarged.** Count arms, legs, feet, hands, weapons in each. Follow every outline: cut lines, holes, floating parts. Look hardest where dust, smoke or light sits.
 13. **A known fault is mended or told, never covered up. Fatal: never goes out. Visible: repaired. Small: tell him.**
 14. **Pose or hold wrong: new guide. One part wrong: edit, ONE change.**
+    **A picture between two finished ones** (Nyx, January 1, seven tries): start from ONE of the two and move one leg or one arm. Never lay the other one beside it: the model copies it. It does not lower or raise a whole figure.
 15. **Three tries, then another METHOD,** not other words. **One small thing wrong on a big sheet:** cut that ONE drawing out, enlarge it to a square of 1024, give a right drawing as the second picture, say which side of the PICTURE, then paste it back (Vega's headset, December 31: wrong three times on the sheet, right at once alone).
 
 **Before a film**

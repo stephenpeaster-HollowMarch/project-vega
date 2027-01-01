@@ -375,7 +375,7 @@ func rise(now:float)->bool:
   if t>=long[i]:
    t-=long[i]
    continue
-  if who=="vega": paint.set_shader_parameter("lain",.45*(1-smoothstep(17,20.5,i+t/long[i])))
+  paint.set_shader_parameter("lain",.45*(1-smoothstep(17,20.5,i+t/long[i])) if who=="vega" else .16*(1-smoothstep(11,14,i+t/long[i]))) # Nyx kneels: her cannon lies a little further back than her boots
   if i==0:
    sink(now,(FALLS if who=="vega" else NYX_FALLS).size()-1)
    var low:Vector4=paint.get_shader_parameter("box")
