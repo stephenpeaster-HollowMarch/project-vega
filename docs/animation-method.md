@@ -45,3 +45,23 @@ What went wrong with the first sweep of boss 1: twelve drawings, and in all of t
 4. **Timing at 60 pictures a second:** sink 8, wind-up 11, still 20 or longer with a growing tremble, hips 4, blade across in about 6, contact frozen 7, over-swing 8, caught 10, back 30 to 40. Uneven on purpose: fast and lethal comes from the stillness before it. A longer warning makes the stillness longer, never the movement slower.
 5. **No more than about 60 degrees of blade** between two drawings, except inside the trail of light, which follows the true path of the blade.
 6. If a move is filmed after all: never one film from stance to stance. Key poses first, then film from pose to pose, so that the body HAS to change.
+
+## A solid body that looks drawn (January 1, 2027, boss 1, tools in tools/art/skin and tools/art/film/boss/moves)
+The answer to "stiff" and "blurred" at once: the figure is a real body with a skeleton, and its surface is a painting in the
+hand of its sheet. Every move can be changed in minutes, every picture is sharp, nothing has to be filmed.
+1. `views.gd` photographs the model at rest from six sides (front, back, left, right, front and back from above), no perspective.
+2. Each photograph is painted over (nano-banana, 2k, 10 cents): FIRST the photograph, SECOND the whole sheet, THIRD the approved
+   view from that side, and NOTHING else. A further drawing of the whole figure pulls the pose to itself (four horns, long legs).
+   Say what stays: the same height in the picture for horns, shoulders, knees and feet, the number of horns, "nothing is added to
+   it" for an arm that ends. Say what light: even and soft, no cast shadow.
+3. `bake.py` lays the six paintings back on the model. Each spot takes the painting that looks at it most directly; near an edge
+   between near and far only if no other sees it; what nobody sees gets the old colour, taught by the painted spots.
+4. What the model does not have (torn sleeve, clamp, collar) is modelled as a solid shape (`parts.py`), photographed from four
+   sides in one picture, painted over the same way, laid back on (`parts_uv.py`).
+5. What must go (the lost cannon) leaves the mesh itself. What stands off is pressed flat, never cut: a cut leaves a hole that
+   is seen as soon as he turns.
+6. Look in the game: painted surface, one flat step of shade, one of light, warm light from the blade, an ink line of always the
+   same width on the screen (the body once more, a little larger, only its far side).
+7. Parts sit on the axis of the arm, measured on the mesh, not on the bone: they were 15 degrees apart.
+8. The heroine is always in front: everything of him keeps its place on the screen, only its depth moves behind hers.
+

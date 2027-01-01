@@ -11,7 +11,7 @@ uniform float blade_light = 0.0;
 uniform float flash = 0.0;
 varying vec3 at;
 varying vec3 way;
-void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; way = mat3(MODEL_MATRIX) * NORMAL; POSITION = behind_her(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, at.y); }
+void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; way = mat3(MODEL_MATRIX) * NORMAL; POSITION = behind_her(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, at.y, 0.0); }
 void fragment() {
  vec3 c = texture(paint, UV).rgb;
  vec3 n = normalize(way);

@@ -45,3 +45,5 @@ you, and growing is something you see.
 
 
 - **Vega's fall and getting up, drawn richer** (seen by a reviewer, January 1): her fall at the end of a run has only twelve drawings, in the close-up a strip of bright ground lies between body and shadow, and her second leg is only a boot behind the knee. Getting up after CONTINUE shows the same drawings the other way round. New: one film from standing to lying and one from lying to standing, drawn from her sheet, about 24 drawings each (about $2).
+- **Every boss as a solid, painted body** (me, January 1): the way boss 1 was done tonight (about $2 in pictures each) for the Hive Queen, the Thresher and the last boss, perhaps the brute and the mantis too. They could then turn, lean, stagger and die in any direction, always sharp, and the download gets smaller because the drawn films go. First boss 1 has to please him.
+- **May a 3D object be ordered from a drawing that was made with the whole sheet?** (me, January 1): the lock refuses it today, because such an order takes only one picture. Without it I model the parts myself, which also works. His word decides.
