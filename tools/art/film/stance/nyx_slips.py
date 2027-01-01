@@ -15,7 +15,7 @@ POSE={4:"she begins to give way: knees a little bent, the ponytails swing out to
 17:"on both knees, the soles of both boots face us, the ponytails hang down on both sides of her back, both arms hang down with open hands, the cannon lies on the ground to the right of her, barrel to the right",
 24:"on both knees, the soles of both boots face us, both arms hang down with open hands, the wind blows both ponytails to the left, the cannon lies on the ground to the right of her, barrel to the right",
 29:"on both knees, the soles of both boots face us, both arms hang down with open hands, the left ponytail blows to the left, the right one lies on her shoulder, the cannon lies on the ground to the right of her, barrel to the right",
-35:"on both knees, the soles of both boots face us, her upper body leans a little to the right and forward, both arms hang down with open hands, the left ponytail blows to the left, the right one lies over her right shoulder, the cannon lies on the ground to the right of her, barrel to the right"}
+35:"on both knees, the soles of both boots face us, her upper body leans a little to the right and forward, both arms hang down, the right hand open beside her, the left hand hidden in front of her skirt, the left ponytail blows to the left, the right one lies over her right shoulder, the cannon lies on the ground to the right of her, barrel to the right"}
 K,FLOOR,CX=1.75,950,430
 if __name__=='__main__':
     d=json.load(open(R+'tools/bridge3d/nyx_film.json'))['scene']; S=Image.open(R+'tools/bridge3d/nyx_scene.png').convert('RGBA'); base=json.load(open(R+'art/checks/tickets/nyx-stance-01.json'))
