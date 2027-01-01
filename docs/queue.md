@@ -415,5 +415,7 @@ Notes read up to 1798740608756-3 (checked again 2:39 PM, nothing new).
 
 190. DONE, LIVE January 1, 10:59 AM. BOSS 1'S NEW LASER (January 1, pop-up, 10:41 AM): "Yes, live (Recommended)".
 
+191. IN WORK with 183/187. THE TROOPS CHEER WHEN SHE IS BACK UP (January 1, 11:07 AM): "After you get back up from the game over, all the troops should do a cheer using the same cheer sound effect from the end of level 1."
+
 Notes read up to 1798774278769-2 (December 31, 11:05 PM).
 

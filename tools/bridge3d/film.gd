@@ -357,7 +357,7 @@ const UP_TIME:=1.64
 const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,3,3,6,8,4,3,3,3,3,4,4,3,4,4,4,8,3,3,3,3,3,3,3,3,7,4,4,3]
 const STANDS:=17 # from this drawing on both boots or one of them carry her
 # Nyx: a breath on her knees, she leans over and takes her cannon by the handle, one boot, a step, up, and the barrel snaps round.
-const NYX_RISE:=[8,7,4,4,5,7,5,7,8,4,3,3,3,3,3,3,3,4,4,4,4,4]
+const NYX_RISE:=[10,8,5,5,6,8,5,6,10,5,4,4,4,4,4,4,4,4,4,5,4,6]
 const NYX_STANDS:=10
 func rises()->Array: return RISE if who=="vega" else NYX_RISE
 const LAIN:=Vector2(-.0261,-.0340) # her own drawings have the spot of her left boot as their middle, so the lying one moves there

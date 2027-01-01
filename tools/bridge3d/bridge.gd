@@ -2686,6 +2686,7 @@ func sync(b:Battle,x:float,formation):
  film.rising=getting_up
  film.risen=risen
  nyx_film.rising=getting_up
+ nyx_film.risen=risen
  if b.hero==Battle.Hero.VEGA:
   film.pose(t+maxf(0,cheer if b.result!="" else 0.0),formation.effort,lean,kick,cheer,fallen_for,hurt_for)
   vega_muzzle=film.tip

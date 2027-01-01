@@ -103,7 +103,8 @@ void fragment() {
  ALBEDO = lamplit(sunlit(ALBEDO, n), lamp * 0.45, hue, n);
  // While she gets up her braid swings out into the shade: white hair stays white there, grey, not blue.
  float pale = pure * smoothstep(0.50, 0.72, min(min(c.r, c.g), c.b));
- ALBEDO.b = mix(ALBEDO.b, min(ALBEDO.b, max(ALBEDO.r, ALBEDO.g) * 1.03), pale);
+ float most = max(ALBEDO.r, ALBEDO.g);
+ ALBEDO = mix(ALBEDO, vec3(max(ALBEDO.r, most * 0.985), ALBEDO.g, min(ALBEDO.b, most * 1.02)), pale);
  ALPHA = c.a;
  }
 }
