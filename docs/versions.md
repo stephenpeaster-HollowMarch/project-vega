@@ -3,6 +3,16 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 1, 12:33 AM
+- Boss 1, second half: he lands on his knee, breathes, yanks his foot under him, stamps and stands up. Both legs are there the whole time.
+- New sword sweep, with and without the shield. Chop and charge hit faster, his big laser hunts you. He attacks as often as before, 11 blows in 24 seconds on hard.
+- His shield is real glass now: the road shows through.
+- Thrown soldiers are part of the world: they fly behind her and in front of him, with shadow and dust on the road.
+- The squad fades softly between see-through and solid, and nobody stands in the ranks again before he has come back.
+- The treasure chest stays shut until you tap OPEN, as long as you like.
+- Fewer traps in waves 2 and 3: with a full squad almost every second thing on the belts was a trap, now one in six, never on both sides at once, and each costs less than half.
+- No more blue laser beams on an empty bridge after Continue.
+
 ## December 31, 10:01 PM
 - New cliffs beside the tunnel: they stand in the sea and run out into it, with surf that moves against the rock.
 - The light of the reward gate: you see her normally until she goes through, then she and the squad stand in the gate's colour.

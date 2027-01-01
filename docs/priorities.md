@@ -37,7 +37,7 @@ NEXT, before 5, his wishes of this afternoon:
        [x] Trap: clear losses, red edges (167), live 5:16 PM, camera shake 5:31 PM.
        [x] Soldiers run to her before they stand in the squad, as many as the pack says (164, 165), live 5:31 PM.
        [x] **The cliffs beside the tunnel** (166) and **the light of the reward gate** (169): live 10:01 PM.
-       [ ] **Boss 1 after his shield breaks: harder, and the way into the QTE** (168): more and faster melee, less damage while he
+       [x] LIVE January 1, 12:33 AM. **Boss 1 after his shield breaks: harder, and the way into the QTE** (168): more and faster melee, less damage while he
            cannot attack, three or more shield charges first, each harder to dodge, the last one impossible and that is the QTE.
            Failed: 10 to 20 seconds of fighting and charges, then the next chance. THE QTE ITSELF STAYS.
            With 170: after a won QTE he is knocked back and kneels like at the end of the film, then melee hard and fast. The sweep
@@ -61,13 +61,14 @@ NEXT, before 5, his wishes of this afternoon:
 10. [ ] **Determine the next ten.**
 
 ## New from Stephen, tonight (before number 4, after boss 1)
-- [~] 180 The chest waits for his tap, forever: built and tested (two minutes), goes live with the next update.
-- [~] 181a Beams of the shock troopers stayed on the bridge after Continue: found and mended, goes live with the next update.
-- [~] 182 Traps: with a full squad 46 of 100 things on the belts were traps, on both sides at once in a third of the time. Now 16 of 100, never on both sides, each costs less than half. Next update.
+- [x] 180 The chest waits for his tap, forever: live January 1, 12:33 AM.
+- [x] 181a Beams of the shock troopers stayed on the bridge after Continue: found and mended, live January 1, 12:33 AM.
+- [x] 182 Traps: with a full squad 46 of 100 things on the belts were traps, on both sides at once in a third of the time. Now 16 of 100, never on both sides, each costs less than half. Live January 1, 12:33 AM.
+- [~] **185 Boss 1 moves with his whole body** (his word: stiff, not professional): sweep first, then chop and charge. Strong key poses (deep wind-up, hips first, blade late, over-swing, settle), advice asked from the Hollow March Claude. He sees old beside new.
 - [ ] 183 Continue: she gets up where she fell, same wave, same moment. Right after boss 1 is live.
 - [ ] 184 With it: every Continue costs a big part of the score (half), shown on the screen. Dying itself is no drama.
 - [~] 181b Laser and mortar of the special soldiers: short hard bolts instead of fixed rods, shells with a tail of smoke. Built, switched off, he sees it first.
-- [~] 178 The world around the gate is alive: in work, sea, clouds, mist, wind turbines.
+- [~] 178 The world around the gate is alive: HIS YES, switched on in the next update together with 183 and 184.
 
 ## Next in line (material for the next ten)
 - Hive Queen and Thresher at the Dreadnought's level (72): first a short proposal with pictures.

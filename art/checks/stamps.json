@@ -777,5 +777,21 @@
   ],
   "file": "world_final.mp4",
   "at": "2027-01-01 05:17"
+ },
+ "5a43d1ff231b5f07d0f4e75b9e24cfca230d1694e2163ea111cbc5949906798b": {
+  "game": "build of January 1, 12:25 AM, boss 1 second half: sweep with shield, kneel, chop and sweep without shield",
+  "art": "generated: Kling 4.5 and nano-banana from approved references",
+  "small": [
+   "313 to 319: soldiers who were hit fade in again, already standing",
+   "42 to 43, 232 to 233, 245 to 246, 296 to 297: groups of soldiers change their pose in one picture at the moment of the blow",
+   "0 to 86: fine dark blue fringe inside the shield glass beside belly and leg, right hip hidden by the shield edge",
+   "88 to 92: sword ends flat at the ground for a moment when he lands on his knee",
+   "209 to 224: raised sword arm is hard to read for a moment, orange streak torn",
+   "253 to 260: he comes out of the bend in two hard steps, toes of the front foot hidden for three pictures",
+   "72 to 73: her boots are drawn over a soldier who lies nearer",
+   "0 to 86, 261 to 265: in sweep and leap his body and legs hardly move, only shoulder and sword arm do"
+  ],
+  "file": "boss1_final.mp4",
+  "at": "2027-01-01 05:27"
  }
 }
