@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: Nyx runs",
+ "purpose": "drawing for the game",
+ "his_yes": "Nyx as sharp as Vega (72)",
+ "method": "her approved stance, only arms and cannon drawn anew, model replicate:google/nano-banana-3",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "nyx",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/stance/neutral.jpg",
+   "take": "everything but arms and cannon",
+   "ignore": "both arms and the cannon"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/run/right-04.jpg",
+   "take": "how the sleeve of a bent arm looks from behind (her left one)",
+   "ignore": "the pose and the cannon"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/nyx.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "heavy energy cannon",
+   "carried_by": "both hands in front of her body",
+   "touches": "both hands, not seen",
+   "points": "away from us into the distance",
+   "in_front": "her whole body",
+   "behind": "the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture as it is: the same finished drawing of the same woman seen straight from behind, same head, same hair, same back, same skirt, same legs and boots, same place and size, same lines and colours, same green ground. Change only her arms and the cannon. At this moment she swings her heavy cannon past in FRONT of her body from one side to the other: it points away from us into the distance, and her own body hides all of it. So NOTHING of the cannon is seen any more on the right side, there is only flat green ground. Both her upper arms hang close to her sides, both elbows are bent and stick out a little, left and right alike, both forearms go forward and are hidden by her waist, no hand is seen. Both sleeves are the see-through iridescent lilac sleeves of her jacket, like the bent left sleeve in the SECOND picture, each with its elbow. The THIRD picture is her complete reference sheet, nothing of its poses. One head, two ponytails, two arms with two elbows, no hand seen, no weapon seen, two legs, two boots. Flat solid pure green background, no shadow, no halo and no glow round her, nothing cut off, no writing."
+}

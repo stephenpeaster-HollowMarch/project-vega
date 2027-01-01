@@ -85,7 +85,7 @@ func run():
   for at in 18:
    var way:Array=runner.nyx_stops(at)
    assert(way[-1]==18 and way.size()<=5)
-   if at in [7,8,9,10,16,17,0,1]: assert(way.size()>=2 and way[0] in [2,9,10,11,12],"she pops out of the air at %d"%at)
+   if at in [7,8,9,10,15,16,17,0,1]: assert(way.size()>=2 and way[0] in [2,9,10,11,12,17],"she pops out of the air at %d"%at)
   for state in ["right_in","right","right_out","left_in","left","left_out"]:
    runner.enter(state)
    while runner.since<1.3:

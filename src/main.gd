@@ -79,14 +79,18 @@ func check_milestone():
  marked_at=b.time
  sound.milestone(reached,selected)
 
+# The number stood right over her head and hid her hop, the raised weapon above all (found January 1). Higher up both are seen.
+# Off until Stephen has seen it.
+static var mark_high:=false
 func draw_milestone():
+ var up:=140.0 if mark_high else 0.0
  var age:float=b.time-marked_at
  if age<0 or age>=MARK_TIME: return
  var fall:=clampf(age/MARK_FALL,0,1)
  var land:=clampf((age-MARK_FALL)/.42,0,1)
  var leave:=smoothstep(MARK_TIME-.22,MARK_TIME,age)
  var fade:=1-leave
- var center:=Vector2(270,390)
+ var center:=Vector2(270,390-up)
  # It drops from above the lens, hits hard, squashes and settles.
  var size:=lerpf(3.4,1.0,fall*fall)*(1+.13*sin(land*PI*2.4)*(1-land)*(1 if fall>=1 else 0))*(1+.5*leave)
  var lift:=-250*(1-fall*fall)
@@ -114,12 +118,12 @@ func draw_milestone():
  var strap:=smoothstep(MARK_FALL+.05,MARK_FALL+.17,age)*fade
  if strap>0:
   var half:=128*strap
-  var box:=PackedVector2Array([Vector2(270-half+14,478),Vector2(270+half,478),Vector2(270+half-14,520),Vector2(270-half,520)])
+  var box:=PackedVector2Array([Vector2(270-half+14,478-up),Vector2(270+half,478-up),Vector2(270+half-14,520-up),Vector2(270-half,520-up)])
   draw_colored_polygon(box,Color("ff7a1f",strap))
-  label(270,508,"TROOPS",30,Color(INK,strap))
+  label(270,508-up,"TROOPS",30,Color(INK,strap))
   if mark>=b.cap() and b.boss<=0:
-   draw_rect(Rect2(270-150*strap,526,300*strap,30),Color(INK,.92*strap))
-   label(270,547,"LANES NOW PAY SCORE",18,Color(GOLD,strap))
+   draw_rect(Rect2(270-150*strap,526-up,300*strap,30),Color(INK,.92*strap))
+   label(270,547-up,"LANES NOW PAY SCORE",18,Color(GOLD,strap))
 var lesson=preload("res://src/lesson.gd").new()
 var freeze_view=preload("res://src/freeze_view.gd").new()
 var pending_mark:=-1

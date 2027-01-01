@@ -260,6 +260,7 @@ const NYX_IN:=[18,19,14]
 const NYX_STARTS:=15
 func nyx_stops(at:int)->Array:
  if at in [2,3,4,5]: return [19,18] # the right boot stands: back through the push
+ if at==15: return [17,2,19,18] # she has just pushed off: through the air, down on the right boot
  if at in [16,17,0,1]: return [2,19,18] # the right boot is about to land
  var way:=[]
  while at+2<=14: # the left boot carries her, the right one swings through and comes down beside it
