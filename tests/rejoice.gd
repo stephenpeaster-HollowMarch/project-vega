@@ -7,8 +7,10 @@ func _init(): call_deferred("run")
 func run():
  preload("res://src/arcade.gd").goes_on=true
  for who in 2: await once(who)
+ assert(passed==2) # a check that fails ends only the function it stands in
  print("Both heroines: up, everybody there, everybody cheers, then the battle goes on.")
  quit()
+var passed:=0
 func once(who:int):
  var g=Game.new()
  g.save_records=false
@@ -61,3 +63,4 @@ func once(who:int):
  assert(b.time>still and not scene.absent(0))
  g.queue_free()
  await process_frame
+ passed+=1

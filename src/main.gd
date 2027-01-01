@@ -620,7 +620,7 @@ var continues:=[]
 var up_for:=-1.0
 const LIES:=.55
 # Her help comes running while she gets up, and as soon as she stands all of them cheer, before the battle goes on (191).
-const THERE:=.15
+const THERE:=.02
 const CHEERS:=1.25
 func gets_up()->float: return (battlefield.film if b.hero==Battle.Hero.VEGA else battlefield.nyx_film).up_time()
 func rising_at(seconds:float)->float:

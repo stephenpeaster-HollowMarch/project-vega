@@ -46,6 +46,12 @@ if __name__=='__main__':
         N=B+'art/characters/nyx/getup/'; t['refs']=[{'file':N+'065.jpg','take':'the whole woman, her upper body, size, line and colour, how the cannon hangs','ignore':'how high she is, her legs'},{'file':N+'055.jpg','take':'how the two boots stand','ignore':'everything else'}]+t['refs'][1:]
         t['holds'][0]['touches']='her right hand'
         json.dump(t,open(R+'art/checks/tickets/nyx-gu-060.json','w'),indent=1,ensure_ascii=False)
+    # The cannon comes off the road: a deeper crouch than 65, her right boot not yet on its way.
+    if not ONLY or 62 in ONLY:
+        t=json.load(open(R+'art/checks/tickets/nyx-gu-065.json')); t['tries']=0
+        t['prompt']=("Keep the FIRST picture: the same drawing of the same woman seen from behind, same size, same lines and colours, same jacket, skirt, hair and cannon, same green ground. It is the moment just before: she crouches DEEPER. Both knees are bent more, so her hips, her upper body, her head, both arms and the cannon all sit lower by half the height of her head; the drum of the cannon hangs a hand's breadth above the ground. Her LEFT boot stays flat on exactly the same spot. Her RIGHT boot stands FLAT on the ground, one and a half boot widths further to the LEFT than now, its heel toward us, the right knee bent and pointing to the right; the rear end of the cannon hangs on our side of her right shin. Her short skirt always covers her hips. How she looks is shown by the SECOND picture and by the THIRD, her complete reference sheet, nothing of their poses. "+END.strip())
+        t['refs'][0]={'file':B+'art/characters/nyx/getup/065.jpg','take':'everything but how deep she crouches','ignore':'where her right boot is'}
+        json.dump(t,open(R+'art/checks/tickets/nyx-gu-062.json','w'),indent=1,ensure_ascii=False)
     if ONLY: sys.exit()
     # Between kneeling (52) and the wide crouch (78) her right boot has to get to its place: one step, drawn from 78.
     t=json.load(open(R+'art/checks/tickets/nyx-gu-078.json')); t['method']='the picture between two finished drawings, drawn new from the later one, model replicate:google/nano-banana-3'; t['tries']=0
