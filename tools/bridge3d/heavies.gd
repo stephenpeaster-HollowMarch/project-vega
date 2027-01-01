@@ -129,6 +129,7 @@ func fire(b:Battle,scene,t:float):
   var turn:int=floori(clock/BEAT)
   if not aimed.has(k) or aimed[k][0]!=turn:
    # Aimed once. Whoever it was meant for may fall meanwhile: the bolt flies on where it was sent, to its end.
+   if scene.musters and scene.absent(PLACES[0][k]): continue # nobody fires before he is there
    if age>.035 or h.aim==Heavies.Aim.NONE or through_her(scene,tip(scene,0,k),chest(b,scene)): continue
    aimed[k]=[turn,tip(scene,0,k),chest(b,scene),mark]
   var from:Vector3=aimed[k][1]

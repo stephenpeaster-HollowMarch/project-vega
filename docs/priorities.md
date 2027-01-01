@@ -32,8 +32,9 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
        glass front and swing open (158, live 4:50 PM). The barricade slides in from both sides (159, live 4:50 PM).
        Looked at and fine: runners. Still to look at: hornets, supplies far away on the belts, special soldiers.
        FOUND January 1, 3:56 AM: a special soldier (laser, mortar) is suddenly there in the place of a rifleman, everybody else runs in.
-       Proposal for Stephen: he runs in from behind like the others, the rifleman makes room. Waits for his word, with a picture. Anything odd goes to him
-       as a picture and a question first, nothing is rebuilt on suspicion.
+       BUILT January 1, 6:55 AM, switched off (musters in bridge.gd): he runs in from behind, the ranks on his side move one place
+       back, nobody fires before he is there. Film shots are in, still to do: the video old beside new, a fresh reviewer, then to him,
+       AFTER he has answered the three videos that wait already.
 NEXT, before 5, his wishes of this afternoon:
        [x] Cabinet: joystick, gear and settings, glass, arcade sound (160 to 163), live 5:16 PM.
        [x] Trap: clear losses, red edges (167), live 5:16 PM, camera shake 5:31 PM.

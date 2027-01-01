@@ -1517,17 +1517,29 @@ const ROOM:=.62 # how long the rifleman walks
 var makes_room:Dictionary={} # place: when he set out, and the place he gives up
 var specials_seen:=[0,0]
 func muster_in(b:Battle,t:float):
+ # The places that are new in this moment.
+ var free:=[]
+ for i in rising: if rising[i]>=t: free.append(i)
  for kind in 2:
   var now:int=b.heavies.count[kind]
   for k in range(specials_seen[kind],now):
    var i:int=heavies.PLACES[kind][k]
-   if i>=b.recruits: continue
+   if i>=b.recruits or coming.has(i): continue
    var wait:float=.14*(k-int(specials_seen[kind]))
-   var last:=mini(b.recruits,ALLIES_SHOWN)-1
-   while last>i and (makes_room.has(last) or coming.has(last)): last-=1
-   if last>i:
-    rising.erase(last)
-    makes_room[last]=[t+wait,i]
+   var side:=signf(ally_place(i).x-hero.position.x)
+   free.erase(i)
+   # Everybody behind him on his side moves one place back, each a moment after the one before. Nobody crosses in front of her.
+   var chain:=[i]
+   for next in range(i+1,mini(b.recruits,ALLIES_SHOWN)):
+    if signf(ally_place(next).x-hero.position.x)!=side or heavies.kinds.get(next,0)!=0 or makes_room.has(next) or coming.has(next): continue
+    if heavies.PLACES[0].slice(0,b.heavies.count[0]).has(next) or heavies.PLACES[1].slice(0,b.heavies.count[1]).has(next): continue
+    if rising.has(next) and not free.has(next): continue
+    chain.append(next)
+    if free.has(next): break
+   for n in range(1,chain.size()): makes_room[chain[n]]=[t+wait+.045*(n-1),chain[n-1]]
+   if chain.size()>1 and free.has(chain[-1]):
+    free.erase(chain[-1])
+    rising.erase(chain[-1])
    rising[i]=t+wait+.10
   specials_seen[kind]=now
 func absent(i:int)->bool: return coming.has(i) or rising.has(i) or away(i)
