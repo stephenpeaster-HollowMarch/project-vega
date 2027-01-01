@@ -21,9 +21,27 @@ void vertex() {
  vec4 near = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0) + vec4(0.0, 0.0, 3.0, 0.0));
  POSITION.z = near.z / near.w * POSITION.w;
 }
+// Where the water stands at the rocks: white foam and blue sea, never the brown stone.
+float foam_at(vec2 uv) { vec4 c = textureLod(paint, uv, 1.0); return smoothstep(0.62, 0.86, min(c.r, min(c.g, c.b))) * c.a; }
 void fragment() {
+ // The fortress itself takes up the middle of the painting, the cliffs the rest.
+ vec2 fort = (UV - vec2(0.178548, 0.140504)) / vec2(0.642906, 0.692606);
  vec4 c = texture(paint, UV);
- vec2 mouth = vec2((UV.x - 0.5) / 0.121, (UV.y - 0.80) / 0.20);
+ // The sea is never still: it lifts and falls at the rocks, the foam runs up the stone and back.
+ float shore = smoothstep(0.78, 0.86, fort.y) * smoothstep(0.30, 0.36, abs(fort.x - 0.5));
+ if (shore > 0.001) {
+  float swell = sin(UV.x * 61.0 - clock * 1.5), chop = sin(UV.x * 173.0 + UV.y * 90.0 + clock * 2.6);
+  float wet = smoothstep(0.02, 0.12, c.b - c.r) + foam_at(UV);
+  vec2 drift = vec2(0.0016 * chop, 0.0042 * swell + 0.0016 * chop) * shore;
+  vec4 sea = texture(paint, UV + drift);
+  float sea_wet = smoothstep(0.02, 0.12, sea.b - sea.r) + smoothstep(0.62, 0.86, min(sea.r, min(sea.g, sea.b)));
+  c = mix(c, sea, clamp(min(wet, sea_wet), 0.0, 1.0) * shore);
+  float reach = 0.010 + 0.012 * (0.5 + 0.5 * sin(UV.x * 61.0 - clock * 1.5 + 1.2));
+  float climb = max(foam_at(UV + vec2(0.001 * chop, reach)), foam_at(UV + vec2(-0.002, reach * 0.55))) * (0.55 + 0.45 * cloud(vec2(UV.x * 260.0, UV.y * 210.0 - clock * 1.7)));
+  c.rgb = mix(c.rgb, vec3(0.90, 0.97, 1.0), climb * 0.62 * shore * (0.4 + 0.6 * (0.5 + 0.5 * swell)) * c.a);
+  c.rgb += vec3(0.10, 0.10, 0.07) * foam_at(UV) * max(0.0, swell * chop) * shore;
+ }
+ vec2 mouth = vec2((fort.x - 0.5) / 0.121, (fort.y - 0.80) / 0.20);
  float inside = smoothstep(1.02, 0.94, abs(mouth.x)) * smoothstep(-0.95, -0.85, mouth.y) * smoothstep(0.75, 0.70, mouth.y);
  float red = smoothstep(0.18, 0.45, c.r - max(c.g, c.b));
  // The lamps light up one after the other, out of the depth toward us.
@@ -36,7 +54,7 @@ void fragment() {
  float blaze = furnace.y * inside * exp(-dot(off, off) * 3.2) * (0.84 + 0.16 * sin(clock * 23.0));
  c.rgb += (c.rgb * vec3(2.6, 1.5, 0.7) + vec3(0.42, 0.15, 0.02)) * blaze;
  // Beacons on the masts blink.
- float mast = red * (1.0 - inside) * step(UV.y, 0.30);
+ float mast = red * (1.0 - inside) * step(fort.y, 0.30);
  c.rgb += vec3(1.0, 0.25, 0.15) * mast * step(0.5, fract(clock * 0.8));
  // Steam rolls out over the threshold.
  vec2 p = vec2(mouth.x * 1.7, mouth.y * 2.2 + clock * 0.55);

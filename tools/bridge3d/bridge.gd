@@ -2586,9 +2586,12 @@ func sync(b:Battle,x:float,formation):
 
 # Distances for the facade are specified in projected pixels at its base.
 # The war fortress they come out of. Its opening is as wide as the road.
-const FORT_TALL:=532.0/1152
-const FORT_SILL:=.9345 # how far down the painting its threshold lies
-const FORT_MOUTH:=.2425 # share of the painting that is the opening
+# The cliffs beside it run out into the sea (Stephen, December 31, 166: "Yes, build it like
+# this"). The fortress keeps its size and place: it takes up this much of the painting.
+const FORT_SHARE:=Vector2(.642906,.692606)
+const FORT_TALL:=640.0/1493
+const FORT_SILL:=.140504+.9345*FORT_SHARE.y # how far down the painting its threshold lies
+const FORT_MOUTH:=.2425*FORT_SHARE.x # share of the painting that is the opening
 var fortress:=ShaderMaterial.new()
 var fort_half:=1.0 # half as wide as its opening, in metres
 func fort():
