@@ -51,8 +51,8 @@ void vertex() {
   // He starts with his arms down and stops with his arms down, after whole rounds, each at his own pace.
   float way = step(0.5, fract(seed * 7.3));
   float beat = mix(1.75, 2.1, way) * (0.86 + 0.28 * fract(seed * 3.1));
-  float since = glee - seed * 0.16;
-  joy = step(0.0, since) * step(since * beat, max(1.0, floor((glee_end - seed * 0.16) * beat)));
+  float since = glee - seed * 0.07;
+  joy = step(0.0, since) * step(since * beat, max(1.0, floor((glee_end - seed * 0.07) * beat)));
   if (joy > 0.5) {
    row = way;
    frame = floor(fract(since * beat) * 8.0);

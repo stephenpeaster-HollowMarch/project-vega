@@ -19,6 +19,7 @@ var boss:MeshInstance3D
 var alternate:Node3D
 var lit:MeshInstance3D
 var marker:MeshInstance3D
+var ringed_at:=-9.0
 var vega_muzzle:Vector3
 
 # Inverse perspective keeps the simulation's breach time and HUD line exact.
@@ -1511,7 +1512,7 @@ var coming:Dictionary={} # place: when he is there
 var rising:Dictionary={} # place: when he set out
 const CATCH_UP:=.85
 # After CONTINUE they come from further back, out of the edge of the picture and not out of nothing.
-const COMES:=1.3
+const COMES:=1.25
 const FAR:=13.0
 const STRIDE:=3.4 # metres he covers with two steps: his legs go as fast as he does
 var squad_seen:=-1
@@ -1610,14 +1611,23 @@ func endangered(at:Vector3,sources:Array)->float:
 # the nearest edge, is thrown back by the blast, and closes ranks afterwards.
 var shoved:=PackedVector3Array()
 var hurry:=PackedFloat32Array()
+# However many things push at once, and even when they stop all at once: nobody is somewhere else from one picture to the
+# next. Found by the look check (tests/look_soldiers.gd), January 1.
+const SHOVE:=26.0 # metres in a second
+var braced_at:=-1.0
 func brace_squad(battle:Battle,t:float):
  shoved.resize(ALLIES_SHOWN)
+ var before:=shoved.duplicate()
+ var reach:=SHOVE*(t-braced_at) if t>=braced_at and t-braced_at<.3 else INF
+ braced_at=t
  hurry.resize(ALLIES_SHOWN)
  shoved.fill(Vector3.ZERO)
  hurry.fill(0.0)
  var calming:=0.0
  if battle.special and battle.special_stage==0 and battle.special.kind=="laser" and not battle.special_on and t>=battle.special_end: calming=1-smoothstep(.25,1.05,t-battle.special_end)
- if siege.threats.is_empty() and siege.scars.is_empty() and siege.alarm<=0 and calming<=0: return
+ if siege.threats.is_empty() and siege.scars.is_empty() and siege.alarm<=0 and calming<=0:
+  for i in ALLIES_SHOWN: shoved[i]=before[i].move_toward(Vector3.ZERO,reach)
+  return
  for i in ALLIES_SHOWN:
   var at:=ally_place(i)
   var nerve:=fposmod(sin(i*12.9898)*43758.547,1.0)
@@ -1657,7 +1667,7 @@ func brace_squad(battle:Battle,t:float):
   # Two circles can push from both sides. Nobody leaves the bridge.
   push.x=clampf(push.x,-2.2,2.2)
   push.z=minf(push.z,4.2)
-  shoved[i]=push
+  shoved[i]=before[i].move_toward(push,reach)
 
 const Heavies:=preload("res://stage/heavies.gd")
 var veil:=PackedFloat32Array() # how solid each soldier is drawn
@@ -1704,8 +1714,8 @@ func sync_allies(b:Battle,formation,t:float):
   elif rising.has(i):
    var run:float=clampf((t+lingered-rising[i])/(COMES if getting_up else CATCH_UP),0,1)
    here=float(t+lingered>=rising[i])
-   hurried=1-smoothstep(.8,1,run)
-   var left:float=(FAR if getting_up else 9.5)*(1-run*(2-run))
+   hurried=1-smoothstep(.94 if getting_up else .8,1,run)
+   var left:float=(FAR*(1-run*(1.6-.6*run)) if getting_up else 9.5*(1-run*(2-run)))
    pos.z+=left
    paced=-left/STRIDE
    if run>=1: rising.erase(i)
@@ -2769,7 +2779,10 @@ func sync(b:Battle,x:float,formation):
  hero.visible=b.hero==0
  alternate.visible=not hero.visible
  marker.position=hero.position+Vector3.UP*.042
- marker.visible=fallen_for<.4
+ var ringed:bool=fallen_for<.4 and not getting_up
+ if ringed and not marker.visible: ringed_at=t+lingered
+ marker.visible=ringed
+ marker.scale=Vector3.ONE*smoothstep(-.05,.25,t+lingered-ringed_at) # it opens, it is not there all at once
  # Each commander stands in a ring of her own colour.
  marker.mesh.material.albedo_color=Color("b98cff") if b.hero==Battle.Hero.NYX else Color("ffba45")
 

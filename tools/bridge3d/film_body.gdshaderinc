@@ -106,7 +106,12 @@ void fragment() {
  float pale = pure * smoothstep(0.50, 0.72, min(min(c.r, c.g), c.b));
  float most = max(ALBEDO.r, ALBEDO.g);
  ALBEDO = mix(ALBEDO, vec3(max(ALBEDO.r, most * 0.985), ALBEDO.g, min(ALBEDO.b, most * 1.02)), pale);
- ALBEDO += vec3(0.16, 0.58, 1.0) * ward * smoothstep(0.50, 0.95, length(n));
+ if (ward > 0.0) {
+  // One drawn line of blue light just inside her outline.
+  vec2 o = rect.zw * vec2(0.010 * box.w / box.z, 0.010);
+  float inside = min(min(textureLod(sheet, UV + vec2(o.x, 0.0), 1.5).a, textureLod(sheet, UV - vec2(o.x, 0.0), 1.5).a), min(textureLod(sheet, UV + vec2(0.0, o.y), 1.5).a, textureLod(sheet, UV - vec2(0.0, o.y), 1.5).a));
+  ALBEDO = mix(ALBEDO, vec3(0.36, 0.80, 1.0), (1.0 - smoothstep(0.35, 0.80, inside)) * ward * 0.85);
+ }
  ALPHA = c.a;
  }
 }
