@@ -84,4 +84,4 @@ Only the ideas, nothing of its look. Nothing is built before he picks.
 Feet and legs stay where they are, only the upper body rises by 1 to 3 percent of her height; shoulders, head and arms follow a moment later; hair and cloth last;
 one breath 3 to 4 seconds (35 percent in, short hold, 45 percent out, short rest); the cannon stays locked to the hand; blinks by chance, never on a second fixed loop.
 Today she breathes by being pressed down as a whole (1.1 percent, every 2 seconds), so this would be a small step up. Not built.
-- January 1, 6:55 PM (Claude): a small puff of dust in the game's drawn style where a boot pushes off in the run of both heroines, and it stays behind on the road. Makes the dash read as speed. Muse looks for examples (Relay 994).
+- January 1, 6:49 PM (Claude): a small puff of dust in the game's drawn style where a boot pushes off in the run of both heroines, and it stays behind on the road. Makes the dash read as speed. Muse looks for examples (Relay 994).

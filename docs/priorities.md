@@ -83,7 +83,7 @@ NEXT, before 5, his wishes:
 9. [~] **Nyx as sharp as Vega** (72): stance, fall and getting up are live (January 1). HER RUN: drawn January 1, 4:55 to 6:08 PM, eighteen drawings a stride and two
        to set off and stop, in the game, switched off (nyx_runs in film.gd) until he has seen it; the shot leaves the barrel now when she runs left, her boots
        stand on the road, one drawing turns her when the cannon changes sides. Her hop: four drawings, in the game since 6:25 PM, off with the run.
-       Her standing boot slid 3.1 metres a step over the road (so does Vega's, today): new rhythm since 6:55 PM, a moment on the road and
+       Her standing boot slid 3.1 metres a step over the road (so does Vega's, today): new rhythm since 6:47 PM, a moment on the road and
        longer in the air, 0.6 metres now. NEXT, if he likes it: the same rhythm for Vega. Every shot leaves the open end of the barrel now, also in the hop, for both.
        FOUND on the way: the big "100 TROOPS" stands right over her and hides the hop of both heroines. Tried higher (mark_high in main.gd, off), he sees it in the same video.
 10. [ ] **Determine the next ten.**
