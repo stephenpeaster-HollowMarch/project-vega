@@ -2693,7 +2693,9 @@ func sync(b:Battle,x:float,formation):
   nyx_tip=nyx_film.tip
   if nyx_film.bare: retry_sheet=nyx_film.bare_sheet
  # No defeat: she blinks while nothing can touch her.
- for each in [film,nyx_film]: each.quad.visible=not b.shielded or b.spared_until>=b.time or fposmod(t*7,1)<.62
+ for each in [film,nyx_film]:
+  each.quad.visible=not b.shielded or b.spared_until>=b.time or fposmod(t*7,1)<.62
+  each.cast_on()
  sync_threats(b)
  light_fort(b)
  pose_boss(b)

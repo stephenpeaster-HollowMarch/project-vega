@@ -35,8 +35,12 @@ void vertex() {
  vec3 cast;
  lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);
  hue = cast;
-#ifdef ONLY_DEPTH
+#ifdef ONLY_SHADE
+ if (shade < 0.5) VERTEX = vec3(0.0);
+#else
  if (shade > 0.5) VERTEX = vec3(0.0);
+#endif
+#ifdef ONLY_DEPTH
  // As deep as an upright wall through the feet, seen along the same line of sight: the
  // glass of a gate is such a wall too, so it is before the whole body or behind it.
  vec3 body_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, eye = CAMERA_POSITION_WORLD;

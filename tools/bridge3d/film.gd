@@ -34,6 +34,14 @@ var moved_on:=false
 const BACK_UNTIL:=48
 var quad:=MeshInstance3D.new()
 var paint:=ShaderMaterial.new()
+var cast:=MeshInstance3D.new() # her shadow, drawn before the squad
+var cast_ink:=ShaderMaterial.new()
+const CAST_SHARED:=["sheet","rect","box","sway","lain"]
+func cast_on():
+ cast.visible=quad.visible and quad.is_visible_in_tree()
+ for what in CAST_SHARED:
+  var value:Variant=paint.get_shader_parameter(what)
+  if value!=null: cast_ink.set_shader_parameter(what,value)
 var state:="idle"
 var since:=0.0
 var last:=-1.0
@@ -65,6 +73,13 @@ func _init(parent:Node3D,name_of:="vega"):
  quad.material_override=paint
  quad.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  parent.add_child(quad)
+ cast_ink.shader=preload("res://stage/film_shade.gdshader")
+ cast_ink.render_priority=1
+ cast.mesh=quad.mesh
+ cast.custom_aabb=quad.custom_aabb
+ cast.material_override=cast_ink
+ cast.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ quad.add_child(cast)
 
 func show_frame(name:String,index:int,kick:=0.0):
  var clip:Dictionary=clips[name]
