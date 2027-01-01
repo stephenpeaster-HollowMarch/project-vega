@@ -126,6 +126,26 @@ func run():
     if drawn: assert(jumps==0,"the cannon jumps from one side to the other %d times"%jumps)
     assert(seen>75,"she hardly ran: %d"%seen)
     assert(far<.55,"the shot does not leave the barrel: %.2f"%far)
+  # A boot that stands on the road stays there, as far as her dash allows: it slid 3.7 metres in every step (found by a fresh reviewer, January 1).
+  film_class.nyx_runs=true
+  var dash=film_class.new(home,"nyx")
+  var soles:Array=dash.her_run().soles
+  var each:float=film_class.TALL/float(dash.her_run().tall)
+  var tick:=0.0
+  var slid:=0.0
+  var steps_done:=0
+  var was_on:=-1
+  for i in 120:
+   tick+=1.0/60
+   dash.pose(tick,1.0,1.0,0,-1,-1)
+   var on:int=dash.shown if dash.state=="right" and (dash.shown in range(2,8) or dash.shown in range(11,17)) else -1
+   if on>=0:
+    assert(dash.aloft<.02,"she hovers while she stands on her boot")
+    if was_on>=0 and (on<9)==(was_on<9): slid+=absf(560*.0474742/60+(soles[on]-soles[was_on])*each)
+    else: steps_done+=1
+   was_on=on
+  print("slides ",snappedf(slid/steps_done,.01)," metres a step, ",steps_done," steps")
+  assert(steps_done>=5 and slid/steps_done<1.0,"the standing boot slides %.2f metres a step"%(slid/steps_done))
   # In the hop too: the shot leaves the open end of the raised barrel, for both heroines. It came out of the air at her hip (January 1).
   film_class.nyx_runs=true
   for name in ["vega","nyx"]:

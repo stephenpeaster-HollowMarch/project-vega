@@ -257,7 +257,6 @@ const STEPS:={
 # Setting off she pushes with the right boot, pushes with the left one (14), and from there the stride goes on. She stops on the boot
 # that is down, and if she is in the air she lands first (she popped from flying to standing, January 1).
 const NYX_IN:=[18,19,14]
-const NYX_STARTS:=15
 func nyx_stops(at:int)->Array:
  if at in [2,3,4,5]: return [19,18] # the right boot stands: back through the push
  if at==15: return [17,2,19,18] # she has just pushed off: through the air, down on the right boot
@@ -271,6 +270,21 @@ func nyx_stops(at:int)->Array:
 const NYX_TURN:=20
 var gun_side:=1 # where her cannon is on the screen now, 1 is right
 var crossing:=false # the run that begins now goes to the other side
+# The rhythm of her stride. Each step: six drawings on the ground, three in the air. She crosses the road three times faster than legs of her
+# length can step, so at an even pace the standing boot slid over the road (today's fault too). Now the boot is on the road for less than
+# a tenth of a second and she flies longer: the same number of steps, and the boot all but stands still.
+const STEP_TIME:=.30
+const ON_GROUND:=.08
+const BOUND:=.26 # how high the flight carries her, in metres, on top of what the drawings have
+func stride_at(seconds:float)->float: # the place in her eighteen drawings, 2 to 20
+ var step:=seconds/STEP_TIME
+ var one:=fposmod(step,1.0)*STEP_TIME
+ var at:=one/ON_GROUND*6.0 if one<ON_GROUND else 6.0+(one-ON_GROUND)/(STEP_TIME-ON_GROUND)*3.0
+ return 2.0+at+(9.0 if int(floorf(step))%2!=0 else 0.0)
+func flying(seconds:float)->float: return sin(PI*clampf((fposmod(seconds/STEP_TIME,1.0)*STEP_TIME-ON_GROUND)/(STEP_TIME-ON_GROUND),0,1))*BOUND
+var aloft:=0.0
+# She sets off with the left boot nearly at the end of its step (drawing 15).
+const NYX_RUNS_FROM:=STEP_TIME+ON_GROUND*4.0/6.0
 func nyx_way()->Array:
  if state.ends_with("_in"): return ([NYX_TURN] if crossing else [])+NYX_IN
  return nyx_stops(in_stride)+([NYX_TURN] if state.begins_with("left") else [])
@@ -281,8 +295,10 @@ func nyx_on(now:float,kick:float)->bool:
  var left:=state.begins_with("left")
  var pick:=0
  var glide:=Vector2.ZERO
+ aloft=0.0
  if state in ["right","left"]:
-  var at:=fposmod(since*STRIDE+NYX_STARTS,18)
+  var at:=fposmod(stride_at(since+NYX_RUNS_FROM),18)
+  aloft=flying(since+NYX_RUNS_FROM)
   pick=int(at)
   in_stride=pick
   var here:Array=cuts.heads[pick]
@@ -298,6 +314,9 @@ func nyx_on(now:float,kick:float)->bool:
  shown=pick
  if pick!=NYX_TURN: gun_side=-1 if left else 1
  lay("run",cuts,cuts.run[pick],left if pick!=NYX_TURN else gun_side<0)
+ if aloft>0:
+  var box:Vector4=paint.get_shader_parameter("box")
+  paint.set_shader_parameter("box",Vector4(box.x,box.y+aloft,box.z,box.w))
  paint.set_shader_parameter("sway",Vector2(glide.x,(1+glide.y)*(1-.010*kick)))
  paint.set_shader_parameter("glow",kick)
  return true
@@ -605,4 +624,4 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  if who=="nyx" and nyx_runs and sharp and shown<0: tip=stand # the last steps of stopping are her stance already
  elif who=="nyx" and nyx_runs and sharp and state!="idle":
   var unit:float=TALL/float(her_run().tall)
-  tip=Vector3(her_run().tips[shown][0]*unit*(-1 if (gun_side<0 if shown==NYX_TURN else state.begins_with("left")) else 1),her_run().tips[shown][1]*unit,stand.z)
+  tip=Vector3(her_run().tips[shown][0]*unit*(-1 if (gun_side<0 if shown==NYX_TURN else state.begins_with("left")) else 1),her_run().tips[shown][1]*unit+aloft,stand.z)

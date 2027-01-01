@@ -86,6 +86,8 @@ def dash(k):
     return o+([(float(np.median(xs[cap]))/Z*sc+dx-cx0)*RK,(950-dy-top/Z*sc)*RK],tip)
 # Her victory hop, four drawings, as the film lays them (guides of nyx_hop.py: 1.5 times as large, floor 985, middle 440)
 def spring(k): return trim(tone(free(A+f'hop/{k}.jpg')),TALL/(452*1.5),440,985)
+# Where the sole of the lower boot is, from her middle: so the game and its test know how far a standing boot slides over the road
+def sole(p): a=p[0][...,3]>150; b=np.nonzero(a.any(1))[0][-1]; x=np.nonzero(a[max(0,b-14):b+1].any(0))[0]; return round(float((x.min()+x.max())/2+p[1]),1)
 def pack(parts,name,**more):
     W=2048; x=y=row=0; place=[]
     for k in sorted(range(len(parts)),key=lambda k:-parts[k][0].shape[0]):
@@ -103,6 +105,6 @@ if __name__=='__main__':
     with Pool(4) as pool:
         if 'fall' in what: pack(pool.map(one,FALL),'fall')
         if 'hop' in what: pack(pool.map(spring,[1,2,3,4]),'hop')
-        if 'run' in what: parts=pool.map(dash,RUN); pack(parts,'run',heads=[[round(float(v),1) for v in p[3]] for p in parts],tips=[[round(float(v),1) for v in p[4]] for p in parts])
+        if 'run' in what: parts=pool.map(dash,RUN); pack(parts,'run',heads=[[round(float(v),1) for v in p[3]] for p in parts],tips=[[round(float(v),1) for v in p[4]] for p in parts],soles=[sole(p) for p in parts])
         if 'up' in what:
             import os; UP=[i for i in UP if os.path.exists(A+f'getup/{i:03d}.jpg')]; parts=pool.map(lift,UP); pack(parts,'up',head=[[round(v,1) for v in p[3]] for p in parts]); print('drawings',UP)
