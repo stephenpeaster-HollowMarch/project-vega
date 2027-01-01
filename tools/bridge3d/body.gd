@@ -452,7 +452,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  if kind=="sweep" and absf(frame-strikes)<15: draw_trail(b.time)
  else: (streak.mesh as ImmediateMesh).clear_surfaces()
  spark(b.time)
- covered=1.0 if kind!="chop" or frame<strikes else 1-smoothstep(1,5,frame-strikes)
+ covered=1.0 if kind!="chop" or frame<strikes else 1-smoothstep(9,13,frame-strikes)
  keep_behind(her+Vector3.UP*.9)
 # HE LEAPS with his whole weight: down into the knees first, legs drawn up in the air, the back one trailing.
 func leap(p:Dictionary,sword,frame:float)->Dictionary:

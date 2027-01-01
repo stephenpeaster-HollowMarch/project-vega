@@ -2290,7 +2290,7 @@ func land_sword(b:Battle):
    if before:
     # The road bursts where the point really goes in.
     var point:Vector3=sword.body.blade_line()[1]
-    siege.burst(Vector3(point.x,.6,point.z),b.special_at,6.5)
+    siege.burst(Vector3(point.x,.2,point.z),b.special_at,3.6)
    for k in 4: siege.scar(actor_world(270+sword.lane/Battle.ACROSS,690+k*34.0),b.special_at+k*.035,3.4-.3*k)
   "charge":
    for k in 3: siege.scar(actor_world(270+sword.lane/Battle.ACROSS+(k-1)*46,735+absf(k-1)*14),b.special_at+k*.04,3.2)
@@ -2549,7 +2549,7 @@ func blow_up(b:Battle):
  for event in b.foes.blasts:
   var age:float=b.time-event.at
   # His own sword comes first: it stands in the road for a moment, then the fire goes up around it.
-  if before and event.kind==0 and b.special and b.special.kind=="chop" and absf(event.at-b.special_at)<.3: age-=.14
+  if before and event.kind==0 and b.special and b.special.kind=="chop" and absf(event.at-b.special_at)<.3: age-=.17
   if age<0 or age>1.2: continue
   var turned:=int(event.at*10)%2==1
   # On the road the two kinds take turns, at a boss it is always the round one.
