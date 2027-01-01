@@ -19,8 +19,7 @@ var armless:=false # the right cannon is gone from the mesh itself
 var sleeve:MeshInstance3D
 var clamp_ring:MeshInstance3D
 var collar:MeshInstance3D
-var piston:MeshInstance3D
-var elbow:MeshInstance3D # the grey hinge inside his right elbow: what bends there is never bare
+var gaiter:MultiMeshInstance3D # the ribbed rubber sleeve of his right elbow: it bends with the arm and joins it to the ring
 var unit:=1.0 # one length of his model in the scene
 var leg:=1.0
 var high:=1.0
@@ -132,14 +131,22 @@ func _init(where:Node3D,height:float,skin:Material):
  sleeve=part("sleeve",skin)
  clamp_ring=part("clamp",skin)
  collar=part("collar",skin)
- elbow=part("elbow",skin)
- piston=part("elbow",skin)
- for thing in [sleeve,collar,elbow,piston]:
+ if skin is ShaderMaterial:
+  gaiter=MultiMeshInstance3D.new()
+  gaiter.multimesh=MultiMesh.new()
+  gaiter.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+  gaiter.multimesh.mesh=preload("res://stage/body_elbow.res")
+  gaiter.multimesh.instance_count=RIBS
+  gaiter.material_override=painted("res://stage/body_elbow.jpg")
+  gaiter.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  gaiter.extra_cull_margin=6
+  parent.add_child(gaiter)
+ for thing in [sleeve,collar,gaiter]:
   var dress:Material=thing.material_override if thing else null
   while dress is ShaderMaterial:
    dress.set_shader_parameter("arm",1.0)
    dress=dress.next_pass
- for thing in [elbow,piston]: if thing: (thing.material_override as ShaderMaterial).set_shader_parameter("tone",Vector3(.34,.34,.40))
+ if gaiter: (gaiter.material_override as ShaderMaterial).set_shader_parameter("tone",Vector3(.34,.34,.40))
  if skin is ShaderMaterial: make_arcs()
  streak=MeshInstance3D.new()
  streak.mesh=ImmediateMesh.new()
@@ -287,7 +294,7 @@ var place_was:=Vector3.ZERO
 
 func inks()->Array:
  var out:=[]
- for thing in [body,sleeve,clamp_ring,collar,elbow,piston]:
+ for thing in [body,sleeve,clamp_ring,collar,gaiter]:
   if thing: out.append(thing.material_override)
  return out
 func visible()->bool: return parent.visible
@@ -349,13 +356,15 @@ var dropping:=0.0
 
 # He stands: weight from leg to leg, breath in the chest, the blade never quite still, his eyes on her.
 func standing(t:float,her:Vector3)->Dictionary:
- var breath:=sin(t*2.5)
- var heave:=sin(t*2.5-.7) # the shoulders follow the chest
- var sway:=sin(t*1.6)
+ # Several rhythms that never come to rest together: weight, breath, a slow bob like a fighter's, the sword that will not wait.
+ var breath:=sin(t*3.1)
+ var heave:=sin(t*3.1-.7) # the shoulders follow the chest
+ var sway:=.80*sin(t*1.9)+.28*sin(t*4.3+1.0)
+ var bob:=sin(t*4.3)
  var to_her:=clampf(rad_to_deg(atan2(her.x-parent.position.x,maxf(1.0,her.z-parent.position.z))),-26,26)
- return with(STANCE,{"hips":Vector3(.105*sway,-.10-.042*breath-.02*absf(sway),.02*sin(t*.7)),"roll":4.2*sway,"tilt":-4.8*sway,"bow":10.0+5.4*breath,"twist":to_her*.3+5.0*sin(t*.9),"look":to_her*.8,"nod":5-3.0*breath,
-  "arm":Vector3(-.64,-.70+.06*heave,.10+.07*sin(t*1.5)),"fore":Vector3(-.44+.09*sin(t*1.3),-.76+.05*heave,.44+.11*sin(t*1.7)),
-  "gun_arm":Vector3(.66+.05*sway,-.70+.08*heave,.10-.10*sway),"gun_fore":Vector3(-.12+.16*sway,-.45+.14*sin(t*1.4+.6),.88)})
+ return with(STANCE,{"hips":Vector3(.110*sway,-.12-.030*breath-.034*bob,.03*sin(t*2.3)),"roll":4.4*sway,"tilt":-5.0*sway,"bow":11.0+4.6*breath+2.2*bob,"twist":to_her*.3+7.0*sin(t*1.5),"look":to_her*.8+4.0*sin(t*1.5+2.0),"nod":5-3.4*breath+1.8*sin(t*4.3-.9),
+  "arm":Vector3(-.64,-.70+.07*heave,.10+.09*sin(t*2.1)),"fore":Vector3(-.44+.14*sin(t*2.1-.5),-.74+.07*heave,.44+.16*sin(t*2.9)),
+  "gun_arm":Vector3(.66+.05*sway,-.70+.08*heave,.10-.10*sway),"gun_fore":Vector3(-.12+.16*sway,-.45+.14*sin(t*2.3+.6),.88)})
 
 # His feet stand on the road. When he is moved, one after the other follows with a step.
 func set_feet(dt:float,tall:float,free:bool,quick:bool):
@@ -476,8 +485,8 @@ func leap(p:Dictionary,sword,frame:float)->Dictionary:
  o.hips+=Vector3(0,-.13*dip-.05*air,-.03*dip)
  o.lean+=7.0*dip
  o.bow+=6.0*dip
- o.left_up+=.24*air
- o.right_up+=.33*air
+ o.left_up+=.10*air
+ o.right_up+=.19*air
  o.left+=Vector3(-.05,0,.05)*air
  o.right+=Vector3(.05,0,-.20)*air
  return o
@@ -498,10 +507,9 @@ const LONG:=.465 # the blade from the sleeve to the point, as on his sheet
 const SEAT:=-.024 # how far out of the collar it starts
 const COLLAR:=.089 # outer radius of the round collar of his sword arm
 const COLLAR_AT:=-.078 # its middle
-const ELBOW:=.045 # radius of the hinge, it closes the end of his upper arm
-const CUFF:=Vector3(-.086,.603,.296) # the middle of that end, on the model at rest
-const PISTON:=.064 # it fills the open end of the ring
-var hinge_was:=Vector3.BACK
+const CUFF:=Vector3(-.098,.605,.306) # the middle of the end of his upper arm, on the model at rest
+const UPPER_AXIS:=Vector3(.31,-.53,.79) # the way the upper arm runs there
+const RIBS:=9
 const CLAMP:=.078 # inner radius of the clamp
 const CLAMP_AT:=-.075 # behind the collar
 const CLAMP_FACES:=Vector3(.35,.30,-1.0) # the way its disc looks
@@ -570,30 +578,28 @@ func pose(p:Dictionary):
  blade.transform=Transform3D(Basis(flat*long,way*long,flat.cross(way)*long),mouth)
  if sleeve: sleeve.transform=Transform3D(Basis(flat*thick,-way*thick,-flat.cross(way)*thick),to)
  if collar: collar.transform=Transform3D(Basis(flat,-way,-flat.cross(way))*Basis.from_scale(Vector3.ONE*unit*COLLAR),carry*(RIGHT_END+RIGHT_AXIS*COLLAR_AT))
- if elbow:
-  var cuff:Vector3=on_bone("RightArm")*CUFF
-  # It turns with the hinge: its discs look out to both sides of the plane in which the arm bends.
-  var upper:Vector3=(p.arm as Vector3).normalized()
-  var hinge:=upper.cross(way)
-  hinge=hinge.normalized() if hinge.length()>.08 else flat
-  if hinge.dot(hinge_was)<0: hinge=-hinge
-  hinge_was=hinge
-  var up:=(upper-way).slide(hinge)
-  up=up.normalized() if up.length()>.05 else (-way).slide(hinge).normalized()
-  elbow.transform=Transform3D(Basis(up.cross(hinge),up,hinge)*Basis.from_scale(Vector3(1,1,1.02)*unit*ELBOW),cuff)
-  # and a ribbed piston from there into the round collar
-  var into:Vector3=carry*(RIGHT_END+RIGHT_AXIS*-.110)
-  var rod:=into-cuff
-  var side:=rod.normalized().cross(hinge)
-  side=side.normalized() if side.length()>.05 else flat
-  piston.transform=Transform3D(Basis(side*unit*PISTON,rod.normalized().cross(side)*unit*PISTON,rod*.5),(into+cuff)*.5)
+ if gaiter:
+  var upper:=on_bone("RightArm")
+  var from:Vector3=upper*CUFF
+  var lead:Vector3=(upper.basis*UPPER_AXIS).normalized()*unit
+  var into:Vector3=carry*(RIGHT_END+RIGHT_AXIS*COLLAR_AT)
+  var bend:=[from-lead*.045,from+lead*.045,into-way*unit*.085,into+way*unit*.015]
+  var last:=-1.0
+  for k in RIBS:
+   var u:=k/float(RIBS-1)
+   var spot:Vector3=bend[0].bezier_interpolate(bend[1],bend[2],bend[3],u)
+   var along:Vector3=bend[0].bezier_derivative(bend[1],bend[2],bend[3],u).normalized()
+   var aside:=along.cross(Vector3.FORWARD if absf(along.z)<.8 else Vector3.UP).normalized()
+   var gap:float=bend[0].distance_to(bend[3])/(RIBS-1)
+   var round_:float=unit*(.056+.010*u)*(1.0 if k%2==0 else .90)
+   gaiter.multimesh.set_instance_transform(k,Transform3D(Basis(aside*round_,along.cross(aside)*round_,along*maxf(gap,unit*.012)*.62),spot))
  if clamp_ring:
   var other:=on_bone("LeftForeArm")
   var along:=(other.basis*LEFT_AXIS).normalized()
   var outward:=other.basis*CLAMP_FACES
   outward=(outward-along*outward.dot(along)).normalized()
   clamp_ring.transform=Transform3D(Basis(along.cross(outward),along,outward)*Basis.from_scale(Vector3.ONE*unit*CLAMP),other*(LEFT_END+LEFT_AXIS*CLAMP_AT))
- for thing in [body,sleeve,clamp_ring,collar,elbow,piston]:
+ for thing in [body,sleeve,clamp_ring,collar,gaiter]:
   var dress:ShaderMaterial=thing.material_override as ShaderMaterial if thing else null
   if dress==null: continue
   dress.set_shader_parameter("blade_from",parent.global_transform*to)
@@ -614,7 +620,7 @@ func keep_behind(her:Vector3):
  var way:Vector3=((line[1] as Vector3)-(line[0] as Vector3)).normalized()
  # And only until the fire of the blow stands: from then on arm and blade are both behind it.
  var aims:=smoothstep(.02,.40,way.dot(cam.global_basis.z))*smoothstep(.20,-.15,way.y)*covered
- for thing in [body,blade,sleeve,clamp_ring,collar,elbow,piston,streak]:
+ for thing in [body,blade,sleeve,clamp_ring,collar,gaiter,streak]:
   if thing==null: continue
   var look:Material=thing.material_override
   while look is ShaderMaterial:
@@ -771,10 +777,10 @@ static func at_(keys:Array,frame:float)->Dictionary:
    if k[1]>=9:
     for side in ["left","right"]:
      var far:float=((k[0][side] as Vector3)-(a[side] as Vector3)).length()
-     if far<.05 or a[side+"_up"]>.03 or k[0][side+"_up"]>.03: continue
+     if far<.13 or a[side+"_up"]>.03 or k[0][side+"_up"]>.03: continue
      var w:float=clampf(u/.52,0,1) if side=="left" else clampf((u-.46)/.54,0,1)
      out_[side]=(a[side] as Vector3).lerp(k[0][side],smoothstep(0,1,w))
-     out_[side+"_up"]=minf(.24,.12+far*.4)*sin(PI*w)
+     out_[side+"_up"]=minf(.24,.05+far*.6)*sin(PI*w)
    return out_
   t-=k[1]
   if t<k[3]: return held(keys,i,t/k[3],t)

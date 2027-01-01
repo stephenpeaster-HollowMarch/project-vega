@@ -129,7 +129,7 @@ func fire(b:Battle,scene,t:float):
   var turn:int=floori(clock/BEAT)
   if not aimed.has(k) or aimed[k][0]!=turn:
    # Aimed once. Whoever it was meant for may fall meanwhile: the bolt flies on where it was sent, to its end.
-   if age>.07 or h.aim==Heavies.Aim.NONE or through_her(scene,tip(scene,0,k),chest(b,scene)): continue
+   if age>.035 or h.aim==Heavies.Aim.NONE or through_her(scene,tip(scene,0,k),chest(b,scene)): continue
    aimed[k]=[turn,tip(scene,0,k),chest(b,scene),mark]
   var from:Vector3=aimed[k][1]
   # It was aimed at where he walks: as long as he lives the bolt meets him, and the splash stays on him.
@@ -144,7 +144,7 @@ func fire(b:Battle,scene,t:float):
    # the star at the barrel, two drawings
    var wide:float=[3.3,2.9][int(age>.045)]
    put(Basis(along.cross(LENS).cross(LENS).normalized()*-wide if absf(along.dot(LENS))<.99 else Vector3.RIGHT*wide,side*wide,LENS),from+along*.35+LENS*.1,Color(7+int(age>.045),0,0,1))
-   scene.lamps.extra.append([from+along*1.5+UP*.3,4.0,.6*(1-age/.085),Color(.35,.8,1),1.0])
+   scene.lamps.extra.append([from+along*2.2+UP*.3,2.4,.5*(1-age/.085),Color(.35,.8,1),1.0])
   if age<FLY:
    var head:float=minf(far,4.0+far*age/FLY)
    var whole:=clampf(far*BOLT[0],5.0,40.0)
@@ -240,14 +240,8 @@ func shells(b:Battle,scene,t:float):
   if b.boss>0 or shell[3]<=0: to=scene.boss.position+Vector3(sin(shell[0]*7)*1.6,scene.BOSS_HEIGHT*scene.boss.scale.x*.45,1.5)
   else: to=scene.foe_world(270.0 if bolts else shell[2],shell[3])+own(shell)
   var age:float=t-shell[0]
-  if bolts and age>=0 and age<.095:
-   var high_:float=2.2*(1-age/.16)
-   var lean:=UP.rotated(LENS,-.20) # as the tube leans over his shoulder
-   before(Basis(lean.cross(LENS)*high_,lean*high_,LENS),from+Vector3.RIGHT*.10-UP*.38+lean*high_*.5+LENS*1.4,Color(9,0,0,1))
-   scene.lamps.extra.append([from+LENS*.5,3.2,.34*(1-age/.11),Color(1,.66,.28),1.0]) # it lights him and his neighbours
   var u:=age/Heavies.FLIGHT
-  if bolts and u>.965 and not burst_for.has([shell[0],whose]): u=1.0 # the fire is there when the shell is gone
-  if u<1:
+  if u<1 and not (bolts and u<.022): # the first moment it is still in the tube
    # Up in a high arc and down on them, nose first.
    var high:float=arc(from,to)
    var at:=from.lerp(to,u)+Vector3.UP*high*4*u*(1-u)+swerve(u)
@@ -267,16 +261,21 @@ func shells(b:Battle,scene,t:float):
      var right:=Vector3.RIGHT.rotated(LENS,turn)
      before(Basis(right*size,LENS.cross(right)*size,LENS),at+LENS*1.2,Color(3,1,0,0))
     else:
-     if u>.56:
-      var tail:=Vector3.RIGHT.rotated(LENS,turn+PI)
-      var burns:=size*smoothstep(.56,.66,u)*(1.05+.15*sin(t*50+whose))
-      put(Basis(tail*burns*.8,LENS.cross(tail)*burns,LENS),at+LENS.cross(tail)*(size*.34+burns*.42)-LENS*.05,Color(9,0,0,1))
+     # A short flame at its tail the whole way: the eye never loses it, up, over the top and down.
+     var tail:=Vector3.RIGHT.rotated(LENS,turn+PI)
+     var burns:=size*lerpf(.75,1.05,smoothstep(.5,.7,u))*(1.0+.15*sin(t*50+whose))
+     put(Basis(tail*burns*.8,LENS.cross(tail)*burns,LENS),at+LENS.cross(tail)*(size*.34+burns*.42)-LENS*.05,Color(9,0,0,1))
      flat(at,size,turn,3)
-  elif not burst_for.has([shell[0],whose] if bolts else shell[0]):
+  elif u>=1 and not burst_for.has([shell[0],whose] if bolts else shell[0]):
    burst_for[[shell[0],whose] if bolts else shell[0]]=true
    if burst_for.size()>60: burst_for.clear()
-   scene.siege.burst(to+Vector3.UP*(.4 if not bolts else 2.6 if shell[6]<2 else 1.9),shell[1] if not bolts else t-.06,3.4 if not bolts else 6.5 if shell[6]<2 else 4.5)
+   if not bolts: scene.siege.burst(to+Vector3.UP*.4,shell[1],3.4)
    scene.siege.scar(to,shell[1],1.5)
+  if bolts and age>=0 and age<.095:
+   var high_:float=2.2*(1-age/.16)
+   var lean:=UP.rotated(LENS,-.20) # as the tube leans over his shoulder
+   before(Basis(lean.cross(LENS)*high_,lean*high_,LENS),from+Vector3.RIGHT*.10-UP*.38+lean*high_*.5+LENS*1.4,Color(9,0,0,1))
+   scene.lamps.extra.append([from+LENS*.5,3.2,.34*(1-age/.11),Color(1,.66,.28),1.0]) # it lights him and his neighbours
 
 # How high a shell flies. The new ones stay under the score, so the eye never loses them.
 func arc(from:Vector3,to:Vector3)->float: return 11.0+.05*from.distance_to(to) if not bolts else 8.6+.030*from.distance_to(to)+.16*from.x
@@ -296,16 +295,17 @@ func smoke(b:Battle,_spot):
   if b.boss>0 or shell[3]<=0: to=scene.boss.position+Vector3(sin(shell[0]*7)*1.6,scene.BOSS_HEIGHT*scene.boss.scale.x*.45,1.5)
   else: to=scene.foe_world(270.0 if bolts else shell[2],shell[3])+own(shell)
   var high:=arc(from,to)
-  # Every puff is left behind at its place and opens up there. None on the shell itself, and none on the way down:
-  # there the eye shall follow the shell.
-  for n in 24:
-   var back:=.27*pow(n/24.0,1.25)
-   if back>u-.022: break
-   var old:float=(u-.022-back)*Heavies.FLIGHT/.40
+  # Only near the tube: higher up the smoke stood before the raiders and cut the bolts into pieces.
+  for n in 9:
+   var back:=.008*n
+   if back>u-.012: break
+   var old:float=(u-.012-back)*Heavies.FLIGHT/.30
    if old>1: continue
-   var was:=from.lerp(to,back)+Vector3.UP*high*4*back*(1-back)+swerve(back)
-   scene.siege.puff(was-LENS*.4+Vector3(sin(n*5.1)*.22,cos(n*3.7)*.16,0),(.85+.55*absf(sin(n*2.3)))*lerpf(1.0,1.5,back),.10+.90*old,shell[0]*3.1+n*.37)
-  # Drawn fire out of the tube: only the first two drawings of a burst, a flash and no explosion on our own man.
+   scene.siege.puff(from.lerp(to,back)+Vector3.UP*high*4*back*(1-back)+swerve(back)-LENS*.4,.70+.06*n,.10+.90*old,shell[0]*3.1+n*.37+shell[4])
+  if u>=1:
+   # It bursts on the road, flat at its foot, each a little different in size and time.
+   var late:float=age-Heavies.FLIGHT+.02-.05*(shell[4]%2)
+   if late>=0: scene.siege.blast(to+Vector3.UP*.1,(7.0 if shell[6]<2 else 5.0)*(1.0-.16*(shell[4]%2)),late*1.25,shell[4]%2==1,true)
   # its shadow runs over the road below it and gathers where it will come down
   if u<1:
    var ground:=from.lerp(to,u)
@@ -314,7 +314,7 @@ func smoke(b:Battle,_spot):
   # A volley of fourteen shells may not hide the road: then one small puff for each.
   var alone:=b.heavies.shells.size()<5
   for k in 3 if alone else 1:
-   if age<.40: scene.siege.puff(from+Vector3((k-1.0 if alone else 0.0)*.7*(.4+age),-.5+age*3.2,0)+LENS*.8,1.1+age*1.2,age/.40,shell[0]*3.1+k*.41)
+   if age<.32: scene.siege.puff(from+Vector3((k-1.0 if alone else 0.0)*.6*(.4+age),-.5+age*2.4,0)+LENS*.8,.9+age*.9,age/.32,shell[0]*3.1+k*.41)
 
 # Two tubes fire at the same moment: one shell comes down left, one right, never into each other.
 func own(shell:Array)->Vector3: return Vector3((1.0 if shell[4]%2==0 else -1.0)*3.2,0,(shell[4]%3)*1.6) if bolts else Vector3.ZERO

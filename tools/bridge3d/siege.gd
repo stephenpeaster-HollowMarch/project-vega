@@ -170,7 +170,7 @@ func blast(at:Vector3,wide:float,age:float,mirror:bool,low:=false):
   at+=eye.normalized()*nearer
   tall*=1-nearer/eye.length()
  # The smoke thins early, so the road can be read again.
- stand(at+UP*tall*(.38 if low else MIDDLE),(-tall if mirror else tall),tall,0,cell,Color(1,1,1,1-.7*smoothstep(.55,1.05,age)))
+ stand(at+UP*tall*(.38 if low else MIDDLE),(-tall if mirror else tall),tall,0,cell,Color(1,1,1,(1-.7*smoothstep(.55,1.05,age))*(1.0 if nearer<=0 else 1-.9*smoothstep(.40,.72,age))))
 
 # What burns this frame: place on the road, reach and strength. The squad, the
 # commander and the raiders are lit by it.
