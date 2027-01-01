@@ -126,6 +126,7 @@ void fragment() {
    // cut.z: length in widths / 2.4. cut.w: how far one side reaches the road before the other.
    float along = UV.y * cut.z;
    float down = (1.0 - UV.y) * cut.z * 4.8 - abs(cut.w) - 0.2 + p.x * cut.w; // to the road, in half widths
+   down -= (mist(vec2(p.x * 2.6 + 31.0, clock * 6.0)) * 0.6 + mist(vec2(p.x * 6.0, clock * 10.0)) * 0.4) * 0.55; // the edge on the road is never a ruler's line
    float neck = 1.0 - smoothstep(0.3, 2.4, along * 4.8);
    float flare = 1.0 - smoothstep(0.0, 1.3, down);
    p.x /= mix(0.40, 1.0, pow(UV.y, 0.8)) * (1.0 + 0.21 * flare * flare);
@@ -139,22 +140,28 @@ void fragment() {
    inner += neck * 0.5;
    vec3 c = vec3(0.22, 0.02, 0.05);
    c = mix(c, vec3(0.90, 0.10, 0.04), smoothstep(0.055 - w, 0.055 + w, deep));
-   c = mix(c, vec3(1.0, 0.42, 0.08), smoothstep(0.19 - w, 0.19 + w, deep + flare * 0.25)); // and it runs into its splash without one
+   c = mix(c, vec3(1.0, 0.42, 0.08), smoothstep(0.19 - w, 0.19 + w, deep));
    c = mix(c, vec3(1.0, 0.74, 0.28), smoothstep(0.33 - v, 0.33 + v, inner) * smoothstep(0.19, 0.22, deep));
    c = mix(c, vec3(1.0, 0.97, 0.87), smoothstep(0.47 - v, 0.47 + v, inner + flare * 0.1) * smoothstep(0.19, 0.22, deep));
    float r = max(fwidth(down), 0.01);
+   // Towards the road the same steps once more: yellow, orange, red.
+   c = mix(vec3(1.0, 0.74, 0.28), c, smoothstep(0.34 - r, 0.34 + r, down + (1.0 - smoothstep(0.33, 0.36, inner))));
+   c = mix(vec3(1.0, 0.42, 0.08), c, smoothstep(0.20 - r, 0.20 + r, down));
+   c = mix(vec3(0.90, 0.10, 0.04), c, smoothstep(0.07 - r, 0.07 + r, down));
    ALBEDO = c;
    ALPHA = smoothstep(-w, w, in_it) * smoothstep(-r, r, down) * tint.a;
   } else if (plasma > 0.5 && cut.y > 6.5 && cut.y < 7.5) {
    // Gathered power, and the splash where it bites: a star of plasma, another picture fourteen times a second. cut.z: how wild.
    // cut.w: 1 lies on the road, a crown that opens upward.
-   float beat = floor(clock * (cut.w > 0.5 ? 14.0 : 11.0));
+   float beat = cut.w > 0.5 ? 0.0 : floor(clock * 11.0);
+   vec2 flow = cut.w > 0.5 ? vec2(clock * 2.6, clock * 1.7) : vec2(beat * 3.7, beat * 1.9); // on the road it flows, in his visor it flickers
    if (cut.w > 0.5 && p.y > 0.0) p.y *= 2.4;
    d = length(p);
    vec2 way = d > 0.0001 ? p / d : vec2(0.0, 1.0);
-   float spike = mist(way * 3.1 + vec2(beat * 3.7, beat * 1.9)) * 0.55 + mist(way * 7.0 - vec2(beat * 2.3, beat * 5.1)) * 0.45;
+   float spike = mist(way * 3.1 + flow) * 0.55 + mist(way * 7.0 - flow.yx * 1.6) * 0.45;
    float edge = mix(0.50, 0.34 + 0.62 * spike * spike * 1.9, mix(0.55, 1.0, cut.z));
-   float r = d / clamp(edge, 0.05, 0.96);
+   edge /= pow(1.0 + pow(edge / 0.94, 5.0), 0.2); // long points get shorter, they are never cut blunt
+   float r = d / max(edge, 0.05);
    float w = max(fwidth(r), 0.01);
    vec3 c = vec3(0.22, 0.02, 0.05);
    float line = cut.w > 0.5 ? 0.94 : 0.90;
