@@ -2,7 +2,7 @@
  "scene": "the battle in the game: Nyx gets up again after Continue",
  "purpose": "drawing for the game",
  "his_yes": "She needs an actual standing back up animation. (January 1)",
- "method": "the moment between two finished drawings, drawn new from both, model replicate:google/nano-banana-3",
+ "method": "the moment between two finished drawings, drawn new from the later one, model replicate:google/nano-banana-3",
  "tries": 0,
  "subjects": [
   {
@@ -13,14 +13,14 @@
  ],
  "refs": [
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/getup/055.jpg",
-   "take": "the moment before, where both boots stand, size, line and colour",
-   "ignore": "how low she is"
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/getup/065.jpg",
+   "take": "the whole woman, her upper body, size, line and colour, how the cannon hangs",
+   "ignore": "how high she is, her legs"
   },
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/getup/065.jpg",
-   "take": "the moment after, how upright her back is, how the cannon hangs",
-   "ignore": "how high she is, where her right boot is"
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/getup/055.jpg",
+   "take": "how the two boots stand",
+   "ignore": "everything else"
   },
   {
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/stance/neutral.jpg",
@@ -45,5 +45,5 @@
  ],
  "look": [],
  "set": [],
- "prompt": "The FIRST and the SECOND picture are two moments of one movement: the same woman, seen from behind, gets up with her cannon. Draw the moment exactly between them as ONE finished drawing of her alone, same size, same ground line, same lines and colours as in both. Her hips and her head are at half the height between the two pictures. Her back is upright as in the SECOND picture and leans only a little forward and to the right, head up, both ponytails hang over her shoulders. Her LEFT boot stands on its tip where it stands in the FIRST picture, heel up, the left knee well off the ground and bent. Her RIGHT boot stands flat on the ground exactly where it stands in the FIRST picture, its heel toward us, the right knee bent. Her left arm hangs a little away from her body beside her left thigh. Her straight right arm lifts the cannon by the carrying handle on top: the cannon is on our side of her right boot, its drum a hand's breadth above the ground, barrel to the right. Her short skirt always covers her hips. How she looks is shown by the THIRD picture and by the FOURTH, her complete reference sheet, nothing of their poses. One head, two ponytails, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, no halo and no glow round her or the weapon, nothing cut off, no writing."
+ "prompt": "The FIRST picture shows a woman from behind who rises with her cannon. Draw the moment just BEFORE it, as one finished drawing: the same woman, same size, same lines and colours, same jacket, skirt and cannon, same green ground and the same ground line. Her whole upper body, both arms, her hair and the cannon look as in the FIRST picture, but all of it is LOWER by the height of her head, because both knees are bent much deeper: the drum of the cannon almost touches the ground. Her LEFT boot stays on its spot but stands only on its tip, the heel lifted toward us, the left knee bent deep and pointing down to the left, close above the ground. Her RIGHT boot stands flat on the ground, one boot width further to the LEFT than in the FIRST picture, its heel toward us, the right knee bent deep and pointing to the right. The SECOND picture is the moment before that: take from it only how the two boots stand. Her short skirt always covers her hips. How she looks is shown by the THIRD picture and by the FOURTH, her complete reference sheet, nothing of their poses. One head, two ponytails, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, no halo and no glow round her or the weapon, nothing cut off, no writing."
 }
