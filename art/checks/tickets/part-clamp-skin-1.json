@@ -1,0 +1,64 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "surface of a 3D part of boss 1",
+ "method": "photographs of the modelled part painted over from the sheet, then laid back on to it",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/skin/clamp-3d.jpg",
+   "take": "shape, place and size of all four views",
+   "ignore": "its plain surface"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
+   "take": "hand, colours, lines, how the part looks on him",
+   "ignore": "everything else"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "how the part looks from the front",
+   "ignore": "everything else"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/skin/ref-clamp.jpg",
+   "take": "disc, screws, band, colours",
+   "ignore": "its pose and the red arm"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "clamp",
+   "carried_by": "the left forearm, which goes through the band",
+   "touches": "the forearm all around",
+   "points": "the disc outward",
+   "in_front": "nothing",
+   "behind": "the forearm"
+  }
+ ],
+ "look": [
+  {
+   "what": "whole",
+   "picture": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "view": "art/bosses/dreadnought/skin/clamp-3d.jpg",
+   "there": [
+    0,
+    0,
+    1,
+    1
+   ]
+  }
+ ],
+ "prompt": "Repaint the FIRST picture. It shows one object from four sides, photographs of a plain 3D model: the grey steel clamp that this red war robot wears round his left forearm. Keep every one of the four views exactly where it is in the picture, edge on edge, same size, same shape, on the same pure white background. Nothing is moved, turned, added to the outline or taken away. Do not copy the plain flat surface of the model.\n\nPaint it the way the FOURTH picture (the close-up from his reference sheet) shows it, in the hand of the SECOND picture (his complete approved reference sheet) and the THIRD picture (his approved front view): a big round flat dark grey steel disc with a slightly lighter rim, six small screws near its edge and a few long scratches, nothing in its middle, and behind it a strong closed steel band with a block with one screw on each side. The empty inside of the band is almost black. Everything is grey steel, nothing is red.\n\nAll four views show the same object and must agree with each other. Crisp hand-drawn cartoon, clean dark ink lines round every part, flat steps of colour, scratches, dents and chipped edges, exactly the same hand, colours and thickness of line as on the sheet. Even, soft light from all sides, so that every part shows its own true colour: no cast shadows, no glow. No lightning, no sparks, no smoke, no sword, no blade, no fire, no robot, no arm. No text."
+}
