@@ -297,7 +297,12 @@ func show(b,at:Vector3,tall:float):
   else: player.speed_scale=clampf(rate+(pick[1]-place)*(3.0 if rate==1 else 5.0),1.0,2.5 if rate==1 else 3.4)
  # The last picture stays until the new film has its first one.
  if shown!=wanted and (shown=="" or place>.03):
-  if shown!="" and players.has(shown): players[shown].stop()
+  if shown!="" and players.has(shown):
+   var previous:VideoStreamPlayer=players[shown]
+   previous.stop()
+   # The handoff already rewound this loop. A pending, interrupted switch
+   # never reaches this point, so it still resets on the next request.
+   if previous.loop: fresh[shown]=true
   shown=wanted
  var film:Texture2D=players[shown].get_video_texture()
  if film==null: return
