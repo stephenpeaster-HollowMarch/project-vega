@@ -5,7 +5,9 @@ KEEP="Keep the FIRST picture exactly as it is: the same drawing of the same woma
 LOOK=" How she looks is shown by the SECOND picture (from behind) and the THIRD (her complete reference sheet), nothing of their poses. One head, two arms, two hands, two legs, two boots, one braid, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
 TWO="On her left sleeve there are THREE black chevrons, one too many. Her design has exactly TWO. Take the lowest of the three away and draw plain orange sleeve in its place. Not one other line changes."
 STAY=" She stays in exactly this pose on exactly this place, she does not stand up."
-M={n+'-c':(TWO+(STAY if n<'060' else ''),n) for n in ['017','019','021','023','025','033','037','039','041','043','069','071','073','075','0765','087','089','091','095','097']}
+M={n+'-c':(TWO+(STAY if n<'060' else ''),n) for n in ['017','019','021','023','025','033','037','039','041','043','069','071','073','075','0765','087','089','0905','091','095','097']}
+MESH=" The whole back of her jacket stays as it is too: the big dark brown SEE-THROUGH MESH panel between her shoulder blades down to the black hem, its seams and the shadows in it. It is never filled with plain orange."
+M.update({n+'-d':(TWO+MESH+(STAY if n<'060' else ''),n) for n in ['023','073','095','097']})
 M['093-k']=("Her right hand is a little too high. Move it down along the right edge of the cannon by the length of one hand, to the height of her chin; the forearm follows. Nothing of the cannon changes: its flat stock end on top a little above her head stays the topmost thing, above it there is only green ground.",'093')
 M['0905-k']=("She starts to rise out of her bent knees and pulls the cannon up: her right elbow points up to the right at the height of her shoulder and the cannon hangs from her right hand close to her right side, its stock end at her shoulder, its thick end at the middle of her thigh. Her knees are still bent a little, her belt, back, shoulders and head sit about one belt width higher than now. Both boots and both calves stay exactly where they are.",'089')
 if __name__=='__main__':
