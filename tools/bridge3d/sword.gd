@@ -49,7 +49,7 @@ const LUNGE:=.7
 # no films any more but the whole of him in movement (body.gd). Rising, the breaking shield and the kneel stay films.
 # The battle carries the switch (b.solid), so old recordings look as they did. OFF until he has seen it and said yes.
 var solid:=false
-const BODY:=["waitc","chopc","sweepc","chargec"]
+const BODY:=["kneel","waitc","chopc","sweepc","chargec"]
 const LONG_RUSH:=.52 # his charge is a run now, not a shove
 var body:RefCounted
 func rush()->float: return LONG_RUSH if solid and bare else RUSH
@@ -128,6 +128,20 @@ func prepare(b):
   players[name]=player
   fresh[name]=true
   return
+ # His body is made and drawn once as a speck while he still fights with his guns, not when it is first needed.
+ if b.solid and armed:
+  if body==null:
+   make_body()
+   return
+  if warmed<3 and not active(b):
+   warmed+=1
+   body.parent.position=parent.world(270,600)
+   body.parent.scale=Vector3.ONE*.004
+   body.parent.show()
+   return
+  if warmed==3 and not body.shown():
+   warmed=4
+   body.hide()
  if rehearsal<REHEARSE and not active(b): rehearse(needed(b)[0],b)
 
 # The first picture of a film is the dear one: the player starts, the picture
@@ -153,6 +167,7 @@ func rehearse(name:String,_b):
   ink.set_shader_parameter("box",Vector4(-.02,0,.04,.04))
  for card in [quad,edge]: card.position=parent.world(270,600)
 
+var warmed:=0
 func make_body():
  var place:=Node3D.new()
  parent.add_child(place)
@@ -190,8 +205,9 @@ func length(name:String)->float: return clips[name].frames/RATE
 # With the shield he rises on another film, and has four more.
 const SHIELDED:=["rise2","guard","march","chop","sweep","charge","wait","lift","drop","shatter"]
 const PLAIN:=["rise","wait","chop","sweep","charge"]
+const SOLID:=["rise2","guard","march","chops","sweeps","shatter"] # the rest he does with his own body
 const ARMED:=["rise2","guard","march","chops","sweeps","shatter","kneel","waitc","chopc","sweepc","chargec"]
-func needed(b)->Array: return (ARMED if armed else SHIELDED) if b.warded else PLAIN
+func needed(b)->Array: return ((SOLID if b.solid else ARMED) if armed else SHIELDED) if b.warded else PLAIN
 
 func behind_shield(b)->bool: return b.warded and shown in ["guard","march","chops","sweeps"]
 var at_feet:=Vector3.ZERO
@@ -418,8 +434,10 @@ func lunge_dust(b,_spot):
   # And once more where he lands from the leap back.
   parent.siege.puff(at_feet+Vector3(side*(.17+far*.4)*tall_now,(.010+.006*(k%3))*tall_now,.25),tall_now*(.05+.010*(k%4)),(since-(HEAVY+(BACKS+.36-HEAVY)/1.8)-k*.010)/.55,fposmod(k*.53,1.0))
 
+var planted:=Vector3.ZERO
 func kneel_dust(b,_spot):
- if not b.beaten_back() or not quad.visible: return
+ var own:bool=body!=null and body.visible()
+ if not b.beaten_back() or not quad.visible and not own: return
  var now:float=b.time-b.ward_at
  var tall:=tall_now
  var siege=parent.siege
@@ -430,8 +448,12 @@ func kneel_dust(b,_spot):
   var side:float=(-1.0 if k%2 else 1.0)
   siege.puff(at_feet+Vector3(side*(.30+.03*(k%5))*tall,(.02+.015*(k%3))*tall,-.3),tall*(.10+.02*(k%3)),(now-k*.030)/.8,fposmod(k*.37,1.0))
  # The leg that lies on the road has its shadow under it, until he lifts it.
- siege.lay(road.call(Vector2(-.37,.088)),tall*.62,tall*.42,Color(-1,0,.55,0),Color(1,1,1,1-smoothstep(DRAWN+.1,DRAWN+.45,now)),.05)
+ if not own: siege.lay(road.call(Vector2(-.37,.088)),tall*.62,tall*.42,Color(-1,0,.55,0),Color(1,1,1,1-smoothstep(DRAWN+.1,DRAWN+.45,now)),.05)
  var spot:Vector3=road.call(TIP+Vector2(.004,.034))
+ if own:
+  # where his blade really stands in the road
+  if now<DRAWN-.1 or planted==Vector3.ZERO: planted=body.blade_line()[1]
+  spot=Vector3(planted.x,at_feet.y,planted.z)
  var hot:=smoothstep(.1,.25,now)*(1-smoothstep(DRAWN,DRAWN+.6,now))
  var left:=smoothstep(.1,.2,now)*(1-smoothstep(DRAWN+.1,DRAWN+.5,now))
  if left>.01: siege.lay(spot,tall*.10,tall*.17,siege.picture(siege.CRATER),Color(1,1,1,left),.05)
@@ -446,4 +468,4 @@ func kneel_dust(b,_spot):
    siege.needle(spot+Vector3(way.x*.10*life*tall,(.02+.16*life*(1-life*.7))*tall,.1),way,tall*.010,tall*.045*(1-life),Color(1,.66,.25,1-life))
  # His foot comes down: a low ring of dust round the sole, nothing in front of the leg.
  for k in 10:
-  siege.puff(at_feet+Vector3((PLANT.x+.030*(k-4.5))*tall,.012*tall,.25),tall*(.07+.015*(k%3)),(now-STAMPS-k*.012)/.6,fposmod(k*.43,1.0))
+  siege.puff((at_feet if not own else body.sole("Right"))+Vector3(((PLANT.x if not own else 0.0)+.030*(k-4.5))*tall,.012*tall,.25),tall*(.07+.015*(k%3)),(now-STAMPS-k*.012)/.6,fposmod(k*.43,1.0))

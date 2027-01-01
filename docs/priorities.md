@@ -30,7 +30,9 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 4. [~] **Every arrival makes sense in this world** (146). THE FURNACE ROLLER STAYS AS IT IS (155, his word). Looked at and fine:
        raiders, mortar walkers, barrels. The war train waits inside the tunnel (156, live 4:04 PM). Laser gates roll out of the tunnel folded together (157, live 4:50 PM). Power gates roll out as a
        glass front and swing open (158, live 4:50 PM). The barricade slides in from both sides (159, live 4:50 PM).
-       Looked at and fine: runners. Still to look at: hornets, supplies far away on the belts, special soldiers. Anything odd goes to him
+       Looked at and fine: runners. Still to look at: hornets, supplies far away on the belts, special soldiers.
+       FOUND January 1, 3:56 AM: a special soldier (laser, mortar) is suddenly there in the place of a rifleman, everybody else runs in.
+       Proposal for Stephen: he runs in from behind like the others, the rifleman makes room. Waits for his word, with a picture. Anything odd goes to him
        as a picture and a question first, nothing is rebuilt on suspicion.
 NEXT, before 5, his wishes of this afternoon:
        [x] Cabinet: joystick, gear and settings, glass, arcade sound (160 to 163), live 5:16 PM.
@@ -72,7 +74,7 @@ NEXT, before 5, his wishes of this afternoon:
 - [~] **185 Boss 1 moves with his whole body** (his word: stiff, not professional): sweep first, then chop and charge. Strong key poses (deep wind-up, hips first, blade late, over-swing, settle), advice asked from the Hollow March Claude. He sees old beside new.
 - [ ] 183 Continue: she gets up where she fell, same wave, same moment. Right after boss 1 is live.
 - [ ] 184 With it: every Continue costs a big part of the score (half), shown on the screen. Dying itself is no drama.
-- [~] 181b Laser and mortar of the special soldiers: short hard bolts instead of fixed rods, shells with a tail of smoke. Built, switched off, he sees it first.
+- [~] 181b Laser and mortar of the special soldiers: short hard bolts instead of fixed rods, shells with a tail of smoke. Built, switched off, he sees it first. Fresh reviewer, January 1, 3:50 AM: NOT ready (bolts still full length, swing to another enemy in flight, no smoke on the shells, shells lost behind the score bar). To be rebuilt: a real short bolt with a bright head, aimed once, shells with launch flash and thick drawn smoke, a lower arc.
 - [~] 178 The world around the gate is alive: HIS YES, switched on in the next update together with 183 and 184.
 
 ## Next in line (material for the next ten)

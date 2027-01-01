@@ -135,11 +135,13 @@ func _init(where:Node3D,height:float,skin:Material):
  where.add_child(streak)
 
 var streak:MeshInstance3D
+var lands_at:=.26
 var broad:=false # the blade comes straight at us: its trail is a band across, not a crescent
 # THE TRAIL: where the blade was in the last tenth of a second, as one drawn crescent. Kept from what was really shown
 # (and two or three places between two pictures), so it costs next to nothing and fits at any frame rate.
 var been:=[] # [time, near end, far end] in the world, the newest last
 func remember(when:float):
+ if broad and (blade.transform*Vector3.UP).z<leg*.35: return # still behind him: a line to the horizon would be all we see
  var ends:=[Vector3(-.088,.72,0),Vector3(.088,.72,0)] if broad else [Vector3(0,.20,0),Vector3(0,.74,0)]
  var to_world:=parent.global_transform*blade.transform
  been.append([when,to_world*ends[0],to_world*ends[1]])
@@ -147,11 +149,11 @@ func remember(when:float):
 func draw_trail(now_is:float):
  var mesh:ImmediateMesh=streak.mesh
  mesh.clear_surfaces()
- var long:=.045 if broad else .097
+ var long:=.060 if broad else .135
  while been.size()>0 and been[0][0]<now_is-long: been.pop_front()
  var far:=0.0
  for i in range(1,been.size()): far+=been[i][2].distance_to(been[i-1][2])
- if been.size()<3 or far<leg*.9*parent.scale.x: return
+ if been.size()<3 or far<leg*(.9 if broad else 1.9)*parent.scale.x: return
  (streak.material_override as ShaderMaterial).set_shader_parameter("back",1.7 if broad else .10)
  var back:=parent.global_transform.affine_inverse()
  # a smooth line through the places he passed
@@ -181,7 +183,9 @@ func draw_trail(now_is:float):
      var slim:float=.30*pow(left,1.1)
      row.append([tip.lerp(base,.5+[-slim,-slim*.55,slim*.55][band]),tip.lerp(base,.5+[-slim*.55,slim*.55,slim][band])])
     else: row.append([tip.lerp(base,edge[band]),tip.lerp(base,edge[band+1])])
-   var tone:Color=([Color(1,.64,.24,.80),Color(1,.95,.80,.88),Color(1,.64,.24,.80)] if broad else [Color(1,.97,.88,.92),Color(1,.80,.42,.84),Color(1,.58,.20,.72)])[band]
+   # White hot at the edge, cream behind it, one thin warm step at the end: never the red or orange of a danger mark.
+   var tone:Color=([Color(1,.84,.56,.62),Color(1,.97,.90,.90),Color(1,.84,.56,.62)] if broad else [Color(1,1,.97,.95),Color(1,.97,.88,.62),Color(1,.93,.78,.28)])[band]
+   tone.a*=smoothstep(0,.45,1-age[0])
    for v in [row[0][0],row[0][1],row[1][1],row[0][0],row[1][1],row[1][0]]:
     mesh.surface_set_color(tone)
     mesh.surface_add_vertex(v)
@@ -268,13 +272,28 @@ func inks()->Array:
   if thing: out.append(thing.material_override)
  return out
 func visible()->bool: return parent.visible
+func shown()->bool: return clock>=0
+# Where a foot of his stands on the road.
+func sole(side:String)->Vector3:
+ var at:=place_of(side+"Foot")
+ return Vector3(at.x,parent.global_position.y,at.z)
 func hide():
  parent.hide()
  clock=-1
 
 static func longest_of(kind:String)->Array: return chop() if kind=="chop" else sweep()
+const KNEELING:=-2
+var kneels:=false
 # Which picture of a movement is due, or -1: he stands or walks.
 func due_picture(b)->float:
+ kneels=b.beaten_back() or b.keen and b.dueling() and b.duel.part>=b.duel.Part.BROKEN
+ if kneels:
+  # Thrown back by his own shield: he waits behind the end of the duel in his first picture, then he gets up.
+  if serial!=KNEELING:
+   serial=KNEELING
+   keys=kneel()
+   strikes=9999.0
+  return clampf((b.time-b.ward_at)*60,0,length(keys)-.01) if b.beaten_back() else 0.0
  var c=b.special
  if not b.swords() or not c or not c.kind in ["sweep","chop","charge"]: return -1.0
  var warn:bool=b.special_on and c.phase==c.Phase.WARNING
@@ -284,6 +303,10 @@ func due_picture(b)->float:
   if not warn: return -1.0
   serial=c.serial
   broad=c.kind=="chop"
+  if broad:
+   # Measured once: how far beside him the point comes down. He stands so that it comes down in the middle of the lane.
+   pose(chop()[5][0])
+   lands_at=clampf(-.4-(blade.transform*Vector3.UP).x*parent.scale.x,-3.5,3.5)
   keys=charge(c.ticks_left) if c.kind=="charge" else longest_of(c.kind)
   strikes=strikes_at(keys,4) if c.kind=="charge" else {"sweep":50.0,"chop":56.0}[c.kind]
  var frame:float=strikes-c.ticks_left if warn else strikes+since*60
@@ -298,12 +321,13 @@ var dropping:=0.0
 
 # He stands: weight from leg to leg, breath in the chest, the blade never quite still, his eyes on her.
 func standing(t:float,her:Vector3)->Dictionary:
- var breath:=sin(t*1.9)
- var sway:=sin(t*.83)
+ var breath:=sin(t*2.5)
+ var heave:=sin(t*2.5-.7) # the shoulders follow the chest
+ var sway:=sin(t*1.15)
  var to_her:=clampf(rad_to_deg(atan2(her.x-parent.position.x,maxf(1.0,her.z-parent.position.z))),-26,26)
- return with(STANCE,{"hips":Vector3(.040*sway,-.085-.018*breath,0),"roll":1.7*sway,"tilt":-2.0*sway,"bow":9.5+2.4*breath,"twist":to_her*.25+3.0*sin(t*.61),"look":to_her*.8,"nod":5-1.6*breath,
-  "arm":Vector3(-.62,-.72+.03*breath,.10+.05*sin(t*1.13)),"fore":Vector3(-.42+.05*sin(t*.97),-.80,.42+.07*sin(t*1.31)),
-  "gun_arm":Vector3(.62,-.74+.02*breath,.10-.04*sway),"gun_fore":Vector3(-.15+.05*sway,-.45+.05*sin(t*1.07),.88)})
+ return with(STANCE,{"hips":Vector3(.075*sway,-.10-.030*breath-.02*absf(sway),.02*sin(t*.7)),"roll":3.2*sway,"tilt":-3.6*sway,"bow":10.0+4.2*breath,"twist":to_her*.3+5.0*sin(t*.9),"look":to_her*.8,"nod":5-3.0*breath,
+  "arm":Vector3(-.64,-.70+.06*heave,.10+.07*sin(t*1.5)),"fore":Vector3(-.44+.09*sin(t*1.3),-.76+.05*heave,.44+.11*sin(t*1.7)),
+  "gun_arm":Vector3(.64,-.72+.05*heave,.10-.06*sway),"gun_fore":Vector3(-.15+.07*sway,-.45+.08*sin(t*1.4),.88)})
 
 # His feet stand on the road. When he is moved, one after the other follows with a step.
 func set_feet(dt:float,tall:float,free:bool,quick:bool):
@@ -338,15 +362,19 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  var fresh:bool=clock<0 or b.time<clock
  clock=b.time
  var frame:=due_picture(b)
- var kind:String=b.special.kind if frame>=0 else ""
+ var kind:String="" if frame<0 else "kneel" if kneels else str(b.special.kind)
  # Each movement wants its own room: a step back for the long blade, or a little aside.
- var goal:Vector3={"sweep":Vector3(-.10,0,0),"chop":Vector3(.26,0,-1.15),"charge":Vector3(0,0,-.8)}.get(kind,Vector3.ZERO)
+ var goal:Vector3={"sweep":Vector3(-.10,0,0),"chop":Vector3(lands_at,0,-1.15),"charge":Vector3(0,0,-.8)}.get(kind,Vector3.ZERO)
  if frame>=0 and frame>length(keys)-26: goal=Vector3.ZERO
  moved=goal if fresh else moved.move_toward(goal,dt*3.4)
  var lean_in:=Vector3.ZERO
  if kind=="charge": lean_in.x=-sword.aside+sword.lane*.80*clampf(sword.forward/.94,0,1)
  parent.scale=Vector3.ONE*tall/high
  parent.position=at+moved+lean_in
+ if kind=="charge":
+  # His front foot comes down before hers, never on it.
+  var nearest:float=her.z-(1.34*leg*parent.scale.x+1.2)
+  if parent.position.z>nearest: parent.position.z=lerpf(parent.position.z,nearest,.92)
  if fresh:
   place_was=parent.position
   pose_now={}
@@ -363,7 +391,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
    stood[side]=parent.position
    goes[side]=1.0
  var rushing:bool=kind=="charge" and absf(frame-strikes)<34 and frame<strikes+8
- set_feet(dt,tall,rushing,frame>=0)
+ set_feet(dt,tall,rushing or kneels,frame>=0)
  # A new movement, or none any more: out of the pose that is on screen now.
  var starts:bool=(frame>=0)!=(shown_at>=0) or frame>=0 and frame<shown_at-1
  if starts and not pose_now.is_empty():
@@ -378,7 +406,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  still.roll+=14.0*lean
  still.tilt-=10.0*lean
  still.twist+=22.0*lean
- digs=kind=="chop" and frame>strikes-4 and frame<strikes+26
+ digs=kind=="chop" and frame>strikes-4 and frame<strikes+26 or kneels and frame<108
  if dropping>0:
   # one foot after the other goes out to the side, his weight comes down on them
   still.left_up=.10*sin(PI*clampf(blend/.6,0,1))
@@ -400,6 +428,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  if kind in ["sweep","chop"] and absf(frame-strikes)<15: draw_trail(b.time)
  else: (streak.mesh as ImmediateMesh).clear_surfaces()
  spark(b.time)
+ covered=1.0 if kind!="chop" or frame<strikes else 1-smoothstep(1,5,frame-strikes)
  keep_behind(her+Vector3.UP*.9)
 func at_picture(frame:float,still:Dictionary)->Dictionary: return at_(keys,frame) if frame>=0 else still
 
@@ -432,7 +461,7 @@ func straighten(name:String,axis:Vector3,way:Vector3):
  var above:=(skeleton.global_transform*skeleton.get_bone_global_pose(skeleton.get_bone_parent(bone))).basis.get_rotation_quaternion()
  skeleton.set_bone_pose_rotation(bone,above.inverse()*turn*above*skeleton.get_bone_pose_rotation(bone))
 # One pose: a dictionary with every channel. All of them are numbers or vectors, so two poses can be mixed.
-const CHANNELS:=["hips","yaw","lean","roll","twist","bow","tilt","look","nod","left","right","left_up","right_up","arm","fore","gun_arm","gun_fore","left_yaw","right_yaw"]
+const CHANNELS:=["hips","yaw","lean","roll","twist","bow","tilt","look","nod","left","right","left_up","right_up","arm","fore","gun_arm","gun_fore","left_yaw","right_yaw","heel","knee"] # heel: his right sole turned up behind him, knee: that knee lies on the road
 func pose(p:Dictionary):
  skeleton.reset_bone_poses()
  model.position=Vector3(0,ground,0)
@@ -454,8 +483,9 @@ func pose(p:Dictionary):
   var goal:Vector3=home[side]+Vector3(spot.x,raised,spot.z)*leg+Vector3(stride[side].x,0,stride[side].z)
   var sign:=1.0 if side=="Left" else -1.0
   var toward:Vector3=out(Vector3(sin(deg_to_rad(p["left_yaw" if side=="Left" else "right_yaw"])),0,1).normalized()+Vector3(sign*.35,0,0))
+  if side=="Right" and p.get("knee",0.0)>0: toward=toward.lerp(out(Vector3(.55,-1.0,.45).normalized()),p.knee)
   reach(side+"UpLeg",side+"Leg",side+"Foot",parent.global_transform*goal,toward)
-  whole(side+"Foot",Quaternion(Vector3.UP,deg_to_rad(p["left_yaw" if side=="Left" else "right_yaw"]))*Quaternion(Vector3.RIGHT,raised*1.6))
+  whole(side+"Foot",Quaternion(Vector3.UP,deg_to_rad(p["left_yaw" if side=="Left" else "right_yaw"]))*Quaternion(Vector3.RIGHT,raised*1.6+(p.get("heel",0.0) if side=="Right" else 0.0)))
  # arms: where the upper arm points and where the forearm points. The blade is the forearm made longer.
  aim("RightArm","RightForeArm",p.arm)
  aim("RightForeArm","RightHand",p.fore)
@@ -498,15 +528,25 @@ func pose(p:Dictionary):
   dress.set_shader_parameter("blade_light",1.0 if blade.visible else 0.0)
 
 # How deep the heroine stands, for everything that must stay behind her.
+var covered:=1.0
 func keep_behind(her:Vector3):
  var cam:=parent.get_viewport().get_camera_3d()
  if cam==null: return
  var deep:float=-(cam.global_transform.affine_inverse()*her).z-3.2
+ var seen:=cam.global_transform.affine_inverse()
+ var side_of:=(seen*her).x
+ # How much his blade points at us: only then it is lifted over the troops (body_behind.gdshaderinc).
+ var line:=blade_line()
+ var way:Vector3=((line[1] as Vector3)-(line[0] as Vector3)).normalized()
+ # And only until the fire of the blow stands: from then on arm and blade are both behind it.
+ var aims:=smoothstep(.02,.40,way.dot(cam.global_basis.z))*smoothstep(.20,-.15,way.y)*covered
  for thing in [body,blade,sleeve,clamp_ring,collar,streak]:
   if thing==null: continue
   var look:Material=thing.material_override
   while look is ShaderMaterial:
    look.set_shader_parameter("hers",deep)
+   look.set_shader_parameter("her_side",side_of)
+   look.set_shader_parameter("toward",aims)
    look=look.next_pass
 
 func whole(name:String,turned:Quaternion):
@@ -521,7 +561,7 @@ static func mix(a:Dictionary,b:Dictionary,t:Dictionary)->Dictionary:
  for key in CHANNELS:
   var k:float=t.get(key,t.all)
   if key in ["arm","fore","gun_arm","gun_fore"]: o[key]=a[key].normalized().slerp(b[key].normalized(),k) if a[key].normalized().dot(b[key].normalized())>-.98 else a[key].lerp(b[key],k)
-  else: o[key]=lerp(a[key],b[key],k)
+  else: o[key]=lerp(a.get(key,0.0),b.get(key,0.0),k)
  return o
 
 const STANCE:={"hips":Vector3(0,-.06,0),"yaw":0.0,"lean":4.0,"roll":0.0,"twist":0.0,"bow":8.0,"tilt":0.0,"look":0.0,"nod":4.0,
@@ -532,6 +572,24 @@ static func with(base:Dictionary,change:Dictionary)->Dictionary:
  for key in change: o[key]=change[key]
  return o
 
+# HE KNEELS where his own shield threw him: one knee on the road, he leans on the blade he has rammed into it, chest
+# heaving. Then he tears it out, sets his foot down hard, looks at her from below and rises to his full height.
+# The dust of it is in sword.gd (kneel_dust): blade out at 1.67 s, foot down at 2.24 s.
+static func kneel()->Array:
+ var k0:=STANCE
+ # The leg he kneels on lies out to the side: both legs are to be seen at every moment.
+ var down:=with(k0,{"hips":Vector3(.06,-.50,-.02),"yaw":6.0,"lean":8.0,"roll":-3.0,"twist":-8.0,"bow":11.0,"tilt":-5.0,"look":0.0,"nod":22.0,
+  "left":Vector3(.26,0,.26),"left_yaw":18.0,"right":Vector3(-.46,.0,-.30),"right_up":.03,"right_yaw":-62.0,"heel":.95,"knee":1.0,
+  "arm":Vector3(-.92,-.06,.34),"fore":Vector3(-.20,-.88,.42),"gun_arm":Vector3(.66,-.68,.30),"gun_fore":Vector3(-.26,-.58,.77)})
+ var torn:=with(down,{"hips":Vector3(.02,-.42,.0),"yaw":-10.0,"twist":-18.0,"bow":12.0,"tilt":3.0,"roll":0.0,"nod":0.0,
+  "arm":Vector3(-.86,-.30,.42),"fore":Vector3(-.84,.02,.54)})
+ var over_:=with(torn,{"hips":Vector3(.08,-.36,.08),"yaw":-2.0,"lean":12.0,"roll":6.0,"twist":-12.0,"bow":22.0,"tilt":5.0,"nod":4.0,"right":Vector3(-.38,0,-.06),"right_up":.22,"right_yaw":-34.0,"heel":.30,"knee":.25,
+  "arm":Vector3(-.88,-.34,.33),"fore":Vector3(-.88,-.10,.46)})
+ var stamp:=with(k0,{"hips":Vector3(-.02,-.36,.06),"lean":14.0,"bow":30.0,"twist":-6.0,"nod":-6.0,"left":Vector3(.22,0,.24),"right":Vector3(-.28,0,.08),"right_yaw":-20.0,"heel":0.0,"knee":0.0,
+  "arm":Vector3(-.84,-.46,.28),"fore":Vector3(-.80,-.34,.50),"gun_arm":Vector3(.74,-.60,.30),"gun_fore":Vector3(.10,-.45,.88)})
+ var tall_:=with(k0,{"hips":Vector3(.0,.0,.0),"lean":0.0,"bow":-7.0,"nod":4.0,"left":Vector3(.22,0,.24),"right":Vector3(-.28,0,.08),"right_yaw":-20.0,
+  "arm":Vector3(-.80,-.56,.20),"fore":Vector3(-.66,-.60,.46),"gun_arm":Vector3(.80,-.58,.14),"gun_fore":Vector3(.34,-.56,.75)})
+ return [[down,0,"",0],[down,0,"",98,"pant"],[torn,13,"in",3,"kneel"],[over_,11,"both",0,"kneel"],[stamp,9,"in",16,"kneel"],[tall_,34,"both",8,"kneel"],[k0,24,"both",0,"kneel"]]
 # THE SWEEP, blade from picture left to picture right.
 static func sweep()->Array:
  var k0:=STANCE
@@ -546,12 +604,13 @@ static func sweep()->Array:
   "arm":Vector3(.18,-.32,.93),"fore":Vector3(.62,-.34,.71),"gun_arm":Vector3(.90,-.40,-.15),"gun_fore":Vector3(.95,-.20,.20)})
  var k6:=with(k5,{"hips":Vector3(.10,-.30,.08),"yaw":40.0,"roll":9.0,"twist":26.0,"bow":16.0,"tilt":12.0,"look":14.0,"nod":4.0,"right":Vector3(-.02,0,.10),"right_up":.14,"right_yaw":40.0,
   "arm":Vector3(.38,-.36,.85),"fore":Vector3(.89,.06,.45),"gun_arm":Vector3(.62,-.52,-.58),"gun_fore":Vector3(.85,-.35,-.38)})
- var k7:=with(k6,{"hips":Vector3(.14,-.40,.06),"yaw":32.0,"twist":14.0,"bow":24.0,"tilt":9.0,"look":8.0,"nod":8.0,"right_up":0.0,"right":Vector3(.02,0,.06),
-  "arm":Vector3(.34,-.52,.78),"fore":Vector3(.66,-.60,.45),"gun_arm":Vector3(.80,-.58,-.10),"gun_fore":Vector3(.72,-.55,.42)})
- var k8:=with(k0,{"hips":Vector3(.06,-.14,.03),"yaw":18.0,"twist":8.0,"bow":14.0,"look":4.0,"left":Vector3(.46,0,.16),"right":Vector3(-.04,0,.03),
-  "arm":Vector3(.02,-.84,.54),"fore":Vector3(.22,-.82,.52),"gun_arm":Vector3(.72,-.68,.05),"gun_fore":Vector3(.25,-.52,.82)})
+ # Then he takes the blade up over himself and back to his side: not a second time through the road.
+ var k7:=with(k6,{"hips":Vector3(.10,-.30,.04),"yaw":26.0,"twist":4.0,"bow":12.0,"lean":8.0,"tilt":5.0,"look":4.0,"nod":4.0,"right_up":0.0,"right":Vector3(.02,0,.06),
+  "arm":Vector3(-.10,-.34,.93),"fore":Vector3(.46,.84,.28),"gun_arm":Vector3(.80,-.58,-.10),"gun_fore":Vector3(.72,-.55,.42)})
+ var k8:=with(k0,{"hips":Vector3(.02,-.16,.02),"yaw":4.0,"twist":-14.0,"bow":6.0,"tilt":-3.0,"look":2.0,"nod":2.0,"left":Vector3(.34,0,.12),"right":Vector3(-.12,0,.02),
+  "arm":Vector3(-.80,-.42,.42),"fore":Vector3(-.62,.70,.34),"gun_arm":Vector3(.72,-.68,.05),"gun_fore":Vector3(.25,-.52,.82)})
  # [pose, pictures at 60 a second on the way to it, how it gets there, pictures it is held]
- return [[k0,0,"",0],[k1,8,"out",0],[k2,11,"out",22],[k3,7,"in",0],[k4,5,"",0],[k5,5,"",2],[k6,10,"out",0],[k7,10,"both",0],[k8,22,"both",0],[k0,20,"both",0]]
+ return [[k0,0,"",0],[k1,8,"out",0],[k2,11,"out",22],[k3,7,"in",0],[k4,5,"",0],[k5,5,"",2],[k6,11,"out",5],[k7,15,"both",0],[k8,14,"both",2],[k0,22,"both",0]]
 # THE CHOP: straight down in front of him, with everything he has.
 static func chop()->Array:
  var k0:=STANCE
@@ -578,37 +637,37 @@ static func chop()->Array:
  var k8:=with(k0,{"hips":Vector3(.0,-.16,.10),"yaw":2.0,"lean":8.0,"bow":18.0,"nod":0.0,"left":Vector3(.24,0,.30),"right":Vector3(-.22,0,-.08),"arm":Vector3(-.56,-.74,.38),"fore":Vector3(-.50,-.66,.56),"gun_arm":Vector3(.66,-.72,.10),"gun_fore":Vector3(.10,-.48,.87)})
  # his right foot stays out of the lane she dodged into
  for k in [k1,k2,k3,k4,k5,k6,k7,pull,free]: k.right=Vector3(k.right.x+.24,k.right.y,k.right.z)
- return [[k0,0,"",0],[k1,11,"out",1],[k2,11,"out",19],[k3,7,"in",0],[k4,4,"",0],[k5,4,"",6],[k6,5,"out",7],[pull,9,"out",3],[free,5,"in",0],[k8,16,"both",0],[k0,18,"both",0]]
+ return [[k0,0,"",0],[k1,11,"out",0],[k2,14,"both",17],[k3,6,"in",0],[k4,4,"",0],[k5,4,"",5],[k6,6,"out",8],[pull,9,"out",3],[free,9,"both",0],[k8,16,"both",0],[k0,18,"both",0]]
 # THE CHARGE: a bull. Horns down, face to us, arms laid back like wings. He paws the road, coils, three huge strides, rams
 # through them and throws his head up. (First try: shoulder first. From the front that was a heap without a face.)
 static func charge(warning:=86)->Array:
  var k0:=STANCE
  var k1:=with(k0,{"hips":Vector3(-.05,-.26,-.06),"lean":14.0,"bow":36.0,"nod":12.0,"left":Vector3(.26,0,.26),"right":Vector3(-.26,0,-.18),"left_yaw":12.0,"right_yaw":-22.0,
-  "arm":Vector3(-.82,-.40,-.41),"fore":Vector3(-.66,-.52,-.54),"gun_arm":Vector3(.82,-.44,-.37),"gun_fore":Vector3(.66,-.60,-.45)})
+  "arm":Vector3(-.86,-.46,-.10),"fore":Vector3(-.84,-.42,.34),"gun_arm":Vector3(.86,-.48,-.06),"gun_fore":Vector3(.58,-.56,.59)})
  # he scrapes the back foot over the road, his weight rocks with it
  var k2:=with(k1,{"hips":Vector3(.06,-.28,.04),"roll":5.0,"tilt":6.0,"bow":40.0,"nod":16.0,"right":Vector3(-.28,0,-.66),"right_up":.12})
  var k3:=with(k1,{"hips":Vector3(-.02,-.32,-.08),"roll":-2.0,"tilt":-2.0,"bow":38.0,"nod":13.0,"right":Vector3(-.26,0,-.06),"right_up":.02})
  # coiled, as low as he gets, quite still, the horns on her
  var k4:=with(k1,{"hips":Vector3(-.02,-.46,-.24),"lean":24.0,"bow":44.0,"nod":8.0,"right":Vector3(-.30,0,-.50),
-  "arm":Vector3(-.80,-.06,-.60),"fore":Vector3(-.64,.10,-.76),"gun_arm":Vector3(.80,-.10,-.59),"gun_fore":Vector3(.66,.02,-.75)})
+  "arm":Vector3(-.94,-.20,-.26),"fore":Vector3(-.90,-.26,.34),"gun_arm":Vector3(.94,-.22,-.24),"gun_fore":Vector3(.72,-.40,.56)})
  var k5:=with(k4,{"hips":Vector3(.0,-.24,.26),"lean":32.0,"bow":46.0,"nod":6.0,"left":Vector3(.06,0,.34),"right":Vector3(-.14,0,-.66),"right_up":.10})
  var k6:=with(k5,{"hips":Vector3(-.05,-.18,.32),"yaw":14.0,"twist":-24.0,"roll":-4.0,"tilt":-7.0,"left":Vector3(.02,0,-.60),"left_up":.22,"right":Vector3(-.02,0,.72),"right_up":.02,"right_yaw":-6.0,
-  "arm":Vector3(-.78,-.16,-.60),"gun_arm":Vector3(.86,-.02,-.50)})
+  "arm":Vector3(-.90,-.34,-.28),"gun_arm":Vector3(.96,-.12,-.16)})
  var k7:=with(k5,{"hips":Vector3(.05,-.18,.32),"yaw":-14.0,"twist":24.0,"roll":4.0,"tilt":7.0,"left":Vector3(-.02,0,.74),"left_up":.02,"left_yaw":6.0,"right":Vector3(-.04,0,-.62),"right_up":.22,
-  "arm":Vector3(-.86,-.02,-.50),"gun_arm":Vector3(.78,-.16,-.60)})
+  "arm":Vector3(-.96,-.12,-.18),"gun_arm":Vector3(.90,-.34,-.28)})
  # impact: one line from the back heel to the horns
  var k8:=with(k7,{"hips":Vector3(.02,-.36,.50),"yaw":-4.0,"twist":4.0,"lean":34.0,"bow":52.0,"tilt":2.0,"roll":0.0,"nod":14.0,"right_up":0.0,"right":Vector3(-.18,0,-.56),
-  "arm":Vector3(-.70,.16,-.70),"fore":Vector3(-.52,.34,-.78),"gun_arm":Vector3(.70,.12,-.70),"gun_fore":Vector3(.54,.26,-.80)})
+  "arm":Vector3(-.96,-.06,-.26),"fore":Vector3(-.94,-.14,.30),"gun_arm":Vector3(.96,-.08,-.26),"gun_fore":Vector3(.82,-.26,.50)})
  # he tears his head up, chest open, arms flung wide: they fly
  var k9:=with(k8,{"hips":Vector3(.0,-.10,.36),"yaw":0.0,"twist":0.0,"lean":-4.0,"bow":-20.0,"tilt":0.0,"nod":-26.0,
-  "arm":Vector3(-.74,.38,.55),"fore":Vector3(-.40,.86,.32),"gun_arm":Vector3(.74,.34,.58),"gun_fore":Vector3(.44,.80,.41)})
+  "arm":Vector3(-.95,-.26,-.10),"fore":Vector3(-.90,-.08,.42),"gun_arm":Vector3(.95,-.28,-.10),"gun_fore":Vector3(.78,-.34,.52)})
  var k10:=with(k0,{"hips":Vector3(.0,-.24,.14),"lean":12.0,"bow":24.0,"nod":8.0,"left":Vector3(.26,0,.42),"right":Vector3(-.24,0,-.18),"arm":Vector3(-.74,-.60,.30),"fore":Vector3(-.62,-.66,.42),"gun_arm":Vector3(.74,-.62,.24),"gun_fore":Vector3(.30,-.56,.77)})
  # As much run-up as the warning leaves: twice over the road, once, or straight down into the crouch. The rest is stillness.
  var scrapes:=2 if warning>=94 else 1 if warning>=72 else 0
  var keys:=[[k0,0,"",0],[k1,9,"out",0]]
  for i in scrapes: keys.append_array([[k2,7,"in",0],[k3,7,"out",1]])
  keys.append([k4,8,"out",maxi(3,warning-9-15*scrapes-8-31)])
- keys.append_array([[k5,7,"in",0],[k6,9,"",0],[k7,9,"",0],[k8,6,"in",4],[k9,9,"out",6],[k10,18,"both",0],[k0,18,"both",0]])
+ keys.append_array([[k5,7,"in",0],[k6,9,"",0],[k7,9,"",0],[k8,6,"in",4],[k9,13,"both",9],[k10,20,"both",0],[k0,22,"both",0]])
  return keys
 # The picture in which a move strikes: the end of the way to its pose number so many from the end.
 static func strikes_at(keys:Array,from_end:int)->int:
@@ -626,23 +685,56 @@ static func at_(keys:Array,frame:float)->Dictionary:
  var t:=frame
  for i in range(1,keys.size()):
   var k:Array=keys[i]
+  var a:Dictionary=keys[i-1][0]
+  if keys[i-1][3]>0 and keys[i-1][4 if keys[i-1].size()>4 else 2]!="pant": a=held(keys,i-1,1.0)
   if t<k[1]:
    var u:float=t/k[1]
-   if i==3: return mix(keys[i-1][0],k[0],{"all":ease_of("out",u),"twist":u*u*u,"bow":u*u,"tilt":u*u,"arm":u*u*u,"fore":u*u*u*u,"look":u*u})
-   return mix(keys[i-1][0],k[0],{"all":ease_of(k[2],u),"arm":ease_of(k[2],lag(u,.10)),"fore":ease_of(k[2],lag(u,.20)),"twist":ease_of(k[2],lag(u,.06)),"look":ease_of(k[2],lag(u,.12)),"gun_fore":ease_of(k[2],lag(u,.12))})
+   if i==3 and k.size()<5: return mix(a,k[0],{"all":ease_of("out",u),"twist":u*u*u,"bow":u*u,"tilt":u*u,"arm":u*u*u,"fore":u*u*u*u,"look":u*u})
+   var out_:=mix(a,k[0],{"all":ease_of(k[2],u),"arm":ease_of(k[2],lag(u,.10)),"fore":ease_of(k[2],lag(u,.20)),"twist":ease_of(k[2],lag(u,.06)),"look":ease_of(k[2],lag(u,.12)),"gun_fore":ease_of(k[2],lag(u,.12))})
+   # Nobody slides on his soles: in the quiet parts one foot is lifted and set down, then the other.
+   if k[1]>=14:
+    for side in ["left","right"]:
+     var far:float=((k[0][side] as Vector3)-(a[side] as Vector3)).length()
+     if far<.07 or a[side+"_up"]>.03 or k[0][side+"_up"]>.03: continue
+     var w:float=clampf(u/.52,0,1) if side=="left" else clampf((u-.46)/.54,0,1)
+     out_[side]=(a[side] as Vector3).lerp(k[0][side],smoothstep(0,1,w))
+     out_[side+"_up"]=minf(.16,.06+far*.3)*sin(PI*w)
+   return out_
   t-=k[1]
-  if t<k[3]:
-   # Held, but alive: a tremble that grows while he is wound up.
-   var held:Dictionary=k[0].duplicate()
-   if k[3]>=12:
-    var coil:float=smoothstep(0,1,t/k[3])
-    held.twist+=-9*coil+sin(frame*2.3)*2.2*coil
-    held.yaw+=-4*coil
-    held.hips+=Vector3(-.02,-.05,0)*coil
-    held.fore=(held.fore+Vector3(.06,.16,-.06)*coil+Vector3(0,.02*sin(frame*2.9),0)*coil).normalized()
-   return held
+  if t<k[3]: return held(keys,i,t/k[3],t)
   t-=k[3]
  return keys[-1][0]
+# Held, but never still: the movement goes on a little further the way it came, slower and slower. Wound up he trembles
+# with it, after a blow it shakes through him and dies away, on his knee he fights for breath.
+static func held(keys:Array,i:int,part:float,t:=0.0)->Dictionary:
+ var k:Array=keys[i]
+ if k.size()>4 and k[4]=="pant":
+  var calm:=1-.45*part
+  var breath:=sin(t*.125)
+  var o:Dictionary=k[0].duplicate()
+  o.bow+=6.5*breath*calm
+  o.nod-=5.0*sin(t*.125-.6)*calm
+  o.hips+=Vector3(0,.022*breath,0)
+  o.tilt+=1.6*sin(t*.06)
+  o.gun_arm=(o.gun_arm+Vector3(0,.05*breath,0)).normalized()
+  return o
+ var long:float=k[3]
+ var go:float=(.15 if long>=12 else .045)*(1-(1-part)*(1-part))
+ var o:=mix(keys[i-1][0],k[0],{"all":1+go})
+ for side in ["left","right"]:
+  o[side]=k[0][side]
+  o[side+"_up"]=k[0][side+"_up"]
+ if long>=12:
+  var coil:=smoothstep(0,1,part)
+  o.twist+=sin(t*2.3)*2.4*coil
+  o.hips+=Vector3(sin(t*2.7)*.006,sin(t*2.1)*.006,0)*coil
+  o.fore=(o.fore+Vector3(.02*sin(t*2.9),.025*sin(t*2.5),0)*coil).normalized()
+ elif part<1:
+  var shake:=exp(-t*.30)*sin(t*1.55)
+  o.bow+=3.4*shake
+  o.tilt+=2.2*shake
+  o.hips+=Vector3(0,.016*shake,0)
+ return o
 static func lag(u:float,by:float)->float: return clampf((u-by)/(1-by),0,1)
 static func ease_of(how:String,u:float)->float:
  match how:
