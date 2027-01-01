@@ -65,3 +65,18 @@ hand of its sheet. Every move can be changed in minutes, every picture is sharp,
 7. Parts sit on the axis of the arm, measured on the mesh, not on the bone: they were 15 degrees apart.
 8. The heroine is always in front: everything of him keeps its place on the screen, only its depth moves behind hers.
 
+### What four fresh reviews of boss 1 taught (January 1, 4:30 AM). Check these before the first review of the next body
+- **One body from the first to the last picture.** Film and body in one fight give a hard cut that everybody sees. The body also does the
+  kneeling, the getting up, the waiting.
+- **The blow must be fair and readable.** Measure where the point of the weapon and the front foot end (`reaches` in body.gd) and stop
+  them where the red ends. Never in the green, never beside her boots. The blow lands on the road in full view, not under the buttons.
+- **The weapon is seen in its full length.** Pointing away from us it shrinks to a stub. Wind up sideways or diagonally.
+- **No hold is ever still.** It creeps on the way it came (`held`), trembles when wound up, shakes out after a blow.
+- **He leaps or he steps, he never glides.** Down into the knees, legs drawn up, landing. Short ways: one foot after the other.
+- **A weapon comes back another way than it went,** or it reads as a second weak blow.
+- **Both legs are to be seen in every pose,** also kneeling: the kneeling leg lies out to the side.
+- **Every joint that bends gets its own part** (hinge, ring). Skin that is stretched there shows as torn shreds.
+- **The face is painted on its own,** large, and laid over the rest (bake.py with BASE and the HEAD picture of views.gd).
+- **The ink line pointed inward for hours** because PROJECTION_MATRIX[1][1] is negative here: always abs().
+- **Effects through the siege only as guests.** Whatever is added from the squad's or the boss's own turn is wiped before it is drawn.
+- **Rounds lead a moving boss,** or the hit sparks hang in the air where he was.
