@@ -2548,6 +2548,8 @@ func muzzle(x:float,pilot:int)->Vector2:
 func blow_up(b:Battle):
  for event in b.foes.blasts:
   var age:float=b.time-event.at
+  # His own sword comes first: it stands in the road for a moment, then the fire goes up around it.
+  if before and event.kind==0 and b.special and b.special.kind=="chop" and absf(event.at-b.special_at)<.3: age-=.14
   if age<0 or age>1.2: continue
   var turned:=int(event.at*10)%2==1
   # On the road the two kinds take turns, at a boss it is always the round one.
