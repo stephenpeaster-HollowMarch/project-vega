@@ -24,8 +24,9 @@ const srv=http.createServer((q,r)=>{const f=path.join(dir,q.url==='/'?'index.htm
   // page of the menu and row in it, rows on that page, seconds of play, overdrive afterwards
   // A boss is only hit once he was tapped.
   const wait=async(name,ms)=>{if(!/^(dread|boss)/.test(name))return p.waitForTimeout(ms);for(let i=0;i<ms/1500;i++)await tap(270,300,1500);};
-  const HOME=11,go=async(name,steps,secs,power)=>{if(only&&!only.test(name)&&!/^(first|invincible)$/.test(name))return;await tap(478,24-Math.max(0,up-14),1200);for(const [all,i] of steps)await tap(270,row(all,i),1000);await tap(270,382,1200);await tap(270,382,400);await wait(name,secs*500);if(/^chest/.test(name))await tap(270,486,2500);await shot(name);if(power){await tap(420,905,secs*500);await shot(name+'_power');}else await wait(name,secs*500);const c=await p.evaluate(()=>belleTrace.early.count());console.log(hero,name,c);};
+  const HOME=11,go=async(name,steps,secs,power)=>{if(only&&!only.test(name)&&!/^(first|mortal.|invincible)$/.test(name))return;await tap(478,24-Math.max(0,up-14),1200);for(const [all,i] of steps)await tap(270,row(all,i),1000);await tap(270,382,1200);await tap(270,382,400);await wait(name,secs*500);if(/^chest/.test(name))await tap(270,486,2500);await shot(name);if(power){await tap(420,905,secs*500);await shot(name+'_power');}else await wait(name,secs*500);const c=await p.evaluate(()=>belleTrace.early.count());console.log(hero,name,c);};
   await go('first',[[HOME,3],[5,0]],3); // a jump ends the lessons, they would stop the road
+  for(const i of [6,4])await go('mortal'+i,[[HOME,4],[4,0],[11,i]],11); // his laser while the troops can still fall: thrown soldiers need programs of their own (Codex, 930)
   await go('invincible',[[HOME,7]],1); // or she falls and every later tap goes astray
   await go('fill',[[HOME,6]],6,true);
   for(const i of [1,2,3,4,5,6,7])await go('enemy'+i,[[HOME,1],[9,i]],5);
