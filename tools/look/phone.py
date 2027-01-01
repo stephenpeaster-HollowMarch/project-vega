@@ -26,9 +26,11 @@ def main(files):
         t=table.setdefault((v,who),{'gaps':[],'by':{},'starts':[]})
         if d.get('kind')=='start': t['starts'].append(dict((m[0],m[1]) for m in d.get('marks',[])).get('drawn')); continue
         if d.get('kind')!='fight' or not d.get('frames'): continue
-        raw=base64.b64decode(d['frames']); g=[x[0]/100 for x in struct.iter_unpack('<HHH',raw[:len(raw)//6*6])]; t['gaps']+=g; marks=d.get('marks') or [[0,0,0]]
+        raw=base64.b64decode(d['frames']); g=[x[0]/100 for x in struct.iter_unpack('<HHH',raw[:len(raw)//6*6])]; marks=d.get('marks') or [[0,0,0]]
         for k,(a,w,_) in enumerate(marks):
-            b=marks[k+1][0] if k+1<len(marks) else len(g); name='+'.join(n for bit,n in WHAT.items() if int(w)&bit) or 'wave'; t['by'].setdefault(name,[]).extend(g[int(a):int(b)])
+            b=marks[k+1][0] if k+1<len(marks) else len(g); 
+            if int(w)&128: continue # a film has 24 pictures a second of its own and the game draws nothing under it: no frame is late there
+            t['gaps']+=g[int(a):int(b)]; name='+'.join(n for bit,n in WHAT.items() if int(w)&bit) or 'wave'; t['by'].setdefault(name,[]).extend(g[int(a):int(b)])
     for (v,who),t in sorted(table.items()):
         g=sorted(t['gaps']); when=(v-timedelta(hours=5)).strftime('%b %-d, %-I:%M %p'); s=[x for x in t['starts'] if x]
         if not g: print(f"{when:18s} {who:5s} no fight, {len(t['starts'])} starts"); continue
