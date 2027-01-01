@@ -3,6 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## December 31, 9:51 PM
+- New cliffs beside the tunnel: they stand in the sea and run out into it, with surf that moves against the rock.
+- The light of the reward gate: you see her normally until she goes through, then she and the squad stand in the gate's colour.
+- The music goes on through every film and through the duel, softer while somebody speaks.
+
 ## December 31, 5:40 PM
 - The score table and the letters screen say BULLET BELLES now, in our pixels and in the pink and cyan of the neon sign, with stars, a bullet and wings.
 - The line with the place and the score above the letters is gone.

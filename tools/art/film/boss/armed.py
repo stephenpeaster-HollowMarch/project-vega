@@ -19,7 +19,20 @@ def key(f):
     o,al=plain_key(f); import cv2
     a=cv2.imread(f).astype(np.float32); mx=np.maximum(a[...,0],a[...,2]); raw=1-np.clip((a[...,1]-mx-10)/120,0,1)
     fire=raw*np.clip((a[...,2]-a[...,0]-60)/60,0,1); al=np.maximum(al,fire) # sparks and trails fly free of him
+    if '/sws/' in f: o=glass(o,al)
+    if '/sws/' in f or '/knr/' in f: # no lonely speck flies beside him
+        n,lab,st,_=cv2.connectedComponentsWithStats((al>.15).astype(np.uint8)); al=al*np.isin(lab,[0]+[k for k in range(1,n) if st[k,4]>140])
     return o,al
+# The glass of his shield is deep blue while he stands (clip guard). The new film drew it milky: the same blue for both, or it
+# changes colour the moment he strikes. Only the glass: bands, rim, and the arm and the sword in front of it stay.
+PANE=np.array([(436,164),(450,149),(573,122),(582,139),(585,271),(578,292),(580,393),(568,407),(526,417),(505,402),(485,310),(470,297)],np.int32)
+def glass(o,al):
+    import cv2
+    h,w=al.shape; m=np.zeros((h,w),np.float32); cv2.fillPoly(m,[PANE],1); m=cv2.GaussianBlur(cv2.erode(m,np.ones((9,9),np.uint8)),(0,0),2)
+    b,g,r=o[...,0],o[...,1],o[...,2]; cool=np.clip((b-.50*r)/(.14*r+4),0,1); light=np.clip((np.minimum(b,np.minimum(g,r))-196)/30,0,1)
+    near=cv2.dilate(((b<.47*r)&(r>95)).astype(np.uint8),np.ones((3,3),np.uint8)); near=cv2.morphologyEx(near,cv2.MORPH_CLOSE,np.ones((33,33),np.uint8)); near=cv2.morphologyEx(near,cv2.MORPH_OPEN,np.ones((9,9),np.uint8)); m=m*(1-cv2.GaussianBlur(cv2.dilate(near,np.ones((9,9),np.uint8)).astype(np.float32),(0,0),1))
+    k=cv2.GaussianBlur((m*cool*(1-light)).astype(np.float32),(0,0),.8)[...,None]; deep=np.stack([b*.80+8,g*.56,r*.44],-1)
+    return o*(1-k)+deep*k
 def blade(o,al,s): # the bright bands of the shield are no sword: a sword is wrapped in red
     import cv2
     red=((o[...,2]-o[...,0]>90)&(al>.4)).astype(np.uint8); near=cv2.dilate(red,np.ones((25,25),np.uint8)); blue=cv2.dilate(((o[...,0]-o[...,2]>40)&(al>.4)).astype(np.uint8),np.ones((9,9),np.uint8))
