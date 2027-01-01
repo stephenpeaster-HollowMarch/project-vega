@@ -49,10 +49,13 @@ NEXT, before 5, his wishes of this afternoon:
        [?] **The world around the gate is alive** (178): built, tested, in the finished build, his yes of 12:31 AM. Goes live with the next one.
        [?] **Continue: she gets up where she fell, half the score** (183, 184): built, tested, seen in the browser, video in the chat 3:10 AM,
            January 1. Waits for his word.
-       [~] **Boss 1 moves with his whole body** (185): solid body with a surface painted from his sheet, in the real fight behind the
-           switch SOLID_ON. Without the shield: standing, walking, sweep, chop, charge. Then his word. If yes: with the shield as well,
-           shader programs, build, live. If not: the drawn films stay.
-       [~] **Lasers and mortars of the special soldiers** (181): new bolts built, switched off (BOLTS), video for him.
+       [~] **Boss 1 moves with his whole body** (185): kneeling, getting up, standing, chop, sweep and charge are one solid body with a
+           surface painted from his sheet. Built, switched off (SOLID_ON), six fresh reviews so far. January 1, 5:05 AM: last review
+           running, then the video to him. If yes: live, then the same for the phase with the shield. If not: the drawn films stay.
+       [~] **Lasers and mortars of the special soldiers** (181): hard drawn bolts, star at the barrel, fire out of the tube, shells with an
+           arc, smoke, shadow and their own explosion. Built, switched off (BOLTS). Last review running, then the video to him.
+       [x] Found on the way, January 1, 5:00 AM: every explosion far away pushed the whole squad aside in one picture. Mended, in the
+           next update.
        [x] BULLET BELLES on the score screens (172), live 5:40 PM.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure

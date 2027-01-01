@@ -5,6 +5,7 @@ render_mode unshaded, cull_back;
 #include "res://stage/body_behind.gdshaderinc"
 #include "res://stage/light.gdshaderinc"
 uniform sampler2D paint : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float arm = 0.0; // 1 for what he wears on his sword arm
 uniform vec3 tone = vec3(1.0); // a part may be of darker metal than it was painted
 uniform vec3 sun = vec3(-0.46, 0.74, 0.49);
 uniform vec3 blade_from = vec3(0.0, -50.0, 0.0);
@@ -16,7 +17,7 @@ varying vec3 at;
 varying vec3 way;
 varying vec3 lamp;
 varying vec3 hue;
-void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; way = mat3(MODEL_MATRIX) * NORMAL; vec3 tint; lamp = lamplight(at, tint); hue = tint; POSITION = behind_her(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, at.y, 0.0, 0.0); }
+void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; way = mat3(MODEL_MATRIX) * NORMAL; vec3 tint; lamp = lamplight(at, tint); hue = tint; POSITION = behind_her(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, at.y, 0.0, ABOVE * toward * whole_arm * arm); }
 void fragment() {
  vec3 c = texture(paint, UV).rgb * tone;
  vec3 n = normalize(way);

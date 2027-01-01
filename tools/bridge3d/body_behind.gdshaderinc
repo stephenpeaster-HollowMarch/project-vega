@@ -10,7 +10,8 @@ float may_give(float height) { return 0.45 * clamp(height, 0.0, 0.4) + 1.7 * max
 const float ABOVE = 6.0;
 uniform float toward = 0.0;
 uniform float her_side = 0.0; // where she stands, left or right of the middle of the picture, in metres
-float above(float along) { return ABOVE * toward * smoothstep(0.16, 0.42, along); }
+uniform float whole_arm = 0.0; // 1: sleeve, ring and hinge are lifted as well, so the blade needs no gap at its root
+float above(float along) { return ABOVE * toward * mix(smoothstep(0.16, 0.42, along), 1.0, whole_arm); }
 // further: how much deeper than its own place, for the ink line and the trail.
 vec4 behind_her(mat4 projection, vec3 view, float height, float further, float lift) {
  vec4 p = projection * vec4(view, 1.0);
@@ -19,7 +20,7 @@ vec4 behind_her(mat4 projection, vec3 view, float height, float further, float l
  float z = view.z;
  if (hers < 999.0 && z > from) z = max(from + 0.5 * (1.0 - exp(-(z - from) / 0.5)), z - may_give(height));
  // His feet stand before the light walls and lines at the edge of a zone: they never shine through his shins.
- z += 2.4 * (1.0 - smoothstep(1.8, 4.2, height));
+ if (hers < 999.0) z += 2.4 * (1.0 - smoothstep(1.8, 4.2, height));
  z += lift - further;
  // But never before her. Well beside her it may come nearer.
  if (hers < 999.0) z = min(z, -hers - 0.08 - further + 7.0 * smoothstep(2.2, 3.6, abs(view.x - her_side)) * smoothstep(0.0, 1.0, lift));
