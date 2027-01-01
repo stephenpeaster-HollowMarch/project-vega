@@ -13,7 +13,7 @@ AT={'sc':[(17,1.465,239,688),(33,1.415,242.5,691),(38,1.415,242.5,691),(42,1.421
 # And once more, each film now from his exact standing picture to the next finished drawing and back (kn/base.py, base2.py: 2688 wide,
 # feet at 1440,1400 and .915 of the sharp cut-out, for getting up 1400,1310 and .84): ra rb he gets up, va vb vc the sweep with the
 # shield, ua ub uc without it.
-for p,(k,x,y) in {**{n:(.915,1440,1400) for n in ('va','vb','vc','ua','ub','uc')},**{n:(.84,1400,1310) for n in ('ra','rb')}}.items(): AT[p]=[(0,1/(2*k*WIDE/2688),x*WIDE/2688,y*WIDE/2688)]
+for p,(k,x,y) in {**{n:(.915,1440,1400) for n in ('va','vb','vc','ua','ub','uc')},**{n:(.84,1400,1310) for n in ('rk','ra','rb')}}.items(): AT[p]=[(0,1/(2*k*WIDE/2688),x*WIDE/2688,y*WIDE/2688)]
 class Src(dict):
     def at(self,p,i):
         if p not in AT: return dict.__getitem__(self,p)
@@ -55,6 +55,14 @@ C={'chops':run('sc',13,37,24/26)+[('sc',37),('sc',38),('sc',39),('sc',40),('sc',
  # On his knee he breathes twice, then he pushes himself up with his whole weight.
  'kneel':run('knr',13,41,28/25)+run('knr',41,17,24/23)+run('knr',41,80,1)+[('knr',82)],
  'waitc':[('idleb',i) for i in range(106)],'chargec':run('runb',0,106,1.15)}
+# The films of the night of December 31, 73 pictures each (ra 97), drawn on threes, one even slow speed. Here he gets his weight:
+# along(p, from, to, how many pictures, bend): bend above 1 starts slowly and ends fast, below 1 the other way round.
+def along(p,a,b,n,bend=1.0): return [(p,int(round(a+(b-a)*(k/max(1,n-1))**bend))) for k in range(n)]
+# Drawn back in 28 with a hold at the end, held for 3, across in 9, held in motion for 8, back in 33: 81 pictures, as before.
+def sweep(a,b,c): return along(a,0,71,28,.72)+still(a,72,3)+along(b,8,64,8,1.12)+along(b,67,72,9,.6)+along(c,0,72,33,1.0)
+C['sweeps']=sweep('va','vb','vc'); C['sweepc']=sweep('ua','ub','uc')
+# On his knee he breathes once, heavily. Then the foot comes under him, a short stop in the crouch, and he pushes himself up.
+C['kneel']=along('rk',0,72,40)+along('ra',4,96,26,.95)+along('rb',2,72,22,.85)
 bake.C=C; bake.SRC=Src({**bake.SRC,'idleb':(1.0,384,711),'runb':(1.0,384,711),'kneel':(1.0,384,711),'sbreak':(1.0,384,711)})
 AT['wbx']=AT['wb']; finish.SC.update({p:1/AT[p][0][1] for p in ('wbx',)})
 if __name__=='__main__':
