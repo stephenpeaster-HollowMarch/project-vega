@@ -752,5 +752,15 @@
   "prompt": true,
   "file": "sweep-film3-shield.txt",
   "at": "2027-01-01 01:08"
+ },
+ "e0254f5f1fbdd80d3de90a42bce9ae8b359702dd719698e2e33d299cafab3083": {
+  "prompt": true,
+  "file": "sweep7-a-shield.txt",
+  "at": "2027-01-01 03:33"
+ },
+ "4a856db827fb8561c7f813b4cb376389f2cd191681d442ecb13aa1c6997a68ff": {
+  "prompt": true,
+  "file": "sweep7-a-bare.txt",
+  "at": "2027-01-01 03:33"
  }
 }
