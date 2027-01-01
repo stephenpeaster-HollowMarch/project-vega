@@ -3034,6 +3034,7 @@ func _draw():
    battlefield.surge=Color(.35,.80,1,runs_out*(.16+.14*sin(spared*TAU*1.4)))
    battlefield.ward=runs_out*(.62+.38*sin(spared*TAU*1.4))
   battlefield.sync(b,x,formation)
+  reactions.gunfire.follow(b,x,battlefield)
   if b.boss>0:
    ko_at=battlefield.boss_focus
    ko_wide=maxf(70,battlefield.boss_reach)

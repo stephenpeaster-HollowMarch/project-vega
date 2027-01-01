@@ -61,7 +61,21 @@ func add(b,scene,muzzle:Vector3,delay:float,plasma:bool,lead:bool):
  var style:int=Embers.Style.LEAD_PLASMA if plasma and lead else Embers.Style.PLASMA if plasma else Embers.Style.LEAD if lead else Embers.Style.SQUAD
  var tint:=(Color("c77dff") if plasma else Color("ffc93c")) if lead else (Color("6fd8ff") if plasma else Color("ffd77a"))
  var to:=goal(b,scene,muzzle,lead)
- embers.fire(from,to,b.time+delay,(PLASMA_TIME if plasma else TRACER_TIME)*(1.0 if lead else 1.15),serial,style,clampf(to.y/420.0,.55,1.2),tint,shells)
+ var size:=clampf(to.y/420.0,.55,1.2)
+ var slot:int=embers.fire(from,to,b.time+delay,(PLASMA_TIME if plasma else TRACER_TIME)*(1.0 if lead else 1.15),serial,style,size,tint,shells)
+ if lead: fresh.append([slot,to,size,style,b.time+delay])
+
+# The star stays at the end of her barrel while she runs, turns and hops. It hung in the air where the barrel had been (found by a fresh
+# reviewer, January 1). Called once a picture, after she has taken her pose.
+const STAR_TIME:=.06
+var fresh:=[] # her last rounds: place in the list, goal, size, kind, when fired
+func follow(b,x:float,scene):
+ if fresh.is_empty(): return
+ var from:Vector2=scene.on_glass(scene.muzzle_world(x,b.hero))
+ for k in range(fresh.size()-1,-1,-1):
+  var one:Array=fresh[k]
+  if b.time-one[4]>STAR_TIME or b.time<one[4]-1.0: fresh.remove_at(k)
+  else: embers.carry(one[0],from,one[1],one[2],one[3])
 
 # Where this round lands on the screen.
 func goal(b,scene,muzzle:Vector3,lead:bool)->Vector2:

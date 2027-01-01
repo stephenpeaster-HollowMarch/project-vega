@@ -123,6 +123,22 @@ func run():
     if drawn: assert(jumps==0,"the cannon jumps from one side to the other %d times"%jumps)
     assert(seen>75,"she hardly ran: %d"%seen)
     assert(far<.55,"the shot does not leave the barrel: %.2f"%far)
+  # In the hop too: the shot leaves the open end of the raised barrel, for both heroines. It came out of the air at her hip (January 1).
+  film_class.nyx_runs=true
+  for name in ["vega","nyx"]:
+   var high=film_class.new(home,name)
+   var clock:=0.0
+   var raised:=0
+   for i in 60:
+    clock+=1.0/60
+    high.hop=i/60.0
+    high.pose(clock,0.0,0.0,0,-1,-1)
+    if high.hop_tip==Vector2.ZERO or high.hop>=film_class.HOP_TIME: continue
+    raised+=1
+    var box:Vector4=high.paint.get_shader_parameter("box")
+    var off:=minf(absf(high.tip.y-box.y-box.w),absf(high.tip.x-box.x-box.z))
+    assert(off<.45,"%s hops, the shot is %.2f away from the barrel"%[name,off])
+   assert(raised>20,"%s hardly hopped: %d"%[name,raised])
   film_class.nyx_runs=was
  print("Vega's pieces passed ",many)
  quit()

@@ -59,8 +59,12 @@ func tick(now:float):
   if painted: paint.set_shader_parameter("art",load("res://assets/ui/gunfire%s.png"%["","_b","_c"][look-1]))
 
 # size: how large things look where the round lands, 1 at the front row.
-func fire(from:Vector2,to:Vector2,born:float,flight:float,seed_id:int,style:int,size:float,tint:Color,shells:=true):
+func fire(from:Vector2,to:Vector2,born:float,flight:float,seed_id:int,style:int,size:float,tint:Color,shells:=true)->int:
+ var slot:=next
  batch.set_instance_transform_2d(next,Transform2D(to-from,Vector2(size,style),from))
  batch.set_instance_color(next,tint)
  batch.set_instance_custom_data(next,Color(born,flight,fposmod(seed_id*.61803,1.0),seed_id%2 if shells else 2))
  next=(next+1)%RING
+ return slot
+# The round starts somewhere else now: the barrel it just left moves on with her.
+func carry(slot:int,from:Vector2,to:Vector2,size:float,style:int): batch.set_instance_transform_2d(slot,Transform2D(to-from,Vector2(size,style),from))

@@ -267,7 +267,7 @@ func nyx_stops(at:int)->Array:
   at+=2
   way.append(at)
  return way+[18]
-# The moment the cannon changes sides: it swings past in front of her, hidden by her body (20). Before, it jumped across in one picture.
+# The moment the cannon changes sides: it swings past upright in front of her, its barrel over the shoulder it comes from (20).
 const NYX_TURN:=20
 var gun_side:=1 # where her cannon is on the screen now, 1 is right
 var crossing:=false # the run that begins now goes to the other side
@@ -297,7 +297,7 @@ func nyx_on(now:float,kick:float)->bool:
    return stand(now,kick)
  shown=pick
  if pick!=NYX_TURN: gun_side=-1 if left else 1
- lay("run",cuts,cuts.run[pick],left)
+ lay("run",cuts,cuts.run[pick],left if pick!=NYX_TURN else gun_side<0)
  paint.set_shader_parameter("sway",Vector2(glide.x,(1+glide.y)*(1-.010*kick)))
  paint.set_shader_parameter("glow",kick)
  return true
@@ -339,17 +339,24 @@ const NYX_FALLS:=[-1,-1,-1,0,0,1,1,2,2,3,3,4,4,5,6,6,7,7,7,7,7,7,8,8,8,8,8,9,9,9
 # Nyx lifts her cannon, holds it high and lets it down again.
 const NYX_HOPS:=[-1,0,1,2,3,2,1,0]
 var nyx_hop:Dictionary={}
+# The open end of the barrel in each hop drawing, from her middle on the ground. The shot came out of the air at her hip while the
+# weapon was up over her head (found by a fresh reviewer, January 1).
+const HOP_TIPS:={"vega":[[295,278],[344,573],[239,814],[76,810]],"nyx":[[281,478],[282,595],[217,694],[153,735]]}
+var hop_tip:=Vector2.ZERO
 func leap(now:float,frame:int)->bool:
+ hop_tip=Vector2.ZERO
  if sharp and who=="nyx" and nyx_runs:
   var high:int=NYX_HOPS[clampi(frame,0,NYX_HOPS.size()-1)]
   if high<0: return stand(now,0)
   if nyx_hop.is_empty(): nyx_hop=my_cuts("hop")
   lay("hop",nyx_hop,nyx_hop.hop[high])
+  hop_tip=Vector2(HOP_TIPS.nyx[high][0],HOP_TIPS.nyx[high][1])*TALL/float(nyx_hop.tall)
   return true
  if not sharp or who!="vega": return false
  var pick:int=HOPS[clampi(frame,0,HOPS.size()-1)]
  if pick<0: return stand(now,0)
  lay("fall",fall_cuts,fall_cuts.hop[pick])
+ hop_tip=Vector2(HOP_TIPS.vega[pick][0],HOP_TIPS.vega[pick][1])*TALL/float(fall_cuts.tall)
  return true
 func sink(now:float,frame:float)->bool:
  if not drawn(): return false
@@ -554,7 +561,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
   var squash:=1-.10*sin(PI*clampf(h/.16,0,1))-.08*sin(PI*clampf((h-.80)/.20,0,1))
   var low:Vector4=paint.get_shader_parameter("box")
   paint.set_shader_parameter("box",Vector4(low.x,low.y*squash+HOP_HIGH*sin(PI*air),low.z,low.w*squash))
-  tip=TIPS[who][0]+Vector3(0,HOP_HIGH*sin(PI*air),0)
+  tip=(TIPS[who][0] if hop_tip==Vector2.ZERO else Vector3(hop_tip.x,hop_tip.y*squash,TIPS[who][0].z))+Vector3(0,HOP_HIGH*sin(PI*air),0)
   enter("idle")
   return
  since+=dt
@@ -590,7 +597,6 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  # own drawings the end of the barrel is measured in every single one.
  if who=="nyx" and state.begins_with("left"): tip.x=lerpf(-stand.x,run_at.x*side,reach)
  if who=="nyx" and nyx_runs and sharp and shown<0: tip=stand # the last steps of stopping are her stance already
- elif who=="nyx" and nyx_runs and sharp and shown==NYX_TURN: tip=Vector3(0,stand.y,stand.z) # the barrel points away from us
  elif who=="nyx" and nyx_runs and sharp and state!="idle":
   var unit:float=TALL/float(her_run().tall)
-  tip=Vector3(her_run().tips[shown][0]*unit*(-1 if state.begins_with("left") else 1),her_run().tips[shown][1]*unit,stand.z)
+  tip=Vector3(her_run().tips[shown][0]*unit*(-1 if (gun_side<0 if shown==NYX_TURN else state.begins_with("left")) else 1),her_run().tips[shown][1]*unit,stand.z)
