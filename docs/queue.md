@@ -409,7 +409,7 @@ Notes read up to 1798740608756-3 (checked again 2:39 PM, nothing new).
 
 187. SHE MUST REALLY STAND UP (January 1, 8:02 AM, pop-up to the Continue video, belongs to 183): "She needs an actual standing back up animation. Quite cutting corners. It looks like you just reversed her following down." So Continue does not go live before she has her own drawn getting up. The movement film is ordered and finished (5 s, about $0.58). His yes to downloading it and later ones: pop-up, January 1, "Yes, this film and later ones (Recommended)", with the lock corrected so that it stops orders, not finished films.
 
-188. LOOKED AT, his pick is asked. INSPIRATION FROM A VIDEO (January 1, 8:21 AM, chat, with a video he sent): "See if you can get inspiration from the for game developments and mechanics." Look at the whole video, ideas into the ideas journal, the best ones short to him. Nothing is built before he picks. The video stays out of the repository.
+188. DONE, January 1. HIS ANSWER (pop-up): "None for now". The ideas stay in the journal. INSPIRATION FROM A VIDEO (January 1, 8:21 AM, chat, with a video he sent): "See if you can get inspiration from the for game developments and mechanics." Look at the whole video, ideas into the ideas journal, the best ones short to him. Nothing is built before he picks. The video stays out of the repository.
 
 Notes read up to 1798774278769-2 (December 31, 11:05 PM).
 
