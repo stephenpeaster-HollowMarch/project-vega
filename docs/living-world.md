@@ -39,3 +39,12 @@ From back to front. Every picture is generated whole in our style with the paint
 
 ## The sea (December 31, 10:55 PM)
 A picture of the sea from straight above was tried once (`art/places/island/sea-above.jpg`): beautiful, but it is painted at a slant all the same and its edges do not meet. Not used. Next: a film of the sea in the game's own painting, with the painting as exact first and last picture, so that the slant, the colours and the edge at the shore are right by themselves. From it a small sheet of drawings that runs as a loop, no film player.
+
+## Built (December 31, 11:49 PM), switched off until Stephen has seen it
+- `tools/bridge3d/world.gdshader`: one quad, from far to near: sky, far clouds (once round in 310 s), near clouds (190 s), three wind turbines (24 drawings, 8.0, 7.3 and 6.6 a second), hills, shadows of the near clouds on the hills, four banks of mist (29 and 23 s) behind the traced front ridge, surf, sea.
+- The sea: two films (left and right of the bridge, the bridge hides the middle), 40 drawings each, 8 a second, faded from one to the next, the right half runs half a round behind the left one, so the whole never swells in one beat.
+- The shore: the sharp painting stays, only the movement of the film is added to it.
+- `tools/art/film/world/layers.py` cuts and bakes all sheets. Nothing is painted there.
+- Loading: one sheet per picture, each looked at once by a single point (Codex), the old painting stays until all eleven are in.
+- Sizes: sea 4 x 2040 x 1664, clouds and land 2048 x 880 each, mist 1920 x 600, turbines 960 x 640, sky 1024 x 440, ridge 472 x 202.
+- Still open: fresh reviewer, real browser, weak phones (if it costs too much there, they keep the still painting), his yes.
