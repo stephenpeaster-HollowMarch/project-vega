@@ -7,6 +7,7 @@ uniform sampler2D low : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
 // Beams and gathered power in ink and flat steps of colour instead of glow.
 uniform float cel = 0.0;
+uniform float plasma = 0.0; // his laser from the same plasma as his sword: flat steps of colour and an ink edge (133)
 uniform sampler2D power : source_color, filter_linear_mipmap, repeat_disable;
 varying flat vec4 cut;  // where the picture sits in the sheet, or -1, shape, progress, seed
 varying flat vec4 tint;
@@ -114,6 +115,51 @@ void fragment() {
    float glow = clamp(vein * (0.2 + 1.2 * heat) * smoothstep(2.6, 1.0, cut.z) + exp(-cut.z * 5.0) * (1.0 - d), 0.0, 1.0);
    ALBEDO = mix(vec3(0.060, 0.045, 0.045), mix(vec3(0.85, 0.12, 0.02), vec3(1.0, 0.86, 0.45), heat), glow);
    ALPHA = burnt * mix(0.72, 1.0, glow) * (1.0 - smoothstep(1.9, 2.8, cut.z)) * tint.a;
+  } else if (plasma > 0.5 && cut.y > 8.5 && cut.y < 9.5) {
+   // The great beam: one stream, narrow at the visor and broad where it bites, tongues of fire run down both sides.
+   float metres_ = UV.y * cut.z;
+   p.x /= mix(0.40, 1.0, pow(UV.y, 0.8));
+   float side = p.x < 0.0 ? 3.0 : 11.0;
+   float lick = mist(vec2(side, metres_ * 4.2 - clock * 13.0)) - 0.5;
+   float fine = mist(vec2(side + 5.0, metres_ * 11.0 - clock * 21.0)) - 0.5;
+   float in_it = 0.80 - abs(p.x) - lick * 0.34 - fine * 0.12;
+   float inner = 0.80 - abs(p.x) - (mist(vec2(p.x * 2.2 + 7.0, metres_ * 5.0 - clock * 17.0)) - 0.5) * 0.30;
+   // The foot: round and torn into tongues, never a straight cut.
+   float rest = (1.0 - UV.y) * cut.z * 4.8 - p.x * p.x * 0.95 - 0.44 + (mist(vec2(p.x * 3.4 + 20.0, clock * 9.0)) - 0.5) * 0.75;
+   in_it = min(in_it, rest * 0.55);
+   inner = min(inner, rest * 0.50);
+   float w = max(fwidth(in_it), 0.006), v = max(fwidth(inner), 0.006);
+   vec3 c = vec3(0.22, 0.02, 0.05);
+   c = mix(c, vec3(0.90, 0.10, 0.04), smoothstep(0.055 - w, 0.055 + w, in_it));
+   c = mix(c, vec3(1.0, 0.42, 0.08), smoothstep(0.19 - w, 0.19 + w, in_it));
+   c = mix(c, vec3(1.0, 0.74, 0.28), smoothstep(0.33 - v, 0.33 + v, inner) * smoothstep(0.19, 0.22, in_it));
+   c = mix(c, vec3(1.0, 0.97, 0.87), smoothstep(0.47 - v, 0.47 + v, inner) * smoothstep(0.19, 0.22, in_it));
+   ALBEDO = c;
+   ALPHA = smoothstep(-w, w, in_it) * tint.a;
+  } else if (plasma > 0.5 && cut.y > 6.5 && cut.y < 7.5) {
+   // Gathered power, and the splash where it bites: a star of plasma, another picture fourteen times a second. cut.z: how wild.
+   float beat = floor(clock * 14.0);
+   vec2 way = d > 0.0001 ? p / d : vec2(0.0, 1.0);
+   float spike = mist(way * 3.1 + vec2(beat * 3.7, beat * 1.9)) * 0.55 + mist(way * 7.0 - vec2(beat * 2.3, beat * 5.1)) * 0.45;
+   float edge = mix(0.50, 0.34 + 0.62 * spike * spike * 1.9, mix(0.55, 1.0, cut.z));
+   float r = d / max(edge, 0.05);
+   float w = max(fwidth(r), 0.01);
+   vec3 c = vec3(0.22, 0.02, 0.05);
+   c = mix(c, vec3(0.90, 0.10, 0.04), 1.0 - smoothstep(0.90 - w, 0.90 + w, r));
+   c = mix(c, vec3(1.0, 0.42, 0.08), 1.0 - smoothstep(0.76 - w, 0.76 + w, r));
+   c = mix(c, vec3(1.0, 0.74, 0.28), 1.0 - smoothstep(0.60 - w, 0.60 + w, r));
+   c = mix(c, vec3(1.0, 0.97, 0.87), 1.0 - smoothstep(0.44 - w, 0.44 + w, r));
+   ALBEDO = c;
+   ALPHA = (1.0 - smoothstep(1.0 - w, 1.0 + w, r)) * tint.a;
+  } else if (plasma > 0.5 && cut.y > 7.5 && cut.y < 8.5 && cut.z > 0.5) {
+   // A drop of plasma, its head leading, with the same steps.
+   float body = 0.92 * pow(1.0 - UV.y, 0.9) * smoothstep(0.0, 0.16, UV.y) - abs(p.x);
+   float w = max(fwidth(body), 0.01);
+   vec3 c = vec3(0.92, 0.14, 0.04); // too thin for an ink edge: it would only look brown
+   c = mix(c, vec3(1.0, 0.42, 0.08), smoothstep(0.13 - w, 0.13 + w, body));
+   c = mix(c, vec3(1.0, 0.90, 0.60), smoothstep(0.36 - w, 0.36 + w, body));
+   ALBEDO = c;
+   ALPHA = smoothstep(-w, w, body) * step(0.35, tint.a);
   } else if (cel > 0.5 && cut.y > 8.5 && cut.y < 9.5) {
    // The great beam, drawn by hand (tools/art/power_sheet.py): eight pictures.
    p.x /= mix(mix(0.42, 1.0, cut.w), 1.0, UV.y);

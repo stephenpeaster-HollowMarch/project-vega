@@ -24,6 +24,7 @@ const PACE:=[.012,.012,.016,.02,.025,.04,.05,.05,.05,.05,.06,.06,.07,.08,.09,.09
 # boss or in the air.
 # Beams in ink and flat colour. Off until Stephen has seen them.
 static var cel:=false
+static var plasma:=OS.has_environment("PLASMA") # his laser like his sword (133): off until Stephen has said yes
 # Drawn smoke and dust. Off until he has said yes.
 static var smoke:=false
 var art:Texture2D=preload("res://stage/siege.png")
@@ -57,6 +58,7 @@ func _init(parent:Node3D):
  paint.set_shader_parameter("sheet",art)
  paint.set_shader_parameter("low",preload("res://stage/siege_low.png"))
  paint.set_shader_parameter("cel",1.0 if cel else 0.0)
+ paint.set_shader_parameter("plasma",1.0 if plasma else 0.0)
  if cel: paint.set_shader_parameter("power",load("res://stage/power.png"))
  paint.render_priority=2
  node.multimesh=batch
@@ -74,6 +76,7 @@ func _init(parent:Node3D):
  ink.shader=paint.shader
  ink.set_shader_parameter("sheet",art)
  ink.set_shader_parameter("cel",1.0 if cel else 0.0)
+ ink.set_shader_parameter("plasma",1.0 if plasma else 0.0)
  ring_ink=ink
  ink.render_priority=-1
  ring_node.multimesh=rings
@@ -456,16 +459,22 @@ func sweep(b:Battle,eye:Vector3,grown:float):
  spill(eye.lerp(hit,.30),hit,24,.80*minf(surge,1.3))
  # His whole visor flares, with a long streak of light across it.
  var flare:=grown*(2.9+3.6*exp(-since*7.0))
- stand(eye,flare,flare,0,Color(-1,7,0,0),Color.WHITE)
- if not cel: stand(eye,flare*.20,flare*3.4,PI*.5,Color(-1,3,0,0),Color(1,.80,.70,1))
+ stand(eye,flare*(1.0 if not plasma else .80),flare*(1.0 if not plasma else .80),0,Color(-1,7,1,0),Color.WHITE)
+ if not cel and not plasma: stand(eye,flare*.20,flare*3.4,PI*.5,Color(-1,3,0,0),Color(1,.80,.70,1))
  # One ring of pressure leaves him as it fires.
- if since<.4:
+ if since<.4 and not plasma:
   var out:=since/.4
   for k in 20:
    var way:=Vector2.from_angle(k*TAU/20)
    needle(eye+Vector3(way.x,way.y*.8,.3)*grown*(1.5+10*sqrt(out)),way,grown*.5,grown*3.2,Color(1,.40,.20,1-out))
- stand(hit+UP*.9,10,10,0,Color(-1,3,0,0),Color(1,.50,.18,.95))
- stand(hit+UP*.6,4.4,4.4,0,Color(-1,3,0,0),Color(1,.97,.86,1))
+ if plasma:
+  # It bites: a splash of plasma low over the road, as broad as the beam, and warm light around it.
+  lay(hit+Vector3(0,0,.3),11,7,Color(-1,3,0,0),Color(1,.46,.14,.7),.09)
+  var bite:=minf(wide*1.15,4.2) # a little broader than the beam, never a wall in front of her
+  stand(hit+UP*bite*.22+Vector3(0,0,1.3),bite*2.3,bite*.95,0,Color(-1,7,.7,0),Color.WHITE)
+ else:
+  stand(hit+UP*.9,10,10,0,Color(-1,3,0,0),Color(1,.50,.18,.95))
+  stand(hit+UP*.6,4.4,4.4,0,Color(-1,3,0,0),Color(1,.97,.86,1))
  # White-hot splinters spray out of the cut.
  for k in 18:
   var life:=fposmod(b.time*2.3+k*.0556*7,1.0)
@@ -479,7 +488,7 @@ func gather(b:Battle,eye:Vector3,grown:float,f:float,gone:float,left:float):
  var hush:=1-smoothstep(.10,.20,left) # the held breath before the blow
  var full:=f*f*(1-.75*hush)
  var throb:=1+.14*sin(gone*lerpf(9,46,f))
- for k in 34:
+ for k in 34 if not plasma else 22:
   var pace:=lerpf(.7,2.1,f)
   var life:=fposmod(gone*pace+k*.61803,1.0)
   var way:=Vector2.from_angle(k*2.39996)
@@ -487,29 +496,38 @@ func gather(b:Battle,eye:Vector3,grown:float,f:float,gone:float,left:float):
   var at:=eye+Vector3(way.x*far,way.y*far*.75,.4)
   var strong:=smoothstep(.0,.25,life)*smoothstep(0,.18,f)*(1-hush)
   # Drawn out along the way in, like a streak.
-  needle(at,-way,grown*.34,grown*lerpf(1.0,3.0,1-life),Color(1,lerpf(.25,.62,life),lerpf(.12,.30,life),strong))
+  needle(at,-way,grown*(.34 if not plasma else .62),grown*(lerpf(1.0,3.0,1-life) if not plasma else lerpf(1.2,2.4,1-life)),Color(1,lerpf(.25,.62,life),lerpf(.12,.30,life),strong))
  # Rings close in on the visor, one for each pulse of the sound.
  for beat in PULSES:
   var age:float=beat-left
-  if age<0 or age>.30: continue
+  if age<0 or age>.30 or plasma: continue
   var r:=grown*lerpf(7.0,1.2,age/.30)
   for k in 16:
    var way:=Vector2.from_angle(k*TAU/16+beat)
    needle(eye+Vector3(way.x*r,way.y*r*.8,.3),Vector2(-way.y,way.x),grown*.30,r*.40,Color(1,.42,.22,age/.30))
  var glow:=grown*lerpf(.7,3.5,full)*throb
- stand(eye,glow*.10,glow*2.6*(1-hush),PI*.5,Color(-1,3,0,0),Color(1,.75,.65,f))
- stand(eye,glow,glow,0,Color(-1,7,0,0),Color(1,1,1,smoothstep(0,.12,f)))
+ if plasma:
+  # The star in his visor swells with every pulse of the sound instead of rings round him.
+  var swell:=0.0
+  for beat in PULSES: if beat>=left and beat-left<.22: swell=maxf(swell,1-(beat-left)/.22)
+  glow*=1+.45*swell
+ if not plasma: stand(eye,glow*.10,glow*2.6*(1-hush),PI*.5,Color(-1,3,0,0),Color(1,.75,.65,f))
+ stand(eye,glow*(1.0 if not plasma else .95),glow*(1.0 if not plasma else .95),0,Color(-1,7,.35+.65*f,0),Color(1,1,1,smoothstep(0,.12,f)))
  burn(Vector3(eye.x,0,eye.z+5),6+6*f,.9*full)
 
 # Seconds before the blow at which the charge pulses, closer and closer.
 const PULSES:=[1.95,1.55,1.2,.92,.70,.52,.38]
 # A thin bright dart, its head leading the way it flies in the picture.
-func needle(at:Vector3,way:Vector2,wide:float,long:float,tint:Color):
- stand(at,wide,long,way.angle()-PI*.5,Color(-1,8,0,0),tint)
+func needle(at:Vector3,way:Vector2,wide:float,long:float,tint:Color,drop:=true): # drop: one of his laser's, not of the sword
+ stand(at,wide,long,way.angle()-PI*.5,Color(-1,8,1.0 if drop else 0.0,0),tint)
 func place_beam(from:Vector3,to:Vector3,wide:float,tint:Color):
  var along:=from-to
  # The drawn one carries its coils and licks outside the beam, so it is wider.
  if cel: wide*=1.25
+ if plasma:
+  # A broad beam that comes in at a slant would dip into the road with one corner and be cut off straight.
+  to.y+=absf(along.cross(LENS).normalized().y)*wide*.42
+  along=from-to
  var tiles:=maxf(1.0,roundf(along.length()/(wide*2.4)))
  place(Basis(along.cross(LENS).normalized()*wide,along,LENS),(from+to)*.5,Color(-1,9,tiles,0.0 if wide>4 else 1.0),tint)
 # The strip the last beam cut: middle, depth, how far it got, when.
@@ -576,8 +594,12 @@ func twins(b:Battle,spot:Callable,titan,grown:float):
   place_beam(arm,land+Vector3(0,.1,.35),thick,Color.WHITE)
   var ball:=grown*(.80+.9*exp(-since*9))*ending
   stand(arm+Vector3(0,0,.5),ball,ball,0,Color(-1,7,0,0),Color.WHITE)
-  stand(land+UP*.5,3.0,3.0,0,Color(-1,3,0,0),Color(1,.55,.2,.95*ending))
-  stand(land+UP*.4,1.3,1.3,0,Color(-1,3,0,0),Color(1,.97,.88,ending))
+  if plasma:
+   lay(land,3.6,2.6,Color(-1,3,0,0),Color(1,.46,.14,.7*ending),.09)
+   stand(land+UP*.34+Vector3(0,0,.38),2.9*ending,1.5*ending,0,Color(-1,7,.7,0),Color.WHITE)
+  else:
+   stand(land+UP*.5,3.0,3.0,0,Color(-1,3,0,0),Color(1,.55,.2,.95*ending))
+   stand(land+UP*.4,1.3,1.3,0,Color(-1,3,0,0),Color(1,.97,.88,ending))
   for k in 9:
    var life:=fposmod(b.time*2.6+k*.37+i*.2,1.0)
    var way:=sin(k*12.9+i*5)*4.4
