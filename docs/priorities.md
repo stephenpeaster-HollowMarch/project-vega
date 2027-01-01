@@ -54,7 +54,7 @@ NEXT, before 5, his wishes:
            mortars of the special soldiers** (181). His yes to each, pop-ups of this morning.
        [x] LIVE January 1, 4:13 PM: **CONTINUE goes on where she fell** (183, 184, 187, 191), his yes for both heroines; with it the leaner start (193) and the shadows that begin at the boots.
        [x] 194, his video of January 1, 3:02 PM: "None for now", the ideas stay in docs/ideas.md.
-       [~] IN WORK: **boss 1 runs, he does not glide** (189, found by the look check): his steps come from the way he covers. He sees it before it goes live.
+       [~] WAITS FOR HIS WORD (video January 1, 4:58 PM): **boss 1 runs, he does not glide** (189, found by the look check). The pop-up fell victim to a restart, it comes again.
        [x] Found on the way, January 1, 5:00 AM: every explosion far away pushed the whole squad aside in one picture. Mended, live
            January 1, 8:24 AM.
        [x] BULLET BELLES on the score screens (172), live 5:40 PM.
@@ -89,8 +89,8 @@ NEXT, before 5, his wishes:
 - [x] 182 Traps: with a full squad 46 of 100 things on the belts were traps, on both sides at once in a third of the time. Now 16 of 100, never on both sides, each costs less than half. Live January 1, 12:33 AM.
 - [x] LIVE January 1, 8:24 AM. **185 Boss 1 moves with his whole body** (his word: stiff, not professional): sweep first, then chop and charge. Strong key poses (deep wind-up, hips first, blade late, over-swing, settle), advice asked from the Hollow March Claude. He sees old beside new.
 - [~] 193 iPhone start hangs: first cause mended and live 1:05 PM, waits for a try on the friend's iPhone; memory measured by Codex; film formats compared by Codex.
-- [~] 183 Continue: she gets up where she fell, same wave, same moment. Waits for her own getting up (187).
-- [ ] 184 With it: every Continue costs a big part of the score (half), shown on the screen. Dying itself is no drama.
+- [x] LIVE January 1, 4:13 PM. 183 Continue: she gets up where she fell, same wave, same moment, with a getting up of her own (187).
+- [x] LIVE January 1, 4:13 PM. 184 With it: every Continue costs a big part of the score (half), shown on the screen. Dying itself is no drama.
 - [~] **192 HIS PHONE IS THE JUDGE** (his pick, January 1, 12:20 PM): `tools/look/phone.py` lays every frame his devices recorded beside the updates; run with every update from now on, the result goes into the version notes. (A first find, "the film over the gates is late", was a false alarm: the boss film has 24 pictures a second of its own. Films are left out of the count now.)
 - [ ] 189, found January 1, 1:45 PM by tests/look_boss.gd now that it really looks at him (before it was green without ever having seen him): boss 1 as a solid body glides with both feet on the ground when he walks in and when he charges (10 to 15 percent of his height per sixtieth of a second). Look at it enlarged, give him steps or a real leap, then the test goes into the full run.
 - [~] BEGUN January 1, 11:25 AM: part 1 measures every drawing of the heroines (tools/look/drawings.py), part 2 walks through the running game (tests/look_soldiers.gd); first find, soldiers that jumped 1.5 m when boss 1's blasts pushed them, is mended. **189 THE LOOK CHECK** (his pick, January 1, 10:36 AM, right after 183/187): a test that walks through every wave, every boss and every animation by itself and finds what he finds by eye: feet that slide or float, things that hang in the air or sink in, things inside each other, parts that jump or vanish between two pictures, something painted over what stands in front. Every mistake he finds gets a test of its own; the general cause is mended, never only the one spot.
