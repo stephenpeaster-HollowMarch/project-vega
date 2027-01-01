@@ -1595,6 +1595,8 @@ func brace_squad(battle:Battle,t:float):
   shoved[i]=push
 
 const Heavies:=preload("res://stage/heavies.gd")
+var veil:=PackedFloat32Array() # how solid each soldier is drawn
+var veiled_at:=0.0
 var heavies:Heavies
 func sync_allies(b:Battle,formation,t:float):
  last_formation=formation
@@ -1609,13 +1611,19 @@ func sync_allies(b:Battle,formation,t:float):
  # Nobody steps into a gap while a blow goes through it: he would stand in the blade unharmed.
  if not fallen.is_empty() and b.special and b.swords():
   var blow:float=b.time+b.special.ticks_left/60.0 if b.special_on and b.special.phase==b.special.Phase.WARNING else b.special_at
-  if b.time>blow-.8 and b.time<blow+.6:
+  # (Not earlier: somebody who is away for longer than REFILL+.75 counts as not yet hit, and would be seen once more.)
+  if b.time>blow-.7 and b.time<blow+.6:
    for i in fallen: if fallen[i]>b.time and fallen[i]<blow+.6: fallen[i]=blow+.6
  var hero_x:=hero.position.x
  var hazards:bool=not (siege.covers.is_empty() and danger.covers.is_empty() and siege.paths.is_empty())
  var sources:=[siege.covers,danger.covers] if hazards else []
  var packed:PackedFloat32Array=buffers[1]
  var base:=0
+ if veil.size()!=ALLIES_SHOWN:
+  veil.resize(ALLIES_SHOWN)
+  veil.fill(1.0)
+ var soft:=1-exp(-clampf(t-veiled_at,0,.1)*16)
+ veiled_at=t
  for i in ally_order:
   if i>=count: continue
   var rank:=mini(i/6,3)
@@ -1643,7 +1651,9 @@ func sync_allies(b:Battle,formation,t:float):
   # Allies may crowd the commander. Anyone in front of her turns see-through.
   packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero_x)))
   var risk:=endangered(pos,sources) if hazards else 0.0
-  packed[base+15]=minf(maxf(packed[base+15],.34),1-.42*risk)*here
+  # See-through and solid flow into each other. In one picture all rows were seen, in the next only the front one.
+  veil[i]=lerpf(veil[i],minf(maxf(packed[base+15],.34),1-.42*risk),soft)
+  packed[base+15]=veil[i]*here
   if fallen.has(i):
    var back:float=(t-fallen[i])/.25
    # Still on his feet until it reaches him, gone while he is in the air.
