@@ -327,8 +327,10 @@ func ring():
 # Back into the glass, and the game runs again.
 # The dive leads back into the fight she fell in, not into a new one.
 var resumes:=false
+# Off until she has her own drawn getting up (Stephen, January 1, 187: "It looks like you just reversed her following down").
+static var goes_on:=OS.has_environment("GOES_ON")
 func dive():
- resumes=show==Show.CONTINUE
+ resumes=goes_on and show==Show.CONTINUE
  to_menu=show==Show.MENU and attract()
  turn(Show.DIVE)
  sound.call("zoom_in",-3)
@@ -1294,7 +1296,7 @@ func scene_words():
   if n==10 and coin_at<0: lit=1.0 if fmod(maxf(0,age-BACK),.62)<.40 else .34
   digit(str(n),Vector2(352,84),lit*(1-gone),(.23 if n==10 else .32)*(1.0 if coin_at>=0 or n==10 else 1+.14*pow(maxf(0,1-beat),6)))
  # What it costs, seen before she pays and counted down when she does (Stephen, January 1).
- if act!=Act.SULK and age>=BACK and score>0:
+ if goes_on and act!=Act.SULK and age>=BACK and score>0:
   var took:=smoothstep(.15,1.05,age-act_at) if act==Act.RISE else 0.0
   var word:="SCORE %d"%roundi(lerpf(score,score/2,took))
   var mine:=Color("ffd76a").lerp(Color("ff5a78"),sin(PI*took))

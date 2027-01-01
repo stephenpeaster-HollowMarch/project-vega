@@ -112,7 +112,7 @@ func sync(b:Battle,scene,t:float):
 # SHOTS INSTEAD OF STICKS (Stephen, 181: "something just looks off"). The beams stood in the air all the time like rods
 # from the rifle to the target, with a sun in front of each barrel. Now every laser fires one short drawn bolt after the
 # other: bright head, thin tail, aimed once when it leaves the barrel, and it flies. Off until he has seen it.
-static var bolts:=OS.has_environment("BOLTS")
+static var bolts:=not OS.has_environment("BEAMS") # his yes January 1 (181)
 const BEAT:=.44 # seconds from one bolt of a soldier to his next
 const FLY:=.22 # from the barrel to the target
 const SPARK:=.18
