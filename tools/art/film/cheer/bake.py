@@ -5,7 +5,7 @@ allies_cheer.png (row 1 fists, row 2 clapping, eight frames of one beat each).""
 import cv2, numpy as np, glob, sys, json
 from scipy import ndimage as N
 from multiprocessing import Pool
-D=sys.argv[1]; P='tools/bridge3d/'
+D=sys.argv[1] if len(sys.argv)>1 else ''; P='tools/bridge3d/'
 def key(f,gain=1.0):
     x=cv2.imread(f).astype(np.float32); b,g,r=x[...,0],x[...,1],x[...,2]; a=1-np.clip((g-np.maximum(r,b)-16)/60,0,1); lab,k=N.label(a>.4); sz=N.sum(a>.4,lab,range(1,k+1)); keep=np.isin(lab,1+np.where(sz>1500)[0]); a=np.clip((a*N.binary_dilation(keep,iterations=3)-.10)/.82,0,1)
     x[...,1]=np.minimum(g,np.maximum(r,b)+3); x=(x*gain).clip(0,255); x=(x+(x-cv2.GaussianBlur(x,(0,0),1.2))*.4).clip(0,255); m=(a>.95).astype(np.float32); c=x*m[...,None]; o=np.zeros_like(x); left=np.ones(a.shape,np.float32)
