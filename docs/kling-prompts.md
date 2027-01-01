@@ -22,6 +22,9 @@ Kling ignores length and shape in the text. The APP decides. On December 30 the 
 ## The full reference sheet goes along, every time (Stephen, December 31)
 "And then we will always include the full character reference sheet in any video requests, along with any other references that may be needed." For EVERY character, enemy and item that is seen: `art/sheets/<name>.jpg` (without writing; the ones in `labelled` are only for people). The start picture stays @Image1, then the sheets, then close-ups. In the opening: "@Image2 is the full character reference sheet of ...: the same single character from all sides, in poses, faces and details. Take the design from it, never its layout." The Dreadnought has three sheets, one for each state: phase1, shield, bare.
 
+## Films with an exact first and last picture (Stephen's yes, December 31, 10:14 PM)
+Only for moves IN THE GAME that start and end in a finished drawing (he stands, he strikes, he stands again). Kling 4.5 then takes a first and a last picture and no other reference: no sheet. It starts exactly in the first picture (no collage, no lost half second) and ends exactly in the last one, so nothing jumps when the game changes from one clip to the next. Rules: both pictures have the same size, the same green, the same feet. Everything he can reach during the move must fit inside the picture with room to spare: on December 31 the sword tip was cut off at the lower edge for ten pictures. Every key picture itself is drawn with the whole sheet.
+
 ## The structure, always this one (Stephen, December 31)
 He sent an example of a good prompt: "All of our prompts should follow this same structure plus whatever else kling 4.5 needs." Then he sent the template itself: [docs/kling-template.md](kling-template.md), READ IT TOO, every time, and fill it in. Every prompt has these parts, in this order, with the heading in round brackets exactly as written here. What we learned about Kling 4.5 sits inside them.
 
