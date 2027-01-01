@@ -404,7 +404,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  scene=sword.parent
  parent.show()
  var dt:float=clampf(b.time-clock,0,.1) if clock>=0 and b.time>=clock else 0.0
- var fresh:bool=clock<0 or b.time<clock
+ var fresh:bool=clock<0 or b.time<clock-.1 # (while she gets up after CONTINUE his clock swings back a little)
  clock=b.time
  var frame:=due_picture(b)
  var kind:String="" if frame<0 else "kneel" if kneels else str(b.special.kind)

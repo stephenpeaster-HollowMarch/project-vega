@@ -253,7 +253,7 @@ func begin_run():
  up_for=-1.0
  if battlefield:
   battlefield.eager=false
-  battlefield.behind=0.0
+  battlefield.held_back=0.0
  run_goals.clear()
  row_goals.clear()
  formation.row=Formation.HOME
@@ -642,7 +642,7 @@ func get_up():
   battlefield.rising.clear()
   battlefield.rejoiced=-1.0
   battlefield.eager=true
-  battlefield.behind=Battle.MARCH_SPEED*(LIES+gets_up()+CHEERS)
+  battlefield.held_back=Battle.MARCH_SPEED*(LIES+gets_up()+CHEERS)
   var many:int=mini(b.recruits,battlefield.ALLIES_SHOWN)
   for i in many: battlefield.rising[i]=b.time+battlefield.lingered+LIES+gets_up()+THERE-battlefield.COMES-.10*(1-i/float(many)) # the last one is there when she stands
   battlefield.squad_seen=b.recruits
@@ -769,7 +769,7 @@ func _process(_dt):
   var was:=up_for
   up_for+=_dt
   battlefield.lingered+=_dt
-  battlefield.behind=Battle.MARCH_SPEED*maxf(0,LIES+gets_up()+CHEERS-up_for)
+  battlefield.held_back=Battle.MARCH_SPEED*maxf(0,LIES+gets_up()+CHEERS-up_for)
   if was<LIES+gets_up()+THERE and up_for>=LIES+gets_up()+THERE:
    battlefield.rejoice()
    sound.hooray()
@@ -3007,6 +3007,7 @@ func _draw():
   else: battlefield.cheer=won_for
   var falling:=finish_time if playing and finish_time>=0 and b.result!="" and b.result!="Bridge secured" else -1.0
   battlefield.getting_up=up_for>=0
+  battlefield.waited=up_for/(LIES+gets_up()+CHEERS)
   battlefield.risen=maxf(0,up_for-LIES)
   battlefield.fallen_for=falling if up_for<0 else rising_at(up_for-LIES)
   var hopping:float=b.time-marked_at-MARK_FALL

@@ -1212,6 +1212,8 @@ var row:=731.0
 var fallen_for:=-1.0
 var risen:=0.0
 var getting_up:=false
+var waited:=0.0 # how much of that time is over, 0 to 1
+var stands:=0.0 # a boss does not walk on the spot meanwhile
 var idle:=0.0 # how long the battle has stood still: sea, clouds and mist never do
 var ward:=0.0 # while nothing can touch her after CONTINUE: blue light runs along her outline, her own colours stay
 var danger:RefCounted
@@ -1703,8 +1705,8 @@ func sync_allies(b:Battle,formation,t:float):
  if veil.size()!=ALLIES_SHOWN:
   veil.resize(ALLIES_SHOWN)
   veil.fill(1.0)
- var soft:=1-exp(-clampf(t-veiled_at,0,.1)*16)
- veiled_at=t
+ var soft:=1-exp(-clampf(t+lingered-veiled_at,0,.1)*16)
+ veiled_at=t+lingered
  for i in ally_order:
   if i>=count: continue
   var rank:=mini(i/6,3)
@@ -1871,7 +1873,7 @@ func sync_swarm(b:Battle):
  var repelled:=first<b.repulse_first+b.repulse_offsets.size()
  for j in count:
   var i:=count-1-j
-  var y:=(b.enemy_y(i) if repelled else b.threats[b.head+i])-behind
+  var y:=(b.enemy_y(i) if repelled else b.threats[b.head+i])-held_back
   # Inline approach for this hot loop. Only the fort exit needs the helpers.
   var remaining:=maxf(0,NEAR_Y-y)
   var feet:=raider_feet(y) if y<205 else y+remaining*remaining*(COMPRESSION/RUNWAY)+8
@@ -1950,7 +1952,7 @@ var boss_row:=0.0
 var boss_drive:=[0.0,0.0,0.0,0.0]
 func march_boss(b:Battle,age:float):
  # Fade out the stride before contact so both feet brace before firing.
- var walk:=smoothstep(STOMP_TIME,STOMP_TIME+.42,age)*smoothstep(0,24,Battle.LINE-b.boss_motion_y())
+ var walk:=smoothstep(STOMP_TIME,STOMP_TIME+.42,age)*smoothstep(0,24,Battle.LINE-b.boss_motion_y())*(1-stands)
  var phase:=(age-STOMP_TIME)*TAU/1.16
  var sway:=sin(phase)*walk
  var load:=smoothstep(0,.8,1-b.strike_left/b.strike_time) if b.strike_left>0 else smoothstep(0,.8,b.special_wind())
@@ -2133,6 +2135,7 @@ func pose_thresher(b:Battle):
  if way.has("throw"): throw=maxf(throw,way.throw)
  if b.works() and b.special_on: wind=0.0
  if way.has("run"): walk=1.0
+ walk*=1-stands
  thresher.pose(paces*absf(way.get("run",1.0)),way.get("at",place),size*way.get("size",1.0),rise,walk,wind,throw,stagger)
  if out<1:
   thresher.emerge(road.stoop,road.light)
@@ -2258,6 +2261,7 @@ func pose_boss(b:Battle):
   rise=1.0
   paces=(.125+.25*(done-1)+maxf(0,age-Tunes.SLOW_TO)/titan.CYCLE)*titan.CYCLE
   boss_drive[0]=(1-.8*smoothstep(steps[-1]+.1,steps[-1]+.7,looked)) if age<Tunes.SLOW_TO else lerpf(.2,1.0,smoothstep(0,.4,age-Tunes.SLOW_TO))*smoothstep(0,24,Battle.LINE-b.boss_motion_y())
+  boss_drive[0]*=1-stands
   lift=smoothstep(steps[-1]+.25,steps[-1]+.8,looked)*(1-smoothstep(steps[-1]+1.5,steps[-1]+2.1,looked))
   boss.position=gate.at
   boss.rotation=Vector3(0,0,0)
@@ -2461,24 +2465,24 @@ func hornet_screen(b:Battle,i:int)->Vector2:
 func sync_threats(b:Battle):
  var used:=[0,0]
  troops.dress(b.stage,march,wrecks.paint,first_army)
- troops.behind=behind
+ troops.held_back=held_back
  troops.waited=lingered
- troops.sync(b,func(x:float,y:float)->Vector3: return foe_world(x,y-behind),func(foe)->Color: return Color(1,.72,.22,.34*lit_power) if foe.id==lit_foe else Color(1,.22,.10,.20+.12*sin(b.time*12)) if foe.id==b.marked else Color(0,0,0,0))
- var bulks:PackedVector4Array=troops.bulks(b,func(x:float,y:float)->Vector3: return foe_world(x,y-behind),3.0)
+ troops.sync(b,func(x:float,y:float)->Vector3: return foe_world(x,y-held_back),func(foe)->Color: return Color(1,.72,.22,.34*lit_power) if foe.id==lit_foe else Color(1,.22,.10,.20+.12*sin(b.time*12)) if foe.id==b.marked else Color(0,0,0,0))
+ var bulks:PackedVector4Array=troops.bulks(b,func(x:float,y:float)->Vector3: return foe_world(x,y-held_back),3.0)
  march.set_shader_parameter("bulk_count",bulks.size())
  bulks.resize(4)
  march.set_shader_parameter("bulks",bulks)
  for foe in ([] if troops.plays(b.stage) else b.foes.active):
   var pool:Array[Stalker]=walkers if foe.kind==Foes.Kind.WALKER else runners
-  if used[foe.kind]>=pool.size() or foe.y-behind<115: continue
+  if used[foe.kind]>=pool.size() or foe.y-held_back<115: continue
   var actor:Stalker=pool[used[foe.kind]]
   used[foe.kind]+=1
   actor.root.show()
   var age:float=b.time-foe.born
-  actor.root.position=foe_world(foe.x,foe.y-behind)-Vector3.UP*actor.height*(1-smoothstep(0,.7,age))
+  actor.root.position=foe_world(foe.x,foe.y-held_back)-Vector3.UP*actor.height*(1-smoothstep(0,.7,age))
   var flash:=clampf(1-(b.time-foe.hit_at)/.1,0,1)*.6
   if foe.kind==Foes.Kind.WALKER:
-   var march_on:=1-smoothstep(Foes.HOLD_Y-14,Foes.HOLD_Y,foe.y-behind)
+   var march_on:=1-smoothstep(Foes.HOLD_Y-14,Foes.HOLD_Y,foe.y-held_back)
    var since:float=b.time-(foe.fire_at-Foes.RELOAD*b.tune.pace)
    var kick:=clampf(1-since/.45,0,1) if since>=0 and foe.fire_at-foe.born>4 else 0.0
    # A marked walker burns red. In a lesson it shines gold.
@@ -2658,7 +2662,7 @@ var cheer:=-1.0
 var lingered:=0.0
 # How far behind their places the enemies are drawn while it waits, in units of the road: they march up again at their own
 # pace and are exactly where they were when the battle goes on. Nobody runs on the spot, nobody is a statue.
-var behind:=0.0
+var held_back:=0.0
 var rejoiced:=-1.0
 const REJOICE:=1.68 # two rounds; when the battle goes on, everybody aims again
 var eager:=false # they run in to cheer: whoever is there already has his arm half up and does not aim first
@@ -2745,7 +2749,13 @@ func sync(b:Battle,x:float,formation):
   each.cast_on()
  sync_threats(b)
  light_fort(b)
+ # The battle stands still while she gets up, he does not: he breathes, looks and sways. His clock swings out and comes back
+ # to the same place, so nothing jumps when the battle goes on.
+ var real:float=b.time
+ if getting_up and b.boss>0: b.time+=1.6*(.5-.5*cos(TAU*clampf(waited,0,1)))
+ stands=smoothstep(0,.07,waited)*(1-smoothstep(.93,1,waited)) if getting_up else 0.0
  pose_boss(b)
+ b.time=real
  shade_boss(b)
  siege.lights_clock(b.time)
  hornets.sync(b,actor_world,siege)

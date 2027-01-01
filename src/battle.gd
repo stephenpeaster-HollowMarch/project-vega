@@ -1235,6 +1235,10 @@ func get_up():
   special_on=false
   coming=false
   strike_left=0
+  # The blow that felled her is long over, he stands there and waits.
+  special_at=minf(special_at,time-3)
+  special_end=minf(special_end,time-3)
+  last_strike=minf(last_strike,time-3)
   lull=maxf(lull,SPARED*.6)
 
 # With her first shot when the battle goes on, not before: until she stands, they stand as well.

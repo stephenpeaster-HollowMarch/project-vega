@@ -1,0 +1,49 @@
+{
+ "scene": "the battle in the game: the troops cheer",
+ "purpose": "drawing for the game",
+ "his_yes": "After you get back up from the game over, all the troops should do a cheer using the same cheer sound effect from the end of level 1. (January 1)",
+ "method": "he stands with his rifle at his side, between running, cheering and aiming, model replicate:google/nano-banana-3",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "soldier",
+   "state": "",
+   "side": "back"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/ready.jpg",
+   "take": "place, size, legs, body, head, line and colour",
+   "ignore": "where his arms and his rifle are"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/run-back.jpg",
+   "take": "how his right hand carries the big rifle upright at his right side, its shape, size and colours",
+   "ignore": "his running legs"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/soldier.jpg",
+   "take": "his complete design",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/back-try2.jpg",
+   "take": "his back",
+   "ignore": "the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "the big rifle",
+   "carried_by": "his right hand, closed round its middle",
+   "touches": "his right hand, beside his right hip",
+   "points": "straight up",
+   "in_front": "his fingers",
+   "behind": "nothing"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture: the same drawing of the same soldier seen from behind, same place and size, same head, back, hips, legs and feet, same dark ink lines and flat blue colours, same green ground. Change only his arms and his rifle. He stands and lets both arms hang. His RIGHT hand, a dark glove, holds his big rifle in the middle, upright at his right side like a staff: the rifle stands beside his right hip and right shoulder, the thick square dark grey barrel with the light blue glowing box reaches up to the height of his horns, its lower end hangs beside his right knee and does not touch the ground. We see his whole right arm, elbow a little bent outwards, the forearm and the closed hand round the rifle. It is exactly the heavy rifle of the SECOND picture and he carries it as he does there. His LEFT arm hangs down relaxed at his left side, elbow a little bent, we see the whole forearm and the open dark glove beside his left thigh. His complete design is shown by the THIRD picture, his reference sheet, and by the FOURTH, his back. Nothing of their poses. One head, two arms, two hands, two legs, two feet, one rifle. Flat solid pure green background, no shadow, no glow on the ground, nothing cut off, no writing."
+}

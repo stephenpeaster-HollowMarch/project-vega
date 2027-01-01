@@ -56,7 +56,7 @@ static func plays(stage:int)->bool: return stage>0
 
 # spot turns a foe's place into metres. shine: the glow of a marked one.
 # While the battle waits after CONTINUE (bridge.gd): how far behind their places they still are, and for how long it has waited.
-var behind:=0.0
+var held_back:=0.0
 var waited:=0.0
 func sync(b,spot:Callable,shine:Callable):
  var used:=0
@@ -65,7 +65,7 @@ func sync(b,spot:Callable,shine:Callable):
   line.sort_custom(func(p,q): return p.y<q.y)
   for foe in line:
    if used>=MOST: break
-   if foe.y-behind<115: continue
+   if foe.y-held_back<115: continue
    var part:Array=CAST["%d:%d"%[b.stage,foe.kind]]
    var age:float=b.time-foe.born
    var come:=smoothstep(0,.7,age)
@@ -75,7 +75,7 @@ func sync(b,spot:Callable,shine:Callable):
    var beat:=0.0
    var glow:Color=shine.call(foe)
    if foe.kind==Foes.Kind.WALKER:
-    walks=1-smoothstep(Foes.HOLD_Y-14,Foes.HOLD_Y,foe.y-behind)
+    walks=1-smoothstep(Foes.HOLD_Y-14,Foes.HOLD_Y,foe.y-held_back)
     # It rears up as it lobs a shell.
     var since:float=b.time-(foe.fire_at-Foes.RELOAD*b.tune.pace)
     if since>=0 and since<.45 and foe.fire_at-foe.born>4: beat=sin(PI*since/.45)
