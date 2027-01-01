@@ -11,16 +11,20 @@ uniform sampler2D land_map : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D ridge_map : filter_linear, repeat_disable;
 uniform sampler2D mist_map : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D mill_map : source_color, filter_linear_mipmap, repeat_disable;
-uniform sampler2D sea_map : source_color, filter_linear_mipmap, repeat_disable;
+// The sea: two halves, each on two sheets of twenty drawings.
+uniform sampler2D left_0 : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D left_1 : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D right_0 : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D right_1 : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec2 drift;      // how far the far and the near clouds have gone round, 0 to 1
 uniform vec3 mills;      // which of the 24 drawings each turbine shows
 uniform vec4 banks;      // the four banks of mist: how far each is on its way, 0 to 1
 uniform vec3 haze;       // drawing of the mist, the next one, how much of the next
 uniform vec3 wave_left;  // drawing of the sea left of the bridge, the next one, how much of the next
 uniform vec3 wave_right; // and right of it, half a round apart, so the whole sea never swells in one beat
-uniform vec4 sea_grid;   // columns, rows, first line of the sea film in the painting, its height there
 const vec2 PAINT = vec2(941., 1672.);
 const float LAND = 403.;
+const vec4 SEA = vec4(232., 408., 400., 541.); // first line of the sea films in the painting, their height, their width, and where the right one begins
 
 vec4 cloud(vec2 p, float row, float gone, vec2 gx, vec2 gy) {
  vec2 uv = vec2(p.x / 1180. - gone, (clamp(p.y / 190., .004, .996) + row) * .5);
@@ -40,13 +44,18 @@ vec3 mist(vec2 p, vec2 from, float way, float wide, float run, vec2 gx, vec2 gy)
  vec3 b = textureGrad(mist_map, (vec2(mod(haze.y, 4.), floor(haze.y / 4.)) + q) / vec2(4., 5.), gx * s, gy * s).rgb;
  return mix(a, b, haze.z) * smoothstep(0., .22, run) * (1. - smoothstep(.7, 1., run));
 }
+vec3 drawing(bool left, float n, vec2 q, vec2 gx, vec2 gy) {
+ float k = mod(n, 20.);
+ vec2 uv = (vec2(mod(k, 5.), floor(k / 5.)) + q) / vec2(5., 4.);
+ if (left) return n < 20. ? textureGrad(left_0, uv, gx, gy).rgb : textureGrad(left_1, uv, gx, gy).rgb;
+ return n < 20. ? textureGrad(right_0, uv, gx, gy).rgb : textureGrad(right_1, uv, gx, gy).rgb;
+}
+vec2 in_sea(vec2 p) { return clamp(vec2((p.x < 470. ? p.x : p.x - SEA.w) / SEA.z, (p.y - SEA.x) / SEA.y), vec2(.003), vec2(.997)); }
 vec3 water(vec2 p, vec2 gx, vec2 gy) {
- vec2 q = clamp(vec2(p.x / PAINT.x, (p.y - sea_grid.z) / sea_grid.w), vec2(.002), vec2(.998));
- vec2 grid = sea_grid.xy, s = vec2(1. / (PAINT.x * grid.x), 1. / (sea_grid.w * grid.y));
- vec3 wave = q.x < .5 ? wave_left : wave_right;
- vec3 a = textureGrad(sea_map, (vec2(mod(wave.x, grid.x), floor(wave.x / grid.x)) + q) / grid, gx * s, gy * s).rgb;
- vec3 b = textureGrad(sea_map, (vec2(mod(wave.y, grid.x), floor(wave.y / grid.x)) + q) / grid, gx * s, gy * s).rgb;
- return mix(a, b, wave.z);
+ bool left = p.x < 470.;
+ vec2 q = in_sea(p), s = vec2(1. / (SEA.z * 5.), 1. / (SEA.y * 4.));
+ vec3 wave = left ? wave_left : wave_right;
+ return mix(drawing(left, wave.x, q, gx * s, gy * s), drawing(left, wave.y, q, gx * s, gy * s), wave.z);
 }
 void fragment() {
  vec2 p = UV * PAINT;
@@ -54,7 +63,7 @@ void fragment() {
  vec3 colour;
  if (p.y > 318.) {
   // Open water. Below the film the bridge and the squad cover the sea, there the old painting goes on.
-  float below = smoothstep(.93, .99, (p.y - sea_grid.z) / sea_grid.w);
+  float below = smoothstep(.93, .99, (p.y - SEA.x) / SEA.y);
   colour = water(p, gx, gy);
   if (below > 0.) colour = mix(colour, textureGrad(coast_map, UV, gx / PAINT, gy / PAINT).rgb, below);
  } else {
@@ -85,8 +94,8 @@ void fragment() {
   // The surf: the sharp painting stays, only what moves in the sea film is added to it. Right at the water the film takes over.
   if (p.y > 250.) {
    vec3 now = water(p, gx, gy);
-   vec2 q = clamp(vec2(p.x / PAINT.x, (p.y - sea_grid.z) / sea_grid.w), vec2(.002), vec2(.998));
-   vec3 still = textureGrad(sea_map, q / sea_grid.xy, gx * vec2(1. / (PAINT.x * sea_grid.x), 1. / (sea_grid.w * sea_grid.y)), gy * vec2(1. / (PAINT.x * sea_grid.x), 1. / (sea_grid.w * sea_grid.y))).rgb;
+   vec2 s = vec2(1. / (SEA.z * 5.), 1. / (SEA.y * 4.));
+   vec3 still = drawing(p.x < 470., 0., in_sea(p), gx * s, gy * s);
    colour = clamp(colour + (now - still) * smoothstep(250., 262., p.y), 0., 1.);
    colour = mix(colour, now, smoothstep(304., 316., p.y));
   }

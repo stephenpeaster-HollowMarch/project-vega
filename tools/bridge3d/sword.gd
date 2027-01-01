@@ -225,8 +225,9 @@ func plain_choice(b)->Array:
    if lands and cycle.kind=="chop": since=maxf(0,since-STILL.chop)
    # The blow is seen in full, then he is up again at twice the speed.
    if b.keen and since>HEAVY:
-    since=HEAVY+(since-HEAVY)*QUICK
-    rate=QUICK
+    # Out of the deep bend of the chop he has to be up before the next blow may begin.
+    rate=QUICK if cycle.kind!="chop" else 2.9
+    since=HEAVY+(since-HEAVY)*rate
    if blow_of(cycle.kind)+since<length(cycle.kind)-.06: return [cycle.kind,blow_of(cycle.kind)+since]
  return ["charge" if b.boss_y<Battle.LINE-1 and gone>Battle.DOWN_TIME+Battle.WALKS_AFTER else "wait",-1.0]
 
@@ -261,6 +262,12 @@ func step(b):
    if lands:
     # The last step carries him into the crowd just as the blade comes down.
     forward=.42*near+.50*smoothstep(.30,.03,left) if warn else .92*(1-smoothstep(.85,1.9,since))
+    # He stands while he lifts the blade, then he leaps with it, and leaps back. His feet never slide.
+    if b.keen:
+     var fly:float=1-clampf(left/.30,0,1) if warn else clampf((since-BACKS)/.36,0,1)
+     near=fly if warn else 1-fly
+     forward=.92*near
+     hop=HOP*1.5*4*fly*(1-fly)
     aside=(lane+.4)*near
     over=smoothstep(.10,.0,left) if warn else 1-smoothstep(.60,.85,since)
     glance=smoothstep(.75,.25,left) if warn else 1-smoothstep(.75,1.5,since)
@@ -373,9 +380,9 @@ func kneel_dust(b,_spot):
  # The leg that lies on the road has its shadow under it, until he lifts it.
  siege.lay(road.call(Vector2(-.37,.088)),tall*.62,tall*.42,Color(-1,0,.55,0),Color(1,1,1,1-smoothstep(DRAWN+.1,DRAWN+.45,now)),.05)
  var spot:Vector3=road.call(TIP+Vector2(.004,.034))
- var hot:=smoothstep(.1,.25,now)*(1-smoothstep(DRAWN,DRAWN+1.5,now))
- var left:=smoothstep(.1,.2,now)*(1-smoothstep(3.0,3.6,now))
- if left>.01: siege.lay(spot,tall*.19,tall*.30,siege.picture(siege.CRATER),Color(1,1,1,left),.05)
+ var hot:=smoothstep(.1,.25,now)*(1-smoothstep(DRAWN,DRAWN+.6,now))
+ var left:=smoothstep(.1,.2,now)*(1-smoothstep(DRAWN+.1,DRAWN+.5,now))
+ if left>.01: siege.lay(spot,tall*.10,tall*.17,siege.picture(siege.CRATER),Color(1,1,1,left),.05)
  if hot>.01:
   var beat:=.85+.15*sin(now*31)*sin(now*19)
   siege.lay(spot,tall*.20,tall*.34,Color(-1,3,0,0),Color(1,.52,.14,.95*hot*beat),.08)

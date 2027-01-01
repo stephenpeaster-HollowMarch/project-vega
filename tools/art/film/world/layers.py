@@ -57,15 +57,13 @@ def strips():
 RIDGE=[(128,276),(140,256),(150,248),(165,240),(172,228),(180,224),(190,232),(200,238),(206,236),(212,222),(222,212),(232,212),(245,226),(262,226),(275,230),(300,222),(325,222),(335,212),(345,208),(358,210),(390,210),(410,208),(430,203),(450,196),(470,191),(490,190),(520,188),(545,183),(590,178),(605,184),(620,190),(640,196),(650,202),(655,212),(680,224),(690,218),(700,212),(712,214),(720,220),(748,220),(755,226),(770,232),(780,240),(790,246),(800,238),(810,236),(820,242),(825,252),(838,262),(850,268),(865,278),(885,300),(885,403),(110,403),(110,300)]
 def ridge():
     m=np.zeros((403*2,941*2),np.uint8); cv2.fillPoly(m,[np.array(RIDGE,np.int32)*2],255); m=cv2.resize(cv2.GaussianBlur(m,(0,0),1.6),(472,202),interpolation=cv2.INTER_AREA); cv2.imwrite(O+'world_ridge.png',m); print('ridge',m.shape)
-def sea(): # all 40 drawings of the sea film, first made sharp at double size (hd.py's net), then to their place in the sheet
-    import glob; sys.path.insert(0,R+'tools/art/film/boss'); import hd
-    from multiprocessing import Pool
-    F=sorted(glob.glob(W+'sea/*.png')); J=[F[k*3+1] for k in range(40)]
-    with Pool(2) as z: P=z.map(sea_one,J)
-    o=np.vstack([np.hstack(P[r*5:r*5+5]) for r in range(8)]); cv2.imwrite(O+'world_sea.png',o); print('sea',o.shape)
-def sea_one(f):
-    import hd
-    x=cv2.imread(f).astype(np.float32); y=hd.grow(x); h=y.shape[0]; y=y[:int(round(h*480/941))] # the lines 232 to 712 of the painting
-    return cv2.resize(y,(768,392),interpolation=cv2.INTER_AREA).clip(0,255).astype(np.uint8)
+# The sea, two halves of 40 drawings each (the bridge covers the middle). Left: points 0 to 400 of the painting, right:
+# 541 to 941, both from line 232 to 640. The films are larger than the cells, so they only get smaller, nothing is made up.
+def sea():
+    import glob
+    for side,x0 in (('left',0),('right',80)):
+        F=sorted(glob.glob(W+'sea_%s/*.png'%side)); k=640/480; cells=[]
+        for n in range(40): x=cv2.imread(F[n*3+1]); cells.append(cv2.resize(x[:int(408*k),int(x0*k):int((x0+400)*k)],(408,416),interpolation=cv2.INTER_AREA))
+        for half in (0,1): o=np.vstack([np.hstack(cells[half*20+r*5:half*20+r*5+5]) for r in range(4)]); cv2.imwrite(O+'world_sea_%s%d.png'%(side,half),o); print(side,half,o.shape)
 if __name__=='__main__':
     for n in sys.argv[1:]: globals()[n]()

@@ -748,13 +748,11 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
 var surf:=ShaderMaterial.new()
 # The world around the gate moves (Stephen, 178): painted layers instead of one still painting. Off until he has seen it.
 var alive:=OS.has_environment("ALIVE")
-const SEA:=Vector4(5,8,232,480) # the sheet of the sea: columns, rows, and where it lies in the painting
 const SEA_DRAWN:=40
 func living_world():
  surf.shader=load("res://stage/world.gdshader")
- for name in ["sky_map:world_sky.jpg","cloud_map:world_strips.png","land_map:world_land.png","ridge_map:world_ridge.png","mist_map:world_mist.png","mill_map:world_turbine.png","sea_map:world_sea.png","coast_map:island.png"]:
+ for name in ["sky_map:world_sky.jpg","cloud_map:world_strips.png","land_map:world_land.png","ridge_map:world_ridge.png","mist_map:world_mist.png","mill_map:world_turbine.png","left_0:world_sea_left0.png","left_1:world_sea_left1.png","right_0:world_sea_right0.png","right_1:world_sea_right1.png","coast_map:island.png"]:
   surf.set_shader_parameter(name.get_slice(":",0),load("res://stage/"+name.get_slice(":",1)))
- surf.set_shader_parameter("sea_grid",SEA)
 # Everything here goes round without a seam. The speeds have no common beat, so the same picture never comes back.
 func breathe(now:float):
  surf.set_shader_parameter("drift",Vector2(fposmod(now/310.0+.30,1),fposmod(now/190.0+.62,1)))
@@ -1326,6 +1324,7 @@ func _ready():
  hive=preload("res://stage/hive.gd").new(self,siege,queen)
  sword=preload("res://stage/sword.gd").new(self)
  siege.guests.append(sword.kneel_dust)
+ thrown=preload("res://stage/thrown.gd").new(self,HIT_SHEET,siege)
  siege.guests.append(sword.lunge_dust)
  titan=preload("res://stage/dreadnought.gd").new(boss,BOSS_HEIGHT,debris[0].mesh.surface_get_material(0))
  hero=Node3D.new()
@@ -1456,6 +1455,7 @@ func ally_place(i:int)->Vector3:
 
 # Where each soldier on show stands on the screen, and how tall.
 const HIT_SHEET:=preload("res://stage/allies_hit.png")
+var thrown # soldiers in the air, in the world
 # A thrown soldier leaves a gap until the next in line steps up.
 const REFILL:=.62
 var fallen:Dictionary={}

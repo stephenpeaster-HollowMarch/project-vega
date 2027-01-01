@@ -94,30 +94,30 @@ func fire(b:Battle,scene,t:float):
  var struck:=0.0
  for k in h.count[0]:
   if PLACES[0][k]>=b.recruits: continue
-  var clock:=t+k*BEAT/maxi(1,h.count[0])
-  var age:=fposmod(clock,BEAT)
-  var turn:=floorf(clock/BEAT)
+  var clock:float=t+k*BEAT/maxi(1,h.count[0])
+  var age:float=fposmod(clock,BEAT)
+  var turn:float=floorf(clock/BEAT)
   if age>LIT or t-h.held_since<.05: continue
   var from:=tip(scene,0,k)
   # Each bolt goes a hand's breadth elsewhere, like aimed fire, not like a pointer.
-  var way:=to+Vector3(sin(turn*2.4+k)*.55,cos(turn*3.1+k*2)*.45,0)-from
-  var long:=way.length()
+  var way:Vector3=to+Vector3(sin(turn*2.4+k)*.55,cos(turn*3.1+k*2)*.45,0)-from
+  var long:float=way.length()
   if long<1.0: continue
-  var along:=way/long
-  var side:=LENS.cross(along).normalized()
+  var along:Vector3=way/long
+  var side:Vector3=LENS.cross(along).normalized()
   # Head first: in a twentieth of a second it is there, then the tail follows.
-  var head:=clampf(age/.05,0,1)
-  var tail:=smoothstep(.12,LIT,age)
-  var body:=(1-tail)*head
-  var wide:=1.25*sin(PI*clampf((age+.03)/(LIT+.03),0,1))
-  var middle:=from+way*(tail+(head-tail)*.5)
+  var head:float=clampf(age/.05,0,1)
+  var tail:float=smoothstep(.12,LIT,age)
+  var body:float=(1-tail)*head
+  var wide:float=1.25*sin(PI*clampf((age+.03)/(LIT+.03),0,1))
+  var middle:Vector3=from+way*(tail+(head-tail)*.5)
   if (head-tail)*long>.4: put(Basis(along*long*(head-tail),side*maxf(.12,wide),LENS),middle,Color(0,long*(head-tail)/9.0,fposmod(t*5.2+k*.37,1.0),.22))
-  var flash:=1-clampf(age/.11,0,1)
+  var flash:float=1-clampf(age/.11,0,1)
   if flash>0:
    flat(from+along*.35+LENS*.2,.55+.75*flash,turn*1.9+k,1,flash)
    scene.lamps.extra.append([from+along*1.5+Vector3.UP*.3,4.5,.8*flash,Color(.35,.8,1),1.0])
   if age>.04 and age<.24:
-   var hit:=1-(age-.04)/.20
+   var hit:float=1-(age-.04)/.20
    flat(from+way+LENS*.3+UP*.3,1.0+1.5*(1-hit)+.5*body,turn*2.7,2,hit)
    struck=maxf(struck,hit)
  if struck>0: scene.lamps.extra.append([to+LENS,6.5,1.1*struck,Color(.35,.82,1),1.0])

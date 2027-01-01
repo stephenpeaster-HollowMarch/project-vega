@@ -54,7 +54,7 @@ C={'chops':run('sc',13,37,24/26)+[('sc',37),('sc',38),('sc',39),('sc',40),('sc',
  'sweepc':run('wb',0,26,26/28)+[('wb',36),('wb',37)]+[('wbx',i) for i in range(9)]+[('wb',i) for i in range(44,50)]+still('wb',50,6)+run('wbc',29,34,1)+run('wbc',44,62,18/21)+still('wbc',62,4),
  # On his knee he breathes twice, then he pushes himself up with his whole weight.
  'kneel':run('knr',13,41,28/25)+run('knr',41,17,24/23)+run('knr',41,80,1)+[('knr',82)],
- 'waitc':[('idleb',i) for i in range(106)],'chargec':run('runb',0,106,1.15)}
+ 'waitc':[('idleb',i) for i in range(106)],'chargec':(lambda r:r[56:]+r[:56])(run('runb',0,106,1.15))} # the loop begins with both feet on the road, so he never jumps from standing into a lifted leg
 # The films of the night of December 31, 73 pictures each (ra 97), drawn on threes, one even slow speed. Here he gets his weight:
 # along(p, from, to, how many pictures, bend): bend above 1 starts slowly and ends fast, below 1 the other way round.
 def along(p,a,b,n,bend=1.0): return [(p,int(round(a+(b-a)*(k/max(1,n-1))**bend))) for k in range(n)]

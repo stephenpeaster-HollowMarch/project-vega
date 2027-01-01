@@ -164,7 +164,7 @@ func vignette(canvas,strength:float,width:float,hue:=RED):
 func fling(blasts:Array,now:float,spots:Array,each:int):
  var taken:={}
  for body in bodies:
-  if now-body.at<1.6: taken[body.slot]=true
+  if now-body.at<.6: taken[body.slot]=true # after that somebody new stands there, and the next blow takes him too
  for blast in blasts:
   var near:=[]
   for spot in spots:
@@ -214,7 +214,12 @@ func launch(spot:Array,hit:Vector2,when:float,id:int,wild:bool)->Body:
 
 func draw_bodies(canvas,now:float,sheet:Texture2D):
  while not bodies.is_empty() and bodies.all(func(b): return now-b.at>BODY_LIFE): bodies.clear()
- if bodies.is_empty(): return
+ # On the stage they stand in the world, so she hides whoever is behind her. Without it they are painted here.
+ var world=canvas.battlefield.thrown if canvas.battlefield and "thrown" in canvas.battlefield else null
+ if world: world.start()
+ if bodies.is_empty():
+  if world: world.done()
+  return
  if not struck(now) and now-at>=0 and now-at<1.2 and direct and not mowing: draw_blast(canvas,now-at)
  for body in bodies:
   var t:float=now-body.at
@@ -244,18 +249,20 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
   if not frozen:
    # The shadow stays on the deck and tells how high each body is.
    # Behind her it would lie across her legs, so there it is left out.
-   var clear:float=smoothstep(30,58,absf(feet.x-her.x)) if feet.y<her.y and feet.y>her.y-190 else 1.0
+   var clear:float=smoothstep(30,58,absf(feet.x-her.x)) if not world and feet.y<her.y and feet.y>her.y-190 else 1.0
    if clear>.02:
-    canvas.draw_set_transform(feet,0,Vector2(1,.34))
-    canvas.draw_circle(Vector2.ZERO,tall*.30*(1-.45*sin(PI*fly)),Color(0,0,0,.34*fade*clear),true,-1,true)
-    canvas.draw_set_transform(Vector2.ZERO)
+    if world: world.shade(feet,tall*.95*(1-.45*sin(PI*fly)),.9*fade)
+    else:
+     canvas.draw_set_transform(feet,0,Vector2(1,.34))
+     canvas.draw_circle(Vector2.ZERO,tall*.30*(1-.45*sin(PI*fly)),Color(0,0,0,.34*fade*clear),true,-1,true)
+     canvas.draw_set_transform(Vector2.ZERO)
    if fly<.4: canvas.reactions.glow(canvas,spot+Vector2(0,size*.25),Vector2.ONE*size*(1-fly),Color("ff7a2e",.5*(1-fly*2.5)))
    # Dust where he is torn off the road, dust where he comes down.
-   if fly<.5: cloud(canvas,body.from-Vector2(0,tall*.06),tall*(.35+.9*fly),fly*2,body.id*.37,.75*(1-fly*2))
+   if fly<.5: cloud(canvas,world,body.from,tall*.06,tall*(.35+.9*fly),fly*2,body.id*.37,.75*(1-fly*2))
    var dust:=after/.36
    if dust>0 and dust<1:
     # Three drawn clouds roll out to both sides, none like the other.
-    for n in 3: cloud(canvas,feet+Vector2((n-1)*tall*(.10+.34*dust)+tall*.06*noise(body.id+n),-tall*(.03+.05*dust*(1+n%2))),tall*(.30+.10*noise(body.id*1.7+n)+.30*dust),dust,body.id+n*.31,.80*(1-dust*dust))
+    for n in 3: cloud(canvas,world,feet+Vector2((n-1)*tall*(.10+.34*dust)+tall*.06*noise(body.id+n),0),tall*(.03+.05*dust*(1+n%2)),tall*(.30+.10*noise(body.id*1.7+n)+.30*dust),dust,body.id+n*.31,.80*(1-dust*dust))
   var tint:=Color(7,7,7) if frozen else Color(.88,.88,.90,fade)
   if not frozen and body.place.is_finite() and canvas.battlefield:
    var lit:float=canvas.battlefield.siege.glow_at(body.place+Vector3(0,2.0+3.0*sin(PI*fly),0))
@@ -265,20 +272,19 @@ func draw_bodies(canvas,now:float,sheet:Texture2D):
   if not frozen and t<.16: tint=tint.lerp(Color(1.5,2.1,1.4,fade) if canvas.battlefield and canvas.battlefield.siege.green>.5 else Color(2.9,1.6,1.1,fade),1-t/.16)
   var cell:=Vector2(frame%8,(body.id%2)*2+frame/8)*CELL
   var spin:float=0.0 if frozen else body.turns*TAU*smoothstep(0,1,fly)
+  if world:
+   world.body(feet,rise+lift,size,spin,Rect2(cell,Vector2.ONE*CELL),Color.WHITE if frozen else tint,1.0 if frozen else 0.0)
+   continue
   canvas.draw_set_transform(spot,spin)
   canvas.draw_texture_rect_region(sheet,Rect2(-Vector2.ONE*size*.5,Vector2.ONE*size),Rect2(cell,Vector2.ONE*CELL),tint)
  canvas.draw_set_transform(Vector2.ZERO)
+ if world: world.done()
 
 # One cloud of the dust that is painted for the bosses, so dust looks the same everywhere.
-func cloud(canvas,at:Vector2,wide:float,age:float,id:float,strong:float):
+func cloud(canvas,world,feet:Vector2,high:float,wide:float,age:float,id:float,strong:float):
  if strong<=.01: return
- if not canvas.battlefield:
-  canvas.draw_circle(at,wide*.3,Color(.86,.80,.74,.5*strong),true,-1,true)
-  return
- var siege=canvas.battlefield.siege
- canvas.draw_set_transform(at,noise(id)*TAU+age*.5)
- canvas.draw_texture_rect_region(siege.art,Rect2(-Vector2(wide,wide)*.5,Vector2(wide,wide)),siege.PUFF,Color(.93,.88,.82,strong))
- canvas.draw_set_transform(Vector2.ZERO)
+ if world: world.cloud(feet,high,wide,noise(id)*TAU+age*.5,strong)
+ else: canvas.draw_circle(feet-Vector2(0,high),wide*.3,Color(.86,.80,.74,.5*strong),true,-1,true)
 
 func draw_blast(canvas,age:float):
  # Fire only where the blow is fire. The Queen's and the Thresher's have their own
