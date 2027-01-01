@@ -5,6 +5,7 @@ KEEP="Keep the FIRST picture exactly as it is: the same drawing of the same woma
 LOOK=" How she looks is shown by the SECOND picture (from behind) and the THIRD (her complete reference sheet), nothing of their poses. One head, two arms, two hands, two legs, two boots, one braid, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
 M={'025':"Her headset goes away: no band over her hair, no ear cup, no microphone. Her silver white hair lies there unbroken, drawn like the rest of her hair.",
 '033':"Her headset goes away: no band over her hair, no ear cup, no microphone. Her silver white hair lies there unbroken, drawn like the rest of her hair.",
+'037':"Her headset goes away: no band over her hair, no ear cup, no microphone. Her silver white hair lies there unbroken, drawn like the rest of her hair.",
 '049':"Her left hand, at the left side of her hip and thigh, is only a black lump. Draw it as a real hand in its black fingerless glove: it rests on her left thigh just above the boot, thumb and four bare fingertips are clearly seen.",
 '055':"Her left hand, at the left side of her hip and thigh, is only a black lump. Draw it as a real hand in its black fingerless glove: it rests on her left thigh just above the boot, thumb and four bare fingertips are clearly seen.",
 '069':"The stock of her cannon, the end near her hand, is an open loop here. Draw it as a solid dark stock with a gold edge, closed, no green to be seen through it.",
