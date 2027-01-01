@@ -79,6 +79,7 @@ EARLY_SHADERS // The engine and the game come in pieces named by their content. 
   } catch (error) { done(null); }
  });
  const ask = (mode, work) => shelf.then((db) => db && new Promise((done) => {
+  if (mode === 'readonly') setTimeout(() => done(null), 5000); // storage that opens and then says nothing
   try {
    const deal = db.transaction('pieces', mode), request = work(deal.objectStore('pieces'));
    if (mode === 'readonly') { request.onsuccess = () => done(request.result); request.onerror = () => done(null); }
@@ -92,8 +93,21 @@ EARLY_SHADERS // The engine and the game come in pieces named by their content. 
  const show = () => {
   const bar = document.getElementById('status-progress'), text = document.getElementById('bbLoad');
   if (bar) { bar.max = total; bar.value = here; }
-  if (text) text.textContent = here >= total ? 'START' : Math.floor(100 * here / total) + '%';
+  if (text) text.textContent = here >= total ? 'STARTING' : Math.floor(100 * here / total) + '%';
  };
+ // Whoever gets stuck sees where, and a picture of the screen tells us.
+ const STEPS = { page: 'loading', loaded: 'all files are here', 'engine asked': 'the engine is unpacked', compile: 'the engine is built', compiled: 'the engine is ready', 'pack asked': 'the game is unpacked', drawn: 'first picture' };
+ const told = setInterval(() => {
+  const text = document.getElementById('bbLoad');
+  if (!text || !document.getElementById('status')) return clearInterval(told);
+  if (here < total || performance.now() - (window.belleLoad.marks.loaded || Infinity) < 25000) return;
+  const last = marks[marks.length - 1], system = (navigator.userAgent.match(/(iPhone|iPad|Android|Windows|Mac)[^;)]*/) || ['?'])[0];
+  let help = document.getElementById('bbStuck');
+  if (!help) { help = document.createElement('div'); help.id = 'bbStuck'; text.after(help); }
+  help.textContent = 'This takes too long. Please send a picture of this screen. Step: ' + (STEPS[last[0]] || last[0]) + ', ' + Math.round((performance.now() - last[1]) / 1000) + ' s. ' + system + (window.belleStorage ? ', no storage' : '') + (window.belleWrong ? ', ' + window.belleWrong : '');
+ }, 1000);
+ addEventListener('error', (e) => { if (!window.belleWrong) window.belleWrong = String(e.message || 'error').slice(0, 120); });
+ addEventListener('unhandledrejection', (e) => { if (!window.belleWrong) window.belleWrong = String(e.reason && e.reason.message || e.reason || 'error').slice(0, 120); });
  const waiting = []; let busy = 0;
  const turn = () => new Promise((go) => { if (busy < 6) { busy++; go(); } else waiting.push(go); });
  const next = () => { if (waiting.length) waiting.shift()(); else busy--; };
@@ -190,6 +204,13 @@ e=direct_channels(original)
 if 'getAudioBuffer(){return this._audioBuffer}' not in e:
     assert e.count('getAudioBuffer(){return this._duplicateAudioBuffer()}')==1
     e=e.replace('getAudioBuffer(){return this._duplicateAudioBuffer()}','getAudioBuffer(){return this._audioBuffer}')
+# An iPhone hung for ever at the full bar (Stephen's friend, December 31, 193). The engine asks the browser's storage for the
+# saved scores and waits without any limit, and WebKit is known not to answer inside a frame. Four seconds, then it goes on.
+_wait="return new Promise(function(resolve,reject){FS.syncfs(true,function(err){if(err){"
+_limit="return new Promise(function(resolve,reject){var over=false,limit=setTimeout(function(){over=true;GodotFS._mount_points=[];GodotFS._idbfs=false;window.belleStorage='silent';GodotRuntime.print('The storage does not answer, the game goes on without it');resolve(new Error('The storage does not answer'))},4000);FS.syncfs(true,function(err){if(over)return;clearTimeout(limit);if(err){"
+if _limit not in e:
+    assert e.count(_wait)==1
+    e=e.replace(_wait,_limit)
 if e!=original:
     engine.write_text(e)
 assert s.count('SOUND_GUARD')==1
@@ -211,5 +232,5 @@ s=s.replace('"PIECES_JSON"',json.dumps(json.load(open(os.path.join(os.path.dirna
 a=s.index("\t\t\t'onProgress': function (current, total) {"); z=s.index('\t\t}).then(() => {',a)
 s=s[:a]+s[z:]
 s=s.replace('<progress id="status-progress"></progress>','<progress id="status-progress"></progress><div id="bbLoad"></div>')
-s=s.replace('\t\t</style>','#status-progress{appearance:none;-webkit-appearance:none;height:16px;border:3px solid #7ff6ff;background:#0b051f;border-radius:0;color:#ffe14a}#status-progress::-webkit-progress-bar{background:#0b051f}#status-progress::-webkit-progress-value{background:#ffe14a}#status-progress::-moz-progress-bar{background:#ffe14a}#bbLoad{position:absolute;left:0;right:0;bottom:calc(10% + 30px);text-align:center;color:#ffe14a;font:22px/1 BellesPixel,ui-monospace,monospace;text-shadow:0 2px 0 #000,0 0 10px #000}\n\t\t</style>',1)
+s=s.replace('\t\t</style>','#status-progress{appearance:none;-webkit-appearance:none;height:16px;border:3px solid #7ff6ff;background:#0b051f;border-radius:0;color:#ffe14a}#status-progress::-webkit-progress-bar{background:#0b051f}#status-progress::-webkit-progress-value{background:#ffe14a}#status-progress::-moz-progress-bar{background:#ffe14a}#bbLoad{position:absolute;left:0;right:0;bottom:calc(10% + 30px);text-align:center;color:#ffe14a;font:22px/1 BellesPixel,ui-monospace,monospace;text-shadow:0 2px 0 #000,0 0 10px #000}#bbStuck{position:absolute;left:8%;right:8%;bottom:calc(10% + 66px);text-align:center;color:#fff;font:14px/1.35 system-ui,sans-serif;text-shadow:0 1px 2px #000}\n\t\t</style>',1)
 open(p,'w').write(s)

@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: the troops cheer",
+ "purpose": "drawing for the game",
+ "his_yes": "After you get back up from the game over, all the troops should do a cheer using the same cheer sound effect from the end of level 1. (January 1)",
+ "method": "the cheer with his own rifle, model replicate:google/nano-banana-3",
+ "tries": 3,
+ "subjects": [
+  {
+   "who": "soldier",
+   "state": "",
+   "side": "back"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/cheer-gun-half.jpg",
+   "take": "everything but the right arm, and the rifle itself",
+   "ignore": "how high the arm is"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/soldier.jpg",
+   "take": "his complete design",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/back-try2.jpg",
+   "take": "his back",
+   "ignore": "the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "the big rifle",
+   "carried_by": "his right hand, high above his head",
+   "touches": "his right hand",
+   "points": "up and to the right",
+   "in_front": "his fingers",
+   "behind": "nothing"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture: the same drawing of the same soldier seen from behind, same place and size, same head, back, hips, legs, feet and left arm, same dark ink lines and flat blue colours, same green ground, and the SAME RIFLE: the long heavy square grey beam with the light blue glowing box near its upper end, without any stock, magazine or trigger. Change only how high his RIGHT arm is. He thrusts the rifle up to cheer: the arm is stretched out now, up and to the right, we see the shoulder plate, the upper arm, the forearm and the closed dark glove, and the glove is higher than his horns. The glove holds the rifle in the middle as before. The rifle leans far over to the right, its upper end with the glowing box points to the upper right corner, its lower end to his head. The whole rifle is inside the picture. His complete design is shown by the SECOND picture, his reference sheet, but not the small gun that is drawn there, and by the THIRD, his back. Nothing of their poses. One head, two arms, two hands, two legs, two feet, one rifle. Flat solid pure green background, no shadow, no glow on the ground, nothing cut off, no writing."
+}
