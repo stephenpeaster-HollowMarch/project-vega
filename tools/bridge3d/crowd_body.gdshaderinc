@@ -7,7 +7,7 @@ uniform float newest;
 uniform bool friendly;
 // A boss is down: half of them pump a fist, the others clap.
 uniform sampler2D party : source_color, filter_linear_mipmap, repeat_disable;
-const float LIFT = 0.10, PUMPS = 1.5, TAKES = 0.10; // seconds
+const float LIFT = 0.10, PUMPS = 1.44, TAKES = 0.30; // seconds
 uniform float glee = -1.0;
 uniform float glee_end;
 uniform vec2 lead; // where she stands, and how far her cannon reaches to her right
@@ -53,7 +53,7 @@ void vertex() {
  if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) {
   if (glee_end < 3.0) {
    // She is back on her feet (Stephen, January 1, 191): out of the run into one movement of 24 drawings. He stands, pumps his
-   // rifle and his fist three times with his whole body, stands again, takes the rifle before his chest and aims.
+   // rifle and his fist three times with his whole body, stands again and takes the rifle to his shoulder, five drawings more.
    float since = max(glee - seed * 0.07, 0.0);
    joy = step(since, PUMPS + TAKES);
    if (joy > 0.5) {
@@ -63,8 +63,8 @@ void vertex() {
     if (beside > 0.0 && beside < lead.y) drawing = drawing < 7.0 ? drawing : drawing < 19.0 ? 1.0 + mod(drawing - 1.0, 6.0) : min(drawing + 2.0, 23.0);
     bool armed = since > PUMPS;
     row = armed ? 2.0 : 3.0 + floor(drawing / 8.0);
-    frame = armed ? 3.0 : mod(drawing, 8.0);
-    big = armed ? 1.0 : 1.0 / 0.82; // drawn smaller in its cell, so the raised rifle has room
+    frame = armed ? 3.0 + min(floor((since - PUMPS) / TAKES * 5.0), 4.0) : mod(drawing, 8.0);
+    big = 1.0 / 0.82; // drawn smaller in its cell, so the raised rifle has room
    }
   } else {
    // He starts with his arms down and stops with his arms down, after whole rounds, each at his own pace.
