@@ -3,6 +3,13 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 1, 10:59 AM
+- Boss 1's big laser is drawn new: a glowing beam with burning edges, pieces of light fly into his visor while he loads, and it splashes where it hits the road.
+- Its light stays on the road and on everybody until the beam is gone.
+- The heroine's shadow lies under the soldiers now, not across them.
+- When she falls, her hair and hand are no longer cut off at the road.
+- Fewer first-time stutters with boss 1 and his laser.
+
 ## January 1, 8:24 AM
 - Boss 1, after his shield is broken: he fights with his whole body now. He crouches, jumps, throws hips and shoulders into every blow and breathes hard afterwards.
 - His feet, sword arm and shadow stand on the road, and the fire bursts where the blade goes in. The light walls of the red field are lower so you can see his legs, the red on the floor is as before.

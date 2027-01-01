@@ -413,5 +413,7 @@ Notes read up to 1798740608756-3 (checked again 2:39 PM, nothing new).
 
 189. HIS PICK (pop-up, January 1, 10:36 AM): "Only the look check". To be built right after both heroines get up (187): a test that walks through every wave, boss and animation and finds sliding feet, floating things, parts that jump; every mistake he finds gets its own test. Boss 1's movement stays as it is. Answered in the chat 9:43 AM. A POST ABOUT AI GAME DEVELOPMENT (January 1, 9:42 AM, chat): "I saw someone discussing what was working for them with AI game development. Do you think there's anything we can learn from this post?" Its four rules: a real engine from day one; design terrain and layout yourself; great from far, broken up close, so automated tests for placement, the general rule mended and not the one spot, a test for every new bug; characters and animation are the weakest spot, so several views as reference and motion capture as the base. "The human sets the structure and the rules, AI fills in volume, and anything you don't lock down with a test or a reference, it will quietly do wrong."
 
+190. DONE, LIVE January 1, 10:59 AM. BOSS 1'S NEW LASER (January 1, pop-up, 10:41 AM): "Yes, live (Recommended)".
+
 Notes read up to 1798774278769-2 (December 31, 11:05 PM).
 

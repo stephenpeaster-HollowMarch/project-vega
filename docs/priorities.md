@@ -76,7 +76,7 @@ NEXT, before 5, his wishes:
        crawler: waits for his word, six legs or eight. 
        items-gear: CLEARED January 1 (one small knob too many on the new view of Nyx's cannon from behind, to mend). items-pickups: better
        pictures of each turn to be chosen, the broken capsule and the open vault need clean drawings without smoke.
-7. [?] **Drawn laser for the Dreadnought**, better than the one he turned down (81, 133). He sees it first. BUILT January 1, switched off (plasma in
+7. [x] LIVE January 1, 10:59 AM (his yes, pop-up, 10:41 AM). **Drawn laser for the Dreadnought**, better than the one he turned down (81, 133). He sees it first. BUILT January 1, switched off (plasma in
        siege.gd): flat steps and an ink edge like his sword, beam and splash are one shape, his big laser and both arm beams. A first fresh
        reviewer said not yet, all points are mended. January 1, 9:07 AM: fourth review says show it, only small faults left (right edge of the foot for 5 pictures, the last drops vanish instead of flying in). Video goes to him.
 8. [ ] **One living world, effects still left** (78, 81): drone beams, sword blade, power gates, black hole, shield, pickup sparkle.

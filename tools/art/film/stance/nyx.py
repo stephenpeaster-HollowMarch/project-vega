@@ -38,9 +38,20 @@ def stance():
     b=trim(body,1.0,470,982); t=trim(tails,1.0,470,982); gap=6; W=b[0].shape[1]+gap+t[0].shape[1]; W=(W+3)//4*4; H=(max(b[0].shape[0],t[0].shape[0])+3)//4*4; s=np.zeros((H,W,4),'uint8'); s[:b[0].shape[0],:b[0].shape[1]]=b[0]; x=b[0].shape[1]+gap; s[:t[0].shape[0],x:x+t[0].shape[1]]=t[0]
     Image.fromarray(s).save(P+'nyx_stance.png',optimize=True); J={'size':[W,H],'tall':826.0,'body':[0,0,b[0].shape[1],b[0].shape[0],b[1],b[2]],'braid':[x,0,t[0].shape[1],t[0].shape[0],t[1],t[2]],'tip':[307.0,585]}
     json.dump(J,open(P+'nyx_stance.json','w')); print('stance',J)
-if __name__=='__main__':
-    stance()
-    with Pool(4) as pool: parts=pool.map(one,FALL)
+# Getting up: kneeling she lies exactly where her fall ends. From the crouch on every drawing is laid so that her left boot stands
+# on its spot (on the film she drifts eighty pixels), and made as large as the distance of her boots says.
+UP=[16,20,24,28,34,38,42,48,52,65,78,80,82,84,86,88,90,94,98,100,102]
+def boots(path):
+    a=np.asarray(Image.open(path).convert('RGB').resize((1024,1024))).astype(int); m=~((a[...,1]>a[...,0]+50)&(a[...,1]>a[...,2]+50))&(a.max(2)<110); low=np.array([np.nonzero(m[:,x])[0].max() if m[:,x].any() else 0 for x in range(1024)])
+    xs=[x for x in range(200,720) if low[x]>885]; return xs[0],max(x for x in xs if x<700),int(max(low[xs[0]:xs[0]+50]))
+def lift(i):
+    path=A+f'getup/{i:03d}.jpg'; k,cx,floor=1,CX,FLOOR
+    if i>=65:
+        left,right,low=boots(path); k=353/(right-left) if i>=78 else 1; cx,floor=left+(CX-253)/k,low+1
+    im=free(path); o=trim(im,TALL/(452*1.75)*k,cx,floor)
+    c=im[...,:3].astype(int); hair=(im[...,3]>200)&(c[...,2]>c[...,1]*1.3)&(c[...,0]>c[...,1]*1.05)&(c[...,1]<120); hair[int(750*Z):]=False; lab,n=nd.label(nd.binary_opening(hair,iterations=2*Z)); whole=lab==np.argmax(nd.sum(lab>0,lab,range(1,n+1)))+1; top=np.nonzero(whole.any(1))[0][0]; crown=np.nonzero(whole[top:top+int(70*Z)])[1]
+    q=TALL/(452*1.75)*k; return o+([(float(np.median(crown))/Z-cx)*q,(floor-top/Z)*q],)
+def pack(parts,name,**more):
     W=2048; x=y=row=0; place=[]
     for k in sorted(range(len(parts)),key=lambda k:-parts[k][0].shape[0]):
         h,w=parts[k][0].shape[:2]
@@ -48,5 +59,13 @@ if __name__=='__main__':
         place.append((k,x,y)); x+=w+8; row=max(row,h)
     H=(y+row+3)//4*4; sheet=np.zeros((H,W,4),'uint8'); clip=[None]*len(parts)
     for k,x,y in place:
-        o,ox,oy=parts[k]; h,w=o.shape[:2]; sheet[y:y+h,x:x+w]=o; clip[k]=[int(x),int(y),int(w),int(h),round(float(ox),1),round(float(oy),1)]
-    Image.fromarray(sheet).save(P+'nyx_fall.png',optimize=True); json.dump({'size':[W,H],'tall':TALL,'fall':clip},open(P+'nyx_fall.json','w')); print('sheet',W,H)
+        o,ox,oy=parts[k][:3]; h,w=o.shape[:2]; sheet[y:y+h,x:x+w]=o; clip[k]=[int(x),int(y),int(w),int(h),round(float(ox),1),round(float(oy),1)]
+    Image.fromarray(sheet).save(P+'nyx_'+name+'.png',optimize=True); json.dump({'size':[W,H],'tall':TALL,name:clip,**more},open(P+'nyx_'+name+'.json','w')); print('sheet',W,H)
+
+if __name__=='__main__':
+    what=sys.argv[1:] or ['stance','fall','up']
+    if 'stance' in what: stance()
+    with Pool(4) as pool:
+        if 'fall' in what: pack(pool.map(one,FALL),'fall')
+        if 'up' in what:
+            import os; UP=[i for i in UP if os.path.exists(A+f'getup/{i:03d}.jpg')]; parts=pool.map(lift,UP); pack(parts,'up',head=[[round(v,1) for v in p[3]] for p in parts]); print('drawings',UP)
