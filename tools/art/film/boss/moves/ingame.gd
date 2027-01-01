@@ -21,12 +21,17 @@ func put():
  # At the start of a frame, so skin, blade and light are all of the same moment.
  if him==null or g.battlefield==null: return
  var f=g.battlefield
- him.parent.position=f.boss.position-Vector3(f.sword.aside*.75+.10 if kind=="sweep" else -.12 if kind=="chop" else 0.0,0,1.15 if kind=="chop" else .35 if kind=="charge" else 0.0)
+ var aside:float=f.sword.aside*.75+.10 if kind=="sweep" else -.12
+ if kind=="charge":
+  # He runs in at a slant. (Before, he glided into the lane first, with both feet on the ground.)
+  aside=f.sword.aside-f.sword.lane*.62*clampf(f.sword.forward/.94,0,1)
+ him.parent.position=f.boss.position-Vector3(aside,0,{"sweep":0.0,"chop":1.15,"charge":.8}[kind])
  him.parent.scale=f.boss.scale
  # He comes forward with two long steps and goes back with two. A foot stays on its spot until it is its turn.
  var fwd:float=clampf(f.sword.forward/f.sword.LUNGE,0,1)
  if start==null: start=f.boss.position
- if fwd>.03 and kind!="charge":
+ var ahead:bool=g.b.time<blow+.25 # the rush itself is in the poses, only the way back needs steps
+ if fwd>.03 and not (kind=="charge" and ahead):
   var whole:Vector3=(f.boss.position-start)/fwd/f.boss.scale.y
   for side in ["Left","Right"]:
    var done:=smoothstep(0.0,.55,fwd) if side=="Left" else smoothstep(.42,1.0,fwd)

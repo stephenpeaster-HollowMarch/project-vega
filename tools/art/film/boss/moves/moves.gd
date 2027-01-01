@@ -230,14 +230,14 @@ static func charge(warning:=86)->Array:
   "arm":Vector3(-.70,.16,-.70),"fore":Vector3(-.52,.34,-.78),"gun_arm":Vector3(.70,.12,-.70),"gun_fore":Vector3(.54,.26,-.80)})
  # he tears his head up, chest open, arms flung wide: they fly
  var k9:=with(k8,{"hips":Vector3(.0,-.10,.36),"yaw":0.0,"twist":0.0,"lean":-4.0,"bow":-20.0,"tilt":0.0,"nod":-26.0,
-  "arm":Vector3(-.90,.10,.42),"fore":Vector3(-.84,.38,.38),"gun_arm":Vector3(.90,.06,.43),"gun_fore":Vector3(.80,.42,.43)})
+  "arm":Vector3(-.74,.38,.55),"fore":Vector3(-.40,.86,.32),"gun_arm":Vector3(.74,.34,.58),"gun_fore":Vector3(.44,.80,.41)})
  var k10:=with(k0,{"hips":Vector3(.0,-.24,.14),"lean":12.0,"bow":24.0,"nod":8.0,"left":Vector3(.26,0,.42),"right":Vector3(-.24,0,-.18),"arm":Vector3(-.74,-.60,.30),"fore":Vector3(-.62,-.66,.42),"gun_arm":Vector3(.74,-.62,.24),"gun_fore":Vector3(.30,-.56,.77)})
  # As much run-up as the warning leaves: twice over the road, once, or straight down into the crouch. The rest is stillness.
- var scrapes:=2 if warning>=84 else 1 if warning>=66 else 0
+ var scrapes:=2 if warning>=94 else 1 if warning>=72 else 0
  var keys:=[[k0,0,"",0],[k1,9,"out",0]]
  for i in scrapes: keys.append_array([[k2,7,"in",0],[k3,7,"out",1]])
- keys.append([k4,8,"out",maxi(4,warning-9-15*scrapes-8-21)])
- keys.append_array([[k5,5,"in",0],[k6,6,"",0],[k7,6,"",0],[k8,4,"in",4],[k9,7,"out",8],[k10,18,"both",0],[k0,16,"both",0]])
+ keys.append([k4,8,"out",maxi(3,warning-9-15*scrapes-8-31)])
+ keys.append_array([[k5,7,"in",0],[k6,9,"",0],[k7,9,"",0],[k8,6,"in",4],[k9,9,"out",6],[k10,18,"both",0],[k0,18,"both",0]])
  return keys
 # The picture in which a move strikes: the end of the way to its pose number so many from the end.
 static func strikes_at(keys:Array,from_end:int)->int:
