@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: she gets up again after Continue",
+ "purpose": "drawing for the game",
+ "his_yes": "She needs an actual standing back up animation. (January 1)",
+ "method": "a fault a player would see, mended on the finished drawing, model replicate:google/nano-banana-3",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/getup/0935.jpg",
+   "take": "everything but the cannon",
+   "ignore": "how the cannon points"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/neutral.jpg",
+   "take": "her looks from behind, line and colour",
+   "ignore": "the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "her right hand",
+   "touches": "her right hand",
+   "points": "as in the first picture",
+   "in_front": "her arm or hand",
+   "behind": "the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same woman seen from behind, same pose, same place and size, same lines and colours, same cannon, same green ground. Change only ONE thing. Her cannon is swinging round: its lower end flies FORWARD, away from us. So we look at it from behind and above, strongly foreshortened: the open stock with its gold edge is still at the top, now larger and nearer to us, above her right shoulder beside her head; below it the black body of the cannon looks only half as long as now, gets smaller toward its far end and ends behind her right elbow; the round glowing mouth cannot be seen any more. Her right hand in the black glove holds the grip, the elbow bent, as now. Her left hand has moved to her left hip. Her braid, head, jacket with its brown see-through mesh panel, two black chevrons on each sleeve, shorts, legs and boots stay exactly as they are. How she looks is shown by the SECOND picture (from behind) and the THIRD (her complete reference sheet), nothing of their poses. One head, two arms, two hands, two legs, two boots, one braid, one weapon. Flat solid pure green background, no shadow, nothing cut off, no writing."
+}

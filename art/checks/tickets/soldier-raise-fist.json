@@ -1,0 +1,44 @@
+{
+ "scene": "the troops cheer",
+ "purpose": "drawing for the game",
+ "his_yes": "After you get back up from the game over, all the troops should do a cheer using the same cheer sound effect from the end of level 1. (January 1)",
+ "method": "one pose before the first picture of the cheer, model replicate:google/nano-banana-3",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "soldier",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/cheer-fist.jpg",
+   "take": "place, size, legs, rifle, line and colour",
+   "ignore": "where his arms are"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/soldier.jpg",
+   "take": "his complete design",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/back-try2.jpg",
+   "take": "his back",
+   "ignore": "the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "rifle",
+   "carried_by": "his left hand, hanging down",
+   "touches": "his left hand",
+   "points": "down",
+   "in_front": "his hand",
+   "behind": "his leg"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture: the same drawing of the same blue armoured soldier seen from behind, same place and size, same line and colours, same stance of the legs, same rifle, same green ground, but clean and sharp. Change only his pose above the belt. His RIGHT ARM is still on its way up: the upper arm hangs down beside his body, the elbow points to the lower right, the forearm is bent up in front of him and the closed fist is at the height of his chest at the right edge of his body. His left arm with the rifle stays exactly as it is. His design in every detail is shown by the SECOND picture, his complete reference sheet, and by the THIRD, his back. Nothing of their poses. One head with two short horns, two arms, two hands, two legs, two boots, one rifle. Flat solid pure green background, no shadow, no glow, nothing cut off, no writing."
+}
