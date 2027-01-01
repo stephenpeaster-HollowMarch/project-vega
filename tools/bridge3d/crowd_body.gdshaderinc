@@ -7,8 +7,7 @@ uniform float newest;
 uniform bool friendly;
 // A boss is down: half of them pump a fist, the others clap.
 uniform sampler2D party : source_color, filter_linear_mipmap, repeat_disable;
-const float LIFT = 0.10, READY = 0.07, TAKES = 0.13, BEAT = 0.39, CALLS = 3.0;
-uniform float lead_x; // where she stands
+const float LIFT = 0.10, PUMPS = 1.5, TAKES = 0.10; // seconds
 uniform float glee = -1.0;
 uniform float glee_end;
 varying flat float joy;
@@ -49,21 +48,17 @@ void vertex() {
  // Running or firing, nothing in between: with half a value the picture slid through its frame and cut him in two.
  float row = friendly ? step(0.5, INSTANCE_CUSTOM.x) : 0.0;
  joy = 0.0;
- float stretch = 1.0;
  if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) {
   if (glee_end < 3.0) {
-   // She is back on her feet (Stephen, January 1, 191): out of the run he stands with his rifle at his side, thrusts it up
-   // three times, and has it at his side again before he aims. Most raise the rifle over their heads, a few
-   // to her left the fist. To her right nobody raises the left hand: it would go behind her cannon.
-   float since = max(glee - seed * 0.07, 0.0) - READY;
-   float over = CALLS * BEAT + LIFT;
-   joy = step(since, over + LIFT + TAKES);
+   // She is back on her feet (Stephen, January 1, 191): out of the run into one movement of 24 drawings. He stands, pumps his
+   // rifle and his fist three times with his whole body, stands again, takes the rifle before his chest and aims.
+   float since = max(glee - seed * 0.07, 0.0);
+   joy = step(since, PUMPS + TAKES);
    if (joy > 0.5) {
-    float which = MODEL_MATRIX[3].x < lead_x && fract(seed * 7.3) < 0.3 ? 5.0 : 3.0;
-    bool up = since > LIFT && since < over && fract((since - LIFT) / BEAT) < 0.58;
-    row = 2.0;
-    frame = since < 0.0 || since > over + LIFT ? 2.0 : up ? which + 1.0 : which;
-    stretch = up ? 1.025 : since > LIFT && since < over ? 0.985 : 1.0;
+    float drawing = min(floor(since / PUMPS * 24.0), 23.0);
+    bool armed = since > PUMPS;
+    row = armed ? 2.0 : 3.0 + floor(drawing / 8.0);
+    frame = armed ? 3.0 : mod(drawing, 8.0);
    }
   } else {
    // He starts with his arms down and stops with his arms down, after whole rounds, each at his own pace.
@@ -81,9 +76,9 @@ void vertex() {
   }
  }
  if (friendly && joy < 0.5) UV = vec2((UV.x + frame) / 8.0, (UV.y + row + 2.0 * sort_of) / 6.0);
- else UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) / 3.0 : UV.y);
+ else UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) / 6.0 : UV.y);
  // Face the camera's fixed pitch. The sheets keep 9.4% below the soles.
- float h = (VERTEX.y - 0.094) * stretch; // from the soles up, they stay where they are
+ float h = VERTEX.y - 0.094;
  shade = UV2.x;
  rise = h;
  if (friendly) h -= recoil * 0.012 * (1.0 - row) * (1.0 - joy);

@@ -1787,7 +1787,7 @@ func interlock(on:bool):
 # and every body as deep as its feet: the glass colours whoever it has passed, whole, and
 # nobody who still stands in front of it (Stephen, December 31, 169).
 const HERO_SHARED:=["sheet","rect","box","sway","plait","plait_at","bend"]
-const SQUAD_SHARED:=["sheet","party","friendly","clock","recoil","glee","glee_end","lead_x"]
+const SQUAD_SHARED:=["sheet","party","friendly","clock","recoil","glee","glee_end"]
 var rows:MultiMeshInstance3D
 var rows_ink:ShaderMaterial
 func stand_apart(on:bool):
@@ -2713,7 +2713,6 @@ func sync(b:Battle,x:float,formation):
  support.set_shader_parameter("glee",proud if still_proud else joy)
  support.set_shader_parameter("glee_end",1e6 if after==2 else REJOICE if joy>=0 else GLEE)
  support.set_shader_parameter("surge",surge)
- support.set_shader_parameter("lead_x",hero.position.x)
  var climbing:=clampf(absf(row-row_was)*.6,0,1)
  row_was=row
  for each in [film,nyx_film]:

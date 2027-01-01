@@ -2,8 +2,8 @@
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-R='/home/user/project-vega/'; f=R+'tools/bridge3d/allies_cheer.png'; s=np.asarray(Image.open(f).convert('RGBA')); out=np.zeros((1152,2304,4),'uint8'); out[:768]=s[:768]
-NAMES=('raise-fist','raise-clap','stand','cheer-gun-half','cheer-gun-high','cheer-fist-half','cheer-fist-high')
+R='/home/user/project-vega/'; f=R+'tools/bridge3d/allies_cheer.png'; s=np.asarray(Image.open(f).convert('RGBA')); out=np.zeros((2304,2304,4),'uint8'); out[:768]=s[:768]
+NAMES=('raise-fist','raise-clap','stand','ready')
 for k,n in enumerate(NAMES):
     a=np.asarray(Image.open(R+f'art/characters/soldier/{n}.jpg').convert('RGB').resize((1024,1024))).astype(float); r,g,b=a[...,0],a[...,1],a[...,2]; G=np.median(a[:30].reshape(-1,3),0)
     al=1-np.clip(((g-np.maximum(r,b))/(G[1]-max(G[0],G[2]))-.12)/.6,0,1); lab,m=nd.label(al>.5); size=nd.sum(al>.5,lab,range(m+1)); al*=nd.binary_dilation(lab==size.argmax(),iterations=3)

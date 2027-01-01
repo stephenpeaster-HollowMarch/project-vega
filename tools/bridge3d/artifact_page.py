@@ -167,8 +167,16 @@ INFLATE_JS const engine = piece(PIECES.engine[0], PIECES.engine[1], PIECES.engin
   }
   if (url.endsWith('index.pck')) {
    window.belleTrace.mark('pack asked');
-   const head = Uint8Array.from(atob(PIECES.head), (c) => c.charCodeAt(0));
-   return new Response(new Blob([head, ...await game]), { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
+   // One piece after the other into one place, and each is let go at once. As one answer that is read, joined and copied
+   // again it lay in memory up to four times, 210 MB each: too much for a phone (193, Codex 941).
+   const head = Uint8Array.from(atob(PIECES.head), (c) => c.charCodeAt(0)), parts = await game;
+   const whole = new Uint8Array(head.length + PIECES.parts.reduce((sum, p) => sum + p[1], 0));
+   whole.set(head); let at = head.length;
+   for (let i = 0; i < parts.length; i++) {
+    const p = PIECES.parts[i], blob = parts[i] || await piece(p[0], p[1], p[0], false); parts[i] = null;
+    whole.set(new Uint8Array(await new Response(blob).arrayBuffer()), at); at += p[1];
+   }
+   return { ok: true, belleWhole: whole.buffer };
   }
   if (url.endsWith('index.wasm')) {
    window.belleTrace.mark('engine asked');
@@ -212,6 +220,12 @@ _limit="return new Promise(function(resolve,reject){var over=false,ticks=0,limit
 if _limit not in e:
     assert e.count(_wait)==1
     e=e.replace(_wait,_limit)
+# The joined game goes from the page to the engine's files as it is, without being read, joined and copied once more.
+for _a,_b in (("\t\treturn fetch(file).then(function (response) {\n","\t\treturn fetch(file).then(function (response) {\n\t\t\tif (response.belleWhole) { const whole = response.belleWhole; response.belleWhole = null; tracker[file].loaded = whole.byteLength; tracker[file].done = true; return whole; }\n"),
+              ("FS.writeFile(path,new Uint8Array(buffer))","FS.writeFile(path,new Uint8Array(buffer),{canOwn:buffer instanceof ArrayBuffer})")):
+    if _b not in e:
+        assert e.count(_a)==1,_a
+        e=e.replace(_a,_b)
 if e!=original:
     engine.write_text(e)
 assert s.count('SOUND_GUARD')==1
