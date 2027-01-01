@@ -1794,6 +1794,18 @@ const HERO_SHARED:=["sheet","rect","box","sway","plait","plait_at","bend"]
 const SQUAD_SHARED:=["sheet","party","friendly","clock","recoil","glee","glee_end","lead"]
 var rows:MultiMeshInstance3D
 var rows_ink:ShaderMaterial
+# The last landing step also samples party, even before the cheer starts.
+var warming_rise:=false
+var cheering:=false
+var party_bound:=false
+func bind_party(needed:bool):
+ if party_bound==needed: return
+ party_bound=needed
+ var sheet:Texture2D=load("res://stage/allies_cheer.png") if needed else null
+ support.set_shader_parameter("party",sheet)
+ # Hidden gate rows keep their material and skip null uniforms in stand_apart.
+ if rows_ink: rows_ink.set_shader_parameter("party",sheet)
+
 func stand_apart(on:bool):
  if not rows:
   if not on: return
@@ -1855,7 +1867,6 @@ func soldier(friendly:bool)->ArrayMesh:
  material.render_priority=2 if friendly else 1
  if friendly:
   support=material
-  material.set_shader_parameter("party",preload("res://stage/allies_cheer.png"))
  else: march=material
  mesh.surface_set_material(0,material)
  return mesh
@@ -2714,6 +2725,8 @@ func sync(b:Battle,x:float,formation):
   rejoiced=-1.0
   eager=false
   joy=-1.0
+ cheering=getting_up or still_proud or joy>=0
+ bind_party(cheering or (warming_rise and party_bound))
  support.set_shader_parameter("glee",proud if still_proud else joy)
  support.set_shader_parameter("glee_end",1e6 if after==2 else REJOICE if joy>=0 else GLEE)
  support.set_shader_parameter("surge",surge)

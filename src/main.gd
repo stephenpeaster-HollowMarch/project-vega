@@ -641,6 +641,7 @@ func get_up():
   battlefield.coming.clear()
   battlefield.rising.clear()
   battlefield.rejoiced=-1.0
+  battlefield.warming_rise=true
   battlefield.eager=true
   battlefield.held_back=Battle.MARCH_SPEED*(LIES+gets_up()+CHEERS)
   var many:int=mini(b.recruits,battlefield.ALLIES_SHOWN)
@@ -775,7 +776,6 @@ func _process(_dt):
    sound.hooray()
   if up_for>=LIES+gets_up()+CHEERS:
    up_for=-1.0
-   for each in [battlefield.film,battlefield.nyx_film]: each.drop_rise()
   queue_redraw()
  cutscene.wait(paused or dev.visible or feedback.modal.visible)
  cutscene.advance(_dt)
@@ -796,10 +796,17 @@ func _process(_dt):
    if (arcade.hero!=0 or not battlefield.film.fetch_piece()) and battlefield.alive: battlefield.wake_world()
  # While the countdown runs, the drawings of her getting up come in the same way.
  if arcade.goes_on and arcade.show==arcade.Show.CONTINUE and in_3d():
+  battlefield.warming_rise=true
   piece_wait+=_dt
   if piece_wait>.12:
    piece_wait=0
-   (battlefield.film if arcade.hero==0 else battlefield.nyx_film).fetch_rise()
+   if not (battlefield.film if arcade.hero==0 else battlefield.nyx_film).fetch_rise():
+    battlefield.bind_party(true)
+ elif battlefield and battlefield.warming_rise and up_for<0:
+  # The countdown expired, or she finished getting up. A dive starts get_up synchronously.
+  battlefield.warming_rise=false
+  for each in [battlefield.film,battlefield.nyx_film]: each.drop_rise()
+  battlefield.bind_party(battlefield.cheering)
  if playing and b.result=="" and not paused and not dev.visible and not feedback.modal.visible and not feedback.capturing:
   feedback.frame(b)
   if recorder.wanted() and in_3d(): recorder.frame(self)
