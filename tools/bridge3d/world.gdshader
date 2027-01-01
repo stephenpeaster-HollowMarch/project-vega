@@ -42,7 +42,8 @@ vec3 mist(vec2 p, vec2 from, float way, float wide, float run, vec2 gx, vec2 gy)
  vec2 s = vec2(1. / (wide * 4.), 1. / (wide * .25 * 5.));
  vec3 a = textureGrad(mist_map, (vec2(mod(haze.x, 4.), floor(haze.x / 4.)) + q) / vec2(4., 5.), gx * s, gy * s).rgb;
  vec3 b = textureGrad(mist_map, (vec2(mod(haze.y, 4.), floor(haze.y / 4.)) + q) / vec2(4., 5.), gx * s, gy * s).rgb;
- return mix(a, b, haze.z) * smoothstep(0., .22, run) * (1. - smoothstep(.7, 1., run));
+ // Toward the ground it thins out, no straight lower edge.
+ return mix(a, b, haze.z) * smoothstep(0., .22, run) * (1. - smoothstep(.7, 1., run)) * (1. - smoothstep(.58, .80, q.y + .05 * sin(q.x * 23.) + .03 * sin(q.x * 51. + 2.)));
 }
 vec3 drawing(bool left, float n, vec2 q, vec2 gx, vec2 gy) {
  float k = mod(n, 20.);
@@ -81,8 +82,9 @@ void fragment() {
    colour = mix(colour, m.rgb, m.a);
   }
   // The shadows of the near clouds wander over the hills.
-  float shade = textureLod(cloud_map, vec2((p.x + p.y * .5) / 1180. - drift.y + .13, .74), 6.).a;
-  land.rgb *= 1. - vec3(.30, .24, .15) * smoothstep(.15, .75, shade);
+  // A hill lies at a slant, so the shadow of a cloud is long and low on it: its own shape, pressed flat.
+  float shade = textureLod(cloud_map, vec2((p.x + p.y * .35) / 1180. - drift.y + .13, .52 + .46 * clamp((p.y - 70.) / 230., 0., 1.)), 4.6).a;
+  land.rgb *= 1. - vec3(.30, .24, .15) * smoothstep(.10, .85, shade);
   colour = mix(colour, land.rgb, land.a);
   // Mist comes up behind the front ridge, moves through the valley and is gone.
   float behind = 1. - textureLod(ridge_map, vec2(UV.x, p.y / LAND), 0.).r;

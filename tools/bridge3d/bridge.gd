@@ -781,7 +781,7 @@ func wake_world():
 # Everything here goes round without a seam. The speeds have no common beat, so the same picture never comes back.
 func breathe(now:float):
  surf.set_shader_parameter("drift",Vector2(fposmod(now/310.0+.30,1),fposmod(now/190.0+.62,1)))
- surf.set_shader_parameter("mills",Vector3(floorf(fposmod(now*8.0,24)),floorf(fposmod(now*6.6+9,24)),floorf(fposmod(now*7.3+16,24))))
+ surf.set_shader_parameter("mills",Vector3(floorf(fposmod(now*20.0,24)),floorf(fposmod(now*17.6+9,24)),floorf(fposmod(now*18.9+16,24))))
  surf.set_shader_parameter("banks",Vector4(fposmod(now/29.0,1),fposmod(now/29.0+.5,1),fposmod(now/23.0+.3,1),fposmod(now/23.0+.8,1)))
  var haze:=fposmod(now*4.0,20)
  surf.set_shader_parameter("haze",Vector3(floorf(haze),fposmod(floorf(haze)+1,20),haze-floorf(haze)))
