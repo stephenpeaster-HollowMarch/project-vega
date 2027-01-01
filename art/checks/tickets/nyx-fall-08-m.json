@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: Nyx goes down",
+ "purpose": "drawing for the game",
+ "his_yes": "4 Nyx sharper, same poses. (December 30)",
+ "method": "faults of the finished drawing mended, nothing else",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "nyx",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/fall/08.jpg",
+   "take": "everything but the faults",
+   "ignore": "the finger strips and the brown of the gloves"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/stance/neutral.jpg",
+   "take": "the cannon",
+   "ignore": "the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/nyx.jpg",
+   "take": "her complete design and the close-ups of cannon and glove",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "heavy energy cannon",
+   "carried_by": "her right hand on the handle on top",
+   "touches": "her right hand",
+   "points": "up to the right",
+   "in_front": "her hand",
+   "behind": "the green"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same woman seen from behind, same pose, same place and size, same lines and colours, same hair, same green ground. Change only this. The rear grip of the cannon beside her thigh is black with her thumb and fingers of the left hand hidden: take away the gold and skin-coloured pieces on it, the grip is plain black. Her gloves are pure BLACK leather over the whole back of the hand, no brown, no bare patches, bare fingertips only. The design of the cannon and the gloves is shown by the close-ups on the THIRD picture, her complete reference sheet, and by the SECOND picture, nothing of their poses. One head, two ponytails, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, no glow, nothing cut off, no writing."
+}
