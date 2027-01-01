@@ -63,7 +63,10 @@ def ticket_faults(t):
 def request(call):
     tool, given = call.get('tool_name', ''), call.get('tool_input') or {}
     if tool == 'Bash':
-        if re.search(r'rfab', given.get('command', ''), re.I) and re.search(r'img2img|image-generation/(generate|inpaint|upscale)|/video', given['command']): raise No('Picture requests never go through the shell. Use the tool, so that the ticket is checked.')
+        # A finished film or picture, ordered with a ticket, may be fetched from the storage (Stephen, January 1, pop-up: "Yes, this film and later ones").
+        # Only the exact address of one finished file is left out of the check. Whatever can order something is still stopped.
+        text = re.sub(r'https://rfab-media\.s3\.us-east-1\.amazonaws\.com/(videos|images)/generated/[\w-]+\.(mp4|jpg|png)(?![\w./?])', '', given.get('command', ''))
+        if re.search(r'rfab', text, re.I) and re.search(r'img2img|image-generation/(generate|inpaint|upscale)|/video', text): raise No('Picture requests never go through the shell. Use the tool, so that the ticket is checked.')
         return
     if 'path' in given:
         if str(given.get('method', 'GET')).upper() == 'GET' or re.search(FREE, str(given['path'])): return

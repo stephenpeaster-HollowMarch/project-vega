@@ -3,6 +3,15 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 1, 8:24 AM
+- Boss 1, after his shield is broken: he fights with his whole body now. He crouches, jumps, throws hips and shoulders into every blow and breathes hard afterwards.
+- His feet, sword arm and shadow stand on the road, and the fire bursts where the blade goes in. The light walls of the red field are lower so you can see his legs, the red on the floor is as before.
+- Special soldiers: new laser shots with a flash, a flying bolt and a hit. New mortars with fire out of the tube, a shell in a high arc and an explosion for each one.
+- The world around the gate is alive: clouds move, mist drifts in the hills, waves break against the cliffs, wind turbines turn.
+- An explosion far away no longer pushes the whole squad aside.
+- A soldier is no longer cut in half at the edge of the picture while he runs in.
+- Test menu: Bosses, Dreadnought, "Shield broken" goes straight to the last part of the fight.
+
 ## January 1, 12:33 AM
 - Boss 1, second half: he lands on his knee, breathes, yanks his foot under him, stamps and stands up. Both legs are there the whole time.
 - New sword sweep, with and without the shield. Chop and charge hit faster, his big laser hunts you. He attacks as often as before, 11 blows in 24 seconds on hard.
