@@ -202,6 +202,7 @@ Notes written inside the game are in the page's list "notes" (NOT "comments"). L
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).
 
 ## Done lately
+- Nyx wave 2 at 17.47 s. Warm the five crowd depth, five siege and five thrown programs after the first 32 background jobs. Keep both startup phases in order. In a throttled Chromium software WebGL pair all 15 requests hit instead of zero, with matching game samples and shader requests through 20 s. Recheck after regenerating programs.bin or changing crowd shaders.
 - The Thresher's big set: two real saw blades roll down two lanes, the furnace sets half the deck on fire, and he charges down a lane, rams the road and walks back.
 - Hive Queen's big set: she dives on her own shadow, rains acid that stays on the road, and sends laser drones that can be shot down. Filmed effects, green light on everybody near them.
 - Curved glass edge around the screen during play, medium (chosen).
