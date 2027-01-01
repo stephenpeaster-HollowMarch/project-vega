@@ -1,0 +1,45 @@
+{
+ "scene": "reference sheet: back-mortar",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "drawn new from the approved design, with the hands and the bracket enlarged",
+ "tries": 4,
+ "subjects": [
+  {
+   "who": "back-mortar",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/special/mortar_1.jpg",
+   "take": "the whole approved design, front and back",
+   "ignore": "nothing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/special/ref-mortar-hands.jpg",
+   "take": "how the fists hold the two rods at the waist, the bracket of the tube, the shells, all enlarged from the approved design",
+   "ignore": "that the picture is cut"
+  }
+ ],
+ "holds": [
+  {
+   "what": "two metal rods of the harness",
+   "limb": "one fist each",
+   "touches": "closed around the brown grip at the lower end, at waist height",
+   "points": "straight up in front of the chest",
+   "front": "the fists and rods lie in front of the chest plate"
+  },
+  {
+   "what": "mortar tube",
+   "limb": "none, it is bolted to a bracket on his back",
+   "touches": "the bracket between the shoulder blades",
+   "points": "up, leaning over his right shoulder",
+   "front": "the helmet is in front of the tube from the front, the tube is in front of the back from behind"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "One finished character model sheet of ONE character, in wide format, on a plain very light grey background. The FIRST picture is the approved design: on its left the character from the front, on its right the same character from the back. Copy this design exactly in every drawing: royal blue armor with golden edges over a dark grey body, blue helmet with two golden horns and one glowing yellow V shaped visor, big round shoulder plates, golden belt. Same proportions, same colours, same number of parts, same crisp hand-drawn cartoon look with clean dark ink lines and flat steps of colour.\n\nHow he carries his weapon, the same in every drawing. The SECOND picture shows it large. ONE thick grey mortar tube sits on a bracket on his back and leans over his RIGHT shoulder, its mouth up. The inside of the mouth glows orange. From the harness two straight grey metal rods run down in front of his chest, one on each side, each with a brown grip at its lower end. Each fist is closed around the grip of its own rod, at the height of his waist, just above the belt. The elbows are bent and point outward and back, the forearms are almost level. The brown straps lie flat on his chest and no hand touches them. Two grey finned shells with a golden ring hang nose down at each hip, four in all.\n\nTOP ROW: five large full figures in one line, all the same height, feet on the same line, wide gaps between them. First: from the front, as on the left of the FIRST picture. Second: turned three-quarters to the left of the picture, both fists on their grips at the waist. Third: exactly from the side, facing left. The near upper arm hangs down and a little back, the elbow is bent at a right angle behind his waist, the forearm runs level to the front, the near fist is closed around the grip in front of his belly. The near rod runs from that fist straight up to the front of his shoulder. The tube stands behind his back and leans forward over the shoulder. The two shells of the near hip are seen. Fourth: three-quarters from behind. Fifth: from the back, as on the right of the FIRST picture. In the fourth and the fifth figure the upper arms hang down, the bent elbows are at the height of his waist and the forearms go forward past his sides.\n\nBOTTOM ROW, left: two smaller full figures. First he walks toward us, both fists on their grips. Second he fires: seen from the side, facing left, knees bent, leaning forward, both fists on their grips, a short orange flame comes out of the mouth of the tube and one shell flies up out of it.\nBOTTOM ROW, right: five close-ups in thin dark frames: the tube with its bracket from behind, the glowing orange mouth of the tube, one fist around the brown grip of its rod, one single shell, the helmet from the front.\n\nNo writing, no numbers, no labels, no arrows."
+}
