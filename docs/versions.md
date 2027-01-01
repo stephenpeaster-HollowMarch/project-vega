@@ -3,6 +3,13 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 1, 1:05 PM
+- iPhone: the game no longer waits for ever when the browser's storage does not answer. It starts without saved scores then.
+- The loading picture says STARTING, not START. It never was a button.
+- A start that hangs says after 25 seconds at which step, so a picture of the screen is enough.
+- Nothing else has changed.
+- NOT CHECKED: a real iPhone. Tried in WebKit, the browser engine of the iPhone, on a computer, with a storage that never answers: before for ever, now 12 to 14 seconds.
+
 ## January 1, 10:59 AM
 - Boss 1's big laser is drawn new: a glowing beam with burning edges, pieces of light fly into his visor while he loads, and it splashes where it hits the road.
 - Its light stays on the road and on everybody until the beam is gone.

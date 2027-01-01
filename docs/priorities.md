@@ -88,6 +88,7 @@ NEXT, before 5, his wishes:
 - [x] 181a Beams of the shock troopers stayed on the bridge after Continue: found and mended, live January 1, 12:33 AM.
 - [x] 182 Traps: with a full squad 46 of 100 things on the belts were traps, on both sides at once in a third of the time. Now 16 of 100, never on both sides, each costs less than half. Live January 1, 12:33 AM.
 - [x] LIVE January 1, 8:24 AM. **185 Boss 1 moves with his whole body** (his word: stiff, not professional): sweep first, then chop and charge. Strong key poses (deep wind-up, hips first, blade late, over-swing, settle), advice asked from the Hollow March Claude. He sees old beside new.
+- [~] 193 iPhone start hangs: first cause mended and live 1:05 PM, waits for a try on the friend's iPhone; memory measured by Codex; film formats compared by Codex.
 - [~] 183 Continue: she gets up where she fell, same wave, same moment. Waits for her own getting up (187).
 - [ ] 184 With it: every Continue costs a big part of the score (half), shown on the screen. Dying itself is no drama.
 - [~] **192 HIS PHONE IS THE JUDGE** (his pick, January 1, 12:20 PM): `tools/look/phone.py` lays every frame his devices recorded beside the updates; run with every update from now on, the result goes into the version notes. (A first find, "the film over the gates is late", was a false alarm: the boss film has 24 pictures a second of its own. Films are left out of the count now.)

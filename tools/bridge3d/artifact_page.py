@@ -79,7 +79,7 @@ EARLY_SHADERS // The engine and the game come in pieces named by their content. 
   } catch (error) { done(null); }
  });
  const ask = (mode, work) => shelf.then((db) => db && new Promise((done) => {
-  if (mode === 'readonly') setTimeout(() => done(null), 5000); // storage that opens and then says nothing
+  if (mode === 'readonly') { let ticks = 0; const limit = setInterval(() => { if (++ticks > 50) { clearInterval(limit); done(null); } }, 200); } // storage that opens and then says nothing
   try {
    const deal = db.transaction('pieces', mode), request = work(deal.objectStore('pieces'));
    if (mode === 'readonly') { request.onsuccess = () => done(request.result); request.onerror = () => done(null); }
@@ -205,9 +205,10 @@ if 'getAudioBuffer(){return this._audioBuffer}' not in e:
     assert e.count('getAudioBuffer(){return this._duplicateAudioBuffer()}')==1
     e=e.replace('getAudioBuffer(){return this._duplicateAudioBuffer()}','getAudioBuffer(){return this._audioBuffer}')
 # An iPhone hung for ever at the full bar (Stephen's friend, December 31, 193). The engine asks the browser's storage for the
-# saved scores and waits without any limit, and WebKit is known not to answer inside a frame. Four seconds, then it goes on.
+# saved scores and waits without any limit, and WebKit is known not to answer inside a frame. Twenty ticks of a fifth of a second, then it goes on.
+# Ticks and not one long timer: a phone that is busy building shaders must not count as a storage that does not answer.
 _wait="return new Promise(function(resolve,reject){FS.syncfs(true,function(err){if(err){"
-_limit="return new Promise(function(resolve,reject){var over=false,limit=setTimeout(function(){over=true;GodotFS._mount_points=[];GodotFS._idbfs=false;window.belleStorage='silent';GodotRuntime.print('The storage does not answer, the game goes on without it');resolve(new Error('The storage does not answer'))},4000);FS.syncfs(true,function(err){if(over)return;clearTimeout(limit);if(err){"
+_limit="return new Promise(function(resolve,reject){var over=false,ticks=0,limit=setInterval(function(){if(++ticks<20)return;clearInterval(limit);over=true;GodotFS._mount_points=[];GodotFS._idbfs=false;window.belleStorage='silent';GodotRuntime.print('The storage does not answer, the game goes on without it');resolve(new Error('The storage does not answer'))},200);FS.syncfs(true,function(err){if(over)return;clearInterval(limit);if(err){"
 if _limit not in e:
     assert e.count(_wait)==1
     e=e.replace(_wait,_limit)
