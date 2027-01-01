@@ -2176,6 +2176,8 @@ func init_threats():
   var gate:=Node3D.new()
   add_child(gate)
   var paint:=ShaderMaterial.new()
+  # After her and the squad, so that whoever stands behind the glass takes its colour.
+  paint.render_priority=5
   var face:=panel(Vector2(widths[i]-.5,GATE_HIGH),paint)
   face.position.y=GATE_HIGH*.5
   gate.add_child(face)
@@ -2298,7 +2300,10 @@ func roll_on(b:Battle):
   gates[i].visible=on
   if not on: continue
   var side:=i-1
-  gates[i].transform=Transform3D(Basis(),Vector3(side*(ROAD_HALF+BELT_WIDTH*.5),0,z))
+  # The posts slide up as it rolls over her: the beam leaves at the top and never
+  # cuts through her face.
+  var tall:=1+1.6*smoothstep(0,.42,gone)
+  gates[i].transform=Transform3D(Basis().scaled(Vector3(1,tall,1)),Vector3(side*(ROAD_HALF+BELT_WIDTH*.5),0,z))
   gate_paints[i].set_shader_parameter("clock",b.time)
   gate_paints[i].set_shader_parameter("strength",gate_glow[i]*lerpf(1,1.35,smoothstep(0,.25,gone))*(1-smoothstep(near-6,near-1,z)))
 

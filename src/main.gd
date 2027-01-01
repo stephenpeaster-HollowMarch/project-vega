@@ -2226,6 +2226,8 @@ func draw_gates():
   if middle.x<-90 or middle.x>630: continue
   # Its picture and its price come on with its glass.
   var lit:float=battlefield.gate_lit[i]
+  # It goes out before it would hide her.
+  lit*=1-smoothstep(.86,.97,b.gate_progress())
   if lit<=0: continue
   var pop:=lit*(1+.35*sin(PI*lit))
   var chosen:bool=i==b.lane
