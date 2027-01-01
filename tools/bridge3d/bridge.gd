@@ -1514,7 +1514,7 @@ const CATCH_UP:=.85
 # After CONTINUE they come from further back, out of the edge of the picture and not out of nothing.
 const COMES:=1.25
 const FAR:=13.0
-const STRIDE:=3.4 # metres he covers with two steps: his legs go as fast as he does
+const STRIDE:=6.4 # metres he covers with two long steps: his legs go as fast as he does, slow enough to be seen
 var squad_seen:=-1
 var squad_time:=0.0
 var squad_of
@@ -2651,7 +2651,7 @@ var cheer:=-1.0
 # lingered: how long it has waited in all, so that they breathe, run and cheer while its clock stands still.
 var lingered:=0.0
 var rejoiced:=-1.0
-const REJOICE:=2.2
+const REJOICE:=1.45 # two rounds; when the battle goes on, everybody aims again
 func rejoice(): rejoiced=lingered+squad_time
 # After a boss, in seconds, for her and for the troops around her.
 var proud:=-1.0

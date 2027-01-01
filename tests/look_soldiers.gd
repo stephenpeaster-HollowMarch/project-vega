@@ -12,6 +12,7 @@ func run():
  var who:=0
  var args:=OS.get_cmdline_user_args()
  if args.size()>0: who=int(args[0])
+ var plant:=args.size()>1 # proof that this check can fail: once a soldier, once she herself is somewhere else
  var g=Game.new()
  g.save_records=false
  root.add_child(g)
@@ -32,21 +33,25 @@ func run():
  var turns:=0
  var wave:=-1
  var seen:=0
- while turns<60*150 and b.result=="":
+ while turns<(1200 if plant else 60*150) and b.result=="":
   turns+=1
   b.health=5
   b.recruits=maxi(30,b.recruits)
   # She wanders from lane to lane, as a player does.
   if turns%150==0: g.formation.goal=[150.0,270.0,390.0][(turns/150)%3]
+  var before:float=b.time
   await process_frame
+  # A busy computer puts several ticks into one picture: then everybody may go that much further.
+  var reach:=JUMP*maxf(1.0,(b.time-before)*60)
   if b.stage!=wave:
    wave=b.stage
    was=PackedFloat32Array()
   var at:="wave %d, %.2f s"%[b.stage+1,b.time]
-  var gone:float=scene.hero.position.distance_to(her)
-  if gone>JUMP: note("she jumps",at+" by %.2f m"%gone)
+  var gone:float=(scene.hero.position+(Vector3.RIGHT*1.5 if plant and turns==700 else Vector3.ZERO)).distance_to(her)
+  if gone>reach: note("she jumps",at+" by %.2f m"%gone)
   her=scene.hero.position
   var now:PackedFloat32Array=scene.allies.buffer
+  if plant and turns==600 and now.size()>40: now[16*3+3]+=1.5
   var many:int=scene.allies.visible_instance_count
   if was.size()==now.size():
    for i in mini(many,many_was): # whoever was not drawn a moment ago has no place to jump from
@@ -54,10 +59,11 @@ func run():
     if now[k+15]<.5 or was[k+15]<.5: continue
     seen+=1
     var step:=Vector3(now[k+3]-was[k+3],now[k+7]-was[k+7],now[k+11]-was[k+11]).length()
-    if int(now[k+14])%64==int(was[k+14])%64 and step>JUMP: note("a soldier jumps",at+" place %d by %.2f m"%[int(now[k+14])%64,step])
+    if int(now[k+14])%64==int(was[k+14])%64 and step>reach: note("a soldier jumps",at+" place %d by %.2f m"%[int(now[k+14])%64,step])
   was=now.duplicate()
   many_was=many
   if b.stage>=1 and b.time>20: break
  print("looked at ",turns," ticks and ",seen," soldiers")
  for what in found: print(what,": ",found[what])
- quit(1 if found.size()>0 else 0)
+ if plant: print("planted faults found: ",found.size()==2)
+ quit(0 if plant and found.size()==2 or not plant and found.is_empty() else 1)

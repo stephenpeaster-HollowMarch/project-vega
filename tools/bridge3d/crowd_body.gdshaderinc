@@ -51,7 +51,7 @@ void vertex() {
  if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) {
   // He starts with his arms down and stops with his arms down, after whole rounds, each at his own pace.
   float way = step(0.5, fract(seed * 7.3));
-  float beat = mix(1.75, 2.1, way) * (0.86 + 0.28 * fract(seed * 3.1));
+  float beat = glee_end > 3.0 ? mix(1.75, 2.1, way) * (0.86 + 0.28 * fract(seed * 3.1)) : 1.7; // a short cheer they give together
   float since = glee - seed * 0.07;
   // A moment for the arms to come up, whole rounds of cheering, a moment for them to come down.
   float rounds = max(1.0, floor((glee_end - seed * 0.07 - 2.0 * LIFT) * beat)) / beat;

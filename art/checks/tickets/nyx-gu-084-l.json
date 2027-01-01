@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: Nyx gets up again after Continue",
+ "purpose": "drawing for the game",
+ "his_yes": "She needs an actual standing back up animation. (January 1)",
+ "method": "a fault a player would see, mended on the finished drawing, model replicate:google/nano-banana-3",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "nyx",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/getup/084.jpg",
+   "take": "everything but the one fault",
+   "ignore": "the one fault"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/stance/neutral.jpg",
+   "take": "her looks from behind, line and colour",
+   "ignore": "the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/nyx.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "heavy energy cannon",
+   "carried_by": "her right hand from above on the carrying handle",
+   "touches": "her right hand",
+   "points": "to the right",
+   "in_front": "her hand",
+   "behind": "her right leg, later her hip"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same woman seen from behind, same pose, same place and size, same lines and colours, same green ground. Change only this. Both ponytails are far too short, they end at her shoulders. Draw both as long and as full as in the SECOND picture: from the black clips they hang down OUTSIDE of her shoulders, in front of her upper arms, in soft curves, and their tips are at the height of her elbows, the left one a little swung out to the left. Her head, her jacket, skirt, arms, hands, legs, boots and the cannon stay exactly as they are. How she looks is shown by the SECOND picture (from behind) and by the THIRD, her complete reference sheet, nothing of their poses. One head, two ponytails, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, no glow, nothing cut off, no writing."
+}
