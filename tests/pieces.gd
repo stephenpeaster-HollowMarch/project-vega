@@ -83,6 +83,25 @@ func run():
     assert(absf(runner.paint.get_shader_parameter("sway").x)<.12)
     runner.since+=1.0/60
   assert(runner.sheets.is_empty())
+  # The shot leaves the end of the barrel, in every picture, to both sides, in the old film and in the new drawings: it
+  # burst out of her back when she set off to the left (found by a fresh reviewer, January 1).
+  for drawn in [true,false]:
+   film_class.nyx_runs=drawn
+   for way in [1.0,-1.0]:
+    var one=film_class.new(home,"nyx")
+    var clock:=0.0
+    var far:=0.0
+    var seen:=0 # the first try was green without ever having seen her run
+    for i in 110:
+     clock+=1.0/60
+     one.pose(clock,1.0 if i<80 else 0.0,way if i<80 else 0.0,0,-1,-1)
+     if one.state=="idle": continue
+     seen+=1
+     var box:Vector4=one.paint.get_shader_parameter("box")
+     far=maxf(far,minf(absf(one.tip.x-box.x-box.z),absf(one.tip.x-box.x)))
+    print("barrel ",drawn," ",way," off by ",snappedf(far,.01))
+    assert(seen>75,"she hardly ran: %d"%seen)
+    assert(far<.55,"the shot does not leave the barrel: %.2f"%far)
   film_class.nyx_runs=was
  print("Vega's pieces passed ",many)
  quit()

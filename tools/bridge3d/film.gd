@@ -259,7 +259,7 @@ const NYX_STARTS:=15
 const NYX_NEAR:=[19,19,18,-1]
 const NYX_FAR:=[18,18,-1,-1]
 var shown:=-1 # the drawing of her run that is on the screen, -1: none
-var stride:=0 # the drawing of the stride she was in last
+var in_stride:=0 # the drawing of the stride she was in last
 func nyx_on(now:float,kick:float)->bool:
  var cuts:=her_run()
  var left:=state.begins_with("left")
@@ -268,13 +268,14 @@ func nyx_on(now:float,kick:float)->bool:
  if state in ["right","left"]:
   var at:=fposmod(since*STRIDE+NYX_STARTS,18)
   pick=int(at)
-  stride=pick
+  in_stride=pick
   var here:Array=cuts.heads[pick]
   var next:Array=cuts.heads[(pick+1)%18]
   glide=Vector2((next[0]-here[0])/here[1]*(-1 if left else 1),next[1]/here[1]-1)*(at-pick)
  else:
-  var way:Array=NYX_IN if state.ends_with("_in") else NYX_FAR if stride in range(7,16) else NYX_NEAR
+  var way:Array=NYX_IN if state.ends_with("_in") else NYX_FAR if in_stride in range(7,16) else NYX_NEAR
   pick=way[mini(int(since*STRIDE),way.size()-1)]
+  if state.ends_with("_in"): in_stride=0 # stopped at once, she still stands on the right boot
   if pick<0:
    shown=-1
    return stand(now,kick)
@@ -558,6 +559,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  # Nyx in the mirror has her cannon on the other side from the first step on (the shot burst out of her back, January 1), and in her
  # own drawings the end of the barrel is measured in every single one.
  if who=="nyx" and state.begins_with("left"): tip.x=lerpf(-stand.x,run_at.x*side,reach)
- if who=="nyx" and nyx_runs and sharp and state!="idle" and shown>=0:
+ if who=="nyx" and nyx_runs and sharp and shown<0: tip=stand # the last steps of stopping are her stance already
+ elif who=="nyx" and nyx_runs and sharp and state!="idle":
   var unit:float=TALL/float(her_run().tall)
   tip=Vector3(her_run().tips[shown][0]*unit*(-1 if state.begins_with("left") else 1),her_run().tips[shown][1]*unit,stand.z)
