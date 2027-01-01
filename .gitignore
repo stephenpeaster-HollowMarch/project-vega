@@ -17,3 +17,5 @@ __pycache__/
 docs/private/
 art/checks/job.json
 tools/bridge3d/vega_up.png
+tools/bridge3d/nyx_up.png
+tools/bridge3d/nyx_fall.png
