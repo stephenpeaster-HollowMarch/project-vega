@@ -1,0 +1,123 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "key picture of the sword sweep, drawn from the very picture he stands in",
+ "method": "edit of one part of the good drawing",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/stand-bare.jpg",
+   "take": "everything except the sword arm",
+   "ignore": "nothing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
+   "take": "his whole design from every side",
+   "ignore": "the layout, the writing, the smoke"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/film/end2-bare.jpg",
+   "take": "only how the sword arm is held and where the sword points",
+   "ignore": "its drawing, its size, its place, the bent body"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "the details of the torn stump and the sword",
+   "ignore": "the pose, the gray background"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "sword",
+   "carried_by": "the torn right forearm (left in the picture)",
+   "touches": "the torn metal of the stump",
+   "points": "to the right and slightly down",
+   "in_front": "nothing",
+   "behind": "chest, the other arm"
+  },
+  {
+   "thing": "cannon",
+   "carried_by": "the left forearm (right in the picture)",
+   "touches": "the red forearm block",
+   "points": "to the lower left",
+   "in_front": "the sword arm",
+   "behind": "belly and thigh"
+  }
+ ],
+ "look": [
+  {
+   "what": "both legs",
+   "picture": [
+    0.33,
+    0.45,
+    0.73,
+    0.95
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.13,
+    0.45,
+    0.9,
+    0.98
+   ]
+  },
+  {
+   "what": "sword arm and blade",
+   "picture": [
+    0.38,
+    0.18,
+    0.9,
+    0.62
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0,
+    0.08,
+    0.36,
+    0.82
+   ]
+  },
+  {
+   "what": "the other arm",
+   "picture": [
+    0.44,
+    0.2,
+    0.74,
+    0.68
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.32,
+    0.08,
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "what": "head and chest",
+   "picture": [
+    0.42,
+    0.1,
+    0.66,
+    0.5
+   ],
+   "view": "art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "there": [
+    0.28,
+    0.04,
+    0.72,
+    0.48
+   ]
+  }
+ ],
+ "set": [
+  "art/bosses/dreadnought/film/stand-bare.jpg"
+ ],
+ "prompt": "Edit picture 1: the same crimson war robot in the same place, in the same size, at the same moment of a fight. Only his SWORD ARM at the left side of the picture moves. Picture 2 is his complete reference sheet, for the design only. Picture 3 shows only how the sword arm is held, never take its drawing, its size, its place or its bent body. Picture 4 shows the torn stump and the sword from the front. NEW SWORD ARM: the end of a wide blow. The arm crosses in FRONT of his chest from the shoulder at the left to the middle of his body. The sword goes on to the RIGHT of the picture and slightly down, its point far outside his body at the right. The shoulder at the left is pulled forward, his face still looks at us. Arm, collar, stump and sword lie in front of the chest and in front of the other forearm with its gray round plate, solid and uncovered. From the shoulder outward: shoulder plate with one golden spike and one orange light, short dark upper arm, one whole ROUND RED COLLAR, torn red metal stump with hanging wires and small white blue lightning, and out of it the same broad straight plasma sword with white hot core and orange red edge, parallel sides and a short point, as long and as wide as in picture 1, no hand. Where the arm and the sword were before, show the flat green background or the part of the body behind. Everything else stays EXACTLY as it is in picture 1, line for line: both legs, both feet in the same places flat on the ground, belly, chest with the yellow chevrons, the whole cannon arm at the right side of the picture with its big red forearm block, the EMPTY gray round plate (he has NO shield), collar and cannon, head, face, both golden horns, short fins, bullet marks, size, colors, ink lines, flat pure green background #00FF00. No green on him, no glow on the green around the sword, no light trail, no smoke."
+}
