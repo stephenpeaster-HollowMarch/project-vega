@@ -14,3 +14,8 @@ for n,(w,second) in J.items():
     t['refs']=[{'file':N+f'fall/{n}.jpg','take':'everything but the faults','ignore':'the finger strips and the brown of the gloves'},{'file':N+second,'take':'the cannon','ignore':'the pose'},{'file':B+'art/sheets/nyx.jpg','take':'her complete design and the close-ups of cannon and glove','ignore':'the poses and the layout'}]+([] if second.startswith('stance') else [{'file':N+'stance/neutral.jpg','take':'her looks from behind and the cannon','ignore':'the pose'}])
     if second.startswith('stance'): t['prompt']=t['prompt'].replace('and by the FOURTH picture, nothing','and by the SECOND picture, nothing')
     json.dump(t,open(R+f'art/checks/tickets/nyx-fall-{n}-m.json','w'),indent=1,ensure_ascii=False)
+# 35: the cannon does not move once it lies: exactly where the drawing before has it
+t=json.load(open(R+'art/checks/tickets/nyx-fall-35-m.json')); t['tries']=2
+t['prompt']=KEEP+LIKE.split(' It lies')[0]+" The cannon has not moved since the SECOND picture: it lies at exactly the place in the picture where the SECOND picture has it, same size, same angle, same height, its round drum on the ground; only her own boot covers a little of its rear end. Nobody holds it, the black grip is empty. "+GLOVE+SHEET.strip()+' '+LOOK
+t['refs'][1]={'file':N+'fall/29.jpg','take':'the cannon and its place in the picture','ignore':'the pose'}
+json.dump(t,open(R+'art/checks/tickets/nyx-fall-35-n.json','w'),indent=1,ensure_ascii=False)
