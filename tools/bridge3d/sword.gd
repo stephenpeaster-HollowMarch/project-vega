@@ -16,6 +16,7 @@ const BACK:=1.5
 var clips:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://stage/sword.json"))
 var parent:Node3D
 var players:={}
+var fresh:={}
 var quad:=MeshInstance3D.new()
 var paint:=ShaderMaterial.new()
 var shown:="" # what is on screen
@@ -103,6 +104,7 @@ func prepare(b):
   player.size=Vector2(8,8)
   parent.add_child(player)
   players[name]=player
+  fresh[name]=true
   return
  if rehearsal<REHEARSE and not active(b): rehearse(needed(b)[0],b)
 
@@ -115,7 +117,9 @@ func rehearsing()->bool: return rehearsal>0 and rehearsal<REHEARSE
 func rehearse(name:String,_b):
  rehearsal+=1
  var player:VideoStreamPlayer=players[name]
- if rehearsal==1: player.play()
+ if rehearsal==1:
+  fresh.erase(name)
+  player.play()
  var film:Texture2D=player.get_video_texture()
  if rehearsal>=REHEARSE:
   player.stop()
@@ -143,6 +147,7 @@ func drop():
  edge_paint.set_shader_parameter("plain",null)
  for name in players: players[name].queue_free()
  players.clear()
+ fresh.clear()
 
 func length(name:String)->float: return clips[name].frames/RATE
 
@@ -274,7 +279,7 @@ func show(b,at:Vector3,tall:float):
  var player:VideoStreamPlayer=players[pick[0]]
  if wanted!=pick[0]:
   wanted=pick[0]
-  player.stop()
+  if not fresh.erase(pick[0]): player.stop()
   player.play()
   player.speed_scale=1.0
  var place:float=player.stream_position
