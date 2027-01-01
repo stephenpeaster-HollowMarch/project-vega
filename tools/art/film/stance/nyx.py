@@ -56,8 +56,19 @@ def lift(i):
 RUN=[f'{i:02d}' for i in range(18)]+['in','go']
 # How far above the road her lowest boot is: where a boot stands it stands (in the film she hovered over her own shadow), between them she flies.
 AIR=[40,14,0,0,0,0,0,14,26,18,5,0,0,0,0,0,12,34,0,0]; RK=TALL/(452*1.75)*1.02961; RCX={'in':447.25,'go':447.25}
+# Her skin and the pink of her skirt as in her stance: the running drawings came out a little paler and bluer, and it popped when she set off.
+SKIN,PINK=np.array([235.,163.,134.]),np.array([174.,126.,158.])
+def tone(im):
+    c=im[...,:3].astype(float); a=im[...,3]; r,g,b=c[...,0],c[...,1],c[...,2]; ys=np.nonzero((a>150).any(1))[0]; top,h=ys[0],ys[-1]-ys[0]; y=np.arange(im.shape[0])[:,None]
+    soft=lambda v,lo,hi:np.clip((v-lo)/(hi-lo),0,1)
+    skin=soft(r-b,24,48)*soft(r-g,14,34)*soft(r,90,130)*soft(g-b,2,12); pink=soft(a,200,240)*soft(r-g,10,24)*soft(b-g,4,16)*soft(g,55,85)*((y>top+.40*h)&(y<top+.66*h))*(1-skin)
+    for w,want in ((skin,SKIN),(pink,PINK)):
+        m=(w>.9)&(a>225)&(r>(165 if want is SKIN else 120)); m[:int(top+(.45 if want is SKIN else .42)*h)]=False
+        if m.sum()<800: continue
+        k=np.clip(want/np.median(c[m],0),.82,1.12)**(.5 if want is SKIN else .7); w=nd.gaussian_filter(w,.7*Z)[...,None]; c=c*(1-w)+c*k*w
+    im=im.copy(); im[...,:3]=np.clip(c,0,255); return im
 def dash(k):
-    path=A+f'run/right-{k}.jpg'; im=free(path); g=np.asarray(Image.open(A+f'run/guide-right-{k}.jpg').convert('RGB').resize((1024,1024))).astype(int); g=~((g[...,1]>g[...,0]+60)&(g[...,1]>g[...,2]+60)); a0=Image.fromarray(im[...,3]).resize((1024,1024)); best=None
+    path=A+f'run/right-{k}.jpg'; im=tone(free(path)); g=np.asarray(Image.open(A+f'run/guide-right-{k}.jpg').convert('RGB').resize((1024,1024))).astype(int); g=~((g[...,1]>g[...,0]+60)&(g[...,1]>g[...,2]+60)); a0=Image.fromarray(im[...,3]).resize((1024,1024)); best=None
     low=np.zeros((1024,1024),bool); low[600:]=1; cx0=RCX.get(k,495.4)
     for sc in np.arange(.94,1.07,.02):
         z=round(1024*sc); m=np.zeros((1200,1200),bool); q=np.asarray(a0.resize((z,z)))>120; h=min(z,1200); m[:h,:h]=q[:h,:h]; b=g[::4,::4]; w=np.where(low[::4,::4],3.,1.)
