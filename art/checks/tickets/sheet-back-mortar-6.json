@@ -1,0 +1,54 @@
+{
+ "scene": "reference sheet: back-mortar",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "drawn new from the approved design, with the hands, the bracket and the side view enlarged",
+ "tries": 2,
+ "subjects": [
+  {
+   "who": "back-mortar",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/special/mortar_1.jpg",
+   "take": "the whole approved design, front and back",
+   "ignore": "nothing"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/special/ref-mortar-hands.jpg",
+   "take": "how the fists hold the two rods at the waist, the bracket of the tube, the shells, all enlarged from the approved design",
+   "ignore": "that the picture is cut"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/special/ref-mortar-tube.jpg",
+   "take": "the tube over his right shoulder, its bracket and strut, from the front, the side and behind",
+   "ignore": "nothing"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "two metal rods of the harness",
+   "carried_by": "one fist each",
+   "touches": "closed around the brown grip at the lower end, at waist height",
+   "angle": "rods straight up in front of the chest, forearms level, right angle at the elbow",
+   "points": "up to the front of the shoulders",
+   "in_front": "fists and rods lie in front of the chest plate and the straps",
+   "behind": "behind the rods the chest plate"
+  },
+  {
+   "thing": "mortar tube",
+   "carried_by": "a bracket bolted to his back, no hand",
+   "touches": "the bracket between the shoulder blades",
+   "angle": "leans over the right shoulder",
+   "points": "mouth up",
+   "in_front": "from the front the helmet stands before the tube",
+   "behind": "from behind the back plate is behind the tube"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "One finished character model sheet of ONE character, in wide format, on a plain very light grey background. The FIRST picture is the approved design: on its left the character from the front, on its right the same character from the back. Copy this design exactly in every drawing: royal blue armor with golden edges over a dark grey body, blue helmet with two golden horns and one glowing yellow V shaped visor, big round shoulder plates, golden belt. Same proportions, same colours, same number of parts, same crisp hand-drawn cartoon look with clean dark ink lines and flat steps of colour.\n\nHow he carries his weapon, the same in every drawing. The SECOND and the THIRD picture show it large. ONE thick grey mortar tube sits on a bracket on his back and leans over his RIGHT shoulder, its mouth up. The inside of the mouth glows orange. From the harness two straight grey metal rods run down in front of his chest, one on each side, each with a brown grip at its lower end. Each fist is closed around the grip of its own rod, at the height of his waist, just above the belt. The elbows are bent and point outward and back, the forearms are almost level. The brown straps lie flat on his chest and no hand touches them. Two grey finned shells with a golden ring hang nose down at each hip, four in all.\n\nTOP ROW: five large full figures in one line, all the same height, feet on the same line, wide gaps between them. First: from the front, as on the left of the FIRST picture. Second: turned halfway to the left of the picture, clearly more than the first, so that his left shoulder plate is near to us and large and his right one is mostly hidden behind his chest, both fists on their grips at the waist. Third: exactly from the side, facing left. The near upper arm hangs down and a little back, the elbow is bent at a right angle behind his waist, the forearm runs level to the front, the near fist is closed around the grip in front of his belly. The near rod runs from that fist straight up to the front of his shoulder. The tube stands behind his back and leans forward over the shoulder. The two shells of the near hip are seen. His far foot, a little in front of the near one, is painted in the same full blue and dark grey as the near leg, one step darker, never pale, never see-through. Fourth: from behind, turned halfway, so that his right side is near to us. Fifth: from the back, as on the right of the FIRST picture. In the fourth and the fifth figure the upper arms hang down, the bent elbows are at the height of his waist and the forearms go forward past his sides.\n\nBOTTOM ROW, left: two smaller full figures. First he walks toward us, seen from the front, both fists on their grips. Second he fires: seen from the front like the first large figure, legs wide, knees bent, both fists on their grips at the waist, the tube over his right shoulder, which is on the left of the picture, beside his helmet; a short orange flame comes out of its mouth and one shell flies up to the upper left. Every leg and every foot is painted in full colour.\nBOTTOM ROW, right: five close-ups in thin dark frames: the tube with its bracket from behind, the glowing orange mouth of the tube, one fist around the brown grip of its rod, one single shell, the helmet from the front.\n\nNo writing, no numbers, no labels, no arrows."
+}
