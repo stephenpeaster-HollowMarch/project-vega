@@ -44,8 +44,13 @@ NEXT, before 5, his wishes of this afternoon:
            from left to right: sharp (he looked blurred) and fluid.
            With 174: his melee snappy and lethal, his huge laser much harder to dodge.
        [x] **Level or boss music goes on in every film and in the QTE** (171), live 10:01 PM.
-       [ ] **The world around the gate is alive** (178, after boss 1): water moves, clouds drift, smoke and mist in the far hills. Nothing
-           stretched, copied or of visibly mixed sharpness; newly drawn, clean, complete. He sees it first.
+       [?] **The world around the gate is alive** (178): built, tested, in the finished build, his yes of 12:31 AM. Goes live with the next one.
+       [?] **Continue: she gets up where she fell, half the score** (183, 184): built, tested, seen in the browser, video in the chat 3:10 AM,
+           January 1. Waits for his word.
+       [~] **Boss 1 moves with his whole body** (185): solid body with a surface painted from his sheet, in the real fight behind the
+           switch SOLID_ON. Without the shield: standing, walking, sweep, chop, charge. Then his word. If yes: with the shield as well,
+           shader programs, build, live. If not: the drawn films stay.
+       [~] **Lasers and mortars of the special soldiers** (181): new bolts built, switched off (BOLTS), video for him.
        [x] BULLET BELLES on the score screens (172), live 5:40 PM.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
