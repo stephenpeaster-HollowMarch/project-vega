@@ -1,0 +1,59 @@
+{
+ "scene": "the sword fight in the game, after the shield is broken",
+ "purpose": "3D part for his right arm",
+ "method": "close-up from the sheet, drawn free, then made into a 3D object",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "bare",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/skin/ref-sleeve.jpg",
+   "take": "shape, plates, torn edge, cables, colours",
+   "ignore": "the sword, lightning, splinters, the arm above"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/dreadnought-bare.jpg",
+   "take": "hand, colours, lines",
+   "ignore": "everything but the torn sleeve"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p2-bare-front.jpg",
+   "take": "where it sits, size against the collar",
+   "ignore": "pose, sword, lightning"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "torn sleeve",
+   "carried_by": "the end of the right forearm",
+   "touches": "the round red collar, in line with the arm",
+   "points": "straight on from the arm",
+   "in_front": "nothing",
+   "behind": "the blade comes out of its opening, added in the game"
+  }
+ ],
+ "look": [
+  {
+   "what": "whole",
+   "picture": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "view": "art/bosses/dreadnought/skin/ref-sleeve.jpg",
+   "there": [
+    0,
+    0,
+    1,
+    0.55
+   ]
+  }
+ ],
+ "prompt": "Draw ONE single object alone: the torn armour sleeve at the end of this red war robot's sword arm. The FIRST picture is the close-up of it from his approved reference sheet, the SECOND picture is the complete sheet, the THIRD picture shows where it sits on him: below the round red collar.\n\nThe sleeve hangs upright in the middle of the picture, seen exactly from the front at the height of its middle. At the TOP it ends in a flat, clean, round steel ring of dark grey metal, closed by a flat round plate, that will be pushed on to his arm. Below the ring the sleeve is a round barrel of five dented deep red armour plates, a little wider at the bottom than at the top. At the BOTTOM the red plates are torn open all around into five or six big jagged points, and inside them is a second shorter ring of broken dark grey machine parts with six short hanging torn cables. The round opening at the bottom is empty and dark.\n\nWITHOUT the sword: no blade, no plasma, no fire, no light comes out of it. No lightning, no sparks, no smoke, no splinters in the air, no arm, no hand, no robot. Nothing but the sleeve.\n\nCrisp hand-drawn cartoon, clean dark ink lines round every plate, flat steps of colour, scratches and chipped edges, exactly the same hand and colours as the references. Even, soft light from all sides, no cast shadow. Plain pure white background. No text."
+}
