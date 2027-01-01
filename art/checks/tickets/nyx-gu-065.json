@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: Nyx gets up again after Continue",
+ "purpose": "drawing for the game",
+ "his_yes": "She needs an actual standing back up animation. (January 1)",
+ "method": "the picture between two finished drawings, drawn new from the later one, model replicate:google/nano-banana-3",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "nyx",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/getup/078.jpg",
+   "take": "everything but the legs",
+   "ignore": "where her right boot stands"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/stance/neutral.jpg",
+   "take": "her looks from behind, line and colour, and the cannon",
+   "ignore": "the pose"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/nyx.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "heavy energy cannon",
+   "carried_by": "her right hand from above on the carrying handle",
+   "touches": "her right hand",
+   "points": "to the right",
+   "in_front": "her hand",
+   "behind": "her right leg, later her hip"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture as it is: the same drawing of the same woman seen from behind, same place and size, same lines and colours, same jacket, skirt and cannon, same green ground. Change only her legs. All her weight is on her LEFT leg: the left boot stays flat on its spot, the left knee is bent deeper. Her RIGHT boot is in the air, on its way out to the right: lifted by half the height of the boot, one boot width further to the LEFT than now, its tip pointing down, the right knee bent and pointing to the right. The cannon hangs on our side of the right shin as it does now. How she looks is shown by the SECOND picture and by the THIRD, her complete reference sheet, nothing of their poses. One head, two ponytails, two arms, two hands, two legs, two boots, one weapon. Flat solid pure green background, no shadow, no halo and no glow round her or the weapon, nothing cut off, no writing."
+}
