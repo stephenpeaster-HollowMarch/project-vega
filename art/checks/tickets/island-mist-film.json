@@ -1,0 +1,32 @@
+{
+ "scene": "the world around the gate, layers",
+ "purpose": "film of a move in the game",
+ "his_yes": "Yes, exact pictures (December 31, 10:14 PM)",
+ "method": "exact first and last picture, a loop",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "island",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/mist.jpg",
+   "take": "the exact first picture",
+   "ignore": "nothing",
+   "made_by": "island-mist"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/mist.jpg",
+   "take": "the exact last picture",
+   "ignore": "nothing",
+   "made_by": "island-mist"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "5 seconds, horizontal 16:9, 24 frames per second. @Image1 is the exact opening picture and the definitive reference for the bank of mist. @Image2 is the exact closing picture, the same picture once more. Strictly preserve the size, the place, the softness, the white and pale blue colors and the soft painted hand. Full-screen footage from the very first frame. Do not show concept art or a collage.\n\n(Video Concept) A low bank of morning mist lies in a valley and breathes: it billows slowly in itself, and thin wisps rise from it and dissolve. It is an endless loop, calm and far away, the last picture is the same as the first.\n\n(Character) One long flat bank of white mist, much wider than high, denser and brighter at the bottom, loosening upward into a few thin torn wisps, both ends running out thinly into nothing.\n\n(Background and Lighting) One flat pure black background, nothing else: no hills, no sky, no ground, no gray veil. Soft even light from the upper left. No typography.\n\n(Camera Work and Animation) One continuous shot. The mist is cut out for a game, so the camera stays locked: no zoom, no pan, no cut. Only the mist itself moves. Hand-painted 2D anime, soft clean shapes, every frame a new drawing. Everything moves slowly and evenly, never a jump, never a sudden acceleration.\n\n(0-1.6 seconds) Exactly from the opening picture @Image1 on: the mist billows slowly, its rounded upper edge rolls a little from left to right, two thin wisps at the top lift and stretch upward. The camera stays locked.\n\n(1.6-3.4 seconds) The two wisps rise a little higher, grow thinner and dissolve into nothing. At the same time two new small wisps grow out of the upper edge. The lower part of the bank stays dense and bright and only flows softly in itself. The camera stays locked.\n\n(3.4-5 seconds) The new wisps take the places and the shapes of the first ones, the upper edge rolls back to its first outline, until the bank looks exactly as in the closing picture @Image2. The camera stays locked.\n\n(Must Stay the Same) The bank always stays at the same place and keeps its length and its height, its lower edge never moves. It never touches the edge of the picture. The background is always the same pure black.\n\n(Music and Sound) Sound effects: none. Music: none. Voices: none.\n\n(Prohibited) Fire, dark smoke, an explosion, a face or an animal in the mist, mist that drifts out of the picture, mist that fills the whole picture, a bank that disappears, flicker, a hard outline. Text, subtitles, logos, watermarks, photorealism, 3D render look."
+}

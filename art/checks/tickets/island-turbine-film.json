@@ -1,0 +1,32 @@
+{
+ "scene": "the world around the gate, layers",
+ "purpose": "film of a move in the game",
+ "his_yes": "Yes, exact pictures (December 31, 10:14 PM)",
+ "method": "exact first and last picture, a loop",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "island",
+   "state": "",
+   "side": "front"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/turbine.jpg",
+   "take": "the exact first picture",
+   "ignore": "nothing",
+   "made_by": "island-turbine"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/places/island/turbine.jpg",
+   "take": "the exact last picture",
+   "ignore": "nothing",
+   "made_by": "island-turbine"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "3 seconds, square 1:1, 24 frames per second. @Image1 is the exact opening picture and the definitive reference for the wind turbine. @Image2 is the exact closing picture, the same picture once more. Strictly preserve the white mast, the hub, the three blades with their length and shape, the soft painted hand and the colors. Full-screen footage from the very first frame. Do not show concept art or a collage.\n\n(Video Concept) A white wind turbine turns calmly in a steady wind. It is an endless loop: during the film the rotor turns clockwise by exactly one third of a full turn, so that the next blade stands where the first one stood, and the last picture is the same as the first.\n\n(Character) One slim white wind turbine, seen straight from the front: an upright round mast, a rounded hub on top of it, and THREE equal long slim blades, always evenly spread like a three pointed star, one hundred and twenty degrees apart.\n\n(Background and Lighting) One flat pure green background, nothing else: no sky, no hill, no shadow. Even sunlight from the upper left. No typography.\n\n(Camera Work and Animation) One continuous shot. The turbine is cut out for a game, so the camera stays locked: no zoom, no pan, no cut. Only the rotor moves, in the plane of the picture, around the middle of the hub. Hand-painted 2D anime, clean edges, every frame a new sharp drawing with crisp blades. The speed is exactly the same from the first frame to the last, no starting, no stopping, no slowing down.\n\n(0-1 seconds) Exactly from the opening picture @Image1 on, without any rest, the rotor turns clockwise: the blade that points straight up moves to the right, the other two move with it. After one second it has turned by forty degrees. The camera stays locked.\n\n(1-2 seconds) The rotor goes on turning at the same speed, after two seconds it has turned by eighty degrees. The blade that pointed to the lower left now comes up on the left side. The camera stays locked.\n\n(2-3 seconds) The rotor goes on turning at the same speed, until at three seconds it has turned by one hundred and twenty degrees and the blade from the left points straight up. This is the closing picture @Image2. The camera stays locked.\n\n(Must Stay the Same) The mast and the hub stay exactly at their place in every frame. There are always exactly three blades, all the same length, each one rigid and straight as drawn, always fastened to the hub, always evenly spread. The whole turbine stays inside the picture.\n\n(Music and Sound) Sound effects: none. Music: none. Voices: none.\n\n(Prohibited) A second turbine, two blades, four blades, bent blades, blades that grow, shrink or come loose, turning counterclockwise, turning back, a tilting mast, motion blur. Text, subtitles, logos, watermarks, photorealism, 3D render look."
+}

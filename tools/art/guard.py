@@ -19,7 +19,11 @@ def exact_film(t):
     for r in refs:
         by = str(r.get('made_by', ''))
         if by == 'the game': continue
-        if not by or not os.path.exists(at('tickets', by + '.json')) or not any('sheet' in x.get('file', '') for x in load('tickets', by + '.json').get('refs') or []): return False
+        if not by or not os.path.exists(at('tickets', by + '.json')): return False
+        drawn = [x.get('file', '') for x in load('tickets', by + '.json').get('refs') or []]; book = load('passports.json')
+        for q in t.get('subjects') or []: # the whole reference that the book names for this subject was attached when the picture was drawn
+            name = '%s-%s' % (q['who'], q['state']) if q.get('state') else q['who']; sheet = (book.get(name) or {}).get('sheet')
+            if not sheet or not any(sheet in f or 'art/sheets/%s.jpg' % name in f for f in drawn): return False
     return True
 def ticket_faults(t):
     """What is wrong with a ticket, before a single picture is paid for."""
