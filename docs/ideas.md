@@ -59,3 +59,8 @@ Only the ideas, nothing of their look. Nothing is built before he picks.
 - Small: when the squad grows, all of it lights up pale blue for a blink, old and new ones together.
 - January 1, 9:03 AM (me, while building 187): **hear her getting up.** A short breath, her boot set down, the cannon's clank when she takes it and when it lands on her shoulder. Today it is silent except for the music.
 - January 1, 9:24 AM (from Muse's note 905): **whoever is in a hurry may move at once.** If the player touches the screen while she gets up after a Continue, she skips the last third (lifting the cannon) and runs off with it. Nobody waits, whoever watches sees all of it.
+
+## From the post about AI game development that Stephen sent on January 1, 9:42 AM (189)
+Rules 1 (a real engine from day one) and 2 (he sets the structure) are how we work already. New for us:
+- **THE LOOK CHECK (my first choice).** A test that walks through every wave, every boss and every animation by itself and looks for what he finds by eye: a foot that slides or floats, a thing that hangs in the air or sinks into the road, two things inside each other, a part that jumps or vanishes between two pictures, something painted over what stands in front of it. And a fixed rule with it: every mistake Stephen finds gets a test of its own, and the general cause is mended, never only the one spot.
+- **REAL HUMAN MOVEMENT FOR BOSS 1.** Free motion capture recordings (real people swinging, stepping, falling) laid on his own 3D skeleton, as the base of his attacks. His words about today's: "disappointed with how stiff everything still looks" (185). First check that the recordings may be used in a game that is sold. Also possible as a guide for the heroines' movements, every pose still drawn anew.

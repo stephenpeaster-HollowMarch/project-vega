@@ -411,5 +411,7 @@ Notes read up to 1798740608756-3 (checked again 2:39 PM, nothing new).
 
 188. DONE, January 1. HIS ANSWER (pop-up): "None for now". The ideas stay in the journal. INSPIRATION FROM A VIDEO (January 1, 8:21 AM, chat, with a video he sent): "See if you can get inspiration from the for game developments and mechanics." Look at the whole video, ideas into the ideas journal, the best ones short to him. Nothing is built before he picks. The video stays out of the repository.
 
+189. ANSWERED IN THE CHAT January 1, 9:43 AM, both ideas in the journal, pop-up which of them I build. A POST ABOUT AI GAME DEVELOPMENT (January 1, 9:42 AM, chat): "I saw someone discussing what was working for them with AI game development. Do you think there's anything we can learn from this post?" Its four rules: a real engine from day one; design terrain and layout yourself; great from far, broken up close, so automated tests for placement, the general rule mended and not the one spot, a test for every new bug; characters and animation are the weakest spot, so several views as reference and motion capture as the base. "The human sets the structure and the rules, AI fills in volume, and anything you don't lock down with a test or a reference, it will quietly do wrong."
+
 Notes read up to 1798774278769-2 (December 31, 11:05 PM).
 

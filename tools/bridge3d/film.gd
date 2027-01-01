@@ -353,7 +353,7 @@ const UP:=[[33,.20],[31,.12],[30,.13],[29,.14],[24,.12],[14,.30],[12,.14],[10,.1
 const UP_TIME:=1.64
 # Vega has her own drawings for it: up on her forearm, one knee, she takes the cannon, stands up and swings it
 # onto her shoulder. How long each drawing stays, in sixtieths of a second. The first one is her lying there.
-const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,4,6,8,4,3,3,3,3,4,4,6,4,7,4,3,4,3,3,3,3,7,4,4,3]
+const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,4,6,8,4,3,3,3,3,4,4,3,4,4,4,6,3,3,3,4,3,3,3,3,7,4,4,3]
 const LAIN:=Vector2(-.0261,-.0340) # her own drawings have the spot of her left boot as their middle, so the lying one moves there
 func up_time()->float:
  if who!="vega": return UP_TIME
@@ -379,7 +379,7 @@ func rise(now:float)->bool:
   # Between two drawings she goes on growing or sinking toward the next one, the boots stay where they are.
   var here:Array=up_cuts.up[i-1]
   var next:Array=up_cuts.up[mini(i,up_cuts.up.size()-1)]
-  var toward:float=clampf(float(next[5])/float(here[5]),.97,1.03) if i<27 else 1.0 # later the cannon is the highest thing, not her head
+  var toward:float=clampf(float(next[5])/float(here[5]),.97,1.03) if i<29 else 1.0 # later the cannon is the highest thing, not her head
   paint.set_shader_parameter("sway",Vector2(0,lerpf(1.0,toward,.8*t/RISE[i])))
   return true
  return stand(now,0)
