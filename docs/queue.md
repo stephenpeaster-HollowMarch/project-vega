@@ -202,6 +202,7 @@ Notes written inside the game are in the page's list "notes" (NOT "comments"). L
 16. Every explosion, laser and light effect casts its own coloured light on all objects, pickups, characters and the road, so the world looks like one place. DONE December 29 (tools/bridge3d/lamps.gd, every light has its own colour, eight at once, the strongest first).
 
 ## Done lately
+- Nyx Wave 2 on b9ca2d0. Move six world and fifteen gate and impact programs to background slots 32–52. No startup changes. In a software WebGL pair all 21 were ready when first requested. The two targeted callbacks improved but median and p95 after frame 3 worsened. Check device pacing before integration. All 151 game samples and 189 shader requests matched.
 - Continue memory. Load the squad cheer sheet on demand or after the countdown warms the rise rows. Keep it through landings and victory cheers. Release both squad material bindings when idle and discard warmed rows on timeout as well as after recovery. Repeat checks with both heroes, including hidden gate rows.
 - Stage memory. Release the crowd source sheets after setup and load the green hive fallback only when selected. Saved 39.67 MiB after setup in software WebGL. See [texture audit](stage-textures.md).
 - The Thresher's big set: two real saw blades roll down two lanes, the furnace sets half the deck on fire, and he charges down a lane, rams the road and walks back.
