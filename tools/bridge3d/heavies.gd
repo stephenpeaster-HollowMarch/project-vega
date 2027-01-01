@@ -242,7 +242,7 @@ func shells(b:Battle,scene,t:float):
   var age:float=t-shell[0]
   if bolts and age>=0 and age<.095:
    var high_:float=2.2*(1-age/.16)
-   var lean:=UP.rotated(LENS,-.42) # as the tube leans over his shoulder
+   var lean:=UP.rotated(LENS,-.20) # as the tube leans over his shoulder
    before(Basis(lean.cross(LENS)*high_,lean*high_,LENS),from+Vector3.RIGHT*.10-UP*.38+lean*high_*.5+LENS*1.4,Color(9,0,0,1))
    scene.lamps.extra.append([from+LENS*.5,3.2,.34*(1-age/.11),Color(1,.66,.28),1.0]) # it lights him and his neighbours
   var u:=age/Heavies.FLIGHT
@@ -318,10 +318,12 @@ func smoke(b:Battle,_spot):
 
 # Two tubes fire at the same moment: one shell comes down left, one right, never into each other.
 func own(shell:Array)->Vector3: return Vector3((1.0 if shell[4]%2==0 else -1.0)*3.2,0,(shell[4]%3)*1.6) if bolts else Vector3.ZERO
-func swerve(u:float)->Vector3: return Vector3(2.6*sin(PI*minf(u*1.6,1.0))*(1-u),0,0) if bolts else Vector3.ZERO
+func swerve(u:float)->Vector3: return Vector3(3.2*sin(PI*minf(u*1.6,1.0))*(1-u),0,0) if bolts else Vector3.ZERO
 # Does the line of fire run behind her on the screen? Then he holds his fire this time, the others go on.
 func through_her(scene,from:Vector3,to:Vector3)->bool:
- var her:Vector2=scene.on_glass(scene.leader()+Vector3.UP*2.6)
+ var head:Vector2=scene.on_glass(scene.leader()+Vector3.UP*4.3)
  var a:Vector2=scene.on_glass(from)
  var b:Vector2=scene.on_glass(to)
- return her.distance_to(Geometry2D.get_closest_point_to_segment(her,a,b))<34.0 and absf(a.x-her.x)>14.0
+ if absf(a.x-head.x)>60.0 or a.y<=head.y or b.y>=head.y: return false
+ var there:float=lerpf(a.x,b.x,(a.y-head.y)/(a.y-b.y))
+ return (there-head.x)*signf(a.x-head.x)<24.0
