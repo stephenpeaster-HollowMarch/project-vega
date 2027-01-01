@@ -1,0 +1,45 @@
+{
+ "scene": "reference: Nyx's cannon from behind",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "new drawing from behind, height from the front view",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "nyx",
+   "state": "",
+   "side": "the cannon alone, from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/cannon/front.jpg",
+   "take": "height, width, handle and drum",
+   "ignore": "the glowing mouth"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/cannon/left.jpg",
+   "take": "how high the rear grip stands",
+   "ignore": "everything else"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/cannon/right.jpg",
+   "take": "where the cable is",
+   "ignore": "everything else"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/nyx/cannon/back.jpg",
+   "take": "the parts at the back",
+   "ignore": "its squat proportions"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/nyx.jpg",
+   "take": "colours and line",
+   "ignore": "the person"
+  }
+ ],
+ "holds": [],
+ "look": [],
+ "set": [],
+ "prompt": "Draw ONE object, a cartoon science fiction cannon, seen EXACTLY FROM BEHIND, standing upright in the middle of a plain light grey background. No person, no hand, no writing.\n\nFIRST picture: the same cannon seen exactly from the front. It gives the HEIGHT and the WIDTH: the new drawing is exactly as tall and as wide as this one, with the same carry handle on top, the same body, the same round drum hanging below at the same size.\nSECOND picture: the cannon from its left side. THIRD picture: from its right side. They show what sits at the back end and how high it is.\nFOURTH picture: an older view from behind. It shows how the parts at the back look, but it is drawn too squat. Take its parts, not its proportions.\nFIFTH picture: the reference sheet of the woman who carries it, only for colours and line.\n\nFrom bottom to top, seen from behind:\n1. The round dark drum with its purple ring, seen flat from behind, hanging below the body, clearly free of the body for most of its height, as in the first picture.\n2. The body: a tall purple eight-sided back plate with dark edges, in the middle of it the dark round coupling and in front of that the lower purple bracket of the rear grip.\n3. From this bracket the dark brown ribbed grip rises straight up in the middle, and it ends in a purple square head. This head is the HIGHEST point of the whole cannon: it stands clearly ABOVE the brown bar of the carry handle, as in the second and third picture.\n4. Behind it, further away, the carry handle: two grey side arms and a brown bar across, partly covered by the grip.\n5. On the right side of the picture, and only there, the thin glowing violet cable hangs out in a small loop.\n\nDrawn by the same hand as the other pictures: clean black ink outline, flat steps of colour, soft violet glow only at the cable."
+}
