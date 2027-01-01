@@ -68,7 +68,7 @@ static func cell(x:float,y:float,w:float,h:float)->Color: return Color((x+2)/204
 static func sheet_of()->Texture2D:
  if Siege.venom==1: return preload("res://stage/hive_crimson.png")
  if Siege.venom==2: return load("res://stage/hive_violet.png")
- return load("res://stage/hive_toon.png") if Siege.cel else preload("res://stage/hive.png")
+ return load("res://stage/hive_toon.png") if Siege.cel else load("res://stage/hive.png")
 # The mark stays red as long as the spot is deadly.
 func still(at:Vector3,wide:float,left:float):
  if Siege.venom>0: siege.mark(at,wide,wide*.8,Color(-1,1,1,1),Color(Siege.RED,smoothstep(0,.10,left)))
