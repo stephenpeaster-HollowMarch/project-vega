@@ -1519,6 +1519,7 @@ var rising:Dictionary={} # place: when he set out
 const CATCH_UP:=.85
 # After CONTINUE they come from further back, out of the edge of the picture and not out of nothing.
 const COMES:=1.25
+const LANDS:=.08 # he is there and sets his last foot down
 const FAR:=13.0
 const STRIDE:=6.4 # metres he covers with two long steps: his legs go as fast as he does, slow enough to be seen
 var squad_seen:=-1
@@ -1720,13 +1721,13 @@ func sync_allies(b:Battle,formation,t:float):
   elif rising.has(i):
    var run:float=clampf((t+lingered-rising[i])/(COMES if getting_up else CATCH_UP),0,1)
    here=float(t+lingered>=rising[i])
-   hurried=1-smoothstep(.94 if getting_up else .8,1,run)
+   hurried=float(run<1) if getting_up else 1-smoothstep(.8,1,run) # after CONTINUE he runs to his very place: standing for a picture and then one foot up again was a stumble
    var left:float=(FAR*(1-run*(1.6-.6*run)) if getting_up else 9.5*(1-run*(2-run)))
    pos.z+=left
    # They give her and her cannon room while they pass, and close up at the end.
    if getting_up and absf(pos.x-hero_x)<3.4: pos.x+=signf(pos.x-hero_x)*1.05*(1-smoothstep(.55,1.0,run))
    paced=-left/STRIDE
-   if run>=1: rising.erase(i)
+   if run>=1 and (not getting_up or t+lingered-rising[i]>=COMES+LANDS): rising.erase(i)
   elif makes_room.has(i):
    var walk:float=clampf((t-makes_room[i][0])/ROOM,0,1)
    hurried=sin(PI*walk)
@@ -1739,6 +1740,7 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+7]=pos.y
   packed[base+11]=pos.z
   packed[base+12]=maxf(formation.jogging[rank],maxf(hurry[i],hurried))
+  if getting_up and rising.has(i) and t+lingered-rising[i]>=COMES: packed[base+12]=-1.0
   packed[base+13]=fposmod(formation.stride[rank]+(maxf(hurry[i],hurried)*(t+lingered)*1.7 if paced==0 else paced)+i*.37+(t+lingered)*.035*sin(i*7.31),1.0)
   packed[base+14]=i+64*int(heavies.kinds.get(i,0))
   # Allies may crowd the commander. Anyone in front of her turns see-through.
@@ -2669,7 +2671,7 @@ var lingered:=0.0
 # pace and are exactly where they were when the battle goes on. Nobody runs on the spot, nobody is a statue.
 var held_back:=0.0
 var rejoiced:=-1.0
-const REJOICE:=1.91 # the last step, three pumps, and the rifle to the shoulder; when the battle goes on, everybody aims again
+const REJOICE:=1.83 # three pumps, and the rifle to the shoulder; when the battle goes on, everybody aims again
 var eager:=false # they run in to cheer: whoever is there already has his arm half up and does not aim first
 func rejoice():
  rejoiced=lingered+squad_time

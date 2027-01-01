@@ -624,7 +624,7 @@ var up_for:=-1.0
 const LIES:=.55
 # Her help comes running while she gets up, and as soon as she stands all of them cheer, before the battle goes on (191).
 const THERE:=.10
-const CHEERS:=1.98
+const CHEERS:=1.90
 func gets_up()->float: return (battlefield.film if b.hero==Battle.Hero.VEGA else battlefield.nyx_film).up_time()
 func rising_at(seconds:float)->float:
  var film=battlefield.film if b.hero==Battle.Hero.VEGA else battlefield.nyx_film
@@ -644,7 +644,7 @@ func get_up():
   battlefield.eager=true
   battlefield.held_back=Battle.MARCH_SPEED*(LIES+gets_up()+CHEERS)
   var many:int=mini(b.recruits,battlefield.ALLIES_SHOWN)
-  for i in many: battlefield.rising[i]=b.time+battlefield.lingered+LIES+gets_up()+THERE-battlefield.COMES-.10*(1-i/float(many)) # the last one is there when she stands
+  for i in many: battlefield.rising[i]=b.time+battlefield.lingered+LIES+gets_up()+THERE-battlefield.LANDS-battlefield.COMES-.10*(1-i/float(many)) # the last one is there when she stands
   battlefield.squad_seen=b.recruits
   battlefield.fallen.clear()
   battlefield.wrecks.settle()

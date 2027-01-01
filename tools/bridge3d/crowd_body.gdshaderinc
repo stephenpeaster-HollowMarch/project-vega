@@ -7,7 +7,7 @@ uniform float newest;
 uniform bool friendly;
 // A boss is down: half of them pump a fist, the others clap.
 uniform sampler2D party : source_color, filter_linear_mipmap, repeat_disable;
-const float LIFT = 0.10, BRAKES = 0.08, PUMPS = 1.44, TAKES = 0.30; // seconds
+const float LIFT = 0.10, PUMPS = 1.44, TAKES = 0.30; // seconds
 uniform float glee = -1.0;
 uniform float glee_end;
 uniform vec2 lead; // where she stands, and how far her cannon reaches to her right
@@ -52,16 +52,11 @@ void vertex() {
  float big = 1.0;
  if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) {
   if (glee_end < 3.0) {
-   // She is back on her feet (Stephen, January 1, 191): out of the run comes his last step with one foot in the air,
-   // then one movement of 24 drawings. He stands, pumps his
+   // She is back on her feet (Stephen, January 1, 191): out of the run and his last step into one movement of 24 drawings. He stands, pumps his
    // rifle and his fist three times with his whole body, stands again and takes the rifle to his shoulder, five drawings more.
    float since = max(glee - seed * 0.07, 0.0);
-   joy = step(since, BRAKES + PUMPS + TAKES);
-   if (joy > 0.5 && since < BRAKES) {
-    row = 2.0;
-    frame = 2.0;
-   } else if (joy > 0.5) {
-    since -= BRAKES;
+   joy = step(since, PUMPS + TAKES);
+   if (joy > 0.5) {
     float drawing = min(floor(since / PUMPS * 24.0), 23.0);
     // Close to the right of Nyx the high fist would go behind her cannon: he repeats the first pump, his fist stays beside his helmet.
     float beside = MODEL_MATRIX[3].x - lead.x;
@@ -85,6 +80,12 @@ void vertex() {
     frame = halfway ? way : floor(fract((since - LIFT) * beat) * 8.0);
    }
   }
+ }
+ if (friendly && sort_of < 0.5 && INSTANCE_CUSTOM.x < -0.5) { // he has just arrived: his last step, one foot still in the air (bridge.gd, LANDS)
+  joy = 1.0;
+  big = 1.0;
+  row = 2.0;
+  frame = 2.0;
  }
  if (friendly && joy < 0.5) UV = vec2((UV.x + frame) / 8.0, (UV.y + row + 2.0 * sort_of) / 6.0);
  else UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) / 6.0 : UV.y);
