@@ -3,7 +3,7 @@
  "purpose": "drawing for the game",
  "his_yes": "After you get back up from the game over, all the troops should do a cheer using the same cheer sound effect from the end of level 1. (January 1)",
  "method": "one arm of the finished half-raised pose moves on, the rifle is taken from that same picture, model replicate:google/nano-banana-3",
- "tries": 0,
+ "tries": 1,
  "subjects": [
   {
    "who": "soldier",

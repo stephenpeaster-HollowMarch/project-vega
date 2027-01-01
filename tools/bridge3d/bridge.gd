@@ -1787,7 +1787,7 @@ func interlock(on:bool):
 # and every body as deep as its feet: the glass colours whoever it has passed, whole, and
 # nobody who still stands in front of it (Stephen, December 31, 169).
 const HERO_SHARED:=["sheet","rect","box","sway","plait","plait_at","bend"]
-const SQUAD_SHARED:=["sheet","party","friendly","clock","recoil","glee","glee_end"]
+const SQUAD_SHARED:=["sheet","party","friendly","clock","recoil","glee","glee_end","lead_x"]
 var rows:MultiMeshInstance3D
 var rows_ink:ShaderMaterial
 func stand_apart(on:bool):
@@ -1939,6 +1939,11 @@ func aim_of(b:Battle)->Dictionary:
     var age:float=(cycle.beat-shot.fired)/60.0
     if age>=0 and age<.5: out.kick[0 if shot.side<0 else 1]=smoothstep(0,.05,age)*(1-smoothstep(.08,.5,age))
  return out
+
+# While she gets up he waits for her: he looks from side to side, breathes and weighs his cannons.
+func idle_aim()->Dictionary:
+ var u:=waited*TAU
+ return {"yaw":.30*sin(u*1.5)*stands,"bow":(.07+.05*sin(u*4))*stands,"lift":[(.16+.10*sin(u*3))*stands,(.16+.10*sin(u*3+1.9))*stands],"kick":[0.0,0.0]}
 
 # Down on one knee while the missiles are up, and back on his feet after.
 func kneel(b:Battle)->float:
@@ -2313,7 +2318,7 @@ func pose_boss(b:Battle):
   return
  boss_reach=.62*size*BOSS_HEIGHT*pixels(anchor)
  boss_row=anchor
- titan.pose(paces,boss_drive[0],boss_drive[1],boss_drive[2],boss_drive[3],kneel(b),aim_of(b) if lift<=0 else {"yaw":0.0,"bow":-.22*lift,"lift":[1.25*lift,1.25*lift],"kick":[0.0,0.0]})
+ titan.pose(paces,boss_drive[0],boss_drive[1],boss_drive[2],boss_drive[3],kneel(b),idle_aim() if stands>0 else aim_of(b) if lift<=0 else {"yaw":0.0,"bow":-.22*lift,"lift":[1.25*lift,1.25*lift],"kick":[0.0,0.0]})
  if gate: titan.emerge(gate.stoop,gate.light)
  # Track the visor until the chest clears the deck.
  boss_focus=on_glass(titan.place_of("Head") if rise<.5 else titan.chest())
@@ -2706,6 +2711,7 @@ func sync(b:Battle,x:float,formation):
  support.set_shader_parameter("glee",proud if proud>=0 and (after==2 or proud<GLEE) else joy)
  support.set_shader_parameter("glee_end",1e6 if after==2 else REJOICE if joy>=0 else GLEE)
  support.set_shader_parameter("surge",surge)
+ support.set_shader_parameter("lead_x",hero.position.x)
  var climbing:=clampf(absf(row-row_was)*.6,0,1)
  row_was=row
  for each in [film,nyx_film]:

@@ -7,7 +7,8 @@ uniform float newest;
 uniform bool friendly;
 // A boss is down: half of them pump a fist, the others clap.
 uniform sampler2D party : source_color, filter_linear_mipmap, repeat_disable;
-const float LIFT = 0.10, READY = 0.07, TAKES = 0.13; // arms on their way; the short cheer begins and ends with his rifle in both hands
+const float LIFT = 0.10, READY = 0.07, TAKES = 0.13, BEAT = 0.39, CALLS = 3.0;
+uniform float lead_x; // where she stands
 uniform float glee = -1.0;
 uniform float glee_end;
 varying flat float joy;
@@ -48,27 +49,41 @@ void vertex() {
  // Running or firing, nothing in between: with half a value the picture slid through its frame and cut him in two.
  float row = friendly ? step(0.5, INSTANCE_CUSTOM.x) : 0.0;
  joy = 0.0;
+ float stretch = 1.0;
  if (friendly && sort_of < 0.5 && glee >= 0.0 && INSTANCE_CUSTOM.x < 0.5) {
-  // He starts with his arms down and stops with his arms down, after whole rounds, each at his own pace.
-  float way = step(0.5, fract(seed * 7.3));
-  bool brief = glee_end < 3.0;
-  float beat = brief ? 1.7 : mix(1.75, 2.1, way) * (0.86 + 0.28 * fract(seed * 3.1)); // a short cheer they give together
-  float since = glee - seed * 0.07;
-  if (brief) since = max(since, 0.0) - READY; // it begins out of the run
-  // A moment for the arms to come up, whole rounds of cheering, a moment for them to come down.
-  float rounds = max(1.0, floor((glee_end - seed * 0.07 - 2.0 * LIFT - (brief ? READY + TAKES : 0.0)) * beat)) / beat;
-  joy = brief ? step(since, rounds + 2.0 * LIFT + TAKES) : step(0.0, since) * step(since, rounds + 2.0 * LIFT);
-  if (joy > 0.5) {
-   bool armed = since < 0.0 || since > rounds + 2.0 * LIFT;
-   bool halfway = since < LIFT || since > rounds + LIFT;
-   row = halfway ? 2.0 : way;
-   frame = armed ? 2.0 : halfway ? way : floor(fract((since - LIFT) * beat) * 8.0);
+  if (glee_end < 3.0) {
+   // She is back on her feet (Stephen, January 1, 191): out of the run he stands with his rifle at his side, thrusts it up
+   // three times, and has it at his side again before he aims. To her right they raise the rifle, to her left the fist:
+   // always the outer arm, so no hand goes behind her.
+   float since = max(glee - seed * 0.07, 0.0) - READY;
+   float over = CALLS * BEAT + LIFT;
+   joy = step(since, over + LIFT + TAKES);
+   if (joy > 0.5) {
+    float which = MODEL_MATRIX[3].x > lead_x ? 3.0 : 5.0;
+    bool up = since > LIFT && since < over && fract((since - LIFT) / BEAT) < 0.58;
+    row = 2.0;
+    frame = since < 0.0 || since > over + LIFT ? 2.0 : up ? which + 1.0 : which;
+    stretch = up ? 1.025 : since > LIFT && since < over ? 0.985 : 1.0;
+   }
+  } else {
+   // He starts with his arms down and stops with his arms down, after whole rounds, each at his own pace.
+   float way = step(0.5, fract(seed * 7.3));
+   float beat = mix(1.75, 2.1, way) * (0.86 + 0.28 * fract(seed * 3.1));
+   float since = glee - seed * 0.07;
+   // A moment for the arms to come up, whole rounds of cheering, a moment for them to come down.
+   float rounds = max(1.0, floor((glee_end - seed * 0.07 - 2.0 * LIFT) * beat)) / beat;
+   joy = step(0.0, since) * step(since, rounds + 2.0 * LIFT);
+   if (joy > 0.5) {
+    bool halfway = since < LIFT || since > rounds + LIFT;
+    row = halfway ? 2.0 : way;
+    frame = halfway ? way : floor(fract((since - LIFT) * beat) * 8.0);
+   }
   }
  }
  if (friendly && joy < 0.5) UV = vec2((UV.x + frame) / 8.0, (UV.y + row + 2.0 * sort_of) / 6.0);
  else UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) / 3.0 : UV.y);
  // Face the camera's fixed pitch. The sheets keep 9.4% below the soles.
- float h = VERTEX.y - 0.094;
+ float h = (VERTEX.y - 0.094) * stretch; // from the soles up, they stay where they are
  shade = UV2.x;
  rise = h;
  if (friendly) h -= recoil * 0.012 * (1.0 - row) * (1.0 - joy);
