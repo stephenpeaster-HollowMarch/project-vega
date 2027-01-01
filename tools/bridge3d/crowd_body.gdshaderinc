@@ -7,6 +7,7 @@ uniform float newest;
 uniform bool friendly;
 // A boss is down: half of them pump a fist, the others clap.
 uniform sampler2D party : source_color, filter_linear_mipmap, repeat_disable;
+const float LIFT = 0.10;
 uniform float glee = -1.0;
 uniform float glee_end;
 varying flat float joy;
@@ -52,14 +53,17 @@ void vertex() {
   float way = step(0.5, fract(seed * 7.3));
   float beat = mix(1.75, 2.1, way) * (0.86 + 0.28 * fract(seed * 3.1));
   float since = glee - seed * 0.07;
-  joy = step(0.0, since) * step(since * beat, max(1.0, floor((glee_end - seed * 0.07) * beat)));
+  // A moment for the arms to come up, whole rounds of cheering, a moment for them to come down.
+  float rounds = max(1.0, floor((glee_end - seed * 0.07 - 2.0 * LIFT) * beat)) / beat;
+  joy = step(0.0, since) * step(since, rounds + 2.0 * LIFT);
   if (joy > 0.5) {
-   row = way;
-   frame = floor(fract(since * beat) * 8.0);
+   bool halfway = since < LIFT || since > rounds + LIFT;
+   row = halfway ? 2.0 : way;
+   frame = halfway ? way : floor(fract((since - LIFT) * beat) * 8.0);
   }
  }
  if (friendly && joy < 0.5) UV = vec2((UV.x + frame) / 8.0, (UV.y + row + 2.0 * sort_of) / 6.0);
- else UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) * 0.5 : UV.y);
+ else UV = vec2((UV.x + frame) / 8.0, friendly ? (UV.y + row) / 3.0 : UV.y);
  // Face the camera's fixed pitch. The sheets keep 9.4% below the soles.
  float h = VERTEX.y - 0.094;
  shade = UV2.x;

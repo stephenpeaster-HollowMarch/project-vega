@@ -1717,6 +1717,8 @@ func sync_allies(b:Battle,formation,t:float):
    hurried=1-smoothstep(.94 if getting_up else .8,1,run)
    var left:float=(FAR*(1-run*(1.6-.6*run)) if getting_up else 9.5*(1-run*(2-run)))
    pos.z+=left
+   # They give her and her cannon room while they pass, and close up at the end.
+   if getting_up and absf(pos.x-hero_x)<3.4: pos.x+=signf(pos.x-hero_x)*1.05*(1-smoothstep(.55,1.0,run))
    paced=-left/STRIDE
    if run>=1: rising.erase(i)
   elif makes_room.has(i):
@@ -2677,7 +2679,7 @@ func sync(b:Battle,x:float,formation):
  if alive: wake_world()
  if alive and woken>WORLD.size(): breathe(t+idle)
  else: surf.set_shader_parameter("clock",t)
- march.set_shader_parameter("clock",t)
+ march.set_shader_parameter("clock",t+lingered*.7) # they tread on the spot while the battle waits, nobody is a statue
  support.set_shader_parameter("clock",t+lingered)
  support.set_shader_parameter("recoil",kick)
  var joy:=t+lingered-rejoiced if rejoiced>=0 else -1.0

@@ -354,10 +354,10 @@ const UP:=[[33,.20],[31,.12],[30,.13],[29,.14],[24,.12],[14,.30],[12,.14],[10,.1
 const UP_TIME:=1.64
 # Vega has her own drawings for it: up on her forearm, one knee, she takes the cannon, stands up and swings it
 # onto her shoulder. How long each drawing stays, in sixtieths of a second. The first one is her lying there.
-const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,3,3,3,5,8,4,3,3,3,3,4,4,3,4,4,4,7,3,3,3,3,3,3,3,3,3,7,4,5]
+const RISE:=[4,4,4,4,4,5,6,4,3,3,3,3,4,3,3,3,5,8,4,3,3,3,3,4,4,3,4,4,4,7,3,3,3,3,3,3,3,3,3,3,7,4,5]
 const STANDS:=18 # from this drawing on both boots or one of them carry her
 # Nyx: a breath on her knees, she leans over and takes her cannon by the handle, one boot, a step, up, and the barrel snaps round.
-const NYX_RISE:=[10,8,5,5,6,7,5,4,6,8,5,4,4,4,4,4,4,4,4,4,4,4,5,4,6]
+const NYX_RISE:=[10,8,5,5,6,7,5,4,6,8,5,4,4,4,4,4,4,4,4,4,4,6,5,5,5]
 const NYX_STANDS:=13
 func rises()->Array: return RISE if who=="vega" else NYX_RISE
 func up_time()->float:
@@ -374,7 +374,7 @@ func rise(now:float)->bool:
   if t>=long[i]:
    t-=long[i]
    continue
-  paint.set_shader_parameter("lain",.45*(1-smoothstep(18,21.5,i+t/long[i])) if who=="vega" else .16*(1-smoothstep(11,14,i+t/long[i]))) # Nyx kneels: her cannon lies a little further back than her boots
+  paint.set_shader_parameter("lain",.45*(1-smoothstep(18,21.5,i+t/long[i])) if who=="vega" else .30*(1-smoothstep(11,14,i+t/long[i]))) # Nyx kneels: her cannon lies a little further back than her boots
   if i==0:
    lay("up",up_cuts,up_cuts.up[0])
    paint.set_shader_parameter("pure",1.0)
@@ -393,7 +393,7 @@ func rise(now:float)->bool:
   var to:=(here+before)*.5
   to=to.lerp(here,u*2) if u<.5 else here.lerp((here+after)*.5,u*2-1)
   var carried:=i>=(STANDS if who=="vega" else NYX_STANDS) # as long as she lies and kneels she only grows
-  paint.set_shader_parameter("sway",Vector2(clampf((to.x-here.x)/here.y,-.05,.05) if carried else 0.0,clampf(to.y/here.y,.955,1.045)))
+  paint.set_shader_parameter("sway",Vector2(clampf((to.x-here.x)/here.y,-.05,.05) if carried else 0.0,clampf(to.y/here.y,.955,1.045) if carried else 1.0)) # and what lies on the road lies still
   return true
  return stand(now,0)
 func up_frame(seconds:float)->float:
