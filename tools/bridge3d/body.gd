@@ -1,7 +1,7 @@
 extends "res://stage/puppet.gd"
 # Boss 1 in the sword fight as a solid body (Stephen, January 1, 185: "stiff", "does not appear like a professionally
 # animated and smooth attack"). The surface is painted from his sheet, every attack moves the whole of him. How it was
-# made: docs/animation-method.md. Off (Sword.solid) until he has said yes.
+# made: docs/animation-method.md. Off (SOLID_ON in main.gd) until he has said yes.
 # Everything is set in his own space: x to picture right, y up, z toward the player. Lengths are in legs. Angles in
 # degrees, turning to picture right is plus.
 var model:Node3D
@@ -181,12 +181,21 @@ func _init(where:Node3D,height:float,skin:Material):
  rim.set_shader_parameter("ink",Color(.42,.05,.02))
  rim.set_shader_parameter("wide",2.0)
  hot.next_pass=rim
+ var before:ShaderMaterial=rim
+ for step in [[8.0,Color(1,.50,.14,.40)],[17.0,Color(1,.34,.08,.20)]]:
+  var halo:=ShaderMaterial.new()
+  halo.shader=preload("res://stage/body_halo.gdshader")
+  halo.set_shader_parameter("wide",step[0])
+  halo.set_shader_parameter("tone",step[1])
+  before.next_pass=halo
+  before=halo
  blade.material_override=hot
  where.add_child(blade)
  unit=height/box.size.y
  sleeve=part("sleeve",skin)
  clamp_ring=part("clamp",skin)
  collar=part("collar",skin)
+ if skin is ShaderMaterial: make_arcs()
  streak=MeshInstance3D.new()
  streak.mesh=ImmediateMesh.new()
  var glow:=ShaderMaterial.new()
@@ -247,6 +256,62 @@ func draw_trail(now_is:float):
     mesh.surface_set_color(tone)
     mesh.surface_add_vertex(v)
  mesh.surface_end()
+
+# LIGHTNING on the torn arm, as on his sheet: three arcs at most, each lives for a fifth of a second and then jumps elsewhere.
+var arcs:=MultiMesh.new()
+func make_arcs():
+ var quad:=QuadMesh.new()
+ var paint:=ShaderMaterial.new()
+ paint.shader=preload("res://stage/body_arc.gdshader")
+ paint.set_shader_parameter("sheet",preload("res://stage/surge.png"))
+ quad.material=paint
+ arcs.transform_format=MultiMesh.TRANSFORM_3D
+ arcs.use_custom_data=true
+ arcs.mesh=quad
+ arcs.instance_count=4
+ arcs.visible_instance_count=0
+ var node:=MultiMeshInstance3D.new()
+ node.multimesh=arcs
+ node.top_level=true
+ node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ node.custom_aabb=AABB(Vector3(-60,-5,-260),Vector3(120,60,300))
+ parent.add_child(node)
+const EVERY:=.24
+func spark(t:float):
+ var n:=0
+ var eye:=parent.get_viewport().get_camera_3d()
+ if eye:
+  var carry:=parent.global_transform*on_bone("RightForeArm")
+  var along:=(carry.basis*RIGHT_AXIS).normalized()
+  var size:=unit*parent.scale.x
+  var root:Vector3=carry*RIGHT_END
+  var look:=(eye.global_position-root).normalized()
+  var side:=along.cross(look).normalized()
+  for k in 4:
+   var own:=t+k*.071
+   var turn:=floorf(own/EVERY)
+   var chance:=fposmod(sin(turn*12.9+k*78.2)*43758.5,1.0)
+   if chance<.42: continue
+   var stage:=int(fposmod(own,EVERY)/EVERY*4)
+   var from_side:=-1.0 if fposmod(chance*17,1.0)<.5 else 1.0
+   var low:=lerpf(-.14,.02,fposmod(chance*31,1.0))
+   var high:=low+lerpf(.09,.15,fposmod(chance*53,1.0))
+   var a:=root+(along*low+side*from_side*.072)*size+look*size*.07
+   var z:=root+(along*high+side*from_side*lerpf(.02,.10,fposmod(chance*71,1.0)))*size+look*size*.07
+   var way:=z-a
+   var wide:=way.length()/172.0*256.0
+   var across:=way.normalized()
+   var up:=look.cross(across).normalized()
+   if up.dot(side)*from_side<0: up=-up
+   arcs.set_instance_transform(n,Transform3D(Basis(across*wide,up*wide*.68,look),(a+z)*.5+up*wide*.68*80.0/256.0))
+   arcs.set_instance_custom_data(n,Color(stage*208/1088.0,int(chance*997)%4*208/1088.0,208/1088.0,208/1088.0))
+   n+=1
+ arcs.visible_instance_count=n
+
+# The blade as a line of light for everybody round him: [from, to] in the world.
+func blade_line()->Array:
+ var to_world:=parent.global_transform*blade.transform
+ return [to_world.origin,to_world*Vector3.UP]
 
 # IN THE FIGHT. The battle clock leads, like with the films: the blow falls in the picture in which the battle says so.
 const Battle=preload("res://src/battle.gd")
@@ -385,6 +450,7 @@ func show(b,at:Vector3,tall:float,sword,her:Vector3):
  skeleton.force_update_all_bone_transforms()
  if kind in ["sweep","chop"] and absf(frame-strikes)<15: draw_trail(b.time)
  else: (streak.mesh as ImmediateMesh).clear_surfaces()
+ spark(b.time)
  keep_behind(her+Vector3.UP*.9)
 func at_picture(frame:float,still:Dictionary)->Dictionary: return at_(keys,frame) if frame>=0 else still
 

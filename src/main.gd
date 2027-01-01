@@ -2,6 +2,7 @@ extends Node2D
 # The harder fight of boss 1 (168, 170, 174) waits for its new drawings: getting up from the
 # knee and the sword sweep are generated anew, never cut together (175). Then: true.
 const KEEN_ON:=true
+static var SOLID_ON:=OS.has_environment("SOLID") # boss 1 as a solid, painted body (185): off until Stephen has said yes
 const Records=preload("res://src/records.gd")
 # Only the playable scene writes records. Test and benchmark instances are in memory.
 @export var save_records:=false
@@ -210,6 +211,7 @@ func begin_run():
  b.elites=b.fierce
  b.showy=b.fierce
  b.keen=b.fierce and KEEN_ON
+ b.solid=b.keen and SOLID_ON
  b.fairer=b.fierce
  b.straight=b.fierce and ENDING
  b.patient=b.straight
@@ -822,6 +824,7 @@ func select(index: int):
  b.elites=b.fierce
  b.showy=b.fierce
  b.keen=b.fierce and KEEN_ON
+ b.solid=b.keen and SOLID_ON
  b.fairer=b.fierce
  b.straight=b.fierce and ENDING
  b.patient=b.straight

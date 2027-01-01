@@ -47,8 +47,8 @@ var glance:=0.0 # 0 the camera is with her, 1 halfway to the lane he strikes
 const LUNGE:=.7
 # HE HAS A SOLID BODY once his shield is broken (Stephen, January 1, 185): stands, walks, sweeps, chops and charges are
 # no films any more but the whole of him in movement (body.gd). Rising, the breaking shield and the kneel stay films.
-# OFF until he has seen it and said yes.
-static var solid:=OS.has_environment("SOLID")
+# The battle carries the switch (b.solid), so old recordings look as they did. OFF until he has seen it and said yes.
+var solid:=false
 const BODY:=["waitc","chopc","sweepc","chargec"]
 const LONG_RUSH:=.52 # his charge is a run now, not a shove
 var body:RefCounted
@@ -159,6 +159,12 @@ func make_body():
  body=preload("res://stage/body.gd").new(place,parent.BOSS_HEIGHT,preload("res://stage/body.gd").painted("res://stage/body_skin.jpg"))
  body.hide()
 
+# His blade lights the road, the squad and her.
+func blade_light(_b,_spot):
+ if not body or not body.visible(): return
+ var line:Array=body.blade_line()
+ parent.siege.shine(line[0],line[1],tall_now*.42,.62,Color(1,.50,.18))
+
 func drop():
  if body: body.hide()
  quad.hide()
@@ -267,6 +273,7 @@ func plain_choice(b)->Array:
 # How far he leaves his place, and to which side.
 func step(b):
  var cycle=b.special
+ solid=b.solid
  bare=b.warded and b.ward==Battle.Ward.BROKEN
  forward=0
  hop=0

@@ -204,6 +204,7 @@ func describe(game)->Dictionary:
   state.elites=b.elites
   state.showy=b.showy
   state.keen=b.keen
+  state.solid=b.solid
   state.straight=b.straight
   state.patient=b.patient
   state.fairer=b.fairer

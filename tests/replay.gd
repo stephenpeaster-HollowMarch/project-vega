@@ -40,6 +40,7 @@ func _init():
   b.elites=record.state.get("elites",false)
   b.showy=record.state.get("showy",false)
   b.keen=record.state.get("keen",false)
+  b.solid=record.state.get("solid",false)
   b.straight=record.state.get("straight",false)
   b.patient=record.state.get("patient",false)
   b.fairer=record.state.get("fairer",false)

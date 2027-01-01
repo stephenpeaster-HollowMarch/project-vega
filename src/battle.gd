@@ -276,7 +276,8 @@ var plan:=[]
 var drill:=0
 var blows:=0
 # When the sweep of his sword begins to mow, and how long it takes to the other side.
-func mows()->Vector2: return Vector2(0,.29) if keen else Vector2(.05,.42)
+var solid:=false # his body is solid once the shield is broken (185): the blade is across in a blink
+func mows()->Vector2: return Vector2(0,.10) if solid and ward==Ward.BROKEN else Vector2(0,.29) if keen else Vector2(.05,.42)
 func beaten_back()->bool: return keen and ward==Ward.BROKEN and time-ward_at<KNEELS
 func dueling()->bool: return duels and aiming() and result=="" # her last life: down she goes, no film over it
 func tick_duel(dt:float):
