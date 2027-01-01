@@ -10,6 +10,7 @@ uniform sampler2D party : source_color, filter_linear_mipmap, repeat_disable;
 const float LIFT = 0.10, PUMPS = 1.5, TAKES = 0.10; // seconds
 uniform float glee = -1.0;
 uniform float glee_end;
+uniform vec2 lead; // where she stands, and how far her cannon reaches to her right
 varying flat float joy;
 uniform float recoil;
 // The second wave marches in the Queen's colors.
@@ -57,6 +58,9 @@ void vertex() {
    joy = step(since, PUMPS + TAKES);
    if (joy > 0.5) {
     float drawing = min(floor(since / PUMPS * 24.0), 23.0);
+    // Close to the right of Nyx the high fist would go behind her cannon: he repeats the first pump, his fist stays beside his helmet.
+    float beside = MODEL_MATRIX[3].x - lead.x;
+    if (beside > 0.0 && beside < lead.y) drawing = drawing < 7.0 ? drawing : drawing < 19.0 ? 1.0 + mod(drawing - 1.0, 6.0) : min(drawing + 2.0, 23.0);
     bool armed = since > PUMPS;
     row = armed ? 2.0 : 3.0 + floor(drawing / 8.0);
     frame = armed ? 3.0 : mod(drawing, 8.0);
