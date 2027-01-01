@@ -40,8 +40,8 @@ def mist(): # 20 of the 120 drawings, white on black, the game fades from one to
         cells.append(cv2.resize(x,(480,120),interpolation=cv2.INTER_AREA))
     o=np.vstack([np.hstack(cells[r*4:r*4+4]) for r in range(5)]); cv2.imwrite(O+'world_mist.png',o.clip(0,255).astype(np.uint8)); print('mist',o.shape)
 # Two strips of sky that go round: the far clouds above, the near ones below. Each cloud is one finished drawing, only its place is chosen here.
-FAR=[(3,.02,.30,.62),(4,.20,.17,.50),(5,.36,.22,.70),(2,.52,.34,.55),(4,.72,.15,.80),(5,.86,.20,.58)]
-NEAR=[(0,.04,.34,.98),(5,.27,.13,.60),(1,.44,.32,.94),(3,.70,.28,1.0),(4,.93,.14,.72)]
+FAR=[(3,.01,.40,.66),(5,.27,.26,.50),(2,.43,.46,.74),(4,.70,.24,.46),(5,.84,.30,.66)]
+NEAR=[(0,.03,.52,1.0),(4,.33,.22,.70),(1,.47,.50,1.0),(5,.76,.20,.60),(3,.80,.44,1.0)]
 def strips():
     c=cv2.imread(O+'world_clouds.png',-1).astype(np.float32); H=440; L=2048; out=[]
     for row in (FAR,NEAR):

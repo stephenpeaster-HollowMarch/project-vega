@@ -216,7 +216,8 @@ func shells(b:Battle,scene,t:float):
      var was:=from.lerp(to,back)+Vector3.UP*high*4*back*(1-back)
      scene.siege.puff(was,.55+.13*n,.10+n*.12,shell[0]*3.1+n*.37)
     flat(at,1.25-.25*sin(PI*u),turn,3)
-    if age<.16: flat(from+Vector3.UP*.45+LENS*.2,1.5*(1-age/.16)+.3,shell[0]*9,1,1-age/.16)
+    # The tube spits fire, warm, not the cold light of the lasers.
+    if age<.14: scene.siege.stand(from+Vector3.UP*.55+LENS*.2,2.6*(1-age/.14)+.6,2.6*(1-age/.14)+.6,0,Color(-1,3,0,0),Color(1,.78,.42,1-age/.14))
     if age<.45: scene.siege.puff(from+Vector3.UP*(.5+age*2.2),1.1+age*2.4,age/.45,shell[0]*3.1)
   elif not burst_for.has(shell[0]):
    burst_for[shell[0]]=true
