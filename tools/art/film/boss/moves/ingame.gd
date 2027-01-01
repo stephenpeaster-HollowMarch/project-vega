@@ -1,0 +1,69 @@
+extends SceneTree
+# One sweep of boss 1 in the running game. args: old | gray | skin
+const Game=preload("res://src/main.gd")
+const Moves=preload("res://tests/moves.gd")
+func _init(): call_deferred("run")
+const BLOW:=46.5 # the picture of the movement in which the blade reaches the first soldiers
+var him
+var g
+var keys:=Moves.sweep()
+var blow:=-1.0
+func put():
+ # Right before the picture is drawn: the drawn film is put away, the moving body stands in its place.
+ if him==null or g.battlefield==null: return
+ var f=g.battlefield
+ f.sword.quad.visible=false
+ f.sword.edge.visible=false
+ him.parent.position=f.boss.position-Vector3(f.sword.aside*.75+.18,0,0)
+ him.parent.scale=f.boss.scale
+ var frame:=0.0
+ if blow>=0: frame=BLOW+(g.b.time-blow)*60
+ # A longer warning is a longer stillness, not a slower movement.
+ if frame<0: frame=0
+ him.show_at(keys,clampf(frame,0,Moves.length(keys)))
+func run():
+ seed(5)
+ var mode:String=OS.get_cmdline_user_args()[0]
+ var out:=OS.get_environment("OUT")+"m3_"+mode; DirAccess.make_dir_recursive_absolute(out)
+ g=Game.new(); g.save_records=false; root.add_child(g); await process_frame
+ g.touch_seen=true; g.menu.hide(); g.select(0); g.lesson.done=true; g.choose_level(1)
+ for i in 6: await process_frame
+ RenderingServer.render_loop_enabled=false # needs --fixed-fps, no GPU particles
+ g.dev_choice("sword",0)
+ var b=g.b
+ var shot:=0
+ var from:=-1
+ var x:=270.0
+ var seen:=-1
+ for i in 9000:
+  b=g.b
+  b.health=5
+  if i==0: b.recruits=170
+  if b.boss>0: b.boss=maxf(b.boss,b.boss_max*.7)
+  b.boss_locked=true
+  var c=b.special
+  if b.dueling():
+   for k in b.duel.hits.size(): if b.duel.is_open(k): b.mark(b.PLACES+k)
+  if c and b.special_on and c.phase==0 and c.kind=="sweep" and c.serial!=seen and b.ward==b.Ward.BROKEN and from<0:
+   seen=c.serial; from=i
+   blow=b.time+c.ticks_left/60.0
+   print("sweep at ",snappedf(b.time,.01)," blow in ",c.ticks_left," pictures")
+   if mode!="old":
+    var spot:=Node3D.new(); g.battlefield.add_child(spot)
+    var skin:Material=null
+    if mode=="gray":
+     skin=StandardMaterial3D.new(); skin.albedo_color=Color(.42,.42,.48); skin.diffuse_mode=BaseMaterial3D.DIFFUSE_TOON; skin.specular_mode=BaseMaterial3D.SPECULAR_DISABLED
+    else: skin=g.battlefield.titan.hull
+    him=Moves.new(spot,g.battlefield.BOSS_HEIGHT,skin)
+    RenderingServer.frame_pre_draw.connect(put)
+  if c and b.special_on and not c.zones.is_empty():
+   var here:=Vector2(b.stand(),b.stand_y)
+   if c.phase==0 or c.kind=="laser":
+    var way:Vector2=c.refuge(here); x=move_toward(x,way.x,30); if i%2==0: g.steer(Vector2(way.x,way.y),true)
+    g.formation.goal_row=way.y
+  elif i%3==0: g.steer(Vector2(200,731),true); g.formation.goal_row=731
+  RenderingServer.render_loop_enabled=from>=0
+  await process_frame
+  if from>=0: root.get_texture().get_image().save_jpg("%s/%03d.jpg"%[out,shot],.9); shot+=1
+  if shot>=150: break
+ print("done ",mode," shots ",shot); quit()

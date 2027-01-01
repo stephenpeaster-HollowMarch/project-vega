@@ -33,3 +33,15 @@ Improving an animation means the same pose and the same motion, drawn better. A 
 - Redraw: POST /api/image-generation/img2img with `replicate:google/nano-banana-3`, imageUrls [master, pose, finished drawing], transparentBackground true, outputFormat png, async true. This gives a truly transparent picture, edit_image does not.
 - Finished pictures together: GET /api/image-generation/gallery?limit=100, with a name at the start of each prompt.
 - Keep every original with its prompt beside it. Ceiling before each job, ask him above $10.
+
+## Heavy attacks: movement first, pictures after (January 1, after Stephen's "stiff everything still looks")
+
+What went wrong with the first sweep of boss 1: twelve drawings, and in all of them legs, hips, chest and head were the same picture. Only the arm went round. All drawings lay where nothing happens, none in the blow. Playing it faster does not help.
+
+1. **Before one picture is ordered, the move exists as movement** on the 3D skeleton, in the running game, with the right timing (`tools/art/film/boss/moves`, costs nothing). Stephen judges the movement there, beside today's. If the plain version looks stiff, no painting will save it.
+2. **Key poses of a heavy blow,** each with an outline of its own (black outlines of two neighbours look alike: it is no key pose):
+   stance, sink (both knees, weight on one leg), wound up and HELD, **hips first while the blade is still back**, blade passes low in front of us, contact, over-swing past the balance, caught (sinks once more), push up, stance. The pose everybody forgets is hips first. It makes him heavy.
+3. **Order inside the movement:** hips, then chest, then arm, then blade. Head stays on the player, then follows last. The other arm swings against it. Feet stay planted until he steps, and the body moves over the foot that carries it.
+4. **Timing at 60 pictures a second:** sink 8, wind-up 11, still 20 or longer with a growing tremble, hips 4, blade across in about 6, contact frozen 7, over-swing 8, caught 10, back 30 to 40. Uneven on purpose: fast and lethal comes from the stillness before it. A longer warning makes the stillness longer, never the movement slower.
+5. **No more than about 60 degrees of blade** between two drawings, except inside the trail of light, which follows the true path of the blade.
+6. If a move is filmed after all: never one film from stance to stance. Key poses first, then film from pose to pose, so that the body HAS to change.

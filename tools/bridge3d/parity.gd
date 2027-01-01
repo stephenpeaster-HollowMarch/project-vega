@@ -410,7 +410,8 @@ func run():
  assert(scene.spine.transform==frozen and scene.muzzle(game.x,0)==frozen_tip)
  assert(scene.march.get_shader_parameter("clock")==saved.time)
  assert(scene.tread.get_shader_parameter("clock")==saved.time)
- assert(scene.surf.get_shader_parameter("clock")==saved.time)
+ # The old painting has a clock. The living world has none, its layers are set from the battle time.
+ assert(scene.surf==scene.world_ink or scene.surf.get_shader_parameter("clock")==saved.time)
  game.set_break(false)
  # The hidden skeleton moves twenty times a second, so give it four ticks.
  for i in 4: game._physics_process(1.0/60)
