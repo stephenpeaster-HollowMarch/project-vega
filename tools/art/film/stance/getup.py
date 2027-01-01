@@ -1,4 +1,4 @@
-# Her getting up after CONTINUE: thirty-seven drawings, one for each moment of the guide film,
+# Her getting up after CONTINUE: thirty-eight drawings, one for each moment of the guide film,
 # cut free and laid where the film has them. The film begins in the lying drawing of her fall
 # and ends in her stance. gu_place.py measured how large and where both are on the film.
 # Her left boot is set down in 47 and never moves again: every drawing is laid so that this boot stays on
@@ -13,13 +13,13 @@ BOOT={55:918,63:921,65:924,67:931,69:937,71:945,73:953,75:960,77:965,80:979,84:9
 def lie(n):
     k=min(1,max(0,(n-55)/(87-55))); high=797.3+(826-797.3)*k*k*(3-2*k); left=383.5 if n<80 else 380
     return high,left+.1598*high,float(np.interp(n,list(BOOT),list(BOOT.values())))+5*high/826
-NAMES=[17,19,21,23,25,33,37,39,41,43,45,47,49,55,63,65,67,69,71,73,75,77,80,84,87,89,91,93,95,97,99,101,103,106,109,112,116]
-SIZE={103:.98} # this one was drawn two hundredths too tall
+NAMES=[17,19,21,23,25,33,37,39,41,43,45,46.5,47,49,55,63,65,67,69,71,73,75,77,80,84,87,89,91,93,95,97,99,101,103,106,109,112,116]
+FILE=lambda n: A+(f'{n:03d}.jpg' if n==int(n) else f'{int(n*10):04d}.jpg') # 46.5: drawn between two
 def one(n):
-    im=cut(A+f'{n:03d}.jpg',apart=4000).copy(); high,mid,ground=lie(n)
+    im=cut(FILE(n),apart=4000).copy(); high,mid,ground=lie(n)
     c=im[...,:3].astype(int); hair=(im[...,3]>200)&(c.min(2)>165)&(c.max(2)-c.min(2)<40); w=np.median(im[hair][:,:3],0); im[...,:3]=np.clip(im[...,:3]*(np.array([219.,214.,214.])/w)**.8,0,255).astype('uint8')
     s=im[...,:3].astype(int); skin=(im[...,3]>200)&(s[...,0]>150)&(s[...,0]-s[...,2]>50)&(s[...,1]<150)&(s[...,1]>90); tone=np.median(s[skin],0)
-    small=TALL/high*SIZE.get(n,1); al=im[...,3]>0; idx=nd.distance_transform_edt(~al,return_distances=False,return_indices=True); rgb=im[...,:3][tuple(idx)]; z=round(im.shape[0]*small); small=z/im.shape[0]
+    small=TALL/high; al=im[...,3]>0; idx=nd.distance_transform_edt(~al,return_distances=False,return_indices=True); rgb=im[...,:3][tuple(idx)]; z=round(im.shape[0]*small); small=z/im.shape[0]
     rgb=np.asarray(Image.fromarray(rgb).resize((z,z),Image.LANCZOS)); a=np.asarray(Image.fromarray(im[...,3]).resize((z,z),Image.LANCZOS)); ys=np.nonzero((a>6).any(1))[0]; xs=np.nonzero((a>6).any(0))[0]; x0,x1,y0,y1=max(0,xs[0]-3),xs[-1]+4,max(0,ys[0]-3),ys[-1]+4
     out=np.dstack([rgb,a])[y0:y1,x0:x1].copy(); out[...,:3][nd.distance_transform_edt(out[...,3]==0)>8]=0
     return out,x0-mid*small,y0-ground*small,w,tone
