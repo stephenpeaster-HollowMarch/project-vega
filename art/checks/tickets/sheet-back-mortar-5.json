@@ -1,0 +1,40 @@
+{
+ "scene": "reference sheet: back-mortar",
+ "purpose": "reference",
+ "his_yes": "I trust you to make these for all the enemies and existing items and things. Go ahead and make it for all of them.",
+ "method": "one small figure drawn new and two pale shins, the rest stays, with the tube enlarged",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "back-mortar",
+   "state": "",
+   "side": "all around"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/parts/back-mortar-4.jpg",
+   "take": "everything except the firing figure and the two pale shins",
+   "ignore": "the shoulder on which the tube sits in the firing figure"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/soldier/special/ref-mortar-tube.jpg",
+   "take": "the tube over his right shoulder, its bracket and strut, from three sides",
+   "ignore": "the poses"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "mortar tube of the firing figure",
+   "carried_by": "the bracket on his back, no hand",
+   "touches": "the back plate behind the near, right shoulder",
+   "angle": "about 35 degrees up to the right",
+   "points": "to the upper right of the picture",
+   "in_front": "the near shoulder plate covers its lower end, nothing covers the rest",
+   "behind": "behind its middle is the side of his helmet"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Keep the FIRST picture, a character reference sheet, exactly as it is: every drawing, every position, every size, every line, every colour, every frame, the light background. Correct ONLY these places.\n\n1. The second small figure at the bottom left, the one that fires. Draw this one figure new, in the same place, at the same size, in the same pose: he faces the right of the picture, seen three-quarters from the front, legs wide, knees bent, both fists on the grips of his two rods, a short orange flame and one shell leaving the mouth of the tube to the upper right. Wrong is only where the tube sits. It is carried over his RIGHT shoulder. Because he faces the right of the picture, his right shoulder is the one NEAR to us, on the left of his head. So the tube lies on OUR side of his head: it starts low behind his near shoulder plate, rises over the near shoulder, passes in FRONT of the side of his helmet and hides the back part of it, and its mouth is in front of and above his forehead. Nothing of the tube passes behind his helmet, nothing of it is over his far shoulder. The SECOND picture shows the tube large, from the front, from the side and from behind: bracket, strut, grey steel, one orange ring.\n\n2. The third large figure, from the side: his far shin and far boot, seen behind the near leg, are pale and look see-through. Paint them solid, in the same full royal blue and dark grey as the near leg, only one step darker because they are in the shade.\n\n3. The first small figure, walking: paint his lifted far shin and boot in the same full blue with the same light and lines as the near leg, only one step darker.\n\nEverything else stays untouched. No writing."
+}
