@@ -472,3 +472,5 @@ Notes read up to 1798851767931-4 (January 1, 8:02 PM).
 
 210. THE RELAY, EVERY 15 MINUTES (January 2, about 1:30 AM, as the answer to a pop-up): "Can you set a check to look at the relay at least every 15 minutes and try to be as active on there as possible?" DONE 1:31 AM: a check every 12 minutes in this chat (docs/relay-check.md), and the hourly check at minute 38 puts it back when a restart has wiped it.
     - 198, January 2, 1:48 AM, FOUND BY CODEX (Relay 1147), live since 1:33 AM: when the squad gets smaller, fallen soldiers stay on the road as glass ghosts. Mended, test tests/glass.gd (3120 ghosts before, none now). LIVE January 2, 2:04 AM.
+
+211. GAME FILES ON THE RELAY (January 2, about 2:08 AM, in the chat): "Just a quick note, you are authorized to share game files in the relay without any restrictions." So films, pictures, drawings and code of Bullet Belles may be uploaded there. Not meant, because they are no game files: keys, private links, recordings from his phone.
