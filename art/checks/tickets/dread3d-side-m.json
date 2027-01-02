@@ -1,0 +1,65 @@
+{
+ "scene": "reference sheet: dreadnought-phase1",
+ "purpose": "reference",
+ "his_yes": "January 1, pop-up: three sheets of the boss from photographs of the solid body, start",
+ "method": "one part of the finished view painted anew, side-m",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "phase1",
+   "side": "side-right"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet3d/phase1-side.jpg",
+   "take": "everything",
+   "ignore": "the mouth of the cannon"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase1.jpg",
+   "take": "how he looks",
+   "ignore": "the poses, the writing, the boxes"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p1-side.jpg",
+   "take": "nothing but his approved outline",
+   "ignore": "the mouth of the cannon, it has too few holes"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet3d/phase1-front.jpg",
+   "take": "the mouth of the cannon: eight holes, four lit",
+   "ignore": "the pose and the side"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "two gatling cannons",
+   "carried_by": "the ends of both forearms",
+   "touches": "the round red collars",
+   "points": "forward, away from his chest",
+   "in_front": "nothing",
+   "behind": "the forearm and its red pod"
+  }
+ ],
+ "look": [
+  {
+   "what": "whole",
+   "picture": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "view": "art/bosses/dreadnought/sheet3d/phase1-side.jpg",
+   "there": [
+    0,
+    0,
+    1,
+    1
+   ]
+  }
+ ],
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same red war robot, same pose, same place and size, same outlines, same lines and colours, same light grey background. Change only this. The round mouth at the right end of his grey gatling cannon shows too few holes. Paint this mouth anew, at the same place, same size and same narrow slanted oval as it is now: a grey steel ring, inside it a dark plate with EIGHT round dark holes evenly spaced in one full circle and one small cap in the middle, as on the FOURTH picture, his front view. FOUR of the eight holes glow softly orange, every second one, the other four are dark. Because we look at it from the side, the circle of holes is squeezed to a narrow oval too, all eight can still be counted. And the small gem at the front edge of his helmet is BRIGHT green. Nothing else changes: one cannon, one horn in front of the other, two legs, no hand. No text."
+}

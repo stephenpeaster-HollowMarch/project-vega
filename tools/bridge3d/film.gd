@@ -320,7 +320,11 @@ func nyx_on(now:float,kick:float)->bool:
  paint.set_shader_parameter("sway",Vector2(glide.x,(1+glide.y)*(1-.010*kick)))
  paint.set_shader_parameter("glow",kick)
  return true
+const VEGA_GROUND:=.055 # only two drawings of each step stand on the road, and the boot goes back less in them
+static var vega_rhythm:=false # Vega's boots stay on the road too: off until Stephen has seen it
+var vega_tip:=[] # the open end of her barrel in the running drawing that is on the screen, [] while she stands
 func run_on(now:float,kick:float)->bool:
+ vega_tip=[]
  if sharp and who=="nyx" and nyx_runs and state!="idle": return nyx_on(now,kick)
  if not sharp or who!="vega": return false
  if state=="idle" or not (STEPS.has(state) or run_cuts.has(state)): return false
@@ -331,8 +335,18 @@ func run_on(now:float,kick:float)->bool:
   var heads:Array=run_cuts.heads[state]
   var many:=cuts.size()
   var at:=fposmod(since*STRIDE*.5,many)
+  # The rhythm of Nyx for her too. Each of her steps has two drawings on the road (1 and 2) and two in the air (3 and the next 0, where the
+  # boot reaches for the road). She comes out of her first push, so she begins in the air.
+  aloft=0.0
+  if vega_rhythm:
+   var gone:=since+VEGA_GROUND+STEP_TIME
+   var one:=fposmod(gone/STEP_TIME,1.0)*STEP_TIME
+   var beat:=one/VEGA_GROUND*2.0 if one<VEGA_GROUND else 2.0+(one-VEGA_GROUND)/(STEP_TIME-VEGA_GROUND)*2.0
+   at=fposmod(1.0+4.0*(int(floorf(gone/STEP_TIME))%2)+beat,many)
+   aloft=sin(PI*clampf((one-VEGA_GROUND)/(STEP_TIME-VEGA_GROUND),0,1))*BOUND
   var step:=int(at)
   cut=cuts[step]
+  vega_tip=run_cuts.tips[state][step]
   var here:Array=heads[step]
   var next:Array=heads[(step+1)%many]
   glide=Vector2((next[0]-here[0])/here[1],next[1]/here[1]-1)*(at-step)
@@ -341,7 +355,11 @@ func run_on(now:float,kick:float)->bool:
   var way:Array=STEPS[state][mini(int(since*STRIDE),STEPS[state].size()-1)]
   if way.is_empty(): return stand(now,kick)
   cut=run_cuts[way[0]][way[1]]
+  vega_tip=run_cuts.tips[way[0]][way[1]]
  lay("run",run_cuts,cut)
+ if vega_rhythm and aloft>0 and state in ["right","left"]:
+  var box:Vector4=paint.get_shader_parameter("box")
+  paint.set_shader_parameter("box",Vector4(box.x,box.y+aloft,box.z,box.w))
  paint.set_shader_parameter("plait",Vector4.ZERO)
  paint.set_shader_parameter("fine",3.0)
  paint.set_shader_parameter("sway",Vector2(glide.x,(1+glide.y)*(1-.010*kick)))
@@ -618,6 +636,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  var stand:Vector3=TIPS[who][0]
  var run_at:Vector2=TIPS[who][1]
  tip=Vector3(lerpf(stand.x,run_at.x*side,reach),lerpf(stand.y,run_at.y,reach),stand.z)
+ if not vega_tip.is_empty(): tip=Vector3(vega_tip[0],vega_tip[1],0)*TALL/float(run_cuts.tall)+Vector3(0,aloft,stand.z) # measured in every drawing
  # Nyx in the mirror has her cannon on the other side from the first step on (the shot burst out of her back, January 1), and in her
  # own drawings the end of the barrel is measured in every single one.
  if who=="nyx" and state.begins_with("left"): tip.x=lerpf(-stand.x,run_at.x*side,reach)

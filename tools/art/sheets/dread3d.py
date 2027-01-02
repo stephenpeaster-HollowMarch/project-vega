@@ -28,6 +28,20 @@ Even, soft light from all sides, so that every plate shows its own true colour: 
      'holds': [{'thing': 'two gatling cannons', 'carried_by': 'the ends of both forearms', 'touches': 'the round red collars', 'points': 'forward, away from his chest', 'in_front': 'nothing', 'behind': 'the forearm and its red pod'}],
      'look': [{'what': 'whole', 'picture': [0, 0, 1, 1], 'view': V + PHOTO % side, 'there': [0, 0, 1, 1]}], 'prompt': prompt}
     json.dump(t, open(R + 'art/checks/tickets/dread3d-%s.json' % side, 'w'), indent=1); return t
+# ---- one wrong part at a time (fresh review of January 1, 7:07 PM: the cannon had 8 holes from the front, 6 in the side and three-quarter view)
+KEEP = "Keep the FIRST picture exactly as it is: the same drawing of the same red war robot, same pose, same place and size, same outlines, same lines and colours, same light grey background. Change only this. "
+MOUTH = "a grey steel ring, inside it a dark plate with EIGHT round dark holes evenly spaced in one full circle and one small cap in the middle, as on the FOURTH picture, his front view. FOUR of the eight holes glow softly orange, every second one, the other four are dark"
+MEND = {
+ 'side-m': ('side', 'views/p1-side.jpg', 'side-right', "The round mouth at the right end of his grey gatling cannon shows too few holes. Paint this mouth anew, at the same place, same size and same narrow slanted oval as it is now: " + MOUTH + ". Because we look at it from the side, the circle of holes is squeezed to a narrow oval too, all eight can still be counted. And the small gem at the front edge of his helmet is BRIGHT green. Nothing else changes: one cannon, one horn in front of the other, two legs, no hand."),
+ 'quarter-m': ('quarter', 'views/p1-quarter.jpg', 'quarter-right', "The round mouth of the NEARER cannon, the one in front of his body at the left of the picture, shows too few holes and an orange smear. Paint this mouth anew, at the same place, same size and same oval as it is now: " + MOUTH + ". The mouth of the farther cannon at the right stays as it is. On the shoulder plate nearer to us there are two small orange lights: take away the lower left one on its outer side and continue the red plate there, the upper one on the front stays. Nothing else changes: two cannons, two horns, two legs, no hand.")}
+def mend(name, tries=0):
+    side, view, key, text = MEND[name]; prompt = KEEP + text + " No text."
+    t = {'scene': 'reference sheet: dreadnought-phase1', 'purpose': 'reference', 'his_yes': 'January 1, pop-up: three sheets of the boss from photographs of the solid body, start', 'method': 'one part of the finished view painted anew, ' + name, 'tries': tries,
+     'subjects': [{'who': 'dreadnought', 'state': 'phase1', 'side': key}],
+     'refs': [{'file': B + V + 'sheet3d/phase1-%s.jpg' % side, 'take': 'everything', 'ignore': 'the mouth of the cannon'}, {'file': B + V + 'sheet-phase1.jpg', 'take': 'how he looks', 'ignore': 'the poses, the writing, the boxes'}, {'file': B + V + view, 'take': 'nothing but his approved outline', 'ignore': 'the mouth of the cannon, it has too few holes'}, {'file': B + V + 'sheet3d/phase1-front.jpg', 'take': 'the mouth of the cannon: eight holes, four lit', 'ignore': 'the pose and the side'}],
+     'holds': [{'thing': 'two gatling cannons', 'carried_by': 'the ends of both forearms', 'touches': 'the round red collars', 'points': 'forward, away from his chest', 'in_front': 'nothing', 'behind': 'the forearm and its red pod'}],
+     'look': [{'what': 'whole', 'picture': [0, 0, 1, 1], 'view': V + 'sheet3d/phase1-%s.jpg' % side, 'there': [0, 0, 1, 1]}], 'prompt': prompt}
+    json.dump(t, open(R + 'art/checks/tickets/dread3d-%s.json' % name, 'w'), indent=1); return t
 # ---- the sheet itself: finished views side by side on one ground line, details enlarged from the same views. Only laid out, nothing drawn, turned or mended.
 def lay(out):
     import numpy as np
@@ -54,4 +68,4 @@ def lay(out):
 if __name__ == '__main__':
     if sys.argv[1:2] == ['sheet']: lay(sys.argv[2])
     else:
-        for s in (sys.argv[1:] or S): t = write(s); print('[dread3d-%s]' % s, t['prompt'] if len(sys.argv) == 2 else 'written')
+        for s in (sys.argv[1:] or S): t = mend(s) if s in MEND else write(s); print('[dread3d-%s]' % s, t['prompt'] if len(sys.argv) == 2 else 'written')

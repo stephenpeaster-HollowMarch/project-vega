@@ -55,3 +55,7 @@ for r,n in enumerate(('right','left')):
     for j,f in enumerate(clips[n]):
         p=Image.fromarray(sheet[f[1]:f[1]+f[3],f[0]:f[0]+f[2]]); o.paste(p,(int(j*290+(110 if n=='right' else 210)+f[4]*.8),int(565+r*580+f[5]*.8)),p) if 0 else o.paste(p.resize((int(f[2]*.75),int(f[3]*.75))),(int(j*290+(110 if n=='right' else 200)+f[4]*.75),int(560+r*590+f[5]*.75)),p.resize((int(f[2]*.75),int(f[3]*.75))))
 o.save(S+'shots/look3.png')
+# The open end of her barrel in every drawing, so that every shot leaves it (January 1)
+def tip(c,side):
+    x,y,w,h,ox,oy=c; a=np.asarray(sheet)[y:y+h,x:x+w,3]>150; a=a[:int(h*.45)]; cols=np.nonzero(a.any(0))[0]; e=cols[-1] if side>0 else cols[0]; rows=np.nonzero((a[:,e-10:e+1] if side>0 else a[:,e:e+11]).any(1))[0]; return [round(float(e+ox-6*side),1),round(float(-(rows.mean()+oy)),1)]
+j=json.load(open(P+'vega_run.json')); j['tips']={'right':[tip(c,1) for c in j['right']],'left':[tip(c,-1) for c in j['left']],'steps':[tip(c,1 if i<2 else -1) for i,c in enumerate(j['steps'])]}; json.dump(j,open(P+'vega_run.json','w'))
