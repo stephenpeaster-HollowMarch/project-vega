@@ -24,7 +24,7 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## The ten (list 1, written December 31, 2:17 PM)
-FIRST OF ALL (Stephen, January 1, 9:38 PM): **the game development rules playbook** (201), first version complete 9:40 PM, waits for his corrections. Now: the update (196, 199), see-through soldiers (198), fire that hits (197), Vega's ground drawings (9).
+FIRST OF ALL (Stephen, January 1, 9:38 PM): **the game development rules playbook** (201), first version complete 9:40 PM; NUMBER ONE again (9:46 PM): all three Claudes write it together and check each other. Beside it: the update (196, 199), see-through soldiers (198), fire that hits (197), Vega's ground drawings (9).
 1. [x] **Prize and entrances live** (147, 150), 2:21 PM.
 2. [x] **Tap the boss to lock on to him** (151) and thinner rings (154), live 2:42 PM. THE QTE IS NOT CHANGED.
 3. [x] **A song of its own for the Dreadnought and the Queen** (150), live 3:03 PM.
