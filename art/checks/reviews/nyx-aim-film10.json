@@ -1,0 +1,77 @@
+{
+ "pictures": 168,
+ "holds": {
+  "grade": "visible",
+  "seen": "Angles are measured by hand on enlargements, about 3 degrees either way, from straight up the screen, L = left, R = right. HOLD: in every picture of NEW one gloved hand is on the rear grip and the other on the handle or top of the barrel, both arms come from her shoulders, and the cannon hangs at hip height between the two hands. It would not fall. Left hip 0-86 and 140-167, right hip 90-136, over the head in between. The far arm is mostly hidden behind her chest (only glove and a short forearm show, e.g. 3-38, 144-167), which is right for that view. The flash sits at the open end in all 17 shots, only in 83 is the open end itself behind her sleeve and hair. AIM: in all 17 shots the lengthened barrel lands in the red crowd, never beside it. Barrel / her pink bolt / gap: 3: 23L/26L/3; 13: 7L/9L/2; 23: 7L/9L/2; 33: 17L/25L/7; 43: 16L/37L/about 20; 53: 42L/52L/10 (in 54 only 5); 63: 49L/54L/5; 73: 37L/40L/3; 83: 8R/19R/11; 93: 15R/17R/2 to 4; 103: 32R/38R/6 (in 104 only 2); 113: 28R/33R/5; 123: 27R/28R/1; 133: 1L/12L/12; 143: 0/0/0 to 1; 153: 8L/16L/8; 163: 17L/24L/7. Clearly NOT along the barrel for a player: 43 (the bolt leaves with a kink of about 20 degrees) and 83 (the bolt comes out of her shoulder and crosses her own head). 133 is borderline (cannon straight up, bolt slanting left past her pigtail). 33, 53, 153 and 163 only in a still. The other ten are good."
+ },
+ "limbs": "NEW: two arms, two hands, two legs, two boots, one head, two pigtails, one cannon in all 168 pictures. No missing lower leg, no third hand. In the crossing step of the run (49, 90, 96, 139) the rear boot is largely hidden behind the front leg, but it is there. Standing (0-38, 54-78, 104-128, 144-167) the legs are the same frozen stance whether she aims 50 degrees left or 38 degrees right: only chest, head and cannon turn, hips and feet never do. WHAT I OPENED: whole single pictures at full size: NEW 013, 084, 088 and TODAY 013. Given sheets: shots.jpg, sheet_00, sheet_05, sheet_18. NOT opened as files: sheet_01 to 04 and 06 to 17. All 168 pictures of NEW were seen as my own cut-outs of her: the 17 shots with the following picture, 85-91 and 135-141 enlarged 2 to 5 times, the rest at real size or double. TODAY was seen at 0-8, 13, 36-59, 64, 78, 79, 84, 103, 104, 128, 129, 134, 143, 144, 154, 162-167, not the rest. From the film file I took 7 stills (4 at full speed, 3 at half speed); I could not watch it running, so what I say about full speed is judged from the single pictures.",
+ "edges": "Outlines of NEW are clean: no halo, no holes, no cut lines, no bits of an old background. During the heave the cannon is drawn through the hair: in 87 and 137 the barrel stands above the pigtail, its middle vanishes in the hair and the grip comes out again below it; also 89 and 139. In 88 and 138 the rear end lies flat on the back of her head down to the neck. In 86-89 and 136-138 the raised upper arm shows as a pale flat patch between head and pigtail. In 43-50 and 96-101 the tip of a pigtail runs into the sleeve. The film file itself is softer than the single pictures.",
+ "motion": "HEAVE: two in the film. Left hip to right hip 85-91 (top at 88), right hip to left hip 135-141 (top at 138). Both read as one movement along an arc, not as a jump: the muzzle climbs and sinks step by step. But it is only 5 pictures, a sixth of a second, for a cannon as long as her upper body, so it looks weightless. Both hands stay on, no elbow or knee bends the wrong way, the legs keep running. No shot leaves during it: the shots are at 83 and 93, 133 and 143. AIM JUMPS WHILE RUNNING: 46 to 47 the barrel goes from about 18L to 40L in one picture, 97 to 98 from about 19R to 42R, 129 to 130 from about 27R to 10R. STANDING: 54-66, 69-77, 104-116, 118-128 and 147-156 are calm. Not calm: one-picture flicks and back at 67-68-69 (about 41L, 25L, 41L) and 116-117-118 (about 30R, 15R, 30R), with no shot and no reason to see. In 0-38 the barrel changes direction four times, in steps of about 10 degrees per picture (2-3, 6-7-8, 26-27, 36-37-38), like a clock hand; since the whole front is being hit, a player sees no reason for it. Once more at 146-147 and 156-157, mild. STAND/RUN SWITCH: in NEW the whole body changes in one picture at all six places, the head drops or rises by roughly 15 pixels. TODAY goes from run to stand just as hard (54-55, 103-104), so 53-54, 103-104 and 143-144 are not worse. From stand to run TODAY leans for two pictures and then pushes off (39-40-41), NEW has nothing in between, so 38-39, 78-79 and 128-129 are a little worse.",
+ "covered": "83-85: front half of the cannon and its open end are behind her sleeve and pigtail, and the flash lies exactly on that spot, so you cannot see where the shot comes from. 53, 63 and 163: the flash covers the muzzle for one picture, the next picture shows it is whole. 87-89 and 137-139: the middle of the cannon is hidden in hair. Light blue bolts of her soldiers cross her chest, skirt and legs in many pictures (43, 46, 91, 113, 123, 137), nothing is missing behind them. The see-through soldiers in front of her legs are the game's.",
+ "strange": [
+  "83-85: she seems to shoot through her own head. The cannon is on the left hip, the target to the right, the flash sits on her shoulder and the pink bolt runs up across her hair.",
+  "67-69 and 116-118: while she stands still the cannon flicks aside by about 15 degrees for one single picture and is back in the next.",
+  "86-90 and 136-140: a cannon as long as her upper body flies over her head in a sixth of a second like a stick, and passes through a pigtail on the way."
+ ],
+ "faults": [
+  {
+   "pictures": "83 to 85",
+   "what": "Shot across her own body: muzzle hidden behind sleeve and hair, flash on her shoulder, bolt runs over her head and about 11 degrees away from the barrel. She should already have changed hips, or wait with the crossing target.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "43 to 45",
+   "what": "Bolt leaves with a kink of about 20 degrees to the left of the barrel (barrel 16L, bolt 37L). She has not finished turning when she fires; the barrel only arrives at 47, after the shot. Exactly the complaint this was built for, in small.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "67 to 69 and 116 to 118",
+   "what": "Barrel flicks about 15 degrees aside for one picture and back while she stands and does not fire.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "46 to 47, 97 to 98, 129 to 130",
+   "what": "While running the barrel jumps 17 to 23 degrees in a single picture, no turning in between.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "2 to 8, 26 to 27, 36 to 38",
+   "what": "Standing in front of a crowd that is hit everywhere, the barrel ticks left and right in steps of about 10 degrees per picture, four changes of direction in 1.3 seconds. Looks nervous, no reason to see.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "86 to 90 and 136 to 140",
+   "what": "Heave over the head is a readable movement but takes only 5 pictures, so the heavy cannon has no weight. (The maker says weight comes with the drawings; it needs more pictures, not only better ones.)",
+   "grade": "visible"
+  },
+  {
+   "pictures": "133 to 135",
+   "what": "Cannon points straight up the road, bolt leaves about 12 degrees to the left, close past her pigtail.",
+   "grade": "small"
+  },
+  {
+   "pictures": "33 to 34, 53, 153 to 154, 163 to 164",
+   "what": "Gap of 7 to 10 degrees between barrel and bolt; in 4, 14, 24, 34 and 44 the bolt also starts at the outer edge of the muzzle and not at its middle.",
+   "grade": "small"
+  },
+  {
+   "pictures": "87, 89, 137, 139",
+   "what": "Cannon passes through a pigtail: barrel above, grip below, middle swallowed by hair.",
+   "grade": "small"
+  },
+  {
+   "pictures": "38 to 39, 78 to 79, 128 to 129",
+   "what": "Stand to run without any picture in between; TODAY has a lean and a push-off. Run to stand (53-54, 103-104, 143-144) is no worse than TODAY.",
+   "grade": "small"
+  },
+  {
+   "pictures": "0 to 38, 54 to 78, 104 to 128, 144 to 167",
+   "what": "Hips and feet keep one frozen stance for every direction, only the upper body turns, most noticeable at 54 to 66 where she aims about 48 degrees to the left.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "It removes the cause and does not hide it: the cannon now gets its direction from an enemy, and her bolt goes to the same one. At phone size NEW reads as somebody who aims at the enemies: from the middle the barrel points up the road, from the right edge it points left into the crowd (53-77), from the left edge it points right into it (93-128), and the pink bolt mostly continues the barrel. TODAY does not: standing, the cannon always points out to the right, and at 54 the bolt even flies left out of a cannon that points right; 103-104 is the same the other way round. Not finished: the turn is sometimes late (43, 83, 133), so barrel and bolt show two different directions, and the aim is switched in steps instead of turned (46-47, 67-69, 97-98, 116-118). Before it is drawn: finish the turn before the shot, never fire across her own head, hold one target until it dies or she moves, and limit how far the barrel may turn per picture. No fault is fatal; it can be shown as a stand-in for the direction."
+ }
+}

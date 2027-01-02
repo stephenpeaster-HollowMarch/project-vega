@@ -61,6 +61,8 @@ func run():
  var backwards:=0
  var gone_at_once:=0
  var were:=0
+ var cleared:=-20
+ var taken:=0 # how often it was planted: every single one must be found
  var opened:=0
  var last_tip:=Vector3.INF
  var last_spot:=Vector2.INF
@@ -81,7 +83,11 @@ func run():
   if plant: ends+=(ends-mouth).normalized()*12.0 # a jet that does not stop
   if plant and i%40==10: ends=mouth+Vector3(6,0,-2)
   if plant and i%40==12: for one in jet.loose: one[5]=-one[5]
-  if plant and i%40==30: jet.loose.clear()
+  # Only when there is something to take away: on a fixed beat it fell into her pauses and planted nothing (January 2).
+  if plant and i>=cleared+40 and were>=8 and jet.loose.size()>=8:
+   jet.loose.clear()
+   cleared=i
+   taken+=1
   # It leaves the cannon forwards, never sideways over her shoulder, and what is torn off flies on, never back to us.
   if absf(ends.x-mouth.x)>mouth.z-ends.z+1.0:
    sideways+=1
@@ -112,12 +118,12 @@ func run():
   last_tip=ends
   last_bed=jet.bed
  if plant:
-  if sideways<5 or backwards<5 or gone_at_once<3: print("SCRIPT ERROR: planted and NOT found: sideways %d, backwards %d, gone at once %d"%[sideways,backwards,gone_at_once])
+  if sideways<5 or backwards<5 or taken<2 or gone_at_once<taken: print("SCRIPT ERROR: planted and NOT found: sideways %d, backwards %d, gone at once %d"%[sideways,backwards,gone_at_once])
   else: print("Planted: sideways %d, backwards %d, gone at once %d"%[sideways,backwards,gone_at_once])
   if leaps<5: print("SCRIPT ERROR: the planted jumps were NOT found: %d"%leaps)
   if through<5: print("SCRIPT ERROR: the fire that goes through things was NOT found: %d"%through)
   print("Planted fault found: aimed in %d pictures, struck in %d"%[aimed,struck] if aimed>60 and struck==0 else "SCRIPT ERROR: the planted fault was NOT found, aimed %d, struck %d"%[aimed,struck])
-  quit(0 if sideways>=5 and backwards>=5 and gone_at_once>=3 and leaps>=5 and through>=5 and aimed>60 and struck==0 else 1)
+  quit(0 if sideways>=5 and backwards>=5 and taken>=2 and gone_at_once>=taken and leaps>=5 and through>=5 and aimed>60 and struck==0 else 1)
   return
  assert(aimed>60,"she aimed at nothing: %d"%aimed)
  assert(struck>aimed*.9,"she aims at a power-up in %d pictures and the fire strikes it only in %d"%[aimed,struck])

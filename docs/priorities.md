@@ -37,7 +37,7 @@ GROK (213), runs beside the ten: first ten assignments on the Relay since 3:21 A
 10. [ ] Determine the next ten.
 
 ## The ten (list 1, written December 31, 2:17 PM)
-RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1390.
+RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1395.
 LIVE January 2, 1:33 AM: see-through soldiers (198). Corrected 2:04 AM: glass ghosts when the squad got smaller (found by Codex).
 SECOND MAKER: Argus (Gemini) found the planted block and the stray finger tips without help (Relay 1212, January 2, 2:28 AM), the paid vision model did not. Every new heroine drawing goes to Argus by rl.py upload before Stephen sees it. From Argus: the stock should press a little into the jacket.
 NYX, HOLD AT THE HIP, kept for her turn (207, 209): pose.gd WHO=nyx, twist .9, out .3, back -2.0, over_bar 1.2, hy -.06, hx .14, hz .19, rise .08, lean -.06, view PI/2; left hand .019 short of the bar, wrists 63 and 73 degrees. Her skirt goes on the doll before any guide is made.

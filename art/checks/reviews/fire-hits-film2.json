@@ -1,0 +1,67 @@
+{
+ "pictures": 120,
+ "holds": {
+  "grade": "small",
+  "seen": "Vega is the only one who holds something that matters here; her drawing is the same on both sides. Standing (60 to 108, 180 to 268, seen from behind): the cannon lies on her right shoulder, the right arm is visible and goes forward under the barrel, the left arm is bent in front of her body and the forearm is hidden by her own torso. Running (109 to 154 to the right, 155 to 179 to the left): the near arm is visible under the barrel, the far arm is hidden behind the cannon. It would not fall down. The jet leaves at the open end of the barrel in every picture I enlarged. It does not leave in the direction of the barrel: standing at 192 to 248 the barrel leans up and right and the jet kinks at the mouth to up and left. While running the cannon lies sideways; that is today's drawing, the same in TODAY, named once and not counted."
+ },
+ "limbs": "Vega: 2 arms (one partly hidden), 2 legs, 2 boots in every enlarged picture, same as TODAY. No new figure was added. Blue soldiers climbing out of the vault (136 to 158) and the glass pod (254 to 268) overlap too much to count each limb; I saw no missing leg. WHAT I OPENED: all 18 sheets, so 60 to 268 of both sides at small size. Enlarged, NEW: 60, 69, 80, 90, 95, 100, 106, 110-111, 119, 125-139, 141, 145, 149, 151, 153, 155-159, 161, 163-195, 205, 220, 235, 240, 244, 248-268 (of these 100, 176 and 260 as the whole picture, the rest as cut-outs). Enlarged, TODAY: 100, 110, 163-172, 175, 177, 179, 189, 193, 250, 252, 254, 258, 260, 262, 264, 267 (100 as the whole picture). All other pictures only small on the sheets. From the film itself I took 4 stills (pictures 100, 172, 255 and 165 in the half speed part); I did not see it run.",
+ "edges": "Good: at the golden vault (60 to 129) and the second glass pod (192 to 248) the jet ends on the front of the thing in sparks, nothing comes out behind it. TODAY the jet at 172 to 179 lies across the pod with a straight cut edge and goes on behind it; NEW has removed that there. Bad: the same cut comes back in NEW at 252 to 254, where the jet ends in a flat straight edge on the white lid that flies off, and a second piece of jet goes on behind the lid. The growing jet has a torn, tulip-like end with loose orange cones around it (181 to 183; cones also at 251, 252). The pale outline round vault and pod stays clean between metal and flames, so the flames look placed behind a cut-out, not lying on it.",
+ "motion": "Jet: 170 is a long full jet, 171 has none at all, 172 and 173 only a stub on top of the cannon. At 129 to 131 it dies within two pictures, which looks right for a released trigger. At 164 to 167 it swings from up-left to up-right and is in two loose pieces at 165. Fire on the road: nothing on the blue soldiers at 164, a full-size flame on them at 165. The flames beside a broken thing shrink instead of popping: 130 to 139 left of the vault, 182 to 190 left of the +7 pod, 250 to 260 left of the +9 pod. THE PAUSE (131 to 157, about 0.9 s): the idea reads as sensible, the fire stops as the vault bursts and her soldiers walk out unburnt, much better than TODAY. But the muzzle star and the smoke go on all that time, and at the next broken thing (249 to 268) there is no pause at all.",
+ "covered": "The dark smoke puff lies over the glass pod and the man in it at 172 to 179, just where the jet should be seen striking. The word DANGER covers the top of the vault at 120 to 152 and most of the first strike on the +9 pod at 187 to 194 (both sides). The big +9 and its rings cover the next pod at 252 to 263 (both sides). READABILITY: number and bar of the vault and of the +9 pod are readable through the jet, as good as TODAY; the vault is better, because it no longer flashes fully white every few pictures after about 80. Enemies are clearly better than TODAY at 60 to 154 and 192 to 263, because the wall of fire over the road is gone.",
+ "strange": [
+  "253 and 254: the jet is cut off flat in the middle of the flying lid and comes out again behind it, the very thing the owner complained about.",
+  "165 to 170: a campfire with a flat bottom sits on the backs of her own blue soldiers at chest height; it was not there at 164.",
+  "131 to 156: the flamethrower flashes at the muzzle and smokes for almost a second and no flame comes out."
+ ],
+ "faults": [
+  {
+   "pictures": "251 to 255",
+   "what": "The jet goes THROUGH a power-up again: the +9 glass pod has just broken, its white lid flies to the right straight across the jet, the jet lies over the lid, is cut flat on it (252 to 254) and continues behind it to the next pod. The lid neither stops nor turns the fire. Short at full speed (5 pictures, partly under the big +9), clear in the half speed part. TODAY: not at this spot, there the jet passes to the right of the lid; TODAY has the same cut on the +7 pod at 172 to 179.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "249 to 268",
+   "what": "No pause at the second broken thing. Her own soldiers climb out of the +9 pod and she keeps the trigger down: the jet goes past the broken pod to the next one and lies over the right-hand soldiers at about 260 to 266. At 131 to 157 she stopped for exactly this, so the rule looks random. TODAY has it too and worse (wall of fire over the same soldiers, 258 to 267).",
+   "grade": "visible"
+  },
+  {
+   "pictures": "165 to 171",
+   "what": "Fire on her own blue soldiers: a full-size flame appears in one picture (none at 164) on the backs of those who just came out of the vault; more flames stand among them until 170. They do not react. TODAY has it too, earlier and larger (163 to 166), but is clean from 167 on, where NEW still burns.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "170 to 180",
+   "what": "The +7 pod close beside her: the long jet is gone in one picture (171), then only a stub lies on top of the cannon, and two bushes of fire stand left and right of the pod. Nothing connects the cannon with the right-hand bush, and at 175 to 178 there is bare belt between it and the pod. This reads as stickers beside the thing, not as a jet that strikes it. TODAY does not have this, it has the jet straight through the pod, which is worse.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "131 to 156",
+   "what": "During the pause the muzzle star keeps flashing on and off and the smoke keeps coming out of the barrel, but there is no flame. It looks like a flamethrower that fails, not like a finger off the trigger. TODAY has the same star and smoke, but with a jet, so there it fits.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "134 to 139, 182 to 190, 251 to 260",
+   "what": "Left-over flames hang in the air beside the thing, not on it: left of the open vault over the edge of the belt, left of the +7 pod after the jet has already swung away, and left of the broken +9 pod at the sea wall. They shrink away in about 0.3 s. The maker says nothing burns on in the air; it does. TODAY does not have it.",
+   "grade": "small"
+  },
+  {
+   "pictures": "60 to 128, 192 to 248",
+   "what": "The wash is only two bushes, left and right, about equally large even when the jet comes from the right (111 to 128, 195 to 248). Nothing washes over the top, hardly anything lies on the front, and behind the clean pale outline the thing stays untouched: no soot on the vault when it opens (134 to 145) after more than 2 s of fire, the pod still white at 248. The glow is a few orange patches, mostly on the man behind the glass. It still reads as a hit at game size. TODAY has no fire that answers to the thing at all.",
+   "grade": "small"
+  },
+  {
+   "pictures": "164 to 166, 181 to 183",
+   "what": "The jet breaks up while it changes its aim: two loose pieces at 165, a torn tulip-shaped end with loose orange cones at 182 and 183. TODAY also jumps in one picture (166 to 167), but its jet is whole.",
+   "grade": "small"
+  },
+  {
+   "pictures": "252 to 263",
+   "what": "The bar of the next pod (+5) is partly covered by lid and jet at 252 to 255, then lies on top of her own blue soldiers at 256 to 263 and looks like their bar. TODAY it is mostly hidden behind soldiers and fire, so NEW is not worse.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "For the golden vault (60 to 129) and the +9 pod (192 to 248) the cause is really gone: the fire aims at the thing, strikes it, ends there in sparks and bursts to both sides. It does not avoid it, and it is not hidden. At the +7 pod the jet no longer goes through, but the contact is weak (170 to 180). It is not finished: the broken-off lid is not known to the fire, so the jet goes through it at 251 to 255, and the pause for her own soldiers works at the vault but not at the glass pod (249 to 268). I would repair these two before the owner sees it, because the half speed part shows exactly his complaint again. WORSE THAN TODAY: flames still on her blue soldiers at 167 to 171, a muzzle that flashes without fire at 131 to 156, left-over flames in the air, the jet that vanishes at 171. BETTER: no jet through the closed power-ups, road and enemies readable, her own soldiers come out of the vault unburnt, Vega no longer stands in a wall of fire (155 to 166)."
+ }
+}

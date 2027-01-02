@@ -1,0 +1,87 @@
+{
+ "pictures": 102,
+ "holds": {
+  "grade": "ok",
+  "seen": "Only the woman with the braid holds something new to look at. Standing (100, 204, 230): the cannon lies on her right shoulder, the gloved right hand is under it, the left upper arm is visible and its forearm is hidden by her own body; the barrel points up the road and the jet starts at its open end. Running (109 to 154 and 155 to 179): one gloved hand is under the barrel, the other arm is hidden by body and cannon; both legs and boots are there. It would not fall. Named once and not counted: while she runs the barrel points sideways and the jet leaves it at an angle (today's drawing, same on both sides)."
+ },
+ "limbs": "OPENED LARGE (enlarged cut-outs round her, the jet and the thing, 1 to 1.9 times game size, not the whole picture), NEW (88): 62, 80, 100, 107, 108, 109, 113, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 141, 144, 149, 151, 154, 156, 157, 160, 163, 166, 168, 169, 170, 171, 172, 173, 174, 175, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 200, 204, 205, 213, 218, 225, 230, 235, 240, 243, 245, 246, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266. OPENED LARGE, TODAY (14): 62, 113, 149, 156, 163, 168, 205, 240, 255, 257, 259, 262, 264, 265. All other pictures 60 to 268 of both sides only small, on the 18 sheets, all of which I opened. From the film itself only 4 stills (1.5 s, 4.0 s, 6.5 s, 14 s); I judged motion from consecutive pictures, I could not watch it running. COUNTED: the woman has 2 legs, 2 boots, 1 head, 1 braid in 100, 149, 156, 163, 230. No new figure was added; her soldiers, the raiders and the pods have the same shapes as in TODAY.",
+ "edges": "The jet has a clean outline and ends on the front of the thing. The two fans of flame have a lower edge cut straight as with a ruler: left fan 204, 230, 243; both sides 260 to 265, there right across the heads of her own soldiers. The outer left part of the left fan stands over the railing and the sea (225 to 256). In the glass of the vault and of the pods lie flat red-brown patches over the man inside (107 to 113, 175 to 181, 225 to 248). No halos and no doubled parts found.",
+ "motion": "Jet to the vault 60 to 128 steady. 129 to 130: the jet turns into one small scrap in the air within one picture. 249 to 250: the jet is gone within one picture. 130 to 170 no jet (1.4 s). 171: fire is at once beside the pod. 181 to 184 the jet grows again with a frayed blunt end. 188 to 192 it swings from the road to the next pod. 250 to 268 no jet until the end. 254 to 261 flames grow round the +5 pod although there is no jet.",
+ "covered": "The exact point where the jet meets the thing lies under the white star of the bullet hits in almost every picture (62 to 128, 195 to 248), so one never sees the fire itself break on the metal. The word DANGER covers the upper half of the vault while it breaks open (120 to 153) and the tip of the jet while it swings to the next pod (184 to 194). The big +9 and its rings cover the +5 pod just when it catches fire (252 to 263). Dark muzzle smoke covers the man in the near pod (173 to 179). Star, DANGER and +9 are the same in TODAY.",
+ "strange": [
+  "254 to 265: the next pod (+5) catches fire all round and burns high although her flamethrower is off and no jet goes there. In the first pause the next vault (+24) is shot at just the same (134 to 157) and does not burn.",
+  "171 to 179: fire on both sides of the pod close beside her, but no readable jet that brings it there (only in 180 a short stub); only a short flat flame lies on top of her own barrel, and in 175 the brightest fire sits at the end of her braid.",
+  "The vault stands for over two seconds in a jet of burning fuel and comes out as clean as before: no soot, no glowing metal (compare 62, 113, 128, and open 139 to 149)."
+ ],
+ "faults": [
+  {
+   "pictures": "254 to 265",
+   "what": "Fire without a cause: the +5 pod bursts into flames on both sides and its bar runs down while the flamethrower is off. It burns directly behind the soldiers for whose sake she stopped firing, so the pause contradicts itself, and it is not the same as in the first pause, where the +24 vault is hit (134 to 157) and does not burn. TODAY: no, there the jet is on (but it covers her own soldiers).",
+   "grade": "visible"
+  },
+  {
+   "pictures": "171 to 180",
+   "what": "The near pod: the jet cannot be made out (only in 180 a short stub behind her hair). Flames are simply there left and right of the glass, one scrap lies on her barrel, the right fan burns away from the muzzle behind her braid and shoulder. It reads as her cannon or the belt being on fire, not as a jet hitting a pod. TODAY: different and worse, there the jet goes straight across the pod.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "60 to 128, 192 to 248",
+   "what": "Hit yes, washing over no: the flames stand as two fans BEHIND the left and right edge, nothing runs over the front and hardly anything over the top. No soot, no glowing metal, nothing stays on the open vault (139 to 149). In the long scene with the pod the glass stands clean in front of a bonfire. TODAY: the jet does not touch the thing in these pictures at all, so NEW is clearly better, but this is half of what the owner asked for.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "130 to 170",
+   "what": "The first pause is long (1.4 s). Until about 154 it is sensible, her soldiers climb out right in front of the muzzle. From 155 she is turned to the left, her soldiers are on her right and no longer before the muzzle, the raiders run into her (162 to 170), and the flamethrower is still silent. It looks as if the weapon had failed at the worst moment. TODAY: no pause, but the fire lies over her own soldiers (155 to 166).",
+   "grade": "visible"
+  },
+  {
+   "pictures": "132 to 139, 181 to 191, 251 to 260",
+   "what": "Left-over flames hang in the air beside the thing with a gap to it: left of the open vault, left of the pod that slides away, left and right of the broken pod, there over the railing and the sea. They only shrink, a quarter to a third of a second. TODAY: no.",
+   "grade": "small"
+  },
+  {
+   "pictures": "204, 230, 243, 260 to 265",
+   "what": "The fans end below in a dead straight horizontal line, in 262 to 265 across the heads of her soldiers. TODAY: one such edge at the road fire in 240, otherwise wavy.",
+   "grade": "small"
+  },
+  {
+   "pictures": "195 to 248",
+   "what": "Both fans are about equally large although the jet comes from the lower right; the fire ought to be thrown mainly to the left and back. It looks like a fixed ornament. TODAY: no splash at all.",
+   "grade": "small"
+  },
+  {
+   "pictures": "107 to 113, 175 to 181, 225 to 248",
+   "what": "Flat red-brown patches in the glass lie on her own man inside; in a still it looks like blood or as if he burned inside the pod. TODAY: no.",
+   "grade": "small"
+  },
+  {
+   "pictures": "129 to 130, 249 to 250",
+   "what": "The jet vanishes within one picture; in 130 a lone scrap of flame hangs beside the leg of the thrown soldier. TODAY: no, the jet runs on.",
+   "grade": "small"
+  },
+  {
+   "pictures": "188",
+   "what": "The next pod already has flames on its left and right while the jet still points up the road beside it and only swings over in 189 to 191. Mostly behind the word DANGER. TODAY: no.",
+   "grade": "small"
+  },
+  {
+   "pictures": "258 to 259",
+   "what": "A small left-over flame sits on the shoulder of one of her own soldiers. TODAY: far worse, the whole fire lies over them (257 to 268).",
+   "grade": "small"
+  },
+  {
+   "pictures": "225 to 248",
+   "what": "Worse than TODAY: only about 100 of 1280 points of the jet are left between muzzle and pod, and the big fire on the road is gone; the weapon looks weaker. On the other hand road and raiders are easier to see. TODAY: no.",
+   "grade": "small"
+  },
+  {
+   "pictures": "film at 4.0 s, 6.5 s, 14 s",
+   "what": "Not the game but the film file: 0.9 Mbit/s, fire, crowd and pods smear into blocks, and the fire is what the owner is meant to judge. TODAY side too.",
+   "grade": "visible"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The reported fault is really gone: in no picture I opened does the jet in NEW go through a closed or open power-up or its flying lid, or come out behind it. It aims at the thing, ends on its front and is thrown to both sides (60 to 129, 192 to 249), so it is not merely led around it. Number and bar stay readable, the bar even better than TODAY (255 to 262), and raiders and road are clearer. At full size in the long scenes it reads as fire hitting a thing. But it is not finished: the thing does not answer (no soot, no glow, nothing over the front or top), the near pod burns without a visible jet (171 to 180), and the +5 pod burns with the flamethrower off (254 to 265). The last one should be repaired before the owner sees it, because it is exactly the kind of fire that knows nothing of the thing which he complained about. Nothing fatal."
+ }
+}

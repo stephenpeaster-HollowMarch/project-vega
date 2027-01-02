@@ -8,6 +8,8 @@ var aimed:=Vector2.ZERO
 const REAR:=Vector2(107,310)
 var shot_at:=-9.0
 var wished:=0.0
+var looked:=270.0
+var marked_id:=-1
 var was_x:=0.0
 var supply_since:=0.0
 var side_was:=0.0
@@ -22,12 +24,15 @@ func run():
  RenderingServer.render_loop_enabled=false
  var b=g.b
  b.opening=b.Opening.NONE
- while b.time<3.0:
+ var late:=float(OS.get_environment("FROM")) if OS.get_environment("FROM")!="" else 3.0
+ while b.time<late:
   b.health=5
+  if late>10: b.recruits=90
   await process_frame
  var plan:={0:270.0,70:270.0,150:900.0,230:-900.0,330:270.0}
  var shot:=0
  for i in 410:
+  if late>10: b.recruits=90
   RenderingServer.render_loop_enabled=i>=70
   b.health=5
   if plan.has(i): g.formation.goal=clampf(plan[i],76.0,464.0) # as the game itself does, never over the railing
@@ -50,23 +55,38 @@ func next_foe(g):
   if i_now>=74:
    var open_end:Vector2=s.on_glass(s.hero.position+f.tip)
    var way:=rad_to_deg(atan2(aimed.x-open_end.x,open_end.y-aimed.y))
-   print("SHOT picture ",shot_now," barrel ",roundi(f.drawn_at)," enemy ",roundi(way)," off ",roundi(absf(way-f.drawn_at))," hip ",f.hip_side," ",f.state,"  BEHIND HER" if f.tucked else "")
+   print("SHOT picture ",shot_now," barrel ",roundi(f.drawn_at)," enemy ",roundi(way)," off ",roundi(absf(way-f.drawn_at))," hip ",f.hip_side," ",f.state," bolt ",bolt(g,open_end,f.drawn_at),"  BEHIND HER" if f.tucked else "")
  # She stays on the one she has hit until the shot has left.
  f.since_shot=b.time-shot_at
  var leaving:bool=b.time-shot_at<.10
  var unit:float=f.TALL/float(f.doll.tall) if f.doll else 0.0
  var rear:Vector2=s.on_glass(s.hero.position+Vector3(REAR.x*unit*f.hip_side,REAR.y*unit,0))
  var at:=Vector2.INF
+ # A shot hits everybody who has come into range, one in the first seconds, later ten and more. Who of them it is that dies is the game's business and stays as it is.
+ # She looks at the one of them who stands nearest to where she is aiming already: so she works her way across instead of jumping about.
  var i:int=b.head
+ var best:=-1
+ var near:=INF
  var n:=0
  var sum:=Vector2.ZERO
- while i<b.threats.size() and n<10:
+ while i<b.threats.size():
   if not b.gone.has(b.first_id+i-b.head):
-   var one:Vector2=s.enemy_screen(b.enemy_x(b.first_id+i-b.head,true),b.enemy_y(i-b.head))
-   if n==0: at=one
-   sum+=one
-   n+=1
+   if best>=0 and b.threats[i]<b.engage_y-6.0: break
+   var off:=absf(b.enemy_x(b.first_id+i-b.head,true)-looked)
+   if off<near:
+    near=off
+    best=i
   i+=1
+ if best>=0:
+  at=s.enemy_screen(b.enemy_x(b.first_id+best-b.head,true),b.enemy_y(best-b.head))
+  # Chosen once after each shot, and kept until that one is down: no looking about in between.
+  var id:int=b.first_id+best-b.head
+  var still:bool=marked_id>=b.first_id and not b.gone.has(marked_id) and marked_id-b.first_id<b.threats.size()-b.head
+  if not still: marked_id=id
+  var at_index:int=b.head+marked_id-b.first_id
+  at=s.enemy_screen(b.enemy_x(marked_id,true),b.enemy_y(at_index-b.head))
+  looked=b.enemy_x(marked_id,true)
+  g.reactions.gunfire.look_x=looked
  if n>0:
   var mid:Vector2=s.on_glass(s.hero.position+Vector3(0,2.6,0))
   f.aim_crowd=lerpf(f.aim_crowd,rad_to_deg(atan2(sum.x/n-mid.x,mid.y-sum.y/n)),.15)
@@ -92,3 +112,10 @@ func next_foe(g):
  wished=wish
  if leaving or b.time-wished_at<.06 and absf(wish-f.aim_to)>12.0: return
  f.aim_to=wish
+
+# How far the bolt one sees leaves beside the barrel.
+func bolt(g,open_end:Vector2,barrel:float)->String:
+ var fresh:Array=g.reactions.gunfire.fresh
+ if fresh.is_empty(): return "-"
+ var to:Vector2=fresh[-1][1]
+ return str(roundi(absf(rad_to_deg(atan2(to.x-open_end.x,open_end.y-to.y))-barrel)))

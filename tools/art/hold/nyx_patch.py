@@ -42,27 +42,27 @@ func doll_aim(now:float):
  aim_at=now
  # She turns to the enemy she hits next. When he stands clearly on her other side she changes hands; a few degrees across she manages without.
  var calm:=false
- var other:bool=aim_to*hip_side<-22.0 if state=="idle" else aim_mid*hip_side<-2.0
+ var other:bool=aim_to*hip_side<-22.0 if state=="idle" else aim_mid*hip_side<-9.0
  # The cannon goes across in front of her, and only when the next shot is not due before she is through.
- across=.17 if state=="idle" else .12 # heaved over her head, both hands on it; who runs has less time
- if other and now-hip_at>(.5 if state=="idle" else .3) and (since_shot>=.10 and since_shot<.345-across or since_shot>.45):
+ across=.20 if state=="idle" else .165 # heaved over her head, both hands on it; who runs has less time
+ if other and now-hip_at>(.5 if state=="idle" else .3) and (since_shot>=.07 and since_shot<.325-across or since_shot>.45):
   hip_side=-hip_side
   hip_at=now
  if since_shot<.10: return # the shot is still leaving, nothing moves
- aim_now=move_toward(aim_now,aim_to,dt*(360.0 if calm else 460.0))
+ aim_now=move_toward(aim_now,aim_to,dt*300.0)
 var held:=-1.0 # the direction of the drawing she runs with: it changes only when another one fits clearly better
 var across:=.17
 func doll_across(now:float,at:int,kick:float)->bool:
  if now-hip_at<0 or now-hip_at>=across: return false
- var step:=clampi(int((now-hip_at)/across*4.0),0,3)
+ var step:=clampi(int((now-hip_at)/across*6.0),0,5)
  # Until the middle she is still the one with the cannon on the old side, so her legs belong to that side as well.
- var side:=hip_side if step>1 else -hip_side
+ var side:=hip_side if step>2 else -hip_side
  var kind:="stand" if state=="idle" or at<0 else "run" if (side>0)!=state.begins_with("left") else "back"
  for m in doll.mid:
-  if m.kind==kind and int(m.n)==[0,1,1,0][step] and int(m.k)==maxi(at,0):
+  if m.kind==kind and int(m.n)==[0,1,2,2,1,0][step] and int(m.k)==maxi(at,0):
    doll_lay(m,side<0,kick)
    # It weighs something: she goes down a little as she takes it up and as she catches it.
-   paint.set_shader_parameter("sway",Vector2(0,1.0-.035*(1.0 if step==0 or step==3 else 0.0)))
+   paint.set_shader_parameter("sway",Vector2(0,[.955,.985,1.01,1.01,.98,.95][step]))
    return true
  return false
 func doll_stand(now:float,kick:float)->bool:
@@ -101,3 +101,6 @@ func doll_run(now:float,kick:float)->bool:
  return true
 '''%(way,name)
 patch(N+'/stage/film.gd',[('func nyx_on(now:float,kick:float)->bool:\n',code+'func nyx_on(now:float,kick:float)->bool:\n if DOLL_WAY!="": return doll_run(now,kick)\n'),(' if stance_sheet==null: fetch_stance()\n',' if who=="nyx" and DOLL_WAY!="": return doll_stand(now,kick)\n if stance_sheet==null: fetch_stance()\n')])
+
+# One target for both: her cannon and her own bolt. Which of them die is not touched.
+patch(N+'/src/gunfire.gd',[("  var hit:=(0 if lead else serial)%mini(b.impact_count,Battle.MAX_TRACERS)\n","  var hit:=(0 if lead else serial)%mini(b.impact_count,Battle.MAX_TRACERS)\n  if lead and look_x<INF:\n   for k in mini(b.impact_count,Battle.MAX_TRACERS): if absf(Battle.enemy_x(b.impact_ids[k],true)-look_x)<absf(Battle.enemy_x(b.impact_ids[hit],true)-look_x): hit=k\n"),("func add(b,scene,muzzle:Vector3,delay:float,plasma:bool,lead:bool):\n","var look_x:=INF # the column she looks at\nfunc add(b,scene,muzzle:Vector3,delay:float,plasma:bool,lead:bool):\n")])

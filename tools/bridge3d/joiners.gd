@@ -12,6 +12,7 @@ var runners:=[] # [born, from, slot, side, seed]
 var batch:=MultiMesh.new()
 var data:=PackedFloat32Array()
 var last:=-1.0
+var places:=PackedVector3Array() # where they run at this moment
 
 func _init(parent:Node3D,quad:ArrayMesh):
  var paint:=ShaderMaterial.new()
@@ -31,23 +32,24 @@ func _init(parent:Node3D,quad:ArrayMesh):
  parent.add_child(node)
 
 # first: the first free place in the ranks. Returns [place, when he gets there].
-func free_all(now:float,from:Vector3,side:int,count:int,first:int,places:int)->Array:
+func free_all(now:float,from:Vector3,side:int,count:int,first:int,ranks:int)->Array:
  var many:=mini(count,PARTY)
  var gap:=minf(.055,STREAM/maxf(1,many))
  var arrive:=[]
  for k in many:
   if runners.size()>=MOST: runners.pop_front()
   var seed:=fposmod(now*13.7+k*.618,1.0)
-  var own:=first+k<places
-  var runner:=[now+.05+k*gap,from+Vector3((seed-.5)*1.9,0,.9+.9*fposmod(k*.382,1.0)*float(many>14)),first+k if own else (int(seed*97)+k)%places,side,seed]
+  var own:=first+k<ranks
+  var runner:=[now+.05+k*gap,from+Vector3((seed-.5)*1.9,0,.9+.9*fposmod(k*.382,1.0)*float(many>14)),first+k if own else (int(seed*97)+k)%ranks,side,seed]
   runners.append(runner)
   if own: arrive.append([runner[2],runner[0]+life(runner)])
  # A pack larger than the party: the rest is there with the last of them.
- for k in range(many,mini(count,places-first)): arrive.append([first+k,now+.05+many*gap+RUN])
+ for k in range(many,mini(count,ranks-first)): arrive.append([first+k,now+.05+many*gap+RUN])
  return arrive
 
 func sync(now:float,place:Callable):
  if now<last: runners.clear()
+ places.clear()
  last=now
  runners=runners.filter(func(r): return now-r[0]<life(r))
  # Far to near, so blending needs no sorting.
@@ -62,6 +64,7 @@ func sync(now:float,place:Callable):
   pos.x=lerpf(r[1].x,goal.x,smoothstep(0,.85,f))
   pos.y=1.5*sin(PI*minf(1,age/.34)) if age<.34 else 0.0
   drawn.append([pos,r,f,age])
+  places.append(pos)
  drawn.sort_custom(func(a,b): return a[0].z<b[0].z)
  var base:=0
  for d in drawn:
