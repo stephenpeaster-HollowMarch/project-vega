@@ -225,5 +225,8 @@
  "vega-run-hold": {
   "what": "Vega's run drawn from the 3D figure with the approved hold of January 1",
   "files": "art/characters/vega/run3/\\w+\\.jpg$"
+ },
+ "vega-battle": {
+  "files": "art/characters/vega/battle/\\w+\\.(jpg|png)$"
  }
 }

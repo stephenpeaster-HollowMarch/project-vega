@@ -25,6 +25,7 @@ func turned(c): # her cannon file looks to +x, here every barrel looks to -z
 # The cannon hangs from two hands beside her right hip. Nothing lies on her, so nothing is pressed: measured are both wrists, both reaches and how near it comes to her body.
 func pose_hip(t:float):
  var o:=O; anim.play(o.get("motion","run")); anim.seek(t,true); anim.pause()
+ if o.has("stands"): stand_up(o)
  var fwd:=Vector3.RIGHT; var up:=Vector3.UP; var right:=Vector3.BACK
  for b in ["Spine","Spine1","Spine2"]: turn(b,right,-o.lean/3.0); turn(b,up,-(o.twist-o.yaw)/3.0)
  turn("Neck",up,o.twist*o.head); turn("Neck",right,o.lean*.5+.10)
@@ -96,9 +97,17 @@ func bake()->Array: # her skin where the joints are NOW, worked out here: the en
    if w>0: p+=(x[joints[i*4+q]]*V[i])*w; n+=(x[joints[i*4+q]].basis*N[i])*w; sum+=w
   v2[i]=p/sum; n2[i]=n.normalized()
  out[Mesh.ARRAY_VERTEX]=v2; out[Mesh.ARRAY_NORMAL]=n2; out[Mesh.ARRAY_BONES]=null; out[Mesh.ARRAY_WEIGHTS]=null; return out
+# Her approved stance: both legs straight and apart, boots on the road, hips level ("I like her current neutral stance", Stephen).
+func stand_up(o:Dictionary):
+ for b_ in ["Hips","LeftUpLeg","LeftLeg","LeftFoot","LeftToeBase","RightUpLeg","RightLeg","RightFoot","RightToeBase","Spine","Spine1","Spine2","Neck","Head"]:
+  var i:int=bone(b_); if i>=0: sk.set_bone_pose_rotation(i,sk.get_bone_rest(i).basis.get_rotation_quaternion())
+ var h:int=bone("Hips"); sk.set_bone_pose_position(h,sk.get_bone_rest(h).origin)
+ for side in ["Left","Right"]:
+  var s:=-1.0 if side=="Left" else 1.0; turn(side+"UpLeg",Vector3.RIGHT,-s*float(o.get("apart",.13))); turn(side+"Foot",Vector3.RIGHT,s*float(o.get("apart",.13))*.8)
 func pose(t:float):
  if hip: pose_hip(t); return
- var o:=O; anim.play("run"); anim.seek(t,true); anim.pause()
+ var o:=O; anim.play(o.get("motion","run")); anim.seek(t,true); anim.pause()
+ if o.has("stands"): stand_up(o)
  var fwd:=Vector3.RIGHT; var up:=Vector3.UP; var right:=Vector3.BACK
  for b in ["Spine","Spine1","Spine2"]: turn(b,right,-o.lean/3.0); turn(b,up,-(o.twist-o.yaw)/3.0)
  turn("Neck",up,o.twist*o.head); turn("Neck",right,o.lean*.5+.10); turn("Neck",fwd,-o.tilt)
@@ -155,7 +164,7 @@ func run():
    im.adjust_bcs(1.05,1.0,0.0); m.albedo_texture=ImageTexture.create_from_image(im)
  var given:=OS.get_environment("O"); var more:Variant=JSON.parse_string(given) if given!="" else null
  if more is Dictionary: O.merge(more,true)
- var job:=OS.get_environment("JOB"); var long:float=anim.get_animation("run").length
+ var job:=OS.get_environment("JOB"); var long:float=anim.get_animation(O.get("motion","run")).length
  if job=="stride": await stride(cam,long); quit(); return
  # yaw 0: from her right side (she runs to the right of the picture). PI/2: from behind. -PI/2: from the front. PI: from her left side
  var views:=[[.65,.16],[PI*.5,.14],[0.0,.0],[-PI*.5,.0]]; var times:=[float(OS.get_environment("AT"))*long]; var size:=.86; var shift:=.16; var cell:=Vector2i(800,590); var columns:=2
