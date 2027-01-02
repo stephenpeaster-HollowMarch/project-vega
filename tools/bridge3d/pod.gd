@@ -12,7 +12,7 @@ const SHEET:=preload("res://assets/arcade/cores.png")
 # kind of see through. Also, it should have a directional shadow."). 0: as before. 1: the soldiers step aside before it lands and close ranks when
 # it is gone, so it stands free on the road; whoever is behind it is hidden by it. 2: the canister itself is see-through. Both with a true shadow.
 # (Soldiers turning see-through in front of it was tried first: three ranks of ghosts, and the canister pale behind them.)
-static var among:=0
+static var among:=4
 # 3: whoever stands in front of it is see-through from head to foot, three ranks of ghosts. 4, his pick of January 1, 9:33 PM ("I want see-through soldiers
 # after all"): exactly those whom the player would see IN FRONT of it turn see-through as whole soldiers, as they do in front of her (`before`), and a
 # little more where it stands itself. A window cut into them left soldiers without heads (a reviewer, January 1).

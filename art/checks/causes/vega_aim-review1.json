@@ -1,0 +1,28 @@
+{
+ "pictures": 127,
+ "holds": {
+  "grade": "small",
+  "seen": "Running pictures 7 to 21, 37 to 61, 72 to 95 and 96 to 109, A and B: the cannon sits at her right shoulder, right beside the head, and stays on that side when she runs left (37 to 61, 96 to 109); it does not change shoulders as in TODAY. Right arm: clearly there, elbow out to the right, dark glove under the rear of the cannon (44, 54, 120, 252). Left arm: only the orange shoulder and upper arm show at the left edge; the forearm is hidden by head and chest, a bit of a grey-blue hand or sleeve shows between head and cannon (44, 54). The hold is believable, but the cannon stands rather in front of and above the shoulder than lying on it."
+ },
+ "limbs": "A and B, enlarged in 9 to 12, 16 to 21, 37 to 48, 50, 54, 56, 120, 128, 136, 184, 220, 252, 262, 290, 300, 312, 324: always two legs, two boots, one head, one braid, one cannon; right arm whole, left arm only to the upper arm (hidden, not missing). In 37, 38, 46 and 300 the second leg is mostly behind the first, but the boot can be seen. No lower leg is missing.",
+ "edges": "Clean against the road, no halo, no cut lines, no old background. The hair has a ragged edge over the orange jacket and the jacket shows through the strands (44, 54, 184, 312). A hard, dark corner of the jacket hangs under the right arm when she runs left (39 to 48, 184). Both are doll quality.",
+ "motion": "The legs really run, knees forward in the running direction, in both directions. The cannon stays calm and keeps its direction. Between 18 and 19 the legs skip a piece of the stride. Standing to running and back (6 to 7, 21 to 22, 36 to 37, 61 to 62) is the known jump from painting to doll. The half speed part (from 111 on) was checked in 16 single pictures, not picture by picture.",
+ "covered": "The muzzle flash covers the middle of the cannon in A in nearly every firing picture (10 to 12, 16 to 18, 20, 21, 37, 38, 40 to 43, 45 to 48); nothing is missing underneath, the pictures without flash (9, 19, 39, 44) show the whole cannon. Shell cases cross arm and back, harmless.",
+ "strange": [
+  "In A the flash and the shot start halfway along the barrel; the front half of the cannon sticks out beyond the fire (40, 46, 120, 252, 312).",
+  "In B the cannon points up and to the right while the shot leaves to the upper left, roughly a right angle between barrel and shot (10, 18, 20, 120, 136, 300).",
+  "When she runs right, the doll leans far forward with the hips pushed back (9 to 21, 120, 128, 290); TODAY she is more upright and compact in the same pictures."
+ ],
+ "faults": [
+  {"pictures": "10 to 12, 16 to 18, 20, 21, 37, 38, 40 to 43, 45 to 48, 50, 56, 120, 128, 136, 220, 252, 262, 290, 300, 312", "what": "A: the muzzle flash does not sit at the end of the barrel but on its middle, about 25 to 30 pixels below the front end. It looks as if the shot comes out of the back of the cannon. In B the flash sits close to the front end, only a little below it. So A looks worse than it is, and that can push his choice toward B. Move the flash in A to the front end before he sees it.", "grade": "visible"},
+  {"pictures": "7 to 21, 37 to 61, 72 to 109, 120 to 324 wherever she runs", "what": "B: on the screen the cannon points about 40 to 45 degrees to the right, not a little. That matches her standing pose, so the title is honest, but it does not point up the road: when she runs right it points at the edge of the road and the sea, and shots to the left leave across the barrel. It is much better than TODAY (nearly level), yet it keeps part of exactly what he complained about. Do not describe B to him as pointing at the enemies or as only a little to the right.", "grade": "visible"},
+  {"pictures": "12 to 21, 136, 290", "what": "A: at the far right track the cannon points straight up the picture while the road and the enemies lie to the upper left, so the shots leave at a clear angle to the barrel. Straight up the road is still right; the side shots come from the game and are the same in TODAY.", "grade": "small"},
+  {"pictures": "9 to 21, 72 to 95, 120, 128, 290", "what": "A and B alike: body leans further forward, hips further back and right elbow wider than in TODAY, whose body he prefers. It does not change the choice between A and B, but tell him that the body of the doll is not the final body, and take the body from TODAY for the drawings.", "grade": "small"},
+  {"pictures": "37 to 61, 96 to 109", "what": "Left forearm and left hand can hardly be seen when she runs left; in the drawings the left hand must be shown clearly on the cannon.", "grade": "small"},
+  {"pictures": "18 to 19", "what": "The legs skip a piece of the stride from one picture to the next.", "grade": "small"}
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "A solves the cause: legs run to the side, the upper body is turned to the enemies and the cannon points up the road in both directions, always on the right shoulder; nothing is hidden or left out. B solves only half of it: the cannon no longer follows the legs, but it still points clearly to the right of the road. The direction itself can be judged from this film; the flash in the middle of the barrel in A should be moved to the front end first, because it makes A look wrong for a reason that has nothing to do with the direction."
+ }
+}

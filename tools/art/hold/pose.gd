@@ -151,7 +151,8 @@ func stride(cam:Camera3D,long:float):
    for i in 3: await process_frame
    var im:=root.get_texture().get_image().get_region(Rect2i(300,0,900,900)); im.save_png("%s/%s_%02d.png"%[out,way_,k])
    var at:=func(p:Vector3)->Array: var q:=cam.unproject_position(p); return [q.x-300,q.y]
-   var end:Vector3=sk.global_transform*(gun.transform*Vector3(0,.03,-.52)); var head:Vector3=sk.global_transform*(g("Head").origin+Vector3(0,.12,0))
+   var front:=0.0; for p in gun_points: front=minf(front,p.z)
+   var end:Vector3=sk.global_transform*(gun.transform*Vector3(0,.035,front)); var head:Vector3=sk.global_transform*(g("Head").origin+Vector3(0,.12,0))
    list.append({"floor":at.call(Vector3(hips.x,0,hips.z)),"head":at.call(head),"tip":at.call(end),"wrist":[told.get("Right wrist bent"),told.get("Left wrist bent")],"reach":[told.get("Right reach"),told.get("Left reach")],"rest":[told.get("shoulder under the stock"),told.get("gap under the stock")]})
   told_all[way_]=list
  var f:=FileAccess.open(out+"/told.json",FileAccess.WRITE); f.store_string(JSON.stringify(told_all)); f.close(); print("done")
