@@ -1,0 +1,77 @@
+{
+ "pictures": 60,
+ "holds": {
+  "grade": "small",
+  "seen": "She alone holds something. A and B are the same body, only the cannon turns. RUNNING RIGHT (7 to 21, 72 to 95): near arm = right arm, upper arm raised level, elbow bent, gloved hand closed round the underside/grip a third of the way along the cannon (large: 12, 19, 77, 80, 82). RUNNING LEFT (37 to 61, 96 to 109): exact mirror, near arm = left arm (large: 42, 48, 54, 105). FAR ARM: present but almost hidden, a sliver of skin, cuff or finger between head and cannon, a bit more in B than in A (19, 42, 77); known. WEIGHT: the back end stands on or directly in front of the near shoulder / top of the upper arm, 5 to 15 px beside the head; in 82 to 84 it sits on the arm, in 42, 54 and 88 to 90 it hangs just in front of the shoulder and the hand alone seems to carry it. It touches, nothing floats free, nothing goes through head or body. A real person could hold it like this for a short run, but it reads as 'pressed to the front of the shoulder and held up', not as 'lying on the shoulder' as in TODAY, where the back end reaches behind the neck. FLASH: at the far upper rim of the open end, correct (48, 80, 85, 105). BARREL ON THE SCREEN, measured with a ruler in 19, 48, 80, 85, 105: TODAY 5 to 15 degrees above level; A 35 to 41; B 50 to 57; the same to the right and to the left. Lengthened, A leaves the road over the side track into the sea in most running pictures; B does so in the outer half of each run, but crosses the road and the enemies while she runs inward (37 to 43, 72 to 79). B reads best as somebody who fires at the enemies while running sideways; A still reads as 'forward and up, past the road'; TODAY reads as 'along the run'. Standing (0 to 6, 22 to 36, 62 to 71, 110 to 112): today's drawing in all three, right shoulder, both arms there."
+ },
+ "limbs": "All 113 moments of all three panels seen small on the ten sheets (the sheets carry no numbers, I counted 12 moments per sheet). Opened large, whole picture or figure, 60 single pictures: TODAY, A and B at 12, 14, 19, 42, 48, 77, 79, 80, 82, 84, 85, 86, 88, 90, 97; A and B at 17, 54, 58, 105; TODAY and A at 46, 78; TODAY 54 and 110; A 36. Medium strips only: 7 to 21 in part, 34 to 48, 58 to 65, 70 to 84, 94 to 100, 106 to 112. NOT opened large: every other number. Four film pictures and the joint to half speed looked at in the film itself; motion was judged from consecutive pictures and by tracking, not by watching it play. Count in every running picture of A and B: one head, two legs, two boots, one clear arm, second arm only as a sliver. In 14, 44 and 54 the legs cover each other, both boots still readable. No missing or doubled limb found.",
+ "edges": "Outlines of A and B closed, no cut lines, no halo, no old background. The pale hair almost melts into the pale road (79 to 90), stand-in look, not judged. The jacket hangs as one dark pointed flap under the arm (17, 48, 82, 105), looks like a torn corner, stand-in. Size does not jump between pictures; head to boot about the same as TODAY (78: 303 against 290 px).",
+ "motion": "NOT STIFF: shoulders roll, elbow rises and falls about 35 px, legs swing evenly at 30 pictures a second (TODAY holds each drawing for two pictures). CANNON BOUNCE: tracked in 74 to 92: in A it goes up about 24 px and down again, in B about 30 px, in a rhythm of about 16 pictures; the head moves only about 10 to 13. So the cannon travels 20 to 25 px against the head (a third of a head), fastest 84 to 86 with 11 to 12 px per picture. In TODAY cannon and head move as one piece (difference 0 to 3 px), the whole woman bobs about 15 to 18. The angle of the cannon hardly changes, it slides up and down parallel. BOOTS: they slide in A and B, ground moves about 52 to 55 px per picture, the planted boot only 0 to 17 (40 to 46, 76 to 82); TODAY slides just as much and also hovers over its ring (45, 46, 82). A and B keep one boot on the ground longer, which looks heavier and better. SWITCH: 109 to 110 the muzzle jumps about 180 px in A, 145 in B, 155 in TODAY; B is no worse than TODAY in distance, A somewhat worse; both cut in one picture where TODAY has one or two drawings in between (7, 22, 37, 61, 72, 96, 109).",
+ "covered": "Nothing suspicious under light. The flash covers only the rim of the muzzle (48, 80, 85, 105), pictures without flash (14, 19, 79, 84) show the cannon complete. The far arm is hidden by head, near arm and cannon, not by an effect. The health bar behind her elbow and the faded crate (14 to 36) belong to the game.",
+ "strange": [
+  "In A and B her shots fly out over the open water and burst there in white stars while red robots on the road flash and fall apart with no shot reaching them (14, 18, 20, 55, 58, 61, 88, 91, 94). In TODAY the same robots are visibly hit.",
+  "TODAY only: the shot leaves the muzzle sideways or backwards, in 48 about 145 degrees off the barrel, over her own shoulder, in 19 to 21 and 82 to 94 too; the hit is right, the gun is wrong. A and B have swapped this fault: now the gun and the shot roughly agree and the target is wrong.",
+  "97 in A and B: she has just turned left, the cannon points up left, and one bright shot flies off to the right across the road, the next one is far out over the right sea."
+ ],
+ "faults": [
+  {
+   "pictures": "7 to 21, 44 to 61, 80 to 95, 100 to 109",
+   "what": "PANEL A: the barrel (35 to 41 degrees on the screen) still points past the road: lengthened it runs over the side track and the rail into the sea. Better than TODAY, but at full speed one still sees a woman who aims beside the enemies. Only 37 to 43 and 72 to 79 point over the road.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "10 to 25, 46 to 64, 82 to 95, 97 to 103",
+   "what": "PANELS A AND B: her shots do not stay over the road. They fly over the side track and the sea and burst on the water, while robots on the road are hit by nothing visible. Estimated from the strips: in A in about three quarters of the running pictures, in B in about two thirds (B is good in 37 to 43 and 72 to 81). TODAY's shots do reach the enemies, so this is new and worse than TODAY. It needs an answer before drawings are made: turn further when she runs outward, or let the shot bend to the target.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "48, 58, 80, 85, 105",
+   "what": "PANELS A AND B: the shot does not leave exactly along the barrel but about 20 degrees steeper (A barrel 35 to 41, shot 54 to 60; B barrel 50 to 57, shot 73 to 76). A bend at the muzzle; TODAY's is far bigger (up to 145).",
+   "grade": "small"
+  },
+  {
+   "pictures": "22 to 24, 62, 97, 110, 111",
+   "what": "PANELS A AND B: right after stopping or turning one or two shots still fly in the old direction, in 97 opposite to the cannon.",
+   "grade": "small"
+  },
+  {
+   "pictures": "74 to 92, also 44 to 53",
+   "what": "PANELS A AND B, B slightly more: the cannon pumps up and down 20 to 25 px against the head and slides along the front of the shoulder (on the arm in 82 to 84, in front of it in 88 to 90). It gives swing but takes weight away: a heavy cannon that rests on a shoulder moves with the shoulder, as in TODAY. At the edge of visible; halve it in the drawings.",
+   "grade": "small"
+  },
+  {
+   "pictures": "19, 42, 54, 77, 88, 90",
+   "what": "PANELS A AND B: the back end stops in front of the shoulder beside the face, with a strip of road between it and the hair (wider in B). It reads as held up in front rather than lying on the shoulder; in TODAY the back end reaches behind the neck.",
+   "grade": "small"
+  },
+  {
+   "pictures": "12, 54, 78, 82",
+   "what": "PANELS A AND B: silhouette against TODAY: lean of the run about the same, but hips about a third wider and pushed out behind, and the raised arm covers the shoulder blades, so one sees less of her jacket back. Not a dramatic change, but the drawings must keep TODAY's narrow hips and open back.",
+   "grade": "small"
+  },
+  {
+   "pictures": "40 to 46, 76 to 82",
+   "what": "PANELS A AND B: the planted boot slides about 40 px per picture over the ground; TODAY to the same degree.",
+   "grade": "small"
+  },
+  {
+   "pictures": "6 to 7, 21 to 22, 36 to 37, 61 to 62, 71 to 72, 95 to 96, 109 to 110",
+   "what": "PANELS A AND B: start, stop and turn in a single picture, the cannon leaps from one side of the head to the other (A about 180 px, B about 145, TODAY about 155 with drawings in between). Known and told to the owner.",
+   "grade": "small"
+  },
+  {
+   "pictures": "12, 19, 48, 82, 88, 105 to 109",
+   "what": "PANELS A AND B: the empty cases come out of her hair, back and upper arm instead of the cannon. Known and told to the owner.",
+   "grade": "small"
+  },
+  {
+   "pictures": "7 to 21, 37 to 61, 72 to 109",
+   "what": "PANELS A AND B: the second hand is only a sliver, at this size she seems to carry the cannon with one arm. Known and told to the owner.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "Nothing is hidden or moved away: the cannon really is turned between the legs and the road, arm, hand and shoulder follow it, the run keeps its swing and her lean stays close to TODAY. But only B does it well enough to be read as firing at the enemies, and only while she runs inward; A goes half the way and still points past the road. Neither solves the other half of the fault: when she runs outward the barrel and now also the shots go to the sea, and the robots die without being hit. So: B is the better direction to show him, the stiffness is gone, and the shots over the water must be told to him or mended first. TODAY has the opposite fault: its shots reach the enemies but leave the gun sideways or backwards."
+ }
+}

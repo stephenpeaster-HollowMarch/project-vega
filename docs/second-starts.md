@@ -10,3 +10,5 @@ Out of time can also mean STUCK (Wren, Relay 1417): so a long test says how far 
 | January 2, 3:46 AM | orderly.gd -- late | time limit | one case of 8 s instead of three | passes |
 | January 2, 4:53 AM | flame.gd with the old numbers (counter-check) | time limit, nothing said | output into a file, more time | red, as it had to be |
 | January 2, 5:02 AM | hive.gd, plain | time limit (70 s) | cause looked for: alone it computes 16.1 s, ten tests share four cores and three reviewers were cutting pictures beside it. Limit 130 s like the slow group | passes |
+| January 2, 6:20 AM | tests/yard.gd _s | time limit (60 s), nothing said after 60 s | cause: the limit counted the clock, and a film and a reviewer ran beside it. Since 6:22 AM it counts computing time | passes |
+| January 2, 6:20 AM | tests/orderly.gd _p | time limit (110 s), nothing said after 110 s | the same cause | planted fault found |

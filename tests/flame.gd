@@ -18,13 +18,15 @@ func run():
  g.begin_run()
  g.lesson.done=true
  g.films=false
+ # `-- left`: the same on the left belt. There she stands with the cannon on the side of the road, and on January 2 the jet had gone past the pods there unnoticed.
+ var west:="left" in OS.get_cmdline_user_args()
  var b=g.b
  b.opening=b.Opening.NONE
  while b.time<22.0:
   b.health=5
   b.recruits=150
-  g.formation.goal=464.0
-  b.lane=2
+  g.formation.goal=76.0 if west else 464.0
+  b.lane=0 if west else 2
   await process_frame
  b.cores.take(b)
  b.cores.arm=b.cores.FIRE
@@ -43,9 +45,9 @@ func run():
  for i in 420:
   b.health=5
   b.recruits=150
-  b.lane=2
+  b.lane=0 if west else 2
   b.cores.armed_at=maxf(b.cores.armed_at,b.time-4.0)
-  for item in b.belt.tracks[2]: if item.hp>0: item.hp=item.maximum
+  for item in b.belt.tracks[0 if west else 2]: if item.hp>0: item.hp=item.maximum
   await process_frame
   if s.targeted==null or s.targeted.hp<=0: continue
   aimed+=1
@@ -91,8 +93,8 @@ func run():
  for i in 420:
   b.health=5
   b.recruits=150
-  b.lane=2
-  g.formation.goal=464.0
+  b.lane=0 if west else 2
+  g.formation.goal=76.0 if west else 464.0
   b.cores.armed_at=maxf(b.cores.armed_at,b.time-4.0)
   await process_frame
   if not jet.stream.visible:
