@@ -35,6 +35,7 @@ func run():
  var jet=s.jet
  var aimed:=0
  var struck:=0
+ var past_her:=0
  var wrapped:=0
  var hottest:=0.0
  var widest_off:=-9.0 # how far beside the thing the jet ended at worst
@@ -52,6 +53,9 @@ func run():
   for item in b.belt.tracks[0 if west else 2]: if item.hp>0: item.hp=item.maximum
   await process_frame
   if s.targeted==null or s.targeted.hp<=0: continue
+  if jet.blocked: # it has slid past her muzzle already, she can hit nothing there
+   past_her+=1
+   continue
   aimed+=1
   if jet.met.is_empty() or jet.met[3]!=s.targeted: continue
   struck+=1
@@ -160,6 +164,7 @@ func run():
   quit(0 if all_found and through>=5 and aimed>60 and struck==0 else 1)
   return
  assert(aimed>60,"she aimed at nothing: %d"%aimed)
+ assert(past_her<(aimed+past_her)*.2,"in %d of %d pictures the thing is past her muzzle: too often to be left out"%[past_her,aimed+past_her])
  assert(struck>aimed*.9,"she aims at a power-up in %d pictures and the fire strikes it only in %d"%[aimed,struck])
  assert(wrapped>struck*.7,"flames round it only in %d of %d pictures"%[wrapped,struck])
  assert(opened>20,"nothing broke open: %d"%opened)
@@ -179,7 +184,7 @@ func run():
   await process_frame
  assert(jet.seared.is_empty(),"heat or soot stays for ever")
  assert(lit>struck*.6 and seen>lit*.9,"the flames on its front are hidden behind it: seen in %d of %d that burn, %d struck"%[seen,lit,struck])
- print("Flame passed: aimed %d, struck %d, flames round it %d, seen on its front %d of %d, hottest %.2f, cooled down; %d looks at open ones, through a thing %d, jumps %d; no jet in %d pictures; at worst its end is %.2f m beside the edge of the thing"%[aimed,struck,wrapped,seen,lit,hottest,opened,through,leaps,paused,widest_off])
+ print("Flame passed: aimed %d, past her %d, struck %d, flames round it %d, seen on its front %d of %d, hottest %.2f, cooled down; %d looks at open ones, through a thing %d, jumps %d; no jet in %d pictures; at worst its end is %.2f m beside the edge of the thing"%[aimed,past_her,struck,wrapped,seen,lit,hottest,opened,through,leaps,paused,widest_off])
  quit()
 
 # Flames beside a thing that burst more than a tenth of a second ago, and flames where her own people run. Four reviewers in a row saw them (January 2). Returns [found, planted].

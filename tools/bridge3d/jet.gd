@@ -98,7 +98,8 @@ func meet(stage,muzzle:Vector3,to:Vector3):
   var t:float=(muzzle.z-foot.z)/maxf(.1,muzzle.z-to.z)
   var off:float=lerpf(muzzle.x,to.x,minf(1,t))-foot.x
   # Beside her it stops the fire only when it really stands in its way; further off she hits what she aims at, also when it slides past.
-  if absf(off)>thing[1]*(1.25 if aimed and foot.z<muzzle.z-CLOSE else .9) and not (foot.z>=muzzle.z-CLOSE and crosses(stage,muzzle,to,foot,thing[1],thing[2])): continue
+  # What stands at the mouth of the cannon is hit, wherever she aims (the test on the left belt and a fresh look, January 2: a pod passed the muzzle and got no fire).
+  if foot.z<muzzle.z-CLOSE and absf(off)>thing[1]*(1.25 if aimed else .9): continue
   # Beside her on the other side than her cannon: she does not fire through her own head.
   if foot.z>=muzzle.z-CLOSE:
    if (foot.x-her)*signf(muzzle.x-her)<-1.0: continue
@@ -388,7 +389,7 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
   own=why!=""
  nearest=muzzle.z-9.0
  if own: people_at=now
- elif now>=people_at and now-people_at<.14: own=true # free for a moment first: a jet of one or two pictures between two pauses is a stutter
+ elif now>=people_at and now-people_at<.14 and (met.is_empty() or met[3].hp<=0): own=true # free for a moment first: a jet of one or two pictures between two pauses is a stutter
  if fresh and not begins: # while she brings the cannon over to her other side nothing comes out of it
   people_at=now
   own=true
@@ -420,9 +421,19 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
  # "the picture hides a strength she has"), lower than where the jet itself comes down.
  var burns:bool=b.boss<=0 and now-b.cores.hit_at<.45 and not b.cores.hits.is_empty()
  var falls_in:bool=burns and there and shut<.05 and met.is_empty() and tip.distance_to(land)<7.0
- if burns:
+ if falls_in:
   bed_from=stage.foe_world(270+(b.beam_x()-270)*.9,front_row)
   bed_to=land
+ elif burns:
+  # Not where a jet would come down, but where they really burn: the rows of the last strike (fresh look, January 2: "fire out of nowhere").
+  var near:=Vector2(0,-INF)
+  var far:=Vector2(0,INF)
+  for hit in b.cores.hits:
+   if hit.y>near.y: near=hit
+   if hit.y<far.y: far=hit
+  var soon:=1-exp(-dt*9.0) if bed>.05 else 1.0
+  bed_from=bed_from.lerp(stage.foe_world(near.x,near.y),soon)
+  bed_to=bed_to.lerp(stage.foe_world(far.x,minf(far.y,near.y-30.0)),soon)
  bed=move_toward(bed,1.0 if falls_in else .62 if burns else 0.0,dt*(5.0 if falls_in else 2.4)) # where her own people walk it goes out quickly
 
 func sync(b,stage,muzzle:Vector3):
