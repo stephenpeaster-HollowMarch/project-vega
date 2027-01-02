@@ -190,7 +190,7 @@ func loose_flames(s,jet,burst:Dictionary,now:float,plant:bool)->Array:
    if lick[3]<SEEN: continue
    # Fire laid on the road toward the raiders stands on the ground, between the belts. That is no flame in the air (two of those lay between 1.8 and 2.2, looked at January 2).
    var sole:float=(lick[1]-UP_*lick[3]*.487).y
-   if sole<.25 and absf(lick[1].x)<7.6: continue
+   if sole<.25 and absf(lick[1].x)<7.6 and lick[4]==0.0: continue # road fire stands upright, what licks round a thing always leans (Kestrel, Relay 1456: a low one of those would have slipped through)
    if absf(lick[1].x-thing[0].x)>=thing[1]*2.2 or absf(lick[1].z-thing[0].z)>=3.5: continue
    found+=1
    if not plant: printerr("in the air: %.2f half widths beside it, %.1f m tall, flame at %s, broken %.2f s ago at %s, its heat %s, met %s"%[absf(lick[1].x-thing[0].x)/thing[1],lick[3],lick[1],now-burst[thing[3]],thing[0],jet.seared.get(thing[3],[-1])[0],jet.met.size()>0 and jet.met[3]==thing[3]])

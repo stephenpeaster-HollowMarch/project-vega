@@ -1,0 +1,3 @@
+S=/tmp/claude-0/s/083671405296/scratchpad; P=/home/user/project-vega; N=/dev/shm/kit/PodLook; cp $S/dc/lidlook.gd $N/tests/; cp $P/src/*.gd $N/src/; cp $P/tools/bridge3d/*.gd $P/tools/bridge3d/*.gdshader $P/tools/bridge3d/*.gdshaderinc $N/stage/
+export OUT=/dev/shm/shots/lid XDG_DATA_HOME=/dev/shm/hlid XDG_CONFIG_HOME=/dev/shm/hlid XDG_CACHE_HOME=/dev/shm/hlid; rm -rf $OUT
+timeout -s KILL 200 xvfb-run -a -s "-screen 0 800x1300x24" $S/godot/Godot_v4.7.2-stable_linux.x86_64 --path $N --audio-driver Dummy --fixed-fps 60 --resolution 720x1280 -s tests/lidlook.gd 2>&1 | grep "^done\|SCRIPT\|ERROR\|at: .*res:" | head; echo end

@@ -320,16 +320,34 @@ func in_the_way(stage,muzzle:Vector3,to:Vector3,from_z:float)->String:
 
 # Backwards out of the cannon and across her own head: while she runs the cannon points to one side, and nobody fires to the other (fresh look, January 2).
 func over_her(stage,muzzle:Vector3,to:Vector3)->bool:
- var from:float=stage.on_glass(muzzle).x
- var head:float=stage.on_glass(stage.hero.position+Vector3.UP*5.6).x
- return (stage.on_glass(to).x-from)*(head-from)>0 and absf(stage.on_glass(to).x-from)>absf(head-from)*.5
+ var from:Vector2=stage.on_glass(muzzle)
+ var way:Vector2=stage.on_glass(to)-from
+ var head:Vector2=stage.on_glass(stage.hero.position+Vector3.UP*6.6)
+ if (head.x-from.x)*way.x<=0: return false
+ # Where it passes her: high above her hair is fine, she stands below it.
+ var past:=(head.x-from.x)/way.x
+ return past<1 and from.y+way.y*past>head.y-14.0
+
+# A line to the raiders on which nobody of hers stands. The one she has is kept as long as it is free, so that the jet does not wander about.
+var aside:=0.0
+func free_line(stage,muzzle:Vector3,land:Vector3,row_z:float,or_else:Vector3)->Vector3:
+ for over in [aside,0.0,4.0,-4.0,8.0,-8.0,12.0,-12.0]:
+  var to:=Vector3(clampf(land.x+over,-6.5,6.5),land.y,land.z)
+  # Downrange: never flatter than the cannon could point, more up the road than sideways in the picture.
+  var way:Vector2=stage.on_glass(to)-stage.on_glass(muzzle)
+  if absf(way.x)>absf(way.y)*.9: continue
+  if in_the_way(stage,muzzle,to,row_z)=="" and not over_her(stage,muzzle,to):
+   aside=over
+   return to
+ return or_else
 
 func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hold:float,now:float):
  var dt:=clampf(now-burned_at,0,.1) if now>=burned_at else 0.0
  var want:=aim(stage,muzzle,land)
  var row_z:float=stage.foe_world(270,front_row).z-2.0 if b.boss<=0 else -INF # past the first enemies the jet does not come
- # Her own people are climbing out where she wants to fire: then she does not stand there silent, she swings over to the enemies on the road.
- if b.boss<=0 and want!=land and in_the_way(stage,muzzle,want,-INF)!="" and in_the_way(stage,muzzle,land,row_z)=="" and not over_her(stage,muzzle,land): want=land
+ # Her own people are climbing out or running where she wants to fire: she does not stand there silent, she aims past them at the raiders on the road.
+ if b.boss<=0 and in_the_way(stage,muzzle,want,row_z if want==land else -INF)!="": want=free_line(stage,muzzle,land,row_z,want)
+ else: aside=0.0
  # Where the drawing changes from running to standing the muzzle is suddenly on her other side: nothing is dragged along across her head, the jet begins anew.
  var begins:bool=tip==Vector3.INF or since<.05 or now<burned_at
  var fresh:bool=begins or muzzle.distance_to(mouth)>2.0
