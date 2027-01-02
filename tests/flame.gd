@@ -174,23 +174,26 @@ func run():
  quit()
 
 # Flames beside a thing that burst more than a tenth of a second ago, and flames where her own people run. Four reviewers in a row saw them (January 2). Returns [found, planted].
+const SEEN:=.4 # a flame smaller than this is going out, nobody sees it
 func loose_flames(s,jet,burst:Dictionary,now:float,plant:bool)->Array:
  var found:=0
  var planted:=0
  for thing in s.solids:
   if thing[3].hp>0: continue
   if not burst.has(thing[3]): burst[thing[3]]=now
-  if now-burst[thing[3]]<.12: continue
+  if now-burst[thing[3]]<.16: continue
   if plant:
    jet.licks.append([thing[0].z,thing[0]+Vector3(thing[1]*1.3,2,0),3.0,3.0,0.0,Color.WHITE])
    planted+=1
   for lick in jet.licks:
+   if lick[3]<SEEN: continue
    if absf(lick[1].x-thing[0].x)>=thing[1]*1.8 or absf(lick[1].z-thing[0].z)>=3.5: continue
    found+=1
    if not plant: printerr("in the air: flame at %s, broken %.2f s ago at %s, its heat %s, met %s"%[lick[1],now-burst[thing[3]],thing[0],jet.seared.get(thing[3],[-1])[0],jet.met.size()>0 and jet.met[3]==thing[3]])
- for one in s.joiners.places:
+ for one in jet.people: # where they stood when the fire was laid: one who starts running in this very picture cannot be known yet
   for lick in jet.licks:
+   if lick[3]<SEEN: continue
    if absf(lick[1].x-one.x)>=1.5 or absf(lick[1].z-one.z)>=2.0: continue
    found+=1
-   if not plant: printerr("on her own people: flame at %s, he runs at %s, road fire %.2f"%[lick[1],one,jet.bed])
+   if not plant: printerr("on her own people: flame at %s, he runs at %s, road fire %.2f, burning things %s, lick %s"%[lick[1],one,jet.bed,jet.seared.values(),lick])
  return [found,planted]

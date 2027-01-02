@@ -157,7 +157,7 @@ func sear(stage,now:float,muzzle_z:float):
   var one:Array=seared[item]
   var there:=false
   for thing in stage.solids: there=there or thing[3]==item
-  if met.is_empty() or met[3]!=item: one[0]=maxf(0,one[0]-dt*(7.0 if not there or one[2].z>muzzle_z-CLOSE else 1.1)) # taken or gone: nothing burns on where nothing stands
+  if met.is_empty() or met[3]!=item: one[0]=maxf(0,one[0]-dt*(7.0 if not there or item.hp<=0 else 2.2 if one[2].z>muzzle_z-CLOSE else 1.1)) # taken or gone: nothing burns on where nothing stands
   if item.hp>0 and one[0]<=0: one[1]=maxf(0,one[1]-dt*.35)
   for thing in stage.solids: if thing[3]==item: one[2]=thing[0]
   if item.hp<=0 and one[6]<0: one[6]=now if one[0]>.25 else 1e9
@@ -183,7 +183,7 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
   if hot<=.05: continue
   var on:bool=not met.is_empty() and met[3]==item
   # Broken open it does not stand in a fire any more: people walk out of it, and nothing burns on in the air beside them. Only where the jet still strikes it is fire.
-  var rim:float=hot*(1-smoothstep(.0,.06,now-one[6])) if item.hp<=0 and one[6]>=0 else hot
+  var rim:float=hot*(1-smoothstep(.0,.13,now-one[6])) if item.hp<=0 and one[6]>=0 else hot
   # Behind it, round both sides and over the top: only what sticks out is seen, like the rim of a fire it stands in.
   var rate:=30.0
   var close:bool=foot.z>muzzle.z-CLOSE-1.5 # right beside her: no flame behind her head and in her hair
@@ -200,21 +200,24 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
    var lean:=-side*lerpf(.10,.55,rnd(n,74)) if side!=0 else (rnd(n,74)-.5)*.5
    var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
    var at:=Vector3(foot.x+x,0,foot.z)+UP*low+up*tall*.47-LENS*1.3
+   if near_ours(at,1.9,2.6): continue
    if close and (absf(at.x-foot.x-float(one[3]))>half*1.0 or absf(glass.on_glass(at).x-hair)<38.0): continue
    licks.append([at.z,at,tall*.9*(-1.0 if rnd(n,75)>.5 else 1.0),tall,lean,Color(.12+u*.80,0,0,1)])
-  if not on: continue
+  # Right beside her the thing slides on while it burns: the fire sticks to it and travels with it until it is out.
+  if not on and not (close and item.hp>0 and hot>.1): continue
   # On its front, from the very spot where the jet strikes: a few thin tongues over the metal, so the thing itself stays readable.
   var hit:=front(glass,foot,high)+Vector3(one[3],0,0)+UP*high*.36+LENS*.3
   for k in 12:
    var rate_on:=32.0
    var n:=floorf(now*rate_on)-k
    var u:=(now-n/rate_on)/.34
-   if u<0 or u>1 or n/rate_on<now-since+.05 or n/rate_on>now+hold or rnd(n,86)>hot*1.2: continue
+   if u<0 or u>1 or on and (n/rate_on<now-since+.05 or n/rate_on>now+hold) or rnd(n,86)>hot*1.2: continue
    # Flames climb: most of them run up over its front, a few lick sideways.
    var lean:=(rnd(n,81)-.5)*(3.2 if int(n)%4==0 else 1.5)
    var tall:=high*lerpf(.34,.60,rnd(n,82))*(1.1 if close else 1.0)
    var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
    var at:=hit+Vector3((rnd(n,84)-.5)*half*1.1,0,0)+up*tall*.47
+   if near_ours(at,1.9,2.6): continue
    if close and (absf(at.x-hit.x)>half*1.1 or absf(glass.on_glass(at).x-hair)<34.0): continue # it burns on the thing, but not behind her head
    licks.append([at.z,at,tall*.7*(-1.0 if rnd(n,83)>.5 else 1.0),tall,lean,Color(.10+u*.70,0,0,1)])
   for k in 2:
@@ -241,6 +244,7 @@ func pour(stage,muzzle:Vector3,to:Vector3,since:float,hold:float,now:float,into:
  # Round the thing in its way: how far aside, and where along the way.
  ink.set_shader_parameter("cloud",cloud)
 
+var why:="" # why no jet comes, for the films and the tests
 var blocked:=false # something right beside her lies across the way of the jet
 var her:=INF # where she stands
 var glass # the stage, for the question where something is in the picture
@@ -276,7 +280,9 @@ func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float,strong
 func ours(at:Vector3)->bool:
  if at.z>nearest: return true
  if absf(at.x-her)<4.5 and at.z>nearest-8.0: return true # nor right behind her own head and braid
- for one in people: if absf(one.x-at.x)<3.6 and absf(one.z-at.z)<5.0: return true
+ return near_ours(at,3.6,5.0)
+func near_ours(at:Vector3,wide:float,deep:float)->bool:
+ for one in people: if absf(one.x-at.x)<wide and absf(one.z-at.z)<deep: return true
  return false
 
 static func rnd(i:float,salt:float)->float: return fposmod(sin(i*12.9898+salt*78.233)*43758.5453,1.0)
@@ -321,20 +327,23 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
  var there:bool=reach<=stop.z+1.0
  # Out of a broken thing her own people come. She takes her finger off the trigger until they are out, and lets go again.
  var own:bool=blocked or not met.is_empty() and met[3].hp<=0
+ why="blocked" if blocked else "broken open" if own else ""
  # Also when she aims at the next one already: as long as one of the people who climbed out runs through her line of fire, and not a moment longer.
  var row_z:float=stage.foe_world(270,front_row).z-2.0 if b.boss<=0 and met.is_empty() else -INF # past the first enemies the jet does not come
  for at in stage.joiners.places:
   if own: break
   if at.z>muzzle.z-.5 or at.z<maxf(tip.z,row_z): continue
-  own=absf(lerpf(muzzle.x,tip.x,(muzzle.z-at.z)/maxf(.1,muzzle.z-tip.z))-at.x)<2.4
+  own=absf(lerpf(muzzle.x,tip.x,(muzzle.z-at.z)/maxf(.1,muzzle.z-tip.z))-at.x)<1.6
+  if own: why="her people %s"%at
  nearest=muzzle.z-9.0
  if own: people_at=now
- elif now>=people_at and now-people_at<.10: own=true
+ elif now>=people_at and now-people_at<.06: own=true
  if fresh and not begins: # while she brings the cannon over to her other side nothing comes out of it
   people_at=now
   own=true
   shut=1.0
- shut=0.0 if begins else move_toward(shut,1.0 if own else 0.0,dt*(9.0 if own else 8.0))
+  why="swings over"
+ shut=0.0 if begins else move_toward(shut,1.0 if own else 0.0,dt*(9.0 if own else 16.0))
  if shut>0:
   hold=lerpf(minf(hold,.22),0.0,shut)
   since=minf(since,lerpf(.16,-.03,shut))
