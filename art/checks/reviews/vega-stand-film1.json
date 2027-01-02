@@ -1,0 +1,52 @@
+{
+ "pictures": 221,
+ "holds": {
+  "grade": "small",
+  "seen": "NEW standing (0-38, 54-78, 104-128, 143-167): the cannon lies on her right shoulder beside the head, the stock rests on the shoulder. Right hand: dark glove on the right side of the stock, elbow out to the right, no grip or trigger to be seen. Left arm: shoulder and bent elbow are there on the left, forearm and hand are hidden by her own body, as today. So the heavy front half is carried by a hand nobody sees. It would not clearly fall, but the left elbow hangs low at her side and does not look as if it reached for the barrel. Stand-in, running both ways (39-53, 79-103, 129-142): both hands visible, left glove on the left side of the barrel between head and cannon, right glove at the stock. So at each stop the left hand disappears (53 to 54, 103 to 104, 142 to 143). DIRECTION: ruler from middle of stock to middle of muzzle: standing under 1 degree off vertical (measured in 19 and 29), running right under 1 degree (42, 49), running left under 1 degree (84, 90). Today, read by eye: standing about 35 degrees to the right, running about 80 degrees to the side. On the road the line runs up into the enemies. On the two side belts (54-78, 104-128) it runs up the empty belt, parallel to the road, with all enemies to one side of it. Shots begin in the middle of the open end."
+ },
+ "limbs": "HOW I LOOKED: all 14 sheets, every pair. NEW: all 168 pictures also as enlarged cut-outs of the figure (1.2 to 10 times), some of the running ones only from the head to the hips. TODAY: 53 of 168 enlarged (9, 17, 19, 29, 37-42, 50-59, 66, 76-81, 101-106, 112, 128-145, 154; of these 56, 57, 59 only the boots, 154 only the shadow), the other 115 of today only on the sheets. Only picture 17 was opened as a whole screen, in both versions. Of the film file I looked at 9 single pictures, I did not watch it play. COUNTED: NEW standing: 1 head, 2 upper arms, 1 visible hand (right), 2 legs, 2 boots, 1 cannon, 1 braid, 2 hip pouches in every standing picture. Running stand-in: 2 arms, 2 hands where not covered by shells or flash, 2 legs, 2 boots, 1 cannon. Nothing missing, nothing doubled.",
+ "edges": "NEW standing against today, measured on the road (5, 9, 19, 30, 146, 150, 160, 166): heel bottoms at the same rows (973 and 975), same columns within 1 pixel, top of hair the same row where no flash covers it (9, 19, 27, 118, 150, 160), shorts the same width within 1 to 2 pixels. Same size, same spot, same ring. The shadow is the new pose's own, longer at the cannon, and starts at the same place under the boots. At 10 times (29) the dark outline of the new drawing is more stepped and dotted than today's, with a few loose dark specks left of the hair and over the crown; not visible at phone size. On the belts the soles end in a dead straight line: new at row 969, today at 971 to 972 (60, 66, 70, 76, 108, 112, 118, 126), on the road at 973 and 975. In new the line drops to 974 or 975 for one picture about every 7 (58, 65, 72, 114, 121), so the soles twitch by about 5 pixels. No halo, no old background, no hole.",
+ "motion": "Direction does not swing at any start or stop in NEW. Muzzle on the screen, measured with about 3 pixels of error, screen 720 wide: stop from the left run (103 to 104) new 8 pixels, today about 153; start to the left (78 to 79) new about 36, today about 200; stop from the right run (53 to 54) new about 31, today about 88. What remains: on the RIGHT run the cannon sits about 50 pixels right of the ring's middle, standing about 22. So it hops sideways by 25 to 29 pixels against the ring at 38 to 39 and 142 to 143, in one picture. On the left run it sits at about 25 to 35 and hardly hops. The stand-in's cannon is also larger: about 41 wide and 92 long against 37 and 86, so it shrinks by about a tenth at each stop. The whole body flips between back view and side view in one picture (known, not counted). While standing the new cannon only sways by about 4 pixels with her breathing.",
+ "covered": "Flash sits on the muzzle, standing exactly in the middle, running up to about 6 pixels beside it (88, 90 to the left, 140 to the right). It hides the front third of the cannon in the big flashes (1, 6, 16, 31, 36), the pictures without flash (9, 14, 19, 24, 29, 59, 64, 69, 109, 154, 164) show a complete muzzle there. Shells cover hair and cannon at the starts to the right (39, 40, 129, 130), as today; nothing is missing behind them in the pictures before and after. Left forearm and hand are hidden by the body in all standing pictures. On the belts ring and shadow are almost gone under the surface, only two yellow slivers are left, as today.",
+ "strange": [
+  "Running right, the fresh empty shells lie on the stock or between cannon and head and then cross her hair to the left (133, 135, 136, 137, 138, 46, 47), although they should fly off to the right.",
+  "On the side belts the barrel points up an empty belt while the shot leaves about 70 degrees to the side (58, measured). Known and as today, but with a barrel this straight the eye catches it more.",
+  "The cannon is widest at the far end (37 pixels) and narrow at the stock (about 15), so for a moment it can read as held upright like a mortar instead of pointing away up the road. The shots on the road correct that."
+ ],
+ "faults": [
+  {
+   "pictures": "38 to 39, 53 to 54, 142 to 143",
+   "what": "At every start and stop of the RIGHT run the cannon keeps its direction but hops sideways by 25 to 29 pixels against the ring, about three quarters of its own width. The left run does not do this. The run that is to be drawn must carry the cannon where the standing drawing has it.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "39 to 49, 129 to 138",
+   "what": "Running right, empty shells do not leave visibly on the right side: she overtakes them at once, they appear on the stock or left of it and pass over her hair. Standing (0-38, 58-78, 107-128, 147-167) and running left (80-100) they start at the right edge of the cannon, at the height of the stock, and fly right, which is correct. Today's run to the right has the same cause, but there they fall behind the stock and look natural.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "53 to 54, 103 to 104, 142 to 143",
+   "what": "The left hand, visible on the barrel in the stand-in, is gone in the standing drawing, and nothing shows what holds the front of the cannon.",
+   "grade": "small"
+  },
+  {
+   "pictures": "39 to 53, 79 to 103, 129 to 142",
+   "what": "Cannon of the stand-in about a tenth larger than in the standing drawing, so it changes size at each start and stop.",
+   "grade": "small"
+  },
+  {
+   "pictures": "54 to 78, 104 to 128",
+   "what": "On the belts the soles are cut off in a straight line, 2 to 3 pixels higher than today, and twitch by about 5 pixels about every 7th picture. Today has the same fault, a little weaker.",
+   "grade": "small"
+  },
+  {
+   "pictures": "0 to 38, 143 to 167",
+   "what": "Outline of the new drawing stepped and dotted, loose specks at the hair. Only seen enlarged.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The cause was the direction of the cannon in the drawings, and that is what changed: standing and running, both ways, the barrel stays within 1 degree of straight up, and the big swing at start and stop is gone. Nothing was faded, moved off or covered to get there. Two limits. First, only the standing half is a finished drawing, the running half is a 3D stand-in, so the final proof is still owed. Second, 'nothing about the weapon changes when she stops' is not yet true for the right run: the cannon hops sideways and shrinks a little. If the run is drawn exactly over this stand-in, that hop stays in the game. What a player notices first, apart from the stand-in's looks: the cannon now stays on the road, then the sideways hop at the right start and stop."
+ }
+}

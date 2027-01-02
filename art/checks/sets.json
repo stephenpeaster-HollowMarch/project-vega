@@ -228,5 +228,8 @@
  },
  "vega-battle": {
   "files": "art/characters/vega/battle/\\w+\\.(jpg|png)$"
+ },
+ "vega-run-a": {
+  "files": "art/characters/vega/run3/a/[\\w-]+\\.(jpg|png)$"
  }
 }

@@ -57,14 +57,14 @@
    "picture": [
     0.379,
     0.027,
-    0.688,
+    0.695,
     0.417
    ],
    "view": "art/characters/vega/run3/guide/a-left-07.jpg",
    "there": [
     0.379,
     0.027,
-    0.688,
+    0.695,
     0.417
    ]
   },
@@ -72,16 +72,16 @@
    "what": "legs and boots",
    "picture": [
     0.379,
-    0.491,
-    0.688,
-    0.955
+    0.492,
+    0.695,
+    0.956
    ],
    "view": "art/characters/vega/run3/guide/a-left-07.jpg",
    "there": [
     0.379,
-    0.491,
-    0.688,
-    0.955
+    0.492,
+    0.695,
+    0.956
    ]
   }
  ],

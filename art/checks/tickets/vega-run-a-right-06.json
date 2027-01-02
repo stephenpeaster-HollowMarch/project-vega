@@ -55,32 +55,32 @@
   {
    "what": "cannon, right hand and shoulder",
    "picture": [
-    0.31,
+    0.308,
     0.051,
-    0.686,
+    0.687,
     0.434
    ],
    "view": "art/characters/vega/run3/guide/a-right-06.jpg",
    "there": [
-    0.31,
+    0.308,
     0.051,
-    0.686,
+    0.687,
     0.434
    ]
   },
   {
    "what": "legs and boots",
    "picture": [
-    0.31,
+    0.308,
     0.507,
-    0.686,
+    0.687,
     0.963
    ],
    "view": "art/characters/vega/run3/guide/a-right-06.jpg",
    "there": [
-    0.31,
+    0.308,
     0.507,
-    0.686,
+    0.687,
     0.963
    ]
   }

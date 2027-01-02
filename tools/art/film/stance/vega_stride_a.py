@@ -4,7 +4,7 @@
 #   vega_stride_a.py orders   the 32 order forms
 import json,sys,numpy as np
 from PIL import Image
-R='/home/user/project-vega/'; U='https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/'; V='art/characters/vega/'; D='/tmp/claude-0/s/083671405296/scratchpad/stride3/C/'; BG=(104,110,122)
+R='/home/user/project-vega/'; U='https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/'; V='art/characters/vega/'; D='/tmp/claude-0/s/083671405296/scratchpad/stride3/F/'; BG=(104,110,122)
 T=json.load(open(R+V+'run3/guide/a.json')) if 'orders' in sys.argv else None
 # {n} the leg nearer to us, {f} the one behind it, {B} the side she comes from, {F} the side she runs to
 LEGS=['{f}, stands nearly straight under her, the boot has just come down flat on the ground. {n}, trails: the knee points down, the lower leg goes back to the {B}, the boot is in the air behind her, its sole shows',
@@ -31,7 +31,7 @@ def guides():
         for k in range(16):
             a=np.asarray(Image.open(D+'%s_%02d.png'%(w,k)).convert('RGB')).astype(float); g=a[...,1]-np.maximum(a[...,0],a[...,2]); al=1-np.clip(g/np.median(g[:30,:30]),0,1); al=np.where(al<.08,0,al); ref=np.median(a[:30,:30].reshape(-1,3),0)
             c=(a-(1-al)[...,None]*ref)/np.maximum(al,.05)[...,None]; y=(c*[.3,.59,.11]).sum(2).clip(0,255); cut[w,k]=(Image.fromarray(np.dstack([y,y,y,al*255]).astype('uint8'),'RGBA'),t[w][k]['floor'])
-    box=[(i.getbbox(),f) for i,f in cut.values()]; l=min(b[0]-f[0] for b,f in box); r=max(b[2]-f[0] for b,f in box); up=min(b[1]-f[1] for b,f in box); dn=max(b[3]-f[1] for b,f in box); s=min(960/(r-l),960/(dn-up)); ax=512-(l+r)/2*s; ay=992-dn*s; out={'scale':s,'floor':[ax,ay],'box':{}}
+    box=[(i.getbbox(),f) for i,f in cut.values()]; l=min(b[0]-f[0] for b,f in box); r=max(b[2]-f[0] for b,f in box); up=min(b[1]-f[1] for b,f in box); dn=max(b[3]-f[1] for b,f in box); s=min(960/(r-l),960/(dn-up)); ax=512-(l+r)/2*s; ay=992-dn*s; out={'scale':s,'floor':[ax,ay],'box':{},'shift':{w:(sum(m['tip'][0]-m['floor'][0] for m in t[w])/16-40)*s for w in SIDE}} # shift: so far to the right of her spot lies the cannon further than in the standing drawing; the sheet for the game takes it back, or the cannon hops at every start and stop (a stranger, January 2)
     for (w,k),(i,f) in cut.items():
         i=i.resize((round(i.size[0]*s),)*2,Image.LANCZOS); o=Image.new('RGB',(1024,1024),BG); lay=Image.new('RGBA',(1024,1024)); lay.paste(i,(round(ax-f[0]*s),round(ay-f[1]*s))); o.paste(lay,(0,0),lay); o.save(R+V+'run3/guide/a-%s-%02d.jpg'%(w,k),quality=94); out['box']['%s-%02d'%(w,k)]=lay.getbbox()
     json.dump(out,open(R+V+'run3/guide/a.json','w')); print('scale',round(s,3),'floor',ax,ay)

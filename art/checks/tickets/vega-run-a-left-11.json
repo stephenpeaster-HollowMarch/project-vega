@@ -55,33 +55,33 @@
   {
    "what": "cannon, right hand and shoulder",
    "picture": [
-    0.388,
-    0.09,
+    0.389,
+    0.092,
     0.7,
-    0.452
+    0.454
    ],
    "view": "art/characters/vega/run3/guide/a-left-11.jpg",
    "there": [
-    0.388,
-    0.09,
+    0.389,
+    0.092,
     0.7,
-    0.452
+    0.454
    ]
   },
   {
    "what": "legs and boots",
    "picture": [
-    0.388,
-    0.521,
+    0.389,
+    0.522,
     0.7,
-    0.952
+    0.953
    ],
    "view": "art/characters/vega/run3/guide/a-left-11.jpg",
    "there": [
-    0.388,
-    0.521,
+    0.389,
+    0.522,
     0.7,
-    0.952
+    0.953
    ]
   }
  ],
