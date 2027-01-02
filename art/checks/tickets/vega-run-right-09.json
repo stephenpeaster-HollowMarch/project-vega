@@ -1,0 +1,44 @@
+{
+ "scene": "the battle in the game: Vega runs",
+ "purpose": "drawing for the game",
+ "his_yes": "Vega runs sharp and with weight (number 9 of his list, 72, 185)",
+ "method": "pose of the study film drawn again with the sheet, model replicate:google/nano-banana-3",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run/guide-right-09.jpg",
+   "take": "pose of hips and legs, place and size, where the braid flies",
+   "ignore": "its soft lines and its old weapon"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run/right-10.jpg",
+   "take": "line, colour, looks, arms, hands and cannon",
+   "ignore": "its legs"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "carried_by": "both hands, on her right shoulder",
+   "touches": "her shoulder and cheek side",
+   "points": "to the right and a little up",
+   "in_front": "her glove and sleeve",
+   "behind": "her hair"
+  }
+ ],
+ "look": [],
+ "set": [],
+ "prompt": "Redraw the FIRST picture as a clean, finished, sharp drawing: the same woman seen from behind, running to the right, same pose, same place and size, hips, both legs and both boots exactly where they are there. It is a soft frame of a film: draw crisp dark ink outlines and flat steps of cel shading. Everything else exactly as in the SECOND picture, the same woman in the same run a moment apart, finished: line, colours, hair, jacket, both arms, both hands and the CANNON with its open stock, pistol grip and three orange vents, held on her right shoulder in the same way, her head turned the same way. The weapon in the FIRST picture is an old wrong one, do not draw it. Only the legs are new, and the braid flies back to the left as in the FIRST picture. Her complete design is on the THIRD picture, her reference sheet: silver white hair, ONE braid with gold bands, black headset, orange see-through MESH jacket with black ribbed cuffs and hem and two black chevrons on each sleeve, black crop top, black shorts, belt with gold loops, a pouch on each hip, bare thighs, tall black lace-up boots with gold buckles and thick ridged soles, black fingerless gloves. Nothing of its poses and layout. THE POSE: The front leg carries her: its knee is bent and gives way, its boot stands flat on the ground straight below her hips, the lowest thing in the picture. The other leg swings behind her, its lower leg level, its boot points back to the LEFT. One head, two arms, two hands, two legs, two boots, one cannon, one braid. Both legs are complete from the shorts to the boots. The whole figure is in the picture. Flat solid pure green background, no shadow, no ground, no writing."
+}
