@@ -67,5 +67,14 @@ When 1 to 9 are answered, or earlier if one of them leads somewhere better, Clau
 | 1 | Relay 1336, January 2, 3:31 AM | Loading sounds in the fight: does not hold (0.2 to 0.5 ms each, timed). Behind it: sounds are unpacked at their first play in the browser, calculated 6 ms for od_start here; at Codex. Full-screen pass and goods_shapes: at Codex. |
 | 2 | Relay 1361, January 2 | Lines checked, all true. Lamps copied onto about 25 materials every picture, captions measured every picture: at Codex to be timed. Two tiny ones noted. |
 | 3 | Relay 1378, January 2 | Found that the speed test of December 30 locks the boss away, so the slow scene was never compared. Three surfaces in order: Overdrive screen, siege marks, Thresher. At Codex. |
+| 4 | Relay 1401, January 2 | Five places read, the strongest: unpacking the engine and joining the game file have no time limit, after 25 seconds the page names the step. No iPhone tried. Needs the friend's photo of that step (193). |
+| 5 | open | memory on a small phone |
+| 6 | open | tests that cannot fail |
+| 7 | in pieces: Relay 1402, 1458, 1480, 1486 | Each new speed-up was read one by one on request. Found: the roller patch draws wrongly at the edge (taken out again), a mistaken fear about the lid (taken back by himself). |
+| 8 | open, asked for again | the first sixty seconds of a new player |
+| 9 | open | where the game and our own papers disagree |
+| extra | Relay 1426, 1439, 1456, 1473, 1503, 1515 | Read the new fire three times, put right a number of mine (squad taken for the canister), saves in the browser. |
+
+**Learned January 2, 8 AM: single questions by all of us pull him off his list.** From now on a question to him goes INTO the list, or it waits.
 
 **Open from the reviews:** flame.gd measures "in front" along the fixed LENS, the drawn place along the real camera. The difference on the right belt is not measured yet (Kestrel, Relay 1445).

@@ -106,6 +106,7 @@ def ticket_faults(t):
     return bad
 def request(call):
     tool, given = call.get('tool_name', ''), call.get('tool_input') or {}
+    if tool in ('TaskStop', 'KillShell', 'BashOutput'): return # stopping or reading a background command orders nothing (blocked by mistake in the night of January 2)
     if tool == 'Bash':
         # A finished film or picture, ordered with a ticket, may be fetched from the storage (Stephen, January 1, pop-up: "Yes, this film and later ones").
         # Only the exact address of one finished file is left out of the check. Whatever can order something is still stopped.
