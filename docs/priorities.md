@@ -64,7 +64,8 @@ NEXT, before 5, his wishes:
            built, tested, go live with the next update.
        [~] **Power-up over the troops** (198): the soldiers step aside, the canister lies free with a shadow of its own. Fresh review once, mended, second look running
            since 8:47 PM. He sees it as a video before it goes in.
-       [~] **Flamethrower through objects** (197): the fire breaks on the thing and runs round it. Built, switched off (flows in jet.gd), to be filmed.
+       [~] **Flamethrower through objects** (197): the fire breaks on the thing and runs round it. Built, switched off (flows in jet.gd), filmed 8:57 PM. Fresh review 9:04 PM: NO. The jet kinked round a thing it had already passed,
+           and the splash burned beside the thing, not where the jet hits. Built anew 9:07 PM (bursts at the point of impact, dies down, never more than 2.1 m aside), to be filmed again.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
        again on his next run. Codex finds the causes, I fix.
@@ -84,7 +85,10 @@ NEXT, before 5, his wishes:
        all arms the same. From behind it failed twice (fists; four legs): there his APPROVED view p1-back stays. The sheet is laid out (sheet-phase1-new.jpg). Fresh review 7:07 PM: NO, and the causes sit in his approved
        originals too: cannon 8 holes with 4 lit from the front, 6 with 3 lit on the near cannon of the three-quarter, 6 unlit from the side; gem dull from the front; two lights on
        the near shoulder; scratches on back and left views. Mended one part at a time by 8:02 PM: eight holes with four lit in all six views,
-       bright gem, clean back, both left views from their own photographs. Second version: sheet-phase1-new2.jpg, with the reviewer since 8:03 PM.
+       bright gem, clean back, both left views from their own photographs. Second version: sheet-phase1-new2.jpg.
+       Second review: only two chevrons in the three-quarter views, chipped knees. Both painted anew (two orders). THIRD REVIEW January 1, 9:03 PM: YES, WITH CONDITIONS (sheet-phase1-new3.jpg):
+       every order with this sheet says "from behind his arms hang down; for arms and cannons use the other five views" and "he has no hands, the red block under each cannon is a
+       pod, never a fist"; two lights on each shoulder plate. HE SEES IT FIRST, with both points told plainly; then it replaces art/sheets/dreadnought-phase1.jpg.
        crawler: waits for his word, six legs or eight. 
        items-gear: CLEARED January 1 (one small knob too many on the new view of Nyx's cannon from behind, to mend). items-pickups: better
        pictures of each turn to be chosen, the broken capsule and the open vault need clean drawings without smoke.

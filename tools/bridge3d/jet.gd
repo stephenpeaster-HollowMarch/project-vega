@@ -75,46 +75,68 @@ func strip()->ArrayMesh:
 # FIRE THAT MEETS A THING (Stephen, 197, January 1: "Could we improve the way the flamethrower moves through objects"). It went into the canister
 # in front of her and came out behind it. Now it breaks on its front, climbs it, and runs round the side that is nearer to her aim.
 static var flows:=false
-var bent:=0.0
+var bent:=0.0 # how far the jet swings aside now
 var bent_at:=-1.0
-var bent_to:=1.0
-var met:=[] # what stands in its way: foot, half as wide, how tall, and which side it runs round
-func meet(stage,muzzle:Vector3,to:Vector3):
+var bent_to:=1.0 # and where on its way
+var gun_was:=Vector3.INF
+var met:=[] # what stands in its way: foot, half as wide, how tall, the side it runs round, where the straight jet hits (from its middle), how far along
+var touched:=[] # the last thing it met, for the tongues that still burn on it
+var met_from:=-1.0
+var met_till:=-1.0
+const MOST_ASIDE:=2.1 # metres. Fire is pressed aside by what it hits, it is no hose that is laid around a corner
+func meet(stage,muzzle:Vector3,to:Vector3,now:float):
+ var before:=met
  met=[]
  for thing in stage.solids:
   var foot:Vector3=thing[0]
   if foot.z>muzzle.z-.3 or foot.z<to.z: continue
   var t:float=(muzzle.z-foot.z)/maxf(.1,muzzle.z-to.z)
   var off:float=lerpf(muzzle.x,to.x,t)-foot.x
-  if absf(off)>thing[1]+.25 or not met.is_empty() and met[0].z>foot.z: continue
+  if absf(off)>thing[1]*.92 or not met.is_empty() and met[0].z>foot.z: continue
+  # Round the side she aims at, unless the other edge is much nearer. On the same thing it stays on its side.
   var side:=signf(to.x-foot.x) if absf(to.x-foot.x)>.4 else -signf(foot.x)
-  met=[foot,thing[1],thing[2],side if side!=0 else 1.0,off,t]
+  if side==0: side=1.0
+  if absf(side*(thing[1]+.35)-off)>MOST_ASIDE: side=-side
+  if not before.is_empty() and absf(before[0].x-foot.x)<.4 and absf(before[0].z-foot.z)<1.2 and absf(float(before[3])*(thing[1]+.35)-off)<MOST_ASIDE+.5: side=before[3]
+  met=[foot,thing[1],thing[2],side,off,t]
+ if met.is_empty():
+  if not touched.is_empty():
+   # It rides on along the belt while the last tongues burn on it.
+   for thing in stage.solids: if absf(thing[0].x-touched[0].x)<.4 and absf(thing[0].z-touched[0].z)<1.2: touched[0]=thing[0]
+  return
+ if now<met_from or now-met_till>.15 or touched.is_empty() or absf(touched[0].x-met[0].x)>.5: met_from=now
+ met_till=now
+ touched=met.duplicate()
 
-# It breaks on the front: tongues climb it from where the jet hits, lean round the edge and curl over the top. A jet that only grazes
-# the edge splashes there and nowhere else.
-func splash(since:float,hold:float,now:float):
- if met.is_empty(): return
- var foot:Vector3=met[0]
- var half:float=met[1]
- var high:float=met[2]
- var side:float=met[3]
- var hit:=clampf(float(met[4]),-half*.9,half*.9) # where the straight jet would meet it
- var full:=clampf((half+.25-absf(met[4]))/(half*.9),0,1) # 1 in the middle of the front, 0 past its edge
- if full<=.02: return
- for k in 22:
-  var rate:=40.0
+# Where the jet hits the front it bursts: tongues start at that very spot, fan out over the metal, most of them up and round the edge.
+func splash(since:float,hold:float,muzzle:Vector3,to:Vector3,now:float):
+ if touched.is_empty(): return
+ if now<met_from or now-met_till>.5:
+  touched=[]
+  return
+ var foot:Vector3=touched[0]
+ var half:float=touched[1]
+ var side:float=touched[3]
+ var t:float=touched[5]
+ var hit:=Vector3(foot.x+clampf(touched[4],-half*.8,half*.8),lerpf(muzzle.y,to.y,pow(t,1.3)),foot.z)+LENS*1.7
+ var rate:=34.0
+ for k in 15:
   var n:=floorf(now*rate)-k
-  var u:=(now-n/rate)/.46
-  if u<0 or u>1 or n/rate<now-since+.06 or n/rate>now+hold or rnd(n,40)>.25+.75*full: continue
-  # 0 and 1 climb the front between the hit and the edge, 2 leans round the edge, 3 curls over the top.
-  var what:=int(n)%4
-  var edge:=side*half
-  var x:=lerpf(hit-side*half*.25,edge,rnd(n,41)*.9) if what<2 else edge*lerpf(.92,1.10,rnd(n,42)) if what==2 else lerpf(hit,edge,rnd(n,43)*.9)
-  var low:=high*(lerpf(.12,.34,rnd(n,44)) if what<2 else lerpf(.10,.50,rnd(n,45)) if what==2 else .70)
-  var tall:=high*lerpf(.75,1.0,full)*(lerpf(.62,1.00,rnd(n,46)) if what<2 else lerpf(.55,.85,rnd(n,47)) if what==2 else lerpf(.45,.70,rnd(n,48)))
-  var lean:=-side*(.16 if what<2 else .60 if what==2 else .34)*lerpf(.7,1.3,rnd(n,49))
-  var at:=Vector3(foot.x+x,0,foot.z)+UP*(low+tall*.487)+LENS*1.9
-  licks.append([at.z,at,tall*(-1.0 if rnd(n,50)>.5 else 1.0),tall,lean,Color(.27+u*.729,0,0,1)])
+  var born:=n/rate
+  var u:=(now-born)/.40
+  if u<0 or u>1 or born<met_from or born>met_till+.01 or born<now-since+.06 or born>now+hold: continue
+  # From a little against the edge to flat round it, the most of them between.
+  var fan:=lerpf(-.45,1.55,pow(rnd(n,41),.85))
+  var tall:=lerpf(1.5,2.9,rnd(n,46))*(.55+.45*sin(PI*minf(1,u*1.3+.18)))
+  var lean:=-side*fan
+  var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
+  var at:=hit+Vector3((rnd(n,42)-.5)*.35,(rnd(n,43)-.5)*.35,0)+up*tall*.47
+  licks.append([at.z,at,tall*.9*(-1.0 if rnd(n,50)>.5 else 1.0),tall,lean,Color(.10+u*.80,0,0,1)])
+ # The bright heart of it.
+ if now-met_till<.03:
+  for k in 2:
+   var beat:=.5+.5*sin(now*47.0+k*2.1)
+   puff(hit+LENS*.1,lerpf(.85,1.25,beat),lerpf(.85,1.25,beat),0,.28+.05*k,now*(3.0-5.0*k),.55,.95)
 
 func pour(stage,muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
  var eye:Vector3=stage.cam.global_position
@@ -134,9 +156,12 @@ func pour(stage,muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
  ink.set_shader_parameter("dry",1-smoothstep(0,.22,hold))
  ink.set_shader_parameter("shot",float(int(now*PACE)%FRAMES))
  # Round the thing in its way: how far aside, and where along the way.
- var aside:=0.0 if met.is_empty() else clampf(float(met[3])*(float(met[1])+.45)-float(met[4]),-2.5,2.5)
- bent=lerpf(bent,aside,1-exp(-clampf(now-bent_at,0,.1)*18)) if now>=bent_at and now-bent_at<.3 else aside # it swings over, it does not jump
+ var aside:=0.0 if met.is_empty() else clampf(float(met[3])*(float(met[1])+.35)-float(met[4]),-MOST_ASIDE,MOST_ASIDE)
+ # It swings over and back quickly. When her gun changes sides it is another jet: nothing of the old bend goes along.
+ var same:=now>=bent_at and now-bent_at<.3 and gun_was.distance_to(muzzle)<.7
+ bent=lerpf(bent,aside,1-exp(-clampf(now-bent_at,0,.1)*(18.0 if not met.is_empty() else 34.0))) if same else aside
  bent_at=now
+ gun_was=muzzle
  if not met.is_empty(): bent_to=float(met[5])
  ink.set_shader_parameter("detour",Vector2(bent,bent_to))
 
@@ -210,10 +235,10 @@ func sync(b,stage,muzzle:Vector3):
   if stream:
    var land:=to
    if b.boss<=0: land.y=.7
-   if flows: meet(stage,muzzle,land)
+   if flows: meet(stage,muzzle,land,now)
    else: met=[]
    pour(stage,muzzle,land,since,hold,now)
-   if flows: splash(since,hold,now)
+   if flows: splash(since,hold,muzzle,land,now)
    if b.boss<=0: spread(stage.foe_world(270+(b.beam_x()-270)*.9,front),land,since,hold,now)
   for k in (0 if stream else int(LIFE*RATE)+1):
    var n:=first-k
