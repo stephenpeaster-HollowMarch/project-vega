@@ -11,6 +11,10 @@
   "vega-shoulder-run": {
    "grade": "none",
    "seen": "Nobody holds the cannon: three standing figures with empty open hands and a portrait, the cannon lies alone at the lower right. Could be copied wrongly: the empty grip and open trigger guard of the free cannon, the hanging arms with spread fingers, the level cannon (the plan points a little up). Headset on her LEFT ear."
+  },
+  "vega-shoulder-battle": {
+   "grade": "none",
+   "seen": "Three full figures with both arms hanging away from the body, right and left hand open and empty, and a portrait without hands; nobody carries any weight. The cannon lies alone as an object, drawn from its side with the muzzle to the right and the pistol grip free. Could be copied wrongly: that side view with the muzzle to the right instead of the view from behind, and the spread, hanging arms."
   }
  },
  "ad5bc35731a896d17ee07dd25454fdf3976b255037589cda11ac445267969d15": {
@@ -18,6 +22,10 @@
   "vega-shoulder-run": {
    "grade": "different",
    "seen": "Seen from straight behind, standing. Cannon on the right side, but not the planned hold. RIGHT HAND: raised outside the cannon, forearm upright, the glove lies against the lower right side of the body of the cannon, below the small glowing window; it is not seen closed round a grip. No pistol grip, no trigger guard and no index finger can be made out; a few dark rounded lumps between stock and hand can be read as fingers or as machine parts. LEFT HAND: not seen. The left upper arm hangs down close to the body, elbow at the waist, forearm hidden in front of the body. The lower right edge of the cannon where the drum begins is in plain view, and no fingers come up there, so the left hand does not carry the front; from that low elbow it could hardly reach it. WEIGHT: the butt hangs down behind the right shoulder over the shoulder blade, its lower end far below the top of the shoulder, instead of standing on top of the shoulder; the right hand seems to carry the rest alone. Head is beside the cannon. POINTS: slanting out to the right and clearly up, while she faces straight away from us; the plan says where she faces, a little up. COULD BE COPIED WRONGLY: the cannon lying on her back, the right hand on the side of the cannon instead of on the grip, the missing left hand and forearm, the slanting direction, the legs standing still. The cannon is also simplified, with other blocks and windows than on the sheet, and the headset is on her RIGHT ear, on the sheet it is on the left. Usable at most for drawing style, colours, jacket and braid from behind, not for arms, hands or cannon."
+  },
+  "vega-shoulder-battle": {
+   "grade": "different",
+   "seen": "The right hand is raised at the right underside of the cannon body, palm against it from below, not recognisably closed round a pistol grip (no grip can be seen); the left arm is bent in front of the body and its hand is not visible anywhere, nothing shows it under the barrel. The cannon lies on the right shoulder with the thick stock hanging down over the shoulder blade behind her, and the barrel points slanting to the upper right, roughly 45 degrees off, not straight away from us. Could be copied wrongly: exactly this slant to the right, the visible right flank of the cannon, the stock hanging on her back, the hand under the body instead of on the grip, and the missing left hand."
   }
  },
  "0b0b422c333d8c4c832b304709e8f56805da26009a3b54916c3648b6322c60c4": {
@@ -32,6 +40,10 @@
   "vega-shoulder-run": {
    "grade": "none",
    "seen": "Nobody holds anything. Part of the standing pose from straight behind, head to shorts; both arms, both hands, the right shoulder and the cannon are covered by flat grey areas. RIGHT HAND, LEFT HAND: not seen. WEIGHT: not seen. REST OF THE OLD HOLD: beside the headset a short black slanting line with a thin light edge is left (about x 525 to 548, y 288 to 311), the upper edge of the old cannon; and a few dark specks along the edge of the grey at the right of the collar (about x 450, y 440 to 490), from the old stock. Too small to show a hold, but the line can be copied as a strap, a cable or a microphone arm; covering both would remove it. COULD BE COPIED WRONGLY: the grey areas themselves, as a block or wall beside her, or as missing arms and a straight cut shoulder; the slanting left edge of the right grey area faintly repeats the old direction of the cannon. The body stands upright and still and is seen from straight behind, not leaning forward and not from her right as in the run; the braid hangs straight down. The headset is on her RIGHT ear, on the sheet it is on the left. A tiny dark speck in the hair (about x 258, y 228) is a flaw. Good for hair, braid, jacket back, shorts, pouches and line."
+  },
+  "vega-shoulder-battle": {
+   "grade": "none",
+   "seen": "Her back, head, braid and hips from behind; right arm, right hand, shoulder and the whole cannon lie under a flat grey area, the left arm under a second one, so no hand, no carried weight and no barrel can be seen. Could be copied wrongly: the grey areas as objects, and a tiny leftover of the old cannon's black outline beside the headset, a short line slanting up to the right, which by itself shows neither hold nor direction."
   }
  },
  "fcb0eb5e2c6e06572fa85b29dc11d868c3e5b79be73d449b8f808ea81c63c29a": {
@@ -88,6 +100,10 @@
   "vega-shoulder-run": {
    "grade": "none",
    "seen": "Right hand: cut off below the sleeve, not in the picture. Left hand: also cut off, not in the picture. Weight: no cannon and nothing else is carried; the left cut-out shows her back with both arms hanging, the right one only a shoulder and upper sleeve. Could be copied wrongly: the hanging arms, the straight view from behind, the braid hanging straight down the back, the chevrons pointing straight down instead of turning with the raised arm, the cream background showing through the cloth."
+  },
+  "vega-shoulder-battle": {
+   "grade": "none",
+   "seen": "Two close-ups of the jacket (back with braid, and one shoulder with the chevrons); right and left hand are outside the picture, only the sleeves and bare forearms hanging down at the edges show. No cannon, no weight, no barrel direction. Could be copied wrongly: only the hanging sleeves and the free, unloaded right shoulder."
   }
  },
  "6b90ebbcc115fc67b1828e0f10d647333bb0892b779571c2bb8f7360ab0d959a": {
@@ -95,6 +111,13 @@
   "vega-shoulder-run": {
    "grade": "same",
    "seen": "Right hand: closed round the pistol grip, index finger straight along the lower rim of the trigger guard, elbow low. Left hand: palm under the barrel just before the drum, four fingers up on the near side, thumb hidden. Weight: open stock at the right shoulder beside the head, left hand carries the front, cannon points right and a little up, as in the approved picture. The brown blotches of the grey version are gone and inside the figure nothing differs from draft02k. Could be copied wrongly: bright green left in small gaps, namely under the top lock of hair, inside the front lock, in the loose lock at the back of the head, between the tips of the braid's end, between braid and jacket, and in the lace bows of both boots, where it looks like green laces; a yellow-green line at the collar and beside the trigger, and a thin dark green rim on hair, shorts and boots. Still there from before: the olive-yellow bands under both elbows and on the back edge of the jacket, its pale salmon orange, the pointed left fingers and the single gold cuff on the braid. The outlines of hair, hands, cannon and boots are whole."
+  }
+ },
+ "62c4f5aeea068d10ebfeeb2e4aefdd7156428d1d3a757dc314a47c9de3eaaff2": {
+  "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/guide/stand-downrange.jpg",
+  "vega-shoulder-battle": {
+   "grade": "same",
+   "seen": "The grey right arm is bent with the elbow low and out to the right, its gloved hand up against the right side directly behind the stock where the pistol grip sits (grip and fingers are hidden by the stock); of the left hand only a gloved wrist shows left of the stock, reaching forward under the barrel, the palm itself is hidden, as in the plan picture. The stock stands on top of the right shoulder close beside the head and the barrel runs exactly upright in the picture, so straight away from us up the road, a little up. Could be copied wrongly: a thin strip of background between stock and sleeve (cannon seems to hover), the left wrist cut off by a straight edge so it floats without a forearm, the straight cut edges through hair and jacket, the missing headset, and the plain grey of sleeve, skin and cannon."
   }
  }
 }

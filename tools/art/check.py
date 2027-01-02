@@ -123,6 +123,7 @@ Does what you SEE solve that cause, so that things touch and answer each other a
         t, plans = tick(a[1]), book('holds.json'); todo = [h['acted_out'] for h in t['holds'] if h.get('acted_out') in plans]; files = [x['file'] for x in t['refs']]
         if len(a) < 3: return print('You compare pictures with a plan. You did not make them. Every picture below goes to an artist as a model, and the artist copies what he SEES, not what is written.\n%s\nThe pictures:\n %s\nFor each picture and each hold: "same" = the figure holds it like this (another side or a small turn is fine), "none" = nobody holds the thing in it, "different" = anything else, also an empty grip, a missing arm, a thing that lies in the wrong place, or another weapon.\nAnswer only with JSON: {"<picture>": {"<hold>": {"grade": "", "seen": "right hand, left hand, weight, as you see them"}}}' % ('\n'.join(plan_text(n, plans[n]) for n in todo), '\n '.join(files)))
         r, d = json.load(open(a[2])), book('seen.json')
+        files += [f for f in r if f not in files and os.path.exists(os.path.join(ROOT, f))] # the approved view itself may be judged in the same answer
         for f in files:
             for n in todo:
                 g = (r.get(f) or {}).get(n) or {}
