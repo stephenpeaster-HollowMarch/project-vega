@@ -2300,7 +2300,7 @@ func pose_thresher(b:Battle):
  elif b.strike_left<=0: half=0.0
  # Between two throws of the drum he needs both hands and a clear road.
  if b.works() and (b.special_on or not way.is_empty()): lift=-5.5
- thresher.roll(world(270,row),spin,gap,half,lift-5.0*(1-(rise if not road else smoothstep(.95,1.4,age))))
+ thresher.roll(world(270,row),spin,gap,half,lift-5.0*(1-(rise if not road else smoothstep(.95,1.4,age))),cam)
 
 func prewarm():
  if warm_frames<0: return
