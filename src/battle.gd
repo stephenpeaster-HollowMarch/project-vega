@@ -570,6 +570,8 @@ var straight:=false:
   CHEST_REST=4.8 if on else 3.0
 # The chest stays shut until he taps it, for as long as he likes (Stephen, 180). Its own clock stands still
 # just before it would open; chest_held counts on, so it keeps moving. Off for older recordings.
+var sparing:=false # the overdrive fills slower on medium and hard (Stephen, 196); older recordings keep their old pace
+func filling()->float: return tune.charge if sparing else 1.0
 var patient:=false
 var chest_held:=0.0
 const CHEST_MORE:=[14.55,12.7,10.85,9.0]
@@ -1830,7 +1832,7 @@ func tick(dt: float):
    chest_held+=dt
   elif shut<CHEST_LANDS: chest_held=0
  if opening!=Opening.NONE: tick_opening(dt)
- if not bare(): charge = minf(1, charge + dt * powers.charge_scale() * tune.charge / CHARGE_TIME)
+ if not bare(): charge = minf(1, charge + dt * powers.charge_scale() * filling() / CHARGE_TIME)
  if belt:
   # Closed early enough that the last soldiers roll past before he arrives.
   if fierce:
@@ -2001,7 +2003,7 @@ func tick(dt: float):
     if health==0: result="Boss broke through"
 
  # Every blow she takes feeds her power, unless it is already running.
- if fierce and boost<=0 and not well_open(): charge=minf(1,charge+(casualties*PAIN+wounds*PAIN_LIFE)*tune.charge)
+ if fierce and boost<=0 and not well_open(): charge=minf(1,charge+(casualties*PAIN+wounds*PAIN_LIFE)*filling())
  if belt and (casualties or wounds): sync_targets()
 
 # The Dreadnought blankets the deck. The Queen can be sidestepped.

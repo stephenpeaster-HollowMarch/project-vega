@@ -207,6 +207,7 @@ func describe(game)->Dictionary:
   state.solid=b.solid
   state.straight=b.straight
   state.patient=b.patient
+  state.sparing=b.sparing
   state.fairer=b.fairer
   state.taps_boss=b.taps_boss
   state.slow=b.slow

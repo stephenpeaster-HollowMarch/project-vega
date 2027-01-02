@@ -219,6 +219,7 @@ func begin_run():
  b.fairer=b.fierce
  b.straight=b.fierce and ENDING
  b.patient=b.straight
+ b.sparing=b.fierce
  b.taps_boss=b.fierce
  b.slow=b.fierce
  b.late_gates=b.fierce
@@ -874,6 +875,7 @@ func select(index: int):
  b.fairer=b.fierce
  b.straight=b.fierce and ENDING
  b.patient=b.straight
+ b.sparing=b.fierce
  b.taps_boss=b.fierce
  b.slow=b.fierce
  b.late_gates=b.fierce
@@ -2984,7 +2986,7 @@ func sunbreak_controls():
  hud.draw_colored_polygon(button,tint.darkened(.71) if ready or active else INK)
  hud.draw_polyline(button,tint if ready or active else BLUE,3)
  var fill:float=b.boost/(Battle.OVERDRIVE_TIME if selected==0 else Battle.REPULSE_TIME) if active else b.charge
- var desc:="READY IN %d s"%maxi(1,ceili((1-b.charge)*Battle.CHARGE_TIME/b.tune.charge))
+ var desc:="READY IN %d s"%maxi(1,ceili((1-b.charge)*Battle.CHARGE_TIME/b.filling()))
  if ready:
   desc="TAP  /  SPACE"
   if selected==1 and b.boss>0 and not b.fierce:

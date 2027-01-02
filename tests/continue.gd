@@ -6,7 +6,7 @@ const DT:=1.0/60
 func fresh(level:int)->Battle:
  var b=Battle.new(Battle.Hero.VEGA,true)
  b.set_level(level)
- for what in ["second_wind","hive","yard","shop","guns","drops","fair","bites","swift","payout","brews","wears","rally","warded","elites","showy","keen","fairer","straight","patient","taps_boss","slow","late_gates","one_ward","grabs","duels","mild","squadrons","hires","step_back"]: b.set(what,b.fierce)
+ for what in ["second_wind","hive","yard","shop","guns","drops","fair","bites","swift","payout","brews","wears","rally","warded","elites","showy","keen","fairer","straight","patient","sparing","taps_boss","slow","late_gates","one_ward","grabs","duels","mild","squadrons","hires","step_back"]: b.set(what,b.fierce)
  return b
 
 func fall(b:Battle):

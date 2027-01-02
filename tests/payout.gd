@@ -53,6 +53,7 @@ func run():
  for level in 3:
   var c:=Battle.new(0,true)
   c.fierce=true
+  c.sparing=true
   c.set_level(level)
   c.opening=Battle.Opening.NONE
   c.charge=0
