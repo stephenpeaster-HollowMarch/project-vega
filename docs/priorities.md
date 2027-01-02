@@ -24,10 +24,10 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## ORDER OF WORK, January 2, 2:27 AM (told to Stephen in the chat at his question; details in the lists below)
-1. [~] NYX AIMS AT THE ENEMIES (209, 207, his words January 2, 2:40 AM: "It never looks like it's aimed at the actual enemies"). Her look and stance stay. First a rough moving 3D stand-in on the real bridge beside today's, in two kinds: the cannon up the road, a little slanted, and the cannon that follows the enemy she fires at. His pick, then the drawings.
+1. [~] NYX AIMS AT THE ENEMIES (209, 207, his words January 2, 2:40 AM: "It never looks like it's aimed at the actual enemies"). Her look and stance stay. Two rough moving 3D stand-ins on the real bridge beside today's: 1 she turns to each enemy (measured: all 17 shots within 13 degrees), 2 she stays calmly on the crowd. The fixed, slanted one was dropped: on the right belt it points past everybody. At the fresh reviewer since 3:10 AM, then to Stephen. His pick, then the drawings.
 2. [ ] Vega: small corrections only, today's pose and look stay (208: the new pose was "a little stiff"). After Nyx.
 3. [x] Glass ghosts and the see-through soldiers live (198).
-4. [~] Smoother start and no stutter: the shader list is learned anew from scratch, then no frame over 33 ms in special moves (100, 101, 103).
+4. [~] Smoother start and no stutter: the new shader list is LIVE since 2:58 AM (effect not measured, Codex compares cold starts); Codex's faster swarm loop passed the full run and its own test, goes live with the next update; then no frame over 33 ms in special moves (100, 101, 103).
 5. [ ] The flamethrower stops at the thing it hits (197). Built, switched off; no longer waits for a new run, it has to fit the cannon as it is.
 6. [ ] Special soldiers run in like everybody else, they do not just stand there (146).
 7. [~] Reference sheets: 12 of 20 cleared; boss 1's third version goes to him first (117, 130).
@@ -36,7 +36,7 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 10. [ ] Determine the next ten.
 
 ## The ten (list 1, written December 31, 2:17 PM)
-RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1289.
+RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1303.
 LIVE January 2, 1:33 AM: see-through soldiers (198). Corrected 2:04 AM: glass ghosts when the squad got smaller (found by Codex).
 SECOND MAKER: Argus (Gemini) found the planted block and the stray finger tips without help (Relay 1212, January 2, 2:28 AM), the paid vision model did not. Every new heroine drawing goes to Argus by rl.py upload before Stephen sees it. From Argus: the stock should press a little into the jacket.
 NYX, HOLD AT THE HIP, kept for her turn (207, 209): pose.gd WHO=nyx, twist .9, out .3, back -2.0, over_bar 1.2, hy -.06, hx .14, hz .19, rise .08, lean -.06, view PI/2; left hand .019 short of the bar, wrists 63 and 73 degrees. Her skirt goes on the doll before any guide is made.
