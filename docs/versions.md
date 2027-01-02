@@ -3,6 +3,13 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 1, 10:00 PM
+- Overdrive fills slower: 50 percent slower on medium, 65 percent slower on hard. Easy is as before. A full bar now takes about 50 seconds on medium and about 71 on hard, before it was about 25.
+- At the treasure chest she stands still in the middle of the road and cannot run left or right.
+- After a boss the camera goes back to its normal place. Before, it could stay too close to the gate.
+- KNOWN: the power-up still lies over the soldiers as before. The see-through soldiers are being built, a video comes first. The flamethrower that really hits things and Vega's new feet come later.
+- NOT CHECKED: Stephen's phone, and whether the slower Overdrive feels right over a whole run.
+
 ## January 1, 8:28 PM
 - The game no longer crashes when the first chest opens. A Continue takes half the score away, so the points banked before could fall below zero (-21210 on Stephen's phone). The golden digits over the chest have no minus, and that took the whole page down.
 - The score at the chest counts up from zero, never from below.
