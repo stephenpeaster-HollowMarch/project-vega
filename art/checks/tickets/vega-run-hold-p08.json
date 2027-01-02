@@ -1,0 +1,117 @@
+{
+ "scene": "the battle in the game: Vega runs",
+ "purpose": "drawing for the game",
+ "his_yes": "January 2, about 12:26 AM, pop-up: \"Yes, draw the rest (Recommended)\"",
+ "method": "grey doll of this moment first, the finished first drawing second",
+ "tries": 0,
+ "set_name": "vega-run-hold",
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/guide/p08.jpg",
+   "take": "only where everything is: head, body, arms, hands, cannon, legs, boots, braid, the size and the place in the picture",
+   "ignore": "that it is grey, its face, its clothes, its blue-grey background"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/first-final.jpg",
+   "take": "how she looks: every part of her clothes, hair, skin, gloves, cannon, the line, the colours, the light",
+   "ignore": "the position of her legs and the background"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "the design of her clothes, boots and cannon",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/looks-from-behind.jpg",
+   "crop_of": "art/characters/vega/stance/neutral.jpg",
+   "take": "how her clothes look from behind",
+   "ignore": "the grey areas, they are covered on purpose; the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "acted_out": "vega-shoulder-run",
+   "carried_by": "her right shoulder, the left hand carries the front",
+   "touches": "stock on the shoulder, right hand round the grip, left palm under the barrel",
+   "points": "to the right and a little up",
+   "in_front": "her right hand at the grip, the fingers of her left hand",
+   "behind": "her head and hair at the back, nothing at the front"
+  }
+ ],
+ "look": [
+  {
+   "what": "stock and shoulder",
+   "picture": [
+    0.413,
+    0.075,
+    0.678,
+    0.325
+   ],
+   "view": "art/characters/vega/run3/guide/p08.jpg",
+   "there": [
+    0.413,
+    0.075,
+    0.678,
+    0.325
+   ]
+  },
+  {
+   "what": "right hand at the grip",
+   "picture": [
+    0.531,
+    0.119,
+    0.737,
+    0.325
+   ],
+   "view": "art/characters/vega/run3/guide/p08.jpg",
+   "there": [
+    0.531,
+    0.119,
+    0.737,
+    0.325
+   ]
+  },
+  {
+   "what": "left hand under the barrel",
+   "picture": [
+    0.619,
+    0.089,
+    0.943,
+    0.325
+   ],
+   "view": "art/characters/vega/run3/guide/p08.jpg",
+   "there": [
+    0.619,
+    0.089,
+    0.943,
+    0.325
+   ]
+  },
+  {
+   "what": "legs and boots",
+   "picture": [
+    0.02,
+    0.48,
+    0.66,
+    0.98
+   ],
+   "view": "art/characters/vega/run3/guide/p08.jpg",
+   "there": [
+    0.02,
+    0.48,
+    0.66,
+    0.98
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "Draw the woman of the SECOND picture in the pose of the FIRST picture. She runs to the right with her cannon on her shoulder, this is the next moment of the same run. THE FIRST PICTURE is a grey doll and only the guide for the pose: head, body, arms, both hands, the cannon, both legs and both boots are exactly where the doll has them, at the same size and the same place in the picture. Take nothing of its grey colours. HER LEGS: Her left leg, the one behind it, is stretched back to the left in the air, the sole of the boot shows. her right leg, the one nearer to us, is in front at the right and is about to land on the heel, toe a little raised. Both knees bend forward like human knees. Exactly two legs and two boots. THE HOLD is the same as in the SECOND picture: the stock of the cannon rests on top of her right shoulder beside her head. Her right hand is closed round the pistol grip, the index finger lies straight along the outside of the trigger guard. Her left palm is under the barrel just before the thick drum, its four fingers come up on our side. The cannon points to the right and a little up. Exactly two arms and two hands. HER LOOKS are exactly those of the SECOND picture, part by part: silver white tousled hair, the thick braid with its gold cuff, the black headset with the glowing orange ring, the cropped jacket of deep orange mesh with two black chevrons on the sleeve, black collar, cuffs and hem, the dark top showing through at the back, black shorts, belt with two gold buckles, a pouch on each hip, black fingerless gloves, bare brown legs, black lace-up boots to below the knee, the black cannon with gold trim and glowing orange vents. Warm brown skin, the same everywhere. Crisp dark ink outlines all the way round her and flat steps of cel shading, light from above, exactly the same hand as the SECOND picture. The background is fully transparent. No shadow, no ground, no writing, nothing grey."
+}

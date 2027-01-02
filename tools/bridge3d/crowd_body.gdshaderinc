@@ -170,11 +170,12 @@ void vertex() {
 }
 
 // 1 as he is, 0 where the line of sight through this spot of him meets the thing behind him: there he lets a little more through than the rest of him.
-float unveiled(vec3 eye) {
- if (!friendly || clear_at.w < 0.01 || stands_in.z < clear_at.z + 0.05) return 1.0;
+float beside(vec3 eye, vec2 wide) {
+ if (!friendly || clear_at.w < 0.01 || stands_in.z < clear_at.z + 0.05) return 9.0;
  vec3 there = eye + (stands_in - eye) * ((clear_at.z - eye.z) / (stands_in.z - eye.z));
- return mix(1.0, smoothstep(0.80, 1.12, length((there.xy - clear_at.xy) / vec2(0.62, 0.84))), clear_at.w);
+ return length((there.xy - clear_at.xy) / wide);
 }
+float unveiled(vec3 eye) { return mix(1.0, smoothstep(0.80, 1.12, beside(eye, vec2(0.62, 0.84))), clear_at.w); }
 #ifdef ONLY_DEPTH
 void fragment() {
  // How deep he stands, and nothing to see: fire and smoke then pass behind him.
@@ -229,9 +230,11 @@ void fragment() {
   float clear = smoothstep(0.02, 0.35, 1.0 - shown);
   vec2 o = vec2(2.4) / vec2(textureSize(sheet, 0));
   float inside = min(min(texture(sheet, UV + vec2(o.x, 0.0)).a, texture(sheet, UV - vec2(o.x, 0.0)).a), min(texture(sheet, UV + vec2(0.0, o.y)).a, texture(sheet, UV - vec2(0.0, o.y)).a));
-  float line = (1.0 - smoothstep(0.2, 0.8, inside)) * clear * mix(0.45, 1.0, smoothstep(0.55, 1.0, glass));
+  float line = (1.0 - smoothstep(0.2, 0.8, inside)) * clear;
+  // No line of his over the thing and right above it: it looked like a crack in it with a tuft of hair on top (a reviewer, January 2).
+  line *= mix(1.0, smoothstep(0.95, 1.30, beside(CAMERA_POSITION_WORLD, vec2(0.72, 1.16))), clear_at.w);
   float bright = dot(ALBEDO, vec3(0.30, 0.59, 0.11));
-  ALBEDO = mix(ALBEDO, vec3(0.13, 0.30, 0.86) * (0.35 + bright * 1.5), clear * 0.72);
+  ALBEDO = mix(ALBEDO, vec3(0.13, 0.30, 0.86) * (0.10 + bright * 2.3), clear * 0.72);
   ALBEDO = mix(ALBEDO, vec3(0.03, 0.07, 0.30), line);
   own = mix(own, max(own, 0.80), line);
 #endif
