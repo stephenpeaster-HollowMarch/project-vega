@@ -1,0 +1,96 @@
+{
+ "scene": "the battle in the game: Vega runs",
+ "purpose": "drawing for the game",
+ "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this\": one finished drawing of the approved hold",
+ "method": "one part mended: braid and headset",
+ "tries": 0,
+ "set_name": "vega-run-hold",
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/draft02h.jpg",
+   "take": "everything except braid bands and headset light",
+   "ignore": "that the braid has one band and the headset no light"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "her clothes: mesh jacket, belt, pouches, boots",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/looks-from-behind.jpg",
+   "crop_of": "art/characters/vega/stance/neutral.jpg",
+   "take": "how the mesh of the jacket lets her back and the black top show through, belt and pouches from behind",
+   "ignore": "the grey areas, they are covered on purpose; the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "acted_out": "vega-shoulder-run",
+   "carried_by": "her right shoulder, the left hand carries the front",
+   "touches": "stock on the shoulder, right hand round the grip, left palm under the barrel",
+   "points": "to the right and a little up",
+   "in_front": "her right hand at the grip, the fingers of her left hand",
+   "behind": "her head and hair at the back, nothing at the front"
+  }
+ ],
+ "look": [
+  {
+   "what": "stock and shoulder",
+   "picture": [
+    0.48,
+    0.25,
+    0.66,
+    0.42
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.48,
+    0.25,
+    0.66,
+    0.42
+   ]
+  },
+  {
+   "what": "right hand at the grip",
+   "picture": [
+    0.56,
+    0.28,
+    0.7,
+    0.42
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.56,
+    0.28,
+    0.7,
+    0.42
+   ]
+  },
+  {
+   "what": "left hand under the barrel",
+   "picture": [
+    0.62,
+    0.26,
+    0.84,
+    0.42
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.62,
+    0.26,
+    0.84,
+    0.42
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "The FIRST picture is a finished drawing. Change ONLY TWO small things on HER HEAD, everything else stays exactly as it is, line by line: the pose, both hands, the cannon, hair, jacket, belt, pouches, legs, boots, place, size and green background. 1. THE BRAID has TWO gold bands close together near its end, as on the THIRD picture, a small puff of hair between them, and the loose tuft after the second one. 2. THE HEADSET: the round black cup on her ear has a glowing ORANGE ring of light on it, as on the portrait in the SECOND picture. Crisp dark ink outlines and flat steps of cel shading as in the FIRST picture. Nothing grey, no writing, flat solid pure green background."
+}
