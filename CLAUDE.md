@@ -98,3 +98,8 @@ The art guide comes first. For animation also reread [the method](docs/animation
 
 ## Where she is told to run (Stephen, December 31)
 Before any attack is added or changed: read docs/safe-areas.md, give it an entry in FROM (src/attack_cycle.gd), run tests/shelter.gd and tests/haven.gd, and look at a picture of the moment of the blow. She never dodges toward a laser, a sweep, a flame or a charge.
+
+## Liked by Stephen: does not get changed unless he asks for it
+- VEGA, standing and running, as she is live on January 2 (pose, hold, direction of the cannon). January 2, 2:33 AM, with the new one beside it: "Why are you changing this again I think the one from today looks pretty good?" Before that, December: "I like her current neutral stance".
+- The way the front row of enemies dies. The furnace roller of the last boss. The QTE.
+Before work on anything he can see begins: did he ask for exactly this, or is it only my own finding? My own finding is one line to him first, never a night of work.
