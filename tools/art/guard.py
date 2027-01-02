@@ -25,6 +25,39 @@ def exact_film(t):
             name = '%s-%s' % (q['who'], q['state']) if q.get('state') else q['who']; sheet = (book.get(name) or {}).get('sheet')
             if not sheet or not any(sheet in f or 'art/sheets/%s.jpg' % name in f for f in drawn): return False
     return True
+ARMED = r'\b(cannon|gun|guns|rifle|pistol|sword|blade|shield|hammer|staff|launcher|flamethrower|weapon|weapons)\b'
+def key_of(file):
+    """A picture is known by its content, not by its name: a changed picture has to be looked at again."""
+    m = re.search(r'raw\.githubusercontent\.com/[^/]+/[^/]+/(?:claude/[\w.-]+|main)/(.+)$', file); f = os.path.join(ROOT, m[1] if m else file)
+    return hashlib.sha256(open(f, 'rb').read()).hexdigest() if os.path.exists(f) else file
+def hold_faults(t):
+    """ACT IT OUT FIRST (Stephen, January 1, pop-ups "Yes, with the lock" and "Yes, all three"): the hold is built once in 3D and approved by him, every picture
+    attached to the order was looked at and shows that hold or none, and a set with a known fault is checked to the end before anything new is made from it."""
+    book = lambda n: load(n) if os.path.exists(at(n)) else {}
+    plans, seen, sets, bad, refs = book('holds.json'), book('seen.json'), book('sets.json'), [], t.get('refs') or []
+    text = re.sub(r'\b(no|not|without) [^.,;:]*', '', str(t.get('prompt', '')).lower())
+    if not t.get('holds') and re.search(ARMED, text): bad.append('the prompt speaks of a "%s", the ticket says nothing is held ("holds")' % re.search(ARMED, text)[1])
+    for h in t.get('holds') or []:
+        if h.get('acted_out') == 'not held':
+            if not str(h.get('carried_by', '')).startswith('nothing'): bad.append('"%s" is carried by %s, so it is held: act it out first' % (h.get('thing'), h.get('carried_by')))
+            continue
+        n = h.get('acted_out'); p = plans.get(n)
+        if not p: bad.append('ACT IT OUT FIRST: the hold of the %s was never built ("acted_out": a name in holds.json)' % h.get('thing')); continue
+        bad += ['the hold "%s" does not say: %s' % (n, k) for k in ('weight', 'right_hand', 'left_hand', 'points') if len(str(p.get(k, ''))) < 12]
+        if not p.get('picture') or not os.path.exists(os.path.join(ROOT, p['picture'])): bad.append('the hold "%s" has no picture of the 3D figure' % n)
+        if len(str(p.get('his_yes', ''))) < 10: bad.append('Stephen has not approved the hold "%s"' % n)
+        for r in refs:
+            g = (seen.get(key_of(r.get('file', ''))) or {}).get(n) or {}
+            if g.get('grade') not in ('same', 'none') or len(str(g.get('seen', ''))) < 15: bad.append('%s %s' % (r.get('file'), 'SHOWS ANOTHER HOLD than "%s": %s' % (n, g.get('seen')) if g.get('grade') == 'different' else 'was not compared with the hold "%s" (check.py refs)' % n))
+    if not t.get('set_name'): bad.append('no "set_name": which pictures are made the same way? A name in sets.json, or "single"')
+    elif t['set_name'] != 'single' and t['set_name'] not in sets: bad.append('the set "%s" is not in sets.json' % t['set_name'])
+    for n, q in sets.items():
+        mine = t.get('set_name') == n or any(re.search(q['files'], r.get('file', '')) for r in refs); left = [f for f in q.get('check') or [] if f not in (q.get('found') or {})]
+        if mine and left: bad.append('the set "%s" has a known fault (%s) and %d of its pictures are not checked for it yet: check.py set' % (n, q.get('fault'), len(left)))
+        for r in refs:
+            for f, x in (q.get('found') or {}).items():
+                if x.get('grade') == 'bad' and r.get('file', '').endswith(f): bad.append('%s has the fault itself: %s' % (f, x.get('seen')))
+    return bad
 def ticket_faults(t):
     """What is wrong with a ticket, before a single picture is paid for."""
     book, story, bad = load('passports.json'), load('story.json'), []
@@ -58,6 +91,7 @@ def ticket_faults(t):
     for who, words in load('words.json').items():
         if re.search(words, text) and who not in [s['who'] for s in t.get('subjects') or []]: bad.append('the prompt speaks of %s, the ticket does not list it' % who)
     if t.get('holds') is None: bad.append('no "holds" (write [] if nothing is held or worn)')
+    bad += hold_faults(t)
     if int(t.get('tries', 0)) >= 3: bad.append('three tries used with the method "%s". Change the method, new ticket' % t.get('method'))
     return bad
 def request(call):

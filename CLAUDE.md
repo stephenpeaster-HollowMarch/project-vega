@@ -39,6 +39,16 @@ before: dust over a missing leg, a fall played backwards as getting up, pieces p
 4. **The lock:** `check.py cause <name>` before building, and `check.py game` refuses a video without it and without the fresh reviewer's answer to "does this solve the cause or only hide it?".
    `tools/art/prove_cause.py` plants the lazy solutions of the past and must catch them all.
 
+## ACT IT OUT FIRST (Stephen, January 1, about 11 PM, two pop-ups: "Yes, with the lock" and "Yes, all three"). Enforced by guard.py and check.py, proved by tools/art/prove_hold.py
+His words, about a drawing of Vega running with her cannon: "What do you think I would have against this picture?" and "Consider how a heavy weapon like this may be held naturally by a soldier when they've
+mounted it on their shoulder. Where would the hand be holding? Where would the trigger be squeezed, and so on?" Nobody held the grip, one arm was missing, the cannon lay on her back. The order had said "both
+hands, on her right shoulder", but the drawing attached to it as a model showed the empty grip, and I had looked only at the feet.
+1. **Before someone holds, carries or uses something in a picture:** work out how a real person does it (what carries the weight, what each hand does, where the trigger is), build it once with a 3D figure,
+   and he approves that hold. It stands in `art/checks/holds.json`; every order names it (`"acted_out"`).
+2. **References must match the plan.** A fresh reviewer compares EVERY picture attached to the order with the planned hold (`check.py refs`). One that shows another hold is not used, even if it is our own finished drawing.
+3. **Always the whole figure.** Every check begins with who holds what and whether both arms are there, whatever part was changed.
+4. **One mistake means checking the whole set.** `check.py fault <set> "<what>"` closes the set (`art/checks/sets.json`) until every picture made the same way was checked for it (`check.py set`).
+
 ## Honest tests, and what was NOT checked (Stephen's pick, January 1, 12:21 PM, from his playbook)
 - **A test counts only after it has caught a fault planted on purpose.** Every new test gets such a proof (`tools/look/drawings.py --prove` is the pattern). On January 1 a new test said "passed" although a check in it had failed.
 - **Every update tells him in one line what was NOT checked** ("not tried on a real phone"), at the end of the version notes and in the chat.

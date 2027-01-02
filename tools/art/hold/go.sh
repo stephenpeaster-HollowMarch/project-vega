@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/083671405296/scratchpad; cd $S/hold; XDG_DATA_HOME=/dev/shm/hx XDG_CONFIG_HOME=/dev/shm/hx XDG_CACHE_HOME=/dev/shm/hx timeout ${T:-50} xvfb-run -a -s "-screen 0 1500x900x24" $S/godot/Godot_v4.7.2-stable_linux.x86_64 --path . --resolution 1500x900 --audio-driver Dummy -s pose.gd 2>&1 | grep "SCRIPT\|at:.*res\|reach\|done\|Parse" | cut -c1-200 | head

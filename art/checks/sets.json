@@ -1,0 +1,59 @@
+{
+ "vega-run": {
+  "what": "Vega's running drawings, both sides, with the steps in and out and the turn, drawn December 30 after frames of the study film",
+  "files": "art/characters/vega/run/(right|left)-\\w+\\.jpg$|art/characters/vega/run/turn\\.jpg$",
+  "fault": "Nobody holds the pistol grip, her second arm is missing, and the cannon lies on her back instead of on her shoulder.",
+  "check": [
+   "art/characters/vega/run/left-00.jpg",
+   "art/characters/vega/run/left-02.jpg",
+   "art/characters/vega/run/left-04.jpg",
+   "art/characters/vega/run/left-06.jpg",
+   "art/characters/vega/run/left-08.jpg",
+   "art/characters/vega/run/left-10.jpg",
+   "art/characters/vega/run/left-12.jpg",
+   "art/characters/vega/run/left-14.jpg",
+   "art/characters/vega/run/left-in.jpg",
+   "art/characters/vega/run/left-out.jpg",
+   "art/characters/vega/run/right-00.jpg",
+   "art/characters/vega/run/right-02.jpg",
+   "art/characters/vega/run/right-04.jpg",
+   "art/characters/vega/run/right-06.jpg",
+   "art/characters/vega/run/right-08.jpg",
+   "art/characters/vega/run/right-10.jpg",
+   "art/characters/vega/run/right-12.jpg",
+   "art/characters/vega/run/right-14.jpg",
+   "art/characters/vega/run/right-in.jpg",
+   "art/characters/vega/run/right-out.jpg",
+   "art/characters/vega/run/turn.jpg"
+  ],
+  "found": {}
+ },
+ "nyx-run": {
+  "what": "Nyx's running drawings, live since January 1",
+  "files": "art/characters/nyx/run/(right|left)-\\w+\\.(jpg|png)$",
+  "fault": "Another set that was made the same way had this fault: nobody holds the grip of the gun, an arm is missing, or the gun sticks to her body without being held. Nobody has said that this set has it. It is checked because of that.",
+  "check": [
+   "art/characters/nyx/run/right-00.jpg",
+   "art/characters/nyx/run/right-01.jpg",
+   "art/characters/nyx/run/right-02.jpg",
+   "art/characters/nyx/run/right-03.jpg",
+   "art/characters/nyx/run/right-04.jpg",
+   "art/characters/nyx/run/right-05.jpg",
+   "art/characters/nyx/run/right-06.jpg",
+   "art/characters/nyx/run/right-07.jpg",
+   "art/characters/nyx/run/right-08.jpg",
+   "art/characters/nyx/run/right-09.jpg",
+   "art/characters/nyx/run/right-10.jpg",
+   "art/characters/nyx/run/right-11.jpg",
+   "art/characters/nyx/run/right-12.jpg",
+   "art/characters/nyx/run/right-13.jpg",
+   "art/characters/nyx/run/right-14.jpg",
+   "art/characters/nyx/run/right-15.jpg",
+   "art/characters/nyx/run/right-16.jpg",
+   "art/characters/nyx/run/right-17.jpg",
+   "art/characters/nyx/run/right-go.jpg",
+   "art/characters/nyx/run/right-in.jpg"
+  ],
+  "found": {}
+ }
+}

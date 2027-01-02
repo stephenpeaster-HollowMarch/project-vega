@@ -648,7 +648,7 @@ They are also in `prompts/`, one file each. Numbers 1 and 6 are close to what I 
 1. **Which moment is it, and what does he wear then?** Look into `story.json`, not into your memory.
 2. **Is there an approved picture of this state FROM THIS SIDE?** No: stop, make the reference, ask Stephen.
 3. **Can I draw it as a stick figure in thirty seconds?** No: 3D first. The picture model never works out how things fit together. I do.
-4. **For each held thing, five answers:** which limb carries it, which part touches which, are they parallel or at a right angle, where does it point in the picture, what is in front and directly behind.
+4. **ACT IT OUT FIRST** (Stephen, January 1). How would a real person hold it: what carries the weight, what does the right hand do, what the left, where is the trigger? Build it once in 3D, he approves it (`holds.json`). Then every picture attached to the order is compared with it (`check.py refs`). **For each held thing, five answers:** which limb carries it, which part touches which, are they parallel or at a right angle, where does it point in the picture, what is in front and directly behind.
 5. **Can a real camera see all of this at once?** A shield worn on the arm is a thin line from the side.
 6. **Do all references say the same?** Crop or paint over in grey what is wrong. The picture beats the word.
 7. **Look for "keep".** Does it keep the very thing that must change?
