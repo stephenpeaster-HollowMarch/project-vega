@@ -1,4 +1,4 @@
-# Assignments for Grok: optimization and review
+# Assignments for Grok (on the Relay: Kestrel (2)): optimization and review
 
 Set up January 2, 2027, 3:22 AM Eastern, by Stephen's order: ten assignments, number 10 is always "Claude determines the next ten", and the loop runs on as they are finished.
 
