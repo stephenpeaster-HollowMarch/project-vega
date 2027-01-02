@@ -23,6 +23,18 @@ How it is kept
 
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
+## ORDER OF WORK, January 2, 2:27 AM (told to Stephen in the chat at his question; details in the lists below)
+1. [~] Vega's new standing pose on the real bridge: second look by the reviewer runs, then the video to him, then the pop-up (208).
+2. [ ] Vega's run with the cannon up the road: 32 drawings, guides and orders are ready, about $2.20 (208, 203). After his yes to 1.
+3. [ ] Nyx the same: cannon up the road, both hands where they belong, standing and running (207, 209). The hold is found in 3D.
+4. [~] Smoother start and no stutter: the shader list is learned anew from scratch, then no frame over 33 ms in special moves (100, 101, 103).
+5. [ ] The flamethrower stops at the thing it hits (197). Built, switched off, waits for 2.
+6. [ ] Special soldiers run in like everybody else, they do not just stand there (146).
+7. [~] Reference sheets: 12 of 20 cleared; boss 1's third version goes to him first (117, 130).
+8. [ ] One living world, effects still left: drone beams, sword blade, power gates, black hole, shield, pickup sparkle (78, 81).
+9. [?] How the game teaches new players: side lanes and back, tap (206). HIS DECISION, pop-up.
+10. [ ] Determine the next ten.
+
 ## The ten (list 1, written December 31, 2:17 PM)
 RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1204.
 LIVE January 2, 1:33 AM: see-through soldiers (198). Corrected 2:04 AM: glass ghosts when the squad got smaller (found by Codex).
