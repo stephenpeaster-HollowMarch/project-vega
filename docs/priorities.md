@@ -25,10 +25,10 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## ORDER OF WORK, January 2, 5:50 AM (list of 2:27 AM, brought up to date during the night)
 1. [?] NYX AIMS AT THE ENEMIES (209, 207). READY FOR HIM: $S/kn/nyx_aim.mp4, stamped. Pop-up in the morning: make the drawings like this (recommended) / keep today's / Something is off. To tell him: rough stand-in, hair and cloth come with the drawings; about 70 to 130 drawings, $5 to $9. Before ordering: hips and one foot answer the lift (playbook, Relay 1469), Dead Cells article (Wren).
-2. [?] VEGA, small correction (208): TODAY beside NEW, $S/kn/vega_raise.mp4. Eight films during the night. NEW is the hold of her own standing drawing carried into the run. Dropped: 40 degrees (points past the road), 55 and 75 with the cannon tipped up (torch). To tell him: running outward her shot still leaves the cannon sideways (70 to 100 degrees, today 130 to 150), one drawing has one direction.
+2. [?] VEGA, small correction (208): TODAY beside NEW, $S/kn/vega_raise.mp4. Nine films during the night, stamped 7:16 AM. NEW is the hold of her own standing drawing carried into the run. Dropped: 40 degrees (points past the road), 55 and 75 with the cannon tipped up (torch). To tell him: running outward her shot still leaves the cannon sideways (80 to 110 degrees, today 120 to 150), one drawing has one direction.
 3. [x] Glass ghosts and the see-through soldiers live (198).
 4. [~] Smoother: new shader list and the swarm loop are live. Codex's pickup mask (1345b) passed the full run, goes live with the next update. Skipped with numbers: caches for light_up and holograms, preloading of sounds on the select screen and beside the game. Open: od_start in a loading moment (Codex 1423).
-5. [?] THE FIRE HITS WHAT IT HITS (197): film ready, $S/kn/fire_hits.mp4, switched off in the live game (jet.gd flows=false) until his yes. Test flame.gd asks what one can see.
+5. [?] THE FIRE HITS WHAT IT HITS (197): film ready and stamped (nineteenth), $S/kn/fire_hits.mp4, caption when it goes out: "Look at the golden vault" (Playbook 1513: otherwise the first impression is less fire). Switched off in the live game (jet.gd flows=false) until his yes. Full run with it ON: 103 of 103, January 2, 7:42 AM. TO TELL HIM: one jet on one thing, so less fire on the road in the first seconds than today; the weapon rests about 0.8 s when the vault opens; range, at the far end only her bullets hit; no soot; at the pod right beside her the fire goes out in one picture; the kink between drawn cannon and jet is over 100 degrees in places (measured by the reader: about 110 at the vault, about 130 at the near pod), that goes with her new drawings. Option for him: yes, but more fire on the road.
 6. [?] Special soldiers run in like everybody else, they do not just stand there (146). MY OWN FINDING: one line to him first, before anything is built.
 7. [~] Reference sheets: 12 of 20 cleared; boss 1's third version goes to him first (117, 130).
 8. [ ] One living world, effects still left: drone beams, sword blade, power gates, black hole, shield, pickup sparkle (78, 81).
@@ -37,7 +37,7 @@ GROK (213), runs beside the ten: first ten assignments on the Relay since 3:21 A
 10. [ ] Determine the next ten.
 
 ## The ten (list 1, written December 31, 2:17 PM)
-RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1443.
+RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1513.
 LIVE January 2, 1:33 AM: see-through soldiers (198). Corrected 2:04 AM: glass ghosts when the squad got smaller (found by Codex).
 SECOND MAKER: Argus (Gemini) found the planted block and the stray finger tips without help (Relay 1212, January 2, 2:28 AM), the paid vision model did not. Every new heroine drawing goes to Argus by rl.py upload before Stephen sees it. From Argus: the stock should press a little into the jacket.
 NYX, HOLD AT THE HIP, kept for her turn (207, 209): pose.gd WHO=nyx, twist .9, out .3, back -2.0, over_bar 1.2, hy -.06, hx .14, hz .19, rise .08, lean -.06, view PI/2; left hand .019 short of the bar, wrists 63 and 73 degrees. Her skirt goes on the doll before any guide is made.
