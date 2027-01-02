@@ -15,7 +15,7 @@ s=s[:i]+'const STEPS:={"right_in":[["right",13],["right",14],["right",15]],"righ
 if sys.argv[2].rsplit("/",1)[-1][0]=="W": s=s.replace('"left_in":[["left",5],["left",6],["left",7]],"left_out":[["left",9],["left",10],[],[]]','"left_in":[["left",13],["left",14],["left",15]],"left_out":[["left",1],["left",2],[],[]]') # MIRRORED
 open(p,'w').write(s)
 # Her own tracer leaves along the barrel (two fresh looks, January 2: shots flew up to 150 degrees off it). Who is hit is not touched.
-g=sys.argv[1]+'/src/gunfire.gd'; s=open(g).read(); up={'WA':39.0,'WB':70.0}.get(sys.argv[2].rsplit('/',1)[-1],0.0)
+g=sys.argv[1]+'/src/gunfire.gd'; s=open(g).read(); up={'WA':39.0,'WB':55.0}.get(sys.argv[2].rsplit('/',1)[-1],0.0)
 if up:
     rep("func goal(b,scene,muzzle:Vector3,lead:bool)->Vector2:\n","""func goal(b,scene,muzzle:Vector3,lead:bool)->Vector2:
  var to:=goal_of(b,scene,muzzle,lead)

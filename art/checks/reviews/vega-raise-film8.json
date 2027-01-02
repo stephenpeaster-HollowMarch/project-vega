@@ -1,0 +1,74 @@
+{
+ "pictures": 113,
+ "opened": "All 113 pairs seen on the 10 sheets. NEW cut out large (1x to 7x): 3, 6-23, 25, 36-61, 64, 69, 72-98, 100, 102, 104-107, 109, 110. TODAY cut out large: 6-8, 10, 12, 13, 15, 18, 20-23, 36, 37, 39, 41-49, 51, 53, 55, 58, 60, 73, 76-91, 94, 96, 104, 105, 107, 109, 110. Whole picture opened: 012 in both. Only on the sheets, not enlarged, in NEW: 0-2, 4, 5, 24, 26-35, 62, 63, 65-68, 70, 71, 99, 101, 103, 108, 111, 112. Film: frames at 0.43 s and 2.9 s at real size; I judge motion from the single pictures in order, not from live playback.",
+ "holds": {
+  "grade": "visible",
+  "seen": "NEW running (7-21, 37-61, 72-109): believable, nothing falls. The lower end of the stock stands on the shoulder slope close beside the head (clear in 18, 44, 79, 89, 104), the near arm is bent, elbow out and low, forearm upright, gloved hand closed at the grip. The far arm is hidden by the body, only a few finger tips show under the barrel beside the glove (18, 79). Nothing floats, nothing goes through head or body, the flash sits at the open far end (12, 43, 46, 78, 91). BUT it is not the hold of her standing drawing: standing (25, 64, 69) the butt plate lies ON the back of the jacket, its lower end well below the shoulder line, and the barrel end stays about 12 px UNDER the top of her hair. In NEW the butt stands on top of / in front of the shoulder and the barrel end is about 30 px OVER the hair (79, 89, 104; picture 720 wide), and the cannon itself is about a quarter bigger than in the standing drawing. Tilt is right: about 50 to 55 degrees, standing about 48. It reads as a heavy box hoisted beside the head more than as a weapon lying on the shoulder. TODAY running: stock on the jacket, both hands readable, hold better to read, direction wrong."
+ },
+ "limbs": "NEW: in every enlarged running picture 1 head, 1 cannon, 2 legs, 2 boots, near arm complete, far arm = shoulder plus finger tips. No missing lower leg. In 7, 8, 37, 38, 54, 72, 73, 96, 97 the far leg is almost wholly behind the near one (a strip of boot and a toe remain), so she looks one-legged for 2 pictures at each start. Standing pictures: same drawing as TODAY, complete.",
+ "edges": "NEW: clean outline, no halo, no holes, no cut lines on the road. On the two ramps the soles are cut off dead straight and ring and shadow are missing (21, 94), exactly as in TODAY (23, 94). Stand-in is softer and paler than the standing drawing, by design.",
+ "motion": "Run: NEW shows a new pose in every picture and is smoother than TODAY, which holds each drawing for about two. Hips and legs swing well, head goes up and down about 14 px (TODAY about 20). Everything above the waist moves as one block, the cannon keeps one tilt and rides softly, no jerk. Boots slide: ground passes about 56 px per picture near the feet, the planted boot drifts only about 16 to 25 (42-46, 86-90); TODAY slides just as much (43-46, 86-87). Switch: 6 to 7 the muzzle goes about 36 px right and 19 px UP, 21 to 22 about 33 px DOWN; 36 to 37, 61 to 62 and 109 to 110 the cannon changes sides in one picture. TODAY's own switch is as big or bigger for the cannon (drops to level, 6 to 7; changes sides 36 to 37, 61 to 62), but TODAY's body turns through views from behind (7, 8, 22, 61, 109), NEW's whole body flips from straight back to half profile in one picture.",
+ "covered": "Flash covers the last third of the cannon in many pictures; in 9, 14, 19, 44, 49, 59, 79, 84, 89, 94, 104 it is absent and the cannon is whole behind it. Cases cover hair and shoulder in 7, 8, 95. Nothing missing was found behind them.",
+ "directions": "Barrel on the screen, above level: TODAY running about 8 to 10 degrees, along the legs, at rail and sea. NEW about 50 to 55, leaning to the side she runs to. Running inward (37-46, 72-80, 96-103) NEW clearly reads as firing up the road at the robots, shot leaves about 10 to 45 degrees off the barrel, once about 60 (78) (TODAY about 40 to 90). Running outward (10-20, 47-60, 83-95, 104-109) the barrel leans over the rail, robots are on her other side. Measured there, shot against barrel: NEW about 89 (10), 107 (13), 110 (15), 95 (18), 103 (83), 104 (85), 97 (53), 101 (55), 104 (58, 60), 102 (105); TODAY about 130 to 155 in the same pictures. So up to 110, slightly more than the 70 to 100 that were announced. In both panels the shots end at robots (sparks and orange or bursting robots in 12-13, 46-48, 83-88, 104-108).",
+ "strange": [
+  "The cannon jumps UP over her head when she starts to run and comes down again when she stops (6 to 7, 21 to 22): she carries the heavy thing higher while sprinting than while standing, and it grows by about a quarter.",
+  "Shots that leave backwards from the barrel: NEW 13, 15, 83, 85, 87 nearly flat to the left while the cannon leans right; TODAY worse, there they fly back over her own hair (15, 87). Even standing it happens in both panels (33 to 35).",
+  "The empty cases spring out of her hair and neck, well away from the cannon (7, 8, 95), and in TODAY 109 the rear of the cannon comes out on the other side of her head as if it went through her neck."
+ ],
+ "faults": [
+  {
+   "pictures": "7 to 21, 37 to 61, 72 to 109 (clearest 79, 89, 104 against 25, 64, 69)",
+   "what": "The cannon rides too high and is too big compared with her own standing hold: barrel end about 30 px above the hair instead of about 12 px below it, butt on top of the shoulder instead of on the jacket, cannon about a quarter larger. It looks hoisted beside the head like a box and hops up at each start. The brief promises 'muzzle about level with the top of her hair'; the picture does not show that. Lower it by 30 to 40 px and use the standing cannon's size before anything is drawn.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "7 to 9, 19 to 21, 37 to 40, 54 to 60, 72 to 76, 89 to 93, 96 to 99",
+   "what": "Posture changes more than a small correction: NEW is bent at the waist with the seat pushed far back and the knees under it, half profile; TODAY runs upright, hips under the chest, wide stride, more of the back seen. Together with the short dark cannon over the head instead of the long one with its orange vents the silhouette is a different one. Keep TODAY's hips, back and legs and turn only chest, arms and cannon.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "10 to 20, 47 to 60, 83 to 95, 104 to 109",
+   "what": "Running outward the cannon still points over the rail, away from the robots, and the shot leaves about 90 to 110 degrees off the barrel. Known and told to the owner (he was told 70 to 100), TODAY 130 to 155.",
+   "grade": "small"
+  },
+  {
+   "pictures": "6 to 7, 21 to 22, 36 to 37, 61 to 62, 71 to 72, 95 to 96, 109 to 110",
+   "what": "Start, stop and turn without anything in between: whole body flips from straight back to half profile in one picture, cannon changes sides. Known; the cannon's jump is not bigger than TODAY's, the body's is.",
+   "grade": "small"
+  },
+  {
+   "pictures": "7, 8, 37, 38, 54, 72, 73, 96, 97",
+   "what": "Far leg hidden behind the near one and both trailing behind the ring: each run starts with a one-legged, toppling look for two pictures. Start the run with an open stride as TODAY does in 7.",
+   "grade": "small"
+  },
+  {
+   "pictures": "42 to 46, 86 to 90",
+   "what": "Planted boot slides over the ground at more than half the speed of the road. TODAY the same.",
+   "grade": "small"
+  },
+  {
+   "pictures": "7 to 21, 37 to 61, 72 to 109",
+   "what": "Above the waist one rigid block: shoulders, head and cannon keep their position to each other and the braid hangs dead, where TODAY's braid whips. Not stiff as a whole, the legs carry it, but the drawings need some give in cannon and braid.",
+   "grade": "small"
+  },
+  {
+   "pictures": "18, 79 and all running pictures",
+   "what": "Second hand only as finger tips beside the glove, at playing size she carries the cannon with one hand. Known, belongs to the drawings.",
+   "grade": "small"
+  },
+  {
+   "pictures": "7, 8, 72 to 74, 95, 96",
+   "what": "Empty cases leave at today's place, in NEW that is her hair and neck, not the cannon. Known.",
+   "grade": "small"
+  },
+  {
+   "pictures": "21, 94",
+   "what": "Sole cut off dead straight on the ramp, no ring, no shadow. TODAY the same (23, 94).",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The cause is really changed, not hidden: the barrel no longer lies along the legs at the sea but leans about 50 to 55 degrees up the road, the stock stands on the shoulder, hand and elbow answer it, the shot starts at the open end. Running inward that fully reads as firing at the robots. Two reservations: running outward (about half of all running pictures) it is only better than TODAY, not right, the barrel still leans over the rail; and it is not yet 'her standing hold carried into the run' nor 'a minor correction', because the cannon sits 30 to 40 px higher and bigger than in the standing drawing and hips and back were bent anew."
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "pictures": 226,
+ "holds": {
+  "grade": "visible",
+  "seen": "NEW, running (007-021, 037-061, 072-109): the black rear plate of the cannon stands on top of the near shoulder, a finger's width beside the head, never through head or body. Near arm: upper arm raised level, elbow out at shoulder height, forearm comes back, gloved hand at the grip right behind the rear plate (clear in 007, 009, 010, 013, 037, 044, 054, 059). Second hand: only finger tips at the near side under the barrel (009, 013, 044, 059), its arm is hidden behind cannon and chest (told as known). It would not fall down: shoulder plus two hands carry it. Flash sits on the far, open end in every shot picture. Barrel, lengthened with a ruler: about 10 degrees off the vertical of the picture, leaning to the running side. Running inward it meets the robots (009, 042-047, 076-082, 096-102); running outward it runs up the side lane past them (013-021, 052-061, 088-095), because they stand on the other side. What is not right: her own STANDING drawing (003, 025, 064) leans the barrel about 30 degrees, keeps the elbow down, the rear at the shoulder blade and the muzzle just below the top of her hair. In NEW the rear sits about 20 px higher and the muzzle about 45 px higher (she is about 310 px tall), so the thick end stands most of a head above her hair. So it is not 'as in her standing drawing', and without a flash it looks held up in the air as much as aimed down the road. TODAY: cannon across the shoulders, almost level, 10 degrees above the horizontal, pointing at the sea or the railing."
+ },
+ "limbs": "NEW: two legs and two boots in every running picture; in 014, 079 and 044 one boot crosses in front of the other leg, both are there. One head, one hanging braid, one cannon. Arms: near arm complete in 007-014, 037-044, 051-061; in 017-018, 045-049 and 081-085 the forearm disappears behind the raised upper arm and the sleeve ends in a round stump, the hand peeps out above it. Far arm never seen, only finger tips. No missing lower leg, no third limb. All 113 pictures of both panels were seen on the ten sheets; enlarged as cut-outs: NEW 003, 006-010, 012-023, 025, 036-038, 042, 044-046, 048-055, 057, 059-064, 081, 083, 095-097; TODAY 006-008, 010, 013-015, 017, 018, 021-023, 036-038, 042, 046, 048, 051, 053, 054, 057, 060-063, 083, 095-097; boots only, both panels: 039-053 and 074-088; whole pictures: NEW 010, 025, 045, TODAY 010; from the film itself frames 10, 44, 52, 82, 160, 261. All others only on the sheets. The film was judged from consecutive pictures, not played.",
+ "edges": "NEW: outline closed all round, no halo, no cut line, no bit of old background. The jacket tail hangs as a hard black triangle below the sleeve (017-018, 045-049, 081-084). On the side lanes the doll looks hazy (014-020), the looks are not judged.",
+ "motion": "Cannon in NEW: rises and falls about 21 px over one step (rear plate y 653 to 674 in 037-051), at most about 10 px from one picture to the next, sideways it keeps its distance to the head within 2 to 4 px: no jerk, no slip, but head, arms and cannon move as one block. Legs and hips swing well and change with every picture, TODAY changes its drawing only every second picture. Boots: 042-047 the deck moves about 47 px per picture, the boot on the ground only about 14, so it skates about 33 px per picture; TODAY skates just as much. TODAY flies in 045-048 and 082-083 with both boots clearly off the ground; NEW keeps the rear boot down much longer and has a shorter stride, so the run looks heavier. Switches: 021 to 022 the muzzle drops about 42 px in one picture (TODAY about 47 px sideways); 036 to 037 and 061 to 062 it changes the shoulder, about 115 px (TODAY about 140); 095 to 096 mirror turn in one picture, smaller jump than TODAY.",
+ "covered": "007-008, 021, 061 and 095-097: empty cases fly across head, grip and near hand just when the figure is exchanged; the same in TODAY. 046, 048, 051, 081: the flash covers the muzzle, the end below it is complete in the neighbouring pictures. Nothing seems to be missing under it. The far arm is hidden by cannon and chest in all running pictures.",
+ "strange": [
+  "NEW 009, 014, 019, 044, 049, 054, 059, 074, 084, 104 (no flash): a thick black bulb on a thin black neck standing upright over the shoulder. At game size it could be a club, a hair dryer or a mortar; only the flash tells that it is a cannon aimed up the road.",
+  "TODAY 013-021, 048-061, 083-095: the shot flies backwards out of the muzzle, over her own cannon and past her own head (about 140 to 150 degrees off the barrel). NEW is clearly better here, but still shoots out of the side of the muzzle.",
+  "NEW 045-049 and 081-085: the near arm lies like an orange shelf across her shoulders and ends in a stump, as if she had folded her arms under the cannon."
+ ],
+ "faults": [
+  {
+   "pictures": "007 to 021, 037 to 061, 072 to 109, clearest in 009, 014, 019, 044, 049, 054, 059, 084, 104",
+   "what": "The cannon stands too upright and too high: about 10 degrees off the vertical and the muzzle most of a head above her hair, while her standing drawing leans about 30 degrees and ends below the top of her hair. The length is right for a level barrel seen from this camera (about 91 px against 75 standing and about 130 from the side), but at full speed it first reads as held up into the air, and only the inward shots turn it into 'up the road'. It is also the biggest change of her silhouette: from a broad cannon across the shoulders to an upright block beside the head.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "012 to 021, 048 to 061, 083 to 095, 103 to 107",
+   "what": "Running outward, the shot leaves the muzzle sideways, about 70 to 85 degrees off the barrel. Named as known; TODAY has 138 to 153 degrees. Inward it leaves nearly along the barrel (042: about 5 degrees, 046: about 33). Shots fly to robots in both.",
+   "grade": "small"
+  },
+  {
+   "pictures": "007 to 021, 037 to 061, 072 to 109, stump in 017, 018, 045 to 049, 081 to 085",
+   "what": "Near elbow raised to shoulder height; in part of each step the forearm is hidden and the sleeve ends in a stump. In the standing drawing the elbow hangs down, which is how one carries weight. For the later drawing: elbow down, forearm visible.",
+   "grade": "small"
+  },
+  {
+   "pictures": "007 to 010, 037 to 040, 072 to 075, 096 to 099",
+   "what": "Hips turned nearly to the side with the seat pushed out behind and a bend at the waist; of the jacket's back only a strip under the arm is left. TODAY shows hips and back from behind in one leaning line. If the drawing copies the doll here, the look changes more than Stephen asked for.",
+   "grade": "small"
+  },
+  {
+   "pictures": "006 to 007, 021 to 022, 036 to 037, 061 to 062, 071 to 072, 095 to 096, 109 to 110",
+   "what": "Exchange between standing and running and the mirror turn happen in one picture: the muzzle drops or rises about 42 px, or changes the shoulder (about 115 px). Not worse than TODAY (47 and 140 px), and the missing in-between drawings are named as known.",
+   "grade": "small"
+  },
+  {
+   "pictures": "039 to 053, 074 to 088",
+   "what": "The boot on the ground skates about 33 px per picture, as much as TODAY. TODAY's moment in the air is almost gone and the stride is shorter, so the run has less spring.",
+   "grade": "small"
+  },
+  {
+   "pictures": "037 to 051",
+   "what": "Head, arms and cannon move as one rigid block above lively legs; a rest of the stiffness, no jerk. TODAY's flying braid hides that, the doll's hanging braid does not.",
+   "grade": "small"
+  },
+  {
+   "pictures": "007, 008, 021, 061, 095 to 097",
+   "what": "Empty cases still come out at the place of today's cannon, now across her head and back instead of out of the cannon. Named as known.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The direction fault is really solved, not hidden: the weapon is turned, rests on the shoulder, a hand is at the grip, the flash sits on the open end, and running inward the shot continues the barrel into the robots. TODAY the cannon points at the sea and the shot flies back over it. But two things are not done. First, the brief itself says a real runner holds the weapon between the legs' direction and the road; NEW holds it practically at a right angle to the run, so it is the 'straight up the road' direction again that Stephen called a little stiff, and the way between is still not shown. Second, it is no minor correction of the look: the cannon becomes an upright block over the head. Leaning it about 30 degrees and seating it as low as in her own standing drawing would take away most of the 'held up in the air' look and calm the switch to standing. Running outward remains half solved, which is told openly."
+ }
+}

@@ -159,7 +159,7 @@ func sear(stage,now:float,muzzle_z:float):
   var one:Array=seared[item]
   var there:=false
   for thing in stage.solids: there=there or thing[3]==item
-  if met.is_empty() or met[3]!=item: one[0]=maxf(0,one[0]-dt*(7.0 if not there or item.hp<=0 else 4.5 if one[2].z>muzzle_z-CLOSE else 1.1)) # taken or gone: nothing burns on where nothing stands
+  if met.is_empty() or met[3]!=item: one[0]=maxf(0,one[0]-dt*(7.0 if not there or item.hp<=0 else 9.0 if one[2].z>muzzle_z-CLOSE else 1.1)) # taken or gone: nothing burns on where nothing stands
   if item.hp>0 and one[0]<=0: one[1]=maxf(0,one[1]-dt*.35)
   for thing in stage.solids: if thing[3]==item: one[2]=thing[0]
   if item.hp<=0 and one[6]<0: one[6]=now if one[0]>.25 else 1e9
@@ -203,10 +203,10 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
    var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
    var at:=Vector3(foot.x+x,0,foot.z)+UP*low+up*tall*.47-LENS*1.3
    if near_ours(at,1.9,2.6): continue
-   if close and (absf(at.x-foot.x-float(one[3]))>half*1.0 or absf(glass.on_glass(at).x-hair)<38.0): continue
+   if close and (absf(at.x-foot.x)>half*.85 or absf(glass.on_glass(at).x-hair)<38.0): continue
    licks.append([at.z,at,tall*.9*(-1.0 if rnd(n,75)>.5 else 1.0),tall,lean,Color(.12+u*.80,0,0,1)])
   # Right beside her the thing slides on while it burns: the fire sticks to it and travels with it until it is out.
-  if not on and not (close and item.hp>0 and hot>.1): continue
+  if not on and not (close and item.hp>0 and hot>.1) or item.hp<=0 and rim<.05: continue
   # On its front, from the very spot where the jet strikes: a few thin tongues over the metal, so the thing itself stays readable.
   var hit:=front(glass,foot,high)+Vector3(one[3]*(1.0 if on else hot*.5),0,0)+UP*high*strike(muzzle.z-foot.z)+LENS*.3
   for k in 12:
@@ -216,7 +216,7 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
    if u<0 or u>1 or on and (n/rate_on<now-since+.05 or n/rate_on>now+hold) or rnd(n,86)>hot*1.2: continue
    # Flames climb: most of them run up over its front, a few lick sideways.
    var lean:=(rnd(n,81)-.5)*(3.2 if int(n)%4==0 else 1.5)
-   var tall:=high*lerpf(.34,.60,rnd(n,82))*(1.1 if close else 1.0)
+   var tall:=high*lerpf(.34,.60,rnd(n,82))*(1.1 if close else 1.0)*(rim if item.hp<=0 else 1.0)
    var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
    var at:=hit+Vector3((rnd(n,84)-.5)*half*1.1,0,0)+up*tall*.47
    if near_ours(at,1.9,2.6): continue
@@ -264,8 +264,9 @@ func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float,strong
   if u<0 or u>1 or born<now-since+.10 or born>now+hold or strong<1 and rnd(n,29)>strong*1.2: continue
   var deep:=.10+1.05*pow(rnd(n,22),1.2)
   var row:=first_row.lerp(to,deep)
-  var at:=Vector3(clampf(row.x,-ROAD+lerpf(1.5,4.5,sqrt(deep)),ROAD-lerpf(1.5,4.5,sqrt(deep)))+(rnd(n,21)-.5)*lerpf(3.0,9.0,sqrt(deep)),0,row.z)
-  var room:=clear_of(at)
+  if flows: row.x=clampf(row.x,-ROAD+lerpf(1.5,4.5,sqrt(deep)),ROAD-lerpf(1.5,4.5,sqrt(deep))) # without his yes the live fire stays exactly as it is
+  var at:=Vector3(row.x+(rnd(n,21)-.5)*lerpf(3.0,9.0,sqrt(deep)),0,row.z)
+  var room:=clear_of(at) if flows else 1.0
   if room<=.05: continue
   var tall:=lerpf(3.4,6.6,rnd(n,23))*lerpf(.45,1,strong)*room
   licks.append([at.z,at+UP*tall*.487,tall*(-1.0 if rnd(n,25)>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
@@ -276,8 +277,9 @@ func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float,strong
   if u<0 or u>1 or n/9.0<now-since+.10 or strong<1 and rnd(n,39)>strong: continue
   var spot:=first_row.lerp(to,.30+.5*rnd(n,33))
   var tall:=lerpf(6.5,9.5,rnd(n,34))*lerpf(.4,1,strong)
-  var at:=Vector3(clampf(spot.x,1.8-ROAD,ROAD-1.8)+(rnd(n,31)-.5)*3.6,0,spot.z)
-  var room:=clear_of(at)
+  if flows: spot.x=clampf(spot.x,1.8-ROAD,ROAD-1.8)
+  var at:=Vector3(spot.x+(rnd(n,31)-.5)*3.6,0,spot.z)
+  var room:=clear_of(at) if flows else 1.0
   if room<=.05: continue
   tall*=room
   licks.append([at.z,at+UP*tall*.487,tall*.8*(-1.0 if rnd(n,35)>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
@@ -317,14 +319,8 @@ func puff(at:Vector3,wide:float,tall:float,angle:float,burned:float,turn:float,g
  puffs.append([at.z,at,wide,tall,angle,Color(burned,turn,glow,solid)])
 
 # Who of hers stands between the muzzle and where she fires: somebody who runs to the squad, or something open that they climb out of.
-# The jet leaves at the height of her shoulder and sinks to the road: near her it flies over the heads of her people, and it is narrow there.
-const HEADS:=3.9
+# Her own people are no reason to stop: they run before the fire and are drawn before it (joiners.gd). What is broken open is one: nothing burns where they climb out.
 func in_the_way(stage,muzzle:Vector3,to:Vector3,from_z:float)->String:
- for at in stage.joiners.places:
-  if at.z>muzzle.z-.5 or at.z<maxf(to.z,from_z): continue
-  var u:float=(muzzle.z-at.z)/maxf(.1,muzzle.z-to.z)
-  if lerpf(muzzle.y,to.y,u)>HEADS: continue
-  if absf(lerpf(muzzle.x,to.x,u)-at.x)<1.0+.9*u: return "her people %s"%at
  for thing in stage.solids:
   if thing[3].hp>0 or thing[0].z>muzzle.z-.3 or thing[0].z<maxf(to.z,from_z): continue
   var off:float=lerpf(muzzle.x,to.x,(muzzle.z-thing[0].z)/maxf(.1,muzzle.z-to.z))-thing[0].x
@@ -380,7 +376,7 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
  reach=stop.z if fresh else maxf(stop.z,reach-(140.0+5.0*maxf(0,muzzle.z-reach))*dt)
  var there:bool=reach<=stop.z+1.0
  # Out of a broken thing her own people come. She takes her finger off the trigger until they are out, and lets go again.
- var own:bool=blocked or not met.is_empty() and met[3].hp<=0 and now-met[3].broken_at>.15 # when it bursts she is still on it, she lets go when the first one climbs out
+ var own:bool=blocked or not met.is_empty() and met[3].hp<=0 and now-met[3].broken_at>.12 # when it bursts she is still on it, she lets go when the first one climbs out
  why="blocked" if blocked else "broken open" if own else ""
  # Also when she aims at the next one already: as long as one of the people who climbed out runs through her line of fire, and not a moment longer.
  if not own:
@@ -423,9 +419,11 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
  # "the picture hides a strength she has"), lower than where the jet itself comes down.
  var burns:bool=b.boss<=0 and now-b.cores.hit_at<.45 and not b.cores.hits.is_empty()
  var falls_in:bool=burns and there and shut<.05 and met.is_empty() and tip.distance_to(land)<7.0
+ var from:=bed_from
+ var upto:=bed_to
  if falls_in:
-  bed_from=stage.foe_world(270+(b.beam_x()-270)*.9,front_row)
-  bed_to=land
+  from=stage.foe_world(270+(b.beam_x()-270)*.9,front_row)
+  upto=land
  elif burns:
   # Not where a jet would come down, but where they really burn: the rows of the last strike (fresh look, January 2: "fire out of nowhere").
   var near:=Vector2(0,-INF)
@@ -433,10 +431,15 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
   for hit in b.cores.hits:
    if hit.y>near.y: near=hit
    if hit.y<far.y: far=hit
+  from=stage.foe_world(near.x,near.y)
+  upto=stage.foe_world(far.x,minf(far.y,near.y-30.0))
+ # It does not wander over the road: where it has to burn somewhere else it dies down here first and grows again there.
+ var else_where:bool=bed>.05 and absf(from.z-bed_from.z)>9.0
+ if not else_where:
   var soon:=1-exp(-dt*9.0) if bed>.05 else 1.0
-  bed_from=bed_from.lerp(stage.foe_world(near.x,near.y),soon)
-  bed_to=bed_to.lerp(stage.foe_world(far.x,minf(far.y,near.y-30.0)),soon)
- bed=move_toward(bed,1.0 if falls_in else .62 if burns else 0.0,dt*(3.2 if falls_in else 2.4)) # where her own people walk it goes out quickly
+  bed_from=bed_from.lerp(from,soon)
+  bed_to=bed_to.lerp(upto,soon)
+ bed=move_toward(bed,0.0 if else_where else 1.0 if falls_in else .62 if burns else 0.0,dt*(6.0 if else_where else 3.2 if falls_in else 2.4)) # where her own people walk it burns low
 
 func sync(b,stage,muzzle:Vector3):
  var c=b.cores

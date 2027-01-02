@@ -18,7 +18,8 @@ func _init(parent:Node3D,quad:ArrayMesh):
  var paint:=ShaderMaterial.new()
  paint.shader=preload("res://stage/join.gdshader")
  paint.set_shader_parameter("sheet",preload("res://stage/join.png"))
- paint.render_priority=2
+ # Whoever runs before the fire is seen before it: the jet goes past behind and above him, nobody burns (fresh looks, January 2).
+ paint.render_priority=4 if preload("res://stage/jet.gd").flows else 2
  quad.surface_set_material(0,paint)
  batch.transform_format=MultiMesh.TRANSFORM_3D
  batch.use_custom_data=true
