@@ -1,0 +1,52 @@
+{
+ "pictures": 54,
+ "holds": {
+  "grade": "visible",
+  "seen": "HANDS: both gloves are on the cannon now. Enlarged 3 times: rear glove on the grip in 21, 22, 24, 27, 44, 53, 83, 90, 91, 93, 95, 103, 133, 140, 162, 164. Front glove in 44, 53, 83, 93, 95, 103, 140: the fingertips touch the end of the upper handle, the gap of the last round is gone, but the hand does not close round it. In 90, 91, 133, 162, 164 it lies fully on top. The outer arm can be followed from shoulder to grip, of the other only glove and a bit of forearm, the rest is in front of her body. No strap. BARREL AGAINST SHOT, degrees on the screen from straight up, L left, R right, by hand on a pixel grid, about 5 uncertain. Order: barrel / enemy from the muzzle / shot (flash picture, or the one after it). 3: 0/16R/12R fits. 13: 13L/18L/17L fits. 23: about 27R/42R/37R fits, but the barrel end is hidden. 33: 6L/1R/2R fits. 43: 36L/50L/49L fits. 53: 37L/33L/31L fits. 63: 46L/51L/52L fits. 73: 25L/16L/18L fits. 83: 24L/26L/26L fits. 93: 13R/50R/50R NO, 36 off in the flash; one picture later 34 to 39R against 44R, good. 103: 32R/43R/39R fits. 113: 46R/54R/51R fits. 123: 26R/32R/26R fits. 133: 0/27L/22L NO. 143: 15L/8R/8R NO, 23 off in the flash; one picture later 6L against 3R, good. 153: 0/25R/24R NO. 163: 7R/31R/30R NO. So 12 of 17 fit within about 20 degrees in the flash picture. Last round it was 13, the first time 8. If the picture after the flash counts too, it is 14. 133, 153 and 163 are only just outside the limit (22 to 27)."
+ },
+ "limbs": "How I looked, 11 looks: shots.jpg (all 17 shots, 51 cut-outs); 54 single pictures of NEW as large cut-outs at full size (3, 4, 13, 14, 21 to 24, 27, 33, 34, 43 to 48, 53, 54, 63, 64, 73, 74, 83, 84, 89 to 98, 103, 104, 113, 114, 123, 124, 133, 134, 139 to 144, 153, 154, 162 to 164), 18 of them enlarged 3 times; all 168 once as a small strip of the figure. None of the 14 sheets opened, so no new comparison with today; film not played. Counted: one cannon, one head, two gloves in the 18 enlarged ones. Feet are cut off in my large cut-outs; in shots.jpg two legs and two boots in all 51, by eye and small.",
+ "edges": "No holes, no cut lines, no doubled parts on her. The bell covers her in all 168 pictures of the strip. I see no place where the cannon goes THROUGH her body or head: in 21 to 27 it runs behind arm, hair and shoulder, seen from the camera, that is in front of her chest. Looks of the stand-in not judged.",
+ "motion": "BOUNCE GONE: 44 to 48 all about 38L, and 94 to 97 all about 35R. But 93 to 94 is a leap of about 21 degrees in one picture, directly AFTER the shot has left. Reason as seen: the direction is held after shot 83, she swings back only from 89, changes the hip at 90 to 91, stands at 14R in 92 and 13R in 93, and is still turning when the shot goes. Last round she was ready by 90. THE HOLD AFTER THE SHOT WORKS: 3 to 7, 13 to 17, 23 to 27, 33 to 37, 63 to 67 stay still, she no longer turns away under the shot. Then she turns in even steps (8 to 9, 18 to 22, 28 to 31). For 23 she is ready only in 22, one picture before the shot. Hip changes: two (90 to 91, 139 to 140), not too many. Standing between the turns: measured 0.0 percent change (5 to 7, 10 to 12, 15 to 17, 26 to 27, 159 to 162), no flicker.",
+ "covered": "22 to 27, six pictures: the front half of the cannon with its open end is completely hidden behind her hair, shoulder and neck. In 23 the flash is nevertheless drawn OVER her hair and back, in 24 the shot begins at her collar and runs across her head. 162 to 164: the cannon is free and whole beside her arm, both hands on it, believable; the shot only brushes her hair. In the other shots the flash sits on the barrel end and the end is free one picture later.",
+ "strange": [
+  "23 and 24: no barrel end to be seen, the flash bursts on the back of her neck and the shot comes out of her collar. It looks as if her head were firing.",
+  "93 and 94: the shot leaves 36 degrees beside the barrel, and one picture later the cannon leaps to where it should have been.",
+  "3 and 153: the barrel stands exactly upright whenever the enemy is in front of the MIDDLE of her body, although the muzzle is about 60 pixels further left. The shot therefore always bends away to the inside."
+ ],
+ "faults": [
+  {
+   "pictures": "22 to 27",
+   "what": "Enemy far right, cannon on the left hip swung across in front of her: the angle is right now (about 10 to 15 off), but the cannon disappears behind her and the flash lies on her neck, in front of everything. Only one shot of 17 here, but it will happen every time an enemy is on the far right while she stands in the middle. Cure: hips and chest must turn with it until the barrel end comes out on the right of her, or change the hip from about 20 degrees across; and a flash whose muzzle is behind her must be drawn behind her.",
+   "grade": "fatal"
+  },
+  {
+   "pictures": "93",
+   "what": "Running left: shot goes while she is still turning, 36 degrees off. NEW, it fitted in the last round. The hold after shot 83 takes the time from the turn. Cure: shorten the hold when the next target is on the other side, or turn faster.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "133 to 134, 153 to 154, 163 to 164",
+   "what": "Enemy on the inner side: barrel upright or nearly, shot 22 to 27 degrees beside it. 153 is NEW (12 off in the last round), 133 and 163 are not mended. What I presume from the numbers, not checked in the code: the direction is reckoned from the middle of her body and not from the muzzle. Cure: aim from the muzzle.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "143",
+   "what": "Back in the middle: barrel still 15 left, shot 8 right, good again one picture later. NEW, it fitted in the last round.",
+   "grade": "small"
+  },
+  {
+   "pictures": "44, 53, 83, 93, 95, 103, 140",
+   "what": "Front hand touches the handle only with the fingertips. Much better than before, but the drawings should show a closed hand.",
+   "grade": "small"
+  },
+  {
+   "pictures": "90 to 91 and 139 to 140",
+   "what": "Hip change in one picture. Known, drawings are planned, only the places are named (the first has moved from 87 to 88).",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "On the cause itself: the picture knows the enemy and follows him, and on both belts and running right this is right. All 7 shots there (43, 53, 63, 73, 103, 113, 123) fit, the cannon is free to be seen, both hands on it, no bounce. That part answers Stephen's complaint. NOT solved is the middle with the ways back to it: of the 9 remaining shots without 83 (3, 13, 23, 33, 93, 133, 143, 153, 163) five miss, and a sixth, 23, hits the angle but hides the weapon behind her and lets her neck fire. That one is close to what the brief calls taking it out of sight. Measured over the whole film this round is not better than the last one: 12 of 17 instead of 13. Gained: the hold after the shot, the bounce, the hand, 3 and 23 in the angle. Lost: 93, 143, 153. My advice: the belts and the run to the right can be drawn from; the middle, the run to the left at the hip change and the run back not yet. What a player notices first: on the belts, that she aims; in the middle, the flash on her own head."
+ }
+}
