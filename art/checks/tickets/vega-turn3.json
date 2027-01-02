@@ -1,0 +1,65 @@
+{
+ "scene": "the battle in the game: Vega runs",
+ "purpose": "a drawing for the game: Vega changes sides",
+ "his_yes": "January 1, pop-up \"Yes, live\": after that Vega gets the same running rhythm",
+ "method": "guide with the cannon lower, between her hands and behind her hair, model replicate:google/nano-banana-3",
+ "tries": 0,
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run/guide-turn2.jpg",
+   "take": "body, head, arms, place and size of the cannon",
+   "ignore": "the flat block"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/cannon/back.jpg",
+   "take": "how her cannon looks from behind",
+   "ignore": "the grey ground"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/sheets/vega.jpg",
+   "take": "her complete design",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/neutral.jpg",
+   "take": "head, hair, braid, jacket",
+   "ignore": "the arms and the cannon on her shoulder"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "her cannon",
+   "carried_by": "both hands, arms raised over her head",
+   "touches": "both palms on the sides of its lower half",
+   "points": "away from us into the distance",
+   "in_front": "nothing",
+   "behind": "the green"
+  }
+ ],
+ "look": [
+  {
+   "what": "arms and cannon",
+   "picture": [
+    0.2,
+    0,
+    0.8,
+    0.5
+   ],
+   "view": "art/characters/vega/stance/neutral.jpg",
+   "there": [
+    0.2,
+    0.1,
+    0.8,
+    0.5
+   ]
+  }
+ ],
+ "prompt": "The FIRST picture is a GUIDE for a finished drawing of a woman seen straight from behind: her head, her raised arms, her body and her legs are right and stay exactly as they are, same place and size, same lines and colours, same green ground. Only the flat dark block with the golden frame between her two hands is not finished: it shows where her cannon is and how big it is. Paint her cannon there, exactly as big as the block. At this moment she swings her heavy cannon over her head from one shoulder to the other, it points AWAY from us into the distance, so we see only its back end, painted exactly as in the SECOND picture: the upright black shoulder plate with its golden frame, black armour round it on both sides and on top. It is a little farther away from us than her head: her white hair is IN FRONT of its lower end and hides its grip. Her two hands in black fingerless gloves lie directly on the two sides of the cannon and hold it between them, palms on the black armour, the left hand on its left side, the right hand on its right side. There is NO bar, NO handle, NO rod and NO gap between hands and cannon. The THIRD picture is her complete reference sheet, nothing of its poses. The FOURTH picture is her approved stance: head, hair, braid and jacket look exactly like there. One head, one braid, two arms, two hands, one cannon, two legs, two boots. Flat solid pure green background, no shadow, no halo and no glow round her or the cannon, nothing cut off, no writing."
+}
