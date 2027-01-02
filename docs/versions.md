@@ -3,6 +3,12 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 2, 12:00 AM
+- The boss waits for a special move. While Overdrive or the Black Hole runs he stays away, about eight seconds after it he comes. A special move tapped while he walks in is kept and fires as soon as he stands.
+- The announcer names the power-up at its gate: Barricade, Spread shot, Orbital strike, Ally armor, Boss breaker, Reinforcement, Overcharge, Fewer traps.
+- KNOWN: when Nyx runs nobody holds the grip of her cannon, and in six of her drawings the left arm is missing (found tonight by the new rule about holding things). It is drawn anew after Vega's run.
+- NOT CHECKED: Stephen's phone, and how the announcer sounds there. Whether the boss is a little harder now because he comes later: a robot player won 13 of 18 runs with the new rule and 16 of 18 without, that can be chance, it always fell to the same stroke of his sword.
+
 ## January 1, 10:00 PM
 - Overdrive fills slower: 50 percent slower on medium, 65 percent slower on hard. Easy is as before. A full bar now takes about 50 seconds on medium and about 71 on hard, before it was about 25.
 - At the treasure chest she stands still in the middle of the road and cannot run left or right.

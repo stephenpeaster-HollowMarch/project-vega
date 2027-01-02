@@ -24,7 +24,7 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## The ten (list 1, written December 31, 2:17 PM)
-PLAYBOOK (201): DONE, has a chat of its own since January 1, 9:59 PM. The update (196, 199) is live, 10:00 PM. CHECKED EVERY HOUR (Stephen, 10:03 PM: "periodically check in with the Claude in the Playbook game development chat"): playbook version last read 1798858869-6f64. Now in this order: no boss during a special move (205), the announcer names the power-up (204), see-through soldiers as whole figures (198, first review: fatal), fire that hits also when the thing has burst (197, first review: fatal), the hold of Vega's run (203), then her missing drawings (9), teaching (206, asks him first).
+PLAYBOOK (201): DONE, has a chat of its own since January 1, 9:59 PM. The update (196, 199) is live, 10:00 PM. CHECKED EVERY HOUR (Stephen, 10:03 PM: "periodically check in with the Claude in the Playbook game development chat"): playbook version last read 1798858869-6f64. Live January 2, 12:00 AM: 204 and 205. Now in this order: Vega's first running drawing with the approved hold, to him (203), then the other 15 and the left side (9); see-through soldiers in one layer with a true shadow (198); fire that stops at the thing (197); Nyx's hold (207); teaching (206, he is asked how).
 1. [x] **Prize and entrances live** (147, 150), 2:21 PM.
 2. [x] **Tap the boss to lock on to him** (151) and thinner rings (154), live 2:42 PM. THE QTE IS NOT CHANGED.
 3. [x] **A song of its own for the Dreadnought and the Queen** (150), live 3:03 PM.

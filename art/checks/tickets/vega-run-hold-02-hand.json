@@ -3,7 +3,7 @@
  "purpose": "drawing for the game",
  "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this\": one finished drawing of the approved hold",
  "method": "one part mended: the right hand at the grip",
- "tries": 0,
+ "tries": 2,
  "set_name": "vega-run-hold",
  "subjects": [
   {
@@ -92,5 +92,5 @@
   }
  ],
  "set": [],
- "prompt": "The FIRST picture is a finished drawing. Change ONLY HER RIGHT HAND at the pistol grip, everything else stays exactly as it is, line by line: the pose, the arm, the left hand, the cannon, her head and hair, jacket, belt, pouches, legs, boots, place, size and green background. HER RIGHT INDEX FINGER is too short now, only a stub. Draw the WHOLE finger: it comes out of the black fingerless glove beside the trigger guard, brown skin, straight and slender, and lies flat along the OUTSIDE of the trigger guard, pointing to the right in the direction of the muzzle, about as long as the trigger guard, with a round fingertip and a small nail. It is in front of the metal, nothing covers it. It does not touch the trigger. The other three fingers stay curled round the front of the grip, the thumb is on the far side and not seen. The back of the glove is plain black without holes. THE FOOT OF THE PISTOL GRIP, the small piece that sticks out below and to the left of her hand, has a thick gold cap as on the cannon of the SECOND picture. Crisp dark ink outlines and flat steps of cel shading as in the FIRST picture. Nothing grey, no writing, flat solid pure green background."
+ "prompt": "The FIRST picture is a finished drawing. Change ONLY HER RIGHT INDEX FINGER and ONE small colour, everything else stays exactly as it is, line by line: the pose, the arm, the glove, the left hand, the cannon, her head and hair, jacket, belt, pouches, legs, boots, place, size and green background. 1. HER RIGHT INDEX FINGER is too short now, only a stub. Draw the WHOLE finger: it comes out of the black fingerless glove beside the trigger guard, brown skin, straight and slender, and lies flat along the OUTSIDE of the trigger guard, pointing to the right in the direction of the muzzle, about as long as the trigger guard, with a round fingertip and a small nail. It is in front of the metal, nothing covers it, it does not touch the trigger. The other three fingers stay curled round the front of the grip. 2. THE END OF THE PISTOL GRIP is the small black piece that sticks out at the LEFT of her hand, behind her wrist. Only its colour changes: it becomes GOLD, like the cap of the grip on the SECOND picture. Nothing is added below or to the right of her hand. Crisp dark ink outlines and flat steps of cel shading as in the FIRST picture. Nothing grey, no writing, flat solid pure green background."
 }

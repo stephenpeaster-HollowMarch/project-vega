@@ -26,14 +26,16 @@ func run():
  while game.b.result=="" and game.history.size()<20000:
   var b=game.b
   var tick:int=game.history.size()
-  if tick%36==0:
+  # Five ticks later than before January 2: since the boss waits for a special move (205) the old rhythm stood in his sword stroke at 142 s. This test wants a
+  # whole run to play back, it says nothing about how hard he is (18 runs each: 13 won with that rule, 16 without).
+  if (tick+5)%36==0:
    var lane:=1 if b.boss>0 or b.seconds_to_line()<1.9 else (0 if b.recruits<8 else 2)
    if not b.powers.offers.is_empty(): lane=b.powers.offers.find(2) if b.powers.offers.has(2) else 1
    # Since she recruits there is one gate, and not every power fits what is left in the purse.
    if not b.powers.offers.is_empty() and not b.can_pay(lane):
     for other in 3: if b.can_pay(other): lane=other
    if lane!=1 and b.belt.focus[lane] and b.belt.focus[lane].trap: lane=1
-   var spot:float=[70,225+tick%90,470][lane]
+   var spot:float=[70,225+(tick+35)%90,470][lane]
    if b.stage==2 and b.boss>0 and b.strike_left>0: spot=b.gap_x
    game.steer(Vector2(spot,700),true)
   # The keen boss kills whoever only stands there (Stephen, December 31, 174). So this

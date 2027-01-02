@@ -221,7 +221,7 @@ func torn(way:Vector3,since:float,hold:float,now:float):
   var tall:float=met[2]*lerpf(.52,.20,u)*lerpf(.8,1.2,rnd(n,92))
   var lean:=-side*lerpf(.75,.15,u)
   var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
-  var spot:=at+UP*met[2]*lerpf(.30,.10,u)*rnd(n,93)+up*tall*.47
+  var spot:Vector3=at+UP*met[2]*lerpf(.30,.10,u)*rnd(n,93)+up*tall*.47
   licks.append([spot.z,spot,tall*.9*(-1.0 if rnd(n,94)>.5 else 1.0),tall,lean,Color(.20+u*.76,0,0,1)])
 
 # Where it dives in between them it splashes, and fire licks up all around.
