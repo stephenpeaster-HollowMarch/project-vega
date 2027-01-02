@@ -1591,6 +1591,7 @@ func ally_spots(squad:int)->Array:
 func ally_muzzle_world(i:int)->Vector3:
  i%=ALLIES_SHOWN
  var running:=0 if last_formation==null else int(last_formation.jogging[mini(i/6,3)])
+ if i<hurry.size() and hurry[i]>.5: running=1 # his rifle hangs lower while he walks
  var tip:Vector2=ALLY_TIP[running]*ALLY_CELL
  # The same lean toward the lens that crowd.gdshader gives each quad.
  # Where he really stands: whoever has stepped aside fires from there, not from the empty place (fresh review, January 1).
@@ -1689,7 +1690,7 @@ func brace_squad(battle:Battle,t:float):
   push.z=minf(push.z,4.2)
   shoved[i]=before[i].move_toward(push,reach)
   # His legs walk from the first bit of the way to the last: he glid along with his feet still (fresh review, January 1).
-  if clear>0 and absf(shoved[i].x-before[i].x)>.006: hurry[i]=1.0
+  if clear>0 and absf(shoved[i].x-before[i].x)>.018: hurry[i]=1.0 # slower than that he would march on the spot
 
 const Heavies:=preload("res://stage/heavies.gd")
 var veil:=PackedFloat32Array() # how solid each soldier is drawn

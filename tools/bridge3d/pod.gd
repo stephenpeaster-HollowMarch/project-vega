@@ -72,8 +72,9 @@ func aside(at:Vector3,her:float,nerve:float)->Vector2:
  if from<-INNER or from>=WIDE_OUT: return Vector2.ZERO
  # The ranks beside it close up, those far out hardly move.
  var far:=ROOM+(from+INNER)*(WIDE_OUT-ROOM)/(WIDE_OUT+INNER)-from
- var u:=smoothstep(.22*nerve,.22*nerve+STEP,opened)
- return Vector2(side*far*u,1.0 if u>.004 and u<.996 else 0.0)
+ var way:=clampf((opened-.22*nerve)/STEP,0,1)
+ var u:=lerpf(way,smoothstep(0,1,way),.45) # he walks off and arrives at a walk, he does not creep the last hand's width
+ return Vector2(side*far*u,1.0 if u>.001 and u<.999 else 0.0)
 var place:=Vector3.INF
 func sync(b,stage,hand:Vector3):
  var c=b.cores
