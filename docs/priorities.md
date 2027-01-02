@@ -76,8 +76,8 @@ NEXT, before 5, his wishes:
        January 1, 7:04 PM: photographs of the solid body from five sides (art/bosses/dreadnought/sheet3d), front, three-quarter and side painted over them: clean,
        all arms the same. From behind it failed twice (fists; four legs): there his APPROVED view p1-back stays. The sheet is laid out (sheet-phase1-new.jpg). Fresh review 7:07 PM: NO, and the causes sit in his approved
        originals too: cannon 8 holes with 4 lit from the front, 6 with 3 lit on the near cannon of the three-quarter, 6 unlit from the side; gem dull from the front; two lights on
-       the near shoulder; scratches on back and left views. NEXT, one part at a time: eight holes with four lit in side and three-quarter, bright gem, one light; then the left
-       side and left three-quarter painted from their own photographs; back without scratches; review again (sheet3d/sheet-review-1.json).
+       the near shoulder; scratches on back and left views. Mended one part at a time by 8:02 PM: eight holes with four lit in all six views,
+       bright gem, clean back, both left views from their own photographs. Second version: sheet-phase1-new2.jpg, with the reviewer since 8:03 PM.
        crawler: waits for his word, six legs or eight. 
        items-gear: CLEARED January 1 (one small knob too many on the new view of Nyx's cannon from behind, to mend). items-pickups: better
        pictures of each turn to be chosen, the broken capsule and the open vault need clean drawings without smoke.
@@ -87,7 +87,9 @@ NEXT, before 5, his wishes:
 8. [ ] **One living world, effects still left** (78, 81): drone beams, sword blade, power gates, black hole, shield, pickup sparkle.
 9. [~] **Nyx as sharp as Vega** (72): stance, fall and getting up live 4:13 PM; HER RUN, HER TURN AND HER HOP LIVE January 1, 7:46 PM, his yes (pop-up). With it: her
        boot no longer slides (3.1 to 0.6 metres a step), every shot leaves the open end of the barrel (both heroines), the big 100 stands higher.
-       IN WORK since 7:48 PM, his yes in the same pop-up: **Vega gets the same rhythm**, he sees it before it goes in.
+       IN WORK since 7:48 PM, his yes in the same pop-up: **Vega gets the same rhythm**, he sees it before it goes in. In the game, off (vega_rhythm in film.gd):
+       boot 3 to 0.6 metres a step; fresh review 7:56 PM found two old faults, both mended: the shot hung in the air after a stop, and her cannon jumped from shoulder to shoulder (now she swings it
+       over her head, one new drawing). Filming again 8:02 PM, then review, build, video to him.
        SMALL, for the next round: a shot that falls into the turn jumps with the cannon; two nearly equal drawings in every second leap (17 and 0); the
        start step still slides.
 10. [ ] **Determine the next ten.**

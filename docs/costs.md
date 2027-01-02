@@ -67,3 +67,4 @@ download it (free) and look at the pictures.
 - January 1, 4:55 to 6:10 PM, Nyx's run drawn sharp (number 9): 20 drawings in use, about 34 orders x 3,360 tokens = about $2.30 (tries: her skirt that flew up, a third hand on the rear grip, a third leg, a scrap of a hand; each cause is written into the order now).
 - January 1, 6:10 to 6:27 PM, Nyx's hop and the drawing that turns her: 6 drawings in use, about 11 orders x 3,360 tokens = about $0.74 (tries: a second glove, a loop at her hip).
 - January 1, 6:58 to 7:04 PM, boss 1's reference sheet from photographs of the solid body: 5 orders x 3,360 tokens = about $0.34, 3 in use (two from behind rejected: fists, four legs).
+- January 1, 7:48 to 8:02 PM: boss 1's sheet, one part at a time (cannon mouths, gem, clean back, both left views) 9 orders x 3,360 = about $0.60, 6 in use; Vega's turn 3 orders = about $0.20 (tries: cannon on her head like a helmet; two invented bars), 1 in use.
