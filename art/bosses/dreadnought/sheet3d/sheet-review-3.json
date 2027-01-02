@@ -1,0 +1,116 @@
+{
+ "views": [
+  {
+   "view": "left side",
+   "counted": "Pixel for pixel the same as in version 2: 1 horn visible, 1 spike, 1 shoulder light, bright green gem, 1 cannon with 8 holes, 4 lit, 3 grey toes, 1 knee disc, 1 ankle disc, gold V, 0 chevrons.",
+   "differs_from_approved": "As reported for version 2: holes, gem and wear mended, flat muzzle plate with a knob."
+  },
+  {
+   "view": "three-quarter left (new)",
+   "counted": "3 yellow chevrons, each with its point and a short far arm visible. 2 horns, 3 red points on the head, 2 spikes, 3 shoulder lights (2 near, 1 far), bright green gem. 2 arms, 2 cannons, each 8 holes, 4 lit, every second one. 2 complete legs, 3 grey toes on each foot, discs at knees and ankles, 2 gold V. No sword or shield.",
+   "differs_from_approved": "Third chevron added, near cannon mended, large grey chips on knees and hip plate gone. Against version 2: the lower edge of the breastplate sits about 12 pixels higher in the single picture (1024 px), so the chest window is taller; the fine chest scratches are gone; outlines moved by about a pixel at most. No part was added, lost or exchanged."
+  },
+  {
+   "view": "front",
+   "counted": "Pixel for pixel the same as in version 2: 2 horns, 2 fins, 2 spikes, 2 shoulder lights, bright green gem, 3 chevrons, 2 cannons with 8 holes each, 4 lit, 2 complete legs, 3 grey toes on each foot, discs, 2 gold V.",
+   "differs_from_approved": "Only gem and wear mended."
+  },
+  {
+   "view": "three-quarter right (new)",
+   "counted": "3 yellow chevrons, seen as three slanted bars; the far arms are hardly visible and the lowest bar has none. 2 horns, 3 red points on the head, 2 spikes, 3 shoulder lights (2 near, 1 far), bright green gem. 2 arms, 2 cannons, each 8 holes, 4 lit, every second one. 2 complete legs, 3 grey toes on each foot, discs at knees and ankles, 2 gold V. No sword or shield.",
+   "differs_from_approved": "Third chevron added, near cannon mended, chips on knees, hip plate, calf and shin gone. Against version 2 only these places changed; breastplate and window kept their size."
+  },
+  {
+   "view": "right side",
+   "counted": "Pixel for pixel the same as in version 2: 1 horn visible, 1 spike, 1 shoulder light, bright green gem, 1 cannon with 8 holes, 4 lit, 3 grey toes, 1 knee disc, 1 ankle disc, gold V, 0 chevrons.",
+   "differs_from_approved": "As reported for version 2. One grey chip on the knee and the green glow over the outline are still there."
+  },
+  {
+   "view": "back",
+   "counted": "Pixel for pixel the same as in version 2: 2 horns, 2 fins, 2 spikes, 2 hanging arms, 2 cannons (holes not visible), 2 complete legs, 2 outer knee discs, 2 outer ankle discs, 0 chevrons.",
+   "differs_from_approved": "Only the wear is gone. Arms as approved."
+  }
+ ],
+ "same_body": "The chevrons now agree in number: 3 in front, 3 in both three-quarters, 3 in detail 2, with the same yellow, the same order and the widest on top. One small difference remains: in the three-quarter left the window is taller and the chevrons are clear V shapes, in the three-quarter right they look more like bars. Head, legs, feet, cannons and shoulder lights agree in both three-quarters. Arm, collar, shaft and pod are one construction in five views. Only the back has another arm, as known: hanging, no round collar, elbow block, cannon at the end of the forearm. The planned note covers this for a person who reads it, but a film or picture model sees only the picture, so the sentence must stand in every order that uses this sheet.",
+ "details": "All eight are pixel for pixel the same as in version 2. No cut line, wrong part or background seam. Detail 2 (3 chevrons) now agrees with the views above it. Still there and small: the flat muzzle with a knob in detail 4 against the deep muzzle in detail 3, and the very faint white streak at the top of detail 6.",
+ "strange": [
+  "From behind he still has another arm than in the five other views.",
+  "The pod under the far cannon still looks like a clenched fist in both three-quarter views.",
+  "Three red points stand on his head in both three-quarter views, although he has only two fins."
+ ],
+ "faults": [
+  {
+   "where": "both arms, back view",
+   "what": "another construction than in the other five views. Known and covered only by the note, not by the picture",
+   "in_approved_too": true,
+   "grade": "fatal for any picture from behind with raised arms; acceptable with the note for everything else"
+  },
+  {
+   "where": "far arm, both three-quarter views",
+   "what": "the red pod under the cannon looks like a clenched fist. The only visible fault left apart from the back. It is no hand: the 3D body shows the pod from the inside",
+   "in_approved_too": true,
+   "grade": "visible"
+  },
+  {
+   "where": "head, both three-quarter views",
+   "what": "a third small red point between the two fins",
+   "in_approved_too": true,
+   "grade": "small"
+  },
+  {
+   "where": "knee, right side",
+   "what": "one grey chip left; the same knee is clean in the other views",
+   "in_approved_too": true,
+   "grade": "small"
+  },
+  {
+   "where": "far muzzle and far collar, both three-quarter views",
+   "what": "a few fine scratches left. Small now, because the large chips on knees and hip are gone",
+   "in_approved_too": true,
+   "grade": "small"
+  },
+  {
+   "where": "knees and hip plate, three-quarter left",
+   "what": "pale corners remain, slightly stronger than in the three-quarter right; they read as light on the edge, not as damage",
+   "in_approved_too": true,
+   "grade": "small"
+  },
+  {
+   "where": "chest window, three-quarter left against three-quarter right",
+   "what": "the window is taller and the breastplate edge sits higher on the left",
+   "in_approved_too": false,
+   "grade": "small"
+  },
+  {
+   "where": "muzzle, both side views and detail 4",
+   "what": "flat plate with a knob and a lit hole at the top; elsewhere a deep muzzle with a dark hole at the top",
+   "in_approved_too": false,
+   "grade": "small"
+  },
+  {
+   "where": "gem, right side",
+   "what": "green glow spills over the outline onto the background",
+   "in_approved_too": false,
+   "grade": "small"
+  },
+  {
+   "where": "feet, three-quarter left",
+   "what": "the far foot stands about 6 pixels higher than the near one on the sheet",
+   "in_approved_too": false,
+   "grade": "small"
+  },
+  {
+   "where": "upper back, back view",
+   "what": "the louvred vent box of the side views cannot be found",
+   "in_approved_too": true,
+   "grade": "small"
+  },
+  {
+   "where": "detail 6, top edge",
+   "what": "very faint white streak under the frame",
+   "in_approved_too": false,
+   "grade": "small"
+  }
+ ],
+ "use_it": "Yes, with conditions. The three chevrons are there in both views and agree with the front, nothing else was lost or exchanged, and apart from the arms in the back view nothing fatal is left. One visible fault remains: the pod that looks like a fist. Conditions: (1) the sentence about the arms from behind stands in every order, not only in the entry; (2) the entry and every order also say: 'He has no hands. The red block under and beside each cannon is a pod, never a fist'; (3) the passport says two lights on each shoulder plate, one on the front face and one on the outer face; (4) no picture or film from behind with raised arms is ordered from this sheet, because it does not show that. Before it replaces the approved sheet, the owner should see it and be told plainly about the arm from behind and the fist-like pod; my yes is a check, not the owner's approval. Not checked: the two failed attempts from behind, and how a film model really reads this sheet."
+}

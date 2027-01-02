@@ -981,20 +981,21 @@
   "at": "2027-01-01 23:57"
  },
  "8046d216010a0c4ad30d2091f3a873510f4ba1dfdff33c03d4abbcdb55fb97a1": {
-  "game": "Vega runs in the new rhythm: boots stay on the road, she swings the cannon over her head when it changes sides; after review 2 no fire while she lifts it, the shot at the barrel from the first standing picture",
-  "art": "generated: by nano-banana-3, one new drawing (the turn, art/characters/vega/run/turn.jpg); the other drawings are her approved run, timed anew",
+  "game": "Vega runs in the new rhythm, final film of January 1, 8:49 PM, third review of all 256 pictures",
+  "art": "generated: by nano-banana-3, one new drawing (the turn, art/characters/vega/run/turn.jpg); all other drawings are her approved run",
   "small": [
-   "None: The legs-apart air drawing is shown for ONE picture only, boot about 33 px up, between push-off (235) and standing on the other leg (237). It can flicker. In the last round it had 3 pictures; today has 4 plus a lower drawing before landing.",
-   "None: She glides off on two straight standing legs, both boots sliding roughly 50 to 55 px, before the first step.",
-   "None: For the first 2 pictures in the standing pose the flash and shot start in the middle of the cannon, about 27 to 35 px short of the barrel end, then hop to the end. Clearest in 243 and 244, where the barrel end is seen behind the flash.",
-   "None: She fires while lifting the cannon over her head with no hand on the trigger, and the flash hides most of the new drawing. At speed it may look like a flash hopping over her head. Not firing during these 2 or 3 pictures would mend both.",
-   "None: The cannon in the turn drawing is about a third wider than in the run and has no orange lights.",
-   "None: Soft, blurry cannon top and a missing or pale outer ink line on the right leg.",
-   "None: Long air time with two held drawings of 5 pictures each, can look floaty. Judge it at full speed.",
-   "None: The boot on the road still slides 18 to 57 px per step.",
-   "None: This ground phase lasts 3 pictures instead of 4, with the landing drawing shown once."
+   "77 to 78, 127 to 128, 212 to 213, 240 to 241: Shots already flying vanish in mid-air when the lift begins. New in this film; before and today they fly on.",
+   "0 to 255: The UNLEASH button fills more slowly on the new side: at 255 it has less than half the orange of today. It is not part of her run. A comment in src/battle.gd says the slower charge was Stephen's own wish (196, January 1), and that file was changed between the two films, so this is probably that other change. Anyone comparing the two sides can see it, so tell him, or film both sides with the same setting.",
+   "47, 203 to 204: In the last running drawing before a stop, the flash sits about 25 px to the right of and below the barrel end. Same today. I missed this in my earlier answers.",
+   "78 to 80, 128 to 129, 213 to 215, 241 to 242: The cannon in the turn drawing is about a third wider than in the run, blocky, without orange lights, and it hops about 80 px into and out of this drawing. Shown for 2 or 3 pictures each time.",
+   "78 to 80, 213 to 215: She glides off on two straight standing legs; both boots slide roughly 50 to 55 px before the first step.",
+   "236: The legs-apart air drawing is shown for one single picture between push-off and landing on the other leg. It can flicker.",
+   "87 to 96, 101 to 110, 160 to 169, 174 to 183, 222 to 231: Long time in the air with two drawings held 5 pictures each. It may look floaty; I cannot judge that from stills.",
+   "83 to 86, 97 to 100, 170 to 173, 184 to 186, 218 to 221: The boot on the road still slides 18 to 57 px per step, about a third of today in the full strides.",
+   "111 to 113, 184 to 186: This ground phase lasts 3 pictures instead of 4, so the rhythm is slightly uneven.",
+   "197 to 200: While braking, one drawing is held for 4 pictures and the boot slides roughly 20 px. Same today."
   ],
   "file": "vega_run.mp4",
-  "at": "2027-01-02 01:50"
+  "at": "2027-01-02 02:05"
  }
 }

@@ -1,0 +1,65 @@
+{
+ "scene": "reference sheet: dreadnought-phase1",
+ "purpose": "reference",
+ "his_yes": "January 1, pop-up: three sheets of the boss from photographs of the solid body, start",
+ "method": "one part of the finished view painted anew, only the mouth, quarter-left-c",
+ "tries": 1,
+ "subjects": [
+  {
+   "who": "dreadnought",
+   "state": "phase1",
+   "side": "quarter-left"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet3d/phase1-quarter-left.jpg",
+   "take": "everything",
+   "ignore": "the one part named in the order"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet-phase1.jpg",
+   "take": "how he looks",
+   "ignore": "the poses, the writing, the boxes"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p1-quarter.jpg",
+   "take": "nothing but his approved outline",
+   "ignore": "the mouth of the cannon, it has too few holes"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet3d/phase1-front.jpg",
+   "take": "the mouth of the cannon: eight holes, four lit",
+   "ignore": "the pose and the side"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "two gatling cannons",
+   "carried_by": "the ends of both forearms",
+   "touches": "the round red collars",
+   "points": "forward, away from his chest",
+   "in_front": "nothing",
+   "behind": "the forearm and its red pod"
+  }
+ ],
+ "look": [
+  {
+   "what": "whole",
+   "picture": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "view": "art/bosses/dreadnought/sheet3d/phase1-quarter-left.jpg",
+   "there": [
+    0,
+    0,
+    1,
+    1
+   ]
+  }
+ ],
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same red war robot, same pose, same place and size, same outlines, same lines and colours, same light grey background. Change only this. The slanted glowing window in the middle of his chest shows only two yellow chevrons. Paint this window anew, same place, same size, same dark red setting and same slant as now: inside it THREE chevrons, one under the other, each a wide flat V pointing down, bright golden yellow with a thin orange gap between them, the lowest one the shortest, exactly as in the SECOND picture. He is brand new: also take away the small grey star-shaped chips and scratches of bare metal on the red plates of both knees and on the red plate at his hip, so these plates are smooth red with their black lines. Everything else stays exactly as it is, the eight holes of the cannon too. No text."
+}

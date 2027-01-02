@@ -1630,6 +1630,9 @@ var hurry:=PackedFloat32Array()
 const SHOVE:=26.0 # metres in a second
 var pace_of:=PackedFloat32Array() # metres a second over the road, while they make room
 var was_at:=PackedFloat32Array()
+var walks_now:=PackedByteArray()
+var gait:=PackedFloat32Array() # how he moves now, and since when
+var gait_at:=PackedFloat64Array()
 var walked_at:=-1.0
 var braced_at:=-1.0
 func brace_squad(battle:Battle,t:float):
@@ -1638,6 +1641,10 @@ func brace_squad(battle:Battle,t:float):
   pace_of.resize(ALLIES_SHOWN)
   pace_of.fill(9.0)
   was_at.resize(ALLIES_SHOWN)
+  walks_now.resize(ALLIES_SHOWN)
+  gait.resize(ALLIES_SHOWN)
+  gait_at.resize(ALLIES_SHOWN)
+  walks_now.fill(1)
  var before:=shoved.duplicate()
  var reach:=SHOVE*(t-braced_at) if t>=braced_at and t-braced_at<.3 else INF
  braced_at=t
@@ -1650,6 +1657,7 @@ func brace_squad(battle:Battle,t:float):
  if siege.threats.is_empty() and siege.scars.is_empty() and siege.alarm<=0 and calming<=0 and clear<=0:
   for i in ALLIES_SHOWN: shoved[i]=before[i].move_toward(Vector3.ZERO,reach)
   pace_of.fill(9.0)
+  walks_now.fill(1)
   return
  for i in ALLIES_SHOWN:
   var at:=ally_place(i)
@@ -1704,7 +1712,12 @@ func brace_squad(battle:Battle,t:float):
    var here:float=at.x+shoved[i].x
    pace_of[i]=lerpf(pace_of[i],absf(here-was_at[i])/maxf(t-walked_at,.001),.35) if t>walked_at and t-walked_at<.1 else 9.0
    was_at[i]=here
-  else: pace_of[i]=9.0
+   # He starts to walk at two metres a second and stands again below seven tenths: no single picture of a step in between.
+   if pace_of[i]>2.0: walks_now[i]=1
+   elif pace_of[i]<.7: walks_now[i]=0
+  else:
+   pace_of[i]=9.0
+   walks_now[i]=1
  walked_at=t
 
 const Heavies:=preload("res://stage/heavies.gd")
@@ -1770,7 +1783,12 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+3]=pos.x
   packed[base+7]=pos.y
   packed[base+11]=pos.z
-  packed[base+12]=maxf(formation.jogging[rank],maxf(hurry[i],hurried)) if pace_of[i]>1.1 or hurried>0 else 0.0
+  packed[base+12]=maxf(formation.jogging[rank],maxf(hurry[i],hurried)) if walks_now[i] or hurried>0 else 0.0
+  # Nobody takes a step for a single picture: whoever has just begun to walk or to stand does it for an eighth of a second at least.
+  if (packed[base+12]>.5)!=(gait[i]>.5) and t>=gait_at[i] and t-gait_at[i]<.125: packed[base+12]=gait[i]
+  elif (packed[base+12]>.5)!=(gait[i]>.5) or t<gait_at[i]:
+   gait[i]=packed[base+12]
+   gait_at[i]=t
   if getting_up and rising.has(i):
    var on_way:float=t+lingered-rising[i]-COMES
    packed[base+12]=-1.0 if on_way>=0 else 1+smoothstep(-.45,-.03,on_way) # over 1: how far his soft drawing has come towards the inked one of the cheer

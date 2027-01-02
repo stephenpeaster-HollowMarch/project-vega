@@ -25,6 +25,7 @@ func run():
  var looked:=0
  var worst:=9.0
  var jump:=0.0
+ var twitches:=0
  for stand in [270.0,150.0,400.0]:
   b.recruits=150
   g.formation.goal=stand
@@ -34,16 +35,29 @@ func run():
   b.cores.clear()
   b.cores.drop(b,2,270,230)
   var before:=[]
-  for i in 190:
+  var gait:={}
+  var held:={} # pictures since he last changed between walking and standing
+  for i in 260:
+   if i==185: g.formation.goal=b.cores.at.x
    b.health=5
    b.recruits=150
-   g.formation.goal=stand
+   if i<185: g.formation.goal=stand
    await process_frame
    var now:=[]
    for n in mini(b.recruits,s.ALLIES_SHOWN): now.append(s.ally_place(n)+s.shoved[n])
    for n in mini(before.size(),now.size()): jump=maxf(jump,Vector2(now[n].x-before[n].x,now[n].z-before[n].z).length())
    before=now
-   if not b.cores.lying or b.time<b.cores.dropped_at+b.cores.FLY+.1: continue
+   var row:PackedFloat32Array=s.buffers[1]
+   var shown:Array=s.ally_order.filter(func(q): return q<now.size())
+   for place in shown.size():
+    var n:int=shown[place]
+    var steps:bool=row[place*16+12]>.5
+    held[n]=held.get(n,99)+1
+    if gait.has(n) and gait[n]!=steps:
+     if held[n]<6: twitches+=1
+     held[n]=0
+    gait[n]=steps
+   if i>=185 or not b.cores.lying or b.time<b.cores.dropped_at+b.cores.FLY+.1: continue
    var at:Vector3=s.actor_world(b.cores.at.x,b.cores.at.y)
    for n in now.size():
     if now[n].z<at.z-.5 or absf(now[n].x-s.hero.position.x)<1.1: continue
@@ -60,6 +74,7 @@ func run():
   return
  assert(looked>1000,"nobody was looked at: %d"%looked)
  assert(worst>1.25,"a soldier stands %.2f m from the middle of the canister, in front of it"%worst)
+ assert(twitches==0,"%d times a soldier takes a step for less than a tenth of a second"%twitches)
  assert(jump<.62,"a soldier jumps %.2f m from one picture to the next"%jump)
- print("Pod passed: nobody nearer than %.2f m, %d looked at, longest step in a picture %.2f m"%[worst,looked,jump])
+ print("Pod passed: nobody nearer than %.2f m, %d looked at, longest step in a picture %.2f m, no twitching"%[worst,looked,jump])
  quit()
