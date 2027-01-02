@@ -24,8 +24,9 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## ORDER OF WORK, January 2, 2:27 AM (told to Stephen in the chat at his question; details in the lists below)
-1. [?] Vega: keep today's pose or the cannon straight up the road (208)? He has seen the film, he thinks today's looks pretty good, and she is NOT off limits (January 2, 2:38 AM). Pop-up. Nothing is drawn before his answer.
-2. [~] Nyx: her cannon points up the road and both hands hold it, standing and running (207, 209, HIS OWN complaint of 12:32 AM). First only as a moving 3D stand-in on the real bridge beside today's, and he says whether he wants it, before one drawing is made.
+1. [~] NYX AIMS AT THE ENEMIES (209, 207, his words January 2, 2:40 AM: "It never looks like it's aimed at the actual enemies"). Her look and stance stay. First a rough moving 3D stand-in on the real bridge beside today's, in two kinds: the cannon up the road, a little slanted, and the cannon that follows the enemy she fires at. His pick, then the drawings.
+2. [ ] Vega: small corrections only, today's pose and look stay (208: the new pose was "a little stiff"). After Nyx.
+3. [x] Glass ghosts and the see-through soldiers live (198).
 4. [~] Smoother start and no stutter: the shader list is learned anew from scratch, then no frame over 33 ms in special moves (100, 101, 103).
 5. [ ] The flamethrower stops at the thing it hits (197). Built, switched off; no longer waits for a new run, it has to fit the cannon as it is.
 6. [ ] Special soldiers run in like everybody else, they do not just stand there (146).

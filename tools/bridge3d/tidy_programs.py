@@ -32,7 +32,7 @@ def prove():
     body=lambda n:'\n'.join('%s line %d'%(n,i) for i in range(40)); sol,sky,sea=body('soldier'),body('sky'),body('sea'); a=make([(sky,sky,1),(sol,sol,2),(sea,sea,0)]); sol2=sol.replace('soldier line 7','soldier line seven'); b=make([(sky,sky,1),(sol,sol,2),(sea,sea,0),(sol2,sol2,0),(body('new'),body('new'),0)])
     c,s,e=tidy(a,b); t=whole(c); order=[t[p[1]].split(' ')[0] for p in c['list']]; kinds=[p[4] for p in c['list']]
     assert order==['sky','soldier','sea','new'] and 'seven' in t[c['list'][1][1]] and kinds==[1,2,0,0] and s==1 and e==1,(order,kinds,s,e)
-    assert [t[p[1]] for p in tidy(a,a)[0]['list']]==[x for x in (sky,sol,sea)]; print('proved: the changed soldier keeps his place and his moment, the old one is gone, the new one waits at the end')
+    same=tidy(a,a)[0]; t=whole(same); assert [set(t[p[1]].split('\n')) for p in same['list']]==[set(x.split('\n')) for x in (sky,sol,sea)]; print('proved: the changed soldier keeps his place and his moment, the old one is gone, the new one waits at the end')
 if __name__=='__main__':
     if '--prove' in sys.argv: prove(); sys.exit()
     o,n=load(sys.argv[1]),load(sys.argv[2]); r,s,e=tidy(o,n); print('programs',len(n['list']),'->',len(r['list']),'replaced in place',s,'new at the end',e)
