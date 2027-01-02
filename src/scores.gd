@@ -7,19 +7,30 @@ const HOUSE:=[["BEL",30000],["ACE",25000],["JET",20000],["KAI",16000],["REX",120
 var rows:Array=[] # name, score, is it ours
 var path:=""
 var initials:="AAA"
+# What a newer version wrote and this one does not know is kept and handed on, a
+# table this one cannot read at all is laid aside before a new one is written
+# (Ember, January 2: going back one version took all own scores away).
+var others:={}
+var strange:=false
 
 func _init(file:=""):
  path=file
  for row in HOUSE: rows.append([row[0],row[1],false])
  if path.is_empty() or not FileAccess.file_exists(path): return
  var data=JSON.parse_string(FileAccess.get_file_as_string(path))
- if not data is Dictionary: return
+ if not data is Dictionary:
+  strange=true
+  return
+ others=data
  if data.get("initials") is String: initials=clean(data.initials)
- if not data.get("rows") is Array: return
+ if not data.get("rows") is Array:
+  strange=true
+  return
  var read:=[]
  for row in data.rows:
-  if row is Array and row.size()==3 and row[0] is String and (row[1] is float or row[1] is int) and row[1]>=0 and row[2] is bool: read.append([clean(row[0]),int(row[1]),row[2]])
+  if row is Array and row.size()>=3 and row[0] is String and (row[1] is float or row[1] is int) and row[1]>=0 and row[2] is bool: read.append([clean(row[0]),int(row[1]),row[2]]+row.slice(3))
  if read.size()==MOST: rows=read
+ else: strange=true
 
 static func clean(text:String)->String:
  var out:=""
@@ -46,7 +57,11 @@ func add(who:String,score:int)->int:
 
 func save():
  if path.is_empty(): return
+ if strange: DirAccess.copy_absolute(path,path+".before")
+ strange=false
  var file:=FileAccess.open(path,FileAccess.WRITE)
  if not file: return
- file.store_string(JSON.stringify({"initials":initials,"rows":rows}))
+ others["initials"]=initials
+ others["rows"]=rows
+ file.store_string(JSON.stringify(others))
  file.close()
