@@ -1630,9 +1630,10 @@ func brace_squad(battle:Battle,t:float):
  hurry.resize(ALLIES_SHOWN)
  shoved.fill(Vector3.ZERO)
  hurry.fill(0.0)
+ var clear:float=pod.room(battle) if pod else 0.0
  var calming:=0.0
  if battle.special and battle.special_stage==0 and battle.special.kind=="laser" and not battle.special_on and t>=battle.special_end: calming=1-smoothstep(.25,1.05,t-battle.special_end)
- if siege.threats.is_empty() and siege.scars.is_empty() and siege.alarm<=0 and calming<=0:
+ if siege.threats.is_empty() and siege.scars.is_empty() and siege.alarm<=0 and calming<=0 and clear<=0:
   for i in ALLIES_SHOWN: shoved[i]=before[i].move_toward(Vector3.ZERO,reach)
   return
  for i in ALLIES_SHOWN:
@@ -1671,8 +1672,14 @@ func brace_squad(battle:Battle,t:float):
    if siege.beam_x<INF:
     var near:=1-smoothstep(.6,3.6,absf(at.x-siege.beam_x))
     push+=Vector3(0,.55*near,1.6*near)
+  if clear>0:
+   # A weapon canister comes down among them: whoever stands there steps aside, it lies free on the road (Stephen, 198).
+   var step:Vector2=pod.aside(at,hero.position.x,nerve)
+   push.x+=step.x
+   hurry[i]=maxf(hurry[i],step.y)
   # Two circles can push from both sides. Nobody leaves the bridge.
-  push.x=clampf(push.x,-2.2,2.2)
+  var most:=2.2 if clear<=0 else 3.1
+  push.x=clampf(push.x,-most,most)
   push.z=minf(push.z,4.2)
   shoved[i]=before[i].move_toward(push,reach)
 
@@ -1747,10 +1754,6 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+14]=i+64*int(heavies.kinds.get(i,0))
   # Allies may crowd the commander. Anyone in front of her turns see-through.
   packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero_x)))
-  if pod.among==1 and pod.stands_at!=Vector3.INF:
-   # Whoever stands in front of the canister turns see-through as well (Stephen, 198). Where he stands behind it, it hides him.
-   var nearer:float=pos.z-pod.stands_at.z
-   if nearer>.05 and nearer<11.0: packed[base+15]=minf(packed[base+15],lerpf(.30,1,smoothstep(1.0,1.9,absf(pos.x-pod.stands_at.x))))
   var risk:=endangered(pos,sources) if hazards else 0.0
   # See-through and solid flow into each other. In one picture all rows were seen, in the next only the front one.
   veil[i]=lerpf(veil[i],minf(maxf(packed[base+15],.34),1-.42*risk),soft)

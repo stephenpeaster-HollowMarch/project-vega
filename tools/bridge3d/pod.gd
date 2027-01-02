@@ -8,8 +8,9 @@ const LEAP:=.18 # into her hands
 const HIGH:=1.02
 const SHEET:=preload("res://assets/arcade/cores.png")
 # AMONG THE SOLDIERS, NOT OVER THEM (Stephen, 198, January 1: "I do not like how the power up appears over the troops. Maybe they could just be
-# kind of see through. Also, it should have a directional shadow."). 0: as before. 1: it stands in their ranks, whoever stands behind it is
-# hidden by it, whoever stands in front of it turns see-through (bridge.gd). 2: the canister itself is see-through. Both with a true shadow.
+# kind of see through. Also, it should have a directional shadow."). 0: as before. 1: the soldiers step aside before it lands and close ranks when
+# it is gone, so it stands free on the road; whoever is behind it is hidden by it. 2: the canister itself is see-through. Both with a true shadow.
+# (Soldiers turning see-through in front of it was tried first: three ranks of ghosts, and the canister pale behind them.)
 static var among:=0
 const SUN:=Vector3(.42,0,.53) # a shadow reaches this far for every metre of height, as the soldiers' do
 var parts:=[]
@@ -42,7 +43,37 @@ func _init(parent:Node3D):
  solid.set_shader_parameter("sheet",SHEET)
  solid.render_priority=1 # before the soldiers, and it leaves its depth behind: they stand before or behind it
 
-var stands_at:=Vector3.INF # where it stands on the road, for the soldiers in front of it
+var stands_at:=Vector3.INF # where it stands on the road, for the soldiers who make room
+var opened:=0.0 # seconds since they began to step aside, counted back down when it is gone
+const WARN:=.80 # so long before it lands they begin
+const STEP:=.58 # and each of them needs this long
+const ROOM:=1.60 # metres that stay free beside it
+const INNER:=1.45 # whoever stands nearer to her than this from it stays where he is
+const WIDE_OUT:=4.3
+var seen_at:=-1.0
+# How far along they are: 0 nobody, above it somebody moves or stands aside.
+func room(b)->float:
+ var t:float=b.time
+ var dt:=clampf(t-seen_at,0,.1)
+ seen_at=t
+ if among!=1: return 0.0
+ var c=b.cores
+ var wanted:bool=b.drops and b.result=="" and c.lying and t>=c.dropped_at+c.FLY-WARN
+ opened=clampf(opened+(dt if wanted else -dt),0,STEP+.3)
+ return opened
+# One soldier: how far he steps to the side, and whether his legs walk.
+func aside(at:Vector3,her:float,nerve:float)->Vector2:
+ if place==Vector3.INF or at.z<place.z-.9: return Vector2.ZERO
+ var dx:float=at.x-place.x
+ # All of them away from her: between her and the canister there is no room for a man, beside her they would only turn see-through.
+ var side:=signf(place.x-her) if place.x!=her else 1.0
+ var from:=dx*side
+ if from<-INNER or from>=WIDE_OUT: return Vector2.ZERO
+ # The ranks beside it close up, those far out hardly move.
+ var far:=ROOM+(from+INNER)*(WIDE_OUT-ROOM)/(WIDE_OUT+INNER)-from
+ var u:=smoothstep(.22*nerve,.22*nerve+STEP,opened)
+ return Vector2(side*far*u,sin(PI*u))
+var place:=Vector3.INF
 func sync(b,stage,hand:Vector3):
  var c=b.cores
  var now:float=b.time
@@ -56,6 +87,7 @@ func sync(b,stage,hand:Vector3):
  parts[3].visible=parts[3].visible and among>0
  parts[0].material_override=solid if among==1 and lies else over
  stands_at=Vector3.INF
+ if b.drops and c.lying: place=stage.actor_world(c.at.x,c.at.y)
  if not parts[0].visible: return
  var spot:Vector3=stage.actor_world(c.at.x,c.at.y)
  # It blinks before it goes.
