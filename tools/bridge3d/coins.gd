@@ -81,7 +81,9 @@ func hang(stage):
 # A place on the picture, as metres from the middle of the score, facing the lens.
 func at_glass(p:Vector2)->Vector3: return from+(Vector3.RIGHT*(p.x-Jackpot.SCORE_AT.x)+UP*(Jackpot.SCORE_AT.y-p.y))/metre
 
-func shape_of(sign:String)->Mesh: return shapes["comma" if sign=="," else sign]
+# There is a shape for every digit and the comma. Anything else becomes a comma: a missing shape brought the whole game down on his phone
+# when the chest opened (Stephen, 195, January 1: a score below zero, its minus had no shape).
+func shape_of(sign:String)->Mesh: return shapes.get(sign,shapes["comma"])
 
 # Sets the digits side by side, `tall` layout pixels high, and never wider than the screen.
 func write(value:int,tall:float,middle:Vector2,tilt:float,age:float,wild:float):

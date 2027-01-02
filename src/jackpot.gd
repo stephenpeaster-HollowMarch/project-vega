@@ -143,7 +143,8 @@ func plate()->StyleBoxFlat:
 static var cut:=0.0
 static var high:=0 # her best score before this run, 0 if there is none
 static func shown(b)->float: return b.time-b.cleared_at+cut
-static func first(b)->int: return b.banked-b.wave_score
+# Never below zero: a Continue takes half of all she has away, so what was banked before can be less than nothing (Stephen, 195).
+static func first(b)->int: return maxi(0,b.banked-b.wave_score)
 static func crossing(b)->float:
  # The moment the counter passes the record, or never.
  if b.banked<=high: return INF
@@ -169,7 +170,7 @@ func skip(b):
  if b.stage>0 and age>=RUN and age<BURST: cut+=BURST-age
 
 static func spread(value:int)->String:
- var text:=str(value)
+ var text:=str(maxi(0,value)) # the golden digits have no minus
  var out:=""
  for i in text.length():
   if i>0 and (text.length()-i)%3==0: out+=","

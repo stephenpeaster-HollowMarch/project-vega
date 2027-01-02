@@ -1,0 +1,104 @@
+{
+ "views": [
+  {
+   "view": "left side (new)",
+   "counted": "1 horn visible (the other is hidden behind it), 0 fins visible, 1 spike, 1 shoulder light on the outer face, gem bright green, orange eye and face. 1 arm, 1 cannon: 8 holes, 4 lit, every second one. 2 legs (the far one only as an edge), 1 foot with 3 grey toes and a heel, 1 knee disc, 1 ankle disc, gold V. 0 chevrons (correct).",
+   "differs_from_approved": "Holes mended from 6 unlit to 8 with 4 lit. Gem greener. Knee chip, thigh chip and muzzle scratches are gone. The muzzle face is now a flat plate with a raised knob and rimless holes."
+  },
+  {
+   "view": "three-quarter left (new)",
+   "counted": "2 horns, 3 red points on the head instead of 2 fins, 2 spikes, 3 shoulder lights (2 near, 1 far), gem bright green. 2 arms, 2 cannons, each 8 holes, 4 lit, every second one. 2 complete legs, 3 grey toes on each foot, discs at knees and ankles, 2 gold V. ONLY 2 yellow chevrons, with a thin orange rim below them.",
+   "differs_from_approved": "Near cannon mended from 6 to 8 holes, orange smear gone. More of the belly is visible and the legs stand a little differently, so it is no longer a mirror of the other side. Grey chips on both knees and scratches on the far muzzle are still there. The 2 chevrons are the same as in the approved one."
+  },
+  {
+   "view": "front (mended)",
+   "counted": "2 horns, 2 fins, 2 spikes, 2 shoulder lights, gem bright green. 2 arms, 2 cannons, each 8 holes, 4 lit. 2 complete legs, 3 grey toes on each foot, 2 large knee discs plus 2 outer edges, 2 ankle discs, 2 gold V. 3 whole chevrons. No hand, sword or shield.",
+   "differs_from_approved": "Gem now clearly green, chips gone, otherwise the same. The best view on the sheet."
+  },
+  {
+   "view": "three-quarter right (mended)",
+   "counted": "2 horns, 3 red points on the head, 2 spikes, 3 shoulder lights (2 near, 1 far), gem bright green. 2 arms, 2 cannons, each 8 holes, 4 lit. 2 complete legs, 3 grey toes on each foot, discs at knees and ankles, 2 gold V. ONLY 2 yellow chevrons, with a thin orange rim below them.",
+   "differs_from_approved": "Near cannon mended from 6 to 8 holes, smear gone, gem brighter. Grey star-shaped chips on both knees and scratches on the far muzzle remain."
+  },
+  {
+   "view": "right side (mended)",
+   "counted": "1 horn visible, 0 fins visible, 1 spike, 1 shoulder light on the outer face, gem bright green. 1 arm, 1 cannon: 8 holes, 4 lit, every second one. 2 legs (the far one only as an edge), 1 foot with 3 grey toes and a heel, 1 knee disc, 1 ankle disc, gold V. 0 chevrons (correct).",
+   "differs_from_approved": "Holes and gem mended. A grey chip on the knee remains. The green glow of the gem spills over the outline onto the background; the left side has no such glow."
+  },
+  {
+   "view": "back (mended)",
+   "counted": "2 horns, 2 fins, 2 spikes, 0 lit shoulder lights. 2 arms, 2 cannons pointing down, holes cannot be seen. 2 complete legs, 2 red heel claws and grey toes at the outer edge of each foot, 2 outer knee discs, 2 outer ankle discs. 0 chevrons, no gem (both correct).",
+   "differs_from_approved": "Same drawing without the damage: calf stars, gash, crossed shoulder scratches and forearm chips are gone. The arms are unchanged."
+  }
+ ],
+ "same_body": "THE ARM: I correct my first report. In front, both three-quarters and both sides it is ONE arm, and the 3D body confirms it: grey upper arm, round red collar, short shaft, barrels; the red forearm with the vented pod runs below and outside the barrels. From the front the shaft is hidden inside the collar; from the side the pod covers the lower part of collar and shaft. So not three constructions. The BACK is a second one. There the arm hangs down, has a red elbow block, no round collar, a framed grille with 4 openings instead of 5 open slots, and the cannon comes out of the END of the forearm, not above and beside it. Lowering the arm does not explain that. The 3D body from behind shows raised arms, no visible cannon, no elbow block and no grille, so it does not support this back. CHEVRONS: 3 in front, 2 in both three-quarters; the 3D body itself has only 2, even from the front. HEAD: 2 fins in front and back, 3 points in both three-quarters; the 3D body shows only 1 there. LIGHTS: the maker is right, one on the front face and one on the outer face agree in all views; I withdraw that fault, but the passport text says one light and should say two. NOZZLE on the back: withdrawn, it is the small block on the shoulder in the back view. Only the louvred vent of the side views cannot be found from behind. WHAT AN ARTIST COULD REALLY GET WRONG: (1) draw 2 chevrons; (2) from behind, or while he turns, switch to the other arm and let the cannon grow out of the forearm; (3) read the pod under the far cannon as a fist and give him fingers; (4) add a third fin; (5) paint chipped knees.",
+ "details": "All eight are clean crops, with no cut line, wrong part or background seam. 1 head: gem now bright green; the seam in each horn still continues the outline of the fin behind it. 2 chest: 3 chevrons, contradicts both three-quarter views above it. 3 cannon from the front: 8 holes, 4 lit. 4 arm from the side: now 8 holes, 4 lit, agrees in number with detail 3; but here the muzzle is a flat plate with a knob and a LIT hole at the top, while detail 3 has a deep muzzle with rimmed tubes and a DARK hole at the top. 5 shoulder: good. 6 knee: clean, unlike the chipped knees in the three-quarters; the very faint white streak under the top frame is still there, at about x 740, y 1090. 7 foot: good, 3 toes. 8 back: clean, scratches gone. Tiny specks along outlines only when strongly enlarged.",
+ "strange": [
+  "The sign on his chest has three chevrons from the front and only two from both three-quarter sides.",
+  "From behind he has another arm: no collar, an elbow block, and a cannon growing out of the forearm.",
+  "In both three-quarter views three red points stand on his head, although he has only two fins."
+ ],
+ "faults": [
+  {
+   "where": "chest, both three-quarter views",
+   "what": "2 yellow chevrons instead of 3; only a thin orange rim lies below them. I missed this in my first report and wrongly counted 3. Same yardstick as the missing holes",
+   "in_approved_too": true,
+   "grade": "fatal"
+  },
+  {
+   "where": "both arms, back view",
+   "what": "another construction than in the other five views and than the 3D body: no round collar, red elbow block, cannon at the end of the forearm, grille with 4 openings instead of 5 slots, and hanging instead of raised",
+   "in_approved_too": true,
+   "grade": "fatal"
+  },
+  {
+   "where": "knees in both three-quarter views and in the right side, far muzzle in both three-quarter views",
+   "what": "grey bare-metal chips and scratches remain, although the maker says there are none; front, left side and back are clean",
+   "in_approved_too": true,
+   "grade": "visible"
+  },
+  {
+   "where": "far arm, both three-quarter views",
+   "what": "the pod under the cannon still looks like a clenched fist. The 3D body shows it is the pod seen from the inside, but the drawn lines look like fingers",
+   "in_approved_too": true,
+   "grade": "visible"
+  },
+  {
+   "where": "head, both three-quarter views",
+   "what": "a third small red point between the two fins",
+   "in_approved_too": true,
+   "grade": "small"
+  },
+  {
+   "where": "muzzle, both side views and detail 4",
+   "what": "flat plate with a raised knob, rimless holes and a lit hole at the top; all other views have a deep muzzle, rimmed tubes and a dark hole at the top",
+   "in_approved_too": false,
+   "grade": "small"
+  },
+  {
+   "where": "gem, right side",
+   "what": "green glow spills over the outline onto the background; missing on the left side",
+   "in_approved_too": false,
+   "grade": "small"
+  },
+  {
+   "where": "feet, three-quarter left",
+   "what": "the far foot stands about 6 pixels higher than the near one on the sheet; in the three-quarter right both stand level",
+   "in_approved_too": false,
+   "grade": "small"
+  },
+  {
+   "where": "upper back, back view",
+   "what": "the louvred vent box of the side views cannot be found",
+   "in_approved_too": true,
+   "grade": "small"
+  },
+  {
+   "where": "detail 6, top edge",
+   "what": "very faint white streak under the frame",
+   "in_approved_too": false,
+   "grade": "small"
+  }
+ ],
+ "use_it": "No, not yet, but it is much closer. Confirmed by counting: all 8 visible cannons have 8 holes with every second one lit, the gem is bright green in all five views that show it, and no limb, foot, horn or toe is missing. NOT true is the claim that there are no chips and scratches. Before use: (1) paint the third chevron in both three-quarter views; (2) settle the back: either a back view with the same raised arms, collar and pod as the other five, or the owner decides that the hanging arm stays and the sheet says so; this changes an approved picture, so it is the owner's decision; (3) clean the knees in three views and the two far muzzles; (4) make the pod under the far cannon look less like a fist. Safe to hand out now: the front, both side views (apart from the knee chip on the right) and details 1 to 7. Do not use the 3D body as a reference for the chest or the head: it has only 2 chevrons, a smeared face and no green gem."
+}
