@@ -308,9 +308,28 @@ func puff(at:Vector3,wide:float,tall:float,angle:float,burned:float,turn:float,g
  if puffs.size()>=MOST or solid<=.01: return
  puffs.append([at.z,at,wide,tall,angle,Color(burned,turn,glow,solid)])
 
+# Who of hers stands between the muzzle and where she fires: somebody who runs to the squad, or something open that they climb out of.
+func in_the_way(stage,muzzle:Vector3,to:Vector3,from_z:float)->String:
+ for at in stage.joiners.places:
+  if at.z>muzzle.z-.5 or at.z<maxf(to.z,from_z): continue
+  if absf(lerpf(muzzle.x,to.x,(muzzle.z-at.z)/maxf(.1,muzzle.z-to.z))-at.x)<1.6: return "her people %s"%at
+ for thing in stage.solids:
+  if thing[3].hp>0 or thing[0].z>muzzle.z-.3 or thing[0].z<maxf(to.z,from_z): continue
+  if absf(lerpf(muzzle.x,to.x,(muzzle.z-thing[0].z)/maxf(.1,muzzle.z-to.z))-thing[0].x)<thing[1]*1.25: return "broken open"
+ return ""
+
+# Backwards out of the cannon and across her own head: while she runs the cannon points to one side, and nobody fires to the other (fresh look, January 2).
+func over_her(stage,muzzle:Vector3,to:Vector3)->bool:
+ var from:float=stage.on_glass(muzzle).x
+ var head:float=stage.on_glass(stage.hero.position+Vector3.UP*5.6).x
+ return (stage.on_glass(to).x-from)*(head-from)>0 and absf(stage.on_glass(to).x-from)>absf(head-from)*.5
+
 func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hold:float,now:float):
  var dt:=clampf(now-burned_at,0,.1) if now>=burned_at else 0.0
  var want:=aim(stage,muzzle,land)
+ var row_z:float=stage.foe_world(270,front_row).z-2.0 if b.boss<=0 else -INF # past the first enemies the jet does not come
+ # Her own people are climbing out where she wants to fire: then she does not stand there silent, she swings over to the enemies on the road.
+ if b.boss<=0 and want!=land and in_the_way(stage,muzzle,want,-INF)!="" and in_the_way(stage,muzzle,land,row_z)=="" and not over_her(stage,muzzle,land): want=land
  # Where the drawing changes from running to standing the muzzle is suddenly on her other side: nothing is dragged along across her head, the jet begins anew.
  var begins:bool=tip==Vector3.INF or since<.05 or now<burned_at
  var fresh:bool=begins or muzzle.distance_to(mouth)>2.0
@@ -329,12 +348,9 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
  var own:bool=blocked or not met.is_empty() and met[3].hp<=0
  why="blocked" if blocked else "broken open" if own else ""
  # Also when she aims at the next one already: as long as one of the people who climbed out runs through her line of fire, and not a moment longer.
- var row_z:float=stage.foe_world(270,front_row).z-2.0 if b.boss<=0 and met.is_empty() else -INF # past the first enemies the jet does not come
- for at in stage.joiners.places:
-  if own: break
-  if at.z>muzzle.z-.5 or at.z<maxf(tip.z,row_z): continue
-  own=absf(lerpf(muzzle.x,tip.x,(muzzle.z-at.z)/maxf(.1,muzzle.z-tip.z))-at.x)<1.6
-  if own: why="her people %s"%at
+ if not own:
+  why=in_the_way(stage,muzzle,tip,row_z if met.is_empty() else -INF)
+  own=why!=""
  nearest=muzzle.z-9.0
  if own: people_at=now
  elif now>=people_at and now-people_at<.06: own=true

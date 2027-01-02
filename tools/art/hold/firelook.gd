@@ -20,7 +20,7 @@ func run():
   await process_frame
  b.cores.take(b); b.cores.arm=b.cores.FIRE; b.cores.armed_at=b.time
  var shot:=0
- for i in 560:
+ for i in 660:
   b.health=5; b.recruits=150
   b.cores.armed_at=maxf(b.cores.armed_at,b.time-4.0)
   if i==330: g.formation.goal=76.0; b.lane=0

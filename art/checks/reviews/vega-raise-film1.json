@@ -1,0 +1,67 @@
+{
+ "pictures": 113,
+ "holds": {
+  "grade": "visible",
+  "seen": "LOOKED AT: all 10 sheets (all 113 moments, three panels each, small). Opened large, all three panels: 007, 010, 012, 019, 021, 022, 037, 040, 048, 049, 057, 061, 095, 096, 099, 109; upper bodies 075, 077, 079, 081, 083, 085, 087, 089; legs of TODAY and A 074 to 089; legs of A and B 007, 008, 037, 038, 054, 072; A 030 whole. From the film itself two stills (film pictures 48 and 200). Everything else only on the sheets. I cannot watch the film run; motion is judged from consecutive pictures and measurements. || STANDING (000-006, 023-036, 062-071, 110-112): identical in all three, today's drawing, hold unchanged. || TODAY running: cannon lies ON the shoulder, its rear end reaches behind the neck, cheek on it, front hand clearly visible under the barrel (010, 019, 049, 079, 083, 099). It would stay up. || A and B running: one hand and one whole arm are visible, on the grip close to the rear end (010, 019, 048, 057, 079, 087). The other arm is hidden behind the cannon; only skin-coloured fingertips show under the barrel (079, 083, 087), so it is there, but a player cannot see that it carries anything. The stock is close to the head but NOT on the shoulder: it stands in front of it. In 083 its lower end sits on the upper arm, in 087 and 099 it stands before the collarbone with a strip of background between stock and forearm. The whole cannon is in front of her and nothing is behind the stock. It reads as a heavy tube held up on one fist beside the face, in B more than in A. Nothing goes through head or body. || DIRECTION, measured on the screen with a grid in 019, 079 (right) and 049, 099 (left), about 3 degrees uncertain: TODAY 5 to 10 above level, A 30 to 36 (about 33, not 40), B 48 to 54 (about 51, not 55). Left is the mirror of right. Lengthened with a ruler, TODAY points at the sea, A leaves the road over the side rail, B goes more up the picture than sideways but near the edges (015-021, 087-095, 054-061) also ends over the water. B reads best as somebody who fires up the road while running sideways: it is also the only one where the barrel is clearly shortened by depth. A reads as 'up and outwards'. || FLASH: at the far end of the barrel in all running pictures seen, at the upper outer corner of the rim; acceptable because the opening faces away from us."
+ },
+ "limbs": "Two legs, two boots, one head, one cannon in A and B in every running picture I opened large. Lower legs and feet are complete in A 074 to 089. Exception in looks, not in number: in A and B 007-008, 037-038, 054 and 072 both legs lie exactly behind each other and read as ONE leg with one thick boot (the second heel only peeps out behind the calf). On the sheets the same pose appears in the first pictures of each run. Arms: one complete, the second only as fingertips under the barrel (079, 083, 087). TODAY: two arms visible or explained, two legs, two boots.",
+ "edges": "No cut lines, holes, halos or bits of old background found round the stand-in in the large pictures. A black pointed tongue of cloth hangs free in front of the chest in A and B 048, 049, 079-085 and is gone again in 087-089. The sleeve stripes vanish in 081-085 and come back in 087. Softness and missing ink lines are the stand-in and not judged.",
+ "motion": "RUN: same step rhythm as TODAY (about 10 pictures per step), rear boot comes up to knee height (A 078-079), shoulders twist (079-083 against 087). The swing is there. It is smoother than TODAY: her head rises and falls about 9 pixels against about 17 in TODAY, hardly any moment in the air (TODAY clearly floats in 082-083), the cannon keeps the same angle all the time and the braid hangs down where TODAY's flies. So a little stiff and gliding, A and B equally, because only the cannon differs. CANNON: no jerk and no bounce found in 075-089. BOOTS: they slide. A 078 to 082 the standing boot goes back about 14 pixels per picture while the ground goes back about 50. TODAY does the same (078 to 081 also about 14), so it is not new. SWITCH: TODAY has in-between drawings seen from behind (007, 022, 037, 061, 096, 109); A and B have none and go from full profile to standing in one picture. Muzzle 021 to 022: A about 88 pixels, B about 64, TODAY about 69 and then about 37 more. 095 to 096 (right to left): A about 276, B about 204, TODAY about 263. So the cannon itself does not jump worse than today, B even least, but the BODY snaps harder in A and B (021/022, 036/037, 061/062, 109/110). A and B also stand one picture earlier (022).",
+ "covered": "The flash covers the muzzle in about half of the running pictures; in pictures without it (019, 049, 079) the end of the barrel is complete. The second arm is hidden by the cannon in all of A and B. Cartridge cases cross her chest and hand in 007, 061, 095, with nothing missing underneath. The yellow crate and the capsule stand behind her and hide nothing.",
+ "strange": [
+  "The shot does not follow the barrel: in 083 the cannon points up to the right and the bright streak leaves the muzzle up to the LEFT, back over her head. Angle between barrel and shot about 140 degrees in TODAY, 130 in A, 112 in B; the same mirrored in 048. Only in some pictures (075-077) do they roughly agree.",
+  "The cannon stands on her fist in front of the shoulder like a torch, instead of lying on the shoulder as today (A and B 083, 087, 099).",
+  "At the start of a run she seems to have one leg (A and B 007-008, 037-038, 072)."
+ ],
+ "faults": [
+  {
+   "pictures": "A and B 007 to 021, 037 to 061, 072 to 109 (best seen in 083, 087, 099)",
+   "what": "The stock is not on the shoulder but in front of it, on the upper arm or in the air before the collarbone; only the hand at the rear end is visible as support, the front hand is just fingertips. Today's drawing has the cannon clearly lying on the shoulder with a visible front hand. Since this stand-in exists to show the hold, this must be corrected before it is drawn: push the cannon back over the shoulder, cheek on it, front hand visible under the barrel. Stronger in B than in A.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "A 007 to 021, 037 to 061, 072 to 109",
+   "what": "Only about 33 degrees above level on the screen. Lengthened, the barrel still leaves the road sideways, near the road's edge straight to the sea. Better than TODAY, but not yet 'downrange'.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "TODAY, A and B 010 to 013, 048, 083 to 087",
+   "what": "The bright streak leaves the muzzle far away from the direction of the barrel, partly backwards over her head (about 140 degrees off in TODAY, 130 in A, 112 in B, measured in 083). Already in the live game and smallest in B, but it works against the message 'she aims at them'.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "A and B 021/022, 036/037, 061/062, 109/110",
+   "what": "No in-between drawing: body snaps from full side view to back view in one picture, where TODAY has a drawing seen from behind. The muzzle itself does not jump more than today. TODAY's in-between drawings must stay when this is drawn.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "A and B 007 to 021, 037 to 061, 072 to 109",
+   "what": "Posture differs from TODAY: upright with hollow back and hips pushed out behind, hips about a quarter wider, head beside the cannon instead of leaning into it; TODAY leans forward over the weapon. The cannon now rises above her head, so the silhouette changes from a level bar to a diagonal. Not dramatic in A, clearer in B. If the final drawing copies the stand-in's body instead of today's, it becomes a dramatic change.",
+   "grade": "small"
+  },
+  {
+   "pictures": "A and B 007, 008, 037, 038, 054, 072",
+   "what": "Both legs exactly behind each other, reads as one leg. Lasts two to three pictures at the start of each run. Start the run at another moment of the step.",
+   "grade": "small"
+  },
+  {
+   "pictures": "A 078 to 082, TODAY 078 to 081",
+   "what": "Standing boot slides over the ground, about 14 pixels per picture against about 50 of the ground. Same in the live game, not made worse.",
+   "grade": "small"
+  },
+  {
+   "pictures": "A and B 075 to 089",
+   "what": "Glides a little: head bobs about half as much as TODAY, almost no moment in the air, cannon angle never gives, braid hangs. Belongs to the final drawings, which should keep today's legs and bounce.",
+   "grade": "small"
+  },
+  {
+   "pictures": "A and B 048, 049, 079 to 085",
+   "what": "Black pointed piece of cloth hangs in front of the chest and disappears again; sleeve stripes vanish and return.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The direction is really turned, not hidden: cannon, arm and flash turn together, and nothing is covered, faded or left out. B solves the cause best (about 51 degrees, between legs and road, shortened by depth, smallest jump of the muzzle when she stops or turns). A solves it only half: about 33 degrees still goes out over the side. Two reservations. First, the hold was paid for it: the cannon left the shoulder and stands in front of it, so the approved shoulder hold is not really shown here. Second, the upper body is the same in A and B and its posture is not today's. Recommendation: B's direction, or a few degrees less, on TODAY's body, legs and in-between drawings, with the cannon lying on the shoulder and the front hand visible. No fault I would call fatal."
+ }
+}

@@ -67,3 +67,5 @@ When 1 to 9 are answered, or earlier if one of them leads somewhere better, Clau
 | 1 | Relay 1336, January 2, 3:31 AM | Loading sounds in the fight: does not hold (0.2 to 0.5 ms each, timed). Behind it: sounds are unpacked at their first play in the browser, calculated 6 ms for od_start here; at Codex. Full-screen pass and goods_shapes: at Codex. |
 | 2 | Relay 1361, January 2 | Lines checked, all true. Lamps copied onto about 25 materials every picture, captions measured every picture: at Codex to be timed. Two tiny ones noted. |
 | 3 | Relay 1378, January 2 | Found that the speed test of December 30 locks the boss away, so the slow scene was never compared. Three surfaces in order: Overdrive screen, siege marks, Thresher. At Codex. |
+
+**Open from the reviews:** flame.gd measures "in front" along the fixed LENS, the drawn place along the real camera. The difference on the right belt is not measured yet (Kestrel, Relay 1445).

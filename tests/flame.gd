@@ -174,6 +174,7 @@ func run():
  quit()
 
 # Flames beside a thing that burst more than a tenth of a second ago, and flames where her own people run. Four reviewers in a row saw them (January 2). Returns [found, planted].
+const UP_:=Vector3(0,.9703,-.2419)
 const SEEN:=.4 # a flame smaller than this is going out, nobody sees it
 func loose_flames(s,jet,burst:Dictionary,now:float,plant:bool)->Array:
  var found:=0
@@ -183,13 +184,16 @@ func loose_flames(s,jet,burst:Dictionary,now:float,plant:bool)->Array:
   if not burst.has(thing[3]): burst[thing[3]]=now
   if now-burst[thing[3]]<.16: continue
   if plant:
-   jet.licks.append([thing[0].z,thing[0]+Vector3(thing[1]*1.3,2,0),3.0,3.0,0.0,Color.WHITE])
+   jet.licks.append([thing[0].z,thing[0]+Vector3(thing[1]*(1.3 if planted%2==0 else 2.0),2,0),3.0,3.0,0.0,Color.WHITE])
    planted+=1
   for lick in jet.licks:
    if lick[3]<SEEN: continue
-   if absf(lick[1].x-thing[0].x)>=thing[1]*1.8 or absf(lick[1].z-thing[0].z)>=3.5: continue
+   # Fire laid on the road toward the raiders stands on the ground, between the belts. That is no flame in the air (two of those lay between 1.8 and 2.2, looked at January 2).
+   var sole:float=(lick[1]-UP_*lick[3]*.487).y
+   if sole<.25 and absf(lick[1].x)<7.6: continue
+   if absf(lick[1].x-thing[0].x)>=thing[1]*2.2 or absf(lick[1].z-thing[0].z)>=3.5: continue
    found+=1
-   if not plant: printerr("in the air: flame at %s, broken %.2f s ago at %s, its heat %s, met %s"%[lick[1],now-burst[thing[3]],thing[0],jet.seared.get(thing[3],[-1])[0],jet.met.size()>0 and jet.met[3]==thing[3]])
+   if not plant: printerr("in the air: %.2f half widths beside it, %.1f m tall, flame at %s, broken %.2f s ago at %s, its heat %s, met %s"%[absf(lick[1].x-thing[0].x)/thing[1],lick[3],lick[1],now-burst[thing[3]],thing[0],jet.seared.get(thing[3],[-1])[0],jet.met.size()>0 and jet.met[3]==thing[3]])
  for one in jet.people: # where they stood when the fire was laid: one who starts running in this very picture cannot be known yet
   for lick in jet.licks:
    if lick[3]<SEEN: continue
