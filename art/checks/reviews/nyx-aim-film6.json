@@ -1,0 +1,81 @@
+{
+ "pictures": 280,
+ "opened": "22 looks. Ready sheets opened: shots_lively.jpg, shots_calmer.jpg, sheet_00.jpg. NOT opened: sheet_01 to sheet_18 (I cut the single pictures myself instead). Panel 1: all 168 pictures seen, most cut out around her. Panel 2: every picture that differs from panel 1 (0-42, 78, 117, 146-167); a pixel comparison shows 43-77, 79-116 and 118-145 are identical in both panels around her. TODAY: 36 pictures (38, 39, 53, 54, 78, 79, 83-94, 103, 104, 128, 129, 131-144) plus 0-8 on sheet_00. Enlarged 3 to 4 times: panel 1: 16, 17, 18, 20, 28, 34, 87, 88, 89, 134, 137, 138, 144, 147, 148, 164, 167; panel 2: 40, 41, 42. Enlarged 1.3 to 1.6 times: the picture after nearly every shot. From the mp4 itself: 9 frames (46, 47, 48, 87, 134 and four of the half speed part). I judged from still pictures in sequence, I cannot play the film. Angles are measured by hand on the screen, about 3 degrees uncertain.",
+ "holds": {
+  "grade": "visible",
+  "seen": "At rest and while firing the hold is good in both panels: the near hand is at the rear grip by the drum, the other arm comes across in front of her and its hand lies on the barrel (large: panel 1: 16, 20, 34, 134, 144, 164). Both arms are there, it is mirrored properly for the other side, nothing floats. The fault is in the change of hands: in panel 1: 18, 28, 147, 148, 167, in panel 2: 40, 41 and in both: 88, 137, 138 the near forearm lies BEHIND her back and ends in her belt or skirt, the hand is gone, while the cannon is in front of her chest. That hand cannot be on the grip, the arm goes through her hip. Barrel: see faults, one shot in LIVELY and four in CALMER clearly do not fit."
+ },
+ "limbs": "Two legs and two feet in every picture, one head, two tails of hair, one cannon. Two arms, but the grip hand is missing in panel 1: 18, 28, 147, 148, 167, panel 2: 40, 41, both: 88, 137, 138. The cannon is completely out of sight in panel 1: 18, 28, 147, 148, 167; only a sliver beside her neck in panel 2: 40, 41 and both: 87, 88, 137, 138. Legs swap sides for two pictures during the running change of hands (both 87-88 and 136-137).",
+ "edges": "No halos, cut lines or bits of old background on the two stand-ins. The jacket hem tears into a loose flap in panel 2: 40, 41 (looks are not judged). The skirt is narrow while she stands and a wide bell while she runs, so it pops at every switch, for example 38-39, 53-54, 143-144: stand-in only.",
+ "motion": "CHANGES OF HANDS. LIVELY six: 16-20, 26-30, 86-90, 135-140, 145-150, 165-167 (the film ends in the middle of this one). CALMER three: 38-43, 86-90, 135-140. Each has 2 to 4 pictures in between, about a tenth of a second. Picture by picture and at half speed it is a real carrying across (close to the body, behind it, out on the other side). At full speed it is a flick, nearly a jump, because the cannon is out of sight in the middle and weighs nothing. While running it is worse, because the legs mirror with it. No shot is fired while the cannon is hidden; CALMER 43 fires in the very first picture after it. BARREL SWINGS. Both 47: twitch of about 25 degrees for one picture. Both 76-81: out from about 18 to 50 degrees and back to about 22 within five pictures; there is a reason (next enemy at the far left edge, she then runs towards him) but it is hard to see. Both 116-128: 47, then 16 (117-119), 24 (120-125), 16 degrees (126-128): the big turn has a reason, the small steps of 8 degrees have none that I can see. Both 53-57: 36, 28, 35 degrees, small. 143-167 CALMER: quiet, good. 143-167 LIVELY: the two changes are for enemies almost straight ahead. STAND AND RUN SWITCH against TODAY: 38-39 a one picture switch, TODAY still stands and slides at 39, same class; 53-54 smoother than the run to stand switch of TODAY at 143-144; 78-79 better (TODAY flips the cannon upright behind her shoulder at 79); 103-104 better, body and cannon keep their direction; 128-129 same class; 143-144 better (TODAY goes from side view to back view in one picture). Nowhere worse than TODAY, so no fault.",
+ "covered": "The flash covers the barrel end and partly the front hand in the steep poses (panel 1: 3, 33, 143, 153, 163; panel 2: 3, 13, 33, 153, 163); the pictures before and after show that nothing is missing there. Her own body covers the cannon during the change of hands, and exactly there the grip hand is wrong.",
+ "barrel_against_enemy": {
+  "LIVELY": "Fits (0 to about 10 degrees off on the screen): 3, 23, 33, 53, 73, 83, 93, 103, 113, 123, 143, 153, 163. Borderline but believable (about 12 to 15): 13, 43, 63. Clearly does not fit: 133 (about 24).",
+  "CALMER": "Clearly does not fit: 13 (about 40, the worst), 33 (about 24), 133 (about 24), 163 (about 24). Borderline: 153 (about 15). The rest as in LIVELY."
+ },
+ "strange": [
+  "Both panels, 86-89 and 135-138 (CALMER also 40-41): when she changes hands while running, her legs mirror in one picture and mirror back two pictures later. TODAY runs on cleanly in the same pictures.",
+  "LIVELY 133-135: the one thing this version promises fails. The enemy is on her left, the cannon is on her right and points straight up the road, the shot leaves sideways across her own hair, and only afterwards (136-140) does she change hands.",
+  "The grip arm goes behind her back into her belt while the cannon passes in front of her chest (panel 1: 18, 28, 147, 148, 167; panel 2: 40, 41; both: 88, 137, 138)."
+ ],
+ "names": {
+  "LIVELY": "Nearly. Six changes and 16 of 17 shots fit, but at 133 it does not change although the enemy is on the other side. In return it changes at 145-150 for an enemy who stands almost straight ahead.",
+  "CALMER": "Yes. Three changes instead of six, and quiet while she stands (0-38 and 143-167). Its price is visible: at 13 and 33 the shot flies across her own hair. 133 is not part of that price, because it is the same in LIVELY."
+ },
+ "faults": [
+  {
+   "pictures": "133 to 135 (panel 1 LIVELY, the same in panel 2)",
+   "what": "The barrel points straight up the road on her right, the enemy who is hit is to her left, the shot leaves about 24 degrees off the barrel and crosses her hair. She changes hands only after the shot (136-140). In LIVELY this breaks its own rule and the promise of all 17 shots within 13 degrees.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "86 to 89 and 135 to 138 (both panels), 40 to 41 (panel 2)",
+   "what": "Legs jump to their mirror image with the change of hands: at 86 the right foot is back, at 87-88 the left, at 89 the right again; the same at 135, 136-137, 138. It looks like a stumble or flicker. TODAY has no such jump there.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "18, 28, 147, 148, 167 (panel 1), 40, 41 (panel 2), 88, 137, 138 (both)",
+   "what": "During the change of hands the near forearm lies behind her back and ends in belt or skirt, no hand to be seen, while the cannon is in front of her. The arm goes through her hip and nothing holds the rear of the cannon. If the drawings are made from this, the mistake is drawn in.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "47 (both panels)",
+   "what": "The barrel snaps about 25 degrees towards the road for one single picture and back at 48, with no shot and no reason. A twitch, also in the mp4.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "13 to 15, 33 to 35, 163 to 165 (panel 2 CALMER)",
+   "what": "The shot leaves about 40, 24 and 24 degrees off the barrel and crosses her own hair; 153 is off by about 15. This is the known price of CALMER, but at 13 it is exactly the complaint of the owner again: the weapon does not point at the one who is hit.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "16 to 20, 26 to 30, 145 to 150 (panel 1), 86 to 90 and 135 to 140 (both), 38 to 43 (panel 2)",
+   "what": "The change is so fast that the heavy cannon weighs nothing and is out of sight for one or two pictures. At full speed it reads as a flick from side to side, as a movement only at half speed. In LIVELY that happens about once a second.",
+   "grade": "small"
+  },
+  {
+   "pictures": "42 to 43 (panel 2 CALMER)",
+   "what": "At 42 the cannon is still upright and half hidden behind her arm, at 43 it is fully out at about 45 degrees and already firing. The last step of the change is missing.",
+   "grade": "small"
+  },
+  {
+   "pictures": "76 to 81 and 116 to 128 (both panels)",
+   "what": "The barrel swings far out and back within five pictures (76-81), and wobbles 16, 24, 16 degrees while she stands still (117-128). A player hardly sees the reason.",
+   "grade": "small"
+  },
+  {
+   "pictures": "145 to 150 (panel 1 LIVELY)",
+   "what": "She changes hands for an enemy who stands almost straight ahead. CALMER keeps the side there and is only about 15 degrees off, so the change looks nervous and needless.",
+   "grade": "small"
+  },
+  {
+   "pictures": "4, 34, 144, 154, 164 (panel 1), 4, 14, 34, 144, 154, 164 (panel 2), 134 (both)",
+   "what": "In the steep poses the shot begins about 15 picture points behind the barrel end, on top of the barrel just in front of the hand. In the slanted poses (44, 64, 94, 104) it leaves exactly at the open end.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The cause is really dealt with, not hidden: chest, arms and barrel turn to the enemy who is hit next, and next to TODAY the difference is obvious at once. LIVELY fits in 16 of 17 shots, CALMER in 13 of 17 (borderline ones counted as fitting). Hips and feet hardly turn while she stands, so she twists from the waist, which is acceptable. It is good enough for choosing a direction, but not yet a template for drawings: first repair shot 133, the mirrored legs, the arm through the hip and the twitch at 47. Shot 133, the leg jump at 86-89 and 135-138 and the twitch at 47 are identical in both panels, so they say nothing about the choice and only disturb it."
+ }
+}

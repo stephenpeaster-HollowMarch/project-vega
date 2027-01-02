@@ -26,9 +26,9 @@ func _init():
  plant="plant" in OS.get_cmdline_user_args()
  late="late" in OS.get_cmdline_user_args()
  var held:=0
- for hero in 2:
-  for level in 3:
-   for before in [20.0,9.0,7.0,5.0,3.0,1.0,.7]:
+ for hero in (1 if late else 2): # the "-- late" run looks for one fault only, where it shows first
+  for level in (1 if late else 3):
+   for before in ([] if late else [20.0,9.0,7.0,5.0,3.0,1.0,.7]):
     var b:=start(hero,level)
     var who:="%s, level %d, fired %.1f s before him"%[["Vega","Nyx"][hero],level,before]
     while b.time<4.0: step(b)

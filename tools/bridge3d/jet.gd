@@ -91,10 +91,11 @@ func meet(stage,muzzle:Vector3,to:Vector3):
  for thing in stage.solids:
   var foot:Vector3=thing[0]
   var aimed:bool=stage.targeted!=null and thing[3]==stage.targeted
-  if foot.z>muzzle.z-CLOSE or foot.z<to.z-.6 and not aimed: continue
+  if foot.z>muzzle.z-.3 or foot.z<to.z-.6 and not aimed: continue
   var t:float=(muzzle.z-foot.z)/maxf(.1,muzzle.z-to.z)
   var off:float=lerpf(muzzle.x,to.x,minf(1,t))-foot.x
-  if absf(off)>thing[1]*(1.25 if aimed else .9): continue
+  # Beside her it stops the fire only when it really stands in its way; further off she hits what she aims at, also when it slides past.
+  if absf(off)>thing[1]*(1.25 if aimed and foot.z<muzzle.z-CLOSE else .9): continue
   # The nearest one in its way takes it, closed or broken open. Nothing behind it is hit as well.
   if met.is_empty() or foot.z>met[0].z: met=[foot,thing[1],thing[2],thing[3],clampf(off,-thing[1]*.5,thing[1]*.5)]
 
