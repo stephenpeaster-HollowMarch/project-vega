@@ -24,7 +24,7 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## The ten (list 1, written December 31, 2:17 PM)
-PLAYBOOK (201): DONE, has a chat of its own since January 1, 9:59 PM. The update (196, 199) is live, 10:00 PM. Now in this order: see-through soldiers (198), fire that hits (197), Vega's ground drawings (9).
+PLAYBOOK (201): DONE, has a chat of its own since January 1, 9:59 PM. The update (196, 199) is live, 10:00 PM. CHECKED EVERY HOUR (Stephen, 10:03 PM: "periodically check in with the Claude in the Playbook game development chat"): playbook version last read 1798858869-6f64. Now in this order: see-through soldiers (198), fire that hits (197), Vega's ground drawings (9).
 1. [x] **Prize and entrances live** (147, 150), 2:21 PM.
 2. [x] **Tap the boss to lock on to him** (151) and thinner rings (154), live 2:42 PM. THE QTE IS NOT CHANGED.
 3. [x] **A song of its own for the Dreadnought and the Queen** (150), live 3:03 PM.
