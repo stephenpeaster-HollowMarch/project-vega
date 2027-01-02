@@ -184,11 +184,15 @@ void fragment() {
   vec2 from = (local - vec2(0.5 + burnt.z * 0.8, 0.60)) * vec2(1.15, 1.0);
   float rag = 0.055 * sin(local.x * 23.0 + local.y * 9.0) + 0.045 * sin(local.y * 37.0 - local.x * 17.0) + 0.03 * sin(local.x * 71.0 + 2.0);
   float far = length(from) + rag;
-  float dark = step(far, 0.20 * burnt.y + 0.02) * 0.30 + step(far, 0.34 * burnt.y) * 0.26;
+  // Steps as everywhere in this world, and the drawing stays under them: soot darkens its colours, heat makes its own lights and lines glow. A flat spot of
+  // orange lay on it like spilled paint (a reviewer, January 1).
+  float dark = (1.0 - smoothstep(0.0, 0.016, far - 0.20 * burnt.y - 0.02)) * 0.30 + (1.0 - smoothstep(0.0, 0.016, far - 0.34 * burnt.y)) * 0.26;
   c.rgb = mix(c.rgb, c.rgb * vec3(0.30, 0.25, 0.27), dark * smoothstep(0.0, 0.15, burnt.y) * 1.5);
-  float flick = 0.90 + 0.10 * sin(clock * 23.0);
-  c.rgb = mix(c.rgb, vec3(1.0, 0.42, 0.08), 0.75 * step(far, 0.17 * burnt.x * flick));
-  c.rgb = mix(c.rgb, vec3(1.0, 0.86, 0.36), 0.85 * step(far, 0.085 * burnt.x * flick));
+  float flick = 0.90 + 0.10 * sin(clock * 23.0), drawn = smoothstep(0.04, 0.72, dot(c.rgb, vec3(0.3, 0.59, 0.11)));
+  float warm = burnt.x * flick;
+  c.rgb = mix(c.rgb, vec3(0.52, 0.06, 0.02) + vec3(0.48, 0.16, 0.03) * drawn, 0.62 * (1.0 - smoothstep(0.0, 0.016, far - 0.25 * warm)) * step(0.05, warm));
+  c.rgb = mix(c.rgb, vec3(0.74, 0.20, 0.03) + vec3(0.26, 0.36, 0.08) * drawn, 0.80 * (1.0 - smoothstep(0.0, 0.014, far - 0.17 * warm)) * step(0.05, warm));
+  c.rgb = mix(c.rgb, vec3(0.96, 0.55, 0.14) + vec3(0.04, 0.38, 0.34) * drawn, 0.85 * (1.0 - smoothstep(0.0, 0.012, far - 0.085 * warm)) * step(0.05, warm));
  }
  // Damage shows as heat, a hit as a white flash.
  vec3 heat = kind > 8.5 ? mix(vec3(0.45, 0.85, 1.0), tint.b > tint.g * 1.8 ? vec3(0.75, 0.45, 1.0) : vec3(1.0, 0.62, 0.15), east) : vec3(0.9, 0.22, 0.05);

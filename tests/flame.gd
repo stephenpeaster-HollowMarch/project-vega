@@ -53,13 +53,45 @@ func run():
   var round_it:=0
   for lick in jet.licks: if absf(lick[1].x-jet.met[0].x)<jet.met[1]*2.4 and absf(lick[1].z-jet.met[0].z)<5.0: round_it+=1
   if round_it>=6: wrapped+=1
+ # Now they break open and the next ones come: never through a thing, closed or open, never a jump, never a fire on the road that is there or gone at once (a reviewer, January 1).
+ var through:=0
+ var leaps:=0
+ var flips:=0
+ var opened:=0
+ var last_tip:=Vector3.INF
+ var last_bed:=-1.0
+ for i in 420:
+  b.health=5
+  b.recruits=150
+  b.lane=2
+  g.formation.goal=464.0
+  b.cores.armed_at=maxf(b.cores.armed_at,b.time-4.0)
+  await process_frame
+  if not jet.stream.visible: last_tip=Vector3.INF; continue
+  var ink:ShaderMaterial=jet.stream.material_override
+  var ends:Vector3=ink.get_shader_parameter("tip")
+  var mouth:Vector3=ink.get_shader_parameter("muzzle")
+  for thing in s.solids:
+   if thing[3].hp<=0: opened+=1
+   if thing[0].z>mouth.z-.3 or thing[0].z<ends.z+2.0: continue
+   var on:float=lerpf(mouth.x,ends.x,(mouth.z-thing[0].z)/maxf(.1,mouth.z-ends.z))
+   if absf(on-thing[0].x)<thing[1]*.8: through+=1
+  if last_tip!=Vector3.INF and ends.distance_to(last_tip)>9.0 and not plant: leaps+=1
+  if last_bed>=0 and absf(jet.bed-last_bed)>.15: flips+=1
+  last_tip=ends
+  last_bed=jet.bed
  if plant:
+  if through<5: print("SCRIPT ERROR: the fire that goes through things was NOT found: %d"%through)
   print("Planted fault found: aimed in %d pictures, struck in %d"%[aimed,struck] if aimed>60 and struck==0 else "SCRIPT ERROR: the planted fault was NOT found, aimed %d, struck %d"%[aimed,struck])
   quit()
   return
  assert(aimed>60,"she aimed at nothing: %d"%aimed)
  assert(struck>aimed*.9,"she aims at a power-up in %d pictures and the fire strikes it only in %d"%[aimed,struck])
  assert(wrapped>struck*.7,"flames round it only in %d of %d pictures"%[wrapped,struck])
+ assert(opened>20,"nothing broke open: %d"%opened)
+ assert(through==0,"the jet goes through a thing in %d pictures"%through)
+ assert(leaps<=3,"the end of the jet jumps %d times"%leaps)
+ assert(flips==0,"the fire on the road is there or gone at once, %d times"%flips)
  assert(hottest>.9,"it never gets hot: %.2f"%hottest)
  # The fire goes out: it cools down, the soot fades, nothing stays for ever.
  b.cores.clear()
@@ -69,5 +101,5 @@ func run():
   g.formation.goal=270.0
   await process_frame
  assert(jet.seared.is_empty(),"heat or soot stays for ever")
- print("Flame passed: aimed %d, struck %d, flames round it %d, hottest %.2f, cooled down"%[aimed,struck,wrapped,hottest])
+ print("Flame passed: aimed %d, struck %d, flames round it %d, hottest %.2f, cooled down; %d looks at open ones, through a thing %d, jumps %d"%[aimed,struck,wrapped,hottest,opened,through,leaps])
  quit()

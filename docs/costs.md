@@ -69,3 +69,4 @@ download it (free) and look at the pictures.
 - January 1, 6:58 to 7:04 PM, boss 1's reference sheet from photographs of the solid body: 5 orders x 3,360 tokens = about $0.34, 3 in use (two from behind rejected: fists, four legs).
 - January 1, 7:48 to 8:02 PM: boss 1's sheet, one part at a time (cannon mouths, gem, clean back, both left views) 9 orders x 3,360 = about $0.60, 6 in use; Vega's turn 3 orders = about $0.20 (tries: cannon on her head like a helmet; two invented bars), 1 in use.
 - January 1, 8:59 to 9:02 PM: boss 1's sheet, chest sign and clean knees in both three-quarter views, 2 orders x 3,360 tokens = about $0.14, both in use.
+- January 1, 11:46 PM: Vega runs, first drawing with the approved hold, 1 order x 3,360 tokens = about $0.07 (and one at 10:00 PM for the same run, rejected: copied its neighbour, $0.07). Announcer, eight power-up names, 647 tokens = about $0.01.

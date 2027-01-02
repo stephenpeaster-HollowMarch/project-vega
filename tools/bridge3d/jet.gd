@@ -17,7 +17,6 @@ var lick_batch:=MultiMesh.new()
 # right art style" (Stephen, December 30). Off: the rolling stream, which he likes too.
 static var one_piece:=true
 var stream:MeshInstance3D
-var rest_of:MeshInstance3D # the same flame once more, what runs on behind a thing it hit
 func burning()->bool: return node.visible or (stream and stream.visible)
 const FRAMES:=16
 const PACE:=14.0 # pictures a second
@@ -57,13 +56,6 @@ func _init(parent:Node3D):
  stream.custom_aabb=AABB(Vector3(-60,-5,-260),Vector3(120,60,300))
  stream.hide()
  parent.add_child(stream)
- rest_of=MeshInstance3D.new()
- rest_of.mesh=stream.mesh
- rest_of.material_override=ink.duplicate()
- rest_of.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
- rest_of.custom_aabb=stream.custom_aabb
- rest_of.hide()
- parent.add_child(rest_of)
 
 # The flame is really there: a strip that runs from her muzzle down into their
 # ranks and rises again as a cloud between them. On the screen the drawing keeps
@@ -88,18 +80,27 @@ static var flows:=false
 var met:=[] # what it hits now: foot, half as wide, how tall, the item, where on its front
 var seared:={} # item: [how hot, how sooty, foot, where it was hit, half as wide, how tall, opened at]
 var burned_at:=-1.0
+var tip:=Vector3.INF # where the jet ends now: it swings over to a new aim, it never jumps
+var bed:=0.0 # how high the fire on the road burns: it catches, and it dies down where it was
+var bed_from:=Vector3.ZERO
+var bed_to:=Vector3.ZERO
 func meet(stage,muzzle:Vector3,to:Vector3):
  met=[]
  for thing in stage.solids:
   var foot:Vector3=thing[0]
   var aimed:bool=stage.targeted!=null and thing[3]==stage.targeted
-  if foot.z>muzzle.z-.3 or foot.z<to.z and not aimed: continue
+  if foot.z>muzzle.z-.3 or foot.z<to.z-.6 and not aimed: continue
   var t:float=(muzzle.z-foot.z)/maxf(.1,muzzle.z-to.z)
-  var off:float=lerpf(muzzle.x,to.x,t)-foot.x
-  if aimed: off=clampf((muzzle.x-foot.x)*.35,-thing[1]*.45,thing[1]*.45)
-  elif absf(off)>thing[1]*.9: continue
-  # The nearest one in its way takes it. Nothing behind it is hit as well.
-  if met.is_empty() or foot.z>met[0].z: met=[foot,thing[1],thing[2],thing[3],off]
+  var off:float=lerpf(muzzle.x,to.x,minf(1,t))-foot.x
+  if absf(off)>thing[1]*(1.25 if aimed else .9): continue
+  # The nearest one in its way takes it, closed or broken open. Nothing behind it is hit as well.
+  if met.is_empty() or foot.z>met[0].z: met=[foot,thing[1],thing[2],thing[3],clampf(off,-thing[1]*.5,thing[1]*.5)]
+
+# Where the jet is meant to go: to the thing she shoots at, or else among them.
+func aim(stage,muzzle:Vector3,among:Vector3)->Vector3:
+ for thing in stage.solids:
+  if stage.targeted!=null and thing[3]==stage.targeted and thing[0].z<muzzle.z-.3: return thing[0]+Vector3(clampf((muzzle.x-thing[0].x)*.35,-thing[1]*.4,thing[1]*.4),thing[2]*.36,0)
+ return among
 
 # Heat and soot come and go, and a thing that breaks open while it burns lets the fire out.
 func sear(stage,now:float):
@@ -114,7 +115,9 @@ func sear(stage,now:float):
   one[3]=lerpf(one[3],met[4],1-exp(-dt*12))
  for item in seared.keys():
   var one:Array=seared[item]
-  if met.is_empty() or met[3]!=item: one[0]=maxf(0,one[0]-dt*1.1)
+  var there:=false
+  for thing in stage.solids: there=there or thing[3]==item
+  if met.is_empty() or met[3]!=item: one[0]=maxf(0,one[0]-dt*(1.1 if there else 7.0)) # taken or gone: nothing burns on where nothing stands
   if item.hp>0 and one[0]<=0: one[1]=maxf(0,one[1]-dt*.35)
   for thing in stage.solids: if thing[3]==item: one[2]=thing[0]
   if item.hp<=0 and one[6]<0: one[6]=now if one[0]>.25 else 1e9
@@ -180,7 +183,7 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
    licks.append([at.z,at,tall*.7*(-1.0 if rnd(n,83)>.5 else 1.0),tall,lean,Color(.10+u*.70,0,0,1)])
   for k in 2:
    var beat:=.5+.5*sin(now*47.0+k*2.1)
-   puff(hit+LENS*.1,high*lerpf(.24,.32,beat),high*lerpf(.24,.32,beat),0,.28+.05*k,now*(3.0-5.0*k),.55,.95)
+   puff(hit+LENS*.1,high*lerpf(.17,.23,beat),high*lerpf(.17,.23,beat),0,.34+.06*k,now*(3.0-5.0*k),.16,.80)
 
 func pour(stage,muzzle:Vector3,to:Vector3,since:float,hold:float,now:float,into:=stream,cloud:=1.0):
  var eye:Vector3=stage.cam.global_position
@@ -202,26 +205,45 @@ func pour(stage,muzzle:Vector3,to:Vector3,since:float,hold:float,now:float,into:
  # Round the thing in its way: how far aside, and where along the way.
  ink.set_shader_parameter("cloud",cloud)
 
+# What the thing does not stop flies on past both its sides, in loose tongues that get smaller and go out. No second jet: nothing stands there that could send one.
+func torn(way:Vector3,since:float,hold:float,now:float):
+ var foot:Vector3=met[0]
+ way.y=0
+ way=way.normalized()
+ for k in 14:
+  var n:=floorf(now*34.0)-k
+  var born:=n/34.0
+  var u:=(now-born)/.40
+  if u<0 or u>1 or born<now-since+.12 or born>now+hold: continue
+  var side:=-1.0 if int(n)%2==0 else 1.0
+  var far:=lerpf(.3,6.4,1-pow(1-u,1.7))*lerpf(.7,1.15,rnd(n,91))
+  var at:=Vector3(foot.x+side*met[1]*lerpf(1.0,1.5,u),0,foot.z-.5)+way*far
+  var tall:float=met[2]*lerpf(.52,.20,u)*lerpf(.8,1.2,rnd(n,92))
+  var lean:=-side*lerpf(.75,.15,u)
+  var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
+  var spot:=at+UP*met[2]*lerpf(.30,.10,u)*rnd(n,93)+up*tall*.47
+  licks.append([spot.z,spot,tall*.9*(-1.0 if rnd(n,94)>.5 else 1.0),tall,lean,Color(.20+u*.76,0,0,1)])
+
 # Where it dives in between them it splashes, and fire licks up all around.
-func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float):
+func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float,strong:=1.0):
  var first:=floorf(now*26.0)
  for k in 20:
   var n:=first-k
   var born:=n/26.0
   var u:=(now-born)/.62
-  if u<0 or u>1 or born<now-since+.10 or born>now+hold: continue
+  if u<0 or u>1 or born<now-since+.10 or born>now+hold or strong<1 and rnd(n,29)>strong*1.2: continue
   var deep:=.10+1.05*pow(rnd(n,22),1.2)
   var row:=first_row.lerp(to,deep)
   var at:=Vector3(row.x+(rnd(n,21)-.5)*lerpf(3.0,9.0,sqrt(deep)),0,row.z)
-  var tall:=lerpf(3.4,6.6,rnd(n,23))
+  var tall:=lerpf(3.4,6.6,rnd(n,23))*lerpf(.45,1,strong)
   licks.append([at.z,at+UP*tall*.487,tall*(-1.0 if rnd(n,25)>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
  # The highest flames where the stream dives in.
  for k in 6:
   var n:=floorf(now*9.0)-k
   var u:=(now-n/9.0)/.60
-  if u<0 or u>1 or n/9.0<now-since+.10: continue
+  if u<0 or u>1 or n/9.0<now-since+.10 or strong<1 and rnd(n,39)>strong: continue
   var spot:=first_row.lerp(to,.30+.5*rnd(n,33))
-  var tall:=lerpf(6.5,9.5,rnd(n,34))
+  var tall:=lerpf(6.5,9.5,rnd(n,34))*lerpf(.4,1,strong)
   licks.append([spot.z,Vector3(spot.x+(rnd(n,31)-.5)*3.6,0,spot.z)+UP*tall*.487,tall*.8*(-1.0 if rnd(n,35)>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
 
 static func rnd(i:float,salt:float)->float: return fposmod(sin(i*12.9898+salt*78.233)*43758.5453,1.0)
@@ -247,17 +269,34 @@ func puff(at:Vector3,wide:float,tall:float,angle:float,burned:float,turn:float,g
  if puffs.size()>=MOST or solid<=.01: return
  puffs.append([at.z,at,wide,tall,angle,Color(burned,turn,glow,solid)])
 
+func burn_on(b,stage,muzzle:Vector3,land:Vector3,front:float,since:float,hold:float,now:float):
+ var dt:=clampf(now-burned_at,0,.1) if now>=burned_at else 0.0
+ var want:=aim(stage,muzzle,land)
+ if tip==Vector3.INF or since<.05 or now<burned_at: tip=want
+ tip=tip.lerp(want,1-exp(-dt*11.0))
+ meet(stage,muzzle,tip)
+ if met.is_empty(): pour(stage,muzzle,tip,since,hold,now)
+ else:
+  # Up to the thing and no further, no cloud of its own there: what it does on the thing is drawn on the thing.
+  pour(stage,muzzle,met[0]+Vector3(met[4],0,0)+UP*met[2]*.36+LENS*1.2,since,hold,now,stream,0.0)
+  torn(land-met[0],since,hold,now)
+ # The road burns where it plunges in among them, as long as somebody burns there, and dies down afterwards.
+ var falls_in:bool=b.boss<=0 and met.is_empty() and tip.distance_to(land)<7.0 and now-b.cores.hit_at<.45
+ if falls_in:
+  bed_from=stage.foe_world(270+(b.beam_x()-270)*.9,front)
+  bed_to=land
+ bed=move_toward(bed,1.0 if falls_in else 0.0,dt*(5.0 if falls_in else 2.4))
+
 func sync(b,stage,muzzle:Vector3):
  var c=b.cores
  var now:float=b.time
  var firing:bool=b.result=="" and b.drops and c.arm==c.FIRE and c.armed_at>0
  # The last smoke can be born 1.3 seconds after release and lasts CURL.
  # Run the first empty update to retire the old batches, including on rewind.
- if not firing and now>spent+1.3+CURL and puffs.is_empty() and licks.is_empty() and not burning() and seared.is_empty(): return
+ if not firing and bed<=.02 and now>spent+1.3+CURL and puffs.is_empty() and licks.is_empty() and not burning() and seared.is_empty(): return
  puffs.clear()
  licks.clear()
  if stream: stream.hide()
- if rest_of: rest_of.hide()
  if firing:
   var since:float=now-c.armed_at
   var hold:float=c.HOLD-since
@@ -273,16 +312,11 @@ func sync(b,stage,muzzle:Vector3):
   if stream:
    var land:=to
    if b.boss<=0: land.y=.7
-   if flows: meet(stage,muzzle,land)
-   else: met=[]
-   if met.is_empty(): pour(stage,muzzle,land,since,hold,now)
+   if flows: burn_on(b,stage,muzzle,land,front,since,hold,now)
    else:
-    # Up to the thing and no further, no cloud of its own there: what it does on the thing is drawn on the thing.
-    pour(stage,muzzle,met[0]+Vector3(met[4],0,0)+UP*met[2]*.36+LENS*1.2,since,hold,now,stream,0.0)
-    # The rest runs on, out from behind it.
-    if b.boss<=0 and land.z<met[0].z-3.0: pour(stage,met[0]+Vector3(signf(land.x-met[0].x)*met[1]*.5,0,0)+UP*met[2]*.5-LENS*1.2,land,since-.08,hold,now,rest_of)
-   # Enemies who are nearer than the thing are not behind it: nothing of this jet reaches them.
-   if b.boss<=0 and (met.is_empty() or land.z<met[0].z-3.0): spread(stage.foe_world(270+(b.beam_x()-270)*.9,front),land,since,hold,now)
+    met=[]
+    pour(stage,muzzle,land,since,hold,now)
+    if b.boss<=0: spread(stage.foe_world(270+(b.beam_x()-270)*.9,front),land,since,hold,now)
   for k in (0 if stream else int(LIFE*RATE)+1):
    var n:=first-k
    var age:float=now-n/RATE
@@ -312,6 +346,10 @@ func sync(b,stage,muzzle:Vector3):
      puff(spot+Vector3((rnd(i,8+j)-.5)*1.2,1.0+3.2*u,.3),lerpf(1.6,3.6,u),lerpf(1.6,3.6,u),0,.32+.6*u,TAU*rnd(i,10+j)+u*2,.15*(1-u),(1-smoothstep(.35,.55,caught))*sin(PI*clampf(u*1.1+.05,0,1))*.85)
  if not firing: met=[]
  if flows:
+  if not firing:
+   tip=Vector3.INF
+   bed=maxf(0,bed-clampf(now-burned_at,0,.1)*2.4)
+  if bed>.02: spread(bed_from,bed_to,9.0,1.0,now,bed)
   sear(stage,now)
   if not seared.is_empty(): wash(muzzle,muzzle,now-c.armed_at if firing else 9.0,c.HOLD-(now-c.armed_at) if firing else 0.0,now)
  if firing:

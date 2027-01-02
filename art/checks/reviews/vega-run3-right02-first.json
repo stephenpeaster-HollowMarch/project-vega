@@ -1,0 +1,65 @@
+{
+ "part1": [
+  "COUNT: heads 1, arms 2, legs 2, hands 2, horns 0, cannons 1, swords 0, shields 0. Also: boots 2, chevrons 2 (right sleeve, the left sleeve's are out of sight), braids 1 with only 1 gold band, pouches 3 (two on her right hip, one on her left), gold plates on the back of the belt 1, side vents 2 (a small one with about five segments, a large one with three bars), left-hand fingers 4, right-hand fingers 1 short skin stub, the others wrapped out of sight.",
+  "CARRY: the rear of the cannon is carried by the right shoulder and upper arm. Right arm: shoulder, orange sleeve with two chevrons, elbow low at the picture's middle, black ribbed cuff, bare wrist, black wrist strap, gloved hand at the grip. Left arm: the shoulder is hidden behind stock and right hand, then a piece of orange sleeve, black cuff, bare forearm, black wrist strap, gloved hand under the barrel. The headset sits on the right ear, a gold hoop below it, belt with pouches on the hips, both boots on the lower legs.",
+  "TOUCH: the foot of the stock overlaps the top of the right sleeve just above the chevrons, with no dent and no shadow. The right glove is closed round the pistol grip directly under the receiver, and a short skin stub ends at the lower edge of the trigger guard. The left glove lies under the fore-end and four bare fingers come up on the side facing us, just before the thick drum. Nothing touches the trigger.",
+  "POINT: the cannon points to the right of the picture and about ten degrees up, slightly away from us; we see the stock plate at the rear and not the muzzle opening.",
+  "LAYERS: in front of the cannon lie only the right hand at the grip and the four fingers of the left hand. Behind its rear third are her hair, headset, hoop and collar, behind the open stock her orange jacket, behind its middle and front only the green background.",
+  "STRANGE: 1. The right index finger is a short stub that stops flat at the trigger guard, with no fingertip. 2. Two separate pouches hang side by side on the right hip. 3. Nothing shows through the jacket, it looks like solid orange cloth with a dot pattern; also the headset disc is dull brown without light, and a torn-looking olive green patch sits at the far collar edge, at about x 597, y 371."
+ ],
+ "holds": [
+  {
+   "grade": "ok",
+   "seen": "Seen as a whole the planned hold is there and matches the grey dummy almost line for line: stock at the right shoulder, right hand at the grip, left hand under the front, muzzle to the right and a little up, head behind the rear part; it would not fall down."
+  }
+ ],
+ "hands": {
+  "vega-shoulder-run": {
+   "weight": {
+    "grade": "small",
+    "seen": "The stock sits at the right shoulder beside the neck as in the approved view, but its foot is simply laid over the sleeve just above the chevrons, without a dent in the cloth or a contact shadow, so enlarged the heavy gun looks placed in front of the arm and not resting on it."
+   },
+   "right_hand": {
+    "grade": "visible",
+    "seen": "The glove closes round the grip from its right side, elbow low and wrist only slightly bent, but the whole straight index finger along the outside of the trigger guard is missing: only a stub of skin about seven pixels long at x 652, y 370 is there, cut off flat by the lower edge of the guard, the same flaw as in the 3D dummy; the glove also has a row of knuckle holes that the sheet does not have."
+   },
+   "left_hand": {
+    "grade": "small",
+    "seen": "Palm up under the fore-end right where the thick drum begins, four fingers on the near side and the thumb hidden behind, which is correct, but the fingers are thin spikes without nails, three lean to the left and the front one is split off to the right by a wide gap, so enlarged they look like claws."
+   },
+   "both_arms": {
+    "grade": "ok",
+    "seen": "Both arms can be followed: the right one without a break from shoulder to glove, the left one from the piece of orange sleeve behind the right hand through cuff and forearm to the glove, with only its shoulder and upper arm hidden by stock and right hand."
+   }
+  }
+ },
+ "who": {
+  "vega": [
+   {
+    "grade": "visible",
+    "seen": "Skin, silver white tousled hair, one thick braid and a gold hoop are right, but the braid has only one gold band (three on the sheet, two in the approved standing pose), and the headset disc, which faces us almost fully, is dull brown without any orange light; the eyes are hidden because the face is turned away."
+   },
+   {
+    "grade": "visible",
+    "seen": "The jacket has the right cut, black ribbed cuffs and hem and two chevrons on the right sleeve, but it is not see-through: on the back and sleeve there is only a dot pattern on solid orange and the black crop top does not show through as it does on the sheet and in the standing pose; enlarged, the black hem also stops short of the zipper with an orange strip, and the far collar edge is a ragged olive green patch instead of black ribbing."
+   },
+   {
+    "grade": "visible",
+    "seen": "Black shorts, bare thighs, fingerless gloves and two correct tall lace-up boots are there, but the right hip carries two separate pouches with round flaps and studs where the sheet has one pouch with a gold clasp, and the back of the belt shows one gold plate near the spine instead of two; the boot laces and bows are gold where the sheet has dark laces with gold eyelets, the front buckle and the left boot's buckle are out of sight."
+   },
+   {
+    "grade": "small",
+    "seen": "One short chunky black cannon with open stock, gold clamp and both orange vents in the right places and the right length, but the foot of the pistol grip, sticking out left of the right wrist, is plain black where the sheet has a thick gold cap, and the trigger is a pale sliver instead of a clear gold hook; the orange muzzle is turned away from us."
+   },
+   {
+    "grade": "ok",
+    "seen": "One hand is on the pistol grip and the other under the front, the barrel points the way she runs, away from her own body, and no part of it goes through her head, neck or arms."
+   }
+  ]
+ },
+ "set": {
+  "grade": "ok",
+  "seen": "first picture of its set, nothing to compare"
+ },
+ "strange_for_a_player": "At normal size first the doubled pouch on her right hip and the jacket that looks like solid cloth; a player who looks at the hands then finds the trigger finger that is only a stub chopped off at the guard. No limb, boot or weapon is doubled, missing, cut or floating."
+}

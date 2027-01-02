@@ -1,0 +1,96 @@
+{
+ "scene": "the battle in the game: Vega runs",
+ "purpose": "drawing for the game",
+ "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this\": one finished drawing of the approved hold",
+ "method": "one part of a drawing with the right hold mended: her clothes",
+ "tries": 0,
+ "set_name": "vega-run-hold",
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/draft02a.jpg",
+   "take": "everything except the clothes: pose, hold, hands, cannon, face, hair, place, size",
+   "ignore": "that the jacket is solid, that there are two pouches on her right hip"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "her clothes: mesh jacket, belt, pouches, boots",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/looks-from-behind.jpg",
+   "crop_of": "art/characters/vega/stance/neutral.jpg",
+   "take": "how the mesh of the jacket lets her back and the black top show through, belt and pouches from behind",
+   "ignore": "the grey areas, they are covered on purpose; the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "acted_out": "vega-shoulder-run",
+   "carried_by": "her right shoulder, the left hand carries the front",
+   "touches": "stock on the shoulder, right hand round the grip, left palm under the barrel",
+   "points": "to the right and a little up",
+   "in_front": "her right hand at the grip, the fingers of her left hand",
+   "behind": "her head and hair at the back, nothing at the front"
+  }
+ ],
+ "look": [
+  {
+   "what": "stock and shoulder",
+   "picture": [
+    0.48,
+    0.25,
+    0.66,
+    0.42
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.48,
+    0.25,
+    0.66,
+    0.42
+   ]
+  },
+  {
+   "what": "right hand at the grip",
+   "picture": [
+    0.56,
+    0.28,
+    0.7,
+    0.42
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.56,
+    0.28,
+    0.7,
+    0.42
+   ]
+  },
+  {
+   "what": "left hand under the barrel",
+   "picture": [
+    0.62,
+    0.26,
+    0.84,
+    0.42
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.62,
+    0.26,
+    0.84,
+    0.42
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "The FIRST picture is a finished drawing. Change ONLY her clothes in it, the pose, both hands, the cannon, her head and hair, her legs, every outline, the place, the size and the green background stay exactly as they are. 1. THE JACKET is see-through orange MESH, not solid cloth, exactly as on the THIRD picture: her brown back, her shoulder and the black crop top underneath are clearly seen through it, darker where the black top is, on the back and in the sleeves. Black ribbed collar, cuffs and hem run all the way round, two black chevrons on the sleeve as now. 2. ON HER RIGHT HIP hangs only ONE pouch, a black one with a gold clasp, as on the SECOND and THIRD picture. The second pouch beside it is gone, there is the black shorts. 3. THE BELT has two gold loops on her back as on the THIRD picture. 4. THE BOOTS have black laces with small gold eyelets and gold buckles as on the SECOND picture, no gold laces and no gold bows. Crisp dark ink outlines and flat steps of cel shading as in the FIRST picture. Nothing grey, no writing, flat solid pure green background."
+}
