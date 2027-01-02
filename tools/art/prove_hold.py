@@ -6,7 +6,7 @@ R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.makedirs(C + 'tickets'); [shutil.copy(R + '/art/checks/' + f, C) for f in ('passports.json', 'story.json', 'words.json')]
 SHEET, VIEW, OLD = 'art/characters/vega/sheet.jpg', 'art/characters/vega/stance/neutral.jpg', 'art/characters/vega/run/right-08.jpg'
 for f in (SHEET, VIEW, OLD, 'art/3d.jpg', 'new.jpg'): os.makedirs(os.path.dirname(T + '/' + f), exist_ok=True); open(T + '/' + f, 'w').write(f)
-HOLD = {'weight': 'lies on her right shoulder, close to the neck', 'right_hand': 'round the pistol grip, finger at the trigger', 'left_hand': 'flat under the heavy barrel, far in front', 'points': 'where she faces', 'picture': 'art/3d.jpg', 'his_yes': 'January 1: yes, like this'}
+HOLD = {'weight': 'lies on her right shoulder, close to the neck', 'right_hand': 'round the pistol grip, finger at the trigger', 'left_hand': 'flat under the heavy barrel, far in front', 'points': 'where she faces', 'aim': {'at': 'up the road at the enemies', 'off': 2, 'in_motion': 'seen on the bridge'}, 'picture': 'art/3d.jpg', 'his_yes': 'January 1: yes, like this'}
 REAL = json.load(open(R + '/art/checks/tickets/vega-run-right-07.json')); SETS = {'vega-run': {'files': r'art/characters/vega/run/right-\d+\.jpg$'}}
 OK = copy.deepcopy(REAL); OK.update(set_name='vega-run', tries=0, refs=[dict(x, file=f) for x, f in zip(REAL['refs'], ('art/3d.jpg', SHEET, VIEW))]); OK['holds'][0]['acted_out'] = 'shoulder'
 def run(*a):
@@ -30,6 +30,8 @@ tests = {'the real order of January 1': caught(order(REAL, look=False), 'ACT IT 
   'the line simply left empty': caught(order(with_(holds=[])), 'says nothing is held'), 'called "not held" although she carries it': caught(order(held(acted_out='not held')), 'so it is held'),
   'pictures attached that nobody compared': caught(order(OK, look=False), 'was not compared'), 'the old drawing with the empty grip as a model': caught(order(ref(OLD), **{OLD: 'different'}), 'SHOWS ANOTHER HOLD'),
   'a set with a known fault, not checked': caught(order(OK, sets=FAULT), 'not checked for it yet'), 'a drawing known to have the fault': caught(order(ref(OLD), sets={'vega-run': dict(FAULT['vega-run'], found={OLD: {'grade': 'bad', 'seen': 'the grip is empty here'}})}), 'has the fault itself'),
+  'nobody measured where the cannon points': caught(order(OK, {k: v for k, v in HOLD.items() if k != 'aim'}), 'WHERE DOES IT POINT'), 'the cannon that points at the sea': caught(order(OK, dict(HOLD, aim=dict(HOLD['aim'], off=40))), 'degrees past the enemies'),
+  'never seen in motion': caught(order(OK, dict(HOLD, aim=dict(HOLD['aim'], in_motion=''))), 'never seen in motion'),
   'no word about the set': caught(order(with_(set_name='')), 'no "set_name"')}
 go = order(OK); tests['THE HONEST ORDER GOES THROUGH'] = go[0] == 0 and 'ready' in go[1]
 # the approved view shows another hold: it is refused, its part without arms and weapon goes along, but only if a stranger really said so
@@ -42,10 +44,11 @@ r = with_cut('different'); tests['THE CUT WITHOUT ARMS GOES THROUGH'] = r[0] == 
 open(T + '/art/3d.jpg', 'w').write('changed'); tests['a model changed after the look'] = caught(run('ticket', 'x'), 'was not compared'); open(T + '/art/3d.jpg', 'w').write('art/3d.jpg')
 # the review of the finished picture
 n = len(json.load(open(C + 'passports.json'))['vega']['items']); fine = lambda s: {'grade': 'ok', 'seen': 'this is what I see, point ' + s}
-ANSWER = {'part1': ['what my eyes say, number %d' % i for i in range(6)], 'holds': [fine('hold')], 'who': {'vega': [fine('v%d' % i) for i in range(n)]}, 'set': fine('set'), 'hands': {'shoulder': {k: fine(k) for k in ('weight', 'right_hand', 'left_hand', 'both_arms')}}}
+ANSWER = {'part1': ['what my eyes say, number %d' % i for i in range(6)], 'holds': [fine('hold')], 'who': {'vega': [fine('v%d' % i) for i in range(n)]}, 'set': fine('set'), 'hands': {'shoulder': {k: fine(k) for k in ('weight', 'right_hand', 'left_hand', 'both_arms', 'aim')}}}
 def review(a): order(OK); put('a.json', a); return run('pass', T + '/new.jpg', 'x', C + 'a.json')
 empty = copy.deepcopy(ANSWER); empty['hands']['shoulder']['right_hand'] = {'grade': 'fatal', 'seen': 'the grip hangs in the air, no hand on it'}; silent = copy.deepcopy(ANSWER); del silent['hands']
 tests['a reviewer who sees the empty grip'] = caught(review(empty), 'no hand on it'); tests['and the whole set is closed by that'] = json.load(open(C + 'sets.json'))['vega-run'].get('check') == [OLD] and caught(run('ticket', 'x'), 'not checked for it yet')
+side = copy.deepcopy(ANSWER); side['hands']['shoulder']['aim'] = {'grade': 'visible', 'seen': 'the barrel points at the sea, the shots fly up the road'}; tests['a reviewer who sees it point sideways'] = caught(review(side), 'points at the sea'); put('sets.json', SETS)
 tests['a review that says nothing about the hands'] = caught(review(silent), 'not really answered'); r = review(ANSWER); tests['THE HONEST REVIEW GOES THROUGH'] = r[0] == 0 and 'stamped' in r[1]
 # the video
 os.makedirs(C + 'causes'); put('causes/v.json', {k: 'a full and honest sentence about this fault' for k in ('saw', 'real', 'why', 'objects', 'plan')}); open(T + '/v.mp4', 'w').write('v')

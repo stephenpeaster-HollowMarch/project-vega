@@ -9,6 +9,24 @@
   "points": "where she faces, a little up",
   "picture": "art/characters/vega/hold/shoulder-3d.jpg",
   "built_with": "tools/art/hold/pose.gd",
-  "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this (Recommended)\""
+  "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this (Recommended)\"",
+  "retired": "January 2, 12:30 AM: the hands stay, the direction was wrong (along the way she runs). Use vega-shoulder-battle"
+ },
+ "vega-shoulder-battle": {
+  "who": "vega",
+  "thing": "cannon",
+  "moment": "battle: she runs right, she runs left, she stands; always seen from behind, the legs go sideways, the upper body is turned to the enemies",
+  "weight": "the open stock lies on top of her right shoulder, close to the neck, her head beside the cannon; the left hand carries the heavy front",
+  "right_hand": "closed round the pistol grip, palm on its right side, whole straight index finger lying on the outside of the trigger guard, elbow low, wrist only slightly bent",
+  "left_hand": "palm up under the barrel where the thick drum begins, four fingers up on its right side, thumb on its left side",
+  "points": "straight up the road at the enemies, a little up; on her right shoulder in both directions, it never changes sides",
+  "picture": "art/characters/vega/hold/downrange-3d.jpg",
+  "built_with": "tools/art/hold/pose.gd",
+  "his_yes": "January 2, about 12:55 AM, pop-up: \"A, straight at them (Recommended)\"; the hands: January 1, 11:39 PM \"Yes, like this (Recommended)\"",
+  "aim": {
+   "at": "straight up the road, away from us, where the enemies come from",
+   "off": 0,
+   "in_motion": "January 2, about 12:55 AM, film of the 3D doll on the real bridge, his pick \"A, straight at them (Recommended)\""
+  }
  }
 }

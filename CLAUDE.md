@@ -47,6 +47,9 @@ hands, on her right shoulder", but the drawing attached to it as a model showed 
    and he approves that hold. It stands in `art/checks/holds.json`; every order names it (`"acted_out"`).
 2. **References must match the plan.** A fresh reviewer compares EVERY picture attached to the order with the planned hold (`check.py refs`). One that shows another hold is not used, even if it is our own finished drawing.
 3. **Always the whole figure.** Every check begins with who holds what and whether both arms are there, whatever part was changed.
+3b. **Where it POINTS is measured** (Stephen, January 2, 12:30 AM: "Remember, it needs to look like the gun is pointing downrange towards the approaching enemies." and about Nyx "Her weapon looks like it's pointing off
+   to the right the entire time, even when she's facing forward."). In battle barrel, shots and enemies lie on one line, standing, running and turning, measured with the game's camera and seen in motion as a 3D doll on
+   the real bridge BEFORE a drawing is ordered (`aim` in holds.json, the lock refuses without it). He picked "A, straight at them".
 4. **One mistake means checking the whole set.** `check.py fault <set> "<what>"` closes the set (`art/checks/sets.json`) until every picture made the same way was checked for it (`check.py set`).
 
 ## Honest tests, and what was NOT checked (Stephen's pick, January 1, 12:21 PM, from his playbook)

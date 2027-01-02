@@ -39,10 +39,11 @@ ASK = ['COUNT. Heads, arms, legs, hands, horns, cannons, swords, shields. Write 
        'POINT. Which way does each weapon point: up, down, left of the picture, right of the picture, at us, away from us?',
        'LAYERS. Name what lies directly in front of each held thing, and what is directly behind its middle.',
        'STRANGE. Name the three strangest things in this picture. There are always three.']
-WHOLE = 'HOLD FIRST, WHOLE FIGURE ALWAYS. Whatever was changed in this picture, begin with this, for every figure that holds or carries something: what carries the weight? What does the right hand do, what does the left hand do (on the grip, on the trigger, under the barrel, or nothing)? Are BOTH arms there, or what hides them? Would it fall down if this were real?'
+WHOLE = 'HOLD FIRST, WHOLE FIGURE ALWAYS. Whatever was changed in this picture, begin with this, for every figure that holds or carries something: what carries the weight? What does the right hand do, what does the left hand do (on the grip, on the trigger, under the barrel, or nothing)? Are BOTH arms there, or what hides them? Would it fall down if this were real? And WHERE DOES THE BARREL POINT: lengthen it with a ruler. In battle the enemies come down the road from the top of the picture, the barrel must point up the road at them, never to the side of it, and shots leave at its open end.'
 def book(n): return load(n) if os.path.exists(at(n)) else {}
 def keep(n, d): json.dump(d, open(at(n), 'w'), indent=1)
-def plan_text(n, p): return ' HOLD "%s". The weight: %s. Right hand: %s. Left hand: %s. It points: %s. Its picture: %s' % (n, p['weight'], p['right_hand'], p['left_hand'], p['points'], p['picture'])
+def plan_text(n, p): return ' HOLD "%s". The weight: %s. Right hand: %s. Left hand: %s. It points: %s. Its picture: %s' % (n, p['weight'], p['right_hand'], p['left_hand'], p['points'] + (', AIM: ' + p['aim']['at'] if p.get('aim') else ''), p['picture'])
+def hand_points(p): return ('weight', 'right_hand', 'left_hand', 'both_arms') + (('aim',) if p.get('aim') else ())
 def open_set(n, what):
     import re
     d = book('sets.json'); q = d.get(n) or sys.exit('refused: no set "%s" in sets.json' % n); every = [os.path.relpath(os.path.join(r, f), ROOT) for r, _, l in os.walk(os.path.join(ROOT, 'art')) for f in l]
@@ -146,7 +147,7 @@ Does what you SEE solve that cause, so that things touch and answer each other a
         print('\nPART 2. This is what it must show. The moment: %s.' % t['scene'])
         for h in t['holds']: print(' HOLD: the %(thing)s is carried by %(carried_by)s, touched by %(touches)s, points %(points)s. In front of it: %(in_front)s. Behind its middle: %(behind)s.' % h)
         for h in t['holds']:
-            if h.get('acted_out') in plans: print(plan_text(h['acted_out'], plans[h['acted_out']]) + '\n   Answer it in "hands": {"%s": {"weight": {"grade": "", "seen": ""}, "right_hand": {..}, "left_hand": {..}, "both_arms": {..}}}' % h['acted_out'])
+            if h.get('acted_out') in plans: print(plan_text(h['acted_out'], plans[h['acted_out']]) + '\n   Answer it in "hands": {"%s": {"weight": {"grade": "", "seen": ""}, "right_hand": {..}, "left_hand": {..}, "both_arms": {..}%s}}' % (h['acted_out'], ', "aim": {..}' if plans[h['acted_out']].get('aim') else ''))
         for n in names(t):
             print(' %s:' % n)
             for i, x in enumerate(people[n]['items'], 1): print('  %d. %s' % (i, x))
@@ -159,7 +160,7 @@ Does what you SEE solve that cause, so that things touch and answer each other a
         todo = [('holds', r.get('holds') or [], len(t['holds']))] + [(n, r['who'][n], len(people[n]['items'])) for n in names(t)] + [('set', [r.get('set') or {}], 1)]
         for h in t['holds']:
             if h.get('acted_out') == 'not held': continue
-            x = (r.get('hands') or {}).get(h.get('acted_out')) or {}; todo.append(('hands, ' + str(h.get('acted_out')), [x.get(k) or {} for k in ('weight', 'right_hand', 'left_hand', 'both_arms')], 4))
+            x = (r.get('hands') or {}).get(h.get('acted_out')) or {}; todo.append(('hands, ' + str(h.get('acted_out')), [x.get(k) or {} for k in hand_points(book('holds.json').get(h.get('acted_out')) or {})], len(hand_points(book('holds.json').get(h.get('acted_out')) or {}))))
         for n, pts, want in todo:
             if len(pts) != want: sys.exit('refused: %s has %d points, the review %d' % (n, want, len(pts)))
             for i, p in enumerate(pts, 1):

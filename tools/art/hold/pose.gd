@@ -9,9 +9,48 @@ var owner_of:PackedStringArray=[]; var rest_hand:={}; var gun_points:PackedVecto
 var O:={"lean":-.10,"twist":.80,"rise":.05,"rx":.0,"over":.8,"rz":.095,"at":.44,"size":.48,"left":-.20,"head":.8,"tilt":.34,"out":1.6,"back":-1.0,"dip":-.30,"press":.003,"lx":-.02,"wrap":.8,"ky":-.020,
  "yaw":0.0,"view":.65,"pitch":.16} # yaw: how far the cannon is turned from the way she runs to her left, where the enemies come from (Stephen, January 2: "pointing downrange"). view: PI/2 is from behind
 var told:={}
+var hip:bool=OS.get_environment("WHO")=="nyx" # Nyx carries hers at the hip
 func _init(): call_deferred("run")
 func glb(f):
  var d:=GLTFDocument.new(); var s:=GLTFState.new(); d.append_from_file("res://"+f,s); return d.generate_scene(s)
+func turned(c): # her cannon file looks to +x, here every barrel looks to -z
+ var q:=Basis(Vector3.UP,PI*.5)
+ for n in c.find_children("*","MeshInstance3D"):
+  var m:=ArrayMesh.new()
+  for k in n.mesh.get_surface_count():
+   var a:Array=n.mesh.surface_get_arrays(k); var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX]; var w:PackedVector3Array=a[Mesh.ARRAY_NORMAL]
+   for i in v.size(): v[i]=q*(n.transform*v[i]); w[i]=q*w[i]; gun_points.append(v[i])
+   a[Mesh.ARRAY_VERTEX]=v; a[Mesh.ARRAY_NORMAL]=w; a[Mesh.ARRAY_TANGENT]=null; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a); m.surface_set_material(k,n.mesh.surface_get_material(k))
+  n.mesh=m; n.transform=Transform3D.IDENTITY
+# The cannon hangs from two hands beside her right hip. Nothing lies on her, so nothing is pressed: measured are both wrists, both reaches and how near it comes to her body.
+func pose_hip(t:float):
+ var o:=O; anim.play(o.get("motion","run")); anim.seek(t,true); anim.pause()
+ var fwd:=Vector3.RIGHT; var up:=Vector3.UP; var right:=Vector3.BACK
+ for b in ["Spine","Spine1","Spine2"]: turn(b,right,-o.lean/3.0); turn(b,up,-(o.twist-o.yaw)/3.0)
+ turn("Neck",up,o.twist*o.head); turn("Neck",right,o.lean*.5+.10)
+ var way:=Basis(up,o.yaw); var dir:=(way*(Basis(right,o.rise)*fwd)).normalized(); var b:=Basis(); b.z=-dir; b.y=(up-dir*up.dot(dir)).normalized(); b.x=b.y.cross(b.z).normalized()
+ var hips:Vector3=g("Hips").origin; gun.transform=Transform3D(b*o.size,hips+way*fwd*float(o.get("hx",.10))+way*right*float(o.get("hz",.17))+up*float(o.get("hy",.03)))
+ # right hand round the slanted grip behind, palm on its right side, index finger at the trigger before it; left hand from above over the crossbar
+ var rod:Vector3=(gun.basis*Vector3(0,.143,-.076)).normalized(); var fr:Vector3=(dir-rod*dir.dot(rod)).normalized(); var kn:Vector3=gun.transform*Vector3(.030,.135,.400)
+ arm("Right",kn-fr*.046+b.x*.006,way*Vector3(o.back,-1,o.out)); hand("Right",fr,-b.x)
+ var fl:Vector3=(dir*cos(o.get("over_bar",.5))-b.y*sin(o.get("over_bar",.5))).normalized(); var bar:Vector3=gun.transform*Vector3(o.get("bar",-.01),.222,.003)
+ arm("Left",bar-fl*.044+b.y*.018,way*Vector3(.2,-.6,-1)); hand("Left",fl,(-b.y-fl*(-b.y).dot(fl)).normalized())
+ var arrays:Array=bake(); var P:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+ for side in ["Right","Left"]:
+  var h:Transform3D=g(side+"Hand"); var f:Basis=h.basis.orthonormalized()*(rest_hand[side].basis as Basis).orthonormalized().inverse()*(rest_hand[side].from as Basis); var r:=.019; var u0:=.040
+  for i in P.size():
+   if owner_of[i]!=side+"Hand": continue
+   var v:=P[i]-h.origin; var u:=v.dot(f.x); var p:=v.dot(f.y); var th:=v.dot(f.z)
+   if side=="Right" and u>u0-.006 and th>.0085 and th<=.026: continue
+   if u<=u0 or th>.026: continue
+   var a:=minf((u-u0)/r,3.4); P[i]=h.origin+f.x*(u0+(r-p)*sin(a))+f.y*(r-(r-p)*cos(a))+f.z*th
+ var inv:Transform3D=gun.transform.affine_inverse(); var into:=0
+ for i in range(0,P.size(),3):
+  if owner_of[i] in ["Hips","RightUpLeg","Spine","Spine1"]:
+   var q:Vector3=inv*P[i]
+   if absf(q.x)<.075 and absf(q.y)<.10 and absf(q.z)<.42: into+=1
+ told["body inside the cannon"]=into
+ arrays[Mesh.ARRAY_VERTEX]=P; var m:=ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays); m.surface_set_material(0,skin.mesh.surface_get_material(0)); solid.mesh=m; skin.visible=false
 func strip(c): # the sheet's cannon has no curved magazine
  for n in c.find_children("*","MeshInstance3D"):
   var m:=ArrayMesh.new()
@@ -58,6 +97,7 @@ func bake()->Array: # her skin where the joints are NOW, worked out here: the en
   v2[i]=p/sum; n2[i]=n.normalized()
  out[Mesh.ARRAY_VERTEX]=v2; out[Mesh.ARRAY_NORMAL]=n2; out[Mesh.ARRAY_BONES]=null; out[Mesh.ARRAY_WEIGHTS]=null; return out
 func pose(t:float):
+ if hip: pose_hip(t); return
  var o:=O; anim.play("run"); anim.seek(t,true); anim.pause()
  var fwd:=Vector3.RIGHT; var up:=Vector3.UP; var right:=Vector3.BACK
  for b in ["Spine","Spine1","Spine2"]: turn(b,right,-o.lean/3.0); turn(b,up,-(o.twist-o.yaw)/3.0)
@@ -98,7 +138,7 @@ func run():
  var e:=WorldEnvironment.new(); e.environment=Environment.new(); e.environment.background_mode=Environment.BG_COLOR; e.environment.background_color=Color(.0,.7,.16); e.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; e.environment.ambient_light_color=Color.WHITE; e.environment.ambient_light_energy=.8; w.add_child(e)
  var l:=DirectionalLight3D.new(); l.rotation=Vector3(-.8,.5,0); l.light_energy=.6; w.add_child(l)
  var cam:=Camera3D.new(); cam.projection=Camera3D.PROJECTION_ORTHOGONAL; w.add_child(cam)
- who=glb("vega.glb"); w.add_child(who); sk=who.find_children("*","Skeleton3D")[0]; anim=who.find_children("*","AnimationPlayer")[0]; skin=who.find_children("*","MeshInstance3D")[0]
+ who=glb("nyx.glb" if hip else "vega.glb"); w.add_child(who); sk=who.find_children("*","Skeleton3D")[0]; anim=who.find_children("*","AnimationPlayer")[0]; skin=who.find_children("*","MeshInstance3D")[0]
  var a:Array=skin.mesh.surface_get_arrays(0); var B:PackedInt32Array=a[Mesh.ARRAY_BONES]; var We:PackedFloat32Array=a[Mesh.ARRAY_WEIGHTS]
  raw=a; joints=B; pull=We
  for i in (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
@@ -108,7 +148,7 @@ func run():
  for side in ["Right","Left"]: # how the hands look at rest: fingers down along the hand, palm to the thigh
   var h:Transform3D=sk.get_bone_global_rest(bone(side+"Hand")); var s:=1.0 if side=="Right" else -1.0
   rest_hand[side]={"basis":h.basis.orthonormalized(),"from":frame(Vector3(.011,-.047,.017*s),Vector3(0,0,-s),side)}
- gun=glb("cannon.glb"); strip(gun); sk.add_child(gun); solid=MeshInstance3D.new(); sk.add_child(solid)
+ gun=glb("ncannon.glb" if hip else "cannon.glb"); (turned if hip else strip).call(gun); sk.add_child(gun); solid=MeshInstance3D.new(); sk.add_child(solid)
  if OS.get_environment("GREY")!="": # the pose alone: no colour that an artist could copy
   for m in [skin.mesh.surface_get_material(0)]+gun.find_children("*","MeshInstance3D").map(func(n): return n.mesh.surface_get_material(0)):
    var im:Image=(m as BaseMaterial3D).albedo_texture.get_image(); if im.is_compressed(): im.decompress()

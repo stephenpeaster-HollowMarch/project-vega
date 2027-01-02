@@ -46,6 +46,12 @@ def hold_faults(t):
         bad += ['the hold "%s" does not say: %s' % (n, k) for k in ('weight', 'right_hand', 'left_hand', 'points') if len(str(p.get(k, ''))) < 12]
         if not p.get('picture') or not os.path.exists(os.path.join(ROOT, p['picture'])): bad.append('the hold "%s" has no picture of the 3D figure' % n)
         if len(str(p.get('his_yes', ''))) < 10: bad.append('Stephen has not approved the hold "%s"' % n)
+        # Stephen, January 2: "it needs to look like the gun is pointing downrange towards the approaching enemies". The hands were measured, the direction never was.
+        if 'battle' in str(t.get('scene', '')):
+            a = p.get('aim') or {}; off = a.get('off')
+            if len(str(a.get('at', ''))) < 12 or not isinstance(off, (int, float)): bad.append('WHERE DOES IT POINT? The hold "%s" has no direction measured with the camera of the game ("aim": at, off in degrees, in_motion)' % n)
+            elif abs(off) > 12: bad.append('the hold "%s" points %s degrees past the enemies' % (n, off))
+            elif len(str(a.get('in_motion', ''))) < 12: bad.append('the hold "%s" was never seen in motion on the real bridge' % n)
         for r in refs:
             g = (seen.get(key_of(r.get('file', ''))) or {}).get(n) or {}
             if g.get('grade') not in ('same', 'none') or len(str(g.get('seen', ''))) < 15: bad.append('%s %s' % (r.get('file'), 'SHOWS ANOTHER HOLD than "%s": %s' % (n, g.get('seen')) if g.get('grade') == 'different' else 'was not compared with the hold "%s" (check.py refs)' % n))
