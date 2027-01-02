@@ -204,8 +204,8 @@ func roll(at:Vector3,turned:float,gap:float,half_gap:float,lift:float,view:Camer
   if lens.basis.x==Vector3.RIGHT:
    center=lens.origin.x
    var depth:=lens.basis.z.dot(lens.origin-rolled)
-   # Enclose both rim and bolt heads at every spin, with extra edge margin.
-   reach=maxf(0,depth+RADIUS+.75)*tan(deg_to_rad(view.fov)*.5)+SLICE*.5+.08
+   # Enclose both rim and bolt heads at every spin, with one spare section per edge.
+   reach=maxf(0,depth+RADIUS+.75)*tan(deg_to_rad(view.fov)*.5)+SLICE*1.5+.08
  var spin_x:=Basis(Vector3.RIGHT,turned)
  var drawn:=0
  var used:=0
