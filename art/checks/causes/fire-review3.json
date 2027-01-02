@@ -1,0 +1,118 @@
+{
+ "pictures": 180,
+ "holds": {
+  "grade": "ok",
+  "seen": "Only the heroine holds something: one big cannon, on or against her right shoulder. 70 to 108 (seen from behind): right arm bent under the cannon, hand at its underside; the left sleeve is there, the left forearm is hidden in front of her body. 109 to 154 (running, cannon to the right): one arm reaches forward under the barrel, hand on the front grip; the other arm is hidden behind cannon and body. 155 to 179 (cannon to the left): gloved left hand under the barrel, right sleeve visible, right hand hidden by cannon and head. 180 to 249 as at the start. The shoulder carries the weight, it would not fall. The same poses are on the TODAY side."
+ },
+ "limbs": "Heroine: 1 head, 2 legs, 2 boots, 1 cannon in every picture 70 to 249, arms as under holds. No limb missing or doubled. The vault's soldiers (135 to 165) and the pod's soldiers (182 to 190) overlap so closely that single limbs cannot be counted; same on TODAY.",
+ "edges": "Jet: clean at the cannon, but its far end is a blunt, torn-off edge as soon as no white star covers it (136 to 158, 188 to 191). Side flames: almost level lower edge (72 to 128, 196 to 248), scalloped orange seam along the lower edge of the flame arch (184 to 186), wavy seam line inside the left burst (137 to 141). The vault and pod outlines are whole.",
+ "motion": "128 to 129: side flames shrink at once and the heat tint on the vault is gone; 131 to 134 they swell into a star burst; 143 to 144 the burst collapses to two small clumps. 154 to 155: cannon and jet change from her right to her left in one picture, then the jet sweeps from upper right (155) to straight up (159) to upper left (162). 158 to 159: a round fire cloud sits on the jet's end from one picture to the next. 183 to 184: a flame arch about as wide as the pod is suddenly there. 189 to 190: the flame clump on the pod is suddenly gone. 187 to 190: the jet turns from the near pod to the far one.",
+ "covered": "The place where jet and thing touch is under a white star burst of bullet hits in nearly all pictures 70 to 128 and 193 to 248, so the breaking of the jet on the front is hardly ever seen. The star is also on TODAY. DANGER lies over the upper half of the vault from 120 on, thrown soldiers over the root of the jet 126 to 141, her head over the middle of the jet 180 to 186. The letters and the thrown soldiers are also on TODAY.",
+ "strange": [
+  "174 to 186: the flame lies backwards on top of her own cannon and ends at her hair, as if gun and head were burning.",
+  "150 to 165: two bunches of fire hang in the air where the vault was, one of them sits like a burning hat on a blue soldier of her own squad, and nobody reacts.",
+  "129: a vault that has been under fire for two seconds opens spotless and golden, without soot or glow."
+ ],
+ "faults": [
+  {
+   "pictures": "173 to 186",
+   "what": "The jet leaves the cannon backwards. The pod stands beside or behind the muzzle, so the jet turns round by about 180 degrees: 173 to 179 it lies on top of the cannon from the muzzle on the left back to her hair, 180 to 186 it runs from the muzzle on the right behind her head to the left and shows as a yellow patch beside her hair. In front of the muzzle there is no jet. It looks as if cannon and hair were on fire. On TODAY the jet goes forward correctly in these pictures (but through the pod until about 179), so this is new. The worst fault of the film.",
+   "grade": "visible",
+   "today_too": false
+  },
+  {
+   "pictures": "144 to 165",
+   "what": "Flames float free. The two clumps left and right of the vault stay at shoulder height while the vault dissolves (150 to 154) and hang there for about ten more pictures after it is gone. The left one sits on the head and shoulder of a blue soldier of her own squad (156 to 163). They touch nothing that could burn.",
+   "grade": "visible",
+   "today_too": false
+  },
+  {
+   "pictures": "184 to 196",
+   "what": "The pod that passes her goes on burning in the air. In 184 a wide arch of flames is suddenly there across the front of the pod, not there in 183, with a level lower edge and a hole under it. 188 to 189 single clumps hang over the half transparent pod, the one on the pod is gone from 189 to 190. The clump at the left railing burns alone over the edge of the bridge until 196.",
+   "grade": "visible",
+   "today_too": false
+  },
+  {
+   "pictures": "136 to 154",
+   "what": "The jet ends in the air as a short stump with a blunt, torn-off end. The vault is open, the white star is gone, and nothing is seen that stops the jet: no splash, no fire in the opening. The side bursts are not connected with it.",
+   "grade": "visible",
+   "today_too": false
+  },
+  {
+   "pictures": "139 to 156",
+   "what": "Her own soldiers walk out of the vault straight through the jet and its end is painted over them (139 to 154), 155 to 156 the jet sweeps across the squad. They do not burn, duck or turn dark. Fire that now stops at metal ignores people. On TODAY the road fire also lies over them.",
+   "grade": "visible",
+   "today_too": true
+  },
+  {
+   "pictures": "154 to 159",
+   "what": "The jet jumps. In one picture it changes from her right side to her left, and in 155 to 157 it leaves the cannon to the upper right although the cannon points left, then it sweeps round. The change of pose and a jet that goes against the cannon are also on TODAY (there 157 to 166 backwards behind her head).",
+   "grade": "visible",
+   "today_too": true
+  },
+  {
+   "pictures": "70 to 143 and 194 to 248",
+   "what": "The fire round the thing looks like separate stickers: two nearly mirrored bushes of flame left and right behind the thing, with another drawing, colour and outline than the smooth yellow jet, and no flame across the front that joins them to the place that is hit. 131 to 143 they change into a flat star burst, cut along the sides of the vault.",
+   "grade": "visible",
+   "today_too": false
+  },
+  {
+   "pictures": "70 to 248",
+   "what": "What is torn off hardly flies on. Behind the vault and the pods only a few tiny red flakes are seen (for example 88, 92, 116), no tongues that fly on in the direction of the jet and burn out. At normal size the jet simply ends at the thing.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "129 to 154",
+   "what": "Heat and soot vanish in one picture. Up to 128 the closed vault is tinted and has reddish and dark patches; from 129 on the measured places on the opened vault are the same as on TODAY, pixel for pixel. It does not cool down, it is replaced by a clean one. The white flash at 129 softens the change.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "104 to 128 and 200 to 248",
+   "what": "The heat on the window and on the glass looks like red-brown stains or like fire inside with the prisoner, not like hot metal or soot outside. The white rim of the pod stays clean, the gold lid of the vault only turns a little more yellow.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "196 to 248",
+   "what": "The left bush of flames stands beyond the railing over the open sea, with a level lower edge and nothing under it.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "188 to 193",
+   "what": "The jet already shoots at the next pod while the near one is still visible as glass. It passes close beside it, in 188 and 189 its tip lies over the right edge of the lid. It does not go through the middle.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "159 to 164",
+   "what": "A round, rolling fire cloud sits on the end of the jet from one picture to the next and is gone again by 165. It is drawn in another way than the torn end before and after it. The same cloud is on the TODAY jet.",
+   "grade": "small",
+   "today_too": true
+  },
+  {
+   "pictures": "70 to 170",
+   "what": "Raiders burn without being touched by fire: the front row far away burns all the time while the jet is on the vault, and 162 to 170 the whole crowd in the middle catches fire while the jet points to the left. The same raiders burn on TODAY, but there a wall of fire stands on the road near them; now nothing explains it.",
+   "grade": "visible",
+   "today_too": true
+  },
+  {
+   "pictures": "70 to 249",
+   "what": "No fire on the road is seen in any picture of the NEW side, so the promised catching and dying down of the road fire is not shown in this film.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "70 to 104",
+   "what": "The jet covers the middle of the vault's life bar, on TODAY the bar is free. Apart from that, power-ups, enemies and numbers are much easier to see than on TODAY, where a wall of fire covers a third of the road.",
+   "grade": "small",
+   "today_too": false
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The cause is solved for the main case: 70 to 128 and 194 to 248 she aims at the thing, the jet reaches it, ends on its front and does not come out behind it. I found no picture in which the jet goes through a closed, open or dissolving vault, and it waits until the vault is gone (154). It does not avoid the things. It is not yet natural throughout: when a pod is level with her the jet runs backwards over cannon and hair (173 to 186), flames stay in the air without their thing (144 to 165, 184 to 196), the jet ends as a bare stump at the open vault (136 to 154), the heat is gone in one picture (129), and hardly anything flies on behind the thing. The contact itself is mostly under the white star of the bullet hits. The first two should be mended before the owner sees it."
+ }
+}

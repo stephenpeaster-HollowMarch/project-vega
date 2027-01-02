@@ -6,7 +6,8 @@ const S="/tmp/claude-0/s/083671405296/scratchpad/shots/"
 const TORSO:=["RightShoulder","RightArm"]
 var sk:Skeleton3D; var gun:Node3D; var who:Node3D; var anim:AnimationPlayer; var skin:MeshInstance3D; var solid:MeshInstance3D
 var owner_of:PackedStringArray=[]; var rest_hand:={}; var gun_points:PackedVector3Array; var half:={}; var under:={}; var top_of:={}; var base_pose:Array=[]
-var O:={"lean":-.10,"twist":.80,"rise":.05,"rx":.0,"over":.8,"rz":.095,"at":.44,"size":.48,"left":-.20,"head":.8,"tilt":.34,"out":1.6,"back":-1.0,"dip":-.30,"press":.003,"lx":-.02,"wrap":.8,"ky":-.020}
+var O:={"lean":-.10,"twist":.80,"rise":.05,"rx":.0,"over":.8,"rz":.095,"at":.44,"size":.48,"left":-.20,"head":.8,"tilt":.34,"out":1.6,"back":-1.0,"dip":-.30,"press":.003,"lx":-.02,"wrap":.8,"ky":-.020,
+ "yaw":0.0,"view":.65,"pitch":.16} # yaw: how far the cannon is turned from the way she runs to her left, where the enemies come from (Stephen, January 2: "pointing downrange"). view: PI/2 is from behind
 var told:={}
 func _init(): call_deferred("run")
 func glb(f):
@@ -59,15 +60,15 @@ func bake()->Array: # her skin where the joints are NOW, worked out here: the en
 func pose(t:float):
  var o:=O; anim.play("run"); anim.seek(t,true); anim.pause()
  var fwd:=Vector3.RIGHT; var up:=Vector3.UP; var right:=Vector3.BACK
- for b in ["Spine","Spine1","Spine2"]: turn(b,right,-o.lean/3.0); turn(b,up,-o.twist/3.0)
+ for b in ["Spine","Spine1","Spine2"]: turn(b,right,-o.lean/3.0); turn(b,up,-(o.twist-o.yaw)/3.0)
  turn("Neck",up,o.twist*o.head); turn("Neck",right,o.lean*.5+.10); turn("Neck",fwd,-o.tilt)
- var dir:=(Basis(right,o.rise)*fwd).normalized(); var b:=Basis(); b.z=-dir; b.y=(up-dir*up.dot(dir)).normalized(); b.x=b.y.cross(b.z).normalized() # b.x: her right
- var place:Vector3=Vector3(g("Neck").origin.lerp(g("RightArm").origin,o.over).x+o.rx,g("Neck").origin.y+.05,g("Neck").origin.z+o.rz); var arrays:Array
+ var way:=Basis(up,o.yaw); var dir:=(way*(Basis(right,o.rise)*fwd)).normalized(); var b:=Basis(); b.z=-dir; b.y=(up-dir*up.dot(dir)).normalized(); b.x=b.y.cross(b.z).normalized() # b.x: her right
+ var neck:Vector3=g("Neck").origin; var ahead:Vector3=way*fwd; var place:Vector3=neck+ahead*((neck.lerp(g("RightArm").origin,o.over)-neck).dot(ahead)+o.rx)+way*right*o.rz+up*.05; var arrays:Array
  for round_ in 4:
   gun.transform=Transform3D(b*o.size,Vector3.ZERO); gun.position=place-gun.basis*Vector3(0,-.017,o.at)
   # right hand: knuckles at the front edge of the grip, palm on its right side. left hand: palm up under the barrel
-  var fr:Vector3=(dir*cos(o.dip)-b.y*sin(o.dip)).normalized(); var kn:Vector3=gun.transform*Vector3(.036,o.ky,.212); arm("Right",kn-fr*.046+b.x*.006,Vector3(o.back,-1,o.out)); hand("Right",fr,-b.x)
-  var fl:Vector3=(b.x*sin(o.wrap)+dir*cos(o.wrap)).normalized(); var pl:Vector3=gun.transform*Vector3(o.lx,-.006,o.left); arm("Left",pl-fl*.036-b.y*.016,Vector3(.0,-1,-.5)); hand("Left",fl,b.y)
+  var fr:Vector3=(dir*cos(o.dip)-b.y*sin(o.dip)).normalized(); var kn:Vector3=gun.transform*Vector3(.036,o.ky,.212); arm("Right",kn-fr*.046+b.x*.006,way*Vector3(o.back,-1,o.out)); hand("Right",fr,-b.x)
+  var fl:Vector3=(b.x*sin(o.wrap)+dir*cos(o.wrap)).normalized(); var pl:Vector3=gun.transform*Vector3(o.lx,-.006,o.left); arm("Left",pl-fl*.036-b.y*.016,way*Vector3(.0,-1,-.5)); hand("Left",fl,b.y)
   arrays=bake(); var P:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]; var inv:Transform3D=gun.transform.affine_inverse(); var high:=-9.0; var under_it:=0
   for i in P.size():
    if owner_of[i] in TORSO and arrays[Mesh.ARRAY_NORMAL][i].y>.35:
@@ -115,10 +116,11 @@ func run():
  var given:=OS.get_environment("O"); var more:Variant=JSON.parse_string(given) if given!="" else null
  if more is Dictionary: O.merge(more,true)
  var job:=OS.get_environment("JOB"); var long:float=anim.get_animation("run").length
+ if job=="stride": await stride(cam,long); quit(); return
  # yaw 0: from her right side (she runs to the right of the picture). PI/2: from behind. -PI/2: from the front. PI: from her left side
  var views:=[[.65,.16],[PI*.5,.14],[0.0,.0],[-PI*.5,.0]]; var times:=[float(OS.get_environment("AT"))*long]; var size:=.86; var shift:=.16; var cell:=Vector2i(800,590); var columns:=2
  if job=="hands": views=[[.35,-.1],[PI*.62,.25],[-PI*.35,.0],[PI,.0]]; size=.42; shift=.20
- if job=="guide": views=[[.65,.16]]; size=1.48; cell=Vector2i(1024,1024); columns=1
+ if job=="guide": views=[[O.view,O.pitch]]; size=1.48; cell=Vector2i(1024,1024); columns=1
  if job=="run": views=[[.65,.16]]; times=[]; size=1.3; shift=-.02; cell=Vector2i(480,540); columns=5; for k in 10: times.append(long*k/10.0)
  var rows:=ceili(views.size()*times.size()/float(columns)); var sheet:=Image.create(cell.x*columns+6*(columns-1),cell.y*rows+6*(rows-1),false,Image.FORMAT_RGB8); sheet.fill(Color.WHITE); var n:=0
  for t in times:
@@ -130,3 +132,26 @@ func run():
    var im:=root.get_texture().get_image(); var wide:=mini(W,roundi(H*cell.x/float(cell.y))); im=im.get_region(Rect2i((W-wide)/2,0,wide,H)); im.resize(cell.x,cell.y,Image.INTERPOLATE_LANCZOS); im.convert(Image.FORMAT_RGB8)
    sheet.blit_rect(im,Rect2i(Vector2i.ZERO,cell),Vector2i(n%columns*(cell.x+6),n/columns*(cell.y+6))); n+=1
  sheet.save_png(S+"hold_%s.png"%job); print("done"); quit()
+# The whole running step as sheets for the real bridge: right and left, the cannon stays on her right shoulder and points to where the enemies come from.
+# Each picture with the road under her, her head, the open end of the barrel, so that the game can lay it down like a finished drawing.
+const STEPS_:=16
+func stride(cam:Camera3D,long:float):
+ var out:=OS.get_environment("OUT"); var told_all:={}; var own:=O.duplicate(); var side:float=own.view; var bias:float=own.get("bias",0.0)
+ cam.size=1.56
+ for way_ in ["right","left"]:
+  var right_:bool=way_=="right"; var v:float=side if right_ else PI-side
+  O=own.duplicate(); O.yaw=(PI/2-v)-bias # bias: how far to her right of straight ahead
+  O.twist=own.twist if right_ else own.get("twist_left",.25)
+  if not right_: O.lean=own.get("lean_left",own.lean)
+  var list:=[]
+  for k in STEPS_:
+   pose(long*fposmod(.2+k/float(STEPS_*2),1.0))
+   var hips:Vector3=sk.global_transform*g("Hips").origin
+   cam.transform=Transform3D(Basis(Vector3.UP,-v)*Basis(Vector3.RIGHT,-float(O.pitch)),Vector3.ZERO); cam.position=Vector3(hips.x,.62,hips.z)+cam.basis.z*5
+   for i in 3: await process_frame
+   var im:=root.get_texture().get_image().get_region(Rect2i(300,0,900,900)); im.save_png("%s/%s_%02d.png"%[out,way_,k])
+   var at:=func(p:Vector3)->Array: var q:=cam.unproject_position(p); return [q.x-300,q.y]
+   var end:Vector3=sk.global_transform*(gun.transform*Vector3(0,.03,-.52)); var head:Vector3=sk.global_transform*(g("Head").origin+Vector3(0,.12,0))
+   list.append({"floor":at.call(Vector3(hips.x,0,hips.z)),"head":at.call(head),"tip":at.call(end),"wrist":[told.get("Right wrist bent"),told.get("Left wrist bent")],"reach":[told.get("Right reach"),told.get("Left reach")],"rest":[told.get("shoulder under the stock"),told.get("gap under the stock")]})
+  told_all[way_]=list
+ var f:=FileAccess.open(out+"/told.json",FileAccess.WRITE); f.store_string(JSON.stringify(told_all)); f.close(); print("done")
