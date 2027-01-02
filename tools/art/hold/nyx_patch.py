@@ -44,25 +44,26 @@ func doll_aim(now:float):
  var calm:=false
  var other:bool=aim_to*hip_side<-22.0 if state=="idle" else aim_mid*hip_side<-9.0
  # The cannon goes across in front of her, and only when the next shot is not due before she is through.
- across=.20 if state=="idle" else .165 # heaved over her head, both hands on it; who runs has less time
- if other and now-hip_at>(.5 if state=="idle" else .3) and (since_shot>=.07 and since_shot<.325-across or since_shot>.45):
+ across=.30 # heaved over her head, both hands on it; who runs has less time
+ if other and now-hip_at>.7 and since_shot>=.06: # no shot of her own leaves while she lifts it: her soldiers go on firing
   hip_side=-hip_side
   hip_at=now
  if since_shot<.10: return # the shot is still leaving, nothing moves
- aim_now=move_toward(aim_now,aim_to,dt*300.0)
+ aim_now=move_toward(aim_now,aim_to,dt*240.0)
+func hands_change()->bool: return aim_at>=hip_at and aim_at-hip_at<across
 var held:=-1.0 # the direction of the drawing she runs with: it changes only when another one fits clearly better
 var across:=.17
 func doll_across(now:float,at:int,kick:float)->bool:
  if now-hip_at<0 or now-hip_at>=across: return false
- var step:=clampi(int((now-hip_at)/across*6.0),0,5)
+ var step:=clampi(int((now-hip_at)/across*9.0),0,8)
  # Until the middle she is still the one with the cannon on the old side, so her legs belong to that side as well.
- var side:=hip_side if step>2 else -hip_side
+ var side:=hip_side if step>4 else -hip_side
  var kind:="stand" if state=="idle" or at<0 else "run" if (side>0)!=state.begins_with("left") else "back"
  for m in doll.mid:
-  if m.kind==kind and int(m.n)==[0,1,2,2,1,0][step] and int(m.k)==maxi(at,0):
+  if m.kind==kind and int(m.n)==[0,0,1,2,2,2,1,0,0][step] and int(m.k)==maxi(at,0):
    doll_lay(m,side<0,kick)
    # It weighs something: she goes down a little as she takes it up and as she catches it.
-   paint.set_shader_parameter("sway",Vector2(0,[.955,.985,1.01,1.01,.98,.95][step]))
+   paint.set_shader_parameter("sway",Vector2(0,[.965,.945,.985,1.015,1.02,1.01,.975,.935,.965][step]))
    return true
  return false
 func doll_stand(now:float,kick:float)->bool:
@@ -104,3 +105,6 @@ patch(N+'/stage/film.gd',[('func nyx_on(now:float,kick:float)->bool:\n',code+'fu
 
 # One target for both: her cannon and her own bolt. Which of them die is not touched.
 patch(N+'/src/gunfire.gd',[("  var hit:=(0 if lead else serial)%mini(b.impact_count,Battle.MAX_TRACERS)\n","  var hit:=(0 if lead else serial)%mini(b.impact_count,Battle.MAX_TRACERS)\n  if lead and look_x<INF:\n   for k in mini(b.impact_count,Battle.MAX_TRACERS): if absf(Battle.enemy_x(b.impact_ids[k],true)-look_x)<absf(Battle.enemy_x(b.impact_ids[hit],true)-look_x): hit=k\n"),("func add(b,scene,muzzle:Vector3,delay:float,plasma:bool,lead:bool):\n","var look_x:=INF # the column she looks at\nfunc add(b,scene,muzzle:Vector3,delay:float,plasma:bool,lead:bool):\n")])
+
+# While she lifts it over no shot of her own is seen: the hook is there already, for Vega.
+patch(N+'/stage/bridge.gd',[("func holds_fire(pilot:int)->bool: return ","func holds_fire(pilot:int)->bool: return pilot==Battle.Hero.NYX and nyx_film!=null and nyx_film.hands_change() or ")])

@@ -35,6 +35,11 @@ func run():
  var struck:=0
  var wrapped:=0
  var hottest:=0.0
+ var seen:=0
+ var behind:="behind" in OS.get_cmdline_user_args()
+ var moved:=RegEx.create_from_string("to_eye \\* (0\\.\\d+);").search(FileAccess.get_file_as_string("res://stage/goods.gdshader"))
+ assert(moved!=null,"goods.gdshader does not say any more how far it moves the things toward the lens")
+ var nearer:=float(moved.get_string(1))
  for i in 420:
   b.health=5
   b.recruits=150
@@ -53,6 +58,18 @@ func run():
   var round_it:=0
   for lick in jet.licks: if absf(lick[1].x-jet.met[0].x)<jet.met[1]*2.4 and absf(lick[1].z-jet.met[0].z)<5.0: round_it+=1
   if round_it>=6: wrapped+=1
+  # A list is not a picture: what burns on its front must lie in front of where the shader draws it, or nobody sees it (January 2, hours of polishing flames that were hidden).
+  var foot:Vector3=jet.met[0]
+  var lens:Vector3=(s.cam.global_position-foot).normalized()
+  var drawn:Vector3=foot+lens*nearer*jet.met[2]/.9
+  var shift:=lens*3.2 if behind else Vector3.ZERO
+  var before:=0
+  for lick in jet.licks: if absf(lick[1].x-foot.x)<jet.met[1]*1.1 and (lick[1]-shift-drawn).dot(jet.LENS)>.05: before+=1
+  if before>=5 and (tip-shift-drawn).dot(jet.LENS)>-.05: seen+=1
+ if behind:
+  print("Planted fault found: struck %d, seen on its front %d"%[struck,seen] if struck>60 and seen<struck*.1 else "SCRIPT ERROR: the planted fault was NOT found, struck %d, seen %d"%[struck,seen])
+  quit(0 if struck>60 and seen<struck*.1 else 1)
+  return
  # Now they break open and the next ones come: never through a thing, closed or open, never a jump, never a fire on the road that is there or gone at once (a reviewer, January 1).
  var through:=0
  var leaps:=0
@@ -62,6 +79,10 @@ func run():
  var gone_at_once:=0
  var were:=0
  var cleared:=-20
+ var turned_at:=-30
+ var planted_sideways:=0
+ var planted_backwards:=0
+ var planted_leaps:=0
  var taken:=0 # how often it was planted: every single one must be found
  var opened:=0
  var last_tip:=Vector3.INF
@@ -81,8 +102,14 @@ func run():
   var ends:Vector3=ink.get_shader_parameter("tip")
   var mouth:Vector3=ink.get_shader_parameter("muzzle")
   if plant: ends+=(ends-mouth).normalized()*12.0 # a jet that does not stop
-  if plant and i%40==10: ends=mouth+Vector3(6,0,-2)
-  if plant and i%40==12: for one in jet.loose: one[5]=-one[5]
+  # Each planted one is counted, and every single one must be found (Kestrel, Relay 1405: a plant on a beat can fall on empty ground).
+  if plant and i%40==10:
+   ends=mouth+Vector3(6,0,-2)
+   planted_sideways+=1
+  if plant and i>=turned_at+40 and jet.loose.size()>=4:
+   turned_at=i
+   for one in jet.loose: one[5]=-one[5]
+   planted_backwards+=jet.loose.size()
   # Only when there is something to take away: on a fixed beat it fell into her pauses and planted nothing (January 2).
   if plant and i>=cleared+40 and were>=8 and jet.loose.size()>=8:
    jet.loose.clear()
@@ -91,7 +118,7 @@ func run():
   # It leaves the cannon forwards, never sideways over her shoulder, and what is torn off flies on, never back to us.
   if absf(ends.x-mouth.x)>mouth.z-ends.z+1.0:
    sideways+=1
-   if sideways<4 and not plant: print("sideways: picture %d, from %s to %s"%[i,mouth,ends])
+   if sideways<4 and not plant: printerr("sideways: picture %d, from %s to %s"%[i,mouth,ends])
   for one in jet.loose: if one[5].z>-.3: backwards+=1
   # What was torn off is not gone with the thing: it burns out by itself.
   if were>=8 and jet.loose.size()<were-4: gone_at_once+=1
@@ -102,9 +129,11 @@ func run():
    var on:float=lerpf(mouth.x,ends.x,(mouth.z-thing[0].z)/maxf(.1,mouth.z-ends.z))
    if absf(on-thing[0].x)<thing[1]*.8:
     through+=1
-    if not plant: print("through: picture %d, %s, thing at %s, half %.2f, hp %d, aimed %s, jet from %s to %s, tip %s"%[i,"open" if thing[3].hp<=0 else "closed",thing[0],thing[1],thing[3].hp,s.targeted==thing[3],mouth,ends,jet.tip])
+    if not plant: printerr("through: picture %d, %s, thing at %s, half %.2f, hp %d, aimed %s, jet from %s to %s, tip %s"%[i,"open" if thing[3].hp<=0 else "closed",thing[0],thing[1],thing[3].hp,s.targeted==thing[3],mouth,ends,jet.tip])
   # What counts is the picture: the end of the jet may not jump across it. 180 metres away three metres are a hair, close to her they are a hand.
-  if plant and i%40==20: ends+=Vector3(4.0,0,0)
+  if plant and i%40==20:
+   ends+=Vector3(4.0,0,0)
+   planted_leaps+=1
   var eye:Camera3D=s.get_viewport().get_camera_3d() if s is Node else null
   var spot:Vector2=eye.unproject_position(ends) if eye else Vector2.INF
   if last_spot!=Vector2.INF and spot!=Vector2.INF:
@@ -112,18 +141,17 @@ func run():
    widest=maxf(widest,hop)
    if hop>.10:
     leaps+=1
-    if not plant: print("jump: picture %d, %.3f of the width, from %s to %s"%[i,hop,last_tip,ends])
+    if not plant: printerr("jump: picture %d, %.3f of the width, from %s to %s"%[i,hop,last_tip,ends])
   last_spot=spot
   if last_bed>=0 and absf(jet.bed-last_bed)>.15: flips+=1
   last_tip=ends
   last_bed=jet.bed
  if plant:
-  if sideways<5 or backwards<5 or taken<2 or gone_at_once<taken: print("SCRIPT ERROR: planted and NOT found: sideways %d, backwards %d, gone at once %d"%[sideways,backwards,gone_at_once])
-  else: print("Planted: sideways %d, backwards %d, gone at once %d"%[sideways,backwards,gone_at_once])
-  if leaps<5: print("SCRIPT ERROR: the planted jumps were NOT found: %d"%leaps)
+  var all_found:bool=planted_sideways>=2 and sideways>=planted_sideways and planted_backwards>=4 and backwards>=planted_backwards and taken>=2 and gone_at_once>=taken and planted_leaps>=2 and leaps>=planted_leaps
+  print("%s: sideways %d of %d, backwards %d of %d, gone at once %d of %d, jumps %d of %d"%["Planted" if all_found else "SCRIPT ERROR: planted and NOT found",sideways,planted_sideways,backwards,planted_backwards,gone_at_once,taken,leaps,planted_leaps])
   if through<5: print("SCRIPT ERROR: the fire that goes through things was NOT found: %d"%through)
   print("Planted fault found: aimed in %d pictures, struck in %d"%[aimed,struck] if aimed>60 and struck==0 else "SCRIPT ERROR: the planted fault was NOT found, aimed %d, struck %d"%[aimed,struck])
-  quit(0 if sideways>=5 and backwards>=5 and taken>=2 and gone_at_once>=taken and leaps>=5 and through>=5 and aimed>60 and struck==0 else 1)
+  quit(0 if all_found and through>=5 and aimed>60 and struck==0 else 1)
   return
  assert(aimed>60,"she aimed at nothing: %d"%aimed)
  assert(struck>aimed*.9,"she aims at a power-up in %d pictures and the fire strikes it only in %d"%[aimed,struck])
@@ -145,5 +173,6 @@ func run():
   g.formation.goal=270.0
   await process_frame
  assert(jet.seared.is_empty(),"heat or soot stays for ever")
- print("Flame passed: aimed %d, struck %d, flames round it %d, hottest %.2f, cooled down; %d looks at open ones, through a thing %d, jumps %d"%[aimed,struck,wrapped,hottest,opened,through,leaps])
+ assert(seen>struck*.9,"the flames on its front are hidden behind it: seen in %d of %d"%[seen,struck])
+ print("Flame passed: aimed %d, struck %d, flames round it %d, on its front %d, hottest %.2f, cooled down; %d looks at open ones, through a thing %d, jumps %d"%[aimed,struck,wrapped,seen,hottest,opened,through,leaps])
  quit()

@@ -10,6 +10,8 @@ var shot_at:=-9.0
 var wished:=0.0
 var looked:=270.0
 var marked_id:=-1
+var picked_for:=-9.0
+var ran:=false
 var was_x:=0.0
 var supply_since:=0.0
 var side_was:=0.0
@@ -64,28 +66,43 @@ func next_foe(g):
  var at:=Vector2.INF
  # A shot hits everybody who has come into range, one in the first seconds, later ten and more. Who of them it is that dies is the game's business and stays as it is.
  # She looks at the one of them who stands nearest to where she is aiming already: so she works her way across instead of jumping about.
- var i:int=b.head
- var best:=-1
- var near:=INF
+ # Chosen once for every shot, as soon as the last one is out. Those on the side where she carries the cannon come first.
  var n:=0
  var sum:=Vector2.ZERO
- while i<b.threats.size():
-  if not b.gone.has(b.first_id+i-b.head):
-   if best>=0 and b.threats[i]<b.engage_y-6.0: break
-   var off:=absf(b.enemy_x(b.first_id+i-b.head,true)-looked)
+ var x:float=s.hero.position.x
+ var speed:=(x-was_x)*60.0 if absf(x-was_x)<1.0 else 0.0
+ was_x=x
+ # Who runs looks ahead: where will she be when the next shot goes? She fires three times a second.
+ var ahead:=Vector3(speed*clampf(.333-(b.time-shot_at),0,.333),0,0)
+ var middle:Vector2=s.on_glass(s.hero.position+ahead+Vector3(0,2.6,0))
+ var hind:Vector2=s.on_glass(s.hero.position+ahead+Vector3(REAR.x*unit*f.hip_side,REAR.y*unit,0))
+ var since_last:float=b.time-shot_at
+ var there:bool=marked_id>=b.first_id and not b.gone.has(marked_id) and marked_id-b.first_id<b.threats.size()-b.head
+ # And once more when she starts or stops running: then another one stands right.
+ var runs:=absf(speed)>1.0
+ if since_last>=.06 and (picked_for!=shot_at or runs!=ran and since_last<.27 or not there and since_last>.4) or marked_id<0:
+  picked_for=shot_at
+  ran=runs
+  var best:=-1
+  var near:=INF
+  var first:=-1.0
+  for i in range(b.head,b.threats.size()):
+   if b.gone.has(b.first_id+i-b.head): continue
+   if first<0: first=b.threats[i]
+   if b.threats[i]<minf(first,b.engage_y)-22.0 and best>=0: break # so far they come until the next shot
+   var ex:float=b.enemy_x(b.first_id+i-b.head,true)
+   var off:=absf(ex-looked)
+   # Seen from the weapon on her hip: so far across her own body it cannot point.
+   var there_at:Vector2=s.enemy_screen(ex,b.enemy_y(i-b.head))
+   if rad_to_deg(atan2(there_at.x-hind.x,hind.y-there_at.y))*f.hip_side<-9.0: off+=400.0
    if off<near:
     near=off
     best=i
-  i+=1
- if best>=0:
-  at=s.enemy_screen(b.enemy_x(b.first_id+best-b.head,true),b.enemy_y(best-b.head))
-  # Chosen once after each shot, and kept until that one is down: no looking about in between.
-  var id:int=b.first_id+best-b.head
-  var still:bool=marked_id>=b.first_id and not b.gone.has(marked_id) and marked_id-b.first_id<b.threats.size()-b.head
-  if not still: marked_id=id
-  var at_index:int=b.head+marked_id-b.first_id
-  at=s.enemy_screen(b.enemy_x(marked_id,true),b.enemy_y(at_index-b.head))
+  if best>=0: marked_id=b.first_id+best-b.head
+  there=best>=0
+ if there:
   looked=b.enemy_x(marked_id,true)
+  at=s.enemy_screen(looked,b.enemy_y(marked_id-b.first_id))
   g.reactions.gunfire.look_x=looked
  if n>0:
   var mid:Vector2=s.on_glass(s.hero.position+Vector3(0,2.6,0))
@@ -95,23 +112,16 @@ func next_foe(g):
  elif b.time-supply_since>.3: at=s.supply_target(b.aim_lane(),b.belt.last_hit.y if b.belt.last_hit else 354.0)
  if at==Vector2.INF: return
  if not leaving: aimed=at
- # Who runs looks ahead: on which side of her will he be when the next shot goes? She fires three times a second.
- var x:float=s.hero.position.x
- var speed:=(x-was_x)*60.0 if absf(x-was_x)<1.0 else 0.0
- was_x=x
- var middle:Vector2=s.on_glass(s.hero.position+Vector3(speed*clampf(.333-(b.time-shot_at),0,.333),2.6,0))
  f.aim_mid=rad_to_deg(atan2(at.x-middle.x,middle.y-at.y))
  # Aimed from the weapon and not from the middle of her: a line through its rear end and its open end.
+ rear=s.on_glass(s.hero.position+ahead+Vector3(REAR.x*unit*f.hip_side,REAR.y*unit,0))
  var wish:=clampf(rad_to_deg(atan2(at.x-rear.x,rear.y-at.y)),-75.0,75.0)
- # A target that is there for two or three pictures only is no reason to swing the cannon. A change of hands is: the line starts somewhere else.
  if f.hip_side!=side_was:
   side_was=f.hip_side
   f.aim_to=wish
-  wished=wish
- if absf(wish-wished)>12.0: wished_at=b.time
- wished=wish
- if leaving or b.time-wished_at<.06 and absf(wish-f.aim_to)>12.0: return
- f.aim_to=wish
+ # A few degrees beside him is good enough: the cannon is heavy, she does not follow every step.
+ if leaving: return
+ f.aim_to=f.drawn_at if absf(wish-f.drawn_at)<6.5 else wish
 
 # How far the bolt one sees leaves beside the barrel.
 func bolt(g,open_end:Vector2,barrel:float)->String:

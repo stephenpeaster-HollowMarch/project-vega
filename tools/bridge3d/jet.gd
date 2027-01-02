@@ -112,6 +112,9 @@ func crosses(stage,muzzle:Vector3,to:Vector3,foot:Vector3,half:float,high:float)
  var wide:=absf(stage.on_glass(foot+Vector3(half,0,0)).x-stage.on_glass(foot-Vector3(half,0,0)).x)*.5
  if absf(b.y-a.y)<1 or mid.y<minf(a.y,b.y)-wide or mid.y>maxf(a.y,b.y)+wide: return false
  return absf(lerpf(a.x,b.x,clampf((mid.y-a.y)/(b.y-a.y),0,1))-mid.x)<wide
+# Its picture stands nearer to the lens than its foot: goods.gdshader moves it there by .35 of its size. What burns ON it must lie in front of that.
+# Until January 2 the end of the jet and the flames on its front lay 1.5 in front of the foot, and that was behind it: nobody ever saw them (three reviewers: "the front stays clean").
+static func face(high:float)->float: return high*.39+.5
 # Where the jet is meant to go: to the thing she shoots at, or else among them.
 func aim(stage,muzzle:Vector3,among:Vector3)->Vector3:
  for thing in stage.solids:
@@ -130,7 +133,7 @@ func sear(stage,now:float,muzzle_z:float):
   if shut<.3:
    one[0]=minf(1,one[0]+dt*4.0)
    one[1]=minf(1,one[1]+dt*.9)
-  else: one[0]=maxf(0,one[0]-dt*2.5)
+  else: one[0]=maxf(0,one[0]-dt*6.0)
   one[3]=lerpf(one[3],met[4],1-exp(-dt*12))
  for item in seared.keys():
   var one:Array=seared[item]
@@ -162,9 +165,10 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
   if hot<=.05: continue
   var on:bool=not met.is_empty() and met[3]==item
   # Broken open it does not stand in a fire any more: people walk out of it, and nothing burns on in the air beside them. Only where the jet still strikes it is fire.
-  var rim:float=hot*(1-smoothstep(.0,.22,now-one[6])) if item.hp<=0 and one[6]>=0 else hot
+  var rim:float=hot*(1-smoothstep(.0,.15,now-one[6])) if item.hp<=0 and one[6]>=0 else hot
   # Behind it, round both sides and over the top: only what sticks out is seen, like the rim of a fire it stands in.
   var rate:=30.0
+  var close:bool=foot.z>muzzle.z-CLOSE-1.5 # right beside her: no flame behind her head and in her hair
   var away:=clampf((foot.x-muzzle.x)/5.0,-1,1) # it is thrown to the far side more than back to her
   for k in 16:
    var n:=floorf(now*rate)-k
@@ -178,11 +182,11 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
    var lean:=-side*lerpf(.10,.55,rnd(n,74)) if side!=0 else (rnd(n,74)-.5)*.5
    var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
    var at:=Vector3(foot.x+x,0,foot.z)+UP*low+up*tall*.47-LENS*1.3
+   if close and absf(at.x-her)<1.9: continue
    licks.append([at.z,at,tall*.9*(-1.0 if rnd(n,75)>.5 else 1.0),tall,lean,Color(.12+u*.80,0,0,1)])
   if not on: continue
   # On its front, from the very spot where the jet strikes: a few thin tongues over the metal, so the thing itself stays readable.
-  var hit:=foot+Vector3(one[3],0,0)+UP*high*.36+LENS*1.5
-  var close:bool=foot.z>muzzle.z-CLOSE-1.5
+  var hit:=foot+Vector3(one[3],0,0)+UP*high*.36+LENS*(face(high)+.3)
   for k in 12:
    var rate_on:=32.0
    var n:=floorf(now*rate_on)-k
@@ -193,6 +197,7 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
    var tall:=high*lerpf(.34,.60,rnd(n,82))*(1.1 if close else 1.0)
    var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
    var at:=hit+Vector3((rnd(n,84)-.5)*half*1.1,0,0)+up*tall*.47
+   if close and absf(at.x-her)<1.5: continue
    licks.append([at.z,at,tall*.7*(-1.0 if rnd(n,83)>.5 else 1.0),tall,lean,Color(.10+u*.70,0,0,1)])
   for k in 2:
    var beat:=.5+.5*sin(now*47.0+k*2.1)
@@ -244,6 +249,7 @@ func torn(now:float):
   licks.append([spot.z,spot,tall*.9*(-1.0 if rnd(n,94)>.5 else 1.0),tall,lean,Color(.20+u*.76,0,0,1)])
 
 # Where it dives in between them it splashes, and fire licks up all around.
+var her:=INF # where she stands
 var nearest:=INF # nothing burns on the road nearer to her than this
 func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float,strong:=1.0):
  var first:=floorf(now*26.0)
@@ -298,7 +304,7 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front:float,since:float,hold:fl
  tip=tip.lerp(want,1-exp(-dt*11.0))
  meet(stage,muzzle,tip)
  # The thing in the way breaks or is taken: the flame shoots on from there, far away faster, and stops at once where the next thing stands.
- var stop:Vector3=tip if met.is_empty() else met[0]+Vector3(met[4],0,0)+UP*met[2]*.36+LENS*1.2
+ var stop:Vector3=tip if met.is_empty() else met[0]+Vector3(met[4],0,0)+UP*met[2]*.36+LENS*face(met[2])
  var deep:=maxf(.1,muzzle.z-stop.z)
  var before:=reach
  reach=stop.z if fresh else maxf(stop.z,reach-(70.0+3.0*maxf(0,muzzle.z-reach))*dt)
@@ -309,18 +315,20 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front:float,since:float,hold:fl
  for at in stage.joiners.places:
   if own: break
   if at.z>muzzle.z-.5 or at.z<tip.z: continue
-  own=absf(lerpf(muzzle.x,tip.x,(muzzle.z-at.z)/maxf(.1,muzzle.z-tip.z))-at.x)<3.4
+  own=absf(lerpf(muzzle.x,tip.x,(muzzle.z-at.z)/maxf(.1,muzzle.z-tip.z))-at.x)<2.4
  nearest=muzzle.z-9.0
  if own: people_at=now
  elif now>=people_at and now-people_at<.10: own=true
- shut=0.0 if fresh else move_toward(shut,1.0 if own else 0.0,dt*(9.0 if own else 5.0))
+ shut=0.0 if fresh else move_toward(shut,1.0 if own else 0.0,dt*(9.0 if own else 8.0))
  if shut>0:
   hold=lerpf(minf(hold,.22),0.0,shut)
   since=minf(since,lerpf(.16,-.03,shut))
  # Sideways and in height it flows from where it was over to the new line.
  var end:=muzzle.lerp(stop,(muzzle.z-reach)/deep)
- # What slides into the jet right beside her stops it there and then, it does not swing over to it.
- if not fresh and (met.is_empty() or met[0].z<muzzle.z-CLOSE): end+=(ended-muzzle.lerp(stop,(muzzle.z-before)/deep))*Vector3(1,1,0)*exp(-dt*14.0)
+ # What slides into the jet right beside her takes it almost at once: three pictures, so that its end does not jump.
+ if not fresh:
+  var near_by:bool=not met.is_empty() and met[0].z>=muzzle.z-CLOSE
+  end+=(ended-(end if near_by else muzzle.lerp(stop,(muzzle.z-before)/deep)))*(Vector3.ONE if near_by else Vector3(1,1,0))*exp(-dt*(40.0 if near_by else 14.0))
  ended=end
  if not there:
   met=[]
@@ -346,6 +354,7 @@ func sync(b,stage,muzzle:Vector3):
  if not firing and bed<=.02 and now>spent+1.3+CURL and puffs.is_empty() and licks.is_empty() and not burning() and seared.is_empty() and loose.is_empty(): return
  puffs.clear()
  licks.clear()
+ if stage.hero: her=stage.hero.position.x
  if stream: stream.hide()
  if firing:
   var since:float=now-c.armed_at
