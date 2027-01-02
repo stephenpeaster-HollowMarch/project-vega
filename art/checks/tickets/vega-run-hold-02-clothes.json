@@ -3,7 +3,7 @@
  "purpose": "drawing for the game",
  "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this\": one finished drawing of the approved hold",
  "method": "one part of a drawing with the right hold mended: her clothes",
- "tries": 0,
+ "tries": 2,
  "set_name": "vega-run-hold",
  "subjects": [
   {
@@ -92,5 +92,5 @@
   }
  ],
  "set": [],
- "prompt": "The FIRST picture is a finished drawing. Change ONLY her clothes in it, the pose, both hands, the cannon, her head and hair, her legs, every outline, the place, the size and the green background stay exactly as they are. 1. THE JACKET is see-through orange MESH, not solid cloth, exactly as on the THIRD picture: her brown back, her shoulder and the black crop top underneath are clearly seen through it, darker where the black top is, on the back and in the sleeves. Black ribbed collar, cuffs and hem run all the way round, two black chevrons on the sleeve as now. 2. ON HER RIGHT HIP hangs only ONE pouch, a black one with a gold clasp, as on the SECOND and THIRD picture. The second pouch beside it is gone, there is the black shorts. 3. THE BELT has two gold loops on her back as on the THIRD picture. 4. THE BOOTS have black laces with small gold eyelets and gold buckles as on the SECOND picture, no gold laces and no gold bows. Crisp dark ink outlines and flat steps of cel shading as in the FIRST picture. Nothing grey, no writing, flat solid pure green background."
+ "prompt": "The FIRST picture is a finished drawing. Change ONLY her clothes in it, the pose, both hands, the cannon, her head and hair, her legs, every outline, the place, the size and the green background stay exactly as they are. 1. THE JACKET is orange MESH, exactly as on the THIRD picture: on her back, side and shoulder one sees through it her brown skin and the black crop top underneath, a clear darker shape with a clean edge. Where only air is behind the cloth, at the edges, at the elbow and in the loose folds of both sleeves, it is plain warm orange. No green and no olive tone anywhere in the jacket or its collar. The black ribbed collar, cuffs and hem run all the way round, two black chevrons on the sleeve as now. 2. POUCHES: on her right hip, the side turned to us, hangs only ONE black pouch with a gold clasp, as on the SECOND and THIRD picture, the other one beside it is gone and there is the black shorts. The pouch on her LEFT hip at the left edge of her shorts stays where it is. 3. THE BELT has two gold loops on her back, side by side with a hand's width between them, as on the THIRD picture. 4. THE BOOTS have black laces with small gold eyelets and gold buckles as on the SECOND picture, no gold laces and no gold bows. Crisp dark ink outlines and flat steps of cel shading as in the FIRST picture. Nothing grey, no writing, flat solid pure green background."
 }

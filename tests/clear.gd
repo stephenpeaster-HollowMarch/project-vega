@@ -57,7 +57,7 @@ func run():
      var where:=Vector3(s.allies.buffer[n*16+3],s.allies.buffer[n*16+7],s.allies.buffer[n*16+11])
      if s.fallen.has(n) or rest<.6 or pod_of(s).before(where,eye)>.45 or b.health<1: continue
      fronts+=1
-     if s.veil[n]>.75: wrong.append("soldier %d stands in front of it and is solid (%.2f) at %.2f s"%[n,s.veil[n],rest])
+     if s.allies.buffer[n*16+15]>.75: wrong.append("soldier %d stands in front of it and is solid (%.2f) at %.2f s"%[n,s.allies.buffer[n*16+15],rest])
    elif c.lying and rest<-.34 and at.w>.01: wrong.append("the view is open %.2f s before it lands"%-rest)
    if i==319 and not c.lying and at.w>.01: wrong.append("the view stays open: %.2f"%at.w)
  if plant:
