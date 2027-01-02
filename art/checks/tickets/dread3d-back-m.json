@@ -23,11 +23,6 @@
    "ignore": "the poses, the writing, the boxes"
   },
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/views/p1-back.jpg",
-   "take": "nothing but his approved outline",
-   "ignore": "the mouth of the cannon, it has too few holes"
-  },
-  {
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet3d/phase1-front.jpg",
    "take": "the mouth of the cannon: eight holes, four lit",
    "ignore": "the pose and the side"

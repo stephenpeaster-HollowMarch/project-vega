@@ -43,6 +43,7 @@ def mend(name, tries=0):
      'refs': [{'file': B + V + ('views/p1-back.jpg' if side == 'back' else 'sheet3d/phase1-%s.jpg' % side), 'take': 'everything', 'ignore': 'the one part named in the order'}, {'file': B + V + 'sheet-phase1.jpg', 'take': 'how he looks', 'ignore': 'the poses, the writing, the boxes'}, {'file': B + V + view, 'take': 'nothing but his approved outline', 'ignore': 'the mouth of the cannon, it has too few holes'}, {'file': B + V + 'sheet3d/phase1-front.jpg', 'take': 'the mouth of the cannon: eight holes, four lit', 'ignore': 'the pose and the side'}],
      'holds': [{'thing': 'two gatling cannons', 'carried_by': 'the ends of both forearms', 'touches': 'the round red collars', 'points': 'forward, away from his chest', 'in_front': 'nothing', 'behind': 'the forearm and its red pod'}],
      'look': [{'what': 'whole', 'picture': [0, 0, 1, 1], 'view': V + ('views/p1-back.jpg' if side == 'back' else 'sheet3d/phase1-%s.jpg' % side), 'there': [0, 0, 1, 1]}], 'prompt': prompt}
+    seen = []; t['refs'] = [r for r in t['refs'] if not (r['file'] in seen or seen.append(r['file']))] # no picture twice
     json.dump(t, open(R + 'art/checks/tickets/dread3d-%s.json' % name, 'w'), indent=1); return t
 # ---- the sheet itself: finished views side by side on one ground line, details enlarged from the same views. Only laid out, nothing drawn, turned or mended.
 def lay(out):
