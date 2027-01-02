@@ -220,6 +220,7 @@ func begin_run():
  b.straight=b.fierce and ENDING
  b.patient=b.straight
  b.sparing=b.fierce
+ b.orderly=b.fierce
  b.taps_boss=b.fierce
  b.slow=b.fierce
  b.late_gates=b.fierce
@@ -876,6 +877,7 @@ func select(index: int):
  b.straight=b.fierce and ENDING
  b.patient=b.straight
  b.sparing=b.fierce
+ b.orderly=b.fierce
  b.taps_boss=b.fierce
  b.slow=b.fierce
  b.late_gates=b.fierce
@@ -955,10 +957,13 @@ func _physics_process(dt):
    run_goals.append(goal&255)
    run_goals.append(goal>>8)
    row_goals.append(roundi(formation.goal_row)-600)
-  history.append(48+b.lane+(3 if pending_skill else 0)+(12 if pending_orbital else 0))
-  if pending_skill: b.activate()
+  # Tapped while the boss walks in: kept, and fired as soon as he stands (205).
+  if pending_skill and b.charge<1: pending_skill=false
+  var fires:=pending_skill and not b.boss_enters()
+  history.append(48+b.lane+(3 if fires else 0)+(12 if pending_orbital else 0))
+  if fires: b.activate()
   if pending_orbital: b.orbital()
-  pending_skill=false
+  if fires: pending_skill=false
   pending_orbital=false
   if b.hazards: b.stand_x=x
   if dev_raiders>0:

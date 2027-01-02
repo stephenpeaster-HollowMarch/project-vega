@@ -247,6 +247,15 @@ func cut_off(names:Array):
  for voice in voices:
   if voice.playing and voice.stream and names.any(func(n): return sample(n)==voice.stream): voice.stop()
 
+# In the order of Powers.LIST. The recording: tools/audio/announcer_names.py
+const NAMES:=["barricade","spread","orbital","armor","breaker","reinforce","overcharge","traps"]
+var called:={}
+func call_out():
+ if called.is_empty() or clock<called.at: return
+ play(called.name,2)
+ duck=maxf(duck,8)
+ called={}
+
 func play(name:String,volume:=0.0,pitch:=1.0,wobble:=.0):
  if muted or still or not is_inside_tree(): return
  if clock-float(last_play.get(name,-10.0))<float(GAPS.get(name,.03)): return
@@ -372,6 +381,7 @@ func set_muted(value:bool):
 var strike:=[] # Nyx's hit that is still on its way: when, which, how loud
 func _process(dt:float):
  clock+=dt
+ call_out()
  if not strike.is_empty() and clock>=strike[0]:
   play(strike[1],strike[2],1.0,.07)
   strike=[]
@@ -412,6 +422,7 @@ func _process(dt:float):
    post.master(loud)
 
 func reset(b):
+ called={}
  seen={"shot":b.shot_number,"strike":b.last_strike,"left":0.0,"stage":b.stage,"boss":b.boss>0,"boost":0.0,"picked":b.picked_at,"orbital":b.orbital_at,"shells":0,"blast":-10.0,"runner":-10.0,"result":""}
 
 # A muted phone still tells her what matters. Browsers without a motor ignore it.
@@ -609,6 +620,8 @@ func listen(b):
   play("gate",-7)
   play("double",-4)
   duck=13
+  # The announcer says what she has won (Stephen, January 1, 204), a breath after the gate's own chime.
+  if b.picked>=0 and b.picked<NAMES.size(): called={"name":"p_"+NAMES[b.picked],"at":clock+.22}
  if b.orbital_at!=seen.orbital:
   seen.orbital=b.orbital_at
   play("orbital",-2)

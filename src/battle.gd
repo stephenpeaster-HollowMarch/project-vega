@@ -1543,7 +1543,18 @@ func burst_well():
  boost=REPULSE_TIME
  if belt: sync_targets()
 
+# A special move is played to its end before the boss comes: his clock stands still for it, belts and horde go on
+# (Stephen, January 1, 205: he came out during a black hole, and camera and picture fought over the screen).
+# And while he walks in, a special move waits until he stands. Older recordings keep their old order.
+var orderly:=false
+const BOSS_WAITS:=8.0 # so long before him everything is still as in the battle: belts open, no count, no quiet
+func special_runs()->bool: return boost>0 or brewing() or well_open()
+func boss_enters()->bool: return orderly and fierce and not go_soon and time>=boss_at-.6 and time<boss_at+1.5
+func hold_boss(dt:float):
+ if orderly and boss<=0 and special_runs() and time<boss_at and time+BOSS_WAITS>boss_at: boss_at=maxf(boss_at+dt,time+BOSS_WAITS)
+
 func activate():
+ if boss_enters(): return
  if result == "" and charge >= 1:
   if rally and boss>0 and belt and not is_down(): belt.rescue(time,RESCUE_LONG[level])
   if hero == Hero.VEGA:
@@ -1825,6 +1836,7 @@ func tick(dt: float):
   if dueling(): return
   if aiming(): dt*=SLOW
  time += dt
+ hold_boss(dt)
  if patient:
   var shut:=chest_age()
   if shut>=CHEST_OPENS-.02 and shut<CHEST_OPENS:

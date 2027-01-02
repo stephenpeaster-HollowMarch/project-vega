@@ -4,7 +4,7 @@ extends SceneTree
 # Legs and body: her own running motion. Every number is in O, JSON from outside may change it.
 const S="/tmp/claude-0/s/083671405296/scratchpad/shots/"
 var sk:Skeleton3D; var gun:Node3D; var who:Node3D; var anim:AnimationPlayer
-var O:={"lean":.14,"twist":.45,"rise":.06,"toe":.0,"sx":-.01,"sy":.035,"sz":.035,"at":.42,"size":.47,"left":-.10,"ly":-.045,"gx":.02,"gy":-.088,"gz":.275,"head":.6,"tilt":.12}
+var O:={"lean":-.12,"twist":.75,"rise":.06,"toe":.0,"rx":-.030,"ry":.030,"rz":.098,"at":.43,"size":.48,"left":-.13,"ly":-.055,"gx":.035,"gy":-.075,"gz":.285,"head":.8,"tilt":.10,"out":.75,"roll":-3.14}
 func _init(): call_deferred("run")
 func glb(f):
  var d:=GLTFDocument.new(); var s:=GLTFState.new(); d.append_from_file("res://"+f,s); return d.generate_scene(s)
@@ -15,7 +15,7 @@ func strip(c): # the sheet's cannon has no curved magazine
    var a:Array=n.mesh.surface_get_arrays(k); var v:PackedVector3Array=a[Mesh.ARRAY_VERTEX]; var ix:PackedInt32Array=a[Mesh.ARRAY_INDEX]; var keep:=PackedInt32Array()
    for t in range(0,ix.size(),3):
     var mid:=(v[ix[t]]+v[ix[t+1]]+v[ix[t+2]])/3.0
-    if mid.y<-.012 and mid.z>-.14 and mid.z<.105: continue
+    if mid.y<-.012 and mid.z>-.14 and mid.z<.105 or mid.y<-.125: continue
     for q in 3: keep.append(ix[t+q])
    a[Mesh.ARRAY_INDEX]=keep; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a); m.surface_set_material(k,n.mesh.surface_get_material(k))
   n.mesh=m
@@ -38,11 +38,14 @@ func pose(t:float):
  turn("Neck",up,o.twist*o.head); turn("Neck",Vector3.BACK,o.lean*.7); turn("Neck",Vector3.RIGHT,-o.tilt)
  var sh:Vector3=g("RightArm").origin; var dir:=(Basis(Vector3.BACK,o.rise)*fwd).normalized(); dir=(Basis(up,o.toe)*dir).normalized()
  var b:=Basis(); b.z=-dir; b.y=(up-dir*up.dot(dir)).normalized(); b.x=b.y.cross(b.z).normalized()
- var top:Vector3=sh.lerp(g("Neck").origin,.25)+Vector3(o.sx,o.sy,o.sz)
+ var top:Vector3=g("Neck").origin+Vector3(o.rx,o.ry,o.rz) # close to the neck, the body is turned: left shoulder forward, right one back
  gun.transform=Transform3D(b.scaled(Vector3.ONE*o.size),Vector3.ZERO); gun.position=top-gun.basis*Vector3(0,-.02,o.at)
- var far:=[arm("Right",gun.transform*Vector3(o.gx,o.gy,o.gz),Vector3(-.35,-1,.35)),arm("Left",gun.transform*Vector3(-.02,o.ly,o.left),Vector3(.1,-1,-.35))]
+ var far:=[arm("Right",gun.transform*Vector3(o.gx,o.gy,o.gz),Vector3(-.5,-1,o.out)),arm("Left",gun.transform*Vector3(-.02,o.ly,o.left),Vector3(.1,-1,-.35))]
  var hr:Vector3=g("RightHand").origin; aim("RightHand",hr+(hr-g("RightForeArm").origin),gun.transform*Vector3(.01,-.025,o.gz-.12))
  var hl:Vector3=g("LeftHand").origin; aim("LeftHand",hl+(hl-g("LeftForeArm").origin),gun.transform*Vector3(.03,o.ly+.03,o.left-.10))
+ # the left palm looks up: the forearm turns with it, the wrist only does the rest
+ var along:Vector3=(hl-g("LeftForeArm").origin).normalized(); var lf:Transform3D=g("LeftForeArm"); put("LeftForeArm",Transform3D(Basis(along,o.roll*.5)*lf.basis,lf.origin))
+ var ax:Vector3=(gun.transform*Vector3(.03,o.ly+.03,o.left-.10)-hl).normalized(); var lh:Transform3D=g("LeftHand"); put("LeftHand",Transform3D(Basis(ax,o.roll*.5)*lh.basis,lh.origin))
  return far
 func run():
  var W:=1500; var H:=900; root.size=Vector2i(W,H); root.msaa_3d=Viewport.MSAA_4X
@@ -66,7 +69,7 @@ func run():
    cam.size=1.3; cam.transform=Transform3D(Basis(Vector3.UP,-v[0])*Basis(Vector3.RIGHT,-v[1]),Vector3.ZERO); cam.position=mid+Vector3(0,.0,0)+cam.basis.z*5
    for i in 3: await process_frame
    if job=="show":
-    cam.size=.80 if OS.get_environment("NEAR") else 1.25; cam.position+=cam.basis.y*(.16 if OS.get_environment("NEAR") else -.03)+cam.basis.x*(.13 if v[0]<1.0 and v[0]>-1.0 else 0.0)
+    cam.size=.86 if OS.get_environment("NEAR") else 1.25; cam.position+=cam.basis.y*(.16 if OS.get_environment("NEAR") else -.03)+cam.basis.x*(.13 if v[0]<1.0 and v[0]>-1.0 else 0.0)
     for i in 2: await process_frame
     var big:=root.get_texture().get_image(); big=big.get_region(Rect2i(W/2-450,0,900,900)); big.convert(Image.FORMAT_RGB8)
     if sheet==null: sheet=Image.create(1800,1800,false,Image.FORMAT_RGB8)

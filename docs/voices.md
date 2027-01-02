@@ -25,6 +25,9 @@ Nyx's lines so far: nyx_back "Ha! Round two, baby!", nyx_nofair "Tch! No fair!",
 cheer_nyx "Yes!".
 nyx.ogg is her gun, not a voice.
 
-Announcer lines so far: a_continue "Continue?", a_9 to a_0, a_over "Game over!", a_broke "Not enough coins!".
+Announcer lines so far: a_continue "Continue?", a_9 to a_0, a_over "Game over!", a_broke "Not enough coins!",
+p_barricade "Barricade!", p_spread "Spread shot!", p_orbital "Orbital strike!", p_armor "Ally armor!", p_breaker "Boss breaker!",
+p_reinforce "Reinforcement!", p_overcharge "Overcharge!", p_traps "Fewer traps!" (Stephen, January 1, 204: he names each power-up at its gate;
+one take with tools/audio/announcer_names.py).
 
 Dreadnought: dread_over "This isn't over."
