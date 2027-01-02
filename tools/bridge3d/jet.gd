@@ -83,6 +83,7 @@ var burned_at:=-1.0
 var tip:=Vector3.INF # where the jet ends now: it swings over to a new aim, it never jumps
 var reach:=0.0 # how deep into the picture the flame has got: fire flies, it is not suddenly there when the way is clear
 var ended:=Vector3.ZERO # where the flame ended a picture ago
+var shut:=0.0 # how far she has let go of the trigger
 var bed:=0.0 # how high the fire on the road burns: it catches, and it dies down where it was
 var bed_from:=Vector3.ZERO
 var bed_to:=Vector3.ZERO
@@ -95,13 +96,21 @@ func meet(stage,muzzle:Vector3,to:Vector3):
   var t:float=(muzzle.z-foot.z)/maxf(.1,muzzle.z-to.z)
   var off:float=lerpf(muzzle.x,to.x,minf(1,t))-foot.x
   # Beside her it stops the fire only when it really stands in its way; further off she hits what she aims at, also when it slides past.
-  if absf(off)>thing[1]*(1.25 if aimed and foot.z<muzzle.z-CLOSE else .9): continue
+  if absf(off)>thing[1]*(1.25 if aimed and foot.z<muzzle.z-CLOSE else .9) and not (foot.z>=muzzle.z-CLOSE and crosses(stage,muzzle,to,foot,thing[1],thing[2])): continue
   # The nearest one in its way takes it, closed or broken open. Nothing behind it is hit as well.
   if met.is_empty() or foot.z>met[0].z: met=[foot,thing[1],thing[2],thing[3],clampf(off,-thing[1]*.5,thing[1]*.5)]
 
 # What has come nearer than this is past her. Measured January 2: the camera looks down, so a canister 8 to 12 in front of the muzzle already stands level with the cannon in the picture,
 # and a jet that still strikes it lies short and backwards over the cannon and her hair.
 const CLOSE:=12.5
+# So near, the jet can pass a thing by in the world and still lie right across it in the picture, in at one side and out at the other. What the player sees counts: then it is hit.
+func crosses(stage,muzzle:Vector3,to:Vector3,foot:Vector3,half:float,high:float)->bool:
+ var a:Vector2=stage.on_glass(muzzle)
+ var b:Vector2=stage.on_glass(to)
+ var mid:Vector2=stage.on_glass(foot+UP*high*.5)
+ var wide:=absf(stage.on_glass(foot+Vector3(half,0,0)).x-stage.on_glass(foot-Vector3(half,0,0)).x)*.5
+ if absf(b.y-a.y)<1 or mid.y<minf(a.y,b.y)-wide or mid.y>maxf(a.y,b.y)+wide: return false
+ return absf(lerpf(a.x,b.x,clampf((mid.y-a.y)/(b.y-a.y),0,1))-mid.x)<wide
 # Where the jet is meant to go: to the thing she shoots at, or else among them.
 func aim(stage,muzzle:Vector3,among:Vector3)->Vector3:
  for thing in stage.solids:
@@ -146,18 +155,6 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
   var half:float=one[4]
   var high:float=one[5]
   var hot:float=one[0]
-  if one[6]>=0 and one[6]<1e8:
-   # It breaks open and the fire bursts out with it.
-   var age:float=now-one[6]
-   for k in 14:
-    var u:=(age-rnd(k,61)*.12)/.42
-    if u<0 or u>1: continue
-    var lean:=lerpf(-1.5,1.5,(k+.5)/14.0)+(rnd(k,62)-.5)*.3
-    var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
-    var tall:=high*lerpf(.55,.95,rnd(k,63))
-    var at:=foot+UP*high*.35+LENS*.8+up*(tall*.47+high*.45*(1-pow(1-u,2)))
-    licks.append([at.z,at,tall*.9*(-1.0 if k%2 else 1.0),tall,lean,Color(.12+u*.80,0,0,1)])
-   continue
   if hot<=.05: continue
   var on:bool=not met.is_empty() and met[3]==item
   # Broken open it does not stand in a fire any more: people walk out of it, and nothing burns on in the air beside them. Only where the jet still strikes it is fire.
@@ -296,9 +293,16 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front:float,since:float,hold:fl
  var before:=reach
  reach=stop.z if fresh else maxf(stop.z,reach-(70.0+3.0*maxf(0,muzzle.z-reach))*dt)
  var there:bool=reach<=stop.z+1.0
+ # Out of a broken thing her own people come. She takes her finger off the trigger until they are out, and lets go again.
+ var own:bool=not met.is_empty() and met[3].hp<=0
+ shut=0.0 if fresh else move_toward(shut,1.0 if own else 0.0,dt*(9.0 if own else 5.0))
+ if shut>0:
+  hold=lerpf(minf(hold,.22),0.0,shut)
+  since=minf(since,lerpf(.16,-.03,shut))
  # Sideways and in height it flows from where it was over to the new line.
  var end:=muzzle.lerp(stop,(muzzle.z-reach)/deep)
- if not fresh: end+=(ended-muzzle.lerp(stop,(muzzle.z-before)/deep))*Vector3(1,1,0)*exp(-dt*14.0)
+ # What slides into the jet right beside her stops it there and then, it does not swing over to it.
+ if not fresh and (met.is_empty() or met[0].z<muzzle.z-CLOSE): end+=(ended-muzzle.lerp(stop,(muzzle.z-before)/deep))*Vector3(1,1,0)*exp(-dt*14.0)
  ended=end
  if not there:
   met=[]

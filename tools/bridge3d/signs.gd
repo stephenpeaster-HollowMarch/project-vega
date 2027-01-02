@@ -12,7 +12,7 @@ func _init(parent:Node3D):
  quad.size=Vector2.ONE
  var paint:=ShaderMaterial.new()
  paint.shader=preload("res://stage/signs.gdshader")
- paint.render_priority=2
+ paint.render_priority=4 if preload("res://stage/jet.gd").flows else 2 # the fire strikes the thing above its bar, and the bar stays readable
  quad.material=paint
  bars.transform_format=MultiMesh.TRANSFORM_3D
  bars.use_colors=true

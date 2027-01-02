@@ -1,0 +1,82 @@
+{
+ "pictures": 209,
+ "holds": {
+  "grade": "visible",
+  "seen": "Only Vega holds something: the cannon on her right shoulder; her body and both hands carry it. 60 to 108 and 180 to 268 (back view): right arm bent at the grip, left forearm hidden in front of her body; believable. 109 to 154 and 155 to 179 (running): cannon across her chest, front hand under the barrel, rear hand at the grip, both sleeves visible; it would not fall. THE BARREL IS THE FAULT: in 109 to 154 it points to the right edge of the picture, only about 10 degrees upward, and the jet leaves its open end up-left, a kink of roughly 90 to 100 degrees. In 155 to 178 it points left and the jet leaves up-right, back over the barrel, a kink of about 120 to 135 degrees (155, 168, 174). Standing (60 to 108, 181 to 268) the jet leaves the muzzle roughly up the road with a smaller kink (up to about 45 degrees); acceptable. The jet always STARTS at the muzzle, I found no stretch where it starts elsewhere. TODAY has the same barrel and is worse: in 109 to 154 its jet runs straight backwards across her head."
+ },
+ "limbs": "HOW I LOOKED: all 209 pairs (60 to 268, TODAY and NEW) only small, on all 18 sheets. Enlarged cuts of NEW: 60, 69, 75, 81, 90, 100, 104, 108, 112, 118, 126 to 131, 133, 135, 137 to 147, 149, 151, 153 to 160, 162, 164 to 186, 188, 189, 191, 193 to 197, 202, 210, 218, 226, 234, 242, 248 to 250, 252, 255, 257 to 259, 261 to 268. Enlarged TODAY: 75, 100, 143, 147, 155, 166, 174, 175, 176, 178, 180, 259, 263, 268. All others NOT enlarged. The mp4 was not played, motion is judged from consecutive pictures. COUNT: Vega has one head, two legs, two boots in every enlarged picture where her lower body is in the cut (75, 100, 155 to 181); the kicked-up boot in 165 to 178 is attached. No new figure was built. The blue soldiers in the heaps (139 to 166, 255 to 268) overlap too much for a limb count, I did not do one.",
+ "edges": "Vault and pod keep a clean outline with a cream hit line. The flames beside them are drawn BEHIND the thing and cut off by its outline, so front and top stay free of flame. 60 to 128: two bunches, left and right, nearly mirror images, the right one standing over the sea beyond the rail. 133 to 143: the bunches become spiky fans with a wavy cream inner edge that stands OFF the vault, road and belt show in the gap (138 to 142). 255 to 263: the same wavy inner edge forms a clean free-standing arch. 142 to 154: the jet ends in a ragged wide stump in mid-air. Ground flames in 165 to 171 and 267 to 268 have a flat, scalloped lower edge on soldiers' bodies (TODAY too).",
+ "motion": "60 to 128 calm, the jet stays on the vault. 128 to 133 the side flames change from licking bunches to a bigger explosion star although the thing has just broken. 142 to 144 that star is gone within two pictures. 154 to 155 and 179 to 180 she flips and the jet jumps to the other side in one picture (TODAY too). 155 to 159 the jet sweeps over her own soldiers to the left. 164 to 165 a full-size flame is suddenly on the blue group at the right; 170 to 171 the flame at the soldiers' feet is gone in one picture. 173 to 179 the jet shrinks from long to nothing in front of the pod, then points up the road again from 181. 181 to 190 a leftover flame left of the pod shrinks in place. 263 to 264 the whole left half of the arch is gone in one picture.",
+ "covered": "The exact point where the jet meets the thing is under a white spark ball in 60 to 141 and 195 to 248 (TODAY has the ball too, without a jet), so the breaking of the jet on the front is never actually seen. The jet lies on the vault's health bar in 60 to 107. The word DANGER covers the upper half of the vault in 120 to 148 and the next pod in 180 to 193 (both versions). The purple muzzle smoke lies over the glass and the man inside in 174 to 179. The blue ring and the +9 cover the pod breaking in 249 to 258 (both versions).",
+ "strange": [
+  "139 to 156: her own soldiers climb out of the vault she has just opened and she holds the flamethrower on them; the jet stops as a short stump at their bodies and nobody minds.",
+  "255 to 263: a free-standing gate of fire arches over her own soldiers with nothing inside it that burns; its left half disappears in one picture.",
+  "174 to 176: the jet starts left of the glass pod, runs across its whole front and sticks out on the other side, while a separate bunch of flames burns on the belt to the right as if the pod had stopped it."
+ ],
+ "faults": [
+  {
+   "pictures": "173 to 177",
+   "what": "The owner's own complaint is still there. The jet crosses the glass pod from left to right and its open end comes out past the right edge (clearest in 174, 175, 176), with a loose bunch of flames beside it. It reads as fire passing over or through the pod, not striking it. Only 178 to 180 look like a hit. TODAY has it too and worse (172 to 179, the jet reappears above the pod). The maker's claim of 0 pictures does not match what is seen.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "139 to 156",
+   "what": "The jet plays on her own blue soldiers who walk out of the vault, about half a second, and from 144 on it ends as a short ragged stump in the air beside them with no splash, no glow and no reaction. In 155 and 156 it is laid across them again. NEW ONLY, WORSE THAN TODAY: there the jet goes left, away from these men (its big fire wall only brushes them).",
+   "grade": "visible"
+  },
+  {
+   "pictures": "109 to 178",
+   "what": "The jet leaves the muzzle at 90 to 135 degrees to the barrel: barrel to the side, fire up the road or back over the barrel. A player sees that the cannon does not point where it burns. TODAY has it too and worse in 109 to 154.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "250 to 263",
+   "what": "After the pod breaks, its side flames stay and grow into an arch standing in the air around the soldiers, with a clean inner edge and a gap to everything. Nothing there burns. 263 to 264 the left half vanishes in one picture. NEW ONLY; TODAY has a fire wall on the road beside it instead.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "131 to 143",
+   "what": "Round the opened vault the flames turn into a symmetric explosion star, bigger than while it was being burned, with a gap to the metal (138 to 142). It looks like a sticker behind the vault, and soldiers walk out between the two halves. Gone by 144. NEW ONLY.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "165 to 171",
+   "what": "Single flames with a flat lower edge sit on the chests and at the feet of her own blue soldiers, appear at full size in one picture (165) and disappear in one (171). TODAY has them too, inside a much larger fire wall; in NEW they stand alone and catch the eye more.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "60 to 107",
+   "what": "The jet lies across the vault's health bar: only its ends show (81, 90, 104), so progress cannot be read. TODAY the bar is free. WORSE THAN TODAY. From 108 on it is mostly free again. The number +18 is readable in both.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "60 to 128 and 195 to 248",
+   "what": "The wash is only two bunches left and right behind the thing. Nothing licks over the front or the top and nothing flies on behind it. At full speed it reads as a hit; on a still it is two flame stickers and a spark ball. TODAY has no contact at all.",
+   "grade": "small"
+  },
+  {
+   "pictures": "133 to 149 and 184 to 191",
+   "what": "No soot and no glow remain. The vault is clean shiny gold after more than two seconds of fire (146), the glass pod is clean again by 185 although its glass glowed orange in 178 to 182. The reddish glow in the vault windows (90 to 126) is good but ends with the opening. TODAY has no heat at all.",
+   "grade": "small"
+  },
+  {
+   "pictures": "181 to 190",
+   "what": "A leftover flame hangs to the left of the pod over the belt edge after the jet has left, touches nothing and shrinks in place for a third of a second. NEW ONLY.",
+   "grade": "small"
+  },
+  {
+   "pictures": "173 to 180",
+   "what": "The right flame bunch sits directly behind the tip of her braid, and in 180 the jet comes out from behind the crown of her head; for a moment her hair seems to burn. TODAY is much worse in 96 to 154 (jet across her head).",
+   "grade": "small"
+  },
+  {
+   "pictures": "266 to 268",
+   "what": "A wall of flame on the road covers the upper body of her own soldier to her right, only his blue legs show below it. TODAY has the same.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "For the thing she aims at, yes: in 60 to 128 and 193 to 248 the jet goes to the power-up, ends on its front and fire stands on both sides of it; nothing comes out behind. It is not avoidance. Power-ups and especially enemies are far easier to read than TODAY, where a fire wall covers the road and the raiders; the vault is also less often a plain white flash from 84 on. NEW is clearly better overall. But it is not finished: the pod that slides past (173 to 177) still has the jet across it and out the other side, which is exactly what the owner complained about; after a thing opens, the fire answers nothing real (jet on her own men 139 to 156, star 131 to 143, arch 250 to 263); flames over the top, soot and the rest flying on behind are missing. Fix 173 to 177 and 139 to 156 before the owner sees it."
+ }
+}

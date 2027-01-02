@@ -1,0 +1,72 @@
+{
+ "pictures": 168,
+ "holds": {
+  "grade": "visible",
+  "seen": "Both hands are on the cannon in every picture where it can be checked. On the left hip (0-16, 41-86, 133-155) the near left hand is at the rear grip and the right arm comes across the chest to the upper handle. On the right hip (22-36, 91-128, 162-167) it is the mirror image. It would not fall down. Not fully checkable: in the standing lifts 18-20, 38, 158-159 only the upper hand shows, the lower one is hidden by her head; in 133 the flash covers the upper hand. BARREL, angle on the screen between barrel line and the bolt (second number: way from the open end to the centre of the enemy, where I could measure him in the picture of the shot; he moves until he is hit). Read by eye off enlarged pictures, about 3 degrees uncertain: shot 3: 2 (5). 13: 14 (17). 23: 1-4 (3-6). 33: 21-24 (27-30). 43: 6 (12). 53: 8 (6). 63: 10. 73: 4 (4). 83: 4. 93: 4 (6). 103: 3 (1). 113: 2. 123: 1 (3). 133: open end hidden behind her hair, barrel leans roughly 12-17 to the right, bolt 4.5 to the right, the orange enemy stands 4 to the left, so about 8-13 to the bolt and more to him. 143: 0 (1). 153: 11-15 (10-15). 163: 0 (1). Clearly not fitting: 33 (a player sees it: cannon on the right hip points almost straight up, bolt bends off to the left past her head) and 133 (a player sees it: no barrel, the shot comes out of her hair). 13 and 153 show a bend at the open end, 63 and 43 hardly; these four only in a still. The other 11 fit. The maker's figure of 17 at most does not hold for shot 33."
+ },
+ "limbs": "WHAT I OPENED: 17 looks. Every picture 0-167 of NEW seen at least once as a numbered cut-out around her. Enlarged (1.3 times or more): 13-24, 33-44, 82-93, 124-135; upper body only 2, 12, 22, 32, 42, 52, 62, 72, 82, 92, 102, 112, 122, 132, 142, 152, 162; head and cannon 18, 38, 39, 88-90, 129-133, 158; with the barrel line drawn in 14, 34, 154, and 133-135. Whole picture at full size: only 003. The rest of NEW (0-11, 25-31, 45-81, 94-123, 136-167) only at 0.7 to 0.85 size. TODAY: only 0-8, 38, 39, 53, 54, 78, 79, 103, 104, 128, 129, 134, 143, 144. Sheets: only sheet_00 and shots.jpg; sheet_01 to sheet_18 not opened, and the mp4 not played, motion is judged from consecutive pictures. COUNT: two legs and two boots in all pictures; in 49, 90, 96, 138, 139 one boot is partly behind the other leg, not missing. Two arms except where the head hides the lower arm (18-20, 38, 158-159). One head, two tails, one cannon in every picture; the cannon is never gone.",
+ "edges": "Standing: clean outline. Running lifts 39, 88, 89, 130, 131: a dead straight vertical cut through the back of her head, the rear part of the cannon and the lower glove stand where half of her hair should be. The cannon goes through her head. In the standing lifts 18-20, 38, 158 it passes in front of the head and is fine. 133-135: upper barrel disappears behind hair and shoulder. No halos or bits of old background seen. Bell skirt and doll look not judged, as told.",
+ "motion": "FIVE lifts over the head in 5.6 seconds, not four: 16-22 (left to right), 36-41 (right to left), 86-91 (left to right), 128-133 (right to left), 155-162 (left to right). Each has only three positions: shoulder, overhead, shoulder. Hip to overhead takes 2 pictures (16-17-18, 36-37-38, 86-87-88, 128-129-130), the way down the same; only 155-162 holds each position for 2 pictures. A short dip of the body in 17, 21, 37, 40, 90, 132 is the only sign of weight. They read as a snap, not as heaving something heavy; 155-162 is the best one. Between 19 and 20, 38 and 39, 88 and 89, 130 and 131, 159 and 160 she turns into her mirror image: the upper hand changes from one arm to the other in one picture, nobody lets go or regrips. Legs in the standing lifts do not react at all (16-22). No shot leaves while the cannon is up, but 133 fires in the very first picture after the shoulder position 132, without settling; 163 has one picture of rest. BARREL SWINGS WITHOUT A REASON A PLAYER SEES: 76-83, about 15 left at 76, 27 at 77, 46-50 at 78, 40 at 79-80, 25-28 at 81-83, although the shots before and after go 21 and 24 to the left. 47: one single picture about 20 more upright than 46 and 48. 53-57: 40, 28, then back to 35-40, small. 116-120: 36 to 14 to about 27, small overshoot. 143-155 and 163-167 are calm. STANDING/RUNNING: 53-54, 103-104, 143-144 change in one picture, the same kind of pop as TODAY at 103-104 and 143-144. 78-79 pops in both. At 38-39 and 128-129 TODAY still stands, NEW changes the legs in the middle of the lift and drops about 20 pixels; that is more restless than TODAY at those pictures, but it is the same pop TODAY has elsewhere.",
+ "covered": "133: flash lies on the back of her head and covers the upper hand, and the open end is not to be seen in 133-135 because hair and shoulder are in front of it, so nobody can see where the barrel points for this shot. In the other 16 shots the flash sits at the open end and covers it for one picture only, before and after it is visible. 158-159: the raised open end reaches into the explosion of the enemy. On the belts ring and shadow vanish, in TODAY as well.",
+ "strange": [
+  "133-135: flash on the back of her head and a bolt drawn through her hair; it looks as if her head fires, the cannon hangs at the hip with its open end out of sight",
+  "39, 88, 89, 130, 131: the cannon cuts straight through her head, half of the back of the head is gone",
+  "33-41: an enemy on the left is shot from the right hip with the barrel more than 20 degrees past him, and only after the shot does she throw the cannon over her head to the left hip; together five such throws in under six seconds"
+ ],
+ "faults": [
+  {
+   "pictures": "133 to 135",
+   "what": "The shot starts on the back of her head and runs through her hair, open end and upper barrel hidden behind hair and shoulder. Fired in the first picture after the lift (132 still at the shoulder). TODAY has a visible open end at the same pictures.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "33 to 35",
+   "what": "Cannon on the right hip points almost straight up, the enemy and the bolt are to the left: 21 to 24 degrees between barrel and bolt, more to the enemy. The bolt bends at the open end and passes close to her head. Exactly the owner's complaint, left over in one shot.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "16 to 22, 36 to 41, 86 to 91, 128 to 133, 155 to 162",
+   "what": "Lift over the head is a snap: hip to overhead in 2 pictures, 3 positions in all, no effort in the legs, hands swap roles by mirroring in one picture. The heavy cannon weighs nothing.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "16 to 41 and 128 to 162",
+   "what": "Too many lifts: five in 5.6 seconds, twice two of them within 25 to 35 pictures. She seems to juggle the cannon instead of aiming.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "76 to 83",
+   "what": "Barrel swings out from about 15 to nearly 50 degrees and back to about 25 within 5 pictures between two shots that both go a little over 20 to the left. No enemy explains it.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "39, 88, 89, 130, 131",
+   "what": "Rear part of the cannon and lower glove go through her head, straight cut in the hair. In all three running lifts, 1 to 2 pictures each. Too short for a player at full speed, but seen at half speed in this film; must not be carried into the drawings.",
+   "grade": "small"
+  },
+  {
+   "pictures": "47",
+   "what": "Barrel jumps about 20 degrees upright for one single picture and back.",
+   "grade": "small"
+  },
+  {
+   "pictures": "13 to 15, 153 to 155",
+   "what": "Bolt leaves 14 and 11 to 15 degrees beside the barrel line. In 13 the lengthened barrel passes just beside the enemy, in 153 between the two enemies that are hit.",
+   "grade": "small"
+  },
+  {
+   "pictures": "38 to 39, 128 to 129",
+   "what": "Standing changes to running in the middle of the lift, legs and height (about 20 pixels) jump in one picture. Same kind of pop as TODAY at other pictures, not counted as worse in itself.",
+   "grade": "small"
+  },
+  {
+   "pictures": "53 to 57, 116 to 120",
+   "what": "Barrel goes about 10 degrees past its aim and back.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The cause is really attacked: the barrel now follows the enemy who is hit, to both sides, with chest and arms turning along, both hands on the cannon and the flash at its open end; 11 of 17 shots fit well and 4 more are off only in a still. TODAY the cannon stays slanted to one side at 53-54, 103-104, 134 and 143-144 while the bolt flies off somewhere else. Not solved are two shots: 33 is the old fault again, and in 133 the barrel is out of sight. The turning is upper body only, standing feet and hips never turn (0-37, 54-78, 104-128, 144-167), and the change of hips is a mirrored snap instead of a movement. As a direction it can be shown as a rough stand-in; 133, 33 and the lifts have to be put right before anybody draws it."
+ }
+}
