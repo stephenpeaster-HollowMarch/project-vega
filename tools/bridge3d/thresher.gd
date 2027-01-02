@@ -195,12 +195,13 @@ func roll(at:Vector3,turned:float,gap:float,half_gap:float,lift:float):
  drum_node.show()
  drum_node.scale=Vector3.ONE
  rolled=Vector3(at.x,at.y+RADIUS+lift,at.z)
+ var spin_x:=Basis(Vector3.RIGHT,turned)
  var used:=0
  slots.clear()
  for i in drum.instance_count:
   var x:=-HALF_DECK+(i+.5)*SLICE
   if absf(x-gap)<half_gap+SLICE*.35: continue
-  drum.set_instance_transform(used,Transform3D(Basis(Vector3.RIGHT,turned),Vector3(x,rolled.y,rolled.z)))
+  drum.set_instance_transform(used,Transform3D(spin_x,Vector3(x,rolled.y,rolled.z)))
   drum.set_instance_custom_data(used,Color(i%4,0,0,0))
   under.set_instance_transform(used,Transform3D(Basis.IDENTITY,Vector3(x+.7,at.y+.035,at.z+1.5)))
   slots.append(x)
@@ -210,10 +211,12 @@ func roll(at:Vector3,turned:float,gap:float,half_gap:float,lift:float):
  # Every open side gets its plate.
  var ends:=0
  for n in used:
+  # Interior sections have a neighbour on both sides. Only inspect edges.
+  if n>0 and n+1<used and slots[n+1]-slots[n-1]<SLICE*2.5: continue
   for way in [-1,1]:
    var beside:int=n+way
    if beside>=0 and beside<used and absf(slots[beside]-slots[n])<SLICE*1.5 or ends==4: continue
-   var spin:=Basis(Vector3.RIGHT,turned)*Basis(Vector3.UP,0.0 if way>0 else PI)
+   var spin:=spin_x*Basis(Vector3.UP,0.0 if way>0 else PI)
    caps.set_instance_transform(ends,Transform3D(spin,Vector3(slots[n]+way*SLICE*.5,rolled.y,rolled.z)))
    ends+=1
  caps.visible_instance_count=ends
