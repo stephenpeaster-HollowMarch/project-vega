@@ -1,0 +1,90 @@
+{
+ "scene": "the battle in the game: Vega runs",
+ "purpose": "drawing for the game",
+ "his_yes": "January 2, about 12:55 AM, pop-up with the doll on the bridge: \"A, straight at them (Recommended)\"",
+ "method": "grey doll of this moment first, her finished standing drawing second",
+ "tries": 0,
+ "set_name": "vega-run-a",
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/guide/a-right-11.jpg",
+   "take": "only where everything is: head, body, arms, hand, cannon, legs, boots, braid, the size and the place in the picture",
+   "ignore": "that it is grey, its loose jacket, its face, its blue-grey background"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/stand-final.jpg",
+   "take": "how she looks: every part of her clothes, hair, skin, glove, cannon, the line, the colours, the light",
+   "ignore": "that she stands still, the position of her legs and the background"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "the design of the cannon, the jacket, the gloves",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/mesh-from-sheet.jpg",
+   "take": "how the thin orange mesh of the jacket looks, chevrons on the sleeve",
+   "ignore": "the pose, head and hair"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/looks-from-behind.jpg",
+   "crop_of": "art/characters/vega/stance/neutral.jpg",
+   "take": "line, colours and light of her approved drawing from behind",
+   "ignore": "the grey areas, they are covered on purpose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "acted_out": "vega-shoulder-battle",
+   "carried_by": "her right shoulder, the left hand carries the front (hidden behind head and cannon)",
+   "touches": "stock on the shoulder, right hand round the grip",
+   "points": "straight away from us into the distance, a little up",
+   "in_front": "nothing",
+   "behind": "her head is at its left, the sky and the road are behind its far end"
+  }
+ ],
+ "look": [
+  {
+   "what": "cannon, right hand and shoulder",
+   "picture": [
+    0.319,
+    0.137,
+    0.691,
+    0.48
+   ],
+   "view": "art/characters/vega/run3/guide/a-right-11.jpg",
+   "there": [
+    0.319,
+    0.137,
+    0.691,
+    0.48
+   ]
+  },
+  {
+   "what": "legs and boots",
+   "picture": [
+    0.319,
+    0.546,
+    0.691,
+    0.955
+   ],
+   "view": "art/characters/vega/run3/guide/a-right-11.jpg",
+   "there": [
+    0.319,
+    0.546,
+    0.691,
+    0.955
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "Draw the woman of the SECOND picture in the pose of the FIRST picture. She runs to the right across a road, seen from behind, and her cannon points straight away from us the whole time. THE FIRST PICTURE is a grey doll and only the guide for the pose: head, body, right arm, right hand, the cannon, both legs and both boots are exactly where the doll has them, at the same size and the same place in the picture. Take nothing of its grey colours and nothing of its loose jacket. HER LEGS: Her left leg, the one behind it, swings forward: its knee is close to the other knee, the boot is lifted behind her at the left. Her right leg, the one nearer to us, carries her, knee bent, the lower leg slants down to the left, the boot flat on the ground. Both knees bend forward like human knees. Exactly two legs and two boots. Her body is upright and light on her feet, the hips are under her shoulders and not pushed back. THE HOLD is the same as in the SECOND picture: the cannon points STRAIGHT AWAY FROM US into the distance and a little up, its stock stands on top of her right shoulder close to her head. Her right arm goes out to the right, the elbow is low, the forearm goes up, the right hand in its black fingerless glove is closed round the pistol grip just right of the stock. Her left arm goes forward to the front of the cannon, in front of her, and is hidden behind body, head and cannon: we see no left hand. We do not see the open end of the barrel, it is on the far side. HER LOOKS are exactly those of the SECOND picture, part by part: silver white tousled hair, the thick braid with its two gold bands that swings behind her, gold hoop earrings, the black collar, the cropped jacket of thin deep orange mesh with two black chevrons on the sleeve, black ribbed cuff and hem, the dark top showing through at the back, black shorts, black belt with gold loops, a black pouch on each hip, bare brown legs, black boots to below the knee with a gold buckle, the black cannon with gold trim and glowing orange vents at its left and right edge. Warm brown skin, the same everywhere. Crisp dark ink outlines all the way round her and flat steps of cel shading, light from above, exactly the same hand as the SECOND picture. The background is fully transparent. No shadow, no ground, no writing, nothing grey."
+}

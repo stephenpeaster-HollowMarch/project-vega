@@ -24,7 +24,7 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## The ten (list 1, written December 31, 2:17 PM)
-RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1117.
+RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1133.
 LIVE January 2, 1:33 AM: see-through soldiers (198).
 PLAYBOOK (201): DONE, has a chat of its own since January 1, 9:59 PM. The update (196, 199) is live, 10:00 PM. CHECKED EVERY HOUR (Stephen, 10:03 PM: "periodically check in with the Claude in the Playbook game development chat"): playbook version last read 1798858869-6f64. Live January 2, 12:00 AM: 204 and 205. Now in this order: Vega's run with today's body, the new hold and the gun DOWNRANGE, first as a moving 3D doll on the real bridge, to him (208, his words January 2, 12:30 AM), then the drawings (203, 9); fire that stops at the thing (197); Nyx's hold AND her cannon downrange, standing too (207, 209, his words January 2, 12:32 AM); teaching (206, he is asked how).
 1. [x] **Prize and entrances live** (147, 150), 2:21 PM.

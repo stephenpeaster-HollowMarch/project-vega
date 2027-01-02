@@ -109,6 +109,10 @@ func pose(t:float):
  var o:=O; anim.play(o.get("motion","run")); anim.seek(t,true); anim.pause()
  if o.has("stands"): stand_up(o)
  var fwd:=Vector3.RIGHT; var up:=Vector3.UP; var right:=Vector3.BACK
+ # "hips": her pelvis upright under her as in the drawings Stephen likes, the clip pushes it back. The legs keep their swing.
+ if o.has("hips"):
+  turn("Hips",right,o.hips)
+  for l in ["LeftUpLeg","RightUpLeg"]: turn(l,right,-o.hips)
  for b in ["Spine","Spine1","Spine2"]: turn(b,right,-o.lean/3.0); turn(b,up,-(o.twist-o.yaw)/3.0)
  turn("Neck",up,o.twist*o.head); turn("Neck",right,o.lean*.5+.10); turn("Neck",fwd,-o.tilt)
  var way:=Basis(up,o.yaw); var dir:=(way*(Basis(right,o.rise)*fwd)).normalized(); var b:=Basis(); b.z=-dir; b.y=(up-dir*up.dot(dir)).normalized(); b.x=b.y.cross(b.z).normalized() # b.x: her right
