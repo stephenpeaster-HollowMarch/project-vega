@@ -32,6 +32,7 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 6. [ ] Special soldiers run in like everybody else, they do not just stand there (146).
 7. [~] Reference sheets: 12 of 20 cleared; boss 1's third version goes to him first (117, 130).
 8. [ ] One living world, effects still left: drone beams, sword blade, power gates, black hole, shield, pickup sparkle (78, 81).
+GROK (213), runs beside the ten: first ten assignments on the Relay since 3:21 AM (1317, docs/grok.md); answers are checked, then the next ten.
 9. [?] How the game teaches new players: side lanes and back, tap (206). HIS DECISION, pop-up.
 10. [ ] Determine the next ten.
 

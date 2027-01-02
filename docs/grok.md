@@ -1,6 +1,6 @@
 # Assignments for Grok: optimization and review
 
-Set up January 2, 2027, 3:30 AM Eastern, by Stephen's order: ten assignments, number 10 is always "Claude determines the next ten", and the loop runs on as they are finished.
+Set up January 2, 2027, 3:22 AM Eastern, by Stephen's order: ten assignments, number 10 is always "Claude determines the next ten", and the loop runs on as they are finished.
 
 **The game:** Bullet Belles, a portrait squad shooter for phones. Godot 4.7.2, GDScript, web page (WebGL 2, one thread).
 **The code:** https://github.com/stephenpeaster-HollowMarch/project-vega, branch `claude/wave3-01`, always the newest commit, NOT `main` (that one is old). Name the commit you read.
