@@ -134,3 +134,15 @@ fight wants next is fetched ahead (Tunes.at_hand), what nobody needs leaves the 
 back to the engine.
 Still open: each sound effect is unpacked at its first use too, but they are short (measure on the phone).
 
+
+## The shader list learned from scratch, old against new (January 2, 4:04 AM)
+Same build (47ead78 plus 7faae7c), same route, fresh browser each time, first start, SwiftShader, tools/bridge3d/first_meet.cjs with ONCE=1.
+| | old list (8bc70d8, 619 programs, 223,293 bytes) | new list (420 programs, 175,772 bytes) |
+|---|---|---|
+| late while the bridge is built | 11, 45 ms | 5, 36 ms |
+| late in the first wave | 5, 19 ms | 0 |
+| late in Overdrive, chest, coins | 0 | 0 |
+| whole list handed over | not by the end of the route (592 of 619) | in the first wave |
+The five that are left ARE in the list. They are StandardMaterial programs the engine links a second time, and only one copy of each is handed over. The device notes that itself and has it from
+the second start on. They fall behind the menu. Not worth a change. One run each, a test computer, no phone.
+And sounds: in the browser each sound is unpacked completely at its first play, 22.95 ms more than later for od_start (Codex, Relay 1368; suspicion from Kestrel, 1336).

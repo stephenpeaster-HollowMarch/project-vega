@@ -107,3 +107,7 @@ A web game is mute when the switch on the side is set to silent, and nobody find
 
 ## The seven things a hand must know (from the careless test player, January 2, Relay 1366; belongs to 206)
 1 walk, 2 stand on a belt and come back, 3 fire the special when it is full, 4 tap weak points and marked foes, 5 choose a gate by walking through, 6 tap the boss once, 7 tap the chest. Only 1 and 5 come by themselves. A way of teaching is complete when 2, 3, 4, 6 and 7 happen without a word.
+
+## The belt is silent between two capsules (Wren, January 2, Relay 1381; belongs to 206)
+Read in the code and checked: a capsule within reach gets an outline as soon as she stands in its lane. But when the stretch in front of her is empty, she aims at the middle again although she stands on the belt, and nothing says so. A beginner steps over, hits a gap, sees no change and learns that the belt is not for her.
+Idea: while she stands there, the arrows that are painted on the belt already light up one after the other toward the next capsule: "stay, it is coming". No new drawing. Not built.

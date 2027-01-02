@@ -1,0 +1,72 @@
+{
+ "pictures": 248,
+ "holds": {
+  "grade": "visible",
+  "seen": "Both hands are on the cannon in every picture where the cannon can be seen. On her left hip (0-17, 30-86, 140-157) the left hand is at the rear grip and the right arm reaches across to the top of the barrel. On her right hip (20-27, 90-136, 160-167) it is mirrored. The weight is carried by the rear hand plus the hand on top, which is believable. Out of sight behind her: cannon and both hands in 18, 19, 28, 29, 87, 88, 89, 138, 139, 158, 159 (a glove is left in 87 and 137), so the actual change of grip is never shown. Weak spot is 132-136: cannon on the right hip, enemy on the left, the barrel disappears behind her own shoulder and hair and the shot crosses her head. ANGLES ON THE SCREEN, barrel line / way from open end to the enemy's chest / difference, minus is left, hand-measured, about 3 degrees uncertain: 3: 6/13/8. 13: -5/-21/15. 23: 14/22/9. 33: 0/-4/4. 43: -41/-50/9. 53: -41/-35/7. 63: -37/-54/17. 73: -12/-25/13. 83: -30/-30/0. 93: 39/47/8. 103: 41/41/1. 113: 47/55/8. 123: 29/31/2. 133: -9/-24/14. 143: 1/-3/4. 153: 6/20/14. 163: 0/0/0. So 12 of 17 fit within 10 degrees; 13, 63, 73, 133 and 153 do not. TODAY at picture 3: barrel about 54 degrees right, enemy about 32 degrees left of its open end, about 86 degrees off."
+ },
+ "limbs": "NEW: two legs, two boots, one head, two pigtails, one cannon in all 168 pictures. Two arms wherever her body does not cover them. No missing lower leg, no third hand, nothing floating. In 49, 90, 96, 132 and 138 one leg is partly behind the other, both are there. HOW I LOOKED: whole picture at full size only NEW 003, 063, 134 and TODAY 003. All 168 NEW pictures as cut-outs around her at original size. Enlarged 1.5 to 3 times: 2, 12, 16-22, 32, 42, 52, 62, 72, 82, 86-92, 102, 112, 122, 132-142, 152, 156-160, 162. TODAY only small: 0-8, 18-26, 38-54, 78-105, 128-144; the rest of TODAY not opened. Of the sheets I opened shots.jpg, sheet_00 and sheet_02, not the other 17. Of the film itself only 4 single pictures (47, 134, 137 and one of the half-speed part): motion is judged from picture to picture, I did not watch it running.",
+ "edges": "Clean outlines, no halo, no cut line, no leftover background. In 18, 19, 28, 29, 89, 158, 159 the end of the barrel sticks out above her hair as a small black lump. The bell changes size between standing and running (38-39, 53-54, 78-79, 103-104, 128-129, 143-144); not judged, as told. On the belts (54-78, 104-128) she has no shadow, same in TODAY.",
+ "motion": "CHANGES OF HANDS, five: 16-22, 26-32, 86-92, 136-141, 155-161. None at 145-152 (one small turn of about 6 degrees at 145-146) and none at 163-167 (small turn at 165-166). Each has the same few steps: cannon snaps upright beside her head, is gone for 2 to 3 pictures, stands upright on the other side, drops to the hip. At full speed that is closer to a jump than to a movement; 86-87 is the worst (whole cannon on the left, next picture gone), 16-22 and 155-161 the most readable. Legs and arms do nothing impossible, the run goes on through 86-92 and 136-141. No shot leaves during a change, but at 23, 33 and 93 it leaves one picture after the cannon arrives. BARREL OUT AND BACK (angles by eye): 46-47-48 is about 36, 15, 38 degrees left, a twitch of one picture. 76-82 is 15, 27, 47, 45, 45, 26, 26 left. 115-120 is 49, 36, 14, 12, 12, 28 right, without a shot. 53-54 turns from 44 to 29 in the picture in which the shot is leaving, then back to 35 at 57. 143-167 has no swing without a reason apart from the change of hands. STANDING/RUNNING: pops in one picture at all six places, TODAY pops too and slides along in the standing drawing (39-40, 79-81, 129); not worse than TODAY. The legs stand still while she slides in 39-42, 50-53, 79-83, 140-143.",
+ "covered": "The body covers the whole change of grip: 18-19, 28-29, 87-89, 138-139, 158-159. In 133 the flash lies on her shoulder and hair exactly where the open end should be, the open end cannot be seen in 132-136. In the other 16 shots the flash sits on the visible open end.",
+ "strange": [
+  "133-135: she shoots through her own head. The cannon is on the right hip, the enemy is on the left, the flash burns on her back and the streak runs over her hair.",
+  "The heavy cannon disappears and is on the other side a tenth of a second later, as if it weighed nothing. Between 16 and 32 it goes over and back again for one single shot.",
+  "47: for one single picture the barrel snaps upright by more than 20 degrees and back again, in the middle of a run."
+ ],
+ "faults": [
+  {
+   "pictures": "132 to 136 (shot 133, streak 134 and 135)",
+   "what": "Cannon on the right hip while the enemy is on the left. The barrel is hidden behind her shoulder and hair, flash and streak are drawn over her back and head. It looks as if the shot comes out of her neck. The cannon should already be on the left hip here.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "16 to 22, 26 to 32, 86 to 92, 136 to 141, 155 to 161",
+   "what": "The change of hands reads as vanish and reappear, not as carrying. The cannon is gone for 2 to 3 pictures and there is no picture of it on its way in front of her; worst at 86-87. It has no weight: no dip, no swing of the hips, no step.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "16 to 32",
+   "what": "Two changes of hands within 16 pictures (half a second) with one shot between them. The enemy at 33 stands only about one robot's width left of her middle. The cannon flaps to and fro; 155 to 161 is again for an enemy only slightly to the side.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "46 to 48",
+   "what": "Barrel about 36 degrees left, one picture at about 15, then 38 again. A twitch without any reason.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "115 to 120",
+   "what": "After the shot at the far right the barrel swings in to about 12 degrees, stays there for three pictures, then goes back out to 28 before shot 123. She aims at one enemy, does not fire and takes another; it reads as a wobble.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "76 to 82",
+   "what": "The barrel swings out from 15 to 47 degrees and back to 26 as she starts to run. The start of the run partly explains it, still an overshoot.",
+   "grade": "small"
+  },
+  {
+   "pictures": "13, 63, 73, 133, 153",
+   "what": "On the screen the barrel is 13 to 17 degrees off the enemy who is hit, and the streak leaves with a bend. Lengthened, the barrel at 63 and 133 points towards the neighbouring robot, at 13, 73 and 153 it passes beside the one who is hit. The side is always right. The maker's 'all 17 within 10 degrees' does not hold for what is seen on the screen.",
+   "grade": "small"
+  },
+  {
+   "pictures": "18, 19, 28, 29, 89, 158, 159",
+   "what": "The end of the barrel sticks out over her hair as a black lump, like a little hat.",
+   "grade": "small"
+  },
+  {
+   "pictures": "39 to 42, 50 to 53, 79 to 83, 140 to 143",
+   "what": "Same leg position for 4 to 5 pictures while she slides across the ground. TODAY slides in the standing drawing instead, so not worse than TODAY.",
+   "grade": "small"
+  },
+  {
+   "pictures": "0 to 38, 54 to 78, 104 to 128",
+   "what": "Standing, the feet never move, while chest and cannon turn from far left to far right. Somebody with a heavy weapon would shift a foot or at least the weight.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The cause is really gone: chest, head and cannon turn to the enemy who is hit next, before the shot, and in all 17 shots the barrel points to the correct side, in 12 of them within 10 degrees on the screen. TODAY is about 86 degrees off at picture 3. Nothing was moved away or covered to achieve the aim. But two parts are not solved yet: at 133 she does not change hands although the enemy is on the other side and shoots across her own head, and the change of hands itself is hidden behind her back instead of shown. No fatal fault; it can be shown as a stand-in for the direction, but the change of hands, 133 and the twitch at 47 should be repaired before anything is drawn after it."
+ }
+}
