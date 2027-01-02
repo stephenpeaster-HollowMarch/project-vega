@@ -1,0 +1,69 @@
+{
+ "part1": [
+  "COUNT. 1 head, 2 arms, 2 legs, 2 hands, 2 boots, 0 horns, 1 cannon, 0 swords, 0 shields. Right hand: one straight index finger, three curled fingers, thumb not seen. Left hand: four fingers, thumb not seen. Two chevrons on the right sleeve (left ones out of view), one long gold cuff on the braid, two belt pouches, two hollow gold buckles on the back of the belt, two glowing side vents, one orange slit on top, two gold slits near the muzzle.",
+  "CARRY. Cannon, right side: right shoulder at the stock, orange sleeve with two chevrons, low bent elbow, ribbed cuff, bare wrist, glove strap, glove, grip. Cannon, left side: upper arm hidden behind the body, left sleeve's elbow below the right fist, ribbed cuff, bare forearm, glove, four fingers under the front part. Headset: on the head, cup on the right ear. Pouches: on the belt, one at each hip.",
+  "TOUCH. The lower end of the stock touches the right shoulder and upper arm just above the first chevron. The right glove is closed round the grip, its index finger along the lower rim of the trigger guard. The left palm is under the barrel between the gold-edged block and the drum, with the fingertips up on the near side. Cheek on cannon: no contact seen.",
+  "POINT. The only weapon points to the right of the picture, about ten degrees up and slightly away from us; the opening cannot be seen.",
+  "LAYERS. In front of the cannon: the right glove and the four left fingers. Behind it: hair, a sliver of cheek and the collar at the rear part, nothing but background behind the middle and the drum.",
+  "STRANGE. 1: rows of single black dots, like a dotted line, beside the outline in five places: the front edge of the right thigh above the knee, the skin at the top of the right boot, the upper bar of the right boot's buckle, the front edge of the left shin and the skin at the top of the left boot. 2: small gaps that used to be green are filled with flat black having straight edges: under the top lock of hair, inside the front lock, between the tips of the braid's end and between braid and jacket. 3: the four left fingers end in sharp points without nails."
+ ],
+ "holds": [
+  {
+   "grade": "ok",
+   "seen": "Cannon, hands, head and arms stand on exactly the same spot as in draft02k (shift zero pixels), and next to the 3D dummy the stock, the grip hand, the hand under the barrel and the slightly raised direction match."
+  }
+ ],
+ "hands": {
+  "vega-shoulder-run": {
+   "weight": {
+    "grade": "small",
+    "seen": "The open stock is at her right shoulder close to the head and the left hand holds up the front, as approved, only a shadow or a dent in the sleeve under the stock is missing when enlarged."
+   },
+   "right_hand": {
+    "grade": "small",
+    "seen": "Fist round the grip, elbow low, index finger straight along the guard; enlarged, the other fingertips are just light dots along the glove's edge and the grip ends in a black stub without the gold foot."
+   },
+   "left_hand": {
+    "grade": "small",
+    "seen": "The palm lies under the barrel before the drum with four fingers up on our side and the thumb out of sight; the outlines are clean again after the cut, but the fingertips are pointed and have no nails."
+   },
+   "both_arms": {
+    "grade": "ok",
+    "seen": "Right arm and left arm are both there and lead without a break from sleeve to glove, the left one passing behind the right fist, with the clear gap between them correctly open."
+   }
+  }
+ },
+ "who": {
+  "vega": [
+   {
+    "grade": "small",
+    "seen": "Brown skin, silver tousled hair with a whole outline again, one braid and the headset with its orange ring are right and the eyes are out of view, but there is one gold cuff instead of two braid bands, the hoop is only a thin line, and a few gaps in the hair are filled with flat black."
+   },
+   {
+    "grade": "small",
+    "seen": "At 330 pixels the jacket now agrees with the standing pose: deep orange, no mustard edges, a dark strip of the crop top through the lower back, two chevrons and black collar, cuffs and hem; only enlarged one sees that the sleeves and the shoulder carry a mesh pattern but show neither arm nor crop top through the cloth."
+   },
+   {
+    "grade": "small",
+    "seen": "Shorts, two pouches, bare thighs, knee-high laced boots, gold buckles and fingerless gloves are complete and in the right colours, but the belt has hollow frames instead of solid gold bars, and enlarged there are black dots on the skin at both boot tops and across the upper bar of the boot buckle."
+   },
+   {
+    "grade": "small",
+    "seen": "The black cannon with gold trim, open stock, yellow-orange vents and the right length follows the sheet and its gold is even again, but the trigger is only a thin olive sliver, the grip's gold foot is missing, and the butt plate is brown instead of black."
+   },
+   {
+    "grade": "ok",
+    "seen": "The grip hand and the hand under the front are where they should be, the barrel looks the way she runs, and nothing of the weapon goes through her body or head."
+   }
+  ]
+ },
+ "set": {
+  "grade": "ok",
+  "seen": "first picture of its set, nothing to compare"
+ },
+ "run": {
+  "grade": "ok",
+  "seen": "She leans forward in balance over the left leg, which is about to land heel first, while the right leg trails with bent knee and the sole to the back; knees and feet bend the right way, the legs have not moved, and the black dots at the thigh's edge vanish at game size."
+ },
+ "strange_for_a_player": "Nothing at game size. Only when enlarged: about fifty black dots on the legs (right thigh about x 398-425, y 666-715; right boot top x 326-336, y 724-745; boot buckle about x 303-316, y 770-780; left shin and boot top x 501-521, y 676-693, in right02.png), which should be cleaned before the picture is shown larger. No pinholes, no left-over green, no torn outline, and nothing moved against draft02k."
+}

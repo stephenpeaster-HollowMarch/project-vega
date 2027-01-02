@@ -1,0 +1,106 @@
+{
+ "pictures": 145,
+ "holds": {
+  "grade": "small",
+  "seen": "Vega carries the cannon on her right shoulder; standing, the right arm holds it and the left arm is bent in front of her; running (110 to 116) one hand is seen under the barrel and the other arm is hidden by body and cannon. All the same TODAY. Every blue soldier has one rifle, raised while aiming, upright at the right side while running (112 to 123), as TODAY. Solid soldiers: arms and rifles complete in all pictures. Glass soldiers (27 to 123): heads, arms and rifles are all there when enlarged, nothing is cut off. The right arm and rifle of the front glass soldier now have an outline too, but it is dark blue on the blue of the solid neighbour and can hardly be followed at normal size in 31 to 111. Nobody holds the canister, it stands on the road and flies up to her (112 to 116)."
+ },
+ "limbs": "All 145 pictures seen on the sheets, about 50 of them also enlarged, the doubtful ones beside TODAY. Vega: 1 head, 2 arms, 2 legs, 2 boots. Glass soldiers: four in the row and one behind on the right, each with head, arms, rifle and legs where TODAY has them, no limb missing. IS THE FRONT SOLDIER A WHOLE MAN AT NORMAL SIZE? From the feet to the ribs yes, in 31 to 111: the waist is blue now and joined to the hips by the outline, he is no longer only a pair of legs. His head and right arm are still not found without enlarging, they lie in the green light beside the canister. In 112 to 121, running, he is a whole man: helmet with two horns, shoulders, arms, rifle and legs are clear.",
+ "edges": "Ink outlines run all round the glass soldiers from 27 to 123. They are steady: no flicker and no line that comes and goes in 31 to 110 (measured; every fifth picture the whole view jumps by 2 points, TODAY too). Four men one behind the other stay readable, on the left as three parallel leg lines. New trouble: lines cross the canister and a tuft of small strokes stands on its top (31 to 111), a small closed loop floats to the right of it, outlines of glass rifles and of a glass arm run across solid soldiers, a tiny ring of dots sits in the front man's shoulder in 113 and 114. Lines and glass edges are stair-stepped when enlarged. Solid soldiers themselves have no wrong outline.",
+ "motion": "Solid to glass runs evenly from 24 to 33, the outlines come in softly at 27 and 28. Glass to solid is quicker, 120 to 125, without a jump or a flash. The canister flies in from far away, grows, and stops dead at 31/32 without a bounce. 112 to 113: within one picture it changes from in front of Vega's leg to behind her hip. 111 to 112 and 123 to 125: soldiers snap between aiming and running within one picture, TODAY the same; the outlines snap with them.",
+ "covered": "31 to 111: the green light lies over chest, head and right arm of the front glass soldier and makes his outline weaker there, nothing is missing under it. Cartridge cases lie over the foot of the canister and its shadow in most pictures. 113 to 116: Vega's body and the light ring cover most of the canister while it is taken. The right end of the shadow goes behind the solid soldier, which is correct.",
+ "strange": [
+  "A tuft like three hairs grows out of the top of the canister and a crack runs down from it; the canister turns, tuft and crack stand still (31 to 111)",
+  "The glass soldiers have lost nearly all their armour drawing and look like flat pale violet paper shapes beside the shiny solid ones, while the glass man behind on the right still shows his armour",
+  "Running, the front glass man has a long outlined slit in the middle of his seat, the gap between his legs (115 to 118)"
+ ],
+ "faults": [
+  {
+   "pictures": "31 to 111",
+   "what": "Lines across the canister. The horn and shoulder outline of a glass soldier runs as a dark crack over its top and ends above it in a tuft of three or four loose strokes, like hair. It is about 50 steps darker than its surroundings, there in practically every picture for 2.7 seconds, and does not turn with the canister, so it reads as damage on the one thing the player is meant to look at. Small in size (about 20 x 35 points), but I see it at true size (720 x 1280); in the half-size film hardly. A second, weaker line crosses the lower third and passes for a seam.",
+   "grade": "visible",
+   "today_too": false
+  },
+  {
+   "pictures": "31 to 111",
+   "what": "The front glass soldier is joined up to the ribs now, but his head and right arm are still not found at normal size: the helmet line beside the canister is weak in the green light, the arm line is blue on blue. Much better than before, because the eye takes the canister and its light as the reason.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "31 to 111",
+   "what": "A small closed loop (a gap between the glass soldiers, outlined) floats in the green light to the right of the canister, like a scribble. Often covered by cartridge cases.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "28 to 122",
+   "what": "Outlines of glass soldiers run across solid ones: the tip of a rifle as a dark blue box on the solid soldier to the right and an arm line down his leg (28 to 111), several rifle outlines on the solid backs (113 to 122). Right for glass, but it looks like a wrong line on a solid soldier.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "29 to 121",
+   "what": "The glass soldiers are flat: one pale violet tone, almost no armour lines inside. This is seen at normal size, but it is the chosen look of the glass and no mistake in a picture, so it is for the owner to judge. The glass man behind on the right is more solid and keeps his armour, so there are two kinds of glass, and he covers nothing of the canister.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "113 to 121",
+   "what": "Small tangles of line at the left elbow and shoulder of the front glass man, a ring of four dots in his shoulder (113, 114), and the outlined slit between his legs (115 to 118).",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "112 to 116",
+   "what": "Within one picture the canister changes from in front of Vega's leg (112) to behind her hip (113), then only its left edge looks out behind her. TODAY it stays in front of her. Lasts 0.15 seconds, under the light ring.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "12 to 28",
+   "what": "No shadow of the canister travels over the road while it flies in. It appears at the landing place about two pictures before the canister arrives. TODAY has no travelling shadow either.",
+   "grade": "small",
+   "today_too": true
+  },
+  {
+   "pictures": "27 to 122",
+   "what": "Outlines and glass edges are stair-stepped, the solid soldiers are smooth. Only seen enlarged.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "26 to 28",
+   "what": "While they turn to glass, pale crumbs and straight edges in the right shoulder of the front soldier.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "31 to 111",
+   "what": "Cartridge cases fall across the canister and do not bounce off it, and their shadows lie as dark bars across the glass hips and legs. Better than TODAY, where they tear blue holes into the canister.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "111 to 112, 123 to 125",
+   "what": "The soldiers snap from aiming to running and back within one picture.",
+   "grade": "small",
+   "today_too": true
+  },
+  {
+   "pictures": "32 to 111",
+   "what": "Small light green dots beside the canister are cut in half at the road.",
+   "grade": "small",
+   "today_too": true
+  },
+  {
+   "pictures": "112 to 123",
+   "what": "Pale pink smears at the elbows of the running solid soldiers.",
+   "grade": "small",
+   "today_too": true
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "It does what he wished. The soldiers in front of the canister turn see-through as whole figures, which is his own wish, and the canister stands in the world: behind the front soldiers, on the road, cartridge cases pass in front of it. IS THE SHADOW SEEN AT NORMAL SIZE? Yes now: a dark slanting shape from its foot to the right, the same side as Vega's shadow, about 40 percent darker than the ground beside it (measured 79 against 130). IS THE CANISTER EASY TO READ? Yes, shape, window and rocket sign are clear at once, a little duller than TODAY. What spoils it is the new ink: the crack and the tuft on top of the canister should go, for example by leaving out the glass soldiers' lines where the canister is behind them and just above it."
+ }
+}
