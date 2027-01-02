@@ -1,10 +1,13 @@
 extends SceneTree
-# ACT IT OUT FIRST (Stephen, January 1). Vega runs with the cannon on her right shoulder, held as a soldier holds a shoulder weapon: the body of the gun lies on the
-# shoulder close to the neck, a part of it behind her; the right hand has the pistol grip just before the shoulder, elbow down; the left hand carries the barrel from below.
-# Legs and body: her own running motion. Every number is in O, JSON from outside may change it.
+# ACT IT OUT FIRST (Stephen, January 1). Vega runs with the cannon on her right shoulder, held as a soldier holds a shoulder weapon. Contact is MEASURED, not looked at:
+# the stock sinks until it presses the jacket, the right palm lies on the right side of the grip with the fingers round its front, the left palm is a shelf under the
+# barrel with the fingers up its side, hair gives way to the metal. Legs and body: her own running motion. Numbers in O, JSON in the environment variable O changes them.
 const S="/tmp/claude-0/s/083671405296/scratchpad/shots/"
-var sk:Skeleton3D; var gun:Node3D; var who:Node3D; var anim:AnimationPlayer
-var O:={"lean":-.12,"twist":.75,"rise":.06,"toe":.0,"rx":-.030,"ry":.030,"rz":.098,"at":.43,"size":.48,"left":-.13,"ly":-.055,"gx":.035,"gy":-.075,"gz":.285,"head":.8,"tilt":.10,"out":.75,"roll":-3.14}
+const TORSO:=["RightShoulder","RightArm"]
+var sk:Skeleton3D; var gun:Node3D; var who:Node3D; var anim:AnimationPlayer; var skin:MeshInstance3D; var solid:MeshInstance3D
+var owner_of:PackedStringArray=[]; var rest_hand:={}; var gun_points:PackedVector3Array; var half:={}; var under:={}; var top_of:={}; var base_pose:Array=[]
+var O:={"lean":-.10,"twist":.80,"rise":.05,"rx":.0,"over":.8,"rz":.095,"at":.44,"size":.48,"left":-.20,"head":.8,"tilt":.34,"out":1.6,"back":-1.0,"dip":-.30,"press":.003,"lx":-.02,"wrap":.8,"ky":-.020}
+var told:={}
 func _init(): call_deferred("run")
 func glb(f):
  var d:=GLTFDocument.new(); var s:=GLTFState.new(); d.append_from_file("res://"+f,s); return d.generate_scene(s)
@@ -16,66 +19,108 @@ func strip(c): # the sheet's cannon has no curved magazine
    for t in range(0,ix.size(),3):
     var mid:=(v[ix[t]]+v[ix[t+1]]+v[ix[t+2]])/3.0
     if mid.y<-.012 and mid.z>-.14 and mid.z<.105 or mid.y<-.125: continue
-    for q in 3: keep.append(ix[t+q])
+    for q in 3: keep.append(ix[t+q]); gun_points.append(v[ix[t+q]])
    a[Mesh.ARRAY_INDEX]=keep; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a); m.surface_set_material(k,n.mesh.surface_get_material(k))
   n.mesh=m
-func g(b): return sk.get_bone_global_pose(sk.find_bone("mixamorig_"+b))
+ for p in gun_points:
+  var z:=roundi(p.z*25); half[z]=maxf(half.get(z,0.0),absf(p.x) if p.y>0 else 0.0); under[z]=minf(under.get(z,9.0),p.y); top_of[z]=maxf(top_of.get(z,-9.0),p.y)
+func bone(b): return sk.find_bone("mixamorig_"+b)
+func g(b): return sk.get_bone_global_pose(bone(b))
 func put(b:String,x:Transform3D):
- var i:=sk.find_bone("mixamorig_"+b); var p:=sk.get_bone_parent(i); var l:=sk.get_bone_global_pose(p).affine_inverse()*x; sk.set_bone_pose_rotation(i,l.basis.get_rotation_quaternion())
+ var i:int=bone(b); var l:=sk.get_bone_global_pose(sk.get_bone_parent(i)).affine_inverse()*x; sk.set_bone_pose_rotation(i,l.basis.get_rotation_quaternion())
 func turn(b:String,axis:Vector3,a:float): var t:Transform3D=g(b); put(b,Transform3D(Basis(axis.normalized(),a)*t.basis,t.origin))
 func aim(b:String,tip:Vector3,to:Vector3):
- var t:Transform3D=g(b); var u:=(tip-t.origin).normalized(); var w:=(to-t.origin).normalized(); put(b,Transform3D(Basis(Quaternion(u,w))*t.basis,t.origin))
+ var t:Transform3D=g(b); put(b,Transform3D(Basis(Quaternion((tip-t.origin).normalized(),(to-t.origin).normalized()))*t.basis,t.origin))
 func arm(side:String,hand:Vector3,pole:Vector3):
- var a:Vector3=g(side+"Arm").origin; var e:Vector3=g(side+"ForeArm").origin; var h:Vector3=g(side+"Hand").origin; var l1:=a.distance_to(e); var l2:=e.distance_to(h); var d:=minf(a.distance_to(hand),(l1+l2)*.995); var n:=(hand-a).normalized()
- var x:=(l1*l1-l2*l2+d*d)/(2*d); var y:=sqrt(maxf(0,l1*l1-x*x)); var s:=(pole-n*pole.dot(n)).normalized(); var elbow:=a+n*x+s*y
- aim(side+"Arm",e,elbow); aim(side+"ForeArm",g(side+"Hand").origin,a+n*d)
- return a.distance_to(hand)-(l1+l2)
+ var a:Vector3=g(side+"Arm").origin; var e:Vector3=g(side+"ForeArm").origin; var h:Vector3=g(side+"Hand").origin; var l1:=a.distance_to(e); var l2:=e.distance_to(h); var d:=minf(a.distance_to(hand),(l1+l2)*.985); var n:=(hand-a).normalized()
+ var x:=(l1*l1-l2*l2+d*d)/(2*d); var y:=sqrt(maxf(0,l1*l1-x*x)); var s:=(pole-n*pole.dot(n)).normalized()
+ aim(side+"Arm",e,a+n*x+s*y); aim(side+"ForeArm",g(side+"Hand").origin,a+n*d); told[side+" reach"]=a.distance_to(hand)-(l1+l2)
+func frame(f:Vector3,p:Vector3,side:String)->Basis: # fingers, palm, thumb
+ f=f.normalized(); p=(p-f*p.dot(f)).normalized(); return Basis(f,p,f.cross(p)*(1 if side=="Right" else -1))
+func hand(side:String,f:Vector3,p:Vector3): # the hand looks where it is told; the forearm takes half of the roll, as a real one does
+ var want:=frame(f,p,side)*(rest_hand[side].from as Basis).inverse()*(rest_hand[side].basis as Basis)
+ var fa:Transform3D=g(side+"ForeArm"); var h:Vector3=g(side+"Hand").origin; var along:=(h-fa.origin).normalized(); var now:Basis=g(side+"Hand").basis.orthonormalized(); var q:=(want.orthonormalized()*now.inverse()).get_rotation_quaternion()
+ var roll:=2.0*atan2(Vector3(q.x,q.y,q.z).dot(along),q.w); roll=wrapf(roll,-PI,PI); put(side+"ForeArm",Transform3D(Basis(along,roll*.6)*fa.basis,fa.origin))
+ put(side+"Hand",Transform3D(want,g(side+"Hand").origin)); told[side+" wrist bent"]=roundi(rad_to_deg(along.angle_to(f.normalized())))
+var raw:Array; var joints:PackedInt32Array; var pull:PackedFloat32Array
+func bake()->Array: # her skin where the joints are NOW, worked out here: the engine does it only for the next picture
+ var x:Array[Transform3D]=[]
+ for i in skin.skin.get_bind_count():
+  var k:int=skin.skin.get_bind_bone(i); if k<0: k=sk.find_bone(skin.skin.get_bind_name(i))
+  x.append(sk.get_bone_global_pose(k)*skin.skin.get_bind_pose(i))
+ var out:Array=raw.duplicate(); var V:PackedVector3Array=raw[Mesh.ARRAY_VERTEX]; var N:PackedVector3Array=raw[Mesh.ARRAY_NORMAL]; var v2:=PackedVector3Array(); var n2:=PackedVector3Array(); v2.resize(V.size()); n2.resize(V.size())
+ for i in V.size():
+  var p:=Vector3.ZERO; var n:=Vector3.ZERO; var sum:=0.0
+  for q in 4:
+   var w:=pull[i*4+q]
+   if w>0: p+=(x[joints[i*4+q]]*V[i])*w; n+=(x[joints[i*4+q]].basis*N[i])*w; sum+=w
+  v2[i]=p/sum; n2[i]=n.normalized()
+ out[Mesh.ARRAY_VERTEX]=v2; out[Mesh.ARRAY_NORMAL]=n2; out[Mesh.ARRAY_BONES]=null; out[Mesh.ARRAY_WEIGHTS]=null; return out
 func pose(t:float):
- var o:=O
- anim.play("run"); anim.seek(t,true); anim.pause() # held still, or the motion takes the arms back in the next picture
- var fwd:=Vector3.RIGHT; var up:=Vector3.UP
- for b in ["Spine","Spine1","Spine2"]: turn(b,Vector3.BACK,-o.lean/3.0); turn(b,up,-o.twist/3.0)
- turn("Neck",up,o.twist*o.head); turn("Neck",Vector3.BACK,o.lean*.7); turn("Neck",Vector3.RIGHT,-o.tilt)
- var sh:Vector3=g("RightArm").origin; var dir:=(Basis(Vector3.BACK,o.rise)*fwd).normalized(); dir=(Basis(up,o.toe)*dir).normalized()
- var b:=Basis(); b.z=-dir; b.y=(up-dir*up.dot(dir)).normalized(); b.x=b.y.cross(b.z).normalized()
- var top:Vector3=g("Neck").origin+Vector3(o.rx,o.ry,o.rz) # close to the neck, the body is turned: left shoulder forward, right one back
- gun.transform=Transform3D(b.scaled(Vector3.ONE*o.size),Vector3.ZERO); gun.position=top-gun.basis*Vector3(0,-.02,o.at)
- var far:=[arm("Right",gun.transform*Vector3(o.gx,o.gy,o.gz),Vector3(-.5,-1,o.out)),arm("Left",gun.transform*Vector3(-.02,o.ly,o.left),Vector3(.1,-1,-.35))]
- var hr:Vector3=g("RightHand").origin; aim("RightHand",hr+(hr-g("RightForeArm").origin),gun.transform*Vector3(.01,-.025,o.gz-.12))
- var hl:Vector3=g("LeftHand").origin; aim("LeftHand",hl+(hl-g("LeftForeArm").origin),gun.transform*Vector3(.03,o.ly+.03,o.left-.10))
- # the left palm looks up: the forearm turns with it, the wrist only does the rest
- var along:Vector3=(hl-g("LeftForeArm").origin).normalized(); var lf:Transform3D=g("LeftForeArm"); put("LeftForeArm",Transform3D(Basis(along,o.roll*.5)*lf.basis,lf.origin))
- var ax:Vector3=(gun.transform*Vector3(.03,o.ly+.03,o.left-.10)-hl).normalized(); var lh:Transform3D=g("LeftHand"); put("LeftHand",Transform3D(Basis(ax,o.roll*.5)*lh.basis,lh.origin))
- return far
+ var o:=O; anim.play("run"); anim.seek(t,true); anim.pause()
+ var fwd:=Vector3.RIGHT; var up:=Vector3.UP; var right:=Vector3.BACK
+ for b in ["Spine","Spine1","Spine2"]: turn(b,right,-o.lean/3.0); turn(b,up,-o.twist/3.0)
+ turn("Neck",up,o.twist*o.head); turn("Neck",right,o.lean*.5+.10); turn("Neck",fwd,-o.tilt)
+ var dir:=(Basis(right,o.rise)*fwd).normalized(); var b:=Basis(); b.z=-dir; b.y=(up-dir*up.dot(dir)).normalized(); b.x=b.y.cross(b.z).normalized() # b.x: her right
+ var place:Vector3=Vector3(g("Neck").origin.lerp(g("RightArm").origin,o.over).x+o.rx,g("Neck").origin.y+.05,g("Neck").origin.z+o.rz); var arrays:Array
+ for round_ in 4:
+  gun.transform=Transform3D(b*o.size,Vector3.ZERO); gun.position=place-gun.basis*Vector3(0,-.017,o.at)
+  # right hand: knuckles at the front edge of the grip, palm on its right side. left hand: palm up under the barrel
+  var fr:Vector3=(dir*cos(o.dip)-b.y*sin(o.dip)).normalized(); var kn:Vector3=gun.transform*Vector3(.036,o.ky,.212); arm("Right",kn-fr*.046+b.x*.006,Vector3(o.back,-1,o.out)); hand("Right",fr,-b.x)
+  var fl:Vector3=(b.x*sin(o.wrap)+dir*cos(o.wrap)).normalized(); var pl:Vector3=gun.transform*Vector3(o.lx,-.006,o.left); arm("Left",pl-fl*.036-b.y*.016,Vector3(.0,-1,-.5)); hand("Left",fl,b.y)
+  arrays=bake(); var P:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]; var inv:Transform3D=gun.transform.affine_inverse(); var high:=-9.0; var under_it:=0
+  for i in P.size():
+   if owner_of[i] in TORSO and arrays[Mesh.ARRAY_NORMAL][i].y>.35:
+    var q:Vector3=inv*P[i]
+    if absf(q.x)<.055 and q.z>.36 and q.z<.50 and q.y<.12: high=maxf(high,q.y); under_it+=1
+  told["shoulder under the stock"]=under_it; told["gap under the stock"]=snappedf((-.017-high)*o.size,.0001); if high<-8: push_error("nothing of her is under the stock"); break
+  place+=b.y*((high+.017)*o.size-o.press)
+ # fingers close, hair gives way
+ var P:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]; var inv2:Transform3D=gun.transform.affine_inverse(); var hair:=0
+ for side in ["Right","Left"]:
+  var h:Transform3D=g(side+"Hand"); var f:Basis=h.basis.orthonormalized()*(rest_hand[side].basis as Basis).orthonormalized().inverse()*(rest_hand[side].from as Basis); var r:=.019 if side=="Right" else .040; var u0:=.043 if side=="Right" else .046
+  for i in P.size():
+   if owner_of[i]!=side+"Hand": continue
+   var v:=P[i]-h.origin; var u:=v.dot(f.x); var p:=v.dot(f.y); var th:=v.dot(f.z)
+   if u<=u0 or th>.026 or side=="Right" and th>.0085: continue # the index finger lies straight along the guard, ready for the trigger; # the thumb stays as it is
+   var a:=(u-u0)/r; P[i]=h.origin+f.x*(u0+(r-p)*sin(a))+f.y*(r-(r-p)*cos(a))+f.z*th
+ for i in P.size():
+  if owner_of[i]!="Head": continue
+  var q:Vector3=inv2*P[i]; var z:=roundi(q.z*25); var w:float=half.get(z,0.0)+.012
+  if q.y>under.get(z,9.0)-.01 and q.y<top_of.get(z,-9.0)+.01 and absf(q.x)<w: q.x=-w-.25*(w-absf(q.x)) ; P[i]=gun.transform*q; hair+=1
+ told["hair pressed aside"]=hair; arrays[Mesh.ARRAY_VERTEX]=P; var m:=ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays); m.surface_set_material(0,skin.mesh.surface_get_material(0)); solid.mesh=m; skin.visible=false
+ var e:Vector3=g("RightForeArm").origin; told["right elbow below shoulder"]=snappedf(g("RightArm").origin.y-e.y,.001); told["head beside"]=snappedf((inv2*g("Head").origin).x,.01)
 func run():
  var W:=1500; var H:=900; root.size=Vector2i(W,H); root.msaa_3d=Viewport.MSAA_4X
  var w:=Node3D.new(); root.add_child(w)
  var e:=WorldEnvironment.new(); e.environment=Environment.new(); e.environment.background_mode=Environment.BG_COLOR; e.environment.background_color=Color(.0,.7,.16); e.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; e.environment.ambient_light_color=Color.WHITE; e.environment.ambient_light_energy=.8; w.add_child(e)
  var l:=DirectionalLight3D.new(); l.rotation=Vector3(-.8,.5,0); l.light_energy=.6; w.add_child(l)
  var cam:=Camera3D.new(); cam.projection=Camera3D.PROJECTION_ORTHOGONAL; w.add_child(cam)
- who=glb("vega.glb"); w.add_child(who); sk=who.find_children("*","Skeleton3D")[0]; anim=who.find_children("*","AnimationPlayer")[0]
- gun=glb("cannon.glb"); strip(gun); sk.add_child(gun)
- var more=JSON.parse_string(OS.get_environment("O")); if more is Dictionary: O.merge(more,true)
- var job:=OS.get_environment("JOB"); var sheet:Image=null; var n:=0
- # yaw 0: seen from her right side (she runs to the right of the picture). PI/2: from behind. -PI/2: from the front. PI: from her left side
- var views:=[[.65,.16]] if job=="run" else [[0.0,.0],[.5,.14],[PI*.5,.14],[PI,.0],[-PI*.5,.0]]
- if job=="show": views=[[.65,.16],[PI*.5,.14],[0.0,.0],[-PI*.5,.0]]
- var times:=[]; var long:float=anim.get_animation("run").length
- if job=="run": for k in 10: times.append(long*k/10.0)
- else: times=[long*float(OS.get_environment("AT") if OS.get_environment("AT") else ".1")]
+ who=glb("vega.glb"); w.add_child(who); sk=who.find_children("*","Skeleton3D")[0]; anim=who.find_children("*","AnimationPlayer")[0]; skin=who.find_children("*","MeshInstance3D")[0]
+ var a:Array=skin.mesh.surface_get_arrays(0); var B:PackedInt32Array=a[Mesh.ARRAY_BONES]; var We:PackedFloat32Array=a[Mesh.ARRAY_WEIGHTS]
+ raw=a; joints=B; pull=We
+ for i in (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+  var best:=0
+  for q in 4: if We[i*4+q]>We[i*4+best]: best=q
+  var n:=String(skin.skin.get_bind_name(B[i*4+best])); owner_of.append((n if n!="" else sk.get_bone_name(skin.skin.get_bind_bone(B[i*4+best]))).trim_prefix("mixamorig_"))
+ for side in ["Right","Left"]: # how the hands look at rest: fingers down along the hand, palm to the thigh
+  var h:Transform3D=sk.get_bone_global_rest(bone(side+"Hand")); var s:=1.0 if side=="Right" else -1.0
+  rest_hand[side]={"basis":h.basis.orthonormalized(),"from":frame(Vector3(.011,-.047,.017*s),Vector3(0,0,-s),side)}
+ gun=glb("cannon.glb"); strip(gun); sk.add_child(gun); solid=MeshInstance3D.new(); sk.add_child(solid)
+ var given:=OS.get_environment("O"); var more:Variant=JSON.parse_string(given) if given!="" else null
+ if more is Dictionary: O.merge(more,true)
+ var job:=OS.get_environment("JOB"); var long:float=anim.get_animation("run").length
+ # yaw 0: from her right side (she runs to the right of the picture). PI/2: from behind. -PI/2: from the front. PI: from her left side
+ var views:=[[.65,.16],[PI*.5,.14],[0.0,.0],[-PI*.5,.0]]; var times:=[float(OS.get_environment("AT"))*long]; var size:=.86; var shift:=.16; var cell:=Vector2i(800,590); var columns:=2
+ if job=="hands": views=[[.35,-.1],[PI*.62,.25],[-PI*.35,.0],[PI,.0]]; size=.42; shift=.20
+ if job=="run": views=[[.65,.16]]; times=[]; size=1.3; shift=-.02; cell=Vector2i(480,540); columns=5; for k in 10: times.append(long*k/10.0)
+ var rows:=ceili(views.size()*times.size()/float(columns)); var sheet:=Image.create(cell.x*columns+6*(columns-1),cell.y*rows+6*(rows-1),false,Image.FORMAT_RGB8); sheet.fill(Color.WHITE); var n:=0
  for t in times:
+  pose(t); print(snappedf(t,.01)," ",told)
   for v in views:
-   var far=pose(t); var mid:Vector3=sk.global_transform*g("Hips").origin
-   cam.size=1.3; cam.transform=Transform3D(Basis(Vector3.UP,-v[0])*Basis(Vector3.RIGHT,-v[1]),Vector3.ZERO); cam.position=mid+Vector3(0,.0,0)+cam.basis.z*5
+   var mid:Vector3=sk.global_transform*g("Hips").origin if job=="run" else sk.global_transform*(g("Neck").origin.lerp(gun.position,.5))
+   cam.size=size; cam.transform=Transform3D(Basis(Vector3.UP,-v[0])*Basis(Vector3.RIGHT,-v[1]),Vector3.ZERO); cam.position=mid+cam.basis.z*5+(Vector3.UP*shift*-.5 if job!="run" else Vector3.ZERO)
    for i in 3: await process_frame
-   if job=="show":
-    cam.size=.86 if OS.get_environment("NEAR") else 1.25; cam.position+=cam.basis.y*(.16 if OS.get_environment("NEAR") else -.03)+cam.basis.x*(.13 if v[0]<1.0 and v[0]>-1.0 else 0.0)
-    for i in 2: await process_frame
-    var big:=root.get_texture().get_image(); big=big.get_region(Rect2i(W/2-450,0,900,900)); big.convert(Image.FORMAT_RGB8)
-    if sheet==null: sheet=Image.create(1800,1800,false,Image.FORMAT_RGB8)
-    sheet.blit_rect(big,Rect2i(0,0,900,900),Vector2i(n%2*900,n/2*900)); n+=1; continue
-   var im:=root.get_texture().get_image(); im=im.get_region(Rect2i(W/2-400,0,800,H)); im.resize(480,540,Image.INTERPOLATE_LANCZOS); im.convert(Image.FORMAT_RGB8)
-   if sheet==null: sheet=Image.create(480*5,540*(2 if times.size()>1 else 1),false,Image.FORMAT_RGB8)
-   sheet.blit_rect(im,Rect2i(0,0,480,540),Vector2i(n%5*480,n/5*540)); n+=1
-   if n<2: print("reach short by ",far," (below 0: the hand gets there)")
+   var im:=root.get_texture().get_image(); var wide:=mini(W,roundi(H*cell.x/float(cell.y))); im=im.get_region(Rect2i((W-wide)/2,0,wide,H)); im.resize(cell.x,cell.y,Image.INTERPOLATE_LANCZOS); im.convert(Image.FORMAT_RGB8)
+   sheet.blit_rect(im,Rect2i(Vector2i.ZERO,cell),Vector2i(n%columns*(cell.x+6),n/columns*(cell.y+6))); n+=1
  sheet.save_png(S+"hold_%s.png"%job); print("done"); quit()

@@ -13,12 +13,27 @@ const SHEET:=preload("res://assets/arcade/cores.png")
 # it is gone, so it stands free on the road; whoever is behind it is hidden by it. 2: the canister itself is see-through. Both with a true shadow.
 # (Soldiers turning see-through in front of it was tried first: three ranks of ghosts, and the canister pale behind them.)
 static var among:=0
-# 3: whoever stands in front of it is see-through from head to foot. 4: only where he would hide it (his pick of January 1, 9:33 PM: see-through).
-var clears:=Vector4.ZERO
+# 3: whoever stands in front of it is see-through from head to foot, three ranks of ghosts. 4, his pick of January 1, 9:33 PM ("I want see-through soldiers
+# after all"): exactly those whom the player would see IN FRONT of it turn see-through as whole soldiers, as they do in front of her (`before`), and a
+# little more where it stands itself. A window cut into them left soldiers without heads (a reviewer, January 1).
+var clears:=Vector4.ZERO # its middle in the world, and how clear the spot is where it stands: only once it is there, or a hole opens before it comes
+var turned:=0.0 # how far the soldiers in front of it have turned see-through: they begin a moment before it lands
+const HELMET:=.74 # of a soldier's whole picture, so high above his boots is the top of his helmet
+var tall:=1.0 # metres of that picture, bridge.gd says it
+# 1 as he is, .40 when he stands right in front of it, seen from where the player looks.
+func before(pos:Vector3,eye:Vector3)->float:
+ if among!=4 or turned<=.01 or pos.z<clears.z+.05: return 1.0
+ var k:=(clears.z-eye.z)/minf(pos.z-eye.z,-.1)
+ var side:=absf(eye.x+(pos.x-eye.x)*k-clears.x)
+ var helmet:=eye.y+(pos.y+HELMET*tall-eye.y)*k-clears.y
+ return lerpf(1,.40,turned*(1-smoothstep(.95,1.35,side))*smoothstep(-.98,-.72,helmet))
 const SUN:=Vector3(.42,0,.53) # a shadow reaches this far for every metre of height, as the soldiers' do
 var parts:=[]
 var solid:=ShaderMaterial.new()
 var over:Material
+
+# It stands on the road: its foot where its shadow begins. Before, it hung a hand's width above it.
+func high()->float: return .84 if among==4 else HIGH
 
 func _init(parent:Node3D):
  for i in 4:
@@ -91,7 +106,8 @@ func sync(b,stage,hand:Vector3):
  var comes:bool=among>0 and b.drops and b.result=="" and c.lying and rest<0 and rest>-NEARS # still in the air, its shadow runs ahead of it
  parts[3].visible=(parts[3].visible or comes) and among>0
  parts[0].material_override=solid if among in [1,3,4] and lies else over
- clears=Vector4(stage.actor_world(c.at.x,c.at.y).x,HIGH,stage.actor_world(c.at.x,c.at.y).z,smoothstep(0,.22,rest+.22)+smoothstep(0,.3,rest)) if among==4 and b.drops and c.lying and rest>-.22 else Vector4(clears.x,clears.y,clears.z,maxf(0,clears.w-.12))
+ clears=Vector4(stage.actor_world(c.at.x,c.at.y).x,high(),stage.actor_world(c.at.x,c.at.y).z,smoothstep(-.03,.16,rest)) if among==4 and b.drops and c.lying and rest>-.30 else Vector4(clears.x,clears.y,clears.z,maxf(0,clears.w-.34))
+ turned=smoothstep(-.30,-.02,rest) if among==4 and b.drops and c.lying else maxf(0,turned-.34)
  if stage.support: stage.support.set_shader_parameter("clear_at",clears)
  stands_at=Vector3.INF
  if b.drops and c.lying: place=stage.actor_world(c.at.x,c.at.y)
@@ -110,13 +126,13 @@ func sync(b,stage,hand:Vector3):
  if comes:
   # High up it is thin and far to the side, where it lands it closes in under it.
   var near:=1+rest/NEARS
-  cast(stage.actor_world(c.at.x,c.at.y),HIGH+6.0*-rest,1.0,near*near,c,2.2*(c.FLY+rest))
+  cast(stage.actor_world(c.at.x,c.at.y),high()+6.0*-rest,1.0,near*near,c,2.2*(c.FLY+rest))
  if not parts[0].visible: return
  var spot:Vector3=stage.actor_world(c.at.x,c.at.y)
  # It blinks before it goes.
  var shown:float=1.0 if not lies or c.fading(now)>=1 or c.blink(now)%2==0 else .16
  var size:=1.0
- var at:Vector3=spot+Vector3.UP*(HIGH+.09*sin(now*2.6))
+ var at:Vector3=spot+Vector3.UP*(high()+(.03 if among==4 else .09)*sin(now*2.6))
  # It sinks in a little as it arrives and springs back.
  if among>0 and lies: at.y-=.55*sin(rest*13.0)*exp(-rest*6.0)
  if jumps:

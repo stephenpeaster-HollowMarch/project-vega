@@ -1416,6 +1416,7 @@ func _ready():
  haze.gradient.colors=PackedColorArray([Color.WHITE,Color(1,1,1,.45),Color(1,1,1,0)])
  drop=preload("res://stage/drop.gd").new(self,haze)
  pod=preload("res://stage/pod.gd").new(self)
+ pod.tall=ALLY_CELL
  runway=preload("res://stage/runway.gd").new(self)
  init_threats()
  first_army=march.get_shader_parameter("sheet")
@@ -1751,6 +1752,7 @@ func sync_allies(b:Battle,formation,t:float):
   veil.resize(ALLIES_SHOWN)
   veil.fill(1.0)
  var soft:=1-exp(-clampf(t+lingered-veiled_at,0,.1)*16)
+ var eye:Vector3=get_viewport().get_camera_3d().global_position if pod.turned>.01 else Vector3.ZERO
  veiled_at=t+lingered
  for i in ally_order:
   if i>=count: continue
@@ -1796,6 +1798,7 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+14]=i+64*int(heavies.kinds.get(i,0))
   # Allies may crowd the commander. Anyone in front of her turns see-through.
   packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero_x)))
+  if pod.turned>.01: packed[base+15]=minf(packed[base+15],pod.before(pos,eye)) # whoever stands in front of the weapon canister (pod.gd)
   if pod.among==3 and pod.stands_at!=Vector3.INF and pos.z>pod.stands_at.z+.05: packed[base+15]=minf(packed[base+15],lerpf(.16,1,smoothstep(1.0,1.75,absf(pos.x-pod.stands_at.x-.1))))
   var risk:=endangered(pos,sources) if hazards else 0.0
   # See-through and solid flow into each other. In one picture all rows were seen, in the next only the front one.
