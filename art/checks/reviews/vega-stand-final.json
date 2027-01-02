@@ -1,0 +1,69 @@
+{
+ "part1": [
+  "COUNT: 1 head, 2 arms (right arm whole, of the left arm only the sleeve down to the elbow), 2 legs, 1 hand visible (the right one), 0 horns, 1 cannon, 0 swords, 0 shields. Also 2 boots, 2 chevrons on the right sleeve, 2 on the left sleeve cut by its outer edge, 2 pouches, 2 gold braid bands, 2 hoop earrings. Nothing is doubled.",
+  "CARRY: the cannon is carried by her right shoulder. Right arm from the shoulder outward: shoulder seam, upper arm going out to the right and slightly down with two chevrons, elbow as the outermost point, sleeve turning back up, ribbed cuff, bare wrist, glove cuff with gold plate, back of the gloved hand, a bit of bare skin at its top under the cannon body. Left arm: shoulder, sleeve with chevrons, elbow, then it goes forward and disappears behind the torso. The two pouches hang on the belt.",
+  "TOUCH: the lower end of the butt plate lies over the top and back of the right shoulder and throws a shadow on the jacket. The right hand stands directly at the right edge of the stock and its top reaches under the cannon body; the grip itself is covered by the stock, so the closed fingers are not seen. Left hand: no contact seen. The right side of her hair lies against the cannon body.",
+  "POINT: the cannon points away from us, in the picture straight up. The middle of the drum is at x 571, the middle of the butt plate at x 570.5, so the lengthened barrel leans less than one degree.",
+  "LAYERS: directly in front of the cannon are only a few tips of her hair at its left edge. Directly behind its middle is empty background; behind the butt plate are the right shoulder and the hidden grip, and the right hand stands beside it on the right.",
+  "STRANGE: 1. A hair strand on the right side of the head ends in a blunt, squared-off cut against the black cannon (about x 545, y 178) instead of a pointed tip. 2. The orange glow beside the drum stops after about three pixels with a hard edge. 3. A tiny gold stub sticks out of the left edge of the butt plate (about x 551, y 241) and a small grey wedge hangs between it and the hair, belonging to nothing recognisable."
+ ],
+ "holds": [
+  {
+   "grade": "ok",
+   "seen": "One cannon lies on the right shoulder beside her head, the right hand is up at the grip behind the stock, the barrel goes away from us, and the layout matches the 3D doll closely in cannon width, length and elbow height."
+  }
+ ],
+ "hands": {
+  "vega-shoulder-battle": {
+   "weight": {
+    "grade": "ok",
+    "seen": "The butt plate overlaps the top edge of the right shoulder by about 20 pixels and casts a shadow there, so it rests and does not float; it sits over the shoulder seam, a small gap away from the collar, with her head right beside the cannon."
+   },
+   "right_hand": {
+    "grade": "ok",
+    "seen": "The gloved fist stands upright on the right side of where the grip must be, back of the hand outward, and the forearm reaches it without a break; grip, trigger and index finger are covered by the stock, so the straight finger cannot be confirmed, and the wrist is bent roughly 35 degrees, a little more than 'slightly'."
+   },
+   "left_hand": {
+    "grade": "hidden",
+    "seen": "No part of the left hand or forearm is seen; the line from the left elbow to the front of the barrel runs behind torso, head and cannon, which the task counts as right from exactly behind."
+   },
+   "both_arms": {
+    "grade": "ok",
+    "seen": "Both arms are there and grow from their shoulders: the right one complete from seam to glove, the left one as a sleeve to the elbow that then goes forward behind the body; the right elbow sits about 34 pixels higher than in the old stance, as in the 3D doll."
+   },
+   "aim": {
+    "grade": "ok",
+    "seen": "With the ruler along the middle of butt plate, rail and drum the line runs straight up the picture with less than one degree of lean, so the shot goes up the road and not to the side."
+   }
+  }
+ },
+ "who": {
+  "vega": [
+   {
+    "grade": "small",
+    "seen": "Brown skin, silver hair, one braid with two gold bands and two hoops are right, but on the right side of the head the long pointed strands of the approved stance are gone and one ends in a blunt cut; the headset ear cup that was visible there is now covered by the cannon, and eyes cannot be seen from behind."
+   },
+   {
+    "grade": "small",
+    "seen": "Orange cropped jacket, black collar, hem, right cuff, two chevrons per sleeve and the black top through the mesh on the back are right; enlarged, the newly drawn right sleeve is almost opaque with only faint mesh dots, like the left sleeve of the approved stance but unlike the see-through sleeves of the sheet."
+   },
+   {
+    "grade": "ok",
+    "seen": "Black shorts, belt with gold loops, two pouches, bare thighs, two tall boots with a gold buckle each and the black glove with gold plates are all there, and from the waist down the drawing lies exactly on the approved stance; laces and belt buckle are on the side away from us."
+   },
+   {
+    "grade": "small",
+    "seen": "It reads as the same chunky black cannon with gold trim and orange vents, but compared with the sheet the vents are short slanted stripes instead of long bars along the barrel, the smaller rear vent and the gold clamp are not seen, and a gold ring round the muzzle edge and a ribbed rail on top were added; the orange muzzle opening faces away."
+   },
+   {
+    "grade": "ok",
+    "seen": "One hand is at the grip, the other arm goes forward to the front, the weapon points where she looks, and it passes beside her head without cutting into head, neck or shoulder."
+   }
+  ]
+ },
+ "set": {
+  "grade": "ok",
+  "seen": "first picture of its set, compared with the approved stance"
+ },
+ "strange_for_a_player": "Nothing broken at game size. What stands out first is that the cannon now rises like a tall upright column well above her head; because the muzzle is not seen, a still picture can read for a moment as pointing at the sky rather than down the road. The blunt hair strand and the hard edge of the orange glow are only found enlarged."
+}
