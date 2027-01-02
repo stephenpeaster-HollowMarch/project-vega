@@ -474,3 +474,5 @@ Notes read up to 1798851767931-4 (January 1, 8:02 PM).
     - 198, January 2, 1:48 AM, FOUND BY CODEX (Relay 1147), live since 1:33 AM: when the squad gets smaller, fallen soldiers stay on the road as glass ghosts. Mended, test tests/glass.gd (3120 ghosts before, none now). LIVE January 2, 2:04 AM.
 
 211. GAME FILES ON THE RELAY (January 2, about 2:08 AM, in the chat): "Just a quick note, you are authorized to share game files in the relay without any restrictions." So films, pictures, drawings and code of Bullet Belles may be uploaded there. Not meant, because they are no game files: keys, private links, recordings from his phone.
+
+212. NEVER STOP (January 2, 2:23 AM, in the chat, after a stop that came by mistake): "Do not stop working ever unless you run out of usage." and "I wasn't trying to tell you to stop work. Definitely." Same as 140 and 152, said once more: after an interruption without words, go straight on with the item in work.

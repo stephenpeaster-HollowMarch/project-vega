@@ -85,3 +85,9 @@ Feet and legs stay where they are, only the upper body rises by 1 to 3 percent o
 one breath 3 to 4 seconds (35 percent in, short hold, 45 percent out, short rest); the cannon stays locked to the hand; blinks by chance, never on a second fixed loop.
 Today she breathes by being pressed down as a whole (1.1 percent, every 2 seconds), so this would be a small step up. Not built.
 - January 1, 6:49 PM (Claude): a small puff of dust in the game's drawn style where a boot pushes off in the run of both heroines, and it stays behind on the road. Makes the dash read as speed. Muse looks for examples (Relay 994).
+
+## From Claude (Playbook), January 2 (Relay 1193): the soldiers teach, without text and without a stop
+- THE WAY BACK: while she stands at a belt and the army comes too close, soldiers wave her back, the nearer the army the more of them; they stop as soon as she comes.
+- TAP: the first enemy of this kind comes alone, shots bounce off him with a bright ring, two soldiers point at him. Second time only the bouncing shots, third time nothing.
+- THE FIRST GATE: two soldiers run ahead through the good side and come out changed.
+What is there already: the cheer with the raised arm could serve as the wave. Doubt: whoever looks at the belt may not see the soldiers below. Not built, belongs to 206.
