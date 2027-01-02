@@ -220,7 +220,8 @@ func tear(muzzle:Vector3,since:float,hold:float,now:float):
  var n:float=loose[-1][0]+1 if not loose.is_empty() and loose[-1][1]<=now else floorf(now*34.0)
  n=maxf(n,floorf(now*34.0)-3)
  while n<=now*34.0:
-  if since>.12 and hold>0 and not met.is_empty(): loose.append([n,n/34.0,met[0],met[1],met[2],((met[0]-muzzle)*Vector3(1,0,1)).normalized()])
+  # Only what still stands closed throws tongues off. Out of an open one people come, and the tongues hung on them in the air (two reviewers, January 2).
+  if since>.12 and hold>0 and not met.is_empty() and met[3].hp>0: loose.append([n,n/34.0,met[0],met[1],met[2],((met[0]-muzzle)*Vector3(1,0,1)).normalized()])
   n+=1
 func torn(now:float):
  while not loose.is_empty() and (now-loose[0][1]>.42 or loose[0][1]>now): loose.pop_front()
