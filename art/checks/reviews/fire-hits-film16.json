@@ -1,0 +1,83 @@
+{
+ "pictures": 164,
+ "opened": {
+  "full_size": "NEW 100, 177, 226, 277, 284 (whole 720x1280 picture)",
+  "enlarged_or_cut_out_NEW": "90, 94, 100, 106, 110, 112, 118, 120, 124-136, 138-150, 152-160, 162-196, 198, 200, 204, 208, 212, 216, 220, 226, 228-241, 243-294, 296-297, 300, 302, 304, 306, 308-310, 313-314, 318",
+  "TODAY_for_comparison": "156, 160, 163-170, 172, 175, 180, 185, 187, 190, 194, 200, 210, 225, 240, 262, 264, 266, 268-271, 273, 274, 278, 280, 282, 284, 286, 288, 290, 292, 296, 300, 302, 304, 306, 308, 310, 312, 313, 318",
+  "sheets": "only sheet_00 opened as a sheet; sheets 01 to 19 NOT opened, I cut my own strips from the single pictures instead",
+  "NOT_opened_large_NEW": "91-93, 95-99, 101-105, 107-109, 111, 113-117, 119, 121-123, 137, 151, 161, 197, 199, 201-203, 205-207, 209-211, 213-215, 217-219, 221-225, 227, 242, 295, 298-299, 301, 303, 305, 307, 311-312, 315-317 (91-93, 95-99, 101 seen only small on sheet_00)",
+  "film": "6 stills taken from the film (0.5, 2.7, 3.15, 6.47, 7.7, 12.9 s): labels, order and the half-speed part are right. I cannot watch it run; statements about full speed are judged from runs of consecutive pictures."
+ },
+ "holds": {
+  "grade": "ok",
+  "seen": "Only Vega carries something, and she is not redrawn. Standing (90-106, 180-318) the cannon lies on her right shoulder, right arm under it, the left arm goes forward behind her body, barrel up the road. Running (110-154 to the right, 155-179 to the left) both hands are under the cannon, which points to the sea or the left edge: that is today's drawing and known. The jet begins at the open end of the barrel in every picture where the barrel can be seen; from 268 to 290 blue soldiers hide that place."
+ },
+ "limbs": "Vega: two arms, two legs, two boots, one plait wherever she is not covered (100, 177, 226, 277, 284). No new figures. Blue soldiers climbing out (136-150, 254-267) have whole bodies; none of them burns or is cut by the flame in NEW.",
+ "edges": "Vault 90-128: wash has clean ragged flame edges on both sides, good. Pod 192-248: good on the front; the left tongue stands behind the pod, past the rail and partly over the sea, with a flat lower edge (228-248). Pod beside her 174-180: the right edge of the flame is an even, saw-toothed curve like a postage stamp, it reads as cut out. 167 and 170: the jet ends in a blunt jagged cut in empty air. 281-283: the tip of the jet is torn into separate yellow-orange pieces, one of them over the sea.",
+ "motion": "90-128 and 192-248: steady, no flicker, the fire stays on the thing as it slides nearer. 128 to 131: fire goes out with the burst in three pictures, good. 155 to 156: jet is back at full length in one picture. 164 to 171: jet goes left, up-left, short straight up, long up-right, short straight up, then onto the pod. 171-179 steady on the pod. 181 to 182: full flame on the pod is gone in one picture. 249 to 251: fire goes out with the burst, good, and no jet crosses the flying lid (249-263). 273-275: the edge of the jet just touches the lid of the second pod lying at the edge of the belt (TODAY too). 275 to 280: small fires on the road come and go in one picture. 283 to 284: a huge fire cloud stands over the far pod in one picture, 288 it is back over the raiders.",
+ "covered": "The word DANGER covers the strike on the vault (120-128) and the first contact with the +9 pod (188-195). Muzzle smoke lies on the strike on the pod beside her (173-179). The fading +7 of the pod that has gone by lies on the next pod (186-208), TODAY too. The white star burst of her bullets covers the very point where the jet strikes (90-128, 196-248), so the jet is never seen breaking on metal or glass itself, only the flames round it. The fire cloud covers the far +2 pod exactly while it opens (284-286). Blue soldiers cover the root of the jet (268-290).",
+ "answers": {
+  "1_through_things": "Vault 90-128: no, the jet ends on its front, nothing comes out behind. Pod beside her 170-184: no. Pod +9 190-248: no. Its lid 249-263: no jet at all. Pod +5 behind it 264-280: no, the jet passes to the right of it. EXCEPTION: the far +2 pod, 284-286, sits in the middle of a fire cloud many times its size that reaches past it to the gate and over the sea.",
+  "2_strike": "Vault and +9 pod: yes, clearly fire hitting a thing, up its front and round both sides; much better than TODAY. Pod beside her: steady from 171 to 179, about half on the glass and half beside it over the rail; readable as 'she burns the pod'. In 169-170 the pod already burns although the jet still points elsewhere.",
+  "3_own_soldiers": "They run IN FRONT of the fire, nobody seems to burn (268-292); better than TODAY, where the jet lies on top of them (284-288). Price: in 282-288 the flame seems to grow out of the head or back of the soldier who stands at the muzzle.",
+  "4_pauses": "131-155: sensible, the vault bursts and her people climb out in front of her. 249-267: sensible, lid and people fill the line of fire. 180-184: hardly noticed, five pictures while she changes sides. None reads as a broken weapon; the vault pause is the longest and the one he may mention.",
+  "5_road_fire": "293-318: stands on the road at the raiders, never on a belt (TODAY it stands on the belt, 296-313). 276-279 and 290-292: small fires on bare road between jet and raiders, nobody stands in them.",
+  "6_in_the_air_hair": "No fire on her hair in NEW (TODAY 163-166 through it). In the air: the stub 167/170 and the cloud 284-286.",
+  "7_readable": "Yes. Bar always in front of the jet and readable (90-128, 190-248), number above it free, soldier in the pod visible. Raiders far easier to read than TODAY.",
+  "8_worse_than_today": "The fire cloud on the far pod (284-286), the blinking small road fires (276-279), the jet's stub and the pod that burns before it is hit (167-170)."
+ },
+ "strange": [
+  "284 to 286: the jet reaches the smallest, farthest pod and at once a mushroom of fire about a third of the screen wide stands over it, the belt end and the sea, with the blue opening ring drawn in the middle; her own soldier then climbs out of it unburnt.",
+  "164 to 171: within a quarter of a second the jet points left, up-left, straight up, up-right, straight up and then at the pod, with two different lengths. TODAY it lies backwards over her own head (163-166) and then snaps over once, which is worse.",
+  "90 to 128: the crowd at the head of the road burns fiercely while her only jet is on the vault beside it; no fire connects the two (known rule, TODAY has the burning crowd too)."
+ ],
+ "faults": [
+  {
+   "pictures": "284 to 286 (pops in from 283 to 284, 287 still at its edge)",
+   "what": "On the far +2 pod there is no hit and no wash: the normal big fire cloud of the road is put over it, about 230 of 720 pixels wide against a pod of about 20. It swallows the pod just as it opens, reaches past it over the sea and up to the gate. That is the owner's own complaint again, on a small scale. It is also the one pod where she does not stop when it bursts. TODAY does not have it (there the jet stays on the road at 284).",
+   "grade": "visible",
+   "today": "no"
+  },
+  {
+   "pictures": "276 to 279, again 290 to 292",
+   "what": "Two to four small fires appear on bare road in one picture (275 none, 276 two) and all are gone in one picture (279 three, 280 none), because she aims at the far pod; nobody stands in them. Ground that burns does not go out in a thirtieth of a second: reads as a blink. Low end of visible, debris flies beside it. TODAY has a large fire there that stays.",
+   "grade": "visible",
+   "today": "no (there it is steady, but larger and also on empty road)"
+  },
+  {
+   "pictures": "167 to 170",
+   "what": "The jet ends in a blunt jagged cut in empty air (167 and 170 very short, 168-169 longer), without cloud or target; in 169-170 the pod at the left edge already burns with a full flame although the jet points away from it. Cause and effect are reversed for two pictures.",
+   "grade": "small",
+   "today": "no (jump of direction yes, and worse)"
+  },
+  {
+   "pictures": "174 to 180",
+   "what": "The flame on the pod beside her has an even saw-toothed, curved right edge like a cut-out sticker, and its left half hangs beside the glass over the rail and the sea.",
+   "grade": "small",
+   "today": "no"
+  },
+  {
+   "pictures": "180 to 182",
+   "what": "The jet stops at 180, the flame on the glass stays at full size for two pictures and is gone in one (181 full, 182 a single tongue). It should shrink over a few pictures; the thing 'burns on for a moment' is not seen.",
+   "grade": "small",
+   "today": "no"
+  },
+  {
+   "pictures": "282 to 288",
+   "what": "A blue soldier stands right on the muzzle, the star of the muzzle on his body, and the flame rises from behind his head: for a moment he seems to breathe the fire. Nobody seems to burn.",
+   "grade": "small",
+   "today": "no (there the jet lies over him, which is worse)"
+  },
+  {
+   "pictures": "228 to 248",
+   "what": "The left tongue of the wash on the +9 pod stands beyond the rail over the sea with a flat lower edge, as if it stood on a floor that is not there.",
+   "grade": "small",
+   "today": "no"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "On the vault (90-128), the pod beside her (171-179) and the +9 pod (190-248) the jet aims at the thing, ends on it, and flames climb its front and both sides; nothing comes out behind and nothing merely avoids it. When it bursts the fire goes out with it. That is touch and answer, not a trick. Two limits: what is left of the jet never flies on behind the thing and the metal shows no heat under the white star burst, so it is the simple form of what would really happen; and on the far +2 pod (284-286) the answer is missing and the old road cloud is used instead. That one should be repaired before he sees the film, he will look for exactly this."
+ },
+ "verdict": "Nothing fatal. Clearly better than TODAY. Two visible faults: 284-286 first, then 276-280."
+}

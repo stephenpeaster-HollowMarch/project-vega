@@ -266,7 +266,7 @@ func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float,strong
   var row:=first_row.lerp(to,deep)
   if flows: row.x=clampf(row.x,-ROAD+lerpf(1.5,4.5,sqrt(deep)),ROAD-lerpf(1.5,4.5,sqrt(deep))) # without his yes the live fire stays exactly as it is
   var at:=Vector3(row.x+(rnd(n,21)-.5)*lerpf(3.0,9.0,sqrt(deep)),0,row.z)
-  var room:=clear_of(at) if flows else 1.0
+  var room:=clear_of(at)*smoothstep(0,.35,strong) if flows else 1.0
   if room<=.05: continue
   var tall:=lerpf(3.4,6.6,rnd(n,23))*lerpf(.45,1,strong)*room
   licks.append([at.z,at+UP*tall*.487,tall*(-1.0 if rnd(n,25)>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
@@ -279,7 +279,7 @@ func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float,strong
   var tall:=lerpf(6.5,9.5,rnd(n,34))*lerpf(.4,1,strong)
   if flows: spot.x=clampf(spot.x,1.8-ROAD,ROAD-1.8)
   var at:=Vector3(spot.x+(rnd(n,31)-.5)*3.6,0,spot.z)
-  var room:=clear_of(at) if flows else 1.0
+  var room:=clear_of(at)*smoothstep(0,.35,strong) if flows else 1.0
   if room<=.05: continue
   tall*=room
   licks.append([at.z,at+UP*tall*.487,tall*.8*(-1.0 if rnd(n,35)>.5 else 1.0),tall,0.0,Color(.27+u*.729,0,0,1)])
@@ -359,6 +359,7 @@ func free_line(b,stage,muzzle:Vector3,land:Vector3,row_z:float,or_else:Vector3)-
   best=to
  return best
 
+var plume:=0.0
 func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hold:float,now:float):
  var dt:=clampf(now-burned_at,0,.1) if now>=burned_at else 0.0
  var want:=aim(stage,muzzle,land)
@@ -407,12 +408,14 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
   var near_by:bool=not met.is_empty() and met[0].z>=muzzle.z-CLOSE
   end+=(ended-(end if near_by else muzzle.lerp(stop,clampf((muzzle.z-before)/deep,0,1))))*(Vector3.ONE if near_by else Vector3(1,1,0))*exp(-dt*(40.0 if near_by else 14.0))
  ended=end
+ # The cloud stands where it comes down among them, and only there: not while it still swings over, and it grows, it is not there at once.
+ plume=move_toward(plume,1.0 if there and shut<.3 and met.is_empty() and tip.distance_to(want)<4.0 else 0.0,dt*(6.0 if there else 12.0))
  if shut>=1: # her finger is off the trigger: there is no jet, and none is laid anywhere
   if not there: met=[]
  elif not there:
   met=[]
   pour(stage,muzzle,end,since,hold,now,stream,0.0)
- elif met.is_empty(): pour(stage,muzzle,end,since,hold,now)
+ elif met.is_empty(): pour(stage,muzzle,end,since,hold,now,stream,smoothstep(0,1,plume))
  else:
   # Up to the thing and no further, no cloud of its own there: what it does on the thing is drawn on the thing.
   # At arm's length there is no jet to be seen, only the fire where it strikes: a stub of it lay along the cannon up to her hair.
