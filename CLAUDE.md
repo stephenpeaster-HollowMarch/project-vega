@@ -22,11 +22,17 @@ Read [AGENTS.md](AGENTS.md) first. This rule is repeated here so it is never mis
 ## Every mistake Stephen finds gets a test (his pick, January 1)
 Whatever he finds by eye (a sliding foot, something floating, a part that jumps or is missing) gets a test of its own, so it never comes back. Mend the general cause, never only the one spot.
 
-## No lazy solutions (Stephen, January 1, 9:15 PM: "Record a note to yourself to avoid "lazy" solutions to problems like the one we just discussed")
-What happened: he said the flamethrower moves badly through objects. I made the jet swerve round the power-up, so the ugly cut was gone from the picture, and nothing was solved: the fire
-still touched nothing. The cause was that the fire never aimed at the power-up at all. The same pattern before: dust over a missing leg, a fall played backwards as getting up, pieces
-pasted together, soldiers made see-through. Each time I took away the sight of the fault and not the fault. So before I build: what would REALLY happen here, in this world? Why does the game do
-something else? Then mend that.
+## MEND THE CAUSE, NOT THE PICTURE (Stephen, January 1, 9:17 PM, pop-up: "Yes, with the lock"). Enforced by tools/art/check.py
+His words: "Record a note to yourself to avoid "lazy" solutions to problems like the one we just discussed." He had said the flamethrower moves badly through objects. I made the jet swerve
+round the power-up: the ugly cut was gone from the picture, and nothing was solved, the fire still touched nothing. The cause was that it never aimed at the power-up at all. The same pattern
+before: dust over a missing leg, a fall played backwards as getting up, pieces pasted together, soldiers made see-through. Each time the sight of the fault was taken away and not the fault.
+1. **Three sentences BEFORE anything he reported is built**, in `art/checks/causes/<name>.json`, for effects, rules and code as well as for art: what would REALLY happen here, in this world? Why
+   does the game do something else (the cause, looked up in the code, never guessed)? What would Stephen object to in this solution? If I can name it, I do not build it.
+2. **Words that mean a workaround:** avoid, dodge, hide, fade, cover, shrink, skip, reverse, reuse, switch off, see-through, blur. If one of them describes my solution: stop, solve the cause, or ask
+   him for that one case.
+3. **He gets the plan in one line before I build it** ("the fire will hit it and wash over it"), so he can stop a bad idea before hours go into it. Work goes on, it is no question.
+4. **The lock:** `check.py cause <name>` before building, and `check.py game` refuses a video without it and without the fresh reviewer's answer to "does this solve the cause or only hide it?".
+   `tools/art/prove_cause.py` plants the lazy solutions of the past and must catch them all.
 
 ## Honest tests, and what was NOT checked (Stephen's pick, January 1, 12:21 PM, from his playbook)
 - **A test counts only after it has caught a fault planted on purpose.** Every new test gets such a proof (`tools/look/drawings.py --prove` is the pattern). On January 1 a new test said "passed" although a check in it had failed.

@@ -1,0 +1,5 @@
+{"saw": "I do not like how the power up appears over the troops. Maybe they could just be kind of see through. Also, it should have a directional Shadow.",
+ "real": "A heavy canister flies in and comes down where soldiers stand. They see it coming, step out of its way, it lies on the road between them, throws a shadow with the same sun as everybody, and when it is taken they close ranks.",
+ "why": "pod.gd paints the canister after all soldiers and without depth, so it always lies on top of them like a sticker. And it lands at her side, exactly where the ranks stand (cores.gd, drop), and nobody reacts to it. Its shadow was a round spot straight under it.",
+ "objects": "That he asked for see-through and gets something else. Tried first: three ranks of ghosts and a pale canister. He is told so and sees the new way beside today. Left: soldiers glide the last bit into their places with still legs.",
+ "plan": "The soldiers see the canister coming and step aside, it lands between them on the road with a true shadow, and they close ranks when she has taken it."}

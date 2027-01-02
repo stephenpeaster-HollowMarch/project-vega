@@ -7,6 +7,7 @@
   check.py frames <video> <folder> [from to every x y w h]   every picture of an animation, enlarged, on sheets of six
   check.py gamebrief <file> <folder>   the text for the fresh reviewer of a picture or video of the running game
   check.py game   <file> <why> <answer.json>   pictures and videos of the running game: only with the reviewer's answer
+  check.py cause  <name>               MEND THE CAUSE, NOT THE PICTURE (Stephen, January 1, 9:17 PM): art/checks/causes/<name>.json, before anything is built
   check.py his    <file>               only for a file of the package Stephen gave (art/guide), unchanged
   check.py modelbrief <file> <hold>    the reviewer's text for a plain photograph of the 3D model, then
   check.py model  <file> <answer.json>"""
@@ -15,6 +16,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import guard
 ROOT, at, load = guard.ROOT, guard.at, guard.load
 GRADES = ('ok', 'hidden', 'small', 'visible', 'fatal')
+# Stephen, January 1, 9:17 PM, pop-up, "Yes, with the lock": three sentences before anything he reported is built, and words that mean a workaround.
+THREE = {'saw': 'his words, or what is wrong', 'real': 'what would really happen here, in this world', 'why': 'why the game does something else: the cause in the code, looked up, not guessed',
+         'objects': 'what Stephen would object to in this solution, and why that no longer holds', 'plan': 'one line: what I build. He gets this line before I build it'}
+LAZY = r"\b(avoid\w*|dodg\w*|swerv\w*|hid(?:e|es|ing|den)|fad(?:e|es|ing)|cover(?:s|ed|ing)?|shrink\w*|skip\w*|revers\w*|backwards|re-?us\w*|switch\w* off|turn\w* off|see-through|conceal\w*|mask\w*|blur\w*)\b"
+def cause(name):
+    import re
+    f = os.path.join(ROOT, 'art/checks/causes', os.path.splitext(os.path.basename(name))[0] + '.json')
+    if not os.path.exists(f): sys.exit('refused: no cause written down. %s with %s' % (os.path.relpath(f, ROOT), ', '.join(THREE)))
+    c = json.load(open(f)); empty = [k + ' (' + v + ')' for k, v in THREE.items() if len(str(c.get(k, ''))) < 30]
+    if empty: sys.exit('refused: not answered: ' + '; '.join(empty))
+    lazy = sorted(set(re.findall(LAZY, c['plan'].lower())))
+    if lazy and len(str(c.get('his_yes', ''))) < 15: sys.exit('refused: the plan says "%s". That is a workaround, it takes away the sight of the fault and not the fault. Solve the cause, or ask him for this one case ("his_yes": his own words)' % '", "'.join(lazy))
+    return c
 ASK = ['COUNT. Heads, arms, legs, hands, horns, cannons, swords, shields. Write the numbers.',
        'CARRY. For each thing held or worn: which body part carries it? Follow that limb with your finger from the shoulder outward and name every part you cross.',
        'TOUCH. What exactly touches the thing, and where on it? If you cannot see a contact, write "no contact seen".',
@@ -41,17 +55,26 @@ def main(a):
                 if len(row) == 6: out()
             k += 1
         out(); return print(page, 'sheets')
+    if a[0] == 'cause': return print('go. Tell him first: ' + cause(a[1])['plan'])
     if a[0] == 'gamebrief':
+        c = cause(a[1])
         return print('''You check a new animation or picture of a game that you did not make. Its maker already missed a robot with no lower leg while it stood up. Assume there is another fault like that and hunt for it. Players will see it at once.
 The file: %s. Open EVERY sheet in %s (each picture carries its number). Look at each single picture, not at the sheet as a whole.
 For every picture: count arms, legs, FEET, hands, horns, weapons of each figure that is new. Follow each limb from the body to its end. Follow the outline all the way round: cut lines, straight edges where nothing is straight, holes, halos, doubled parts, parts that float, bits of an old background, parts that change size or sharpness from one picture to the next. Does anything jump, slide or pop between two pictures? Does dust, smoke or light sit exactly where something could be missing? Say so.
 Answer only with JSON:
-{"pictures": how many you opened, "limbs": "what you counted, with picture numbers", "edges": "what the outlines look like, with numbers", "motion": "jumps, slides, pops, with numbers", "covered": "what is hidden behind effects, with numbers", "strange": ["the three strangest things, always three"], "faults": [{"pictures": "12 to 18", "what": "", "grade": "fatal, visible or small"}]}''' % (a[1], a[2]))
+{"pictures": how many you opened, "limbs": "what you counted, with picture numbers", "edges": "what the outlines look like, with numbers", "motion": "jumps, slides, pops, with numbers", "covered": "what is hidden behind effects, with numbers", "strange": ["the three strangest things, always three"], "faults": [{"pictures": "12 to 18", "what": "", "grade": "fatal, visible or small"}], "solves": {"grade": "solves or hides", "why": ""}}
+For "solves": the fault was: %s
+What would really happen: %s
+The maker says the cause was: %s
+What was built: %s
+Does what you SEE solve that cause, so that things touch and answer each other as they really would, or does it only take the fault out of sight (moved away, hidden, faded, covered, left out)? Be strict, this maker likes the easy way.''' % (a[1], a[2], c['saw'], c['real'], c['why'], c['plan']))
     if a[0] == 'game':
         if len(a) < 4 or not a[-1].endswith('.json'): sys.exit('refused: check.py game <file> "<which build, which moment>" <answer.json of the fresh reviewer>. See frames and gamebrief.')
         r = json.load(open(a[-1])); art = str(r.get('art', ''))
         if not (art.startswith(('nothing new drawn', 'generated:')) or art.startswith('cut and paste, his yes:') and len(art) > 40): sys.exit('refused: add "art" to the answer: "nothing new drawn", "generated: by which model or by whom", or "cut and paste, his yes: his own words"')
         if not isinstance(r.get('pictures'), int) or r['pictures'] < 1 or min(len(str(r.get(k, ''))) for k in ('limbs', 'edges', 'motion', 'covered')) < 15 or len(r.get('strange') or []) != 3: sys.exit('refused: the review is not answered')
+        cause(a[1]); v = r.get('solves') or {}
+        if v.get('grade') != 'solves' or len(str(v.get('why', ''))) < 20: sys.exit('refused: the reviewer has to say that it solves the cause ("solves"). Answer: %s' % v)
         bad = [f for f in r.get('faults') or [] if f.get('grade') != 'small']
         if bad: sys.exit('refused, mend it or tell him first:\n ' + '\n '.join('%s %s: %s' % (f.get('grade'), f.get('pictures'), f.get('what')) for f in bad))
         small = ['%s: %s' % (f.get('pictures'), f.get('what')) for f in r.get('faults') or []]; stamp(a[1], {'game': ' '.join(a[2:-1]), 'art': art, 'small': small})

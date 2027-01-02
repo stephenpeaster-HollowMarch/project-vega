@@ -1,0 +1,5 @@
+{"saw": "Could we improve the way the flamethrower moves through objects. And: You're not just making the flames \"avoid\" the powerups, are you?",
+ "real": "A jet of burning fuel strikes the thing, breaks on its front, washes over it along both sides and over the top, and what is left flies on behind it. The metal glows where it is hit, soot stays, it burns on for a moment.",
+ "why": "jet.gd always aims the flame at the raiders, also when she shoots at a power-up, and draws it straight through whatever stands between. The thing on the belt does not know that there is fire (goods.gdshader has no heat), and nothing of the fire knows that there is a thing.",
+ "objects": "That the thing disappears in the fire, or that the number cannot be read any more: most flames burn behind it and stick out like a rim, few on its front. And that fire does no damage to power-ups: that is a rule of the game, he is asked.",
+ "plan": "The fire aims at the power-up she shoots at, strikes it, washes over it on all sides and runs on behind it, and the power-up glows, keeps soot and bursts open in flames."}
