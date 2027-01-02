@@ -58,4 +58,6 @@ o.save(S+'shots/look3.png')
 # The open end of her barrel in every drawing, so that every shot leaves it (January 1)
 def tip(c,side):
     x,y,w,h,ox,oy=c; a=np.asarray(sheet)[y:y+h,x:x+w,3]>150; a=a[:int(h*.45)]; cols=np.nonzero(a.any(0))[0]; e=cols[-1] if side>0 else cols[0]; rows=np.nonzero((a[:,e-10:e+1] if side>0 else a[:,e:e+11]).any(1))[0]; return [round(float(e+ox-6*side),1),round(float(-(rows.mean()+oy)),1)]
-j=json.load(open(P+'vega_run.json')); j['tips']={'right':[tip(c,1) for c in j['right']],'left':[tip(c,-1) for c in j['left']],'steps':[tip(c,1 if i<2 else -1) for i,c in enumerate(j['steps'])]}; json.dump(j,open(P+'vega_run.json','w'))
+j=json.load(open(P+'vega_run.json')); j['tips']={'right':[tip(c,1) for c in j['right']],'left':[tip(c,-1) for c in j['left']],'steps':[tip(c,1 if i<2 else -1) for i,c in enumerate(j['steps'])]}
+def sole(c): x,y,w,h,ox,oy=c; a=np.asarray(sheet)[y:y+h,x:x+w,3]>150; b=np.nonzero(a.any(1))[0][-1]; x=np.nonzero(a[max(0,b-14):b+1].any(0))[0]; return round(float((x.min()+x.max())/2+ox),1) # where her lower boot is, for the test that it does not slide
+j['soles']={n:[sole(c) for c in j[n]] for n in ('right','left')}; json.dump(j,open(P+'vega_run.json','w'))

@@ -2,7 +2,7 @@
  "scene": "reference sheet: dreadnought-phase1",
  "purpose": "reference",
  "his_yes": "January 1, pop-up: three sheets of the boss from photographs of the solid body, start",
- "method": "one part of the finished view painted anew, quarter-m",
+ "method": "one part of the finished view painted anew, only the mouth, quarter-m",
  "tries": 0,
  "subjects": [
   {
@@ -61,5 +61,5 @@
    ]
   }
  ],
- "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same red war robot, same pose, same place and size, same outlines, same lines and colours, same light grey background. Change only this. The round mouth of the NEARER cannon, the one in front of his body at the left of the picture, shows too few holes and an orange smear. Paint this mouth anew, at the same place, same size and same oval as it is now: a grey steel ring, inside it a dark plate with EIGHT round dark holes evenly spaced in one full circle and one small cap in the middle, as on the FOURTH picture, his front view. FOUR of the eight holes glow softly orange, every second one, the other four are dark. The mouth of the farther cannon at the right stays as it is. On the shoulder plate nearer to us there are two small orange lights: take away the lower left one on its outer side and continue the red plate there, the upper one on the front stays. Nothing else changes: two cannons, two horns, two legs, no hand. No text."
+ "prompt": "Keep the FIRST picture exactly as it is: the same drawing of the same red war robot, same pose, same place and size, same outlines, same lines and colours, same light grey background. Change only this. The round mouth of the NEARER cannon, the one in front of his body at the left of the picture, shows too few holes and an orange smear. Paint this mouth anew, at the same place, same size and same oval as it is now: a grey steel ring, inside it a dark plate with EIGHT round dark holes evenly spaced in one full circle and one small cap in the middle, as on the FOURTH picture, his front view. FOUR of the eight holes glow softly orange, every second one, the other four are dark. The mouth of the farther cannon at the right stays as it is. The barrels behind this mouth stay exactly as they are, with their orange rings and the glowing orange piece. The shoulder nearer to us stays exactly as it is, with all its red plates, also the pointed one behind it, and its two small orange lights. Nothing else changes: two cannons, two horns, two legs, no hand. No text."
 }

@@ -146,6 +146,33 @@ func run():
    was_on=on
   print("slides ",snappedf(slid/steps_done,.01)," metres a step, ",steps_done," steps")
   assert(steps_done>=5 and slid/steps_done<1.0,"the standing boot slides %.2f metres a step"%(slid/steps_done))
+  # Vega's boots too, to both sides, and her shots leave the barrel in every running drawing.
+  var old_way:bool=film_class.vega_rhythm
+  film_class.vega_rhythm=true
+  for way in [1.0,-1.0]:
+   var belle=film_class.new(home,"vega")
+   var to:="right" if way>0 else "left"
+   var clock:=0.0
+   var gone:=0.0
+   var feet:=0
+   var last:=-1
+   for i in 120:
+    clock+=1.0/60
+    belle.pose(clock,1.0,way,0,-1,-1)
+    if belle.state!=to: continue
+    var all:Array=belle.run_cuts.tips[to]
+    var now_at:int=all.find(belle.vega_tip)
+    var frame:Vector4=belle.paint.get_shader_parameter("box")
+    assert(absf(belle.tip.x-(frame.x+frame.z if way>0 else frame.x))<.45,"Vega's shot is %.2f away from her barrel"%absf(belle.tip.x-(frame.x+frame.z if way>0 else frame.x)))
+    if now_at%4 in [1,2]:
+     assert(belle.aloft<.02,"Vega hovers while she stands on her boot")
+     if last>=0 and last/4==now_at/4: gone+=absf(way*560*.0474742/60+(belle.run_cuts.soles[to][now_at]-belle.run_cuts.soles[to][last])*film_class.TALL/float(belle.run_cuts.tall))
+     else: feet+=1
+     last=now_at
+    else: last=-1
+   print("Vega slides ",snappedf(gone/feet,.01)," metres a step to the ",to,", ",feet," steps")
+   assert(feet>=7 and gone/feet<1.3,"Vega's boot slides %.2f metres a step"%(gone/feet))
+  film_class.vega_rhythm=old_way
   # In the hop too: the shot leaves the open end of the raised barrel, for both heroines. It came out of the air at her hip (January 1).
   film_class.nyx_runs=true
   for name in ["vega","nyx"]:
