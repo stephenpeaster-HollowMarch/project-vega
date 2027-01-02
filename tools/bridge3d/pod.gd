@@ -13,6 +13,8 @@ const SHEET:=preload("res://assets/arcade/cores.png")
 # it is gone, so it stands free on the road; whoever is behind it is hidden by it. 2: the canister itself is see-through. Both with a true shadow.
 # (Soldiers turning see-through in front of it was tried first: three ranks of ghosts, and the canister pale behind them.)
 static var among:=0
+# 3: whoever stands in front of it is see-through from head to foot. 4: only where he would hide it (his pick of January 1, 9:33 PM: see-through).
+var clears:=Vector4.ZERO
 const SUN:=Vector3(.42,0,.53) # a shadow reaches this far for every metre of height, as the soldiers' do
 var parts:=[]
 var solid:=ShaderMaterial.new()
@@ -88,7 +90,9 @@ func sync(b,stage,hand:Vector3):
  for node in parts: node.visible=b.drops and b.result=="" and (lies or jumps or fades)
  var comes:bool=among>0 and b.drops and b.result=="" and c.lying and rest<0 and rest>-NEARS # still in the air, its shadow runs ahead of it
  parts[3].visible=(parts[3].visible or comes) and among>0
- parts[0].material_override=solid if among==1 and lies else over
+ parts[0].material_override=solid if among in [1,3,4] and lies else over
+ clears=Vector4(stage.actor_world(c.at.x,c.at.y).x,HIGH,stage.actor_world(c.at.x,c.at.y).z,smoothstep(0,.22,rest+.22)) if among==4 and b.drops and c.lying and rest>-.22 else Vector4(clears.x,clears.y,clears.z,maxf(0,clears.w-.08))
+ if stage.support: stage.support.set_shader_parameter("clear_at",clears)
  stands_at=Vector3.INF
  if b.drops and c.lying: place=stage.actor_world(c.at.x,c.at.y)
  if among>0 and b.drops and b.result=="" and c.lying and rest<0:

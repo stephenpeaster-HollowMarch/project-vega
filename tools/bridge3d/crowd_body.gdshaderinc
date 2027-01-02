@@ -3,6 +3,8 @@
 // Instances are written far to near, so blending needs no sorting.
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
+uniform vec4 clear_at = vec4(0.0); // what the player has to see through the soldiers in front of it: its middle in the world, and how strongly (Stephen, 198)
+varying vec3 stands_in;
 uniform float newest;
 uniform bool friendly;
 // A boss is down: half of them pump a fist, the others clap.
@@ -158,12 +160,20 @@ void vertex() {
  lamp = lamplight((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, cast);
  hue = cast;
  shown = friendly ? INSTANCE_CUSTOM.w : 1.0;
+ stands_in = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+// 1 as he is, near 0 where he would hide it: the line of sight through this spot of him meets the thing behind him.
+float unveiled(vec3 eye) {
+ if (!friendly || clear_at.w < 0.01 || stands_in.z < clear_at.z + 0.05) return 1.0;
+ vec3 there = eye + (stands_in - eye) * ((clear_at.z - eye.z) / (stands_in.z - eye.z));
+ vec2 off = (there.xy - clear_at.xy - vec2(0.18, -0.22)) / vec2(1.30, 1.22);
+ return mix(1.0, 0.10 + 0.90 * smoothstep(0.62, 1.0, length(off)), clear_at.w);
+}
 #ifdef ONLY_DEPTH
 void fragment() {
  // How deep he stands, and nothing to see: fire and smoke then pass behind him.
- if (texture(sheet, UV).a * shown < 0.5) discard;
+ if (texture(sheet, UV).a * shown * unveiled(CAMERA_POSITION_WORLD) < 0.5) discard;
  ALBEDO = vec3(0.0);
  ALPHA = 0.0;
 }
@@ -202,7 +212,7 @@ void fragment() {
  vec2 n = clamp(across * vec2(2.3, 0.8), -1.0, 1.0);
  c.rgb = lamplit(sunlit(c.rgb, n), lamp, hue, n);
  ALBEDO = mix(c.rgb * light, vec3(0.42, 0.63, 0.86), haze);
- ALPHA = c.a * shown;
+ ALPHA = c.a * shown * unveiled(CAMERA_POSITION_WORLD);
  }
 }
 #endif

@@ -1796,9 +1796,10 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+14]=i+64*int(heavies.kinds.get(i,0))
   # Allies may crowd the commander. Anyone in front of her turns see-through.
   packed[base+15]=lerpf(.26,1,smoothstep(1.1,2.1,absf(pos.x-hero_x)))
+  if pod.among==3 and pod.stands_at!=Vector3.INF and pos.z>pod.stands_at.z+.05: packed[base+15]=minf(packed[base+15],lerpf(.16,1,smoothstep(1.0,1.75,absf(pos.x-pod.stands_at.x-.1))))
   var risk:=endangered(pos,sources) if hazards else 0.0
   # See-through and solid flow into each other. In one picture all rows were seen, in the next only the front one.
-  veil[i]=lerpf(veil[i],minf(maxf(packed[base+15],.34),1-.42*risk),soft)
+  veil[i]=lerpf(veil[i],minf(maxf(packed[base+15],.34 if pod.among!=3 else .16),1-.42*risk),soft)
   packed[base+15]=veil[i]*here
   if fallen.has(i):
    var back:float=(t-fallen[i])/.25
