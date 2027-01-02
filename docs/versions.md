@@ -3,6 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 2, 2:04 AM
+- No more glass ghosts. Since 1:33 AM, when the squad got smaller while soldiers were see-through, the fallen ones stayed on the road as glass figures. Found by Codex.
+- High scores are safer: if a newer version ever saves something an older one does not know, it is kept, and a table that cannot be read is set aside as a copy instead of being overwritten.
+- NOT CHECKED: Stephen's phone, and a shrinking squad in a real browser. It was checked in the test only: 3120 ghosts in the old code, none in the new.
+
 ## January 2, 1:33 AM
 - Power-ups that land among your soldiers can be seen. The canister lies on the road with a shadow of its own, and only the soldiers who stand in its way turn into blue glass with a dark outline. Once it is picked up they are solid again.
 - The canister makes a small hop when it lands.
