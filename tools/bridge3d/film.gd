@@ -330,6 +330,8 @@ func vega_way()->Array:
  if not vega_rhythm: return STEPS[state]
  if state=="left_out": return [["left",1],["steps",3],["turn",0],[]]
  return ([["turn",0]] if crossing and state.ends_with("_in") else [])+STEPS[state]
+# With the cannon over her head, both hands at its sides, she does not fire: no flash, no shot, no glow (fresh review, January 1).
+func lifts()->bool: return who=="vega" and not turn_cuts.is_empty() and vega_tip==turn_cuts.tips[0]
 var vega_tip:=[] # the open end of her barrel in the running drawing that is on the screen, [] while she stands
 func run_on(now:float,kick:float)->bool:
  vega_tip=[]
@@ -368,7 +370,7 @@ func run_on(now:float,kick:float)->bool:
    if turn_cuts.is_empty(): turn_cuts=my_cuts("turn")
    aloft=0.0
    lay("turn",turn_cuts,turn_cuts.turn[0])
-   paint.set_shader_parameter("glow",kick)
+   paint.set_shader_parameter("glow",0.0)
    vega_tip=turn_cuts.tips[0]
    return true
   cut=run_cuts[way[0]][way[1]]
@@ -650,16 +652,17 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  else: index=mini(frames-1,int(since*STRIDE))
  if state=="idle" or not run_on(now,kick): show_frame(state,index,kick)
  # The muzzle swings with the run.
+ var stood:=tip # where her standing drawing put the end of the barrel, if that is what she shows
  var reach:=0.0 if state=="idle" else 1.0 if state in ["right","left"] else .5
  var stand:Vector3=TIPS[who][0]
  var run_at:Vector2=TIPS[who][1]
  tip=Vector3(lerpf(stand.x,run_at.x*side,reach),lerpf(stand.y,run_at.y,reach),stand.z)
- if who=="vega" and sharp and state!="idle" and vega_tip.is_empty(): tip=stand # the last steps of stopping show her stance: the shot hung in the air beside her (January 1)
+ if who=="vega" and sharp and state!="idle" and vega_tip.is_empty(): tip=stood # the last steps of stopping show her stance: the shot hung in the air beside her, then it began a hand short of the barrel's end (January 1)
  if not vega_tip.is_empty(): tip=Vector3(vega_tip[0],vega_tip[1],0)*TALL/float(run_cuts.tall)+Vector3(0,aloft,stand.z) # measured in every drawing
  # Nyx in the mirror has her cannon on the other side from the first step on (the shot burst out of her back, January 1), and in her
  # own drawings the end of the barrel is measured in every single one.
  if who=="nyx" and state.begins_with("left"): tip.x=lerpf(-stand.x,run_at.x*side,reach)
- if who=="nyx" and nyx_runs and sharp and shown<0: tip=stand # the last steps of stopping are her stance already
+ if who=="nyx" and nyx_runs and sharp and shown<0: tip=stood # the last steps of stopping are her stance already
  elif who=="nyx" and nyx_runs and sharp and state!="idle":
   var unit:float=TALL/float(her_run().tall)
   tip=Vector3(her_run().tips[shown][0]*unit*(-1 if (gun_side<0 if shown==NYX_TURN else state.begins_with("left")) else 1),her_run().tips[shown][1]*unit+aloft,stand.z)

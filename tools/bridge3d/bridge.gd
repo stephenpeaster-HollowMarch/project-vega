@@ -492,6 +492,8 @@ func find_target(b:Battle):
  if b.belt.still_chosen() and b.belt.chosen.y>=236 and b.marked<0: targeted=b.belt.chosen
  elif lane!=1: targeted=b.belt.focus[lane]
 
+# The solid things on the belts in this picture, for the fire that meets them (jet.gd): foot, half as wide, how tall.
+var solids:=[]
 func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,seconds:float,n:int)->int:
  var kind:=good_kind(item,lane)
  var tint:=Color.WHITE
@@ -514,6 +516,7 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
   goods.set_instance_custom_data(slot,Color(kind-CAGE+OPEN,maxf(0,1-gone*5),0,0))
   return n
  goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3(size,size,size)),pos))
+ if item.y<OUT_OF_REACH: solids.append([pos,size*.36,size*.90])
  # Past the last row a shot can reach, a pickup turns into a faint ghost.
  tint.a=lerpf(1,.13,smoothstep(OUT_OF_REACH-6,OUT_OF_REACH+22,item.y))
  goods.set_instance_color(slot,tint)
@@ -654,6 +657,7 @@ func scroll_supplies(seconds:float,drain_time:=0.0,items:Battle.Conveyor=null):
  var stock_goods:=show_goods and items!=null
  if seconds<freed_at: freed_at=seconds
  var freed:=freed_at
+ solids.clear()
  var wares:=0
  tread.set_shader_parameter("clock",seconds)
  slats.position.z=fposmod(seconds*slat_speed,SLAT*SLAT_REPEAT)
@@ -1589,10 +1593,12 @@ func ally_muzzle_world(i:int)->Vector3:
  var running:=0 if last_formation==null else int(last_formation.jogging[mini(i/6,3)])
  var tip:Vector2=ALLY_TIP[running]*ALLY_CELL
  # The same lean toward the lens that crowd.gdshader gives each quad.
- return ally_place(i)+Vector3(tip.x,tip.y*cos(.2443461)+.03,-tip.y*sin(.2443461)+.116)
+ # Where he really stands: whoever has stepped aside fires from there, not from the empty place (fresh review, January 1).
+ return ally_place(i)+(shoved[i] if i<shoved.size() else Vector3.ZERO)+Vector3(tip.x,tip.y*cos(.2443461)+.03,-tip.y*sin(.2443461)+.116)
 
 func ally_muzzle(i:int)->Vector2: return on_glass(ally_muzzle_world(i))
 
+func holds_fire(pilot:int)->bool: return pilot==Battle.Hero.VEGA and film!=null and film.lifts()
 func muzzle_world(x:float,pilot:int)->Vector3:
  return actor_world(x,row)+(nyx_tip if pilot==Battle.Hero.NYX else vega_muzzle)
 
@@ -1682,6 +1688,8 @@ func brace_squad(battle:Battle,t:float):
   push.x=clampf(push.x,-most,most)
   push.z=minf(push.z,4.2)
   shoved[i]=before[i].move_toward(push,reach)
+  # His legs walk from the first bit of the way to the last: he glid along with his feet still (fresh review, January 1).
+  if clear>0 and absf(shoved[i].x-before[i].x)>.006: hurry[i]=1.0
 
 const Heavies:=preload("res://stage/heavies.gd")
 var veil:=PackedFloat32Array() # how solid each soldier is drawn

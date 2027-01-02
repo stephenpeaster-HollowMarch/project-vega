@@ -35,7 +35,7 @@ void fragment() {
   // Its shadow: the same drawing, dark as the soldiers' shadows, soft at the rim.
   vec2 cell = vec2(floor(mod(turn, 1.0) * 16.0), kind);
   ALBEDO = vec3(0.055, 0.076, 0.16);
-  ALPHA = textureLod(sheet, (cell + clamp(UV, vec2(0.02), vec2(0.98))) / vec2(16.0, 4.0), 1.6).a * 0.58 * shown;
+  ALPHA = textureLod(sheet, (cell + clamp(UV, vec2(0.02), vec2(0.98))) / vec2(16.0, 4.0), 2.3).a * 0.50 * shown;
  } else {
   float far = length(p);
   float at = 0.52 + 0.030 * sin(clock * 4.0) + 0.40 * land;

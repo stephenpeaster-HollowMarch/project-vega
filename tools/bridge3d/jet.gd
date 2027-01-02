@@ -72,6 +72,42 @@ func strip()->ArrayMesh:
     st.add_vertex(Vector3.ZERO)
  return st.commit()
 
+# FIRE THAT MEETS A THING (Stephen, 197, January 1: "Could we improve the way the flamethrower moves through objects"). It went into the canister
+# in front of her and came out behind it. Now it breaks on its front, climbs it, and runs round the side that is nearer to her aim.
+static var flows:=false
+var met:=[] # what stands in its way: foot, half as wide, how tall, and which side it runs round
+func meet(stage,muzzle:Vector3,to:Vector3):
+ met=[]
+ for thing in stage.solids:
+  var foot:Vector3=thing[0]
+  if foot.z>muzzle.z-.3 or foot.z<to.z: continue
+  var t:float=(muzzle.z-foot.z)/maxf(.1,muzzle.z-to.z)
+  var off:float=lerpf(muzzle.x,to.x,t)-foot.x
+  if absf(off)>thing[1]+.35 or not met.is_empty() and met[0].z>foot.z: continue
+  var side:=signf(to.x-foot.x) if absf(to.x-foot.x)>.4 else -signf(foot.x)
+  met=[foot,thing[1],thing[2],side if side!=0 else 1.0,off,t]
+
+# It breaks on the front: tongues climb it, lean round the edge and curl over the top.
+func splash(since:float,hold:float,now:float):
+ if met.is_empty(): return
+ var foot:Vector3=met[0]
+ var half:float=met[1]
+ var high:float=met[2]
+ var side:float=met[3]
+ for k in 14:
+  var rate:=24.0
+  var n:=floorf(now*rate)-k
+  var u:=(now-n/rate)/.50
+  if u<0 or u>1 or n/rate<now-since+.06 or n/rate>now+hold: continue
+  var what:=int(n)%3
+  # 0 climbs the front, 1 leans round the edge, 2 curls over the top.
+  var x:=foot.x+(side*half*lerpf(-.25,.75,rnd(n,41)) if what==0 else side*half*lerpf(.80,1.12,rnd(n,42)) if what==1 else side*half*lerpf(-.1,.8,rnd(n,43)))
+  var low:=high*(lerpf(.16,.40,rnd(n,44)) if what==0 else lerpf(.10,.55,rnd(n,45)) if what==1 else .78)
+  var tall:=high*(lerpf(.50,.80,rnd(n,46)) if what==0 else lerpf(.45,.75,rnd(n,47)) if what==1 else lerpf(.35,.60,rnd(n,48)))
+  var lean:=-side*(.10 if what==0 else .55 if what==1 else .30)*lerpf(.7,1.3,rnd(n,49))
+  var at:=Vector3(x,0,foot.z+.62)+UP*(low+tall*.487)
+  licks.append([at.z,at,tall*(-1.0 if rnd(n,50)>.5 else 1.0),tall,lean,Color(.27+u*.729,0,0,1)])
+
 func pour(stage,muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
  var eye:Vector3=stage.cam.global_position
  var near:=(eye-muzzle).dot(LENS)
@@ -89,6 +125,9 @@ func pour(stage,muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
  ink.set_shader_parameter("out_now",smoothstep(-.03,.16,since))
  ink.set_shader_parameter("dry",1-smoothstep(0,.22,hold))
  ink.set_shader_parameter("shot",float(int(now*PACE)%FRAMES))
+ # Round the thing in its way: how far aside, and where along the way.
+ var aside:=0.0 if met.is_empty() else float(met[3])*(float(met[1])+.30)-float(met[4])
+ ink.set_shader_parameter("detour",Vector2(aside,1.0 if met.is_empty() else float(met[5])))
 
 # Where it dives in between them it splashes, and fire licks up all around.
 func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float):
@@ -160,7 +199,10 @@ func sync(b,stage,muzzle:Vector3):
   if stream:
    var land:=to
    if b.boss<=0: land.y=.7
+   if flows: meet(stage,muzzle,land)
+   else: met=[]
    pour(stage,muzzle,land,since,hold,now)
+   if flows: splash(since,hold,now)
    if b.boss<=0: spread(stage.foe_world(270+(b.beam_x()-270)*.9,front),land,since,hold,now)
   for k in (0 if stream else int(LIFE*RATE)+1):
    var n:=first-k

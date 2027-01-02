@@ -33,7 +33,7 @@ func capture(b,x:float,scene):
   for n in (3 if b.shot_interval()>.1 else 1) if not plasma else 1: waiting.append(b.time+n*b.shot_interval()/3.0)
  while not waiting.is_empty() and waiting[0]<=b.time+.004:
   waiting.remove_at(0)
-  if b.result=="": add(b,scene,scene.muzzle_world(x,b.hero),0,plasma,true)
+  if b.result=="" and not scene.holds_fire(b.hero): add(b,scene,scene.muzzle_world(x,b.hero),0,plasma,true)
  if last_shot==b.shot_number: return
  last_shot=b.shot_number
  var beat:float=b.shot_interval()
@@ -71,6 +71,11 @@ const STAR_TIME:=.06
 var fresh:=[] # her last rounds: place in the list, goal, size, kind, when fired
 func follow(b,x:float,scene):
  if fresh.is_empty(): return
+ if scene.holds_fire(b.hero):
+  # The star of the last shot goes out, it does not swing over her head.
+  for one in fresh: embers.carry(one[0],Vector2(-900,-900),Vector2(-901,-900),0,one[3])
+  fresh.clear()
+  return
  var from:Vector2=scene.on_glass(scene.muzzle_world(x,b.hero))
  for k in range(fresh.size()-1,-1,-1):
   var one:Array=fresh[k]

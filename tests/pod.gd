@@ -48,10 +48,16 @@ func run():
    for n in now.size():
     if now[n].z<at.z-.5 or absf(now[n].x-s.hero.position.x)<1.1: continue
     looked+=1
+    # And he fires from where he stands (fresh review, January 1: flashes in empty air beside the canister).
+    assert(absf(s.ally_muzzle_world(n).x-now[n].x)<1.3,"soldier %d fires %.1f m beside himself"%[n,s.ally_muzzle_world(n).x-now[n].x])
     worst=minf(worst,absf(now[n].x-at.x))
    if not plant:
     var shadow=s.pod.parts[3]
     assert(shadow.visible and shadow.position.x>at.x+.2 and shadow.position.z>at.z+.2,"the shadow does not fall to the side")
+ if plant:
+  print("Planted fault found: a soldier stands %.2f m from the middle"%worst if worst<=1.25 else "SCRIPT ERROR: the planted fault was NOT found")
+  quit()
+  return
  assert(looked>1000,"nobody was looked at: %d"%looked)
  assert(worst>1.25,"a soldier stands %.2f m from the middle of the canister, in front of it"%worst)
  assert(jump<.62,"a soldier jumps %.2f m from one picture to the next"%jump)

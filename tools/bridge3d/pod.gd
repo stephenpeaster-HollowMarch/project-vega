@@ -5,6 +5,7 @@ extends RefCounted
 # (Stephen, December 30: never a power-up over her).
 const WIDE:=1.86 # metres, the whole picture of the canister
 const LEAP:=.18 # into her hands
+const NEARS:=.45 # so long before it lands its shadow shows on the road
 const HIGH:=1.02
 const SHEET:=preload("res://assets/arcade/cores.png")
 # AMONG THE SOLDIERS, NOT OVER THEM (Stephen, 198, January 1: "I do not like how the power up appears over the troops. Maybe they could just be
@@ -72,7 +73,7 @@ func aside(at:Vector3,her:float,nerve:float)->Vector2:
  # The ranks beside it close up, those far out hardly move.
  var far:=ROOM+(from+INNER)*(WIDE_OUT-ROOM)/(WIDE_OUT+INNER)-from
  var u:=smoothstep(.22*nerve,.22*nerve+STEP,opened)
- return Vector2(side*far*u,sin(PI*u))
+ return Vector2(side*far*u,1.0 if u>.004 and u<.996 else 0.0)
 var place:=Vector3.INF
 func sync(b,stage,hand:Vector3):
  var c=b.cores
@@ -84,16 +85,23 @@ func sync(b,stage,hand:Vector3):
  var jumps:bool=not c.lying and leap<1
  var fades:bool=not c.lying and not jumps and gone>=0 and gone<1
  for node in parts: node.visible=b.drops and b.result=="" and (lies or jumps or fades)
- parts[3].visible=parts[3].visible and among>0
+ var comes:bool=among>0 and b.drops and b.result=="" and c.lying and rest<0 and rest>-NEARS # still in the air, its shadow runs ahead of it
+ parts[3].visible=(parts[3].visible or comes) and among>0
  parts[0].material_override=solid if among==1 and lies else over
  stands_at=Vector3.INF
  if b.drops and c.lying: place=stage.actor_world(c.at.x,c.at.y)
+ if comes:
+  # High up it is thin and far to the side, where it lands it closes in under it.
+  var near:=1+rest/NEARS
+  cast(stage.actor_world(c.at.x,c.at.y),HIGH+6.0*-rest,1.0,near*near,c,2.2*(c.FLY+rest))
  if not parts[0].visible: return
  var spot:Vector3=stage.actor_world(c.at.x,c.at.y)
  # It blinks before it goes.
  var shown:float=1.0 if not lies or c.fading(now)>=1 or c.blink(now)%2==0 else .16
  var size:=1.0
  var at:Vector3=spot+Vector3.UP*(HIGH+.09*sin(now*2.6))
+ # It sinks in a little as it arrives and springs back.
+ if among>0 and lies: at.y-=.55*sin(rest*13.0)*exp(-rest*6.0)
  if jumps:
   at=at.lerp(hand,leap*leap)+Vector3.UP*1.3*sin(leap*PI)
   size=1-.4*leap
@@ -106,13 +114,23 @@ func sync(b,stage,hand:Vector3):
   paint.set_shader_parameter("clock",now)
   paint.set_shader_parameter("kind",float(c.kind))
   paint.set_shader_parameter("tint",stage.lamps.CORES[c.kind])
-  paint.set_shader_parameter("turn",now*(.42 if lies else 2.4))
-  paint.set_shader_parameter("shown",shown*(1-leap if jumps and i>=2 else 1.0)*(.58 if among==2 and i==0 and lies else 1.0))
+  # It goes on turning from where it was in the air, no picture is skipped.
+  paint.set_shader_parameter("turn",now*(.42 if lies else 2.4) if among==0 else 2.2*c.FLY+.42*((c.armed_at if jumps else now)-c.dropped_at-c.FLY)+(2.4*(now-c.armed_at) if jumps else 0.0))
+  paint.set_shader_parameter("shown",shown*(1-leap if jumps and i>=2 else 1.0)*(.58 if among==2 and i==0 and lies else 1.0)*(smoothstep(0,.22,rest) if among>0 and lies and i in [1,2] else 1.0))
   paint.set_shader_parameter("blob",0.0 if among>0 else 1.0)
   paint.set_shader_parameter("land",maxf(0,1-rest/.3) if lies else 0.0)
  var lens:=Basis(Vector3.RIGHT,-.2443461)
  parts[0].transform=Transform3D(lens.scaled(Vector3.ONE*WIDE*size),at)
  parts[1].transform=Transform3D(lens.scaled(Vector3.ONE*WIDE*1.9*size),at-Vector3.BACK*.12)
  parts[2].transform=Transform3D(Basis.IDENTITY.scaled(Vector3(WIDE*2.1,1,WIDE*2.1)),spot+Vector3.UP*.045)
- # The sun lays its own drawing along the road, further away the higher it floats.
- parts[3].transform=Transform3D(Basis(Vector3.RIGHT*WIDE*size,SUN*WIDE*size,Vector3.UP),Vector3(at.x,spot.y+.035,at.z)+SUN*(at.y-spot.y))
+ cast(spot,at.y-spot.y,size,-1.0,c,0.0,at)
+
+# The sun lays its own drawing along the road, further away the higher it floats.
+func cast(spot:Vector3,high:float,size:float,strong:float,c,turn:float,at:=Vector3.INF):
+ if strong>=0:
+  var paint:ShaderMaterial=parts[3].material_override
+  paint.set_shader_parameter("shown",strong)
+  paint.set_shader_parameter("kind",float(c.kind))
+  paint.set_shader_parameter("turn",turn)
+ var under:=spot if at==Vector3.INF else Vector3(at.x,spot.y,at.z)
+ parts[3].transform=Transform3D(Basis(Vector3.RIGHT*WIDE*size,SUN*WIDE*size,Vector3.UP),under+Vector3.UP*.035+SUN*high)
