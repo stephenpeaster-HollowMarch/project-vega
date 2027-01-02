@@ -2009,12 +2009,13 @@ func sync_swarm(b:Battle):
  for j in count:
   var i:=count-1-j
   var y:=(b.enemy_y(i) if repelled else b.threats[b.head+i])-held_back
-  # Inline approach for this hot loop. Only the fort exit needs the helpers.
+  # Keep the same operations as raider_feet and wave_width without per-raider calls.
   var remaining:=maxf(0,NEAR_Y-y)
-  var feet:=raider_feet(y) if y<205 else y+remaining*remaining*(COMPRESSION/RUNWAY)+8
+  var feet:=y+remaining*remaining*(COMPRESSION/RUNWAY)+8
+  if y<205: feet-=(115+RUNWAY*COMPRESSION+8-ENTRY_FEET)*(1-smoothstep(115,205,y))
   var offset:=feet-480
   var k:=ZOOM+offset*SLOPE
-  packed[cursor]=enemy_columns[first+i]*(wave_width(feet) if feet<OPEN_ROAD else WAVE_HALF)/74
+  packed[cursor]=enemy_columns[first+i]*(lerpf(ENTRY_WIDTH,WAVE_HALF,smoothstep(ENTRY_FEET,OPEN_ROAD,feet)) if feet<OPEN_ROAD else WAVE_HALF)/74
   packed[cursor+8]=offset/(DEPTH_SCALE*k)
   var size:=0.0 if gaps and b.gone.has(first+i) or y<115 else RAIDER_CELL
   packed[cursor+4]=0
