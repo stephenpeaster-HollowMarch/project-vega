@@ -467,22 +467,19 @@ func goods_shapes(_b:Battle)->Dictionary:
   elif kind<12: wide=[127.0,192.0][int(east)]/256
   elif kind<15: wide=[375.0/273,405.0/531][int(east)]
   else: wide=187.0/234
-  var spots:Array[Vector2]=[]
-  for corner in [Vector2(-.5,1),Vector2(.5,1),Vector2(-.5,0)]:
-   var up:float=corner.y
-   var local:=Vector3(corner.x*wide,up*cos(ANGLE),-up*sin(ANGLE))+(cam.global_position-place.origin).normalized()*.35
-   spots.append(on_glass(place*local))
-  var across:=spots[1]-spots[0]
-  var down:=spots[2]-spots[0]
+  var shift:=(cam.global_position-place.origin).normalized()*.35
+  var corner:=on_glass(place*(Vector3(-.5*wide,cos(ANGLE),-sin(ANGLE))+shift))
+  var across:=on_glass(place*(Vector3(.5*wide,cos(ANGLE),-sin(ANGLE))+shift))-corner
+  var down:=on_glass(place*(Vector3(-.5*wide,0,0)+shift))-corner
   var size:=across.cross(down)
   if absf(size)<4: continue
-  if east>0: east_box=belt_box(east_box,spots[0],across,down)
-  else: west_box=belt_box(west_box,spots[0],across,down)
+  if east>0: east_box=belt_box(east_box,corner,across,down)
+  else: west_box=belt_box(west_box,corner,across,down)
   what.append(Vector4(kind,state.a,goods.get_instance_color(i).a,east))
   turn.append(Vector4(down.y,-down.x,-across.y,across.x)/size)
   # One that still rises out of the belt shows only its upper part.
   var sunk:=clampf((.1-place.origin.y)/maxf(.01,place.basis.y.length()*cos(ANGLE)),0,1)
-  from.append(Vector4(spots[0].x,spots[0].y,1-sunk,0))
+  from.append(Vector4(corner.x,corner.y,1-sunk,0))
  var count:=what.size()
  what.resize(SHAPES)
  turn.resize(SHAPES)
