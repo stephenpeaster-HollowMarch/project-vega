@@ -260,6 +260,7 @@ func run():
   ref.slow=game.b.slow
   ref.late_gates=game.b.late_gates
   ref.one_ward=game.b.one_ward
+  ref.sparing=game.b.sparing
   ref.grabs=game.b.grabs
   ref.duels=game.b.duels
   ref.squadrons=game.b.squadrons
@@ -326,6 +327,7 @@ func run():
   replay.slow=ref.slow
   replay.late_gates=ref.late_gates
   replay.one_ward=ref.one_ward
+  replay.sparing=ref.sparing
   replay.grabs=ref.grabs
   replay.duels=ref.duels
   replay.squadrons=ref.squadrons

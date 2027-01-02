@@ -1,14 +1,13 @@
 extends SceneTree
-# The flamethrower never goes through a thing on the belt: the jet swings round it, and it breaks on its front (Stephen, 197, January 1: "Could we
-# improve the way the flamethrower moves through objects"). `-- plant`: the old straight jet, the test must find it.
+# The fire HITS what stands in its way (Stephen, 197, January 1: "You're not just making the flames "avoid" the powerups, are you?"). When she shoots at a
+# power-up the jet ends on it, flames stick out round it, it gets hot and sooty, and it cools down again afterwards. `-- plant`: fire that touches nothing.
 const Game=preload("res://src/main.gd")
 func _init(): call_deferred("run")
 func run():
  if not ResourceLoader.exists("res://stage/jet.gd"):
   print("flame: no stage here"); quit(); return
  var plant:="plant" in OS.get_cmdline_user_args()
- var Jet=load("res://stage/jet.gd")
- Jet.flows=true
+ load("res://stage/jet.gd").flows=not plant
  var g=Game.new()
  g.save_records=false
  root.add_child(g)
@@ -25,41 +24,50 @@ func run():
   b.health=5
   b.recruits=150
   g.formation.goal=464.0
+  b.lane=2
   await process_frame
  b.cores.take(b)
  b.cores.arm=b.cores.FIRE
  b.cores.armed_at=b.time
  var s=g.battlefield
- var met:=0
- var through:=0
- var tongues:=0
- var sudden:=0.0
- var last:=0.0
- var since:=0
- for i in 900:
+ var jet=s.jet
+ var aimed:=0
+ var struck:=0
+ var wrapped:=0
+ var hottest:=0.0
+ for i in 420:
   b.health=5
   b.recruits=150
+  b.lane=2
   b.cores.armed_at=maxf(b.cores.armed_at,b.time-4.0)
-  if i==450: g.formation.goal=76.0
-  for side in [0,2]:
-   for item in b.belt.tracks[side]: if item.hp>0: item.hp=item.maximum
+  for item in b.belt.tracks[2]: if item.hp>0: item.hp=item.maximum
   await process_frame
-  var jet=s.jet
-  sudden=maxf(sudden,absf(jet.bent-last)) if i>1 else 0.0
-  last=jet.bent
-  since=since+1 if not jet.met.is_empty() else 0
-  if since<16: continue
-  met+=1
-  # Where the jet is beside the thing: off is the straight way, bent is how far it has swung over.
-  var beside:float=absf(float(jet.met[4])+(0.0 if plant else jet.bent))
-  if beside<float(jet.met[1])*.85 and absf(jet.bent)<2.4: through+=1
-  if jet.licks.size()>20: tongues+=1
+  if s.targeted==null or s.targeted.hp<=0: continue
+  aimed+=1
+  if jet.met.is_empty() or jet.met[3]!=s.targeted: continue
+  struck+=1
+  # The jet ends on the thing, not before it and not behind it.
+  var tip:Vector3=jet.stream.material_override.get_shader_parameter("tip")
+  assert(absf(tip.x-jet.met[0].x)<=jet.met[1] and absf(tip.z-jet.met[0].z)<3.0,"the jet ends at %s, the thing stands at %s"%[tip,jet.met[0]])
+  if jet.seared.has(s.targeted): hottest=maxf(hottest,jet.seared[s.targeted][0])
+  var round_it:=0
+  for lick in jet.licks: if absf(lick[1].x-jet.met[0].x)<jet.met[1]*2.4 and absf(lick[1].z-jet.met[0].z)<5.0: round_it+=1
+  if round_it>=6: wrapped+=1
  if plant:
-  print("Planted fault found: %d of %d pictures go through"%[through,met] if through>met*.2 else "SCRIPT ERROR: the planted fault was NOT found, %d of %d"%[through,met])
+  print("Planted fault found: aimed in %d pictures, struck in %d"%[aimed,struck] if aimed>60 and struck==0 else "SCRIPT ERROR: the planted fault was NOT found, aimed %d, struck %d"%[aimed,struck])
   quit()
   return
- assert(met>40,"the jet met nothing: %d"%met)
- assert(through<met*.06,"the jet goes through a thing in %d of %d pictures"%[through,met])
- assert(sudden<.95,"the jet jumps %.2f m from one picture to the next"%sudden)
- print("Flame passed: %d pictures beside a thing, %d through it, widest swing in a picture %.2f m"%[met,through,sudden])
+ assert(aimed>60,"she aimed at nothing: %d"%aimed)
+ assert(struck>aimed*.9,"she aims at a power-up in %d pictures and the fire strikes it only in %d"%[aimed,struck])
+ assert(wrapped>struck*.7,"flames round it only in %d of %d pictures"%[wrapped,struck])
+ assert(hottest>.9,"it never gets hot: %.2f"%hottest)
+ # The fire goes out: it cools down, the soot fades, nothing stays for ever.
+ b.cores.clear()
+ for i in 330:
+  b.health=5
+  b.lane=1
+  g.formation.goal=270.0
+  await process_frame
+ assert(jet.seared.is_empty(),"heat or soot stays for ever")
+ print("Flame passed: aimed %d, struck %d, flames round it %d, hottest %.2f, cooled down"%[aimed,struck,wrapped,hottest])
  quit()
