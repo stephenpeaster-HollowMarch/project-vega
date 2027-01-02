@@ -91,6 +91,18 @@ func sync(b,stage,hand:Vector3):
  parts[0].material_override=solid if among==1 and lies else over
  stands_at=Vector3.INF
  if b.drops and c.lying: place=stage.actor_world(c.at.x,c.at.y)
+ if among>0 and b.drops and b.result=="" and c.lying and rest<0:
+  # Where it will land: the ring lies on the road, and whoever still stands there stands on it.
+  var far:=clampf(1+rest/c.FLY,0,1)
+  var ground:Vector3=stage.actor_world(c.at.x,c.at.y)
+  parts[2].show()
+  var mark:ShaderMaterial=parts[2].material_override
+  mark.set_shader_parameter("clock",now)
+  mark.set_shader_parameter("tint",stage.lamps.CORES[c.kind])
+  mark.set_shader_parameter("blob",0.0)
+  mark.set_shader_parameter("land",0.0)
+  mark.set_shader_parameter("shown",.55*far)
+  parts[2].transform=Transform3D(Basis.IDENTITY.scaled(Vector3(WIDE*2.1*lerpf(.3,1,far),1,WIDE*2.1*lerpf(.3,1,far))),ground+Vector3.UP*.045)
  if comes:
   # High up it is thin and far to the side, where it lands it closes in under it.
   var near:=1+rest/NEARS
@@ -117,7 +129,7 @@ func sync(b,stage,hand:Vector3):
   paint.set_shader_parameter("tint",stage.lamps.CORES[c.kind])
   # It goes on turning from where it was in the air, no picture is skipped.
   paint.set_shader_parameter("turn",now*(.42 if lies else 2.4) if among==0 else 2.2*c.FLY+.42*((c.armed_at if jumps else now)-c.dropped_at-c.FLY)+(2.4*(now-c.armed_at) if jumps else 0.0))
-  paint.set_shader_parameter("shown",shown*(1-leap if jumps and i>=2 else 1.0)*(.58 if among==2 and i==0 and lies else 1.0)*(smoothstep(0,.22,rest) if among>0 and lies and i in [1,2] else 1.0))
+  paint.set_shader_parameter("shown",shown*(1-leap if jumps and i>=2 else 1.0)*(.58 if among==2 and i==0 and lies else 1.0)*(smoothstep(0,.22,rest) if among>0 and lies and i==1 else lerpf(.55,1,smoothstep(0,.22,rest)) if among>0 and lies and i==2 else 1.0))
   paint.set_shader_parameter("blob",0.0 if among>0 else 1.0)
   paint.set_shader_parameter("land",maxf(0,1-rest/.3) if lies else 0.0)
  var lens:=Basis(Vector3.RIGHT,-.2443461)

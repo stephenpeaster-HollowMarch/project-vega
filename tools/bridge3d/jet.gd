@@ -130,7 +130,7 @@ func sear(stage,now:float):
  while list.size()<6: list.append(Vector4.ZERO)
  stage.goods_paint.set_shader_parameter("sear",list)
 
-func wrap(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
+func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
  for item in seared:
   var one:Array=seared[item]
   var foot:Vector3=one[2]
@@ -280,8 +280,9 @@ func sync(b,stage,muzzle:Vector3):
     # Up to the thing and no further, no cloud of its own there: what it does on the thing is drawn on the thing.
     pour(stage,muzzle,met[0]+Vector3(met[4],0,0)+UP*met[2]*.36+LENS*1.2,since,hold,now,stream,0.0)
     # The rest runs on, out from behind it.
-    if b.boss<=0: pour(stage,met[0]+Vector3(signf(land.x-met[0].x)*met[1]*.5,0,0)+UP*met[2]*.5-LENS*1.2,land,since-.08,hold,now,rest_of)
-   if b.boss<=0: spread(stage.foe_world(270+(b.beam_x()-270)*.9,front),land,since,hold,now)
+    if b.boss<=0 and land.z<met[0].z-3.0: pour(stage,met[0]+Vector3(signf(land.x-met[0].x)*met[1]*.5,0,0)+UP*met[2]*.5-LENS*1.2,land,since-.08,hold,now,rest_of)
+   # Enemies who are nearer than the thing are not behind it: nothing of this jet reaches them.
+   if b.boss<=0 and (met.is_empty() or land.z<met[0].z-3.0): spread(stage.foe_world(270+(b.beam_x()-270)*.9,front),land,since,hold,now)
   for k in (0 if stream else int(LIFE*RATE)+1):
    var n:=first-k
    var age:float=now-n/RATE
@@ -312,7 +313,7 @@ func sync(b,stage,muzzle:Vector3):
  if not firing: met=[]
  if flows:
   sear(stage,now)
-  if not seared.is_empty(): wrap(muzzle,muzzle,now-c.armed_at if firing else 9.0,c.HOLD-(now-c.armed_at) if firing else 0.0,now)
+  if not seared.is_empty(): wash(muzzle,muzzle,now-c.armed_at if firing else 9.0,c.HOLD-(now-c.armed_at) if firing else 0.0,now)
  if firing:
   lit=c.armed_at
   spent=now

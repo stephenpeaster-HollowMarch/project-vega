@@ -7,7 +7,7 @@
   check.py frames <video> <folder> [from to every x y w h]   every picture of an animation, enlarged, on sheets of six
   check.py gamebrief <file> <folder>   the text for the fresh reviewer of a picture or video of the running game
   check.py game   <file> <why> <answer.json>   pictures and videos of the running game: only with the reviewer's answer
-  check.py cause  <name>               MEND THE CAUSE, NOT THE PICTURE (Stephen, January 1, 9:17 PM): art/checks/causes/<name>.json, before anything is built
+  check.py cause  <name>               MEND THE CAUSE, NOT THE PICTURE (Stephen, January 1, 9:16 PM): art/checks/causes/<name>.json, before anything is built
   check.py his    <file>               only for a file of the package Stephen gave (art/guide), unchanged
   check.py modelbrief <file> <hold>    the reviewer's text for a plain photograph of the 3D model, then
   check.py model  <file> <answer.json>"""
@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import guard
 ROOT, at, load = guard.ROOT, guard.at, guard.load
 GRADES = ('ok', 'hidden', 'small', 'visible', 'fatal')
-# Stephen, January 1, 9:17 PM, pop-up, "Yes, with the lock": three sentences before anything he reported is built, and words that mean a workaround.
+# Stephen, January 1, 9:16 PM, pop-up, "Yes, with the lock": three sentences before anything he reported is built, and words that mean a workaround.
 THREE = {'saw': 'his words, or what is wrong', 'real': 'what would really happen here, in this world', 'why': 'why the game does something else: the cause in the code, looked up, not guessed',
          'objects': 'what Stephen would object to in this solution, and why that no longer holds', 'plan': 'one line: what I build. He gets this line before I build it'}
 LAZY = r"\b(avoid\w*|dodg\w*|swerv\w*|hid(?:e|es|ing|den)|fad(?:e|es|ing)|cover(?:s|ed|ing)?|shrink\w*|skip\w*|revers\w*|backwards|re-?us\w*|switch\w* off|turn\w* off|see-through|conceal\w*|mask\w*|blur\w*)\b"

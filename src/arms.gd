@@ -57,7 +57,7 @@ func road(canvas,b,scene,c,now:float):
    var back:Vector2=start.lerp(ground-Vector2(0,44),u*u*.55+u*.45)-Vector2(0,210*4*u*(1-u)*.6)
    canvas.reactions.glow(canvas,back,Vector2.ONE*(58-6*i)*(.5+.5*u),Color(tint,.55*(1-i/7.0)))
   capsule(canvas,at,lerpf(26,86,t),c.kind,age*2.2)
-  ring(canvas,ground,46*t,Color(tint,.7*t),2.4)
+  if not scene.pod or scene.pod.among==0: ring(canvas,ground,46*t,Color(tint,.7*t),2.4) # else it lies on the road, under their feet (stage/pod.gd)
  # Once it has landed it is a thing on the road (stage/pod.gd).
 
 # A jagged line that keeps its two ends.

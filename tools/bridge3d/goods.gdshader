@@ -193,7 +193,7 @@ void fragment() {
  // Damage shows as heat, a hit as a white flash.
  vec3 heat = kind > 8.5 ? mix(vec3(0.45, 0.85, 1.0), tint.b > tint.g * 1.8 ? vec3(0.75, 0.45, 1.0) : vec3(1.0, 0.62, 0.15), east) : vec3(0.9, 0.22, 0.05);
  if (kind < 11.5) c.rgb += heat * state.z * (0.10 + 0.22 * beat);
- c.rgb = mix(c.rgb, vec3(1.0), max(state.y, 0.0) * 0.8);
+ c.rgb = mix(c.rgb, vec3(1.0), max(state.y, 0.0) * 0.8 * (1.0 - 0.75 * burnt.x)); // in the fire the flash of each bullet would bleach glow and soot
  c.rgb = mix(vec3(dot(c.rgb, vec3(.3, .59, .11))) * vec3(.75, .85, 1.0), c.rgb, smoothstep(.1, 1.0, reach));
  vec2 n = clamp(vec2(local.x * 2.0 - 1.0, 0.6 - 1.2 * local.y) * vec2(1.3, 0.8), -1.0, 1.0);
  // Less than the rest: gold stays gold, and nothing to pick up turns red.
