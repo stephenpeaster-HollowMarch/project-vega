@@ -81,6 +81,8 @@ var met:=[] # what it hits now: foot, half as wide, how tall, the item, where on
 var seared:={} # item: [how hot, how sooty, foot, where it was hit, half as wide, how tall, opened at]
 var burned_at:=-1.0
 var tip:=Vector3.INF # where the jet ends now: it swings over to a new aim, it never jumps
+var reach:=0.0 # how deep into the picture the flame has got: fire flies, it is not suddenly there when the way is clear
+var ended:=Vector3.ZERO # where the flame ended a picture ago
 var bed:=0.0 # how high the fire on the road burns: it catches, and it dies down where it was
 var bed_from:=Vector3.ZERO
 var bed_to:=Vector3.ZERO
@@ -272,16 +274,30 @@ func puff(at:Vector3,wide:float,tall:float,angle:float,burned:float,turn:float,g
 func burn_on(b,stage,muzzle:Vector3,land:Vector3,front:float,since:float,hold:float,now:float):
  var dt:=clampf(now-burned_at,0,.1) if now>=burned_at else 0.0
  var want:=aim(stage,muzzle,land)
- if tip==Vector3.INF or since<.05 or now<burned_at: tip=want
+ var fresh:bool=tip==Vector3.INF or since<.05 or now<burned_at
+ if fresh: tip=want
  tip=tip.lerp(want,1-exp(-dt*11.0))
  meet(stage,muzzle,tip)
- if met.is_empty(): pour(stage,muzzle,tip,since,hold,now)
+ # The thing in the way breaks or is taken: the flame shoots on from there, far away faster, and stops at once where the next thing stands.
+ var stop:Vector3=tip if met.is_empty() else met[0]+Vector3(met[4],0,0)+UP*met[2]*.36+LENS*1.2
+ var deep:=maxf(.1,muzzle.z-stop.z)
+ var before:=reach
+ reach=stop.z if fresh else maxf(stop.z,reach-(70.0+3.0*maxf(0,muzzle.z-reach))*dt)
+ var there:bool=reach<=stop.z+1.0
+ # Sideways and in height it flows from where it was over to the new line.
+ var end:=muzzle.lerp(stop,(muzzle.z-reach)/deep)
+ if not fresh: end+=(ended-muzzle.lerp(stop,(muzzle.z-before)/deep))*Vector3(1,1,0)*exp(-dt*14.0)
+ ended=end
+ if not there:
+  met=[]
+  pour(stage,muzzle,end,since,hold,now,stream,0.0)
+ elif met.is_empty(): pour(stage,muzzle,end,since,hold,now)
  else:
   # Up to the thing and no further, no cloud of its own there: what it does on the thing is drawn on the thing.
-  pour(stage,muzzle,met[0]+Vector3(met[4],0,0)+UP*met[2]*.36+LENS*1.2,since,hold,now,stream,0.0)
+  pour(stage,muzzle,end,since,hold,now,stream,0.0)
   torn(land-met[0],since,hold,now)
  # The road burns where it plunges in among them, as long as somebody burns there, and dies down afterwards.
- var falls_in:bool=b.boss<=0 and met.is_empty() and tip.distance_to(land)<7.0 and now-b.cores.hit_at<.45
+ var falls_in:bool=b.boss<=0 and there and met.is_empty() and tip.distance_to(land)<7.0 and now-b.cores.hit_at<.45
  if falls_in:
   bed_from=stage.foe_world(270+(b.beam_x()-270)*.9,front)
   bed_to=land

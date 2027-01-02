@@ -3,7 +3,7 @@
  "purpose": "drawing for the game",
  "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this\": one finished drawing of the approved hold",
  "method": "the figure fills the picture, both hands redrawn with a close-up of her gloves from the sheet",
- "tries": 0,
+ "tries": 1,
  "set_name": "vega-run-hold",
  "subjects": [
   {
@@ -26,7 +26,7 @@
   {
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/gloves-from-sheet.jpg",
    "take": "how her fingers and fingerless gloves look: brown fingers with nails, black glove, gold plate",
-   "ignore": "the pose of the hands, they are empty here"
+   "ignore": "the pose of the hands: both are her right hand, hanging and empty"
   },
   {
    "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/looks-from-behind.jpg",

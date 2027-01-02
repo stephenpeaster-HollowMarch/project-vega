@@ -59,6 +59,8 @@ func run():
  var flips:=0
  var opened:=0
  var last_tip:=Vector3.INF
+ var last_spot:=Vector2.INF
+ var widest:=0.0
  var last_bed:=-1.0
  load("res://stage/jet.gd").flows=true
  for i in 420:
@@ -68,7 +70,7 @@ func run():
   g.formation.goal=464.0
   b.cores.armed_at=maxf(b.cores.armed_at,b.time-4.0)
   await process_frame
-  if not jet.stream.visible: last_tip=Vector3.INF; continue
+  if not jet.stream.visible: last_tip=Vector3.INF; last_spot=Vector2.INF; continue
   var ink:ShaderMaterial=jet.stream.material_override
   var ends:Vector3=ink.get_shader_parameter("tip")
   var mouth:Vector3=ink.get_shader_parameter("muzzle")
@@ -80,11 +82,22 @@ func run():
    if absf(on-thing[0].x)<thing[1]*.8:
     through+=1
     if not plant: print("through: picture %d, %s, thing at %s, half %.2f, hp %d, aimed %s, jet from %s to %s, tip %s"%[i,"open" if thing[3].hp<=0 else "closed",thing[0],thing[1],thing[3].hp,s.targeted==thing[3],mouth,ends,jet.tip])
-  if last_tip!=Vector3.INF and ends.distance_to(last_tip)>9.0 and not plant: leaps+=1
+  # What counts is the picture: the end of the jet may not jump across it. 180 metres away three metres are a hair, close to her they are a hand.
+  if plant and i%40==20: ends+=Vector3(4.0,0,0)
+  var eye:Camera3D=s.get_viewport().get_camera_3d() if s is Node else null
+  var spot:Vector2=eye.unproject_position(ends) if eye else Vector2.INF
+  if last_spot!=Vector2.INF and spot!=Vector2.INF:
+   var hop:=spot.distance_to(last_spot)/float(eye.get_viewport().get_visible_rect().size.x)
+   widest=maxf(widest,hop)
+   if hop>.10:
+    leaps+=1
+    if not plant: print("jump: picture %d, %.3f of the width, from %s to %s"%[i,hop,last_tip,ends])
+  last_spot=spot
   if last_bed>=0 and absf(jet.bed-last_bed)>.15: flips+=1
   last_tip=ends
   last_bed=jet.bed
  if plant:
+  if leaps<5: print("SCRIPT ERROR: the planted jumps were NOT found: %d"%leaps)
   if through<5: print("SCRIPT ERROR: the fire that goes through things was NOT found: %d"%through)
   print("Planted fault found: aimed in %d pictures, struck in %d"%[aimed,struck] if aimed>60 and struck==0 else "SCRIPT ERROR: the planted fault was NOT found, aimed %d, struck %d"%[aimed,struck])
   quit()
@@ -94,7 +107,8 @@ func run():
  assert(wrapped>struck*.7,"flames round it only in %d of %d pictures"%[wrapped,struck])
  assert(opened>20,"nothing broke open: %d"%opened)
  assert(through==0,"the jet goes through a thing in %d pictures"%through)
- assert(leaps<=3,"the end of the jet jumps %d times"%leaps)
+ assert(widest>0.0,"the end of the jet was never measured")
+ assert(leaps==0,"the end of the jet jumps %d times, %.3f of the width"%[leaps,widest])
  assert(flips==0,"the fire on the road is there or gone at once, %d times"%flips)
  assert(hottest>.9,"it never gets hot: %.2f"%hottest)
  # The fire goes out: it cools down, the soot fades, nothing stays for ever.

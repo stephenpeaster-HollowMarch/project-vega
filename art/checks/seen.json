@@ -61,5 +61,19 @@
    "grade": "same",
    "seen": "The hold is the planned one and now complete: the finger is mended, nothing else of the hold moved compared with draft02e. Right hand: closed round the pistol grip, elbow low, wrist only slightly bent; the index finger is whole and straight, it lies along the outside of the lower bar of the trigger guard with its tip near the front end (about x 646 to 667, y 364 to 374) and not on the trigger. Left hand: palm up under the barrel where the thick drum begins, four fingers up on the near side, thumb out of sight. Weight: the stock lies at her right shoulder close to the neck, the left hand carries the front, the muzzle points to the right and a little up. NEW against 02e and wrong, could be copied: 1. The new finger is PINK (about 206,145,140), not her warm brown like the wrist beside it (about 220,145,114), and its tip is pointed without a nail. 2. A PALE GREEN patch stands between the back of the grip and the right glove (about x 607 to 616, y 366 to 373), where 02e had a tiny bit of skin; it is neither skin nor background and will stay as a light green spot when the figure is cut out. 3. The opening on the back of the right glove, which the sheet has, is gone, the glove is closed and plain. 4. The hoop under the headset has lost its gold and is pale grey white. Also new but harmless: the knuckle holes of the right glove are now only small white dots. The large colours (skin of the legs, jacket, hair, cannon, boots) are practically unchanged."
   }
+ },
+ "a6d8ae02735b71440d0a640f6103ddc112c9e3a4dea24fead62a26672bcb8a6a": {
+  "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/draft02i-close.jpg",
+  "vega-shoulder-run": {
+   "grade": "same",
+   "seen": "The known drawing enlarged, whole figure in the picture, nothing cut off. Right hand: closed round the pistol grip, index finger straight along the outside of the trigger guard, elbow low. Left hand: palm under the barrel where the drum begins, four fingers up on the right side, thumb hidden. Weight: open stock on top of the right shoulder, head beside it, left hand carries the front, pointing right and a little up. Could be copied wrongly, and clearer at this size: the flat pink index finger, the pointed left fingers without nails, the left glove melting into the gun's underside, and the plain black foot of the grip behind the right wrist, which looks like a second thumb."
+  }
+ },
+ "99ccff9f38472169d89e54f1ad8f80daa0fbb53af9b07fb84b6937170d67ec87": {
+  "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/gloves-from-sheet.jpg",
+  "vega-shoulder-run": {
+   "grade": "none",
+   "seen": "No cannon and no hold: two cut-outs of empty hands hanging down, with black fingerless gloves, wrist strap, gold plate on the back of the hand, brown fingers with rounded tips and a few nails. Right hand: it is shown twice, from outside and from the front. Left hand: not shown at all. Weight: nothing is carried. Could be copied wrongly: the hanging open fingers instead of the closed grip, the thumb side of a right hand on the left hand, and the bits of thigh, shorts and pouch at the edges."
+  }
  }
 }
