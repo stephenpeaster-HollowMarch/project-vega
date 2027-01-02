@@ -75,16 +75,13 @@ func run():
  var leaps:=0
  var flips:=0
  var sideways:=0
- var backwards:=0
- var gone_at_once:=0
- var were:=0
+ var hanging:=0 # flames in the air beside a thing that has burst, or on her own people
+ var burst:={} # item: when it broke
  var paused:=0
- var cleared:=-20
- var turned_at:=-30
  var planted_sideways:=0
- var planted_backwards:=0
+ var planted_hanging:=0
  var planted_leaps:=0
- var taken:=0 # how often it was planted: every single one must be found
+
  var opened:=0
  var last_tip:=Vector3.INF
  var last_spot:=Vector2.INF
@@ -100,8 +97,7 @@ func run():
   await process_frame
   if not jet.stream.visible:
    # Her finger is off the trigger. What is in the air already goes on burning, and is watched too.
-   if were>=8 and jet.loose.size()<were-4: gone_at_once+=1
-   were=jet.loose.size()
+   hanging+=loose_flames(s,jet,burst,b.time,false)[0]
    last_bed=jet.bed
    paused+=1
    for thing in s.solids: if thing[3].hp<=0: opened+=1
@@ -116,23 +112,14 @@ func run():
   if plant and i%40==10:
    ends=mouth+Vector3(6,0,-2)
    planted_sideways+=1
-  if plant and i>=turned_at+40 and jet.loose.size()>=4:
-   turned_at=i
-   for one in jet.loose: one[5]=-one[5]
-   planted_backwards+=jet.loose.size()
-  # Only when there is something to take away: on a fixed beat it fell into her pauses and planted nothing (January 2).
-  if plant and i>=cleared+40 and were>=8 and jet.loose.size()>=8:
-   jet.loose.clear()
-   cleared=i
-   taken+=1
+  var air:Array=loose_flames(s,jet,burst,b.time,plant and i%10==0)
+  hanging+=air[0]
+  planted_hanging+=air[1]
   # It leaves the cannon forwards, never sideways over her shoulder, and what is torn off flies on, never back to us.
   if absf(ends.x-mouth.x)>mouth.z-ends.z+1.0:
    sideways+=1
    if sideways<4 and not plant: printerr("sideways: picture %d, from %s to %s"%[i,mouth,ends])
-  for one in jet.loose: if one[5].z>-.3: backwards+=1
   # What was torn off is not gone with the thing: it burns out by itself.
-  if were>=8 and jet.loose.size()<were-4: gone_at_once+=1
-  were=jet.loose.size()
   for thing in s.solids:
    if thing[3].hp<=0: opened+=1
    if thing[0].z>mouth.z-.3 or thing[0].z<ends.z+3.4: continue # far away a thing comes three metres nearer from one picture to the next
@@ -157,8 +144,8 @@ func run():
   last_tip=ends
   last_bed=jet.bed
  if plant:
-  var all_found:bool=planted_sideways>=2 and sideways>=planted_sideways and planted_backwards>=4 and backwards>=planted_backwards and taken>=2 and gone_at_once>=taken and planted_leaps>=2 and leaps>=planted_leaps
-  print("%s: sideways %d of %d, backwards %d of %d, gone at once %d of %d, jumps %d of %d"%["Planted" if all_found else "SCRIPT ERROR: planted and NOT found",sideways,planted_sideways,backwards,planted_backwards,gone_at_once,taken,leaps,planted_leaps])
+  var all_found:bool=planted_sideways>=2 and sideways>=planted_sideways and planted_hanging>=2 and hanging>=planted_hanging and planted_leaps>=2 and leaps>=planted_leaps
+  print("%s: sideways %d of %d, flames in the air %d of %d, jumps %d of %d"%["Planted" if all_found else "SCRIPT ERROR: planted and NOT found",sideways,planted_sideways,hanging,planted_hanging,leaps,planted_leaps])
   if through<5: print("SCRIPT ERROR: the fire that goes through things was NOT found: %d"%through)
   print("Planted fault found: aimed in %d pictures, struck in %d"%[aimed,struck] if aimed>60 and struck==0 else "SCRIPT ERROR: the planted fault was NOT found, aimed %d, struck %d"%[aimed,struck])
   quit(0 if all_found and through>=5 and aimed>60 and struck==0 else 1)
@@ -171,8 +158,7 @@ func run():
  assert(widest>0.0,"the end of the jet was never measured")
  assert(leaps==0,"the end of the jet jumps %d times, %.3f of the width"%[leaps,widest])
  assert(sideways==0,"the jet leaves the cannon sideways in %d pictures"%sideways)
- assert(backwards==0,"%d tongues fly back to us"%backwards)
- assert(gone_at_once==0,"the loose tongues are gone at once, %d times"%gone_at_once)
+ assert(hanging==0,"%d flames hang in the air beside something that has burst, or burn on her own people"%hanging)
  assert(flips==0,"the fire on the road is there or gone at once, %d times"%flips)
  assert(hottest>.9,"it never gets hot: %.2f"%hottest)
  # The fire goes out: it cools down, the soot fades, nothing stays for ever.
@@ -186,3 +172,25 @@ func run():
  assert(seen>struck*.9,"the flames on its front are hidden behind it: seen in %d of %d"%[seen,struck])
  print("Flame passed: aimed %d, struck %d, flames round it %d, on its front %d, hottest %.2f, cooled down; %d looks at open ones, through a thing %d, jumps %d; no jet in %d pictures"%[aimed,struck,wrapped,seen,hottest,opened,through,leaps,paused])
  quit()
+
+# Flames beside a thing that burst more than a tenth of a second ago, and flames where her own people run. Four reviewers in a row saw them (January 2). Returns [found, planted].
+func loose_flames(s,jet,burst:Dictionary,now:float,plant:bool)->Array:
+ var found:=0
+ var planted:=0
+ for thing in s.solids:
+  if thing[3].hp>0: continue
+  if not burst.has(thing[3]): burst[thing[3]]=now
+  if now-burst[thing[3]]<.12: continue
+  if plant:
+   jet.licks.append([thing[0].z,thing[0]+Vector3(thing[1]*1.3,2,0),3.0,3.0,0.0,Color.WHITE])
+   planted+=1
+  for lick in jet.licks:
+   if absf(lick[1].x-thing[0].x)>=thing[1]*1.8 or absf(lick[1].z-thing[0].z)>=3.5: continue
+   found+=1
+   if not plant: printerr("in the air: flame at %s, broken %.2f s ago at %s, its heat %s, met %s"%[lick[1],now-burst[thing[3]],thing[0],jet.seared.get(thing[3],[-1])[0],jet.met.size()>0 and jet.met[3]==thing[3]])
+ for one in s.joiners.places:
+  for lick in jet.licks:
+   if absf(lick[1].x-one.x)>=1.5 or absf(lick[1].z-one.z)>=2.0: continue
+   found+=1
+   if not plant: printerr("on her own people: flame at %s, he runs at %s, road fire %.2f"%[lick[1],one,jet.bed])
+ return [found,planted]

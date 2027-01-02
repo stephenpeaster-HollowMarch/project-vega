@@ -15,6 +15,8 @@ var aim_at:=-1.0
 var aim_mid:=20.0 # the next enemy, seen from the middle of her: on which hip she must carry it
 var hip_at:=-9.0
 var aim_crowd:=20.0
+var turning:=false # she is lifting it over
+var dip:=0.0 # how far she goes down into her knees
 var since_shot:=9.0
 var hip_side:=1.0 # she carries it on the side where the enemies are
 func doll_open():
@@ -30,7 +32,7 @@ func doll_lay(m:Dictionary,mirrored:bool,kick:float):
  paint.set_shader_parameter("rect",Vector4(1 if mirrored else 0,0,-1 if mirrored else 1,1))
  paint.set_shader_parameter("box",Vector4((-(m.x+m.w) if mirrored else m.x)*unit,-(m.y+m.h)*unit+aloft,m.w*unit,m.h*unit))
  paint.set_shader_parameter("plait",Vector4.ZERO)
- paint.set_shader_parameter("sway",Vector2(0,1-.008*kick))
+ paint.set_shader_parameter("sway",Vector2(0,1-.030*kick-dip)) # each shot goes through her
  paint.set_shader_parameter("fine",3.0)
  paint.set_shader_parameter("glow",kick)
  var steep:=clampf(1-absf(float(m.glass))/40.0,0,1)*16.0 # drawn steeply the open end lies a little further along the barrel
@@ -44,10 +46,16 @@ func doll_aim(now:float):
  var calm:=false
  var other:bool=aim_to*hip_side<-22.0 if state=="idle" else aim_mid*hip_side<-9.0
  # The cannon goes across in front of her, and only when the next shot is not due before she is through.
- across=.30 # heaved over her head, both hands on it; who runs has less time
- if other and now-hip_at>.7 and since_shot>=.06: # no shot of her own leaves while she lifts it: her soldiers go on firing
-  hip_side=-hip_side
+ # Down into her knees, up over her head, caught on the other hip: key pictures, and the time sits before and after them (Wren, Relay 1427).
+ across=.36
+ if other and not turning and now-hip_at>.8 and since_shot>=.06: # no shot of her own leaves while she lifts it: her soldiers go on firing
   hip_at=now
+  turning=true
+ if turning and now-hip_at>=across*.53:
+  hip_side=-hip_side
+  turning=false
+ var p:=(now-hip_at)/across
+ dip=0.0 if p<0 or p>1.5 else .075*sin(PI*p/.24) if p<.24 else .085*sin(PI*clampf((p-.76)/.55,0,1)) if p>.76 else 0.0
  if since_shot<.10: return # the shot is still leaving, nothing moves
  aim_now=move_toward(aim_now,aim_to,dt*240.0)
 func hands_change()->bool: return aim_at>=hip_at and aim_at-hip_at<across
@@ -55,15 +63,14 @@ var held:=-1.0 # the direction of the drawing she runs with: it changes only whe
 var across:=.17
 func doll_across(now:float,at:int,kick:float)->bool:
  if now-hip_at<0 or now-hip_at>=across: return false
- var step:=clampi(int((now-hip_at)/across*9.0),0,8)
- # Until the middle she is still the one with the cannon on the old side, so her legs belong to that side as well.
- var side:=hip_side if step>4 else -hip_side
+ var p:=(now-hip_at)/across
+ if p<.22 or p>=.78: return false # there she has it on her hip, on the old side and then on the new one
+ var key:=0 if p<.32 or p>=.70 else 1 if p<.42 or p>=.62 else 2
+ var side:=hip_side
  var kind:="stand" if state=="idle" or at<0 else "run" if (side>0)!=state.begins_with("left") else "back"
  for m in doll.mid:
-  if m.kind==kind and int(m.n)==[0,0,1,2,2,2,1,0,0][step] and int(m.k)==maxi(at,0):
+  if m.kind==kind and int(m.n)==key and int(m.k)==maxi(at,0):
    doll_lay(m,side<0,kick)
-   # It weighs something: she goes down a little as she takes it up and as she catches it.
-   paint.set_shader_parameter("sway",Vector2(0,[.965,.945,.985,1.015,1.02,1.01,.975,.935,.965][step]))
    return true
  return false
 func doll_stand(now:float,kick:float)->bool:

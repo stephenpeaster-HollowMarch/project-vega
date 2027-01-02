@@ -80,7 +80,7 @@ func next_foe(g):
  var there:bool=marked_id>=b.first_id and not b.gone.has(marked_id) and marked_id-b.first_id<b.threats.size()-b.head
  # And once more when she starts or stops running: then another one stands right.
  var runs:=absf(speed)>1.0
- if since_last>=.06 and (picked_for!=shot_at or runs!=ran and since_last<.27 or not there and since_last>.4) or marked_id<0:
+ if since_last>=.06 and (picked_for!=shot_at or f.hip_side!=side_was or runs!=ran and since_last<.27 or not there and since_last>.4) or marked_id<0:
   picked_for=shot_at
   ran=runs
   var best:=-1
