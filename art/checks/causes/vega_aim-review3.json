@@ -1,0 +1,43 @@
+{
+ "pictures": 32,
+ "holds": {
+  "grade": "small",
+  "seen": "A and B: the cannon sits at her right shoulder beside the head, running right (10, 18, 72 to 84, 90) and running left (37 to 47, 58, 98, 102, 106); it never changes sides. Right arm whole, elbow out to the right, dark glove under the rear of the cannon. Left arm: when she runs left only the orange shoulder shows at the left edge, plus a bit of sleeve or hand between head and cannon (40, 44, 46). The hold is believable."
+ },
+ "limbs": "Whole figure in 18, 37 to 47, 72 to 83, 106: two legs, two boots, one head, one cannon; right arm whole, left forearm hidden, not missing.",
+ "edges": "Clean against road, track and chest, no halo, no cut lines. Ragged hair over the orange jacket and a dark jacket corner under the right arm when she runs left (40, 46, 98, 106): doll quality.",
+ "motion": "Cannon and body keep their direction through 37 to 47 and 72 to 83, nothing pops. The flash stays at the front end from picture to picture. Not every picture was opened again after this change: sheets 3 and 6 and eight more pictures; the rest was seen in the version before, in which, according to the maker, only the flash was different.",
+ "covered": "The flash covers only the front edge of the cannon (10, 18, 40, 46, 58, 80, 90, 98, 102, 106); the cannon behind it is visible. Pictures without flash (44, 84) show the whole front end, nothing is missing.",
+ "strange": [
+  "The flash is drawn in front of the front edge although the muzzle faces away from us, so some rays lie over the drum (40, 46, 98). It still reads correctly as fire from the front end.",
+  "When she starts and stops, the cannon swings: the standing painting points about 35 degrees to the right on the screen, A straight up, B about 20 to 25 degrees (36 to 37).",
+  "On the far right track the shots leave to the upper left while the cannon points up the picture (18, 90); the same in TODAY."
+ ],
+ "faults": [
+  {
+   "pictures": "36 to 37, and at every other start and stop (21 to 22, 61 to 62, 109 to 110, seen in the version before)",
+   "what": "The standing painting still points to the right, about 35 degrees on the screen, so with A the cannon swings at every start and stop, with B less. Tell him that the standing pose is unchanged here; if he chooses A, it has to be turned as well.",
+   "grade": "small"
+  },
+  {
+   "pictures": "10, 74, 76, 90",
+   "what": "The body is close to TODAY (18 matches well), but the hips are still pushed back a little and the right elbow is wider. Take the body from TODAY for the drawings.",
+   "grade": "small"
+  },
+  {
+   "pictures": "37 to 47, 58, 98, 102, 106",
+   "what": "Left forearm and left hand can hardly be seen when she runs left; show the left hand on the cannon in the drawings.",
+   "grade": "small"
+  },
+  {
+   "pictures": "18 to 19, seen in the version before",
+   "what": "The legs skip a piece of the stride.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The flash is mended: in all ten flash pictures its centre lies at the front edge of the cannon, about 5 to 10 pixels below the top (before: about 28), in A and B alike and in both running directions, and the shot starts there. A points straight up the road, B a little to the right (about 20 to 25 degrees on the screen), both from the right shoulder, with the legs running to the side and the upper body turned to the enemies. Nothing visible or fatal is left that would mislead him in choosing between A and B. He can see the film."
+ },
+ "art": "nothing new drawn"
+}
