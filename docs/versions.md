@@ -3,6 +3,12 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 1, 8:28 PM
+- The game no longer crashes when the first chest opens. A Continue takes half the score away, so the points banked before could fall below zero (-21210 on Stephen's phone). The golden digits over the chest have no minus, and that took the whole page down.
+- The score at the chest counts up from zero, never from below.
+- KNOWN: when the boss falls very early (from the DEV menu), the camera stays too close to the gate. Mended in the next update.
+- NOT CHECKED: Stephen's phone, and a whole run with a Continue all the way to the chest (the line that crashed was tried by itself in the browser, old and new; the numbers of whole runs in the test).
+
 ## January 1, 7:46 PM
 - Nyx runs in new, sharp drawings: 18 in every stride. Before, she was blurred.
 - Her boot stays on the road when she steps. Before, it slid along.

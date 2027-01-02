@@ -9,6 +9,7 @@ uniform float turn;
 uniform float shown = 1.0;
 uniform float land;
 uniform float clock;
+uniform float blob = 1.0; // the round dark spot under it, before it had a shadow of its own
 uniform vec3 tint : source_color;
 void fragment() {
  vec2 p = (UV - 0.5) * 2.0;
@@ -30,13 +31,18 @@ void fragment() {
   }
   ALBEDO = mix(tint, mix(tint, vec3(1.0), 0.5), spark);
   ALPHA = max(light, spark) * shown;
+ } else if (part == 3) {
+  // Its shadow: the same drawing, dark as the soldiers' shadows, soft at the rim.
+  vec2 cell = vec2(floor(mod(turn, 1.0) * 16.0), kind);
+  ALBEDO = vec3(0.055, 0.076, 0.16);
+  ALPHA = textureLod(sheet, (cell + clamp(UV, vec2(0.02), vec2(0.98))) / vec2(16.0, 4.0), 1.6).a * 0.58 * shown;
  } else {
   float far = length(p);
   float at = 0.52 + 0.030 * sin(clock * 4.0) + 0.40 * land;
   float line = smoothstep(0.050, 0.030, abs(far - at));
   float halo = 0.30 * smoothstep(0.13, 0.10, abs(far - at));
   float pool = (0.30 + 0.08 * sin(clock * 5.0)) * smoothstep(0.86, 0.80, far);
-  float dark = 0.42 * smoothstep(0.34, 0.27, far);
+  float dark = 0.42 * blob * smoothstep(0.34, 0.27, far);
   float light = max(max(line, halo), pool);
   ALPHA = clamp(light + dark, 0.0, 1.0) * shown;
   ALBEDO = mix(tint, vec3(0.03, 0.03, 0.09), dark / max(light + dark, 0.001));
