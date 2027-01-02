@@ -54,7 +54,7 @@ NEXT, before 5, his wishes:
            mortars of the special soldiers** (181). His yes to each, pop-ups of this morning.
        [x] LIVE January 1, 4:13 PM: **CONTINUE goes on where she fell** (183, 184, 187, 191), his yes for both heroines; with it the leaner start (193) and the shadows that begin at the boots.
        [x] 194, his video of January 1, 3:02 PM: "None for now", the ideas stay in docs/ideas.md.
-       [~] WAITS FOR HIS WORD (video January 1, 4:58 PM): **boss 1 runs, he does not glide** (189, found by the look check). The pop-up fell victim to a restart, it comes again.
+       [x] LIVE January 1, 7:12 PM, his yes (pop-up): **boss 1 runs, he does not glide** (189, found by the look check).
        [x] Found on the way, January 1, 5:00 AM: every explosion far away pushed the whole squad aside in one picture. Mended, live
            January 1, 8:24 AM.
        [x] BULLET BELLES on the score screens (172), live 5:40 PM.

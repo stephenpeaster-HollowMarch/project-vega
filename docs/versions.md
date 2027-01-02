@@ -3,6 +3,13 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 1, 7:12 PM
+- Boss 1 runs now: step for step, each foot stands on the road and his weight goes from one leg to the other. Before, he glided.
+- Before a charge he sinks into a crouch, after a landing he catches himself.
+- Phones need a little less memory: drawings of the troops are given back after they are used.
+- KNOWN: after a landing he lifts the left foot once more, and the crouch before the charge comes a bit abruptly.
+- NOT CHECKED: a real iPhone, and how it runs on your phone.
+
 ## January 1, 4:13 PM
 - CONTINUE goes on where you fell: same wave, same moment. It costs you half the score you had.
 - Vega and Nyx really get up now: 45 and 26 new drawings. Push up, grab the cannon, stand, cannon on the shoulder or to the hip.
