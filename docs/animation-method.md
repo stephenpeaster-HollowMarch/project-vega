@@ -95,3 +95,9 @@ hand of its sheet. Every move can be changed in minutes, every picture is sharp,
 
 ## A blow or a lift: few key pictures, more before and after them, never in between (January 2)
 From Wren's research (Relay 1427: Dead Cells, animated by one man over a rough 3D figure). First the key pictures, as few as possible, until the movement reads. Then more time and more pictures BEFORE (she goes down and takes up the weight) and AFTER (she catches it, hair and cloth follow). Evenly spaced pictures in between make it stutter and weigh nothing: a fresh reviewer wrote exactly that about Nyx's lift with nine even pictures. It is different for running: there the way between IS the movement.
+
+## The lift of the cannon (Nyx), before it is drawn
+Read January 2, 2027, 7:40 AM:
+- Dead Cells (Thomas Vasseur, gamedeveloper.com): attacks are made pose to pose, "timed with the least amount of frames possible", "Never in-between". The feeling of movement, impact and strength comes from EFFECTS laid on it, not from more pictures. He gives no numbers and says nothing about heavy things.
+- AnimSchool, animating weight (playbook, Relay 1469): the middle of the body moves, the feet answer, up gets slower and down gets faster, never even spacing.
+So for her: five or six key poses, no pictures in between. Down in the knees with the hips already under the cannon, one foot shifts, slow near the top, fast down, and where it lands on the other hip: dust at the boot, a short shake of the jacket, the light on the barrel. The time sits before and after, not in the way over.
