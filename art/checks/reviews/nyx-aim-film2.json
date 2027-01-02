@@ -1,0 +1,52 @@
+{
+ "pictures": 49,
+ "holds": {
+  "grade": "visible",
+  "seen": "HANDS: rear glove on the grip in every picture in which I enlarged the hands. Front glove: on the upper handle in 13, 22, 63, 88, 113, 133, 143, just touching in 47 and 83. In 44, 53, 90, 93, 95, 103, 140 it holds NOTHING: it hangs in the air about 10 to 15 pixels beside the handle (measured at 3 times enlargement). This happens while running with the cannon slanted outwards. The outer arm can be followed from shoulder to grip, of the other one only glove and a bit of forearm show, the rest is in front of her body. No strap. BARREL AGAINST SHOT, degrees on the screen from straight up, L left, R right, by hand on a pixel grid, about 5 uncertain. Order: barrel / enemy from the muzzle / shot. 3: 6L/20R/17R NO (picture 4: 12L against 18R). 13: 13L/18L/12L fits. 23: 0/49R/45R NO. 33: 14L/5R/7L fits, just. 43: 36L/48L/44L fits. 53: 39L/29L/20L fits, just. 63: 40L/51L/49L fits. 73: 28L/18L/23L fits. 83: 25L/26L/25L fits. 93: 35R/43R/45R fits. 103: 34R/38R/41R fits. 113: 46R/54R/53R fits. 123: 28R/32R/29R fits. 133: 0/30L/18L NO (picture 134: 6R against 29L). 143: 0/3R/0 fits. 153: 8R/20R/18R fits. 163: 6R/32R/27R NO (picture 164: 0 against 32R). So 13 of 17 fit within about 20 degrees, before it was 8 of 17. 33 and 53 stand at 19 on one of the two measures, so read it as 11 safe, 2 just, 4 not. All four misses have ONE cause: the enemy stands on the other side of her body than the cannon (3, 23, 163 cannon left and enemy right, 133 cannon right and enemy left), and the barrel does not swing across in front of her: on the left hip it stops at about 13 right (18 to 22), on the right hip at about straight up."
+ },
+ "limbs": "How I looked, 10 looks: shots.jpg; 47 single pictures of NEW as large cut-outs at full size (3, 4, 13, 18, 20, 22, 23, 24, 33, 43 to 47, 53, 54, 63 to 67, 73, 83, 87 to 90, 92 to 97, 103, 113, 123, 133, 134, 139, 140, 143, 153, 154, 162 to 165), 16 of them enlarged 3 times at the hands; 2 old ones of A (45, 93) for comparison; all 168 of NEW once as a small strip of the figure; sheet_07 (84 to 95) beside today. The other 13 sheets NOT opened, film not played. shots.jpg ends at 153, I measured 163 from the single picture. Counted: one cannon, one head, two gloves where hands are free. Feet are cut off in my large cut-outs; in shots.jpg and sheet_07 two legs and two boots each time, by eye and small.",
+ "edges": "No holes, cut lines or floating parts except the front hand beside the handle (see holds). In 18 to 22 the barrel end disappears behind her hair and shoulder, that is a real overlap, not a hole. The bell covers her in all 168 pictures of the strip. Looks of the stand-in not judged.",
+ "motion": "DOES SHE TURN BEFORE THE SHOT: yes, now clearly. For 43 from 40 on, 63 from 55, 73 from 67, 93 from 90, 103 from 95, 113 from about 105, 13 from 5. For 23 she turns in 15 to 18 but stops at 13 right, far too little. NEW FAULT in return: she turns AWAY too early, in the very picture of the flash or the next one, while the shot is still leaving (3 and 4, 23, 63 and 64, 163 and 164). BOUNCE in one picture, measured: 44 to 46: 38L, 14L, 38L; 93 to 95: 34R, 13R, 34R. Overshoot: 63 to 67: 38L, 30L, 14L, 14L, 23L. Jump while running 89 to 90: 12R to 32R. HIP CHANGES: only two in 168 pictures, 87 to 88 (left to right) and 139 to 140 (right to left), not too many. Standing between two shots: measured 0.0 percent change in 6 to 12, 18 to 22, 27 to 32, 156 to 162, no flicker; one small jump of its own at 37 (5.7 percent). RUNNING: right 39 to 53 cannon on the left hip, all enemies left, correct. Left 79 to 87 on the left hip for the enemy at the left edge, 88 to 103 on the right hip where the crowd is, correct.",
+ "covered": "The flash sits on the barrel end in 3, 13, 33, 43, 53, 63, 73, 83, 93, 103, 113, 123, 133, 143, 153, 163; one picture later the end is free and whole in 4, 24, 44, 54, 64, 94, 134, 154, 164. In 23 the flash sits about 25 pixels beside the barrel end, because the cannon has already turned on. The shot light crosses her hair and head in 23 and 24, nothing is missing beneath it.",
+ "strange": [
+  "23 and 24: enemy far right, cannon on the left hip straight up, the shot leaves beside the barrel and flies across her own head, 45 degrees off.",
+  "45 and 94: for one single picture after the shot the cannon snaps up by more than 20 degrees and back again.",
+  "44, 53, 90, 93, 95, 103, 140: the front hand grips air beside the handle while she runs."
+ ],
+ "faults": [
+  {
+   "pictures": "23 to 24",
+   "what": "Middle: cannon on the left hip, enemy far right, barrel straight up, shot 45 degrees to the right across her head. Worse than in the first version (about 32). Cure: turn hips, chest and cannon together towards him, as the brief itself describes; changing the hip for every shot would flicker.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "163 to 164, 3 to 4, 133 to 134",
+   "what": "The same cause milder: enemy on the other side of her body than the cannon. Off by 21 to 32 (163, 164), 23 to 30 (3, 4), 18 to 35 (133, 134). 3 and 163 fitted in the first version, they are NEW misses.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "45 and 94",
+   "what": "Running: cannon snaps to 13 or 14 degrees and back in one picture, right after the shot, while the shot is still seen at about 45. Cure: keep the direction for at least 3 pictures after the shot, and do not choose a target in between.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "44, 53, 90, 93, 95, 103, 140",
+   "what": "Front hand does not hold the cannon while running with a strong slant, gap about 10 to 15 pixels. Hardly seen on a phone, but it must not go into the drawings as a model.",
+   "grade": "small"
+  },
+  {
+   "pictures": "3 to 4, 63 to 66, 163 to 164",
+   "what": "She turns to the next enemy while the shot is still leaving; at 65 she overshoots and comes back at 67.",
+   "grade": "small"
+  },
+  {
+   "pictures": "87 to 88 and 139 to 140",
+   "what": "Hip change in one picture. Known, drawings are planned for it, only named so that the two places are known.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The picture now knows where the enemy is, and that was the cause. On both belts and in both runs barrel, shot and enemy lie on one line: 10 of 10 shots from 43 to 123 and 143 fit, turned before the shot, cannon on the side of the crowd. The fault of the right angle while running left (93) is gone, as are the 8 idle pictures on the left belt. It is not finished in and on the way to the middle: of 7 other shots (3, 13, 23, 33, 133, 153, 163) four still go past the barrel, because the cannon stays on one hip and does not come across when the enemy is on the other side. That is the remaining part of Stephen's complaint, and in the middle the player stands most openly. Belts and runs can be drawn from after the bounce at 45 and 94 and the front hand are mended; the middle not before she turns as a whole. What a player notices first: that she now really aims at the crowd while running and on the belts; then, in the middle, the shot across her own head at 23."
+ }
+}

@@ -3,6 +3,13 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 2, 2:58 AM
+- The list of effects the game prepares while it loads was made new. 193 old ones nobody uses any more are gone, 10 missing ones are in, and the soldiers' own come much earlier. Meant to make the first minute smoother.
+- High scores: two open tabs of the game no longer overwrite each other's scores.
+- Notes sent from inside the game now carry the day and hour of the build, so it is clear which version they are about.
+- Nothing looks or plays differently.
+- NOT CHECKED: Stephen's phone, and whether the start really feels smoother. That is hoped for, not measured.
+
 ## January 2, 2:04 AM
 - No more glass ghosts. Since 1:33 AM, when the squad got smaller while soldiers were see-through, the fallen ones stayed on the road as glass figures. Found by Codex.
 - High scores are safer: if a newer version ever saves something an older one does not know, it is kept, and a table that cannot be read is set aside as a copy instead of being overwritten.
