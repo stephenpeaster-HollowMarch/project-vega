@@ -1,0 +1,67 @@
+{
+ "pictures": 113,
+ "holds": {
+  "grade": "visible",
+  "seen": "NEW running: the cannon is held by the near arm (bent, elbow out at shoulder height, hand flat on the side of the rear block: 9, 14, 74, 79, 84, 39, 44, 49, 104) and by the second arm, of which one sees a strip of sleeve and forearm between hair and barrel before it disappears behind the barrel (9, 14, 42, 84). Both arms are there, nothing goes through head or body, the flash sits on the open end in every firing picture. WEAK POINT: the rear end is not on the shoulder. It stands in front of shoulder and upper arm, about a third to half a head away from the hair. In 9, 39, 54, 74, 77, 89, 99 only its inner corner touches the sleeve and one sees the road under it; in 14, 44, 49, 84 its lower edge stands on the upper arm. Compare her own standing drawing (24, 64, 111), where the rear end lies on the jacket right beside the neck. DIRECTION, measured on the screen: NEW 75 to 78 degrees above level to the right and 76 to 78 to the left (mirrored); TODAY about 8 to 12 degrees to both sides. Lengthened, the NEW barrel goes up the road, TODAY's goes over the railing into the sea. But the NEW cannon is about 113 pixels long on the screen, nearly as long as TODAY's seen from the side (about 127), while in the standing drawing, which also aims up the road, it is about 75, and its muzzle is a good head above her hair instead of level with it. So it looks raised steeply into the air and not level down the road (my estimate from the ring on the ground: roughly 25 to 35 degrees above the horizon)."
+ },
+ "limbs": "NEW: two arms, two hands (second one almost hidden, known), two legs, two boots, one head, one cannon in all running pictures 7-21, 37-61, 72-109. I hunted for a missing leg: in 7, 8, 37, 38, 54, 72, 73, 89, 96 the far leg is almost completely behind the near one and she looks one-legged for two or three pictures, but the far boot can be found in the enlarged ones (7, 8, 54, 73, 89). Standing pictures 0-6, 22-36, 62-71, 110-112 are the same drawing in both panels. TODAY: complete too, near arm far forward under the barrel.",
+ "edges": "Outline of the stand-in closed, no holes, no halo, no cut lines, no old background around her (9, 14, 19, 39, 44, 49, 54, 79, 84, 89, 104). Its looks (no ink lines, dark flat rear plate, hanging braid) not judged. Muzzle, flash and bolt lie in front of the golden crate (12-20) and the blue tube (52-60) and are harder to read there; TODAY's muzzle is at the foot of them.",
+ "motion": "I cannot watch the film run; judged from neighbouring pictures. NEW is not stiff in the run: a new pose in every picture (TODAY one drawing per two pictures), shoulders swing against the hips (sleeve 74 against 84), long steps, body lean about 6 to 17 degrees against about 8 in TODAY. Cannon: rises and falls about 28 pixels per step, at most about 9 per picture, turns only about 3 degrees; TODAY about 21 pixels, but in jumps up to 13. So no jerking, but cannon, head and arms go up and down as one block. Boots: while a boot is down (79-82) it moves about 13 to 15 pixels per picture, the road about 55; TODAY (78-81) about 16. Both slide equally; NEW at least stays on the ground where TODAY hovers above the ring (47, 48, 82, 83). Switch standing/running, way of the muzzle in one picture, NEW against TODAY: 6-7 about 82/81, 21-22 about 66/64, 36-37 about 186/203, 61-62 about 151/163, turn 95-96 about 188/265. Not worse than TODAY, at the turn better; but the cannon grows from about 75 to 113 pixels and stands up at every start. Body height stays equal to the standing drawing in NEW, TODAY shrinks by about 8 percent when she runs.",
+ "covered": "Nothing is hidden on purpose. Flash covers the muzzle (8, 46, 91), the flying cases lie over rear end and hand in 7, 8, 21, 73, 108, 109; the pictures without flash (9, 14, 19, 39, 44, 49, 54, 59, 74, 79, 84, 89, 94, 104, 109) show that muzzle and hand are there.",
+ "strange": [
+  "The cannon is almost as long when it points away from us as when one sees it from the side (113 against 127 pixels, standing 75): it looks hoisted like a torch, not shouldered (9, 39, 74, 79, 84, 104).",
+  "The bolt leaves square to the barrel, 79 to 92 degrees off, and not only at the edge of the road: also well on the road in 48, 83, 103, 105, and on the side strips in 13, 15, 18, 20, 58, 60. In TODAY the same bolts fly 137 to 152 degrees off, backwards over her own cannon (15, 20, 48, 103, 105).",
+  "The empty cases pop out of her hair and lie over the rear end of the cannon and the hand (7, 8, 21, 73, 108, 109), because they still leave at today's place (known)."
+ ],
+ "faults": [
+  {
+   "pictures": "7 to 21, 37 to 61, 72 to 109, clearest 9, 39, 44, 74, 79, 84, 104",
+   "what": "The cannon looks held up in the air and not laid on the shoulder and aimed level down the road: rear end in front of shoulder and upper arm instead of on the shoulder beside the neck, muzzle a good head above her hair, hardly foreshortened (113 pixels, standing drawing 75). Beside her own standing drawing one sees it at every start and stop. Direction left/right is right, the height is too steep. Cure: tip the muzzle down toward the robots, rear end back onto the shoulder.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "13, 15, 18, 20, 48, 50, 53, 55, 58, 60, 83, 85, 93, 95, 103, 105",
+   "what": "When she runs outward her bolts leave the muzzle 76 to 92 degrees to the side of the barrel. Graded small only because TODAY is worse (128 to 152) and it is named as known. BUT the brief describes it too mildly: it is not only at the very edge (48, 83, 103, 105 are well on the road), and it is about 60 percent of today's angle, not less than half. The owner should be told that. In the middle and running inward (8, 42, 45 to 47, 73, 75 to 81, 96 to 101) it is about 5 to 50 degrees and looks right.",
+   "grade": "small"
+  },
+  {
+   "pictures": "9, 39, 54, 74, 77, 89, 99",
+   "what": "Gap under the rear end: it hangs over the bend of the arm, the road shows under it, only a corner touches the sleeve; in 14, 44, 84 it stands on the arm. The contact opens and closes with every step.",
+   "grade": "small"
+  },
+  {
+   "pictures": "7, 8, 37, 38, 54, 72, 73, 89, 96",
+   "what": "Far leg hidden behind the near one, she looks one-legged for two or three pictures, and most runs begin with exactly this pose (7, 37, 72, 96).",
+   "grade": "small"
+  },
+  {
+   "pictures": "79 to 82, 86 to 89",
+   "what": "The boot on the ground slides along with her (13 to 18 pixels per picture, road about 55). TODAY the same (78 to 81).",
+   "grade": "small"
+  },
+  {
+   "pictures": "7 to 21, 37 to 61, 72 to 109",
+   "what": "Head, arms and cannon move as one block: barrel turns only about 3 degrees in the whole run and does not kick when it fires. TODAY has no kick either.",
+   "grade": "small"
+  },
+  {
+   "pictures": "7 to 9, 37 to 40, 72 to 75, 96 to 99",
+   "what": "Silhouette: hips pushed farther back and waist more bent than TODAY, near upper arm lies as a broad orange bar across the back, so one sees less of the back; with the cannon the figure is tall and narrow (about 25 percent taller than TODAY's run) instead of wide. The body itself stays near TODAY, the changed outline comes from the cannon. Belongs to the later drawing.",
+   "grade": "small"
+  },
+  {
+   "pictures": "6 to 7, 21 to 22, 36 to 37, 61 to 62, 71 to 72, 95 to 96, 109 to 110",
+   "what": "Cannon and body jump in one picture between standing and running, no turning drawings. Muzzle way equal to or shorter than TODAY's, known.",
+   "grade": "small"
+  },
+  {
+   "pictures": "7, 8, 21, 73, 108, 109",
+   "what": "Cases leave at the old place, out of hair and over the hand. Known.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The cause was the barrel along the legs; in NEW it really is turned (about 76 degrees instead of about 10), legs run sideways, upper body half turned, flash and bolt start at the muzzle, explosions are on robots at the same moments as TODAY. Nothing is covered or left out. It reads clearly better than TODAY as somebody who fires up the road while running sideways, and the run is not stiff. Faults only TODAY has: barrel at the sea, bolts flying backwards over her own cannon (15, 48, 103, 105), hovering above the ring (47, 48, 82, 83), shrinking when she runs. Not finished: the cannon now stands too steeply and in front of the shoulder, so the left/right aim is solved and the height is not; and for outward runs the side shot is only made smaller (about 60 percent of today's), not removed."
+ }
+}
