@@ -761,6 +761,7 @@ func wake():
  woke_us=Time.get_ticks_usec()
 func note_work(): busy_us=Time.get_ticks_usec()-woke_us if woke_us>0 else 0
 
+var prime_wait:=0.0
 var piece_wait:=.30 # the first piece at once
 func _process(_dt):
  fetch_stage()
@@ -797,6 +798,11 @@ func _process(_dt):
  if in_3d() and not sound.streams.has("ui_move"): sound.sample("ui_move")
  # While the cabinet stands still, Vega's pictures come in one by one, and then the world around the gate.
  if arcade.show==arcade.Show.MENU and arcade.press_at<0 and in_3d():
+  # In between, one sound at a time, or it would be unpacked in the middle of a fight.
+  prime_wait+=_dt
+  if prime_wait>.15 and OS.has_feature("web"):
+   prime_wait=0
+   sound.prime(arcade.hero)
   piece_wait+=_dt
   if piece_wait>.30 and battlefield.warm_frames<0:
    piece_wait=0

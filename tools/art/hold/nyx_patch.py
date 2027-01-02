@@ -33,35 +33,40 @@ func doll_lay(m:Dictionary,mirrored:bool,kick:float):
  paint.set_shader_parameter("sway",Vector2(0,1-.008*kick))
  paint.set_shader_parameter("fine",3.0)
  paint.set_shader_parameter("glow",kick)
- tip=Vector3(m.tip[0]*unit*(-1 if mirrored else 1),m.tip[1]*unit+aloft,TIPS[who][0].z)
+ var steep:=clampf(1-absf(float(m.glass))/40.0,0,1)*16.0 # drawn steeply the open end lies a little further along the barrel
+ var along:=Vector2(sin(deg_to_rad(float(m.glass))),cos(deg_to_rad(float(m.glass))))*steep
+ tip=Vector3((m.tip[0]+along.x)*unit*(-1 if mirrored else 1),(m.tip[1]+along.y)*unit+aloft,TIPS[who][0].z)
  shown=-1
 func doll_aim(now:float):
  var dt:=clampf(now-aim_at,0,.1) if aim_at>=0 else 0.0
  aim_at=now
- # Both turn to the enemy she hits next. B changes hands whenever he stands on her other side, C only when the whole crowd does.
- var calm:bool=DOLL_WAY=="C" and state=="idle" # calm where she stands; who runs turns with the enemies
- var side_of:=aim_crowd if calm else aim_to
- # The cannon goes across in front of her, four pictures long, and only when the next shot is not due before she is through.
- if side_of*hip_side<(-14.0 if state=="idle" and not calm else -6.0) and now-hip_at>(1.0 if calm else .3) and (since_shot>=.10 and since_shot<.17 or since_shot>.45):
+ # She turns to the enemy she hits next. When he stands clearly on her other side she changes hands; a few degrees across she manages without.
+ var calm:=false
+ var other:bool=aim_to*hip_side<-22.0 if state=="idle" else aim_mid*hip_side<-7.0
+ # The cannon goes across in front of her, and only when the next shot is not due before she is through.
+ if other and now-hip_at>.3 and (since_shot>=.10 and since_shot<.20 or since_shot>.45):
   hip_side=-hip_side
   hip_at=now
  if since_shot<.10: return # the shot is still leaving, nothing moves
  aim_now=move_toward(aim_now,aim_to,dt*(360.0 if calm else 460.0))
 var held:=-1.0 # the direction of the drawing she runs with: it changes only when another one fits clearly better
-const ACROSS:=.1333
-func doll_across(now:float,kind:String,at:int,kick:float)->bool:
+const ACROSS:=.15
+func doll_across(now:float,at:int,kick:float)->bool:
  if now-hip_at<0 or now-hip_at>=ACROSS: return false
  var step:=clampi(int((now-hip_at)/ACROSS*4.0),0,3)
+ # Until the middle she is still the one with the cannon on the old side, so her legs belong to that side as well.
+ var side:=hip_side if step>1 else -hip_side
+ var kind:="stand" if state=="idle" or at<0 else "run" if (side>0)!=state.begins_with("left") else "back"
  for m in doll.mid:
-  if m.kind==kind and int(m.n)==[0,1,1,0][step] and int(m.k)==at:
-   doll_lay(m,(hip_side if step<2 else -hip_side)>0,kick)
+  if m.kind==kind and int(m.n)==[0,1,1,0][step] and int(m.k)==maxi(at,0):
+   doll_lay(m,side<0,kick)
    return true
  return false
 func doll_stand(now:float,kick:float)->bool:
  if doll.is_empty(): doll_open()
  doll_aim(now)
  aloft=0.0
- if doll_across(now,"stand",0,kick): return true
+ if doll_across(now,-1,kick): return true
  var best:Dictionary=doll.stand[6]
  var at:=clampf(aim_now*hip_side,-14,60)
  for m in doll.stand: if absf(m.glass-at)<absf(best.glass-at): best=m
@@ -77,8 +82,8 @@ func doll_run(now:float,kick:float)->bool:
  var at:=int(fposmod(stride_at(since+NYX_RUNS_FROM)*16.0/18.0,16)) if state in ["right","left"] else 7
  var ahead:=(hip_side>0)!=left # the weapon is on the side she runs to
  var book:Array=doll.run if ahead else doll.back
- var want:=clampf(aim_now*hip_side,0,60)
- if doll_across(now,"run" if ahead else "back",at,kick): return true
+ var want:=clampf(aim_now*hip_side,-15,60)
+ if doll_across(now,at,kick): return true
  var near:float=held
  var fits:=false
  for m in book: fits=fits or m.glass==held

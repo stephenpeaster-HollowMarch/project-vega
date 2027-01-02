@@ -8,6 +8,7 @@ var aimed:=Vector2.ZERO
 const REAR:=Vector2(107,310)
 var shot_at:=-9.0
 var wished:=0.0
+var supply_since:=0.0
 var side_was:=0.0
 var wished_at:=-9.0
 func _init(): call_deferred("run")
@@ -68,9 +69,13 @@ func next_foe(g):
  if n>0:
   var mid:Vector2=s.on_glass(s.hero.position+Vector3(0,2.6,0))
   f.aim_crowd=lerpf(f.aim_crowd,rad_to_deg(atan2(sum.x/n-mid.x,mid.y-sum.y/n)),.15)
- if b.aim_lane()!=1 and b.belt: at=s.supply_target(b.aim_lane(),b.belt.last_hit.y if b.belt.last_hit else 354.0)
+ # A power-up on the belt is a target only when she keeps at it, not for two pictures on the way.
+ if b.aim_lane()==1 or not b.belt: supply_since=b.time
+ elif b.time-supply_since>.15: at=s.supply_target(b.aim_lane(),b.belt.last_hit.y if b.belt.last_hit else 354.0)
  if at==Vector2.INF: return
  if not leaving: aimed=at
+ var middle:Vector2=s.on_glass(s.hero.position+Vector3(0,2.6,0))
+ f.aim_mid=rad_to_deg(atan2(at.x-middle.x,middle.y-at.y))
  # Aimed from the weapon and not from the middle of her: a line through its rear end and its open end.
  var wish:=clampf(rad_to_deg(atan2(at.x-rear.x,rear.y-at.y)),-75.0,75.0)
  # A target that is there for two or three pictures only is no reason to swing the cannon. A change of hands is: the line starts somewhere else.

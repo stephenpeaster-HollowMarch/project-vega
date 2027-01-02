@@ -65,3 +65,4 @@ When 1 to 9 are answered, or earlier if one of them leads somewhere better, Clau
 | Nr | Answer | What came of it |
 |---|---|---|
 | 1 | Relay 1336, January 2, 3:31 AM | Loading sounds in the fight: does not hold (0.2 to 0.5 ms each, timed). Behind it: sounds are unpacked at their first play in the browser, calculated 6 ms for od_start here; at Codex. Full-screen pass and goods_shapes: at Codex. |
+| 2 | Relay 1361, January 2 | Lines checked, all true. Lamps copied onto about 25 materials every picture, captions measured every picture: at Codex to be timed. Two tiny ones noted. |

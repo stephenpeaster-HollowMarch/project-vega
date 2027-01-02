@@ -45,7 +45,10 @@ func run():
  late.lay("run",late.run_cuts,late.run_cuts.right[0])
  assert(late.rows.size()==1)
  # Nyx's drawings the same way: one time for every drawing, and every drawing inside its row.
- var nyx=load("res://stage/film.gd").new(home,"nyx") if load("res://stage/film.gd").nyx_sharp else null
+ # Everything below stands behind this line, Vega's boots and shots as well: with Nyx's drawings switched off it was all skipped and still "passed" (Wren by reading, Relay 1334).
+ assert(load("res://stage/film.gd").nyx_sharp,"Nyx's drawings are switched off, nothing below would be looked at")
+ var planted:=OS.get_cmdline_user_args().has("plant")
+ var nyx=load("res://stage/film.gd").new(home,"nyx")
  if nyx:
   while nyx.fetch_rise(): pass
   assert(nyx.NYX_RISE.size()==nyx.up_cuts.up.size()+1 and nyx.up_cuts.head.size()==nyx.up_cuts.up.size())
@@ -64,7 +67,7 @@ func run():
    got+=1
    assert(runner.rows.size()==got and got<8)
   assert(got==runner.her_run().rows.size()+runner.nyx_hop.rows.size() and runner.nyx_hop.hop.size()==4 and runner.her_run().run.size()==21 and runner.her_run().heads.size()==21)
-  if OS.get_cmdline_user_args().has("plant"): runner.her_run().run[4][2]+=2048 # a planted fault: this has to be found
+  if planted: runner.her_run().run[4][2]+=2048 # a planted fault: this has to be found
   for pick in 21:
    var boxes:=[]
    for mirrored in [false,true]:
@@ -72,6 +75,11 @@ func run():
     runner.lay("run",runner.her_run(),cut,mirrored)
     var r:Vector4=runner.paint.get_shader_parameter("rect")
     var tex:Texture2D=runner.paint.get_shader_parameter("sheet")
+    if planted and pick==4:
+     var out:bool=maxf(r.x,r.x+r.z)>1.0001 or absf(absf(r.z)*tex.get_width()-cut[2])>=.01
+     print("Planted fault found: drawing 4 lies outside its row" if out else "the planted fault was NOT found")
+     quit(0 if out else 1)
+     return
     assert(minf(r.x,r.x+r.z)>=0 and maxf(r.x,r.x+r.z)<=1.0001 and r.y>=0 and r.y+r.w<=1.0001,"drawing %d outside its row"%pick)
     assert(absf(r.w*tex.get_height()-cut[3])<.01 and absf(absf(r.z)*tex.get_width()-cut[2])<.01)
     boxes.append(runner.paint.get_shader_parameter("box"))

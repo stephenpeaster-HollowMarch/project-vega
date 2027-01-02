@@ -3,6 +3,11 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 2, 3:57 AM
+- Mended: with the power-up Overcharge the boss could stay away for ever. Whoever fired every special move as soon as it was ready kept him waiting, and the horde grew without end. Live since midnight, from the rule that he waits for a special move. Now he waits for one; what is tapped after that is kept and fires as soon as he stands.
+- The enemies are laid out a little faster (Codex).
+- NOT CHECKED: Stephen's phone. The browser was looked at with chest, shop, gates and Continue, not with this very case; that ran in the test only.
+
 ## January 2, 2:58 AM
 - The list of effects the game prepares while it loads was made new. 193 old ones nobody uses any more are gone, 10 missing ones are in, and the soldiers' own come much earlier. Meant to make the first minute smoother.
 - High scores: two open tabs of the game no longer overwrite each other's scores.

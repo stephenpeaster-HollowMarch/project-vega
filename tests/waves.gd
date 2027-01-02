@@ -242,6 +242,12 @@ func _init():
  for act in 3: assert(ready.killed[act]>=[15,60,60][act])
  assert(not stubborn.won and stubborn.wounds>=5)
  assert(easy.won and hard.won)
+ # The same hand on the same road: Hard has to cost more than Medium, and Medium more than Easy (until January 2 nobody asked; Wren by reading, Relay 1334).
+ var same:=fight(2,.8,true)
+ var price:=[]
+ for run in [easy,ready,same]: price.append(run.killed[0]+run.killed[1]+run.killed[2]+(0 if run.won else 1000))
+ print("soldiers the bosses cost the same hand: easy %d, medium %d, hard %d"%price)
+ assert(price[0]<price[1] and price[1]<price[2],"Hard is not harder: "+str(price))
  # Bosses open fire on arrival. Dodging saves her life, never the whole squad.
  for act in 3:
   for dodge in [false,true]:

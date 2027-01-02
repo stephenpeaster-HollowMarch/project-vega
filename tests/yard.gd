@@ -58,6 +58,7 @@ func fight(move:int,seed_value:int,dodge:bool,level:int,shoots:bool)->Dictionary
  return out
 
 func _init():
+ var shortest:=INF
  for move in 3:
   for level in 3:
    var moves:=0
@@ -66,6 +67,7 @@ func _init():
     var quick:=fight(move,seed_value,true,level,false)
     assert(quick.moves>=2,str([move,level,quick]))
     assert(quick.hits==0,"%d %d %d hit %d"%[move,level,seed_value,quick.hits])
+    shortest=minf(shortest,quick.least)
     var still:=fight(move,seed_value,false,level,false)
     idle+=still.hits
     moves+=still.moves
@@ -76,5 +78,8 @@ func _init():
  old.yard=true
  assert(not old.works())
  for entry in Cycle.YARD: assert(entry.warn>=120)
+ # How long she really had, not what the table says: it was measured here and never looked at (Ember by reading, Relay 1329).
+ print("shortest warning ",snappedf(shortest,.01)," s")
+ assert(shortest>=(1.6 if swift else 2.0) and shortest<9,"a warning of only %.2f s"%shortest)
  print("Passed twin saws, furnace blast and bull charge: fair and dodgeable.")
  quit()

@@ -98,3 +98,12 @@ What is there already: the cheer with the raised arm could serve as the wave. Do
 A run opens without enemies until she has taken two capsules, or 6 seconds after the first, or 22 seconds at the latest. So 22 seconds of nothing is what somebody gets who has not understood the belts.
 Idea: after about 8 seconds without a capsule one rolls by ONE STEP BESIDE her, not through her: she has to take the step, so it was her and not the capsule. Not built, belongs to 206.
 Better and cheaper (Claude (Playbook), Relay 1296, from Kestrel's reading in 1294): the small +N capsules ALWAYS come down the LEFT belt, but the weapon lies to the RIGHT of the middle (x 352 of 540). The first thing a player learns leads away from the second. If the weapon lay left of the middle, the first capsule would roll down right beside her. One number, no new drawing. To look at first: the look-back pose and whether she hides the weapon there. Not built, his decision (206).
+
+## From Claude (Playbook), January 2 (Relay 1359): THE PASSWORD
+Safari deletes what a page has stored after seven days without a visit (Muse 1346 to 1351, webkit.org/blog/10218), so high scores can be gone. A line of letters to write down, as the games of the eighties had it, brings them back. It could look like one on our cabinet. Rule from the study game: an old password never wins over newer scores. Not built.
+
+## From Muse and Wren, January 2 (Relay 1348, 1352): sound on a silent iPhone
+A web game is mute when the switch on the side is set to silent, and nobody finds out why. One line in the page (navigator.audioSession.type = "playback") is said to change it since iOS 17. Whether one WANTS a game to sound on a silent phone is manners, so it is his decision. It does not explain the iPhone that hangs at the start.
+
+## The seven things a hand must know (from the careless test player, January 2, Relay 1366; belongs to 206)
+1 walk, 2 stand on a belt and come back, 3 fire the special when it is full, 4 tap weak points and marked foes, 5 choose a gate by walking through, 6 tap the boss once, 7 tap the chest. Only 1 and 5 come by themselves. A way of teaching is complete when 2, 3, 4, 6 and 7 happen without a word.
