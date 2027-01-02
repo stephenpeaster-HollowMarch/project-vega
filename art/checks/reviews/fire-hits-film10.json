@@ -1,0 +1,86 @@
+{
+ "pictures": 277,
+ "pictures_note": "All 229 NEW pictures (090 to 318) one after the other on my own sheets, cropped to the action. TODAY only 48: 090-101, 112, 128, 131, 132, 150, 160, 164-168, 170, 175, 187, 205, 225, 245, 251, 252, 257, 258, 260, 262-265, 268, 274, 278, 282, 285, 290, 295, 299, 310, 312. Opened whole at full size: only NEW 100 and 240. Enlarged cuts of NEW: 100, 110, 124, 128-133, 158, 161, 164, 166, 168, 170-176, 178, 186-188, 190, 192, 195, 198, 205, 210, 225, 230, 240, 244, 246, 248-264, 284-286, 311-313, 316. Of the maker's 20 sheets I opened only sheet_00. I did not see the film in motion; everything about motion is judged from consecutive pictures.",
+ "holds": {
+  "grade": "small",
+  "seen": "Standing (090-108, 180-318): cannon on her right shoulder, right hand in its glove on the grip, left upper arm bent forward, its forearm and hand hidden by her own body; nothing would fall. Running (109-178): both arms seen, front hand under the barrel. The fire always starts at the open end. Standing, the barrel points about 28 degrees right of straight up the picture (same as TODAY). The NEW jet leaves it to the LEFT: about 9 degrees left at 100, 17 at 205, 28 at 225, 45 at 244, so there is a bend at the muzzle (see faults). The running direction is today's drawing and not counted."
+ },
+ "limbs": "Vega: two arms or a hidden forearm as above, two legs, two boots in all 229 pictures of NEW as far as the effects let me see. No new figure was added. Blue soldiers climbing out (135-155, 180-186, 256-299, 295-318) overlap heavily; the ones that stand free (267-269, 285, 311-316) have two arms, two legs, two feet.",
+ "edges": "Flames have the same clean drawn edge as the rest of the game, no halos or boxes round them. The separate fire beds have a flat lower edge: on the belt behind the soldiers at 257-261 it reads as a straight cut, and at 305-318 they sit in tiers left and right of the jet (TODAY the same).",
+ "motion": "The jet follows the thing smoothly at 090-128 and 190-248. Jumps: fire bed on the road full at 262, much smaller at 263, gone at 264; jet on 279-284, off 285-299, on again 300; severed jet head at 285 for one picture; flame tuft at 131-132; jet folds back over the cannon at 166-167 and 175.",
+ "covered": "The word DANGER covers the top of the vault 120-157 and the next pod 176-194 (not counted). The lower two thirds of the vault and the pod lie under fire and the white bullet sparks at 090-128 and 195-248. The big +9 and its rings cover the lid in the jet at 253-256. Her head covers the right half of the pod's bar from about 234 to 248 (TODAY too).",
+ "questions": {
+  "1_through": "Closed or standing broken-open power-ups: no, in none of the 229 pictures, and no flame comes out behind them as a jet. 186-189 it runs beside the second pod, then swings onto it. The flying LID of the pod: yes, 254-261 (see faults).",
+  "2_strike": "Yes, this is the good part. 090-128 and 195-248 the jet ends on the front, a white-hot spot sits there, flames go up the front and out on both sides. It reads as fire hitting a thing at once. It does not reach over the top, and the left-hand flames sometimes stand a little apart from the pod (230).",
+  "3_pauses": "131-157 (0.9 s): sensible, the soldiers fill the whole line before her. 176-185 (0.3 s): passes unnoticed. 263-278 (0.5 s): sensible at first. 285-299 (0.5 s): the weakest, from about 295 nobody is in the line any more, and it follows a burst of only 0.2 s. One pause reads as care for her people; three starts and stops between 250 and 300 read as a weapon that coughs. 279-284 and from 300: direction believable, in line with the barrel, and it reaches the burning raiders. 252-262: direction believable, but it ends on empty road.",
+  "4_flames": "Hanging or sudden: 131-132, 262-264, 285. Without anything that burns: 252-263. On her hair: 166-167 touches it, 175 lies over the cannon right before her face, far less than TODAY, where the jet comes out of her head at 090-164. On her own soldiers: 256-262 directly behind them on the belt, 311-313 over a head and shoulder.",
+  "5_readable": "Number and bar: yes, the bar is drawn over the jet and stays clear. The thing itself is a little worse than TODAY: the picture on the vault and the soldier in the pod are mostly hidden. Enemies and road: much better, TODAY's wall of fire hides the left road and the raiders at 090-164.",
+  "6_worse_than_today": "The bend at the muzzle while she stands, the on and off at 250-300, the fire bed that is gone in two pictures, and the vault body less readable. Everything else is equal or better."
+ },
+ "strange": [
+  "The pod's lid tumbles straight through the burning jet and lands in front of it, unburnt and not pushed (254-261).",
+  "A large fire burns on empty concrete where no raider stands, then it is gone in two pictures (252-264).",
+  "The cannon points up to the right and the flame leaves it up to the left, at 244 about 70 degrees apart."
+ ],
+ "faults": [
+  {
+   "pictures": "254 to 261",
+   "what": "The jet is drawn across the flying lid of the broken pod. The lid passes through it and comes out in front at 258 with no splash, no glow and no push. This is the owner's own complaint, left over for the lid. About a quarter of a second, partly under the big +9. TODAY has it too.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "252 to 263",
+   "what": "When the pod is open the jet ends in a fireball in the middle of empty road and a wide fire bed burns there and across the belt, with no raider and no thing in it. The bed also stands directly behind her own soldiers as they climb out (256-262). The fire hits nothing here. TODAY has it too, longer.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "262 to 264",
+   "what": "That fire bed, about a third of the road's width, shrinks in one picture and is gone in the next, with no dying down and no smoke. TODAY does not have it, the bed burns on.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "250 to 300",
+   "what": "Jet on 251-262, off 263-278, on for only six pictures 279-284, off 285-299, on again. The short burst between two pauses reads as a stutter, and from about 295 nobody is in her line. TODAY does not have it.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "205 to 248",
+   "what": "She stands, the barrel points about 28 degrees to the right, and the jet leaves it to the left: 45 degrees of bend at 205, about 70 at 244, for more than a second. The fire looks as if it came out of the side of the muzzle. TODAY does not have it at 225 and 245, there the jet leaves in line with the barrel.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "171 to 176",
+   "what": "With the pod right beside her the jet shrinks to small flames that sit on top of her own cannon; at 175 it arches backwards over it. The pod stays clean, so nothing reads as hit. 0.2 s. TODAY is worse: there the jet goes through the pod.",
+   "grade": "small"
+  },
+  {
+   "pictures": "166 to 167",
+   "what": "The jet folds back from the muzzle over the cannon and touches her hair while it swings from left to right. Two pictures. TODAY has it too, much stronger.",
+   "grade": "small"
+  },
+  {
+   "pictures": "285",
+   "what": "The cut-off head of the jet hangs in the air above a blue soldier's shoulder for one picture. TODAY does not have it.",
+   "grade": "small"
+  },
+  {
+   "pictures": "131 to 132",
+   "what": "A single tuft of flame hangs beside the broken vault over the rail after all other fire has gone. TODAY does not have it.",
+   "grade": "small"
+  },
+  {
+   "pictures": "311 to 313",
+   "what": "Side flames of the jet lie over the head and shoulder of her own soldiers running past on the belt. TODAY has exactly the same.",
+   "grade": "small"
+  },
+  {
+   "pictures": "215 to 248",
+   "what": "The flames on the left stand as separate fires beside the pod, over the rail and the water, with a gap to the glass at 230. TODAY does not have it.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "For the power-ups themselves the cause is solved and not hidden: the jet aims at the thing, ends on its front, breaks there and spreads up and sideways, and the bar lies readable over it. That is contact, not avoiding. It is not finished at the edges: the flying lid is still cut by the jet (254-261), the pod right beside her is not seen to burn (171-176), there the jet only shrinks and stops, and after the pod opens the fire again burns on empty road (252-263). Nothing is fatal. I would repair the lid, the vanishing fire bed and the stutter at 250-300 before the owner sees it, because he will look exactly there."
+ }
+}
