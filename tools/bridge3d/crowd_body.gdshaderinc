@@ -223,6 +223,18 @@ void fragment() {
   // First his share among the solid ones, then here the rest: both together are exactly as clear as he is.
   float first = own * with_solid(shown);
   own = layer > 1.5 ? (own - first) / max(1.0 - first, 0.001) : first;
+#ifdef ONE_LAYER
+  // His grey waist had the colour of the road behind it and he was a pair of legs (a reviewer, January 2): what is see-through turns to blue glass,
+  // and his outline stays drawn in ink, so the whole man is seen.
+  float clear = smoothstep(0.02, 0.35, 1.0 - shown);
+  vec2 o = vec2(2.4) / vec2(textureSize(sheet, 0));
+  float inside = min(min(texture(sheet, UV + vec2(o.x, 0.0)).a, texture(sheet, UV - vec2(o.x, 0.0)).a), min(texture(sheet, UV + vec2(0.0, o.y)).a, texture(sheet, UV - vec2(0.0, o.y)).a));
+  float line = (1.0 - smoothstep(0.2, 0.8, inside)) * clear * mix(0.45, 1.0, smoothstep(0.55, 1.0, glass));
+  float bright = dot(ALBEDO, vec3(0.30, 0.59, 0.11));
+  ALBEDO = mix(ALBEDO, vec3(0.13, 0.30, 0.86) * (0.35 + bright * 1.5), clear * 0.72);
+  ALBEDO = mix(ALBEDO, vec3(0.03, 0.07, 0.30), line);
+  own = mix(own, max(own, 0.80), line);
+#endif
  }
  ALPHA = c.a * own;
 #ifdef ONE_LAYER

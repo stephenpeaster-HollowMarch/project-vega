@@ -1,0 +1,88 @@
+{
+ "pictures": 145,
+ "holds": {
+  "grade": "small",
+  "seen": "Vega carries the cannon on her right shoulder. Standing, the right arm holds it from below and the left arm is bent in front of her body; running (110 to 116) one hand is seen under the barrel and the other arm is hidden by her body and the cannon. All of it is the same TODAY. Every blue soldier has one rifle, raised at the right shoulder while aiming, upright at the right side while running (112 to 123), as TODAY. Solid soldiers: both arms and the rifle complete in all pictures. See-through soldiers (28 to 121): enlarged, heads, both arms, hands and rifles are all there and in the same place as TODAY, nothing is cut off. But the right shoulder, forearm and hand of the front see-through soldier cannot be followed by eye at normal size in 32 to 111, they drown in the green light and in the blue of the solid soldier behind. Nobody holds the canister; it stands on the road (31 to 111) and flies up to her (112 to 116)."
+ },
+ "limbs": "All 145 pictures seen on the sheets, about 60 enlarged and laid beside TODAY. Vega: 1 head, 2 arms, 2 legs, 2 boots everywhere; in 112 one leg is behind the canister, TODAY too. See-through soldiers: four in the row in front of the canister and one behind to the right, each with head, two horns, arms, one rifle, legs and feet where TODAY has them (checked on the average of 40 to 109 and singly in 24 to 39, 60, 75, 80, 109 to 126). No limb is missing. The second to fourth head lie in one flat blue, in 113 to 121 the front helmet can hardly be told from the back behind it.",
+ "edges": "Solid soldiers and Vega as TODAY. See-through soldiers and the canister have stair-stepped, unsmoothed outlines in 28 to 122, TODAY they are smooth; only seen enlarged. In 27 to 29 straight upright edges run through the right shoulder of the front soldier, where the rifle of the next one ends behind him. The green light round the canister ends in a straight level line at the road, TODAY too. No holes: the blue holes that flying cartridge cases tear into the canister TODAY (for example 75, 86 to 89, 101 to 104) are gone in NEW.",
+ "motion": "Soldiers fade from 24 to 32 and come back from 119 to 125, evenly, no flicker; in 33 to 109 the transparency stays constant (measured). The canister flies in from far away and grows, no jump, then stops dead at 31/32 without a bounce. 112 to 113: it changes within one picture from in front of her leg to behind her hip. 111 to 112 and 123 to 125: soldiers snap from aiming to running and back within one picture each, TODAY exactly the same. From 127 on NEW and TODAY are the same picture.",
+ "covered": "32 to 111: the green light and ring lie over the chest, head and right arm of the front soldier, nothing is missing under them. Cartridge cases lie over the lower edge of the canister and over its shadow in most pictures. 112 to 117: the light ring and Vega's body cover most of the canister while it is taken. The right end of the shadow goes behind the solid soldier on the right, which is correct.",
+ "strange": [
+  "The front soldier looks like a pair of blue legs: hips and legs are clear, the grey waist has the colour of the road in Vega's shadow, the chest is lost in the green (32 to 111, again 113 to 121)",
+  "The canister is in front of Vega's leg in 112 and behind her hip in 113, so the thing she takes mostly disappears behind her",
+  "A rain of golden cartridge cases falls across the canister all the time and none of them bounces off it; their shadows lie as dark bars across the see-through legs"
+ ],
+ "faults": [
+  {
+   "pictures": "32 to 111, again 113 to 121",
+   "what": "The front see-through soldier reads as hips and legs without an upper body at normal size. He is complete when enlarged, but his grey waist has the same colour as the shaded road (measured 109,110,102 against 102,106,101) and chest, head and right arm drown in the green light. TODAY he is solid in 32 to 110; in 113 to 121 TODAY he is see-through too, but the soldiers behind him fill the gap with blue.",
+   "grade": "visible",
+   "today_too": false
+  },
+  {
+   "pictures": "112 to 116",
+   "what": "Within one picture the canister changes from in front of Vega's leg (112) to behind her hip (113), then only its left edge looks out behind her until it is gone. TODAY it stays in front of her and the rocket sign is seen. Lasts 0.15 seconds, under the light ring.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "32 to 111",
+   "what": "The directional shadow is there, touches the foot of the canister and falls to the right like Vega's, about a third darker than its surroundings. But it is small (about 90 x 20 points), tinted blue and green by the soldier and the light in front of it, strewn with cartridge cases, and Vega's much larger shadow lies just below. At normal size one has to look for it.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "12 to 28",
+   "what": "While the canister flies in, no shadow of it is seen on the road, TODAY neither. New is only this: the green landing ring that TODAY shows on top of the soldiers before it lands is no longer seen in NEW, only a weak green light from 28 on.",
+   "grade": "small",
+   "today_too": true
+  },
+  {
+   "pictures": "30 to 110",
+   "what": "The soldier behind on the right is half see-through (about 70 percent solid, the row in front about 40 percent) although he covers nothing of the canister, and he stands directly beside fully solid ones.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "28 to 122",
+   "what": "Stair-stepped outlines on the see-through soldiers, their rifles and the canister, TODAY smooth. Only seen enlarged.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "27 to 29",
+   "what": "During the fading, straight upright edges and lighter patches in the right shoulder of the front soldier, where the rifle behind him ends and cartridge cases shine through.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "32 to 111",
+   "what": "Cartridge cases fall across the canister and do not bounce off it, and their shadows lie as dark bars across the see-through hips and legs. Better than TODAY, where the same cases tear blue holes into the canister.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "111 to 112, 123 to 125",
+   "what": "The soldiers snap from aiming to running and back within one picture, the rows not at the same time.",
+   "grade": "small",
+   "today_too": true
+  },
+  {
+   "pictures": "32 to 111",
+   "what": "Small light green dots beside the canister are cut in half at the road, and its green light ends in a straight level line there.",
+   "grade": "small",
+   "today_too": true
+  },
+  {
+   "pictures": "112 to 123",
+   "what": "Pale pink smears at the elbows of the running solid soldiers.",
+   "grade": "small",
+   "today_too": true
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "It does what he wished. The soldiers in front of the canister turn see-through as whole figures, by his own wish, the canister stays readable from 31 to 111, and it is no longer a sticker: it flies in from far away and grows, stands behind the front soldiers and in front of the road, cartridge cases pass in front of it instead of tearing holes, and a slanting shadow starts at its foot and falls to the same side as Vega's. Two limits: the shadow is weak at normal size, and the front soldier is so faint round the waist and chest that he looks like legs only."
+ }
+}

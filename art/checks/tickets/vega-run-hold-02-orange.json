@@ -1,0 +1,101 @@
+{
+ "scene": "the battle in the game: Vega runs",
+ "purpose": "drawing for the game",
+ "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this\": one finished drawing of the approved hold",
+ "method": "no green behind her: neutral grey first picture, clear background, the orange of the standing pose",
+ "tries": 0,
+ "set_name": "vega-run-hold",
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/draft02k-grey.jpg",
+   "take": "everything except the colour of the jacket",
+   "ignore": "the grey background, the pale salmon tone and the yellow rims of the jacket"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "her jacket: thin orange mesh, the black top and her arms show through",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/mesh-from-sheet.jpg",
+   "take": "the mesh of the jacket: how thin it is, its fine net, how the black top and her brown arm show through",
+   "ignore": "the pose, head and hair"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/looks-from-behind.jpg",
+   "crop_of": "art/characters/vega/stance/neutral.jpg",
+   "take": "how the back of the jacket lets the black top and her back show through",
+   "ignore": "the grey areas, they are covered on purpose; the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "acted_out": "vega-shoulder-run",
+   "carried_by": "her right shoulder, the left hand carries the front",
+   "touches": "stock on the shoulder, right hand round the grip, left palm under the barrel",
+   "points": "to the right and a little up",
+   "in_front": "her right hand at the grip, the fingers of her left hand",
+   "behind": "her head and hair at the back, nothing at the front"
+  }
+ ],
+ "look": [
+  {
+   "what": "stock and shoulder",
+   "picture": [
+    0.413,
+    0.075,
+    0.678,
+    0.325
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.48,
+    0.25,
+    0.66,
+    0.42
+   ]
+  },
+  {
+   "what": "right hand at the grip",
+   "picture": [
+    0.531,
+    0.119,
+    0.737,
+    0.325
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.56,
+    0.28,
+    0.7,
+    0.42
+   ]
+  },
+  {
+   "what": "left hand under the barrel",
+   "picture": [
+    0.619,
+    0.089,
+    0.943,
+    0.325
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.62,
+    0.26,
+    0.84,
+    0.42
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "The FIRST picture is a finished drawing of a woman who runs with a cannon on her shoulder. Redraw it exactly and change ONLY THE COLOUR OF HER ORANGE MESH JACKET AND THE BACKGROUND. Everything else stays exactly as it is, line by line and colour by colour: pose, both hands and every finger, gloves, cannon, head, every lock of hair, braid, headset, belt, pouches, shorts, legs, boots, place and size. THE JACKET keeps its cut, its folds, its net, the two black chevrons, the black collar, cuffs and hem and the dark top that shows through. Its colour is now a pale salmon, almost like her skin, with yellow rims. It becomes the deep saturated orange of the jacket in the THIRD and FOURTH picture, clearly redder and stronger than her brown skin, the same orange everywhere right up to the black outline, darker orange in the folds, no yellow, no olive and no green anywhere. THE BACKGROUND is fully transparent, nothing behind her. Exactly two arms and two hands. Crisp dark ink outlines all the way round her, also round every lock of hair, and flat steps of cel shading as in the FIRST picture. No shadow, no ground, no writing."
+}

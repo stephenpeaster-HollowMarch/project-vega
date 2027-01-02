@@ -1,0 +1,69 @@
+{
+ "part1": [
+  "COUNT. 1 head, 2 arms, 2 legs, 2 hands, 2 boots, 0 horns, 1 cannon, 0 swords, 0 shields. Right hand: one straight index finger and three curled fingers, thumb not seen. Left hand: four fingers, thumb not seen. Two chevrons on the right sleeve (left ones out of view), one long gold cuff on the braid, two belt pouches, two hollow gold buckles on the back of the belt, two glowing side vents, one orange slit on top, two gold slits near the muzzle.",
+  "CARRY. Cannon, right side: right shoulder under the stock, sleeve with two chevrons, low bent elbow, ribbed cuff, bare wrist, glove strap, glove, grip. Cannon, left side: upper arm hidden behind the body, then the left sleeve's elbow below the right fist, ribbed cuff, bare forearm, glove, four fingers under the front part. Headset: on the head, cup on the right ear. Pouches: on the belt, one at each hip.",
+  "TOUCH. The stock's lower end lies against the right shoulder and upper arm just above the first chevron. The right glove is closed round the grip and its index finger lies along the lower rim of the trigger guard. The left palm is under the barrel between the gold-edged block and the drum, fingertips up on the near side. Cheek on cannon: no contact seen.",
+  "POINT. The single weapon points to the right of the picture, about ten degrees up and slightly away from us; its opening is turned away.",
+  "LAYERS. In front of the cannon: the right glove and the four left fingers. Behind it: hair, a sliver of cheek and the collar at the rear part, plain background behind the middle and the drum.",
+  "STRANGE. 1: mustard to olive bands along the underside of both sleeves and down the back edge of the jacket, as if it were a two-coloured jacket; it is the green background caught in the cloth. 2: in the cut-out the black outline of the hair is torn into small teeth, the thin locks at the back of the head fade into grey ghosts, and the front lock has lost its outline. 3: in the cut-out the right belt buckle is bright orange with white specks while the left one stayed pale gold, and the gold edge of the stock has hard orange patches."
+ ],
+ "holds": [
+  {
+   "grade": "ok",
+   "seen": "Nothing of the hold moved against draft02j (measured shift of cannon, hands and head: zero pixels), and beside the 3D dummy the stock, both hands and the direction to the right and a little up agree."
+  }
+ ],
+ "hands": {
+  "vega-shoulder-run": {
+   "weight": {
+    "grade": "small",
+    "seen": "The stock stands at the right shoulder next to her head and the left hand bears the front, as approved, but under its lower edge there is still no shadow and no pressed cloth on the sleeve."
+   },
+   "right_hand": {
+    "grade": "small",
+    "seen": "The fist holds the grip with a low elbow and nearly straight wrist, the index finger is stretched along the guard, yet enlarged the curled fingertips are mere light dots and the lower end of the grip is a black stub without its gold foot."
+   },
+   "left_hand": {
+    "grade": "small",
+    "seen": "Four fingers come up on the near side from a palm under the barrel, thumb hidden, but they end in nail-less points, and in the cut-out the front finger has a yellowish edge and the pale line under the glove is still there."
+   },
+   "both_arms": {
+    "grade": "ok",
+    "seen": "Each arm runs unbroken from its sleeve over cuff and wrist or forearm into its glove, the left one partly hidden by the right, and neither is doubled or cut off."
+   }
+  }
+ },
+ "who": {
+  "vega": [
+   {
+    "grade": "small",
+    "seen": "Skin, tousled silver hair, one braid and the headset with its orange ring fit and the eyes are out of view, but the braid has a single gold cuff instead of two bands, the hoop is only a thin line, and the cut has frayed the outline of hair and braid and half erased the thin locks at the back of the head."
+   },
+   {
+    "grade": "visible",
+    "seen": "Better than before, since a fine mesh and a dark strip of the crop top now show on the lower back, but at 330 pixels mustard-olive bands stand out under both elbows and along the back edge, and the orange has paled to a salmon (about 234,145,92) almost equal to her thighs (224,141,94), so the sleeves look like solid cloth near skin colour beside the deeper see-through orange of the standing pose; collar, cuffs, hem and two chevrons are right."
+   },
+   {
+    "grade": "small",
+    "seen": "Shorts, two pouches, bare thighs, laced knee-high boots and fingerless gloves are complete, but the belt shows hollow frames instead of solid gold bars, and the cut turned the right one orange with white specks while the left one stayed pale, and the boot buckle is half orange too."
+   },
+   {
+    "grade": "small",
+    "seen": "The cannon keeps its shape, length, open stock, vents and trim from the sheet, but the trigger is only a thin sliver with yellow-green crumbs left beside it in the cut-out, the gold edges have patches of hard orange, and the butt plate is brown instead of black."
+   },
+   {
+    "grade": "ok",
+    "seen": "Grip hand and supporting hand are both where they belong, the muzzle looks in her running direction, and the weapon passes beside her head without cutting into her."
+   }
+  ]
+ },
+ "set": {
+  "grade": "ok",
+  "seen": "first picture of its set, nothing to compare"
+ },
+ "run": {
+  "grade": "ok",
+  "seen": "Legs and boots are unchanged against draft02j: the left foot in front is about to land on its heel under the leaning body, the right leg swings behind with bent knee and the sole facing back, all joints bend the right way, and the short stride is that of the dummy."
+ },
+ "strange_for_a_player": "The mustard-yellow edges under both elbows and at the back of the jacket, which the standing pose does not have, and next to it the paler, almost skin-coloured orange of the sleeves. Besides the jacket nothing was moved or redrawn against draft02j; the torn hair outline and the orange buckle come from the cut, not from the drawing, and are seen mainly when enlarged."
+}
