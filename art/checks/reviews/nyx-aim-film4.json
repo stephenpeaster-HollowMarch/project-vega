@@ -1,0 +1,67 @@
+{
+ "pictures": 16,
+ "holds": {
+  "grade": "small",
+  "seen": "Panels 1 and 2, same hold: the near arm runs unbroken from the shoulder to a black glove on the rear grip, the far hand lies on the carrying handle on top of the cannon, in front of the rear grip. So two hands carry the weight and it would not fall. At the left hip the left hand is at the rear (panel 1: 0-16, 27-86, 132-145, 166-167; panel 2: 0-83, 135-167), at the right hip it is mirrored (panel 1: 17-26, 87-131, 146-165; panel 2: 84-134), so every hip change also swaps both hands. Weak point: the far arm. Standing, only a short stump of forearm shows; running (39-53, 79-103, 129-143) only the glove shows behind the near arm, hard to see as a black glove on a black cannon. The cannon never vanishes; it is narrowest and partly behind her arm and ponytail in panel 1 87-88 and panel 2 84-94. The flash sits at the open end in all 17 shots of both panels. BARREL, lengthened with a ruler from hand-marked ends (about 20 px uncertain). Panel 1: the line goes through or touches the enemy who is hit in 14 of 17 shots; it clearly passes beside him at 13 (about 55 px to his right), 43 (about 75 px) and 63 (about 50 px). Panel 2: the line goes through the enemy who is hit in only 4 of 17 (3, 73, 123, 143) and is close at 33 and 153. It does lie on the crowd in most shots, but not at 93 (left of everybody), and only on the outer edge at 43 and 133."
+ },
+ "limbs": "Counted in close-up strips of all 168 pictures of panel 1 and all 168 of panel 2: two legs, two boots, two gloves, one head, one cannon, no missing lower leg. One leg is mostly hidden behind the other for a moment at 49, 90, 96 and 139 (normal crossing in the run). Far arm: see holds. WHAT I OPENED: 16 image files. Given: shots_each, shots_crowd, sheet_00. Full size: only panel 1 picture 20. Enlarged cut-outs, panel 1: 9-41, 80-103, 45-50, 53-58, 76-81, 115-120, 144-147, 165-167, the picture before each of the 17 shots, and all 17 shots with the ruler, plus 14, 64, 134. Enlarged, panel 2: the picture before each shot, all 17 shots with the ruler, plus 84, 94, 95, 134, 135. TODAY, medium size: 38, 39, 54, 84, 113. All other pictures of panels 1 and 2 only as small cut-outs of the figure. NOT opened: sheet_01 to sheet_18, the rest of TODAY, and the film itself, so the motion is judged from single pictures in order, not from playback, and the half-speed part was not checked.",
+ "edges": "No holes, halos or cut lines found on the figure in the enlarged pictures. The rear of the cannon lies over the skirt bell while running (for example 42, 52, 92, 102); that is the stand-in and was not judged. The purple ring disappears on both belts (about 48-79 and 98-129) and there is no shadow under her feet there; TODAY shows the same at 54 and 113.",
+ "motion": "PANEL 1, 10-40 picture by picture: 10-16 cannon at the left hip, quite still, shot at 13. 17: cannon, both hands and body are suddenly at the right hip, a jump of roughly 125 px, more than the width of her skirt. 18-19 it swings a little further right, 19-26 still, shot at 23. 27: everything is back at the left hip in one picture. 27-36 still, shot at 33. 37-38 tilts left, 39 jumps from wide stance into the run, 41 is at about 40 degrees. So: 1 to 3 pictures of turning, then 7 to 10 pictures frozen. 84-96: shot to the left at 83, 84-86 still left, 87 at the right hip in one picture, 87-88 straight up, 89-90 half right, from 91 fully right, shot at 93. The legs run on without answering the turn. VERDICT panel 1: as long as she stays on one hip (28-86, 88-131) it reads as lively aiming. In the middle of the road, where targets alternate left and right, it reads as nervous twitching, because the cannon blinks from side to side. There are also twitches with no reason a player can see: 46-47-48 (barrel jerks upright and back), 76-78-81 (swings far out to the left and back), 116-118-120 (too far in, then out again), 146-147 and 166-167 (tilts one way, next picture the other way). PANEL 2: the body is calm, 0-38 and 144-167 hardly move at all. But the shot leaves at a clear angle to the barrel: about 35 degrees or more at 13, 23, 43, 63, 93 and 133, worst at 43 and 93 (more than 50). She looks calm and shoots past her own barrel. HIP CHANGES IN ONE PICTURE: panel 1 six times (16-17, 26-27, 86-87, 131-132, 145-146, 165-166), panel 2 twice (83-84, 134-135). BOTH: stand to run and run to stand also pop in one picture at 38-39, 53-54, 78-79, 103-104, 128-129, 143-144.",
+ "covered": "At each shot (3, 13, 23 ... 163) the flash star covers the muzzle and in some shots the front hand; the pictures before the shots show nothing missing under it. In panel 2 the bolt lies across her own hair at 24, 84 and 164. The fading capsules on the belts (47-53, 98-104) are behind her and hide nothing of her.",
+ "strange": [
+  "Panel 2, 83-85: she fires at the left hip, and one picture later the cannon is at her right hip while the bolt still flies to the left, now starting at the right-hand cannon and crossing her own head. At 134-135 the reverse: the cannon jumps to the left and the bolt hangs alone in the air on the right.",
+  "Panel 1, 17, 27, 87, 132, 146, 166: cannon, both hands and body change sides like a mirrored picture, six times in 5.6 seconds, twice within 10 pictures (17 and 27).",
+  "Both panels: the enemy already glows orange in the picture in which the muzzle flashes, before the bolt has left. And the hit star can stand beside him: at 86-87 in panel 1 it is over the left belt, clearly left of the burning robot. TODAY shows both at 84 too, so it comes from the live game, but with a barrel that really aims it becomes easier to notice."
+ ],
+ "faults": [
+  {
+   "pictures": "panel 2: 13, 23, 43, 53, 63, 83, 93, 103, 113, 133, 163",
+   "what": "The barrel points past the enemy who is hit and the bolt leaves at an angle to the barrel. Worst at 43 and 93 (more than 50 degrees), then 23, 133, 13 and 63. This is Stephen's complaint again, only smaller.",
+   "grade": "fatal"
+  },
+  {
+   "pictures": "panel 1: 16-17, 26-27, 86-87, 131-132, 145-146, 165-166",
+   "what": "Cannon, both hands and body change hips in one picture, no drawing in between. Known and planned, but at this frequency it dominates the impression of version 1.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "panel 2: 83-85 and 134-135",
+   "what": "Hip change while the bolt is still leaving: the bolt crosses her head at 84 and hangs without a cannon at 135. The change must wait until the bolt is gone.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "panel 1: 46-48, 76-81, 116-120, 146-147, 166-167",
+   "what": "The barrel swings out and back within a few pictures with no visible reason. This is the nervous part that in-between drawings will not cure; the aiming rule needs calming.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "panel 1: 13, 43, 63",
+   "what": "Even the version that turns to every enemy points beside him here, about 50 to 75 px to his right, and the bolt leaves at a slight angle.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "panel 2: 84-94, also 43 and 133",
+   "what": "The cannon lags behind the crowd while she runs: 84-94 it stands straight up although everybody is to the right, at 93 the line misses the whole crowd.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "both panels: 38-39, 53-54, 78-79, 103-104, 128-129, 143-144",
+   "what": "Stand and run switch in one picture, the body drops and the legs change completely.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "both panels: 39-53, 79-103, 129-143",
+   "what": "Of the far arm only the glove is visible, so the front hand looks as if it grew out of the near elbow. The drawings must show that forearm.",
+   "grade": "small"
+  },
+  {
+   "pictures": "both panels: 84-87 and 134-135",
+   "what": "The hit star stands beside the enemy instead of on him; also in TODAY at 84.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "Only version 1 solves it. There the picture really learns where the enemy is: hips, chest and cannon turn, and the lengthened barrel meets the enemy who is hit in 14 of 17 shots. Nothing is hidden, moved away or faded. Version 2 does not solve it: the cannon is on the crowd, but in 11 of 17 shots it points clearly past the one who is hit, and the bolt bends out of the barrel. Version 1 is not finished as a movement: six hip changes in one picture and several swings without reason make it nervous in the middle of the road. My pick is version 1 with a calmer rule: stay on the same hip until the target is clearly on the other side, never change hips while a bolt is leaving, no swinging out and back, and real in-between drawings for the change. Judged from single pictures, not from playback."
+ }
+}

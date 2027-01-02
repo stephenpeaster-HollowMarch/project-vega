@@ -91,14 +91,16 @@ func meet(stage,muzzle:Vector3,to:Vector3):
  for thing in stage.solids:
   var foot:Vector3=thing[0]
   var aimed:bool=stage.targeted!=null and thing[3]==stage.targeted
-  if foot.z>muzzle.z-.3 or foot.z<to.z-.6 and not aimed: continue
+  if foot.z>muzzle.z-CLOSE or foot.z<to.z-.6 and not aimed: continue
   var t:float=(muzzle.z-foot.z)/maxf(.1,muzzle.z-to.z)
   var off:float=lerpf(muzzle.x,to.x,minf(1,t))-foot.x
   if absf(off)>thing[1]*(1.25 if aimed else .9): continue
   # The nearest one in its way takes it, closed or broken open. Nothing behind it is hit as well.
   if met.is_empty() or foot.z>met[0].z: met=[foot,thing[1],thing[2],thing[3],clampf(off,-thing[1]*.5,thing[1]*.5)]
 
-const CLOSE:=5.0 # what has come nearer than this is past her: the cannon points the way she looks, it does not spit sideways or back over her own shoulder (a reviewer, January 2)
+# What has come nearer than this is past her. Measured January 2: the camera looks down, so a canister 8 to 12 in front of the muzzle already stands level with the cannon in the picture,
+# and a jet that still strikes it lies short and backwards over the cannon and her hair.
+const CLOSE:=12.5
 # Where the jet is meant to go: to the thing she shoots at, or else among them.
 func aim(stage,muzzle:Vector3,among:Vector3)->Vector3:
  for thing in stage.solids:
@@ -157,17 +159,19 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
    continue
   if hot<=.05: continue
   var on:bool=not met.is_empty() and met[3]==item
+  # Broken open it does not stand in a fire any more: people walk out of it, and nothing burns on in the air beside them. Only where the jet still strikes it is fire.
+  var rim:float=hot*(1-smoothstep(.0,.22,now-one[6])) if item.hp<=0 and one[6]>=0 else hot
   # Behind it, round both sides and over the top: only what sticks out is seen, like the rim of a fire it stands in.
   var rate:=30.0
   for k in 16:
    var n:=floorf(now*rate)-k
    var u:=(now-n/rate)/.52
-   if u<0 or u>1 or rnd(n,70)>hot: continue
+   if u<0 or u>1 or rnd(n,70)>rim: continue
    var what:=int(n)%3
    var side:=-1.0 if what==0 else 1.0 if what==1 else 0.0
    var x:=side*half*lerpf(.72,1.0,rnd(n,71)) if side!=0 else half*(rnd(n,71)-.5)*1.3
    var low:=high*(lerpf(.02,.62,rnd(n,72)) if side!=0 else .74)
-   var tall:=high*lerpf(.38,.62,rnd(n,73))*(.6+.4*hot)
+   var tall:=high*lerpf(.38,.62,rnd(n,73))*(.6+.4*rim)*(rim if item.hp<=0 else 1.0)
    var lean:=-side*lerpf(.10,.55,rnd(n,74)) if side!=0 else (rnd(n,74)-.5)*.5
    var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
    var at:=Vector3(foot.x+x,0,foot.z)+UP*low+up*tall*.47-LENS*1.3

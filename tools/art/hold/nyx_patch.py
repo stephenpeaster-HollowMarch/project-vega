@@ -1,0 +1,95 @@
+# nyx_patch.py KIT A|B NAME: her stand-in in the film kit, A fixed a little slanted, B follows the enemy her shot flies at
+import sys
+N,way,name=sys.argv[1:4]
+def patch(p,pairs):
+    s=open(p).read()
+    for a,b in pairs: assert s.count(a)==1,(a[:70],s.count(a)); s=s.replace(a,b)
+    open(p,'w').write(s)
+code='''
+const DOLL_WAY:="%s"
+var doll:Dictionary={}
+var doll_ink:={}
+var aim_to:=20.0
+var aim_now:=20.0
+var aim_at:=-1.0
+var aim_mid:=20.0 # the next enemy, seen from the middle of her: on which hip she must carry it
+var hip_at:=-9.0
+var aim_crowd:=20.0
+var since_shot:=9.0
+var hip_side:=1.0 # she carries it on the side where the enemies are
+func doll_open():
+ doll=JSON.parse_string(FileAccess.get_file_as_string("/tmp/claude-0/s/083671405296/scratchpad/stride3/%s/doll.json"))
+ for m in doll.stand+doll.run+doll.back+doll.mid: doll_ink[m.file]=ImageTexture.create_from_image(Image.load_from_file(m.file))
+var drawn_at:=0.0 # where the barrel in the picture points, in degrees on the glass
+var tucked:=false # its open end is behind her
+func doll_lay(m:Dictionary,mirrored:bool,kick:float):
+ drawn_at=float(m.glass)*(-1 if mirrored else 1)
+ tucked=m.glass< -15
+ var unit:float=TALL/float(doll.tall)
+ paint.set_shader_parameter("sheet",doll_ink[m.file])
+ paint.set_shader_parameter("rect",Vector4(1 if mirrored else 0,0,-1 if mirrored else 1,1))
+ paint.set_shader_parameter("box",Vector4((-(m.x+m.w) if mirrored else m.x)*unit,-(m.y+m.h)*unit+aloft,m.w*unit,m.h*unit))
+ paint.set_shader_parameter("plait",Vector4.ZERO)
+ paint.set_shader_parameter("sway",Vector2(0,1-.008*kick))
+ paint.set_shader_parameter("fine",3.0)
+ paint.set_shader_parameter("glow",kick)
+ tip=Vector3(m.tip[0]*unit*(-1 if mirrored else 1),m.tip[1]*unit+aloft,TIPS[who][0].z)
+ shown=-1
+func doll_aim(now:float):
+ var dt:=clampf(now-aim_at,0,.1) if aim_at>=0 else 0.0
+ aim_at=now
+ # Both turn to the enemy she hits next. B changes hands whenever he stands on her other side, C only when the whole crowd does.
+ var calm:bool=DOLL_WAY=="C" and state=="idle" # calm where she stands; who runs turns with the enemies
+ var side_of:=aim_crowd if calm else aim_to
+ # The cannon goes across in front of her, four pictures long, and only when the next shot is not due before she is through.
+ if side_of*hip_side<(-14.0 if state=="idle" and not calm else -6.0) and now-hip_at>(1.0 if calm else .3) and (since_shot>=.10 and since_shot<.17 or since_shot>.45):
+  hip_side=-hip_side
+  hip_at=now
+ if since_shot<.10: return # the shot is still leaving, nothing moves
+ aim_now=move_toward(aim_now,aim_to,dt*(360.0 if calm else 460.0))
+var held:=-1.0 # the direction of the drawing she runs with: it changes only when another one fits clearly better
+const ACROSS:=.1333
+func doll_across(now:float,kind:String,at:int,kick:float)->bool:
+ if now-hip_at<0 or now-hip_at>=ACROSS: return false
+ var step:=clampi(int((now-hip_at)/ACROSS*4.0),0,3)
+ for m in doll.mid:
+  if m.kind==kind and int(m.n)==[0,1,1,0][step] and int(m.k)==at:
+   doll_lay(m,(hip_side if step<2 else -hip_side)>0,kick)
+   return true
+ return false
+func doll_stand(now:float,kick:float)->bool:
+ if doll.is_empty(): doll_open()
+ doll_aim(now)
+ aloft=0.0
+ if doll_across(now,"stand",0,kick): return true
+ var best:Dictionary=doll.stand[6]
+ var at:=clampf(aim_now*hip_side,-14,60)
+ for m in doll.stand: if absf(m.glass-at)<absf(best.glass-at): best=m
+ doll_lay(best,hip_side<0,kick)
+ return true
+func doll_run(now:float,kick:float)->bool:
+ if doll.is_empty(): doll_open()
+ if state.ends_with("_out") and since>.07: return doll_stand(now,kick)
+ doll_aim(now)
+ # which way she runs and on which hip she carries it: the enemies decide the hip
+ var left:=state.begins_with("left")
+ aloft=flying(since+NYX_RUNS_FROM) if state in ["right","left"] else 0.0
+ var at:=int(fposmod(stride_at(since+NYX_RUNS_FROM)*16.0/18.0,16)) if state in ["right","left"] else 7
+ var ahead:=(hip_side>0)!=left # the weapon is on the side she runs to
+ var book:Array=doll.run if ahead else doll.back
+ var want:=clampf(aim_now*hip_side,0,60)
+ if doll_across(now,"run" if ahead else "back",at,kick): return true
+ var near:float=held
+ var fits:=false
+ for m in book: fits=fits or m.glass==held
+ if not fits: near=book[0].glass
+ for m in book: if absf(m.glass-want)<absf(near-want)-(3.0 if fits else 0.0): near=m.glass
+ held=near
+ var n:=0
+ for m in book:
+  if m.glass==near:
+   if n==at: doll_lay(m,hip_side<0,kick)
+   n+=1
+ return true
+'''%(way,name)
+patch(N+'/stage/film.gd',[('func nyx_on(now:float,kick:float)->bool:\n',code+'func nyx_on(now:float,kick:float)->bool:\n if DOLL_WAY!="": return doll_run(now,kick)\n'),(' if stance_sheet==null: fetch_stance()\n',' if who=="nyx" and DOLL_WAY!="": return doll_stand(now,kick)\n if stance_sheet==null: fetch_stance()\n')])

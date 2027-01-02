@@ -1,0 +1,62 @@
+{
+ "pictures": 8,
+ "holds": {
+  "grade": "small",
+  "seen": "Same hold in panels 1 (LIVELY) and 2 (CALMER): the near arm runs unbroken from the shoulder to a glove on the rear grip, the far hand lies on the carrying handle on top of the cannon. Two hands carry the weight, it would not fall. Left hip = left hand at the rear, right hip = mirrored. Panel 1: left hip 0-16, 27-86, 132-146, 167; right hip 17-26, 87-131, 147-166. Panel 2: right hip 0-41 and 89-167, left hip 42-88. The far forearm is only a short stump while she stands and hidden while she runs. The cannon never vanishes in either panel; it is narrowest and partly behind her arm and ponytail at 87-89 (panel 1) and 39-41, 89-90, 132-143 (panel 2). The flash sits at the open end in all 17 shots of both. BARREL, lengthened with a ruler (hand-marked ends, about 20 px uncertain). Panel 1: through or touching the enemy who is hit in 14 of 17 shots; beside him at 13 (about 55 px), 43 (about 75 px), 63 (about 50 px), as before. Panel 2: through or touching him in 10 of 17, just beside him at 3, clearly past him at 13, 33, 133, 143, and at 43 and 63 exactly as in panel 1."
+ },
+ "limbs": "Two legs, two boots, two gloves, one head, one cannon in all 168 pictures of panel 1 and in the 65 pictures of panel 2 that differ from it; the other 103 pictures of the two panels show no visible difference (compared by program). No missing lower leg. WHAT I OPENED in this recheck, 8 image files: shots_lively, shots_calmer, sheet_04 (36-44 with TODAY), small cut-outs of all 168 pictures of panel 1, small cut-outs of the 65 differing pictures of panel 2. Enlarged, panel 1: 16-18, 27-31, 45-48, 53, 55, 57, 67-69, 76-81, 116-120, 125-127, 145-147, 150, 151, 166, 167, and with the ruler 13, 43, 63. Enlarged, panel 2: 12, 41-43, 88, 89, 92, 132, 142, and with the ruler 3, 13, 14, 33, 34, 133, 134, 143, 144. The ruler values of the other shots were calculated from my first marks, because those pictures look unchanged. NOT opened: the other 18 sheets, the rest of TODAY, no picture at full size, and the film itself: motion is judged from pictures in order, not from playback.",
+ "edges": "No holes, halos or cut lines on the figure in the enlarged pictures. The ring and the shadow under her feet are still missing on both belts (about 48-79 and 98-129), as in TODAY.",
+ "motion": "PANEL 1, the old swings: 46-48 GONE, steady. 76-81 NOT gone: 77 now waits and 78 leads in, but at 79-80 the barrel is still at about 45 degrees and at 81 back at about 28. 116-120 MOSTLY gone: 116-118 is now an even turn, but 119 is still one picture too steep and 120 swings back out. 146-147 NOT gone, only moved: the barrel leans right for 147-150 and left from 151, before the shot at 153. 166-167: the old twitch is gone, but the last picture is now a change of hands, so nobody sees what it leads to. NEW: 28 upright, 29-30 tilted about 15 degrees to the left, 31 upright again; the first film stood still there. Also there, and not named by me the first time: after the shot at 53 the barrel comes in from about 39 to 30 degrees (54-56) and goes out again to 42 (57). The swings at 54-57, 79-81 and 119 are in panel 2 as well. So the rule that a target of two or three pictures no longer swings the cannon does not work everywhere yet. HIP CHANGES, each still in one picture. Panel 1 six: 16-17, 26-27, 86-87, 131-132, 146-147, 166-167. Panel 2 two: 41-42, 88-89. None happens while a bolt is leaving any more, the bolt no longer jumps to the other hip. But 131-132 (panel 1) and 41-42 (panel 2) come one single picture BEFORE the flash. Panel 2 at 41-42-43 is the hardest jolt in the film: upright at the right hip, then across her body at the left hip at about 55 degrees, then 41 degrees and fire. Panel 2 at 87-93 is better than panel 1: it comes in to upright first, changes, then goes out. Stand and run still switch in one picture at 38-39, 53-54, 78-79, 103-104, 128-129, 143-144.",
+ "covered": "The flash star covers the muzzle and sometimes the front hand at each shot; the pictures before show nothing missing. In panel 2 the bolt lies across her own hair at 14 and touches her ponytail at 34, 134 and 144.",
+ "strange": [
+  "Panel 2, 13-14: the barrel points up the road, the bolt leaves about 40 degrees to the left of it and crosses her own hair before it reaches the enemy.",
+  "Panel 2, 41-43: after standing calm for more than a second she throws the cannon to the other hip in one picture, too far, and fires in the next one. That is the least calm moment of both panels.",
+  "Panel 1, 28-31: with no shot and no change of hands the barrel tips left for two pictures and comes back."
+ ],
+ "faults": [
+  {
+   "pictures": "panel 2: 13, 33, 133, 143 (slightly also 3)",
+   "what": "The bolt leaves at a clear angle to the barrel, about 40 degrees at 13 and about 30 at 33, 133 and 143, and the barrel passes about 95 to 170 px beside the enemy. This is the known price of the calmer rule, far less than in the old crowd version, but it is still Stephen's complaint in these shots.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "panel 1: 16-17, 26-27, 86-87, 131-132, 146-147, 166-167",
+   "what": "Six changes of hands in one picture with no drawing in between. Known and planned, but it still makes the middle of the road look nervous.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "panel 2: 41-43",
+   "what": "Change of hands, swing too far and shot within three pictures. The change must come earlier, or the shot must wait.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "panel 1: 28-31 (new), 147-151; both panels: 79-81, 54-57, 119-120",
+   "what": "The barrel still swings out and back without a reason the player can see.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "both panels: 43 and 63, panel 1 also 13",
+   "what": "The barrel points about 50 to 75 px beside the enemy who is hit, unchanged since the first film.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "both panels: 38-39, 53-54, 78-79, 103-104, 128-129, 143-144",
+   "what": "Stand and run switch in one picture.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "both panels: 43-131",
+   "what": "Apart from 54, 68, 78, 87, 88 and 90-92 the two panels look the same here, including 9 of the 17 shots. The choice can only be seen at 0-42 and 132-150.",
+   "grade": "small"
+  },
+  {
+   "pictures": "both panels: 39-53, 79-103, 129-143",
+   "what": "The far forearm is hidden, the front glove seems to grow out of the near elbow. The drawings must show it.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "Both panels now really turn the cannon to the enemy she hits, nothing is hidden or moved away. LIVELY solves it best: 14 of 17 shots on him. CALMER solves it in 10 of 17 and accepts an angle when a single enemy stands on the far side. The bolt that jumped to the other hip is gone from both. Fair comparison: yes, as rough versions. LIVELY is what its name says. CALMER is calmer in the number of changes (2 against 6) and while she stands in the middle, but not at 41-43. Tell Stephen to look at the beginning and the last part, because in the middle, on and between the belts, the two are almost the same. Before he sees it I would repair 41-43 in panel 2 and the swing at 28-31 in panel 1, because both work against the name of their own version. Judged from single pictures, not from playback."
+ }
+}
