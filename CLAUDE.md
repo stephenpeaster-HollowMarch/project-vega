@@ -7,8 +7,9 @@ Read [AGENTS.md](AGENTS.md) first. This rule is repeated here so it is never mis
 **Questions to Stephen always use the pop-up with ready answers** (AskUserQuestion), one at a time, the recommended answer first, and the picture it is about sent for this question, never "the one from before". The picture or video goes out ALONE in its own step, small; then a line of text that it is there; then at least twenty seconds of other work; only then the pop-up, in a step of its own ("I do not see the picture? Why do we keep having this problem", December 31). Never put a question in the text of a message, not even at the end. He has had to repeat this many times.
 
 ## His playbook
-Stephen has a private document "Game development rules playbook" (January 1, written with the Claude on Hollow March): what it takes to make a game with him, the living world above all. Read it before designing
-anything new. When he corrects or adds a rule, change it there the same day. Never link or quote it in public (this repository, the Relay).
+Stephen's private website "Stephen's game playbook" says what it takes to make a game with him, the living world above all. Read it before designing anything new. It is kept by the Claude in the chat "Game development
+playbook" (his wish, January 1): when he says something new about how games are made with him, send it there by message, with his words and the date. Its posts for the Relay arrive here as messages that begin with
+"RELAY POST": post them unchanged when they are safe for the public, and answer with the number. Never link or quote the playbook in public (this repository, the Relay).
 
 ## The queue
 

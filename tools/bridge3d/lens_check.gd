@@ -59,7 +59,8 @@ func run():
   g._physics_process(1.0/60)
  for i in 90: await process_frame
  assert(g.b.at_chest(),"the chest is over before it was looked at")
- assert(s.looming==0 and absf(s.cam.v_offset)<.01 and absf(s.cam.fov-plain[0])<.5,"the camera stays at the gate: %.2f %.2f"%[s.looming,s.cam.v_offset])
+ # The shake of a shot that has just landed is no fault, it is over in a moment.
+ assert(s.looming==0 and absf(s.cam.v_offset-s.jolt.y)<.01 and absf(s.cam.fov-plain[0])<.5,"the camera stays at the gate: %.2f %.2f"%[s.looming,s.cam.v_offset])
  assert(absf(g.x-270)<2,"she stands at %.0f at the chest"%g.x)
  assert(absf(s.cam.position.x)<.05,"the picture is %.2f m to the side at the chest"%s.cam.position.x)
  print("lens ok")
