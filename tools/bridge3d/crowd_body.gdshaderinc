@@ -5,6 +5,8 @@ uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
 uniform vec4 clear_at = vec4(0.0); // what the player has to see through the soldiers in front of it: its middle in the world, and how far they have turned see-through, 0 to 1
 varying vec3 stands_in;
+// See-through soldiers do not add up (bridge.gd, one_layer): 0 everybody, 1 only the solid ones, 2 only the see-through ones, near to far, each spot once.
+uniform float layer;
 uniform float newest;
 uniform bool friendly;
 // A boss is down: half of them pump a fist, the others clap.
@@ -161,6 +163,7 @@ void vertex() {
  hue = cast;
  shown = friendly ? INSTANCE_CUSTOM.w : 1.0;
  stands_in = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+ if (friendly && layer > 0.5 && (layer > 1.5 ? shade > 0.5 : shade < 0.5 && shown < 0.97)) VERTEX = vec3(0.0); // the shadows all lie on the road, with the first
 }
 
 // 1 as he is, 0 where the line of sight through this spot of him meets the thing behind him: there he lets a little more through than the rest of him.
@@ -200,7 +203,7 @@ void fragment() {
   }
  }
  else c = texture(sheet, UV);
- float glass = mix(0.28, 1.0, unveiled(CAMERA_POSITION_WORLD));
+ float glass = mix(0.55, 1.0, unveiled(CAMERA_POSITION_WORLD));
  if (inked > 0.0) {
   vec2 o = vec2(2.2) / vec2(textureSize(sheet, 0));
   float inside = min(min(texture(sheet, UV + vec2(o.x, 0.0)).a, texture(sheet, UV - vec2(o.x, 0.0)).a), min(texture(sheet, UV + vec2(0.0, o.y)).a, texture(sheet, UV - vec2(0.0, o.y)).a));
@@ -213,6 +216,11 @@ void fragment() {
  c.rgb = lamplit(sunlit(c.rgb, n), lamp, hue, n);
  ALBEDO = mix(c.rgb * light, vec3(0.42, 0.63, 0.86), haze);
  ALPHA = c.a * shown * glass;
+#ifdef ONE_LAYER
+ // Whoever is nearer has this spot for himself. A solid one only keeps it free, he is painted already.
+ if (c.a < 0.35) discard;
+ if (shown > 0.97) ALPHA = 0.0;
+#endif
  }
 }
 #endif

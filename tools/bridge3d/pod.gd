@@ -103,9 +103,12 @@ func sync(b,stage,hand:Vector3):
  var jumps:bool=not c.lying and leap<1
  var fades:bool=not c.lying and not jumps and gone>=0 and gone<1
  for node in parts: node.visible=b.drops and b.result=="" and (lies or jumps or fades)
+ # It comes through the world all the way, no picture over the game that drops behind the soldiers in its last moment (a reviewer, January 1).
+ var falls:bool=among==4 and b.drops and b.result=="" and c.lying and rest<0
+ if falls: parts[0].show()
  var comes:bool=among>0 and b.drops and b.result=="" and c.lying and rest<0 and rest>-NEARS # still in the air, its shadow runs ahead of it
  parts[3].visible=(parts[3].visible or comes) and among>0
- parts[0].material_override=solid if among in [1,3,4] and lies else over
+ parts[0].material_override=solid if among in [1,3] and lies or among==4 else over
  clears=Vector4(stage.actor_world(c.at.x,c.at.y).x,high(),stage.actor_world(c.at.x,c.at.y).z,smoothstep(-.12,.01,rest)) if among==4 and b.drops and c.lying and rest>-.30 else Vector4(clears.x,clears.y,clears.z,maxf(0,clears.w-.34))
  turned=smoothstep(-.30,-.02,rest) if among==4 and b.drops and c.lying else maxf(0,turned-.34)
  if stage.support: stage.support.set_shader_parameter("clear_at",clears)
@@ -128,6 +131,13 @@ func sync(b,stage,hand:Vector3):
   var near:=1+rest/NEARS
   cast(stage.actor_world(c.at.x,c.at.y),high()+6.0*-rest,1.0,near*near,c,2.2*(c.FLY+rest))
  if not parts[0].visible: return
+ var lens:=Basis(Vector3.RIGHT,-.2443461)
+ if falls:
+  solid.set_shader_parameter("kind",float(c.kind))
+  solid.set_shader_parameter("turn",2.2*(now-c.dropped_at))
+  solid.set_shader_parameter("shown",1.0)
+  parts[0].transform=Transform3D(lens.scaled(Vector3.ONE*WIDE),flight(stage,c,1+rest/c.FLY))
+  return
  var spot:Vector3=stage.actor_world(c.at.x,c.at.y)
  # It blinks before it goes.
  var shown:float=1.0 if not lies or c.fading(now)>=1 or c.blink(now)%2==0 else .16
@@ -137,6 +147,8 @@ func sync(b,stage,hand:Vector3):
  if among>0 and lies: at.y-=.55*sin(rest*13.0)*exp(-rest*6.0)
  if jumps:
   at=at.lerp(hand,leap*leap)+Vector3.UP*1.3*sin(leap*PI)
+  # Into her hands, and those are before her, away from us: it goes past her side and behind her back.
+  if among==4: at.z=lerpf(spot.z,hand.z-.9,smoothstep(0,.45,leap))
   size=1-.4*leap
  elif fades:
   size=(1-gone)*(1-gone)
@@ -152,11 +164,16 @@ func sync(b,stage,hand:Vector3):
   paint.set_shader_parameter("shown",shown*(1-leap if jumps and i>=2 else 1.0)*(.58 if among==2 and i==0 and lies else 1.0)*(smoothstep(0,.22,rest) if among>0 and lies and i==1 else lerpf(.55,1,smoothstep(0,.22,rest)) if among>0 and lies and i==2 else 1.0))
   paint.set_shader_parameter("blob",0.0 if among>0 else 1.0)
   paint.set_shader_parameter("land",maxf(0,1-rest/.3) if lies else 0.0)
- var lens:=Basis(Vector3.RIGHT,-.2443461)
  parts[0].transform=Transform3D(lens.scaled(Vector3.ONE*WIDE*size),at)
  parts[1].transform=Transform3D(lens.scaled(Vector3.ONE*WIDE*1.9*size),at-Vector3.BACK*.12)
  parts[2].transform=Transform3D(Basis.IDENTITY.scaled(Vector3(WIDE*2.1,1,WIDE*2.1)),spot+Vector3.UP*.045)
  cast(spot,at.y-spot.y,size,-1.0,c,0.0,at)
+
+# Thrown out of the falling robot in a high bow, to the place where it will stand. `part` from 0 to 1.
+func flight(stage,c,part:float)->Vector3:
+ var t:=clampf(part,0,1)
+ var go:=t*t*.55+t*.45
+ return stage.foe_world(c.from.x,c.from.y).lerp(stage.actor_world(c.at.x,c.at.y),go)+Vector3.UP*(lerpf(3.0,high(),go)+5.2*4*t*(1-t)*.6)
 
 # The sun lays its own drawing along the road, further away the higher it floats.
 func cast(spot:Vector3,high:float,size:float,strong:float,c,turn:float,at:=Vector3.INF):

@@ -1,0 +1,20 @@
+{
+ "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/hold/run-pose-02b.jpg": {
+  "vega-shoulder-run": {
+   "grade": "same",
+   "seen": "Same hold and same camera side as the first view of the approved picture, seen from behind and her right. RIGHT HAND: on the pistol grip, palm on its right side, glove going round its front, grip not empty; elbow low, forearm almost upright and fully seen. Thumb and curled fingers cannot be told apart or are hidden. LEFT HAND: gloved palm under the barrel where the thick drum begins, touching it, bare fingertips coming up on the right side; thumb hidden behind the barrel; left forearm seen. WEIGHT: the lower end of the stock meets the right shoulder just above the sleeve stripes, no green gap; head directly beside the cannon. It points where she runs, a little up. Both arms and both legs are there, no joint bent in an impossible way. COMPARED WITH run-pose-02: the promised change of the index finger can hardly be seen. Still only a short pale tip shows, at the rear lower corner of the trigger guard; it lies in front of the metal there, but a whole straight finger along the outside of the guard is NOT to be seen. The elbow moved only a few pixels, and the right wrist still looks bent by roughly 45 degrees, not slightly. NEW FAULT: a pale, skin-coloured pointed patch now lies on the right face of the grip, just above the glove (about x 627, y 371). It was not there before and is not in the approved picture; probably a finger or the thumb pushing through the metal. An artist can copy it as a thumb on the wrong side, an extra finger or a hole in the glove. COULD ALSO BE COPIED WRONGLY: the right hand as a smooth mitten without separate fingers; the left sleeve almost hidden behind the right hand, so that its dark cuff sticks out below like a spike and the left forearm seems to grow out of the right hand; the left fingertips as a ragged clump instead of four fingers; the small bright patch under the front lower corner of the stock, which can be misread as a gap; the front boot with its toe lifted and turned out. All grey, no glowing windows, no headset or earring seen: pose only."
+  }
+ },
+ "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg": {
+  "vega-shoulder-run": {
+   "grade": "none",
+   "seen": "Nobody holds the cannon: three standing figures with empty open hands and a portrait, the cannon lies alone at the lower right. Could be copied wrongly: the empty grip and open trigger guard of the free cannon, the hanging arms with spread fingers, the level cannon (the plan points a little up). Headset on her LEFT ear."
+  }
+ },
+ "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/looks-from-behind.jpg": {
+  "vega-shoulder-run": {
+   "grade": "none",
+   "seen": "Nobody holds anything. Part of the standing pose from straight behind, head to shorts; both arms, both hands, the right shoulder and the cannon are covered by flat grey areas. RIGHT HAND, LEFT HAND: not seen. WEIGHT: not seen. REST OF THE OLD HOLD: beside the headset a short black slanting line with a thin light edge is left (about x 525 to 548, y 288 to 311), the upper edge of the old cannon; and a few dark specks along the edge of the grey at the right of the collar (about x 450, y 440 to 490), from the old stock. Too small to show a hold, but the line can be copied as a strap, a cable or a microphone arm; covering both would remove it. COULD BE COPIED WRONGLY: the grey areas themselves, as a block or wall beside her, or as missing arms and a straight cut shoulder; the slanting left edge of the right grey area faintly repeats the old direction of the cannon. The body stands upright and still and is seen from straight behind, not leaning forward and not from her right as in the run; the braid hangs straight down. The headset is on her RIGHT ear, on the sheet it is on the left. A tiny dark speck in the hair (about x 258, y 228) is a flaw. Good for hair, braid, jacket back, shorts, pouches and line."
+  }
+ }
+}

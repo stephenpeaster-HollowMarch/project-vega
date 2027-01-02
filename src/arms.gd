@@ -51,12 +51,16 @@ func road(canvas,b,scene,c,now:float):
   # Thrown out of the falling robot, over the heads of the crowd.
   var t:float=age/c.FLY
   var start:Vector2=scene.enemy_screen(c.from.x,c.from.y)
+  var world:bool=scene.pod!=null and scene.pod.among==4
   var at:Vector2=start.lerp(ground-Vector2(0,44),t*t*.55+t*.45)-Vector2(0,210*4*t*(1-t)*.6)
   for i in 7:
    var u:float=maxf(0,t-i*.03)
+   if world:
+    canvas.reactions.glow(canvas,scene.on_glass(scene.pod.flight(scene,c,u)),Vector2.ONE*(58-6*i)*(.5+.5*u),Color(tint,.40*(1-i/7.0)*(1-smoothstep(.72,1.0,t))))
+    continue
    var back:Vector2=start.lerp(ground-Vector2(0,44),u*u*.55+u*.45)-Vector2(0,210*4*u*(1-u)*.6)
    canvas.reactions.glow(canvas,back,Vector2.ONE*(58-6*i)*(.5+.5*u),Color(tint,.55*(1-i/7.0)))
-  capsule(canvas,at,lerpf(26,86,t),c.kind,age*2.2)
+  if not scene.pod or scene.pod.among!=4: capsule(canvas,at,lerpf(26,86,t),c.kind,age*2.2) # else it flies through the world itself (stage/pod.gd)
   if not scene.pod or scene.pod.among==0: ring(canvas,ground,46*t,Color(tint,.7*t),2.4) # else it lies on the road, under their feet (stage/pod.gd)
  # Once it has landed it is a thing on the road (stage/pod.gd).
 

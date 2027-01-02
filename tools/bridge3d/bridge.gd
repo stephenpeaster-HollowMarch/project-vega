@@ -1812,7 +1812,50 @@ func sync_allies(b:Battle,formation,t:float):
   base+=16
  buffers[1]=packed
  allies.buffer=packed
+ if pod.among==4: one_layer(packed)
  heavies.sync(b,self,t)
+
+# SEE-THROUGH ONCE, NOT THREE TIMES. Whoever is see-through (in front of her, in front of a weapon canister) is taken out of the painting and painted after
+# it, the nearest first, and every spot only once. Solid ones beside them keep their spots. Nothing is done while nobody is see-through.
+const LAYER_SHARED:=["sheet","party","friendly","clock","recoil","glee","glee_end","lead","surge","clear_at","newest"]
+var clear_ones:MultiMeshInstance3D
+var clear_ink:ShaderMaterial
+func one_layer(packed:PackedFloat32Array):
+ var low:=INF
+ var wide:=-INF
+ for i in range(15,packed.size(),16):
+  if packed[i]<.97 and packed[i]>.03:
+   low=minf(low,packed[i-12])
+   wide=maxf(wide,packed[i-12])
+ support.set_shader_parameter("layer",1.0 if low<INF else 0.0)
+ if not clear_ones:
+  if low==INF: return
+  clear_ones=MultiMeshInstance3D.new()
+  clear_ones.multimesh=MultiMesh.new()
+  clear_ones.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+  clear_ones.multimesh.use_custom_data=true
+  clear_ones.multimesh.mesh=allies.mesh
+  clear_ones.multimesh.instance_count=allies.instance_count
+  clear_ink=ShaderMaterial.new()
+  clear_ink.shader=preload("res://stage/crowd_layer.gdshader")
+  clear_ink.render_priority=2
+  clear_ink.set_shader_parameter("layer",2.0)
+  clear_ones.material_override=clear_ink
+  clear_ones.sorting_offset=1000 # after the solid ones
+  clear_ones.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  clear_ones.custom_aabb=AABB(Vector3(-60,-5,-300),Vector3(120,60,400))
+  add_child(clear_ones)
+ clear_ones.visible=low<INF
+ if low==INF: return
+ var near:=PackedFloat32Array()
+ for i in range(packed.size()-16,-1,-16):
+  if packed[i+15]>.03 and packed[i]!=0 and packed[i+3]>low-ALLY_CELL*.75 and packed[i+3]<wide+ALLY_CELL*.75: near.append_array(packed.slice(i,i+16))
+ clear_ones.multimesh.visible_instance_count=near.size()/16
+ near.resize(packed.size())
+ clear_ones.multimesh.buffer=near
+ for what in LAYER_SHARED:
+  var value:Variant=support.get_shader_parameter(what)
+  if value!=null: clear_ink.set_shader_parameter(what,value)
 
 # INTERLOCKED, NEVER PASTED ON (Stephen, December 30). The raiders are painted far
 # to near and leave no depth behind. While there is fire or a blast on the road
@@ -2858,7 +2901,7 @@ func sync(b:Battle,x:float,formation):
   for layer in [power.behind,power.before,power.floor_marks]: layer.visible_instance_count=0
  lamps.sync(b,self,her_muzzle(b))
  brass.tick(b.time)
- siege.light_up([march,support,film.paint,nyx_film.paint,goods_paint,barrier.paint]+barrier.steel+([thresher.paint] if thresher else [])+coins.inks()+brass.inks+troops.inks+hornets.inks()+(sword.inks() if sword else []))
+ siege.light_up([march,support]+([clear_ink] if clear_ink else [])+[film.paint,nyx_film.paint,goods_paint,barrier.paint]+barrier.steel+([thresher.paint] if thresher else [])+coins.inks()+brass.inks+troops.inks+hornets.inks()+(sword.inks() if sword else []))
  brace_squad(b,t)
  var hole:=world(270,b.WELL_ROW)
  march.set_shader_parameter("well",Vector4(hole.x,5.2,hole.z,preload("res://src/well.gd").opening(b)))
