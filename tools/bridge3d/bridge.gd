@@ -1736,6 +1736,8 @@ func sync_allies(b:Battle,formation,t:float):
  var count:=mini(b.recruits,ALLIES_SHOWN)
  allies.visible_instance_count=count
  if count==0:
+  if clear_ones: clear_ones.hide()
+  support.set_shader_parameter("layer",0.0)
   heavies.sync(b,self,t) # nobody left: their beams go too, they stood on the empty bridge after Continue (Stephen, 181)
   return
  # Nobody steps into a gap while a blow goes through it: he would stand in the blade unharmed.
@@ -1813,7 +1815,7 @@ func sync_allies(b:Battle,formation,t:float):
   base+=16
  buffers[1]=packed
  allies.buffer=packed
- if pod.among==4: one_layer(packed)
+ if pod.among==4: one_layer(packed,count*16)
  heavies.sync(b,self,t)
 
 # SEE-THROUGH ONCE, NOT THREE TIMES. Whoever is see-through (in front of her, in front of a weapon canister) is taken out of the painting and painted after
@@ -1821,10 +1823,11 @@ func sync_allies(b:Battle,formation,t:float):
 const LAYER_SHARED:=["sheet","party","friendly","clock","recoil","glee","glee_end","lead","surge","clear_at","newest"]
 var clear_ones:MultiMeshInstance3D
 var clear_ink:ShaderMaterial
-func one_layer(packed:PackedFloat32Array):
+# Only the living: behind "full" the list still holds the last values of those who fell, and they stood on the road as glass ghosts (Codex, January 2).
+func one_layer(packed:PackedFloat32Array,full:int):
  var low:=INF
  var wide:=-INF
- for i in range(15,packed.size(),16):
+ for i in range(15,full,16):
   if packed[i]<.97 and packed[i]>.03:
    low=minf(low,packed[i-12])
    wide=maxf(wide,packed[i-12])
@@ -1849,7 +1852,7 @@ func one_layer(packed:PackedFloat32Array):
  clear_ones.visible=low<INF
  if low==INF: return
  var near:=PackedFloat32Array()
- for i in range(packed.size()-16,-1,-16):
+ for i in range(full-16,-1,-16):
   if packed[i+15]>.03 and packed[i]!=0 and packed[i+3]>low-ALLY_CELL*.75 and packed[i+3]<wide+ALLY_CELL*.75: near.append_array(packed.slice(i,i+16))
  clear_ones.multimesh.visible_instance_count=near.size()/16
  near.resize(packed.size())
