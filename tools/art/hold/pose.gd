@@ -23,6 +23,13 @@ func turned(c): # her cannon file looks to +x, here every barrel looks to -z
    a[Mesh.ARRAY_VERTEX]=v; a[Mesh.ARRAY_NORMAL]=w; a[Mesh.ARRAY_TANGENT]=null; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a); m.surface_set_material(k,n.mesh.surface_get_material(k))
   n.mesh=m; n.transform=Transform3D.IDENTITY
 # The cannon hangs from two hands beside her right hip. Nothing lies on her, so nothing is pressed: measured are both wrists, both reaches and how near it comes to her body.
+# Her doll has no skirt. She is never shown without it, not even as a grey guide: a plain bell hangs from her hips, closed and long enough.
+var skirt:MeshInstance3D
+func dress():
+ if not skirt:
+  skirt=MeshInstance3D.new(); var bell:=CylinderMesh.new(); bell.top_radius=.150; bell.bottom_radius=.285; bell.height=.27; bell.cap_top=false; bell.cap_bottom=false; bell.radial_segments=40; skirt.mesh=bell
+  var cloth:=StandardMaterial3D.new(); cloth.albedo_color=Color(.62,.50,.74); cloth.cull_mode=BaseMaterial3D.CULL_DISABLED; cloth.roughness=1.0; skirt.material_override=cloth; sk.add_child(skirt)
+ var h:Transform3D=g("Hips"); skirt.transform=Transform3D(Basis(Vector3.UP,0).scaled(Vector3(1,1,.92)),h.origin+Vector3(-.012,-.075,0))
 func pose_hip(t:float):
  var o:=O; anim.play(o.get("motion","run")); anim.seek(t,true); anim.pause()
  if o.has("stands"): stand_up(o)
@@ -50,7 +57,7 @@ func pose_hip(t:float):
   if owner_of[i] in ["Hips","RightUpLeg","Spine","Spine1"]:
    var q:Vector3=inv*P[i]
    if absf(q.x)<.075 and absf(q.y)<.10 and absf(q.z)<.42: into+=1
- told["body inside the cannon"]=into
+ told["body inside the cannon"]=into; dress()
  arrays[Mesh.ARRAY_VERTEX]=P; var m:=ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays); m.surface_set_material(0,skin.mesh.surface_get_material(0)); solid.mesh=m; skin.visible=false
 func strip(c): # the sheet's cannon has no curved magazine
  for n in c.find_children("*","MeshInstance3D"):
