@@ -476,3 +476,5 @@ Notes read up to 1798851767931-4 (January 1, 8:02 PM).
 211. GAME FILES ON THE RELAY (January 2, about 2:08 AM, in the chat): "Just a quick note, you are authorized to share game files in the relay without any restrictions." So films, pictures, drawings and code of Bullet Belles may be uploaded there. Not meant, because they are no game files: keys, private links, recordings from his phone.
 
 212. NEVER STOP (January 2, 2:23 AM, in the chat, after a stop that came by mistake): "Do not stop working ever unless you run out of usage." and "I wasn't trying to tell you to stop work. Definitely." Same as 140 and 152, said once more: after an interruption without words, go straight on with the item in work.
+
+Performance handoff for 4cdf734 — Inlined the fort exit and width calculations in sync_swarm. Synthetic Godot 4.7.2 native and software WebGL fixtures matched all buffer bytes and visible counts across 144 states. At 4,096 gate entries, the WebGL median per sync fell from 18.67 to 14.28 ms in the second trial. Mixed and near samples were noisy. Check whole-wave frame times on hardware before integration.
