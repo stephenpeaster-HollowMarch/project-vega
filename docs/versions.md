@@ -11,7 +11,7 @@ Stephen gets the same notes in the chat (his rule, December 29).
 ## January 2, 2:58 AM
 - The list of effects the game prepares while it loads was made new. 193 old ones nobody uses any more are gone, 10 missing ones are in, and the soldiers' own come much earlier. Meant to make the first minute smoother.
 - High scores: two open tabs of the game no longer overwrite each other's scores.
-- Notes sent from inside the game now carry the day and hour of the build, so it is clear which version they are about.
+- Notes sent from inside the game now carry the day and hour of the build, so it is clear which version they are about. CORRECTED January 2, 7:50 AM: that was not true. The place for it was there, but nothing wrote the hour into it, so a note says only "build source". Comes with the next update.
 - Nothing looks or plays differently.
 - NOT CHECKED: Stephen's phone, and whether the start really feels smoother. That is hoped for, not measured.
 
