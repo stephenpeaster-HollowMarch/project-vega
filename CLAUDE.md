@@ -6,6 +6,10 @@ Read [AGENTS.md](AGENTS.md) first. This rule is repeated here so it is never mis
 
 **Questions to Stephen always use the pop-up with ready answers** (AskUserQuestion), one at a time, the recommended answer first, and the picture it is about sent for this question, never "the one from before". The picture or video goes out ALONE in its own step, small; then a line of text that it is there; then at least twenty seconds of other work; only then the pop-up, in a step of its own ("I do not see the picture? Why do we keep having this problem", December 31). Never put a question in the text of a message, not even at the end. He has had to repeat this many times.
 
+## His playbook
+Stephen has a private document "Game development rules playbook" (January 1, written with the Claude on Hollow March): what it takes to make a game with him, the living world above all. Read it before designing
+anything new. When he corrects or adds a rule, change it there the same day. Never link or quote it in public (this repository, the Relay).
+
 ## The queue
 
 **The order of work stands in [the list of ten](docs/priorities.md). There is always one list of ten, and number 10 is ALWAYS "determine the next ten things to improve or make" (Stephen's permanent rule, December 31). Check and update it after every item and with every comment from Stephen (his rule, December 31). Every idea and possible improvement, from anybody, goes into [the ideas journal](docs/ideas.md) at once; nothing in it is built until Stephen takes it off that list. Never idle while it has an open line.** Everything Stephen asks for is kept in [the queue](docs/queue.md), so nothing is lost when a conversation is compressed. New requests go to the end. Finish the item in work, then look there for the next one. Only "front of the line" from Stephen jumps ahead. Update the file in the same commit as the work. Codex may read it to plan ahead, and takes only the speed, memory and size work it is given.
