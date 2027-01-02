@@ -23,21 +23,21 @@ How it is kept
 
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
-## ORDER OF WORK, January 2, 2:27 AM (told to Stephen in the chat at his question; details in the lists below)
-1. [~] NYX AIMS AT THE ENEMIES (209, 207, his words January 2, 2:40 AM: "It never looks like it's aimed at the actual enemies"). Her look and stance stay. Two rough moving 3D stand-ins on the real bridge beside today's: 1 she turns to each enemy (measured: all 17 shots within 13 degrees), 2 she stays calmly on the crowd. The fixed, slanted one was dropped: on the right belt it points past everybody. At the fresh reviewer since 3:10 AM, then to Stephen. His pick, then the drawings.
-2. [ ] Vega: small corrections only, today's pose and look stay (208: the new pose was "a little stiff"). After Nyx.
+## ORDER OF WORK, January 2, 5:50 AM (list of 2:27 AM, brought up to date during the night)
+1. [?] NYX AIMS AT THE ENEMIES (209, 207). READY FOR HIM: $S/kn/nyx_aim.mp4, stamped. One target for cannon and bolt, chosen once for every shot, lift over her head with key pictures. 12 films, 12 fresh reviews. Pop-up in the morning: make the drawings like this (recommended) / keep today's / Something is off. To tell him: rough stand-in, hair and cloth come with the drawings; about 70 to 130 drawings, $5 to $9.
+2. [?] VEGA, small correction (208): film of the stand-in ready, $S/kn/vega_raise.mp4: TODAY / A a little / B more. Recommended A. Then ONE drawing beside today's (order form art/checks/tickets/vega-run-raise-04.json is written and waits).
 3. [x] Glass ghosts and the see-through soldiers live (198).
-4. [~] Smoother start and no stutter: the new shader list is LIVE since 2:58 AM (effect not measured, Codex compares cold starts); Codex's faster swarm loop passed the full run and its own test, goes live with the next update; then no frame over 33 ms in special moves (100, 101, 103).
-5. [ ] The flamethrower stops at the thing it hits (197). Built, switched off; no longer waits for a new run, it has to fit the cannon as it is.
-6. [ ] Special soldiers run in like everybody else, they do not just stand there (146).
+4. [~] Smoother: new shader list and the swarm loop are live. Codex's pickup mask (1345b) passed the full run, goes live with the next update. Skipped with numbers: caches for light_up and holograms, preloading of sounds on the select screen and beside the game. Open: od_start in a loading moment (Codex 1423).
+5. [?] THE FIRE HITS WHAT IT HITS (197): film ready, $S/kn/fire_hits.mp4, switched off in the live game (jet.gd flows=false) until his yes. Test flame.gd asks what one can see.
+6. [ ] Special soldiers run in like everybody else, they do not just stand there (146). NEXT IN WORK.
 7. [~] Reference sheets: 12 of 20 cleared; boss 1's third version goes to him first (117, 130).
 8. [ ] One living world, effects still left: drone beams, sword blade, power gates, black hole, shield, pickup sparkle (78, 81).
-GROK (213), runs beside the ten: first ten assignments on the Relay since 3:21 AM (1317, docs/grok.md); answers are checked, then the next ten.
-9. [?] How the game teaches new players: side lanes and back, tap (206). HIS DECISION, pop-up.
+GROK (213), runs beside the ten: first ten assignments on the Relay since 3:21 AM (1317, docs/grok.md); 1 to 6 answered, 7 to 9 open; then the next ten.
+9. [?] How the game teaches new players: side lanes and back, tap (206). HIS DECISION, pop-up. And: may a boss be quicker on hard (docs/ideas.md, warning times measured)?
 10. [ ] Determine the next ten.
 
 ## The ten (list 1, written December 31, 2:17 PM)
-RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1428.
+RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1443.
 LIVE January 2, 1:33 AM: see-through soldiers (198). Corrected 2:04 AM: glass ghosts when the squad got smaller (found by Codex).
 SECOND MAKER: Argus (Gemini) found the planted block and the stray finger tips without help (Relay 1212, January 2, 2:28 AM), the paid vision model did not. Every new heroine drawing goes to Argus by rl.py upload before Stephen sees it. From Argus: the stock should press a little into the jacket.
 NYX, HOLD AT THE HIP, kept for her turn (207, 209): pose.gd WHO=nyx, twist .9, out .3, back -2.0, over_bar 1.2, hy -.06, hx .14, hz .19, rise .08, lean -.06, view PI/2; left hand .019 short of the bar, wrists 63 and 73 degrees. Her skirt goes on the doll before any guide is made.
