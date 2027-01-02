@@ -1,0 +1,101 @@
+{
+ "scene": "the battle in the game: Vega runs",
+ "purpose": "drawing for the game",
+ "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this\": one finished drawing of the approved hold",
+ "method": "the figure fills the picture, both hands redrawn with a close-up of her gloves from the sheet",
+ "tries": 0,
+ "set_name": "vega-run-hold",
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/draft02i-close.jpg",
+   "take": "everything except the fingers of both hands",
+   "ignore": "the flat pink index finger and the pointed fingers of the left hand"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "her skin colour, her gloves, her clothes",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/gloves-from-sheet.jpg",
+   "take": "how her fingers and fingerless gloves look: brown fingers with nails, black glove, gold plate",
+   "ignore": "the pose of the hands, they are empty here"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/looks-from-behind.jpg",
+   "crop_of": "art/characters/vega/stance/neutral.jpg",
+   "take": "how her clothes look from behind",
+   "ignore": "the grey areas, they are covered on purpose; the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "acted_out": "vega-shoulder-run",
+   "carried_by": "her right shoulder, the left hand carries the front",
+   "touches": "stock on the shoulder, right hand round the grip, left palm under the barrel",
+   "points": "to the right and a little up",
+   "in_front": "her right hand at the grip, the fingers of her left hand",
+   "behind": "her head and hair at the back, nothing at the front"
+  }
+ ],
+ "look": [
+  {
+   "what": "stock and shoulder",
+   "picture": [
+    0.413,
+    0.075,
+    0.678,
+    0.325
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.48,
+    0.25,
+    0.66,
+    0.42
+   ]
+  },
+  {
+   "what": "right hand at the grip",
+   "picture": [
+    0.531,
+    0.119,
+    0.737,
+    0.325
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.56,
+    0.28,
+    0.7,
+    0.42
+   ]
+  },
+  {
+   "what": "left hand under the barrel",
+   "picture": [
+    0.619,
+    0.089,
+    0.943,
+    0.325
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.62,
+    0.26,
+    0.84,
+    0.42
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "The FIRST picture is a finished drawing of a woman who runs with a cannon on her shoulder. Redraw it exactly and change ONLY THE FINGERS OF HER TWO HANDS. Everything else stays exactly as it is, line by line and colour by colour: pose, arms, gloves, cannon, grip, head, hair, braid, jacket, belt, pouches, legs, boots, place, size and green background. 1. HER RIGHT HAND, the one at the grip: the index finger is now a flat pink bar. Draw it as a real finger like the fingers in the THIRD picture: warm brown skin, the same colour as her wrist beside it, round and slender with a soft shadow on its lower side, one bent line at the joint, a round fingertip with a small nail, a clean dark ink outline all the way round. It comes out of the short black sleeve of the fingerless glove and lies straight along the outside of the trigger guard, pointing to the right. It does not touch the trigger. The other fingers stay closed round the grip. 2. HER LEFT HAND, the one under the barrel: the same four fingers in the same place, but with round fingertips and small nails, warm brown skin, each finger out of the short black sleeve of the fingerless glove. Exactly four fingers, the thumb stays hidden. Exactly two arms and two hands. Crisp dark ink outlines and flat steps of cel shading as in the FIRST picture. Nothing grey, no writing, flat solid pure green background."
+}

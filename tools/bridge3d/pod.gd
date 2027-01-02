@@ -144,7 +144,8 @@ func sync(b,stage,hand:Vector3):
  var size:=1.0
  var at:Vector3=spot+Vector3.UP*(high()+(.03 if among==4 else .09)*sin(now*2.6))
  # It sinks in a little as it arrives and springs back.
- if among>0 and lies: at.y-=.55*sin(rest*13.0)*exp(-rest*6.0)
+ if among==4 and lies: at.y+=.30*absf(sin(rest*10.0))*exp(-rest*7.5) # it stands on the road, so it cannot sink in: it hops once and lies still
+ elif among>0 and lies: at.y-=.55*sin(rest*13.0)*exp(-rest*6.0)
  if jumps:
   at=at.lerp(hand,leap*leap)+Vector3.UP*1.3*sin(leap*PI)
   # Into her hands, and those are before her, away from us: it goes past her side and behind her back.

@@ -7,6 +7,9 @@ uniform vec4 clear_at = vec4(0.0); // what the player has to see through the sol
 varying vec3 stands_in;
 // See-through soldiers do not add up (bridge.gd, one_layer): 0 everybody, 1 only the solid ones, 2 only the see-through ones, near to far, each spot once.
 uniform float layer;
+// How much of a soldier is painted with the solid ones. He who is nearly solid again shows through those before him like every solid one; with a hard step between
+// the two the nearest see-through man rubbed out his comrade's arm for an eighth of a second (a reviewer, January 2).
+float with_solid(float how) { return smoothstep(0.46, 0.92, how); }
 uniform float newest;
 uniform bool friendly;
 // A boss is down: half of them pump a fist, the others clap.
@@ -163,7 +166,7 @@ void vertex() {
  hue = cast;
  shown = friendly ? INSTANCE_CUSTOM.w : 1.0;
  stands_in = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
- if (friendly && layer > 0.5 && (layer > 1.5 ? shade > 0.5 : shade < 0.5 && shown < 0.97)) VERTEX = vec3(0.0); // the shadows all lie on the road, with the first
+ if (friendly && layer > 0.5 && (layer > 1.5 ? shade > 0.5 : shade < 0.5 && with_solid(shown) < 0.01)) VERTEX = vec3(0.0); // the shadows all lie on the road, with the first
 }
 
 // 1 as he is, 0 where the line of sight through this spot of him meets the thing behind him: there he lets a little more through than the rest of him.
@@ -215,10 +218,16 @@ void fragment() {
  vec2 n = clamp(across * vec2(2.3, 0.8), -1.0, 1.0);
  c.rgb = lamplit(sunlit(c.rgb, n), lamp, hue, n);
  ALBEDO = mix(c.rgb * light, vec3(0.42, 0.63, 0.86), haze);
- ALPHA = c.a * shown * glass;
+ float own = shown * glass;
+ if (layer > 0.5) {
+  // First his share among the solid ones, then here the rest: both together are exactly as clear as he is.
+  float first = own * with_solid(shown);
+  own = layer > 1.5 ? (own - first) / max(1.0 - first, 0.001) : first;
+ }
+ ALPHA = c.a * own;
 #ifdef ONE_LAYER
  // Whoever is nearer has this spot for himself. A solid one only keeps it free, he is painted already.
- if (c.a < 0.35) discard;
+ if (c.a < 0.5) discard;
  if (shown > 0.97) ALPHA = 0.0;
 #endif
  }

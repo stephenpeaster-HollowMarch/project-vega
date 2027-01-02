@@ -1,0 +1,77 @@
+{
+ "pictures": 145,
+ "holds": {
+  "grade": "fatal",
+  "seen": "SOLDIERS, caused by this change: 115 to 118 the rearmost SOLID soldier right of the heroine loses his left arm. 115 and 116: it ends at the elbow, forearm and hand are gone. 117: only the shoulder plate and one loose blue scrap beside the muzzle flash are left. 118: only the rim of the shoulder and a thin blue sliver. On the TODAY side the same forearm is there in all four pictures, in 118 clearly with its hand, and from 119 it is back in NEW too. 112 to 114 the solid soldiers in the second and third row have shoulder and upper arm sawn through by rifle-shaped strips. SEE-THROUGH soldiers 30 to 111: the rifles can now be followed, four barrels one behind the other, three with their light blue sight, the fourth as a dark tint over the solid man beside it. No hand can be seen on them, but that is so in 0 to 23 and on the TODAY side as well (old drawing). 112 to 122 they run, rifles upright at their side, at the left one forearm with a hand hangs down, its shoulder is very faint. From 125 everybody is complete. HEROINE (old art, not graded): 0 to 109 and 118 to 144 gun on the right shoulder, right arm bent at the gun, of the left arm only the sleeve. 110 to 116 running, one arm with a hand under the barrel, the other arm not visible. CANISTER: nobody touches it. 112 it is beside her right leg, 113 to 116 behind her hips, no hand reaches for it (no hand on the TODAY side either)."
+ },
+ "limbs": "HEROINE: 1 head, 2 legs, 2 boots in 0 to 111 and 113 to 144. 112: one boot, the other leg is behind the canister (same on TODAY). SEE-THROUGH column 30 to 111: heads 1 and 2 (rear) clear, head 3 only as a greenish dome with its ear fin directly above the canister, head 4 (front man) only as a faint curve at the right edge of the canister. Four backs can be told apart, legs and boots of the front man and two or three boots of the men behind him are clear and no longer lie through each other. SOLID soldiers: complete in 0 to 111 and 119 to 144. 112 to 114 pieces missing out of shoulders and upper arms, 115 to 118 one left forearm with hand missing. Rifles of the solid ones complete.",
+ "edges": "WORST: 112 to 118, strips in the exact shape of rifles are cut out of fully blue, solid soldiers and show bare road (even the dark road line runs through them): four in 112, three in 113 and 114, two to three in 115 to 118. Hard sawtooth edges. Cause as it looks: the rifle of a see-through man erases every slightly faded man behind him, instead of letting him show through. In 119 to 122, and for the front rifle in 30 to 111, the man behind shows through correctly as a darker tint. SAME FAULT, quieter, 30 to 111: two barrels are cut out of the half-faded man at the back right, his left shoulder hangs beside him as a loose ball (46, 78, 100). 29 to 111: a small blue-green scrap with hard edges, a piece of leg of a solid man, stands alone between two barrels right of the canister. 24 to 125: fine white dotted seams along the outlines where one soldier overlaps the next, not there in 0 to 23 and not on TODAY in 24. 32 to 36: the canister's lower end is cut off in a straight line. 38 to 111: its outline is complete all the way round, bottom cap included.",
+ "motion": "2: the canister appears in one picture, small, far away among the red enemies (on TODAY also far away), not out of the sky. 2 to 13 it almost hovers there, from 14 on it flies towards us faster and faster and grows evenly, no jump (the sheets cut off this part, I looked at 0 to 25 in the full pictures). 24 to 31: soldiers fade softly. 29 to 32: NO more pop, in 30 the rear man already tints its lower half, in 31 it is between them. Good. 32 to 36: it sinks a little into the road and comes up again, around 40 to 44 it is 3 to 5 pixels higher, like a small bounce, then it rests and turns on the spot. 109 to 111: calm. 111 to 112: all soldiers change from aiming to running in one picture (on TODAY too), and in the same picture the rifle holes appear. 112 to 113: the canister changes in one picture from in front of her right leg to behind her hips on the left, no picture in between. 113 to 116: it rises behind her and fades, gone in 117. 118 to 119: the holes close and the missing arm is back in one picture, a flicker. 119 to 125: soldiers become solid softly, 123 to 125 change to aiming (old).",
+ "covered": "32 to 111: shell cases fly and lie over the foot and the shadow of the canister in most pictures, now also seen through the soldiers. 30 to 111: the right end of the shadow disappears behind the solid soldiers, correct. 112 to 116: green disc and ring over her hips (old). 113 to 116: most of the canister is behind her, only a green edge sticks out left of her hips. 112 to 118: the big green ring and the flash at the gun draw the eye away from the holes, but do not cover them.",
+ "strange": [
+  "112 to 118: grey-brown strips of road in the shape of rifles stand in the middle of solid blue soldiers, as if somebody had cut them out with scissors.",
+  "117: a blue scrap of arm floats alone beside the muzzle flash, the soldier it belongs to has only a shoulder plate there.",
+  "113 to 116: the canister looks out behind her hips like a green cushion or a small rucksack. She never looks at it or reaches for it."
+ ],
+ "faults": [
+  {
+   "pictures": "115 to 118",
+   "what": "A solid soldier directly right of the heroine has no left forearm and no hand, in 117 and 118 almost no arm. The arm is there on the TODAY side, so this is new. Same kind of fault as the robot without a lower leg. It lasts about an eighth of a second at full speed, at the moment of the taking.",
+   "grade": "fatal"
+  },
+  {
+   "pictures": "112 to 118",
+   "what": "Rifle-shaped holes through solid soldiers, road visible in them, sawtooth edges. Also visible in the film at its own size as pale bars. Appears in one picture and vanishes in one picture.",
+   "grade": "fatal"
+  },
+  {
+   "pictures": "30 to 111",
+   "what": "The same erasing in the half-faded man at the back right: two barrels are cut out of his back and his left shoulder is separated from him. Quieter because he is pale himself, but it stands there for almost three seconds.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "32 to 36",
+   "what": "The canister is cut off straight at the bottom, as if it stuck in the road, without a lower outline. About a sixth of a second. Can pass as an impact, but there is no dent and no squash.",
+   "grade": "small"
+  },
+  {
+   "pictures": "112 to 116",
+   "what": "The taking: in one picture from in front of her leg to behind her, then almost hidden. No longer a sticker on her back, but the player hardly sees that she takes it.",
+   "grade": "small"
+  },
+  {
+   "pictures": "32 to 111",
+   "what": "When the dark window faces us it still resembles a green helmet with a visor between the soldiers (34 to 47, 71 to 79, 104 to 111). Much weaker than before, because outline, foot and shadow are now there. With the rocket sign (84 to 101) it is unmistakable.",
+   "grade": "small"
+  },
+  {
+   "pictures": "30 to 111",
+   "what": "The front see-through man falls apart into two halves: his dark waist takes on the colour of the road, above it back and canister, below it hips and legs. His head is only a faint curve at the canister's edge.",
+   "grade": "small"
+  },
+  {
+   "pictures": "28 to 111",
+   "what": "The canister's shadow is a smooth lens and lies flatter (about 12 degrees) than the heroine's and the left soldiers' (about 20 to 30 degrees). Shell cases and the green glow cover parts of it.",
+   "grade": "small"
+  },
+  {
+   "pictures": "2 to 27",
+   "what": "While it flies the canister has no shadow of its own that I can find on the road, although the red enemies around it have theirs. Its shadow only shows at the landing place from about 28.",
+   "grade": "small"
+  },
+  {
+   "pictures": "24 to 125",
+   "what": "White dotted seams along the outlines of the fading soldiers.",
+   "grade": "small"
+  },
+  {
+   "pictures": "29 to 111",
+   "what": "Loose blue-green scrap with hard edges between two barrels right of the canister.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "Both wishes are now really there, and the cause is cured, not hidden. See-through soldiers: whole men, one even layer, road, shadows and canister are seen through them, no more blue mush. Directional shadow: visible from about 28, before the landing, begins at the foot, falls to the right and down like the others and passes behind the solid soldiers. It darkens the ground by about a third, the heroine's shadow by a little more than a third. Depth: the canister goes in between the men during the fall without a jump, stands on the road from about 45 at the latest, and is no longer on top of the troops or on her back. BUT it must not go out like this: the new rule that only the nearest see-through man is drawn also erases the nearly solid men behind him, and that costs a soldier his arm in 115 to 118 and cuts rifle-shaped holes in 112 to 118. Suggestion: let the nearest see-through man erase only men who are about as faded as he is, and let solid or almost solid men show through him, as it already works in 119 to 122. Then look again at 30 to 111 at the back right and at every picture from 111 to 124."
+ }
+}

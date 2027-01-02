@@ -1,0 +1,65 @@
+{
+ "part1": [
+  "COUNT: 1 head, 2 arms, 2 legs, 2 hands, 0 horns, 1 cannon, 0 swords, 0 shields. Also counted: 2 boots, 4 bare fingers on the left hand, 1 bare finger on the right hand (its others curl out of sight round the grip), 2 chevrons on the right sleeve (left sleeve mostly covered), 1 braid with 1 gold cuff, 2 belt pouches, 2 back pockets, 2 glowing vent windows (one segmented, one with 3 bars).",
+  "CARRY: The cannon's rear lies at the right shoulder and its front is carried by the left hand. Right arm: shoulder, orange sleeve with 2 chevrons, low elbow, black cuff, short piece of bare wrist, glove strap, glove round the grip. Left arm: orange far shoulder beside the stock, hidden behind the right glove, elbow bulge below it, black cuff, bare forearm, glove, palm under the barrel, 4 fingers. The pouches hang on the belt, the headset sits on the head over the right ear.",
+  "TOUCH: The stock's side and lower end overlap the top of the right shoulder just above the chevrons. The right glove closes round the pistol grip, with a pink strip running forward from it along the lower edge of the trigger guard. The left glove touches the underside just before the thick drum, its four fingertips lying on the near side of the barrel.",
+  "POINT: The cannon points to the right of the picture, tilted up by roughly ten degrees and turned slightly away from us, so the muzzle opening is not seen.",
+  "LAYERS: Directly in front of the cannon are the right glove at the grip and the four left fingers at the front. Behind its middle is only green background, behind its rear end are the hair, the headset, the collar and the right shoulder.",
+  "STRANGE: (1) The right index finger is a flat pink strip with no nail, joint or rounded tip, pinker than all her other skin, so it looks like a pink part of the gun. (2) The left fingers are four thin pointed spikes without nails, the front one leaning the other way, and the black glove melts into the black underside of the barrel with a stray pale line below. (3) A plain black stub sticks out to the left behind the right wrist and looks like a loose flap or a second thumb."
+ ],
+ "holds": [
+  {
+   "grade": "ok",
+   "seen": "The one cannon sits with its stock at the right shoulder, the right hand is at the grip, the left palm is under the front, it points right and slightly up, and only head and hair are behind its rear end, as in the grey dummy."
+  }
+ ],
+ "hands": {
+  "vega-shoulder-run": {
+   "weight": {
+    "grade": "ok",
+    "seen": "The open stock rests at the top of the right shoulder close to the neck with the head right beside it, and the left hand holds up the heavy front, so it would not fall; the stock covers the shoulder at the same place as in the dummy."
+   },
+   "right_hand": {
+    "grade": "visible",
+    "seen": "The hold is right (glove closed round the grip, elbow low, wrist nearly straight, finger outside the guard), but the index finger is a flat pink bar, about RGB 180/111/120 against her brown skin of about 224/147/103, cut off straight at the glove without nail, joint or glove sleeve, and at game size it shows as a small pink dash under the trigger guard instead of a finger."
+   },
+   "left_hand": {
+    "grade": "small",
+    "seen": "The palm is under the barrel where the drum begins and exactly four fingers come up on the near side with the thumb hidden behind, but enlarged the fingers are pointed claws without nails, the glove can hardly be told from the gun's underside, and a pale stray line runs below it."
+   },
+   "both_arms": {
+    "grade": "ok",
+    "seen": "Both arms can be followed: the right one without a gap from shoulder to glove, the left one from the far shoulder behind the right glove to its elbow, cuff, bare forearm and hand, with nothing doubled or cut off."
+   }
+  }
+ },
+ "who": {
+  "vega": [
+   {
+    "grade": "small",
+    "seen": "Brown skin, silver tousled hair, one thick braid and the black headset with an orange ring on the approved right ear are there, the eyes are hidden because she looks away and of the hoop only a pale sliver shows; the braid has one long ridged gold cuff where the sheet and the standing pose show separate bands with hair between them."
+   },
+   {
+    "grade": "small",
+    "seen": "The cropped orange jacket has black ribbed cuffs and hem, two chevrons pointing down the right sleeve and the dark top showing through at the back, but the sleeve looks like solid cloth, and the jacket's back edge and the far collar beside the stock have a yellow-green tint that may leave a dirty rim when the green is removed."
+   },
+   {
+    "grade": "small",
+    "seen": "Black shorts, belt, two pouches, bare thighs, two lace-up boots to below the knee and the gold buckle on the right boot are correct and both legs run cleanly into their boots, but the right glove lacks the gold plate of the sheet and has white dots at the knuckles instead, and the two solid gold belt pieces at the back have become open buckle frames."
+   },
+   {
+    "grade": "small",
+    "seen": "It is the cannon of the sheet with open stock, top rails, gold clamp, segmented vent, three-bar vent and gold strips at the drum, only once and in the right size, its orange muzzle turned out of sight; enlarged, the gold foot of the pistol grip is plain black and the rear face of the stock is brown instead of black."
+   },
+   {
+    "grade": "ok",
+    "seen": "One hand is closed round the pistol grip and the other is under the front, the muzzle points the way she runs and faces, and the weapon passes neither through her head nor through her body."
+   }
+  ]
+ },
+ "set": {
+  "grade": "ok",
+  "seen": "first picture of its set, nothing to compare"
+ },
+ "strange_for_a_player": "The small pink bar under the trigger guard: it is meant to be her right index finger but looks like a pink piece of the gun. Nothing else stands out at game size."
+}

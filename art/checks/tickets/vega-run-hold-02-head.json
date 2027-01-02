@@ -3,7 +3,7 @@
  "purpose": "drawing for the game",
  "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this\": one finished drawing of the approved hold",
  "method": "one part mended: braid and headset",
- "tries": 0,
+ "tries": 1,
  "set_name": "vega-run-hold",
  "subjects": [
   {
@@ -92,5 +92,5 @@
   }
  ],
  "set": [],
- "prompt": "The FIRST picture is a finished drawing. Change ONLY TWO small things on HER HEAD, everything else stays exactly as it is, line by line: the pose, both hands, the cannon, hair, jacket, belt, pouches, legs, boots, place, size and green background. 1. THE BRAID has TWO gold bands close together near its end, as on the THIRD picture, a small puff of hair between them, and the loose tuft after the second one. 2. THE HEADSET: the round black cup on her ear has a glowing ORANGE ring of light on it, as on the portrait in the SECOND picture. Crisp dark ink outlines and flat steps of cel shading as in the FIRST picture. Nothing grey, no writing, flat solid pure green background."
+ "prompt": "The FIRST picture is a finished drawing. Change ONLY these small things on her head and two colours, everything else stays exactly as it is, line by line: the pose, both hands and every finger, the cannon, hair, jacket, belt, pouches, legs, boots, place, size and green background. 1. THE BRAID has TWO gold bands close together near its end, as on the THIRD picture, a small puff of hair between them, and the loose tuft after the second one. 2. THE HEADSET: the round black cup on her ear has a glowing ORANGE ring of light on it, as on the portrait in the SECOND picture, and the hoop earring under it is shining gold. 3. COLOUR ONLY: her right index finger at the trigger guard has the same warm brown skin as her wrist, not pink. 4. COLOUR ONLY: the tiny pale green spot between the back of the grip and her right glove becomes black like the glove. Crisp dark ink outlines and flat steps of cel shading as in the FIRST picture. Nothing grey, no writing, flat solid pure green background."
 }

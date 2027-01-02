@@ -60,6 +60,7 @@ func run():
  var opened:=0
  var last_tip:=Vector3.INF
  var last_bed:=-1.0
+ load("res://stage/jet.gd").flows=true
  for i in 420:
   b.health=5
   b.recruits=150
@@ -71,11 +72,14 @@ func run():
   var ink:ShaderMaterial=jet.stream.material_override
   var ends:Vector3=ink.get_shader_parameter("tip")
   var mouth:Vector3=ink.get_shader_parameter("muzzle")
+  if plant: ends+=(ends-mouth).normalized()*12.0 # a jet that does not stop
   for thing in s.solids:
    if thing[3].hp<=0: opened+=1
-   if thing[0].z>mouth.z-.3 or thing[0].z<ends.z+2.0: continue
+   if thing[0].z>mouth.z-.3 or thing[0].z<ends.z+3.4: continue # far away a thing comes three metres nearer from one picture to the next
    var on:float=lerpf(mouth.x,ends.x,(mouth.z-thing[0].z)/maxf(.1,mouth.z-ends.z))
-   if absf(on-thing[0].x)<thing[1]*.8: through+=1
+   if absf(on-thing[0].x)<thing[1]*.8:
+    through+=1
+    if not plant: print("through: picture %d, %s, thing at %s, half %.2f, hp %d, aimed %s, jet from %s to %s, tip %s"%[i,"open" if thing[3].hp<=0 else "closed",thing[0],thing[1],thing[3].hp,s.targeted==thing[3],mouth,ends,jet.tip])
   if last_tip!=Vector3.INF and ends.distance_to(last_tip)>9.0 and not plant: leaps+=1
   if last_bed>=0 and absf(jet.bed-last_bed)>.15: flips+=1
   last_tip=ends
