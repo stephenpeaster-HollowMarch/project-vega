@@ -101,17 +101,17 @@ func splash(since:float,hold:float,now:float):
  var hit:=clampf(float(met[4]),-half*.9,half*.9) # where the straight jet would meet it
  var full:=clampf((half+.25-absf(met[4]))/(half*.9),0,1) # 1 in the middle of the front, 0 past its edge
  if full<=.02: return
- for k in 16:
-  var rate:=28.0
+ for k in 22:
+  var rate:=40.0
   var n:=floorf(now*rate)-k
   var u:=(now-n/rate)/.46
   if u<0 or u>1 or n/rate<now-since+.06 or n/rate>now+hold or rnd(n,40)>.25+.75*full: continue
   # 0 and 1 climb the front between the hit and the edge, 2 leans round the edge, 3 curls over the top.
   var what:=int(n)%4
   var edge:=side*half
-  var x:=lerpf(hit,edge,rnd(n,41)*.85) if what<2 else edge*lerpf(.92,1.10,rnd(n,42)) if what==2 else lerpf(hit,edge,rnd(n,43)*.9)
+  var x:=lerpf(hit-side*half*.25,edge,rnd(n,41)*.9) if what<2 else edge*lerpf(.92,1.10,rnd(n,42)) if what==2 else lerpf(hit,edge,rnd(n,43)*.9)
   var low:=high*(lerpf(.12,.34,rnd(n,44)) if what<2 else lerpf(.10,.50,rnd(n,45)) if what==2 else .70)
-  var tall:=high*lerpf(.75,1.0,full)*(lerpf(.44,.72,rnd(n,46)) if what<2 else lerpf(.42,.66,rnd(n,47)) if what==2 else lerpf(.34,.54,rnd(n,48)))
+  var tall:=high*lerpf(.75,1.0,full)*(lerpf(.62,1.00,rnd(n,46)) if what<2 else lerpf(.55,.85,rnd(n,47)) if what==2 else lerpf(.45,.70,rnd(n,48)))
   var lean:=-side*(.16 if what<2 else .60 if what==2 else .34)*lerpf(.7,1.3,rnd(n,49))
   var at:=Vector3(foot.x+x,0,foot.z)+UP*(low+tall*.487)+LENS*1.9
   licks.append([at.z,at,tall*(-1.0 if rnd(n,50)>.5 else 1.0),tall,lean,Color(.27+u*.729,0,0,1)])

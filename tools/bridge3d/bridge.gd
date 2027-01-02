@@ -1628,9 +1628,16 @@ var hurry:=PackedFloat32Array()
 # However many things push at once, and even when they stop all at once: nobody is somewhere else from one picture to the
 # next. Found by the look check (tests/look_soldiers.gd), January 1.
 const SHOVE:=26.0 # metres in a second
+var pace_of:=PackedFloat32Array() # metres a second over the road, while they make room
+var was_at:=PackedFloat32Array()
+var walked_at:=-1.0
 var braced_at:=-1.0
 func brace_squad(battle:Battle,t:float):
  shoved.resize(ALLIES_SHOWN)
+ if pace_of.size()!=ALLIES_SHOWN:
+  pace_of.resize(ALLIES_SHOWN)
+  pace_of.fill(9.0)
+  was_at.resize(ALLIES_SHOWN)
  var before:=shoved.duplicate()
  var reach:=SHOVE*(t-braced_at) if t>=braced_at and t-braced_at<.3 else INF
  braced_at=t
@@ -1642,6 +1649,7 @@ func brace_squad(battle:Battle,t:float):
  if battle.special and battle.special_stage==0 and battle.special.kind=="laser" and not battle.special_on and t>=battle.special_end: calming=1-smoothstep(.25,1.05,t-battle.special_end)
  if siege.threats.is_empty() and siege.scars.is_empty() and siege.alarm<=0 and calming<=0 and clear<=0:
   for i in ALLIES_SHOWN: shoved[i]=before[i].move_toward(Vector3.ZERO,reach)
+  pace_of.fill(9.0)
   return
  for i in ALLIES_SHOWN:
   var at:=ally_place(i)
@@ -1691,6 +1699,13 @@ func brace_squad(battle:Battle,t:float):
   shoved[i]=before[i].move_toward(push,reach)
   # His legs walk from the first bit of the way to the last: he glid along with his feet still (fresh review, January 1).
   if clear>0 and absf(shoved[i].x-before[i].x)>.018: hurry[i]=1.0 # slower than that he would march on the spot
+  # While the ranks close and the squad follows her at once, one undoes the other: his legs go by how far he really gets.
+  if clear>0:
+   var here:float=at.x+shoved[i].x
+   pace_of[i]=lerpf(pace_of[i],absf(here-was_at[i])/maxf(t-walked_at,.001),.35) if t>walked_at and t-walked_at<.1 else 9.0
+   was_at[i]=here
+  else: pace_of[i]=9.0
+ walked_at=t
 
 const Heavies:=preload("res://stage/heavies.gd")
 var veil:=PackedFloat32Array() # how solid each soldier is drawn
@@ -1755,7 +1770,7 @@ func sync_allies(b:Battle,formation,t:float):
   packed[base+3]=pos.x
   packed[base+7]=pos.y
   packed[base+11]=pos.z
-  packed[base+12]=maxf(formation.jogging[rank],maxf(hurry[i],hurried))
+  packed[base+12]=maxf(formation.jogging[rank],maxf(hurry[i],hurried)) if pace_of[i]>1.1 or hurried>0 else 0.0
   if getting_up and rising.has(i):
    var on_way:float=t+lingered-rising[i]-COMES
    packed[base+12]=-1.0 if on_way>=0 else 1+smoothstep(-.45,-.03,on_way) # over 1: how far his soft drawing has come towards the inked one of the cheer
