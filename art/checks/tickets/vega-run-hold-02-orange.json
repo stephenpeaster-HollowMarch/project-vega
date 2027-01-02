@@ -3,7 +3,7 @@
  "purpose": "drawing for the game",
  "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this\": one finished drawing of the approved hold",
  "method": "no green behind her: neutral grey first picture, clear background, the orange of the standing pose",
- "tries": 0,
+ "tries": 1,
  "set_name": "vega-run-hold",
  "subjects": [
   {
@@ -97,5 +97,5 @@
   }
  ],
  "set": [],
- "prompt": "The FIRST picture is a finished drawing of a woman who runs with a cannon on her shoulder. Redraw it exactly and change ONLY THE COLOUR OF HER ORANGE MESH JACKET AND THE BACKGROUND. Everything else stays exactly as it is, line by line and colour by colour: pose, both hands and every finger, gloves, cannon, head, every lock of hair, braid, headset, belt, pouches, shorts, legs, boots, place and size. THE JACKET keeps its cut, its folds, its net, the two black chevrons, the black collar, cuffs and hem and the dark top that shows through. Its colour is now a pale salmon, almost like her skin, with yellow rims. It becomes the deep saturated orange of the jacket in the THIRD and FOURTH picture, clearly redder and stronger than her brown skin, the same orange everywhere right up to the black outline, darker orange in the folds, no yellow, no olive and no green anywhere. THE BACKGROUND is fully transparent, nothing behind her. Exactly two arms and two hands. Crisp dark ink outlines all the way round her, also round every lock of hair, and flat steps of cel shading as in the FIRST picture. No shadow, no ground, no writing."
+ "prompt": "The FIRST picture is a finished drawing of a woman who runs with a cannon on her shoulder. Redraw it exactly and change ONLY THE COLOUR OF HER ORANGE MESH JACKET AND THE BACKGROUND. Everything else stays exactly as it is, line by line and colour by colour: pose, both hands and every finger, gloves, cannon, head, every lock of hair, braid, headset, belt, pouches, shorts, legs, boots, place and size. THE JACKET keeps its cut, its folds, its net, the two black chevrons, the black collar, cuffs and hem and the dark top that shows through. Its colour is now a pale salmon, almost like her skin, with yellow rims. It becomes the deep saturated orange of the jacket in the THIRD and FOURTH picture, clearly redder and stronger than her brown skin, the same orange everywhere right up to the black outline, darker orange in the folds, no yellow, no olive and no green anywhere. THE BACKGROUND is fully transparent, nothing behind her. In the gaps between her locks of hair, at the end of the braid and in the bows of her boot laces are tiny leftovers of green: they go, there is nothing green in the whole picture. Exactly two arms and two hands. Crisp dark ink outlines all the way round her, also round every lock of hair, and flat steps of cel shading as in the FIRST picture. No shadow, no ground, no writing."
 }

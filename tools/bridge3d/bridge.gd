@@ -514,7 +514,7 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
   goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size*(1+.10*maxf(0,1-gone*5))),pos))
   goods.set_instance_color(slot,Color(tint if twice else Color.WHITE,1-smoothstep(.62,1,gone)))
   goods.set_instance_custom_data(slot,Color(kind-CAGE+OPEN,maxf(0,1-gone*5),0,0))
-  if gone<.62: solids.append([pos,size*.36,size*.90,item]) # open, but it still stands there: no fire goes through it
+  if gone<.97: solids.append([pos,size*.36,size*.90,item]) # open, but it stands there until it is gone altogether: no fire goes through it
   return n
  goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3(size,size,size)),pos))
  if item.y<OUT_OF_REACH: solids.append([pos,size*.36,size*.90,item])

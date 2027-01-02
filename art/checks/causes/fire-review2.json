@@ -1,0 +1,118 @@
+{
+ "pictures": 180,
+ "holds": {
+  "grade": "ok",
+  "seen": "Vega carries the flamethrower on her shoulder the whole time, and it is the same drawing as TODAY. 70 to 109 and 180 to 249 (seen from behind, standing): gun on the right shoulder, right arm bent with the glove under the gun, left sleeve and elbow visible at her left side, left hand hidden in front of her body. 110 to 154 (running): gun level to the right, front hand under the barrel, rear hand hidden behind gun and body. 155 to 179: the same drawing mirrored, gun on the left. Both arms are there and it would not fall down. The jet always starts at the muzzle, it never floats free of the gun."
+ },
+ "limbs": "Vega: 1 head, 2 arms, 2 legs, 2 boots, 1 gun in every pose I enlarged (90, 109, 112, 155, 162, 172, 178, 179, 182, 210). No limb is missing. The pale blue soldiers thrown about in 114 to 157 are whole figures overlapping each other, same on TODAY. Burning raiders 167 to 177: whole rows are cut off at a straight horizontal line, same on TODAY.",
+ "edges": "Jet: clean dark orange outline, flat steps cream, yellow, orange. Good. Flames on the thing: thinner red-brown outline, much finer and more jagged, they look like another hand drew them. 184 to 190: each clump of flame has a rounded, scalloped lower edge, so it reads as a cut-out. 144 to 146: a flame to the right of her head lies on its side with a ruler-straight upper edge. 138 to 142: the inner edge of the burst is a wavy line that stands off from the vault, belt and road show in the gap. 197 to 248: lower edge of the flames left of the pod is a straight horizontal line.",
+ "motion": "70 to 137 and 193 to 248 run smoothly: the jet stays on the thing and the flames around it grow and change shape without a jump. Jumps: 147 to 148 all remaining fire on road and belt is gone in one picture. 183 to 184 the flames jump from behind the pod to in front of it. 154 to 155 the jet changes from her right to her left side in one picture. 155 to 156 a full fireball is there at once. 248 to 249 the flames at the sides are replaced by the burst, which fits because the pod breaks.",
+ "covered": "70 to 128 and 193 to 248: a ball of white sparks from the bullets sits exactly where the jet meets the thing, so the strike itself is never seen clearly (the sparks are on TODAY too). 120 to 158: the word DANGER covers the upper half of the vault and the place where the jet runs on past it (TODAY too). 129 to 132: a white flash covers the change from closed to open vault (TODAY too). 184 to 186: the fire covers almost the whole first pod.",
+ "strange": [
+  "Vega wears a crown of fire: flames stand directly on her white hair for half a second (134 to 147) and she does not notice.",
+  "The jet lies backwards along the top of her own gun, from the muzzle towards her head, while the gun points out to sea (173 to 179).",
+  "A small camp fire hangs alone beside the see-through pod at the railing, with nothing under it that burns (188 to 190)."
+ ],
+ "faults": [
+  {
+   "pictures": "149 to 153",
+   "what": "The jet goes through the OPEN vault. It runs up in front of the right door and the lid and comes out above the lid towards the next vault, while the first vault is still standing. In 149 and 150 the vault is solid, from 151 it dissolves in a grid pattern, in 154 it is almost gone. The flame shoots on about 4 pictures too early. Short (about 0.15 seconds) and partly under the word DANGER, but it is exactly what he complained about. The jet never goes through a CLOSED thing.",
+   "grade": "fatal",
+   "today_too": false
+  },
+  {
+   "pictures": "183 to 190",
+   "what": "First pod, as it passes her without being broken: in one picture (183 to 184) the flames jump from behind the pod to in front of it and hide nearly all of it. The pod then turns see-through and the flames stay as a ring of separate clumps in the air, the last one alone at the railing until 190.",
+   "grade": "visible",
+   "today_too": false
+  },
+  {
+   "pictures": "147 to 148",
+   "what": "The fire on the road left of the belt, on the belt and behind her head is all gone from one picture to the next. Measured on the road: about 3250 fire-coloured pixels in 147, about 60 in 148. It was meant to die down. Only the far end of the trail does (142 to 145).",
+   "grade": "visible",
+   "today_too": false
+  },
+  {
+   "pictures": "173 to 187",
+   "what": "The pod is beside or behind the muzzle, and the jet leaves the gun in the wrong direction. 173 to 179: gun points left, fire lies backwards on top of the barrel towards her head. 180 to 187: gun points away to the right, fire runs sideways to the left behind her head. It looks as if the gun leaks. On TODAY the jet also leaves the gun at an angle here, but forwards, not backwards.",
+   "grade": "visible",
+   "today_too": false
+  },
+  {
+   "pictures": "134 to 147",
+   "what": "The fire on the belt in front of the vault stands directly behind her head and touches the hair, so her head seems to burn. In 142 there is also a small flame on the braid. On TODAY there is a large wall of fire behind her, but no flames sitting on her head.",
+   "grade": "visible",
+   "today_too": false
+  },
+  {
+   "pictures": "138 to 154",
+   "what": "Her own blue soldiers walk out of the vault straight through the jet and nothing happens to them: no flame, no soot, no reaction, and the jet does not stop at them. On TODAY the same soldiers walk through the fire on the road, also unharmed, but the jet itself does not cross them.",
+   "grade": "visible",
+   "today_too": true
+  },
+  {
+   "pictures": "154 to 156",
+   "what": "The jet swaps from her right side to her left side in one picture because the figure is mirrored, and one picture later a full fireball is there that was not there before. The swap is on TODAY too, the sudden fireball at this place is new.",
+   "grade": "visible",
+   "today_too": true
+  },
+  {
+   "pictures": "138 to 148",
+   "what": "After the vault opens, the jet is a short thick stump with a ragged open end in front of the opening. It strikes nothing and does not go into the vault. The same open end shows in 189 to 192 on the way to the next pod.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "156 to 157",
+   "what": "The fireball of the jet lies partly in front of the next vault (+24). The number stays readable.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "167 to 168",
+   "what": "Flames already burn on the belt at the left edge, but the pod they belong to is not there yet (167) or only a pale outline (168). In 170 a single tongue pops up right of the pod without a link to it.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "172 to 186 and 196 to 248",
+   "what": "The flames left of the pod stand out over the open sea, up to about a pod's width, upright and with a straight lower edge, as if they burned on the water.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "144 to 146",
+   "what": "A flame right of her head lies on its side with a ruler-straight upper edge, like a picture cut off.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "83 to 128, 134 to 147 and 170 to 248",
+   "what": "Heat and soot are weak. They are red-brown see-through stains on the glass that look more like rust than like soot or glowing metal. When the vault opens it is spotless gold again at once. Cooling down cannot be seen anywhere in the film.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "70 to 249",
+   "what": "Three ways of drawing fire side by side: smooth broad tongues (jet), fine jagged clumps (on the thing and on the road), round cartoon cloud (fireball 156 to 164). The colours agree, the line does not.",
+   "grade": "small",
+   "today_too": false
+  },
+  {
+   "pictures": "156 to 166 and 173 to 186",
+   "what": "White bullet sparks hang beside the vault in the air and over the open sea, where nothing was hit.",
+   "grade": "small",
+   "today_too": true
+  },
+  {
+   "pictures": "167 to 177",
+   "what": "The burning raiders are cut off in rows at straight horizontal lines.",
+   "grade": "small",
+   "today_too": true
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The cause is mended, not put out of sight. With the first vault (70 to 128) and the second pod (193 to 248) she aims at the thing, the jet ends on it, the fire spreads to both sides behind it and grows, and the thing stays readable. It does not avoid the thing. Numbers, pods and raiders are easier to see than on TODAY, where a wall of fire covers the road. It is not finished: the fire fails as soon as the thing opens (149 to 153 through the open vault, 147 to 148 gone at once) and when the thing is very close to her (173 to 190). Fire flying on behind the thing is hardly seen: what is torn off goes sideways and towards us on the road. These places need mending before he sees the film."
+ }
+}

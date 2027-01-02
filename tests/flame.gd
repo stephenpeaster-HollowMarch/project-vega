@@ -57,6 +57,10 @@ func run():
  var through:=0
  var leaps:=0
  var flips:=0
+ var sideways:=0
+ var backwards:=0
+ var gone_at_once:=0
+ var were:=0
  var opened:=0
  var last_tip:=Vector3.INF
  var last_spot:=Vector2.INF
@@ -75,6 +79,17 @@ func run():
   var ends:Vector3=ink.get_shader_parameter("tip")
   var mouth:Vector3=ink.get_shader_parameter("muzzle")
   if plant: ends+=(ends-mouth).normalized()*12.0 # a jet that does not stop
+  if plant and i%40==10: ends=mouth+Vector3(6,0,-2)
+  if plant and i%40==12: for one in jet.loose: one[5]=-one[5]
+  if plant and i%40==30: jet.loose.clear()
+  # It leaves the cannon forwards, never sideways over her shoulder, and what is torn off flies on, never back to us.
+  if absf(ends.x-mouth.x)>mouth.z-ends.z+1.0:
+   sideways+=1
+   if sideways<4 and not plant: print("sideways: picture %d, from %s to %s"%[i,mouth,ends])
+  for one in jet.loose: if one[5].z>-.3: backwards+=1
+  # What was torn off is not gone with the thing: it burns out by itself.
+  if were>=8 and jet.loose.size()<were-4: gone_at_once+=1
+  were=jet.loose.size()
   for thing in s.solids:
    if thing[3].hp<=0: opened+=1
    if thing[0].z>mouth.z-.3 or thing[0].z<ends.z+3.4: continue # far away a thing comes three metres nearer from one picture to the next
@@ -97,6 +112,8 @@ func run():
   last_tip=ends
   last_bed=jet.bed
  if plant:
+  if sideways<5 or backwards<5 or gone_at_once<3: print("SCRIPT ERROR: planted and NOT found: sideways %d, backwards %d, gone at once %d"%[sideways,backwards,gone_at_once])
+  else: print("Planted: sideways %d, backwards %d, gone at once %d"%[sideways,backwards,gone_at_once])
   if leaps<5: print("SCRIPT ERROR: the planted jumps were NOT found: %d"%leaps)
   if through<5: print("SCRIPT ERROR: the fire that goes through things was NOT found: %d"%through)
   print("Planted fault found: aimed in %d pictures, struck in %d"%[aimed,struck] if aimed>60 and struck==0 else "SCRIPT ERROR: the planted fault was NOT found, aimed %d, struck %d"%[aimed,struck])
@@ -109,6 +126,9 @@ func run():
  assert(through==0,"the jet goes through a thing in %d pictures"%through)
  assert(widest>0.0,"the end of the jet was never measured")
  assert(leaps==0,"the end of the jet jumps %d times, %.3f of the width"%[leaps,widest])
+ assert(sideways==0,"the jet leaves the cannon sideways in %d pictures"%sideways)
+ assert(backwards==0,"%d tongues fly back to us"%backwards)
+ assert(gone_at_once==0,"the loose tongues are gone at once, %d times"%gone_at_once)
  assert(flips==0,"the fire on the road is there or gone at once, %d times"%flips)
  assert(hottest>.9,"it never gets hot: %.2f"%hottest)
  # The fire goes out: it cools down, the soot fades, nothing stays for ever.
