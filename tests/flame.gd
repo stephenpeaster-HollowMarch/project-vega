@@ -78,6 +78,7 @@ func run():
  var backwards:=0
  var gone_at_once:=0
  var were:=0
+ var paused:=0
  var cleared:=-20
  var turned_at:=-30
  var planted_sideways:=0
@@ -97,7 +98,16 @@ func run():
   g.formation.goal=464.0
   b.cores.armed_at=maxf(b.cores.armed_at,b.time-4.0)
   await process_frame
-  if not jet.stream.visible: last_tip=Vector3.INF; last_spot=Vector2.INF; continue
+  if not jet.stream.visible:
+   # Her finger is off the trigger. What is in the air already goes on burning, and is watched too.
+   if were>=8 and jet.loose.size()<were-4: gone_at_once+=1
+   were=jet.loose.size()
+   last_bed=jet.bed
+   paused+=1
+   for thing in s.solids: if thing[3].hp<=0: opened+=1
+   last_tip=Vector3.INF
+   last_spot=Vector2.INF
+   continue
   var ink:ShaderMaterial=jet.stream.material_override
   var ends:Vector3=ink.get_shader_parameter("tip")
   var mouth:Vector3=ink.get_shader_parameter("muzzle")
@@ -174,5 +184,5 @@ func run():
   await process_frame
  assert(jet.seared.is_empty(),"heat or soot stays for ever")
  assert(seen>struck*.9,"the flames on its front are hidden behind it: seen in %d of %d"%[seen,struck])
- print("Flame passed: aimed %d, struck %d, flames round it %d, on its front %d, hottest %.2f, cooled down; %d looks at open ones, through a thing %d, jumps %d"%[aimed,struck,wrapped,seen,hottest,opened,through,leaps])
+ print("Flame passed: aimed %d, struck %d, flames round it %d, on its front %d, hottest %.2f, cooled down; %d looks at open ones, through a thing %d, jumps %d; no jet in %d pictures"%[aimed,struck,wrapped,seen,hottest,opened,through,leaps,paused])
  quit()

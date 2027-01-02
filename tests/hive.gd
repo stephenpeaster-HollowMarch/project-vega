@@ -70,6 +70,7 @@ func _init():
     var still:=fight(move,seed_value,false,level,false)
     idle+=still.hits
     moves+=still.moves
+   printerr("so far: move %d of 3, level %d of 3"%[move+1,level+1]) # a sign of life: stopped by the clock, it says how far it came (Wren, Relay 1417)
    assert(idle>=moves-12,"standing still must hurt: %d of %d"%[idle,moves])
  var shot:=fight(2,2,false,1,true)
  assert(shot.downed>0 and shot.hits==0,str(shot))
