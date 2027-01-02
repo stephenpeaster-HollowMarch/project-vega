@@ -58,6 +58,13 @@ NEXT, before 5, his wishes:
        [x] Found on the way, January 1, 5:00 AM: every explosion far away pushed the whole squad aside in one picture. Mended, live
            January 1, 8:24 AM.
        [x] BULLET BELLES on the score screens (172), live 5:40 PM.
+       HIS NOTES OF JANUARY 1, 7:55 TO 8:04 PM:
+       [x] LIVE January 1, 8:28 PM: **crash when the first chest opens** (195). A score below zero after a Continue, the golden digits have no minus.
+       [~] **Overdrive slower** (196: half on medium, 65 percent slower on hard) and **she stands in the middle at the chest, the camera in its place** (199):
+           built, tested, go live with the next update.
+       [~] **Power-up over the troops** (198): the soldiers step aside, the canister lies free with a shadow of its own. Fresh review once, mended, second look running
+           since 8:47 PM. He sees it as a video before it goes in.
+       [~] **Flamethrower through objects** (197): the fire breaks on the thing and runs round it. Built, switched off (flows in jet.gd), to be filmed.
 5. [~] **No frame over 33 ms in special moves, and a check that keeps it so** (101, 103): the first Overdrive (503 ms, part of it the song, mended), the first
        boss coming (158 ms, it was the boss song, mended 3:03 PM), Overdrive against the last boss (30% over 33 ms). The gates are mended (202 to 264 ms), measure
        again on his next run. Codex finds the causes, I fix.
