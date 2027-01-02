@@ -74,7 +74,7 @@ NEXT, before 5, his wishes:
        THE WAY FOR ALL THREE: photograph the solid 3D body of boss 1 in each state from every side and have it painted over, as done for
        his surface tonight. Then all arms are the same arm. HE HAS SAID YES (January 1): start.
        January 1, 7:04 PM: photographs of the solid body from five sides (art/bosses/dreadnought/sheet3d), front, three-quarter and side painted over them: clean,
-       all arms the same. From behind it failed twice (fists; four legs): there his APPROVED view p1-back stays. The sheet is laid out (sheet-phase1-new.jpg). Fresh review 7:09 PM: NO, and the causes sit in his approved
+       all arms the same. From behind it failed twice (fists; four legs): there his APPROVED view p1-back stays. The sheet is laid out (sheet-phase1-new.jpg). Fresh review 7:07 PM: NO, and the causes sit in his approved
        originals too: cannon 8 holes with 4 lit from the front, 6 with 3 lit on the near cannon of the three-quarter, 6 unlit from the side; gem dull from the front; two lights on
        the near shoulder; scratches on back and left views. NEXT, one part at a time: eight holes with four lit in side and three-quarter, bright gem, one light; then the left
        side and left three-quarter painted from their own photographs; back without scratches; review again (sheet3d/sheet-review-1.json).
