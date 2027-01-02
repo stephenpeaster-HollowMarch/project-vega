@@ -5,6 +5,7 @@ uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
 uniform vec4 clear_at = vec4(0.0); // what the player has to see through the soldiers in front of it: its middle in the world, and how strongly (Stephen, 198)
 varying vec3 stands_in;
+varying float crown; // how high his helmet stands against that thing, in metres above its middle, as the player sees it
 uniform float newest;
 uniform bool friendly;
 // A boss is down: half of them pump a fist, the others clap.
@@ -161,14 +162,21 @@ void vertex() {
  hue = cast;
  shown = friendly ? INSTANCE_CUSTOM.w : 1.0;
  stands_in = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+ crown = 9.0;
+ if (friendly && clear_at.w > 0.01) {
+  vec3 helmet = (MODEL_MATRIX * vec4(0.0, 0.76 * cos(TILT), -0.76 * sin(TILT), 1.0)).xyz, lens = CAMERA_POSITION_WORLD;
+  crown = lens.y + (helmet.y - lens.y) * ((clear_at.z - lens.z) / min(helmet.z - lens.z, -0.1)) - clear_at.y;
+ }
 }
 
-// 1 as he is, near 0 where he would hide it: the line of sight through this spot of him meets the thing behind him.
+// 1 as he is, 0 where he would hide it: the line of sight through this spot of him meets the thing behind him.
 float unveiled(vec3 eye) {
  if (!friendly || clear_at.w < 0.01 || stands_in.z < clear_at.z + 0.05) return 1.0;
  vec3 there = eye + (stands_in - eye) * ((clear_at.z - eye.z) / (stands_in.z - eye.z));
- vec2 off = (there.xy - clear_at.xy - vec2(0.18, -0.22)) / vec2(1.30, 1.22);
- return mix(1.0, 0.10 + 0.90 * smoothstep(0.62, 1.0, length(off)), clear_at.w);
+ vec2 on = there.xy - clear_at.xy;
+ // The thing itself, and its shadow on the road to the right of it.
+ float open = min(smoothstep(0.70, 1.0, length((on - vec2(0.10, -0.12)) / vec2(1.32, 1.34))), smoothstep(0.62, 1.0, length((on - vec2(0.80, -1.12)) / vec2(1.25, 0.66))));
+ return mix(1.0, open, clear_at.w);
 }
 #ifdef ONLY_DEPTH
 void fragment() {
@@ -201,6 +209,15 @@ void fragment() {
   }
  }
  else c = texture(sheet, UV);
+ // The one whose helmet is in the way stays, see-through, lines firmer than colour: a whole soldier with a head. Those behind him, of whom only chest and legs
+ // are in the way, make room altogether: three see-through rows one over the other were a heap of ghosts (January 1).
+ float glass = unveiled(CAMERA_POSITION_WORLD);
+ if (glass < 0.99) {
+  vec2 w = vec2(2.2) / vec2(textureSize(sheet, 0));
+  float within = min(min(texture(sheet, UV + vec2(w.x, 0.0)).a, texture(sheet, UV - vec2(w.x, 0.0)).a), min(texture(sheet, UV + vec2(0.0, w.y)).a, texture(sheet, UV - vec2(0.0, w.y)).a));
+  float stays = 1.0 - smoothstep(0.60, 1.0, crown);
+  glass = mix(mix(0.03, mix(0.62, 0.30, smoothstep(0.2, 0.8, within)), stays), 1.0, glass);
+ }
  if (inked > 0.0) {
   vec2 o = vec2(2.2) / vec2(textureSize(sheet, 0));
   float inside = min(min(texture(sheet, UV + vec2(o.x, 0.0)).a, texture(sheet, UV - vec2(o.x, 0.0)).a), min(texture(sheet, UV + vec2(0.0, o.y)).a, texture(sheet, UV - vec2(0.0, o.y)).a));
@@ -212,7 +229,7 @@ void fragment() {
  vec2 n = clamp(across * vec2(2.3, 0.8), -1.0, 1.0);
  c.rgb = lamplit(sunlit(c.rgb, n), lamp, hue, n);
  ALBEDO = mix(c.rgb * light, vec3(0.42, 0.63, 0.86), haze);
- ALPHA = c.a * shown * unveiled(CAMERA_POSITION_WORLD);
+ ALPHA = c.a * shown * glass;
  }
 }
 #endif
