@@ -1,0 +1,96 @@
+{
+ "scene": "the battle in the game: Vega runs",
+ "purpose": "drawing for the game",
+ "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this\": one finished drawing of the approved hold",
+ "method": "one part mended: the right hand at the grip",
+ "tries": 0,
+ "set_name": "vega-run-hold",
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/draft02d.jpg",
+   "take": "everything except the right index finger and the foot of the grip",
+   "ignore": "the short stub of a finger, the black foot of the grip"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "her clothes: mesh jacket, belt, pouches, boots",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/looks-from-behind.jpg",
+   "crop_of": "art/characters/vega/stance/neutral.jpg",
+   "take": "how the mesh of the jacket lets her back and the black top show through, belt and pouches from behind",
+   "ignore": "the grey areas, they are covered on purpose; the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "acted_out": "vega-shoulder-run",
+   "carried_by": "her right shoulder, the left hand carries the front",
+   "touches": "stock on the shoulder, right hand round the grip, left palm under the barrel",
+   "points": "to the right and a little up",
+   "in_front": "her right hand at the grip, the fingers of her left hand",
+   "behind": "her head and hair at the back, nothing at the front"
+  }
+ ],
+ "look": [
+  {
+   "what": "stock and shoulder",
+   "picture": [
+    0.48,
+    0.25,
+    0.66,
+    0.42
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.48,
+    0.25,
+    0.66,
+    0.42
+   ]
+  },
+  {
+   "what": "right hand at the grip",
+   "picture": [
+    0.56,
+    0.28,
+    0.7,
+    0.42
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.56,
+    0.28,
+    0.7,
+    0.42
+   ]
+  },
+  {
+   "what": "left hand under the barrel",
+   "picture": [
+    0.62,
+    0.26,
+    0.84,
+    0.42
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.62,
+    0.26,
+    0.84,
+    0.42
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "The FIRST picture is a finished drawing. Change ONLY HER RIGHT HAND at the pistol grip, everything else stays exactly as it is, line by line: the pose, the arm, the left hand, the cannon, her head and hair, jacket, belt, pouches, legs, boots, place, size and green background. HER RIGHT INDEX FINGER is too short now, only a stub. Draw the WHOLE finger: it comes out of the black fingerless glove beside the trigger guard, brown skin, straight and slender, and lies flat along the OUTSIDE of the trigger guard, pointing to the right in the direction of the muzzle, about as long as the trigger guard, with a round fingertip and a small nail. It is in front of the metal, nothing covers it. It does not touch the trigger. The other three fingers stay curled round the front of the grip, the thumb is on the far side and not seen. The back of the glove is plain black without holes. THE FOOT OF THE PISTOL GRIP, the small piece that sticks out below and to the left of her hand, has a thick gold cap as on the cannon of the SECOND picture. Crisp dark ink outlines and flat steps of cel shading as in the FIRST picture. Nothing grey, no writing, flat solid pure green background."
+}
