@@ -11,6 +11,18 @@ func run():
  var skeleton:Skeleton3D=model.find_children("*","Skeleton3D",true,false)[0]; skeleton.reset_bone_poses()
  # In the sword phase the right cannon is torn off. What stands there is the stump (modelled and painted on its own).
  if OS.has_environment("BARE"): skeleton.set_bone_pose_scale(skeleton.find_bone("mixamorig_RightHand"),Vector3.ONE*.02)
+ # LOWER=1: both cannons hang down in front of his thighs, as in his approved view from behind. Held forward they hide behind the forearms,
+ # and the forearms look like fists from there.
+ if OS.has_environment("LOWER"):
+  for side in ["Left","Right"]:
+   var fore:=skeleton.find_bone("mixamorig_%sForeArm"%side)
+   var at:=skeleton.get_bone_global_pose(fore)
+   var to:=(skeleton.get_bone_global_pose(skeleton.find_bone("mixamorig_%sHand"%side)).origin-at.origin).normalized()
+   var up:=(skeleton.global_basis.inverse()*Vector3.UP).normalized()
+   var ahead:=(skeleton.global_basis.inverse()*Vector3.RIGHT).normalized()
+   var out:=(at.origin-skeleton.get_bone_global_pose(skeleton.find_bone("mixamorig_Hips")).origin)
+   out=(out-up*out.dot(up)-ahead*out.dot(ahead)).normalized()
+   skeleton.set_bone_global_pose(fore,Transform3D(Basis(Quaternion(to,(ahead*-.28-up+out*.16).normalized()))*at.basis,at.origin))
  var parts:Node3D=load("res://stage/dreadnought_parts.glb").instantiate()
  var from:MeshInstance3D=parts.find_children("*","MeshInstance3D",true,false)[0]
  var flat:=StandardMaterial3D.new(); flat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; flat.albedo_texture=ImageTexture.create_from_image(Image.load_from_file(OS.get_environment("SKIN"))) if OS.has_environment("SKIN") else from.mesh.surface_get_material(0).albedo_texture; flat.cull_mode=BaseMaterial3D.CULL_DISABLED

@@ -2,7 +2,7 @@
  "scene": "reference sheet: dreadnought-phase1",
  "purpose": "reference",
  "his_yes": "January 1, pop-up: three sheets of the boss from photographs of the solid body, start",
- "method": "3D photograph of the one solid body painted over, quarter-back",
+ "method": "3D photograph of the one solid body painted over, quarter-back, cannons lowered",
  "tries": 0,
  "subjects": [
   {
@@ -13,7 +13,7 @@
  ],
  "refs": [
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet3d/phase1-quarter-back-3d.jpg",
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/bosses/dreadnought/sheet3d/phase1-quarter-back-low-3d.jpg",
    "take": "pose, outline, size, camera, place of every part",
    "ignore": "its blurred surface and blue steel"
   },
@@ -47,7 +47,7 @@
     1,
     1
    ],
-   "view": "art/bosses/dreadnought/sheet3d/phase1-quarter-back-3d.jpg",
+   "view": "art/bosses/dreadnought/sheet3d/phase1-quarter-back-low-3d.jpg",
    "there": [
     0,
     0,
@@ -56,5 +56,5 @@
    ]
   }
  ],
- "prompt": "Repaint the FIRST picture. The FIRST picture is a photograph of a rough 3D model of a red war robot, seen from behind in three-quarter view, he looks away from us to the RIGHT of the picture. It decides the pose, the outline, the size, the camera and where every part is. Keep every part exactly where it is, edge on edge, at the same size. Nothing is moved, turned, added to the outline or taken away. Do not copy its blurry, smeared surface and its bluish steel.\n\nPaint him the way the SECOND picture, his complete approved reference sheet, and the THIRD picture, his approved back view, show him: a crisp hand-drawn cartoon robot with clean dark ink lines round every armour plate, sharp panel lines, rivets and screws, and flat steps of colour. Deep red armour plates, neutral dark grey steel joints, golden horns and golden shoulder spikes. He is new and undamaged: no holes, no cracks, no scratches.\n\nHe has exactly TWO horns, as in the FIRST picture. Horns, shoulders, hips, knees and feet sit at exactly the same height in the picture as in the FIRST picture, and the feet end exactly where they end there. Seen from behind in three-quarter view: the back of the red helmet between the golden horns, the golden shoulder spikes, the dark steel spine block with its vents and pipes between the red shoulder plates, red hip plates, the backs of red thighs and calves with their seams, dark joints, round grey discs at knees and ankles. The arm at the RIGHT of the picture: the round red collar at the elbow, the red forearm with its red pod and vent slots on the outer side, and the grey gatling cannon pointing away to the right, exactly as far as in the FIRST picture. Of the other arm only what the FIRST picture shows. No face, no eyes, no gem, no chevrons from behind.\n\nEven, soft light from all sides, so that every plate shows its own true colour: no cast shadows, no glow on the surroundings, no smoke, no sparks, no fire, no sword, no shield, no hands. Plain flat very light grey background, nothing else in the picture. No text."
+ "prompt": "Repaint the FIRST picture. The FIRST picture is a photograph of a rough 3D model of a red war robot, seen from behind in three-quarter view, he looks away from us to the RIGHT of the picture. It decides the pose, the outline, the size, the camera and where every part is. Keep every part exactly where it is, edge on edge, at the same size. Nothing is moved, turned, added to the outline or taken away. Do not copy its blurry, smeared surface and its bluish steel.\n\nPaint him the way the SECOND picture, his complete approved reference sheet, and the THIRD picture, his approved back view, show him: a crisp hand-drawn cartoon robot with clean dark ink lines round every armour plate, sharp panel lines, rivets and screws, and flat steps of colour. Deep red armour plates, neutral dark grey steel joints, golden horns and golden shoulder spikes. He is new and undamaged: no holes, no cracks, no scratches.\n\nHe has exactly TWO horns, as in the FIRST picture. Horns, shoulders, hips, knees and feet sit at exactly the same height in the picture as in the FIRST picture, and the feet end exactly where they end there. Seen from behind in three-quarter view: the back of the red helmet between the golden horns with its two small red fins, the golden shoulder spikes, the dark steel spine block with its vents and pipes between the red shoulder plates, red hip plates, the backs of red thighs and calves with their seams, dark joints, round grey discs at knees and ankles. Both arms hang down, the same on both sides: the grey elbow joint, the red forearm armour, and below it the grey gatling cannon pointing straight down, its steel mouth ring at the lower end. The red shapes on the outer side of each forearm are ARMOUR HOUSINGS, painted as in the THIRD picture: one smooth angular red box with a few dark vent slots and one plain round red drum on its outer side. They are not hands: no fist, no fingers, no knuckles, no thumb anywhere. No face, no eyes, no gem, no chevrons from behind.\n\nEven, soft light from all sides, so that every plate shows its own true colour: no cast shadows, no glow on the surroundings, no smoke, no sparks, no fire, no sword, no shield, no hands. Plain flat very light grey background, nothing else in the picture. No text."
 }
