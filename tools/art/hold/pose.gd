@@ -107,19 +107,24 @@ func run():
   var h:Transform3D=sk.get_bone_global_rest(bone(side+"Hand")); var s:=1.0 if side=="Right" else -1.0
   rest_hand[side]={"basis":h.basis.orthonormalized(),"from":frame(Vector3(.011,-.047,.017*s),Vector3(0,0,-s),side)}
  gun=glb("cannon.glb"); strip(gun); sk.add_child(gun); solid=MeshInstance3D.new(); sk.add_child(solid)
+ if OS.get_environment("GREY")!="": # the pose alone: no colour that an artist could copy
+  for m in [skin.mesh.surface_get_material(0)]+gun.find_children("*","MeshInstance3D").map(func(n): return n.mesh.surface_get_material(0)):
+   var im:Image=(m as BaseMaterial3D).albedo_texture.get_image(); if im.is_compressed(): im.decompress()
+   im.adjust_bcs(1.05,1.0,0.0); m.albedo_texture=ImageTexture.create_from_image(im)
  var given:=OS.get_environment("O"); var more:Variant=JSON.parse_string(given) if given!="" else null
  if more is Dictionary: O.merge(more,true)
  var job:=OS.get_environment("JOB"); var long:float=anim.get_animation("run").length
  # yaw 0: from her right side (she runs to the right of the picture). PI/2: from behind. -PI/2: from the front. PI: from her left side
  var views:=[[.65,.16],[PI*.5,.14],[0.0,.0],[-PI*.5,.0]]; var times:=[float(OS.get_environment("AT"))*long]; var size:=.86; var shift:=.16; var cell:=Vector2i(800,590); var columns:=2
  if job=="hands": views=[[.35,-.1],[PI*.62,.25],[-PI*.35,.0],[PI,.0]]; size=.42; shift=.20
+ if job=="guide": views=[[.65,.16]]; size=1.48; cell=Vector2i(1024,1024); columns=1
  if job=="run": views=[[.65,.16]]; times=[]; size=1.3; shift=-.02; cell=Vector2i(480,540); columns=5; for k in 10: times.append(long*k/10.0)
  var rows:=ceili(views.size()*times.size()/float(columns)); var sheet:=Image.create(cell.x*columns+6*(columns-1),cell.y*rows+6*(rows-1),false,Image.FORMAT_RGB8); sheet.fill(Color.WHITE); var n:=0
  for t in times:
   pose(t); print(snappedf(t,.01)," ",told)
   for v in views:
-   var mid:Vector3=sk.global_transform*g("Hips").origin if job=="run" else sk.global_transform*(g("Neck").origin.lerp(gun.position,.5))
-   cam.size=size; cam.transform=Transform3D(Basis(Vector3.UP,-v[0])*Basis(Vector3.RIGHT,-v[1]),Vector3.ZERO); cam.position=mid+cam.basis.z*5+(Vector3.UP*shift*-.5 if job!="run" else Vector3.ZERO)
+   var mid:Vector3=sk.global_transform*g("Hips").origin if job in ["run","guide"] else sk.global_transform*(g("Neck").origin.lerp(gun.position,.5))
+   cam.size=size; cam.transform=Transform3D(Basis(Vector3.UP,-v[0])*Basis(Vector3.RIGHT,-v[1]),Vector3.ZERO); cam.position=mid+cam.basis.z*5+(Vector3.UP*shift*-.5 if not job in ["run","guide"] else cam.basis.x*(.03*size)+cam.basis.y*(.02*size) if job=="guide" else Vector3.ZERO)
    for i in 3: await process_frame
    var im:=root.get_texture().get_image(); var wide:=mini(W,roundi(H*cell.x/float(cell.y))); im=im.get_region(Rect2i((W-wide)/2,0,wide,H)); im.resize(cell.x,cell.y,Image.INTERPOLATE_LANCZOS); im.convert(Image.FORMAT_RGB8)
    sheet.blit_rect(im,Rect2i(Vector2i.ZERO,cell),Vector2i(n%columns*(cell.x+6),n/columns*(cell.y+6))); n+=1

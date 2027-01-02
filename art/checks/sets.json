@@ -221,5 +221,9 @@
     "seen": "Weight: both hands, same hold as the approved standing picture. Right hand: round the carry handle, both posts of the handle visible. Left hand: ON THE GRIP at her right hip, thumb over it and fingers round the front. Left arm: a strip of sleeve down to the elbow on the left, the forearm is hidden in front of her waist, the glove comes out beside the belt, believable. The gun is at hip height, held front and rear, would not fall. Legs, boots, ponytails and skirt complete. Small: the trigger itself cannot be made out behind the fingers."
    }
   }
+ },
+ "vega-run-hold": {
+  "what": "Vega's run drawn from the 3D figure with the approved hold of January 1",
+  "files": "art/characters/vega/run3/\\w+\\.jpg$"
  }
 }
