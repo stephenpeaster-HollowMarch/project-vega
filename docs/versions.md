@@ -3,6 +3,15 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 1, 7:46 PM
+- Nyx runs in new, sharp drawings: 18 in every stride. Before, she was blurred.
+- Her boot stays on the road when she steps. Before, it slid along.
+- When her cannon changes sides she swings it past in front of her. Before, it jumped across in one picture.
+- Her hop at every 100 troops is drawn new, and she shifts her weight first. The big 100 stands higher, so the hop of both heroines is seen.
+- The shot leaves the open end of the barrel in every move, for Vega and Nyx.
+- KNOWN: to the left she is the mirror picture of the right, as before. In single pictures a buckle or the second ponytail is missing. At the very start her boot still slides a little.
+- NOT CHECKED: a real iPhone, how smooth it runs on your phone, and the hop in a real browser (seen in the test film only).
+
 ## January 1, 7:12 PM
 - Boss 1 runs now: step for step, each foot stands on the road and his weight goes from one leg to the other. Before, he glided.
 - Before a charge he sinks into a crouch, after a landing he catches himself.

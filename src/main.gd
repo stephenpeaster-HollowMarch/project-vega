@@ -80,8 +80,8 @@ func check_milestone():
  sound.milestone(reached,selected)
 
 # The number stood right over her head and hid her hop, the raised weapon above all (found January 1). Higher up both are seen.
-# Off until Stephen has seen it.
-static var mark_high:=false
+# Live since January 1, 7:46 PM, his yes.
+static var mark_high:=true
 func draw_milestone():
  var up:=140.0 if mark_high else 0.0
  var age:float=b.time-marked_at

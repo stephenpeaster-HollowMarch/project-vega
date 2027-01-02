@@ -143,7 +143,7 @@ func stand_proud(effort:float)->bool:
 var sharp:=true
 # Nyx the same way: stance with swinging ponytails and the fall. Off until Stephen has seen it beside today's.
 static var nyx_sharp:=true # live since January 1
-static var nyx_runs:=false # her run drawn sharp: off until Stephen has seen it
+static var nyx_runs:=true # live since January 1, 7:46 PM, his yes (pop-up)
 func drawn()->bool: return sharp and (who=="vega" or nyx_sharp)
 var stance_sheet:Texture2D
 var stance:Dictionary={}

@@ -85,14 +85,11 @@ NEXT, before 5, his wishes:
        siege.gd): flat steps and an ink edge like his sword, beam and splash are one shape, his big laser and both arm beams. A first fresh
        reviewer said not yet, all points are mended. January 1, 9:07 AM: fourth review says show it, only small faults left (right edge of the foot for 5 pictures, the last drops vanish instead of flying in). Video goes to him.
 8. [ ] **One living world, effects still left** (78, 81): drone beams, sword blade, power gates, black hole, shield, pickup sparkle.
-9. [~] **Nyx as sharp as Vega** (72): stance, fall and getting up are live (January 1). HER RUN: drawn January 1, 4:55 to 6:08 PM, eighteen drawings a stride and two
-       to set off and stop, in the game, switched off (nyx_runs in film.gd) until he has seen it; the shot leaves the barrel now when she runs left, her boots
-       stand on the road, one drawing turns her when the cannon changes sides. Her hop: four drawings, in the game since 6:25 PM, off with the run.
-       Her standing boot slid 3.1 metres a step over the road (so does Vega's, today): new rhythm since 6:47 PM, a moment on the road and
-       longer in the air, 0.6 metres now. NEXT, if he likes it: the same rhythm for Vega. Every shot leaves the open end of the barrel now, also in the hop, for both.
-       Reviewed six times, last 6:56 PM: nothing visible left. SMALL, for the next round: a shot that falls into the turn jumps with the cannon; two nearly
-       equal drawings in every second leap (17 and 0); the start step still slides (today too).
-       FOUND on the way: the big "100 TROOPS" stands right over her and hides the hop of both heroines. Tried higher (mark_high in main.gd, off), he sees it in the same video.
+9. [~] **Nyx as sharp as Vega** (72): stance, fall and getting up live 4:13 PM; HER RUN, HER TURN AND HER HOP LIVE January 1, 7:46 PM, his yes (pop-up). With it: her
+       boot no longer slides (3.1 to 0.6 metres a step), every shot leaves the open end of the barrel (both heroines), the big 100 stands higher.
+       IN WORK since 7:48 PM, his yes in the same pop-up: **Vega gets the same rhythm**, he sees it before it goes in.
+       SMALL, for the next round: a shot that falls into the turn jumps with the cannon; two nearly equal drawings in every second leap (17 and 0); the
+       start step still slides.
 10. [ ] **Determine the next ten.**
 
 ## New from Stephen, tonight (before number 4, after boss 1)
