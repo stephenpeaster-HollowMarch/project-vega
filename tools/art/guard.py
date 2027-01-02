@@ -58,6 +58,10 @@ def hold_faults(t):
             for f, x in (q.get('found') or {}).items():
                 if x.get('grade') == 'bad' and r.get('file', '').endswith(f): bad.append('%s has the fault itself: %s' % (f, x.get('seen')))
     return bad
+def other_hold(t, view):
+    """The approved view itself shows another hold than the one that is ordered, a stranger said so: then it may go along with arms and weapon painted over (crop_of), for hair, clothes and line."""
+    seen = (load('seen.json') if os.path.exists(at('seen.json')) else {}).get(key_of(view)) or {}
+    return any((seen.get(h.get('acted_out')) or {}).get('grade') == 'different' for h in t.get('holds') or [])
 def ticket_faults(t):
     """What is wrong with a ticket, before a single picture is paid for."""
     book, story, bad = load('passports.json'), load('story.json'), []
@@ -80,7 +84,7 @@ def ticket_faults(t):
             if len(str(t.get('his_yes', ''))) < 2: bad.append('a new reference needs his yes, in his words')
         elif not p.get('approved') is True: bad.append(name + ' is not approved (approved must be exactly true)')
         elif not view: bad.append('NO APPROVED VIEW of %s from "%s". Stop, make that reference first' % (name, s.get('side')))
-        elif not exact and not any(view in r.get('file', '') for r in refs): bad.append('the approved view %s is not among the refs' % view)
+        elif not exact and not any(view in r.get('file', '') or r.get('crop_of') == view and other_hold(t, view) for r in refs): bad.append('the approved view %s is not among the refs' % view)
     for i, r in enumerate(refs, 1):
         for k in ('file', 'take', 'ignore'):
             if not r.get(k): bad.append('ref %d has no "%s" (what to take from it, what to ignore, or "nothing")' % (i, k))

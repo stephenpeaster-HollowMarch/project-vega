@@ -82,7 +82,8 @@ func pose(t:float):
   for i in P.size():
    if owner_of[i]!=side+"Hand": continue
    var v:=P[i]-h.origin; var u:=v.dot(f.x); var p:=v.dot(f.y); var th:=v.dot(f.z)
-   if u<=u0 or th>.026 or side=="Right" and th>.0085: continue # the index finger lies straight along the guard, ready for the trigger; # the thumb stays as it is
+   if side=="Right" and u>u0-.006 and th>.0085 and th<=.026: P[i]-=f.y*.010*smoothstep(u0-.006,u0+.012,u); continue # it lies on the outside of the guard, not in it
+   if u<=u0 or th>.026: continue # the index finger lies straight along the guard, ready for the trigger; # the thumb stays as it is
    var a:=(u-u0)/r; P[i]=h.origin+f.x*(u0+(r-p)*sin(a))+f.y*(r-(r-p)*cos(a))+f.z*th
  for i in P.size():
   if owner_of[i]!="Head": continue

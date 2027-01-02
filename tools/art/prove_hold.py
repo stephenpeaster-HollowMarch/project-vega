@@ -32,6 +32,12 @@ tests = {'the real order of January 1': caught(order(REAL, look=False), 'ACT IT 
   'a set with a known fault, not checked': caught(order(OK, sets=FAULT), 'not checked for it yet'), 'a drawing known to have the fault': caught(order(ref(OLD), sets={'vega-run': dict(FAULT['vega-run'], found={OLD: {'grade': 'bad', 'seen': 'the grip is empty here'}})}), 'has the fault itself'),
   'no word about the set': caught(order(with_(set_name='')), 'no "set_name"')}
 go = order(OK); tests['THE HONEST ORDER GOES THROUGH'] = go[0] == 0 and 'ready' in go[1]
+# the approved view shows another hold: it is refused, its part without arms and weapon goes along, but only if a stranger really said so
+CUT = 'art/cut.jpg'; open(T + '/' + CUT, 'w').write('cut'); part = copy.deepcopy(OK); part['refs'][2] = dict(part['refs'][2], file=CUT, crop_of=VIEW)
+def with_cut(view_grade):
+    order(OK, **{VIEW: view_grade}); seen = json.load(open(C + 'seen.json')); looked(part); now = json.load(open(C + 'seen.json')); now.update({k: v for k, v in seen.items() if v['file'] == VIEW}); put('seen.json', now); put('holds.json', {'shoulder': HOLD}); return run('ticket', 'x')
+tests['the approved view with another hold'] = caught(order(OK, **{VIEW: 'different'}), 'SHOWS ANOTHER HOLD'); tests['a cut of the view although the view is fine'] = caught(with_cut('same'), 'is not among the refs')
+r = with_cut('different'); tests['THE CUT WITHOUT ARMS GOES THROUGH'] = r[0] == 0 and 'ready' in r[1]; order(OK)
 # a picture changed after it was compared has to be compared again
 open(T + '/art/3d.jpg', 'w').write('changed'); tests['a model changed after the look'] = caught(run('ticket', 'x'), 'was not compared'); open(T + '/art/3d.jpg', 'w').write('art/3d.jpg')
 # the review of the finished picture

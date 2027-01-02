@@ -14,7 +14,7 @@
  ],
  "refs": [
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/hold/run-pose-02.jpg",
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/hold/run-pose-02b.jpg",
    "take": "pose, place, size, the hold of the cannon",
    "ignore": "that it is grey, its smooth surface"
   },
@@ -24,9 +24,10 @@
    "ignore": "the poses and the layout"
   },
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/neutral.jpg",
-   "take": "her looks from behind, line and colour",
-   "ignore": "the pose"
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/looks-from-behind.jpg",
+   "crop_of": "art/characters/vega/stance/neutral.jpg",
+   "take": "hair, braid, mesh jacket, shorts from behind, line and colour",
+   "ignore": "the grey areas, arms and weapon are painted over there on purpose; the pose"
   }
  ],
  "holds": [
@@ -49,7 +50,7 @@
     0.66,
     0.42
    ],
-   "view": "art/characters/vega/hold/run-pose-02.jpg",
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
    "there": [
     0.48,
     0.25,
@@ -65,7 +66,7 @@
     0.7,
     0.42
    ],
-   "view": "art/characters/vega/hold/run-pose-02.jpg",
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
    "there": [
     0.56,
     0.28,
@@ -81,7 +82,7 @@
     0.84,
     0.42
    ],
-   "view": "art/characters/vega/hold/run-pose-02.jpg",
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
    "there": [
     0.62,
     0.26,
@@ -91,5 +92,5 @@
   }
  ],
  "set": [],
- "prompt": "Redraw the FIRST picture as a clean, finished, sharp cartoon drawing in full colour. The FIRST picture is a grey dummy that shows only the POSE: a woman seen from behind and from her right side, running to the right. Keep her pose, place and size exactly: the lean of her body, both legs, both boots, both arms, both hands, the head, and where the cannon lies. Draw crisp dark ink outlines and flat steps of cel shading, nothing grey, nothing blurry. Her complete design is on the SECOND picture, her reference sheet, take every colour and detail from there and nothing of its poses and layout: silver white tousled hair, ONE thick braid with gold bands, gold hoop earrings, black headset, cropped orange bomber jacket of see-through MESH with black ribbed collar, cuffs and hem and two black chevrons on each sleeve, black crop top, black shorts, black belt with gold loops, a pouch on each hip, bare brown thighs, tall black lace-up boots with gold buckles and thick soles, black fingerless gloves. The CANNON is the one on the SECOND picture: short, chunky, black with gold trim, open shoulder stock, pistol grip with trigger, three glowing orange vents, a wide round muzzle. The THIRD picture shows her from behind, only for how clothes, hair and line look from that side, nothing of its pose. HOW SHE HOLDS THE CANNON, exactly as the dummy does: the open stock LIES ON TOP of her right shoulder, beside her head, and the shoulder carries it, no gap between them. Her RIGHT HAND is closed round the pistol grip, palm on its right side, three fingers round its front, the whole straight index finger lying on the outside of the trigger guard, wrist nearly straight, elbow low. Her LEFT HAND reaches under the thick barrel far in front and carries it from below, palm up, its fingers coming up on the near side of the barrel. Both forearms and both hands are seen. The cannon points to the right and a little up. The braid flies back to the left behind her. One head, two arms, two hands, two legs, two boots, one cannon, one braid. The whole figure is in the picture, nothing cut off. Flat solid pure green background, no shadow, no ground, no writing."
+ "prompt": "Redraw the FIRST picture as a clean, finished, sharp cartoon drawing in full colour. The FIRST picture is a grey dummy that shows only the POSE: a woman seen from behind and from her right side, running to the right. Keep her pose, place and size exactly: the lean of her body, both legs, both boots, both arms, both hands, the head, and where the cannon lies. Draw crisp dark ink outlines and flat steps of cel shading, nothing grey, nothing blurry. Her complete design is on the SECOND picture, her reference sheet, take every colour and detail from there and nothing of its poses and layout: silver white tousled hair, ONE thick braid with gold bands, gold hoop earrings, black headset with the cup on her left ear, cropped orange bomber jacket of see-through MESH with black ribbed collar, cuffs and hem and two black chevrons on each sleeve, black crop top, black shorts, black belt with gold loops, a pouch on each hip, bare brown thighs, tall black lace-up boots with gold buckles and thick soles, black fingerless gloves. The CANNON is the one on the SECOND picture: short, chunky, black with gold trim, open shoulder stock, pistol grip with trigger, three glowing orange vents, a wide round muzzle. The THIRD picture shows a part of her from behind, only for how hair, braid, the see-through mesh of the jacket, shorts and the ink lines look; arms and weapon are covered with grey there on purpose, draw them only as the FIRST picture shows them, and draw nothing grey. HOW SHE HOLDS THE CANNON, exactly as the dummy does: the open stock LIES ON TOP of her right shoulder, beside her head, and the shoulder carries it, no gap between them. Her RIGHT HAND is closed round the pistol grip, palm on its right side, three fingers round its front, the whole straight index finger lying on the outside of the trigger guard, wrist nearly straight, elbow low. Her LEFT HAND reaches under the thick barrel far in front and carries it from below, palm up, its fingers coming up on the near side of the barrel. Below and behind the right hand a part of her LEFT sleeve is seen, orange with a black ribbed cuff like the other one, and her left forearm comes out of that cuff and goes up to the barrel. Both forearms and both hands are seen, every finger drawn clearly with a round fingertip. The cannon points to the right and a little up. The braid flies back to the left behind her. One head, two arms, two hands, two legs, two boots, one cannon, one braid. The whole figure is in the picture, nothing cut off. Flat solid pure green background, no shadow, no ground, no writing."
 }
