@@ -1,0 +1,73 @@
+{
+ "pictures": 145,
+ "limbs": "I opened all 19 sheets (pictures 0 to 144) and enlarged the critical ones. I judged from the pictures and did not play the video. The file of soldiers at the canister has 4 men, each with a back, a head up and to the right of it, and a rifle to the right of the head. 0 to 25: 4 heads, 4 backs, 4 rifles, all complete. 26 to 29: heads and backs of the front three dissolve. 30 to 34: front soldier has legs, hips, belly and the lower edge of his back, but NO head, NO shoulders, and his right arm is missing from the shoulder to just above the hand. Second soldier has NO head and NO back. Third has half a head and half a back. Only the rearmost is whole. 35 to 109: the front soldier's head and shoulders come back as a pale ghost (about 40 percent by colour from 40 on). The second soldier's head and back never come back, not even as a ghost; where his left shoulder was there is bare greenish ground (40, 60, 100 measured against 20). The front soldier's rifle stands solid in its upper half with no hand or arm on it. Feet of this group are all there in 0 to 111. 112 to 116, while running: the see-through soldiers have legs, hips and hands, but their heads and shoulders are cut away at the green ring on the ground, clearest in 113 to 116. At the left an upper arm and a hand hang there without a body. In TODAY's pictures 113 to 116 the same ghosts still have heads and shoulders, so this is new. 117 to 124: heads are back. 125 to 144: all complete. Heroine: 2 arms, 2 legs, 2 feet, 1 head, 1 weapon in 0 to 111 and 113 to 144. In 112 only one leg and one boot can be seen, the other is behind the canister. In 122 to 124 the boot of a soldier at the right is cut flat along a straight line at the bottom (also in TODAY).",
+ "edges": "30 to 109: a large soft-edged oval hole is punched through the ranks, with a second flat oval at the shadow. Inside it is bare bridge floor, and a floor line runs straight through where soldiers stand. The hole follows no body, it cuts across backs, heads and rifles with a blurred brush edge. A sharp soldier turns into fog within a few pixels. From 31 on this makes a pale, later green halo all round the canister, like a picture cut out with a soft eraser. The front soldier's back ends in a ragged blue fringe at chest height (30 to 34, clearest in 31 to 33). The canister's own outline is clean and closed. From 35 on its lower part is tinted blue by the front soldier's ghost, with a hard wavy line like a water line (clear in 60, 90, 100). 113 to 116: the ghost bodies end at the top in a soft cut at the ground ring. 122 to 124: straight horizontal cut under one boot at the right (also in TODAY).",
+ "motion": "26 to 30: the soldiers dissolve in about 5 pictures, BEFORE the canister is there. In 28 it is still above the rearmost man and the front men are already fog. 30 to 34 completely empty hole, 35 to 40 the front soldier's ghost fades back in: gone, then half back, which reads as flicker. Landing 31 to 34: no jump, the canister sinks to its lowest point in 33/34, then rises about 20 pixels by 40 and bobs a few pixels. It hovers, it does not lie. The turning 31 to 109 is even. 110 to 111: the front soldiers go see-through as whole bodies on top of the hole. 111 to 112: all soldiers flip from aiming to running in one picture (same in TODAY). 112 to 113: the canister goes from solid to see-through and jumps up to her hips. 116 to 117: it is gone in one picture. 124 to 125: the soldiers flip from running back to aiming in one picture (same in TODAY).",
+ "covered": "31 to 109: the canister itself sits exactly where the second soldier's head and part of his back are missing, and the green glow fills the rest of the hole. From 35 on that glow and a pile of brass shells lie exactly where the front soldier's shoulders and the arm with the rifle should be. Without glow and shells, in 30 and 31, the emptiness is plain to see. 112 to 116: the green ring, the glow and the canister cover her hips and thighs; in 112 her second leg is not visible. The ground ring and shells sit exactly on the line where the ghosts lose their heads. The canister's shadow is half covered by the front soldier's ghost and the shells from 35 on.",
+ "strange": [
+  "30 to 34: the front soldier is a pair of legs with a belly and nothing above it. You look at the floor where his head and shoulders were. At game size he looks headless until 109.",
+  "30 to 109: the front soldier's rifle stands solid and upright in the hole, and no arm holds it.",
+  "113 to 116: the see-through soldiers run without heads, with a loose arm and hand beside them, and the hole stays on the ground although the canister has already left it and hangs at her hips."
+ ],
+ "faults": [
+  {
+   "pictures": "30 to 34",
+   "what": "Front soldier headless and cut in two at the chest: head, shoulders and upper right arm fully erased, not see-through. Second soldier's head and back erased, third soldier half erased. Bare floor shows in the hole.",
+   "grade": "fatal"
+  },
+  {
+   "pictures": "35 to 109",
+   "what": "Only the front soldier comes back as a pale ghost. The second soldier's head and back stay erased without any ghost. At game size the front soldier still reads as a headless body under a green bubble, for two and a half seconds.",
+   "grade": "fatal"
+  },
+  {
+   "pictures": "113 to 116",
+   "what": "Running see-through soldiers have no heads or shoulders, with a loose arm and hand at the left. The hole remains on the ground after the canister has left. New: in TODAY they have heads there.",
+   "grade": "fatal"
+  },
+  {
+   "pictures": "30 to 109",
+   "what": "The front soldier's rifle is solid at the top and fades at the bottom, and it stands in the air with no hand or arm on it.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "30 to 109",
+   "what": "Soft oval eraser edge and halo round the canister. It follows no body, cuts through backs and rifles, and looks like a pasted bubble.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "26 to 29",
+   "what": "The soldiers dissolve into blue-grey fog before the canister reaches them. It looks as if they evaporate for no reason.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "31 to 109",
+   "what": "The shadow falls to the right like the soldiers' shadows, so the side is correct. But it is a small flat oval, not the long shape the others throw. It is detached from the hovering canister and seems to lie on the front soldier's back instead of the floor.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "112 to 117",
+   "what": "The canister turns see-through in one picture, sticks on her hips like a backpack, hides her second leg in 112 and is gone in one picture at 117. She does not take it with a hand. (Same in TODAY.)",
+   "grade": "visible"
+  },
+  {
+   "pictures": "111 to 112 and 124 to 125",
+   "what": "All soldiers change between aiming and running in a single picture. (Same in TODAY.)",
+   "grade": "visible"
+  },
+  {
+   "pictures": "35 to 109",
+   "what": "Shells lie in the hole, half pale and half bright, and fall across the canister. They clutter it and the shadow.",
+   "grade": "small"
+  },
+  {
+   "pictures": "122 to 124",
+   "what": "The boot of a soldier at the right is cut off flat at the bottom. (Same in TODAY.)",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "hides",
+  "why": "Part of it is real. From 35 on the front soldier's ghost lies over the lower part of the canister, so there is depth for that one man, the shadow now falls to the same side as everybody's, and the canister is seen very clearly. But the player asked for soldiers who are 'kind of see through', and what is shown is mostly soldiers who are erased: in 30 to 34 nobody in the hole is see-through, they are gone, and the second soldier stays gone until 109. An oval is wiped out of the ranks and the canister is shown in it. So it does not look as if it lies IN the ranks between men. It looks like a bubble pasted over them, with a halo, and headless bodies below. The old fault 'sticker on top' has been replaced by 'hole with a sticker in it'. It would be solved if each soldier in front of the canister became see-through as a whole figure, or at least kept his complete head, shoulders, arms and rifle visibly pale the whole time from 26 to 116, and if the shadow started at the canister's foot and lay on the floor."
+ }
+}
