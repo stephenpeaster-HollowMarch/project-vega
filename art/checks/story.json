@@ -109,11 +109,16 @@
  "the battle in the game: Nyx gets up again after Continue": {
   "nyx": ""
  },
- "the battle in the game: Nyx runs": {"nyx": ""},
+ "the battle in the game: Nyx runs": {
+  "nyx": ""
+ },
  "the battle in the game: Nyx goes down": {
   "nyx": ""
  },
  "the battle in the game: the troops cheer": {
   "soldier": ""
+ },
+ "the battle in the game: Vega runs": {
+  "vega": ""
  }
 }
