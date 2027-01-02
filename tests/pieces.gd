@@ -172,6 +172,27 @@ func run():
     else: last=-1
    print("Vega slides ",snappedf(gone/feet,.01)," metres a step to the ",to,", ",feet," steps")
    assert(feet>=7 and gone/feet<1.3,"Vega's boot slides %.2f metres a step"%(gone/feet))
+  # Her cannon goes to the other shoulder only over her head, and after a stop no shot hangs in the air beside her (fresh review, January 1).
+  var mover=film_class.new(home,"vega")
+  var hand:=1
+  var over:=false
+  var turns:=0
+  var at_time:=0.0
+  for i in 300:
+   at_time+=1.0/60
+   var go:=-1.0 if i<60 else 0.0 if i<110 else -1.0 if i<160 else 1.0 if i<220 else 0.0
+   mover.pose(at_time,absf(go),go,0,-1,-1)
+   if not mover.turn_cuts.is_empty() and mover.vega_tip==mover.turn_cuts.tips[0]:
+    over=true
+    continue
+   var now_hand:=-1 if mover.tip.x<-.3 else 1
+   if now_hand!=hand:
+    assert(over,"Vega's cannon jumps to the other shoulder at picture %d"%i)
+    turns+=1
+   hand=now_hand
+   over=false
+   if mover.state.ends_with("_out") and mover.vega_tip.is_empty(): assert(mover.tip.x>0,"the shot hangs beside her after a stop")
+  assert(turns==4,"she turned %d times, not 4"%turns)
   film_class.vega_rhythm=old_way
   # In the hop too: the shot leaves the open end of the raised barrel, for both heroines. It came out of the air at her hip (January 1).
   film_class.nyx_runs=true

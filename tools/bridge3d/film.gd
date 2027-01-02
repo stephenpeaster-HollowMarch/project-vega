@@ -222,8 +222,9 @@ func fetch_piece()->bool:
  if stance_sheet==null:
   fetch_stance()
   return true
- for name in ["run","fall"]:
-  for i in (run_cuts if name=="run" else fall_cuts).rows.size():
+ if vega_rhythm and turn_cuts.is_empty(): turn_cuts=my_cuts("turn")
+ for name in ["run","fall","turn"] if vega_rhythm else ["run","fall"]:
+  for i in (run_cuts if name=="run" else fall_cuts if name=="fall" else turn_cuts).rows.size():
    if not rows.has("%s_%d"%[name,i]):
     row(name,i)
     return true
@@ -322,9 +323,17 @@ func nyx_on(now:float,kick:float)->bool:
  return true
 const VEGA_GROUND:=.055 # only two drawings of each step stand on the road, and the boot goes back less in them
 static var vega_rhythm:=false # Vega's boots stay on the road too: off until Stephen has seen it
+# She runs left with the cannon on her left shoulder and stands with it on the right one. It jumped across in one picture (January 1). Now she
+# swings it over her head, pointing away from us: one drawing for both ways.
+var turn_cuts:Dictionary={}
+func vega_way()->Array:
+ if not vega_rhythm: return STEPS[state]
+ if state=="left_out": return [["left",1],["steps",3],["turn",0],[]]
+ return ([["turn",0]] if crossing and state.ends_with("_in") else [])+STEPS[state]
 var vega_tip:=[] # the open end of her barrel in the running drawing that is on the screen, [] while she stands
 func run_on(now:float,kick:float)->bool:
  vega_tip=[]
+ if who=="vega": aloft=0.0
  if sharp and who=="nyx" and nyx_runs and state!="idle": return nyx_on(now,kick)
  if not sharp or who!="vega": return false
  if state=="idle" or not (STEPS.has(state) or run_cuts.has(state)): return false
@@ -352,10 +361,19 @@ func run_on(now:float,kick:float)->bool:
   glide=Vector2((next[0]-here[0])/here[1],next[1]/here[1]-1)*(at-step)
  else:
   # The step into the run and out of it, picture for picture as in the film.
-  var way:Array=STEPS[state][mini(int(since*STRIDE),STEPS[state].size()-1)]
+  var steps:=vega_way()
+  var way:Array=steps[mini(int(since*STRIDE),steps.size()-1)]
   if way.is_empty(): return stand(now,kick)
+  if way[0]=="turn":
+   if turn_cuts.is_empty(): turn_cuts=my_cuts("turn")
+   aloft=0.0
+   lay("turn",turn_cuts,turn_cuts.turn[0])
+   paint.set_shader_parameter("glow",kick)
+   vega_tip=turn_cuts.tips[0]
+   return true
   cut=run_cuts[way[0]][way[1]]
   vega_tip=run_cuts.tips[way[0]][way[1]]
+ gun_side=-1 if state.begins_with("left") else 1
  lay("run",run_cuts,cut)
  if vega_rhythm and aloft>0 and state in ["right","left"]:
   var box:Vector4=paint.get_shader_parameter("box")
@@ -469,7 +487,7 @@ func enter_stage(now:float):
  paint.set_shader_parameter("sway",Vector2(.010*exp(-fresh*9)*sin(fresh*24),squash))
 
 # How many pictures setting off or stopping takes
-func steps_long()->int: return nyx_way().size() if who=="nyx" and nyx_runs and sharp else clips[state].frames.size()
+func steps_long()->int: return nyx_way().size() if who=="nyx" and nyx_runs and sharp else vega_way().size() if who=="vega" and vega_rhythm and sharp else clips[state].frames.size()
 func enter(next:String):
  if next=="idle": gun_side=1
  elif next.ends_with("_in"): crossing=gun_side!=(-1 if next.begins_with("left") else 1)
