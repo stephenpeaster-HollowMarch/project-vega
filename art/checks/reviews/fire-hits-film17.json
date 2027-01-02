@@ -1,0 +1,52 @@
+{
+ "pictures": 458,
+ "holds": {
+  "grade": "ok",
+  "seen": "She alone carries something: the cannon on her right shoulder (left shoulder side when she runs left). Standing (90-108, 180-318): butt on the shoulder, right arm bent under the barrel, left upper arm visible, left forearm hidden before her body. Running right (109-154) and left (155-179): the front hand is under the barrel, the rear hand is hidden by cannon and body. The shoulder carries the weight, it would not fall. Same drawing in TODAY. Barrel: standing it points up the road; running it points to the sea / to the side and the jet leaves it at an angle (known, told to the owner, not counted). The jet always leaves at the open end."
+ },
+ "limbs": "No new figure in NEW. Checked on her at 100, 109, 120, 154, 155, 162, 180, 225: two legs, two boots, one braid, arms as above. Her blue soldiers at 267-296: legs fade out near her, same as TODAY. All 20 sheets (90-318, TODAY and NEW) were looked through. Opened enlarged, NEW (111): 90, 95, 100, 108-109, 112, 118, 120, 128-131, 154-157, 159-186, 188, 190, 192-196, 198, 200, 203, 209, 214, 220, 225, 228, 236, 241, 243, 245, 248-252, 254, 256, 258, 260, 262, 264, 266-274, 276-296, 298, 300, 303, 306, 310, 314, 318. Opened enlarged, TODAY (25): 129, 131, 155-156, 158, 162, 166-167, 170, 175, 185, 190, 194, 196, 268, 270-273, 276, 280, 282, 284, 288, 310. All other pictures only on the sheets. From the film itself 8 pictures were pulled, the running film was not watched as motion.",
+ "edges": "Vault 90-128 and +9 pod 194-248: flame edges clean, no halo, the bar lies over the jet and stays readable. Flame on the +7 pod right beside her: saw-tooth, cut-out looking lower/right rim on the glass (170, 174-181). The flames on the far left of the +9 pod (196-236) stand next to the glass over belt, rail and sea with a gap to the pod, not on it. Jet tip near the +2 pod (281-284) is coarse and breaks into loose pieces.",
+ "motion": "Steady on the vault (90-128) and on the +9 pod (194-248). Pops: jet from nothing to the picture edge 155 to 156; flame on the +7 pod gone from 181 to 182; road flames start at 277, clear at 278, gone at 279, start again at 290. Jet lunges from the road to the +2 pod at the gate and back (279-287), roughly two thirds longer and back in about 0.3 s. Break-up of the fire when the vault (129-131) and the +9 pod (249-251) burst is good: two or three pictures, covered by the burst.",
+ "covered": "The exact point where the jet strikes is under the white bullet flash almost all the time (90-128, 195-248), so the contact itself is seldom seen; TODAY has the same flash. Word DANGER over the vault 120-128 and over the +9 pod 176-195. Purple muzzle smoke lies over the flame on the +7 pod 172-179. The big +5 / +2 hides the end of the jet 273-282 and 287-302.",
+ "strange": [
+  "273 to 284: the lid of the broken +5 pod falls right across the jet. The jet is drawn straight over it, the lid does not react and shows again on the right side of the jet (280-284). That is the owner's own complaint, small and short, half hidden by soldiers and the +5. TODAY has it to the same degree, so it is not in the faults.",
+  "282 to 286 (also 271, 272): a blue soldier stands right before the muzzle, the muzzle star sits on the soldier's body and the jet begins above the soldier's head. It reads as fire behind the soldiers and nobody burns, but in a still it looks as if it came out of the soldier. TODAY draws the jet over them.",
+  "166 to 167: the whole red crowd at the left edge is gone from one picture to the next. TODAY has exactly the same."
+ ],
+ "faults": [
+  {
+   "pictures": "277 to 290",
+   "what": "Hiccup of the fire after the +5 pod. Five flames come up on the bare road at 277, are clear at 278 and gone at 279; at 290 they start again at the same place. In between the jet lunges to the small +2 pod at the gate (279-283) and falls back (284-287); it touches the pod for about two pictures, with no splash. Fire out of nowhere that blinks. TODAY: no, the road fire and the jet are steady there. Borderline, but worse than TODAY.",
+   "grade": "visible"
+  },
+  {
+   "pictures": "180 to 182",
+   "what": "The jet on the +7 pod right beside her stops at 180, a big flame stays two pictures on the upper glass with clear glass below it, and at 182 it is gone in one picture with nothing covering it. It should die down over some pictures. TODAY: no (there the jet goes through or past the pod instead).",
+   "grade": "small"
+  },
+  {
+   "pictures": "169 to 171",
+   "what": "The +7 pod already burns when it slides in at the left edge, while the jet still ends in empty air to the right of it; they meet only at 171. TODAY: no flame on the pod.",
+   "grade": "small"
+  },
+  {
+   "pictures": "170, 174 to 181",
+   "what": "The flame on the +7 pod has a saw-tooth cut rim below and on the right, like a sticker on the glass. TODAY: no.",
+   "grade": "small"
+  },
+  {
+   "pictures": "196 to 236",
+   "what": "The flames on the far left of the +9 pod stand as high as on the side that is hit, beside the glass, over rail and sea, with a gap to the pod (clearest at 220, 228). More a bonfire round the pod than one jet washing round it. TODAY: no flames there.",
+   "grade": "small"
+  },
+  {
+   "pictures": "155 to 160, 166",
+   "what": "The jet is there at full length in one picture (156) and goes flat across empty road out of the left edge, nothing visible is hit. At 166 a pale fireball shows over the left belt and is gone at 167. TODAY: no jet to the edge, but a far worse fire on and behind her own head.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "On the vault (90-128), the +7 pod (171-179) and the +9 pod (192-248) the jet ends on the front of the thing, breaks there, goes up the front and out to both sides, the thing stays in one piece before it and nothing comes out behind. That is fire hitting a thing, not avoiding it; TODAY at the same pictures ignores the vault and cuts straight through the +7 pod. When the thing bursts the fire goes with it. Enemies, number and bar are easier to read than TODAY. What is still missing: no rest of the jet flies on over the top, little heat in the thing (only a faint orange shine in the glass and the vault window), and the falling lid of the +5 pod (273-284) still has the jet drawn straight over it without an answer, as TODAY."
+ }
+}

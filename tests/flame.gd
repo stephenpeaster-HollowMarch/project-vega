@@ -53,6 +53,9 @@ func run():
   for item in b.belt.tracks[0 if west else 2]: if item.hp>0: item.hp=item.maximum
   await process_frame
   if s.targeted==null or s.targeted.hp<=0: continue
+  var at:=INF
+  for thing in s.solids: if thing[3]==s.targeted: at=thing[0].z
+  if at<s.muzzle_world(s.hero.position.x/s.STRAFE+270,b.hero).z-jet.FAR: continue # out of reach of a flamethrower, her bullets do it
   if jet.blocked: # it has slid past her muzzle already, she can hit nothing there
    past_her+=1
    continue

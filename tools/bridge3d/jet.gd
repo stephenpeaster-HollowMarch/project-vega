@@ -121,6 +121,8 @@ func beside(stage,muzzle:Vector3,foot:Vector3,half:float,high:float)->float:
 # What has come nearer than this is past her. Measured January 2: the camera looks down, so a canister 8 to 12 in front of the muzzle already stands level with the cannon in the picture,
 # and a jet that still strikes it lies short and backwards over the cannon and her hair.
 const CLOSE:=12.5
+# And this is how far a flamethrower throws. What stands further off only her bullets hit (fresh look, January 2: the jet lunged at a pod at the gate and fell back).
+const FAR:=115.0
 # So near, the jet can pass a thing by in the world and still lie right across it in the picture, in at one side and out at the other. What the player sees counts: then it is hit.
 func crosses(stage,muzzle:Vector3,to:Vector3,foot:Vector3,half:float,high:float)->bool:
  var a:Vector2=stage.on_glass(muzzle)
@@ -138,7 +140,7 @@ func front(stage,foot:Vector3,high:float)->Vector3: return foot+(stage.cam.globa
 # Where the jet is meant to go: to the thing she shoots at, or else among them.
 func aim(stage,muzzle:Vector3,among:Vector3)->Vector3:
  for thing in stage.solids:
-  if stage.targeted!=null and thing[3]==stage.targeted and thing[0].z<muzzle.z-CLOSE: return thing[0]+Vector3(clampf((muzzle.x-thing[0].x)*.35,-thing[1]*.4,thing[1]*.4),thing[2]*.36,0)
+  if stage.targeted!=null and thing[3]==stage.targeted and thing[0].z<muzzle.z-CLOSE and thing[0].z>muzzle.z-FAR: return thing[0]+Vector3(clampf((muzzle.x-thing[0].x)*.35,-thing[1]*.4,thing[1]*.4),thing[2]*.36,0)
  return among
 
 # Heat and soot come and go, and a thing that breaks open while it burns lets the fire out.
@@ -150,16 +152,17 @@ func sear(stage,now:float,muzzle_z:float):
   if not seared.has(met[3]): seared[met[3]]=[0.0,0.0,met[0],met[4],met[1],met[2],-1.0]
   var one:Array=seared[met[3]]
   # No fire on it while her finger is off the trigger: then only her bullets strike it.
-  if shut<.3:
+  # Nor before the jet has reached it.
+  if shut<.3 and arrived:
    one[0]=minf(1,one[0]+dt*4.0)
    one[1]=minf(1,one[1]+dt*.9)
-  else: one[0]=maxf(0,one[0]-dt*6.0)
+  elif shut>=.3: one[0]=maxf(0,one[0]-dt*6.0)
   one[3]=lerpf(one[3],met[4],1-exp(-dt*12))
  for item in seared.keys():
   var one:Array=seared[item]
   var there:=false
   for thing in stage.solids: there=there or thing[3]==item
-  if met.is_empty() or met[3]!=item: one[0]=maxf(0,one[0]-dt*(7.0 if not there or item.hp<=0 else 9.0 if one[2].z>muzzle_z-CLOSE else 1.1)) # taken or gone: nothing burns on where nothing stands
+  if met.is_empty() or met[3]!=item: one[0]=maxf(0,one[0]-dt*(7.0 if not there or item.hp<=0 else 6.0 if one[2].z>muzzle_z-CLOSE else 1.1)) # taken or gone: nothing burns on where nothing stands
   if item.hp>0 and one[0]<=0: one[1]=maxf(0,one[1]-dt*.35)
   for thing in stage.solids: if thing[3]==item: one[2]=thing[0]
   if item.hp<=0 and one[6]<0: one[6]=now if one[0]>.25 else 1e9
@@ -360,6 +363,7 @@ func free_line(b,stage,muzzle:Vector3,land:Vector3,row_z:float,or_else:Vector3)-
  return best
 
 var plume:=0.0
+var arrived:=false
 func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hold:float,now:float):
  var dt:=clampf(now-burned_at,0,.1) if now>=burned_at else 0.0
  var want:=aim(stage,muzzle,land)
@@ -371,7 +375,9 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
  var fresh:bool=begins or muzzle.distance_to(mouth)>2.0
  mouth=muzzle
  if fresh: tip=want
- tip=want if shut>=1 else tip.lerp(want,1-exp(-dt*11.0))
+ # At a boss it is the live fire, as it is: straight at him, with its cloud (found by filming his entrance, January 2).
+ var at_him:bool=b.boss>0 and want==land
+ tip=want if shut>=1 or at_him else tip.lerp(want,1-exp(-dt*11.0))
  meet(stage,muzzle,tip)
  # The thing in the way breaks or is taken: the flame shoots on from there, far away faster, and stops at once where the next thing stands.
  var stop:Vector3=tip if met.is_empty() else front(stage,met[0],met[2])+Vector3(met[4],0,0)+UP*met[2]*strike(muzzle.z-met[0].z)
@@ -379,8 +385,9 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
  stop.z=minf(stop.z,muzzle.z-2.0) # what stands right beside her has its front already behind the muzzle: the jet still leaves forwards
  var deep:=muzzle.z-stop.z
  var before:=reach
- reach=stop.z if fresh else maxf(stop.z,reach-(140.0+5.0*maxf(0,muzzle.z-reach))*dt)
+ reach=stop.z if fresh or at_him and met.is_empty() else maxf(stop.z,reach-(140.0+5.0*maxf(0,muzzle.z-reach))*dt)
  var there:bool=reach<=stop.z+1.0
+ arrived=there or not met.is_empty() and met[0].z>=muzzle.z-CLOSE
  # Out of a broken thing her own people come. She takes her finger off the trigger until they are out, and lets go again.
  var own:bool=blocked or not met.is_empty() and met[3].hp<=0 and now-met[3].broken_at>.12 # when it bursts she is still on it, she lets go when the first one climbs out
  why="blocked" if blocked else "broken open" if own else ""
@@ -409,7 +416,7 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
   end+=(ended-(end if near_by else muzzle.lerp(stop,clampf((muzzle.z-before)/deep,0,1))))*(Vector3.ONE if near_by else Vector3(1,1,0))*exp(-dt*(40.0 if near_by else 14.0))
  ended=end
  # The cloud stands where it comes down among them, and only there: not while it still swings over, and it grows, it is not there at once.
- plume=move_toward(plume,1.0 if there and shut<.3 and met.is_empty() and tip.distance_to(want)<4.0 else 0.0,dt*(6.0 if there else 12.0))
+ plume=1.0 if at_him and met.is_empty() else move_toward(plume,1.0 if there and shut<.3 and met.is_empty() and tip.distance_to(want)<4.0 else 0.0,dt*(6.0 if there else 12.0))
  if shut>=1: # her finger is off the trigger: there is no jet, and none is laid anywhere
   if not there: met=[]
  elif not there:
@@ -450,7 +457,7 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
   var soon:=1-exp(-dt*9.0) if bed>.05 else 1.0
   bed_from=bed_from.lerp(from,soon)
   bed_to=bed_to.lerp(upto,soon)
- bed=move_toward(bed,0.0 if else_where else 1.0 if falls_in else .62 if burns else 0.0,dt*(6.0 if else_where else 3.2 if falls_in else 2.4)) # where her own people walk it burns low
+ bed=move_toward(bed,0.0 if else_where else 1.0 if falls_in else .62 if burns else 0.0,dt*(2.2 if else_where else 3.2 if falls_in else 2.4)) # where her own people walk it burns low
 
 func sync(b,stage,muzzle:Vector3):
  var c=b.cores
