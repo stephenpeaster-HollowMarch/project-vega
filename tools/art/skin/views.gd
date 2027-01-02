@@ -36,7 +36,7 @@ func run():
  # HEAD=1: one picture of the head alone, large, for a sharp face. It carries its own middle and width (bake.py).
  var sides:Dictionary=SIDES if not OS.has_environment("HEAD") else {"head":[0,4]}
  # SHEET=1: the five sides of a reference sheet, seen from a little above like in his approved sheet (January 1)
- if OS.has_environment("SHEET"): sides={"front":[0,2],"quarter":[-38,2],"side":[-90,2],"quarter_back":[-142,2],"back":[180,2]}
+ if OS.has_environment("SHEET"): sides={"front":[0,2],"quarter":[-38,2],"side":[-90,2],"quarter_back":[-142,2],"back":[180,2],"quarter_left":[38,2],"side_left":[90,2]}
  if OS.has_environment("HEAD"):
   var bone:=skeleton.find_bone("mixamorig_Head")
   middle=skeleton.global_transform*skeleton.get_bone_global_pose(bone).origin+Vector3.UP*box.size.y*.060

@@ -636,6 +636,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  var stand:Vector3=TIPS[who][0]
  var run_at:Vector2=TIPS[who][1]
  tip=Vector3(lerpf(stand.x,run_at.x*side,reach),lerpf(stand.y,run_at.y,reach),stand.z)
+ if who=="vega" and sharp and state!="idle" and vega_tip.is_empty(): tip=stand # the last steps of stopping show her stance: the shot hung in the air beside her (January 1)
  if not vega_tip.is_empty(): tip=Vector3(vega_tip[0],vega_tip[1],0)*TALL/float(run_cuts.tall)+Vector3(0,aloft,stand.z) # measured in every drawing
  # Nyx in the mirror has her cannon on the other side from the first step on (the shot burst out of her back, January 1), and in her
  # own drawings the end of the barrel is measured in every single one.
