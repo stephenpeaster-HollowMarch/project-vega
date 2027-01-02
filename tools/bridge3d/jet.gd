@@ -253,6 +253,7 @@ var hair:=INF # where her head is in the picture
 var mouth:=Vector3.INF # the muzzle a picture ago
 var people:=PackedVector3Array() # where those run who climbed out of something
 var nearest:=INF # nothing burns on the road nearer to her than this
+const ROAD:=6.4 # the road burns where the raiders walk, between the belts and never on them (found by the test on the left belt)
 func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float,strong:=1.0):
  var first:=floorf(now*26.0)
  for k in 20:
@@ -262,7 +263,7 @@ func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float,strong
   if u<0 or u>1 or born<now-since+.10 or born>now+hold or strong<1 and rnd(n,29)>strong*1.2: continue
   var deep:=.10+1.05*pow(rnd(n,22),1.2)
   var row:=first_row.lerp(to,deep)
-  var at:=Vector3(row.x+(rnd(n,21)-.5)*lerpf(3.0,9.0,sqrt(deep)),0,row.z)
+  var at:=Vector3(clampf(row.x,-ROAD+lerpf(1.5,4.5,sqrt(deep)),ROAD-lerpf(1.5,4.5,sqrt(deep)))+(rnd(n,21)-.5)*lerpf(3.0,9.0,sqrt(deep)),0,row.z)
   var room:=clear_of(at)
   if room<=.05: continue
   var tall:=lerpf(3.4,6.6,rnd(n,23))*lerpf(.45,1,strong)*room
@@ -274,7 +275,7 @@ func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float,strong
   if u<0 or u>1 or n/9.0<now-since+.10 or strong<1 and rnd(n,39)>strong: continue
   var spot:=first_row.lerp(to,.30+.5*rnd(n,33))
   var tall:=lerpf(6.5,9.5,rnd(n,34))*lerpf(.4,1,strong)
-  var at:=Vector3(spot.x+(rnd(n,31)-.5)*3.6,0,spot.z)
+  var at:=Vector3(clampf(spot.x,1.8-ROAD,ROAD-1.8)+(rnd(n,31)-.5)*3.6,0,spot.z)
   var room:=clear_of(at)
   if room<=.05: continue
   tall*=room
@@ -355,7 +356,6 @@ func free_line(stage,muzzle:Vector3,land:Vector3,row_z:float,or_else:Vector3)->V
    return to
  return or_else
 
-var people_were:=false
 func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hold:float,now:float):
  var dt:=clampf(now-burned_at,0,.1) if now>=burned_at else 0.0
  var want:=aim(stage,muzzle,land)
@@ -372,6 +372,7 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
  meet(stage,muzzle,tip)
  # The thing in the way breaks or is taken: the flame shoots on from there, far away faster, and stops at once where the next thing stands.
  var stop:Vector3=tip if met.is_empty() else front(stage,met[0],met[2])+Vector3(met[4],0,0)+UP*met[2]*strike(muzzle.z-met[0].z)
+ if not met.is_empty(): stop.x=clampf(stop.x,met[0].x-met[1]*.9,met[0].x+met[1]*.9) # on it, not beside its edge (found by the test on the left belt)
  stop.z=minf(stop.z,muzzle.z-2.0) # what stands right beside her has its front already behind the muzzle: the jet still leaves forwards
  var deep:=muzzle.z-stop.z
  var before:=reach
@@ -386,10 +387,8 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
   if why=="" and b.boss<=0 and met.is_empty() and over_her(stage,muzzle,tip): why="over her own head"
   own=why!=""
  nearest=muzzle.z-9.0
- if own:
-  people_at=now
-  people_were=why.begins_with("her") or why.begins_with("broken") # behind one of them another one comes: a moment more
- elif now>=people_at and now-people_at<(.14 if people_were else .05): own=true
+ if own: people_at=now
+ elif now>=people_at and now-people_at<.14: own=true # free for a moment first: a jet of one or two pictures between two pauses is a stutter
  if fresh and not begins: # while she brings the cannon over to her other side nothing comes out of it
   people_at=now
   own=true
