@@ -36,7 +36,7 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 10. [ ] Determine the next ten.
 
 ## The ten (list 1, written December 31, 2:17 PM)
-RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1221.
+RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1242.
 LIVE January 2, 1:33 AM: see-through soldiers (198). Corrected 2:04 AM: glass ghosts when the squad got smaller (found by Codex).
 SECOND MAKER: Argus (Gemini) found the planted block and the stray finger tips without help (Relay 1212, January 2, 2:28 AM), the paid vision model did not. Every new heroine drawing goes to Argus by rl.py upload before Stephen sees it. From Argus: the stock should press a little into the jacket.
 NYX, HOLD AT THE HIP, kept for her turn (207, 209): pose.gd WHO=nyx, twist .9, out .3, back -2.0, over_bar 1.2, hy -.06, hx .14, hz .19, rise .08, lean -.06, view PI/2; left hand .019 short of the bar, wrists 63 and 73 degrees. Her skirt goes on the doll before any guide is made.
@@ -142,6 +142,7 @@ NEXT, before 5, his wishes:
 
 ## Next in line (material for the next ten)
 - SHADER LIST FROM SCRATCH, found January 2, 2:25 AM: every build only adds new programs at the end of programs.bin, dead ones stay, the soldiers' newest stood at place 599 of 619. Being learned anew; then the build drops the dead ones and keeps the order of first need (100, 101).
+- REVIEW for Codex: branch codex/swarm-entry-math, commit 2902ce7 (swarm loop, 239 to 204 microseconds in software WebGL, Relay 1240). Full run, then yes or no.
 - The build name ("breakwater-03" for weeks) becomes the day and hour of the build, in the notes and in the DEV menu.
 - High score table: read again right before writing (two tabs).
 - The same solid body for boss 1 WITH his shield: guard, march, chops, sweeps (185, his yes of January 1).

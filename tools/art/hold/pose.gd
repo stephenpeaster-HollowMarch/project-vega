@@ -27,9 +27,9 @@ func turned(c): # her cannon file looks to +x, here every barrel looks to -z
 var skirt:MeshInstance3D
 func dress():
  if not skirt:
-  skirt=MeshInstance3D.new(); var bell:=CylinderMesh.new(); bell.top_radius=.150; bell.bottom_radius=.285; bell.height=.27; bell.cap_top=false; bell.cap_bottom=false; bell.radial_segments=40; skirt.mesh=bell
+  skirt=MeshInstance3D.new(); var bell:=CylinderMesh.new(); bell.top_radius=.080; bell.bottom_radius=.150; bell.height=.155; bell.cap_top=false; bell.cap_bottom=false; bell.radial_segments=40; skirt.mesh=bell
   var cloth:=StandardMaterial3D.new(); cloth.albedo_color=Color(.62,.50,.74); cloth.cull_mode=BaseMaterial3D.CULL_DISABLED; cloth.roughness=1.0; skirt.material_override=cloth; sk.add_child(skirt)
- var h:Transform3D=g("Hips"); skirt.transform=Transform3D(Basis(Vector3.UP,0).scaled(Vector3(1,1,.92)),h.origin+Vector3(-.012,-.075,0))
+ var h:Transform3D=g("Hips"); var wide:float=O.get("skirt",1.0); skirt.transform=Transform3D(Basis(Vector3.UP,0).scaled(Vector3(wide*float(O.get("skirt_deep",1.0)),1.0+.12*float(wide>1.0),.92*wide)),h.origin+Vector3(-.006+float(O.get("skirt_on",0.0)),-.045,0))
 func pose_hip(t:float):
  var o:=O; anim.play(o.get("motion","run")); anim.seek(t,true); anim.pause()
  if o.has("stands"): stand_up(o)
@@ -177,6 +177,7 @@ func run():
  if more is Dictionary: O.merge(more,true)
  var job:=OS.get_environment("JOB"); var long:float=anim.get_animation(O.get("motion","run")).length
  if job=="stride": await stride(cam,long); quit(); return
+ if job=="aims": await aims(cam,long); quit(); return
  # yaw 0: from her right side (she runs to the right of the picture). PI/2: from behind. -PI/2: from the front. PI: from her left side
  var views:=[[.65,.16],[PI*.5,.14],[0.0,.0],[-PI*.5,.0]]; var times:=[float(OS.get_environment("AT"))*long]; var size:=.86; var shift:=.16; var cell:=Vector2i(800,590); var columns:=2
  if job=="hands": views=[[.35,-.1],[PI*.62,.25],[-PI*.35,.0],[PI,.0]]; size=.42; shift=.20
@@ -195,6 +196,38 @@ func run():
 # The whole running step as sheets for the real bridge: right and left, the cannon stays on her right shoulder and points to where the enemies come from.
 # Each picture with the road under her, her head, the open end of the barrel, so that the game can lay it down like a finished drawing.
 const STEPS_:=16
+# She stands and AIMS (Stephen, January 2, 2:40 AM: "It never looks like it's aimed at the actual enemies"). One picture for each direction a shot takes on the
+# screen, in degrees from straight up, minus is left. The camera looks along the road, so a small turn of her body is a large one on the glass.
+const AIMS:=[-60,-50,-40,-30,-20,-10,0,10,20,30,40,50,60]
+func yaw_for(glass:float,pitch:float,rise:float)->float: # found by halving: how far she turns so that the barrel has this direction on the glass
+ var low:=0.0; var high:=1.5
+ for i in 30:
+  var y:=(low+high)*.5
+  if atan2(cos(rise)*sin(y),cos(rise)*cos(y)*sin(pitch)+sin(rise)*cos(pitch))<absf(deg_to_rad(glass)): low=y
+  else: high=y
+ return -signf(glass)*low
+func aims(cam:Camera3D,long:float):
+ var out:=OS.get_environment("OUT"); var own:=O.duplicate(); var list:=[]; cam.size=1.56
+ for k in AIMS.size():
+  O=own.duplicate(); O.yaw=yaw_for(AIMS[k],own.pitch,own.rise)+float(own.get("slant",0.0)); O.twist=float(own.twist)+O.yaw*float(own.get("follow",.5)); pose(long*.2)
+  list.append(await shot_of(cam,PI/2,"%s/stand_%02d.png"%[out,k])); list[-1].glass=AIMS[k]
+ # and the same while she runs to the right (to the left the game shows it in a mirror, as today)
+ var runs:=[]; var v:float=own.get("run_view",1.02)
+ for glass in own.get("run_aims",[]):
+  for k in STEPS_:
+   O=own.duplicate(); O.erase("stands"); O.merge(own.get("run",{}),true); O.yaw=(PI/2-v)+yaw_for(glass,O.pitch,O.rise); O.twist=float(O.twist)+yaw_for(glass,O.pitch,O.rise)*float(own.get("follow",.5)); pose(long*fposmod(.2+k/float(STEPS_*2),1.0))
+   runs.append(await shot_of(cam,v,"%s/run_%d_%02d.png"%[out,int(glass),k])); runs[-1].glass=glass
+ var r:=FileAccess.open(out+"/run.json",FileAccess.WRITE); r.store_string(JSON.stringify(runs)); r.close()
+ var f:=FileAccess.open(out+"/stand.json",FileAccess.WRITE); f.store_string(JSON.stringify(list)); f.close(); print("done")
+func shot_of(cam:Camera3D,v:float,file:String)->Dictionary:
+ var hips:Vector3=sk.global_transform*g("Hips").origin
+ cam.transform=Transform3D(Basis(Vector3.UP,-v)*Basis(Vector3.RIGHT,-float(O.pitch)),Vector3.ZERO); cam.position=Vector3(hips.x,.62,hips.z)+cam.basis.z*5
+ for i in 3: await process_frame
+ root.get_texture().get_image().get_region(Rect2i(300,0,900,900)).save_png(file)
+ var at:=func(p:Vector3)->Array: var q:=cam.unproject_position(p); return [q.x-300,q.y]
+ var front:=0.0; for p in gun_points: front=minf(front,p.z)
+ var end:Vector3=sk.global_transform*(gun.transform*Vector3(0,.0,front)); var back:Vector3=sk.global_transform*(gun.transform*Vector3(0,.0,-front*.6)); var head:Vector3=sk.global_transform*(g("Head").origin+Vector3(0,.12,0))
+ return {"floor":at.call(Vector3(hips.x,0,hips.z)),"head":at.call(head),"tip":at.call(end),"stock":at.call(back),"wrist":[told.get("Right wrist bent"),told.get("Left wrist bent")],"reach":[told.get("Right reach"),told.get("Left reach")],"inside":told.get("body inside the cannon")}
 func stride(cam:Camera3D,long:float):
  var out:=OS.get_environment("OUT"); var told_all:={}; var own:=O.duplicate(); var side:float=own.view; var bias:float=own.get("bias",0.0)
  cam.size=1.56
