@@ -22,6 +22,12 @@ Read [AGENTS.md](AGENTS.md) first. This rule is repeated here so it is never mis
 ## Every mistake Stephen finds gets a test (his pick, January 1)
 Whatever he finds by eye (a sliding foot, something floating, a part that jumps or is missing) gets a test of its own, so it never comes back. Mend the general cause, never only the one spot.
 
+## No lazy solutions (Stephen, January 1, 9:15 PM: "Record a note to yourself to avoid "lazy" solutions to problems like the one we just discussed")
+What happened: he said the flamethrower moves badly through objects. I made the jet swerve round the power-up, so the ugly cut was gone from the picture, and nothing was solved: the fire
+still touched nothing. The cause was that the fire never aimed at the power-up at all. The same pattern before: dust over a missing leg, a fall played backwards as getting up, pieces
+pasted together, soldiers made see-through. Each time I took away the sight of the fault and not the fault. So before I build: what would REALLY happen here, in this world? Why does the game do
+something else? Then mend that.
+
 ## Honest tests, and what was NOT checked (Stephen's pick, January 1, 12:21 PM, from his playbook)
 - **A test counts only after it has caught a fault planted on purpose.** Every new test gets such a proof (`tools/look/drawings.py --prove` is the pattern). On January 1 a new test said "passed" although a check in it had failed.
 - **Every update tells him in one line what was NOT checked** ("not tried on a real phone"), at the end of the version notes and in the chat.

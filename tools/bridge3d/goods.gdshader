@@ -10,6 +10,10 @@ varying vec3 hue;
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D turns : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
+// What the flamethrower does to it (jet.gd): foot x and z, how hot, how sooty; then where on its front it was hit, from -0.5 to 0.5.
+uniform vec4 sear[6];
+uniform int sears;
+varying flat vec3 burnt;
 varying flat float east;
 const float TILT = 0.2443461;
 varying flat float kind; // 0 to 3 machines, 4 to 8 gem tiers, 9 to 11 locked cages, 12 to 14 open ones, 15 the fallen lid
@@ -52,6 +56,8 @@ bool gem_like() { return kind > 3.5 && kind < 8.5; }
 void vertex() {
  state = INSTANCE_CUSTOM;
  kind = floor(state.x + 0.5);
+ burnt = vec3(0.0);
+ for (int i = 0; i < sears; i++) if (distance(MODEL_MATRIX[3].xz, sear[i * 2].xy) < 0.35) burnt = vec3(sear[i * 2].zw, sear[i * 2 + 1].x);
  tint = COLOR.rgb;
  reach = COLOR.a;
  east = step(0.0, MODEL_MATRIX[3].x);
@@ -171,6 +177,18 @@ void fragment() {
   c.rgb += sheen * 0.28 * c.a;
   // Traps throb red, faster than anything worth shooting.
   if (kind < 1.5) c.rgb = c.rgb * (0.92 + 0.35 * (0.5 + 0.5 * sin(clock * 11.0))) + vec3(0.35, 0.02, 0.0) * (0.5 + 0.5 * sin(clock * 11.0)) * c.a;
+ }
+ // Burnt: soot in flat, ragged patches around the place where the jet strikes, thickest there, and in it the metal glows, yellow in the
+ // middle and orange round it. Drawn in steps like everything else, never a soft fog.
+ if (burnt.x + burnt.y > 0.01 && kind < 11.5) {
+  vec2 from = (local - vec2(0.5 + burnt.z * 0.8, 0.60)) * vec2(1.15, 1.0);
+  float rag = 0.055 * sin(local.x * 23.0 + local.y * 9.0) + 0.045 * sin(local.y * 37.0 - local.x * 17.0) + 0.03 * sin(local.x * 71.0 + 2.0);
+  float far = length(from) + rag;
+  float dark = step(far, 0.20 * burnt.y + 0.02) * 0.30 + step(far, 0.34 * burnt.y) * 0.26;
+  c.rgb = mix(c.rgb, c.rgb * vec3(0.30, 0.25, 0.27), dark * smoothstep(0.0, 0.15, burnt.y) * 1.5);
+  float flick = 0.90 + 0.10 * sin(clock * 23.0);
+  c.rgb = mix(c.rgb, vec3(1.0, 0.42, 0.08), 0.75 * step(far, 0.17 * burnt.x * flick));
+  c.rgb = mix(c.rgb, vec3(1.0, 0.86, 0.36), 0.85 * step(far, 0.085 * burnt.x * flick));
  }
  // Damage shows as heat, a hit as a white flash.
  vec3 heat = kind > 8.5 ? mix(vec3(0.45, 0.85, 1.0), tint.b > tint.g * 1.8 ? vec3(0.75, 0.45, 1.0) : vec3(1.0, 0.62, 0.15), east) : vec3(0.9, 0.22, 0.05);

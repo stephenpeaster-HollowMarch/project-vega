@@ -11,7 +11,7 @@ uniform float tall;
 uniform float out_now;
 uniform float shot;
 uniform float dry; // 0 at full power, 1 when it has run out
-uniform vec2 detour = vec2(0.0, 1.0); // how far it swings aside, and where on its way the thing stands
+uniform float cloud = 1.0; // 0: it strikes something solid and ends there, without the cloud at its end
 const float HEART = 0.64;
 const vec3 LENS = vec3(0.0, 0.2419, 0.9703);
 const vec3 UP = vec3(0.0, 0.9703, -0.2419);
@@ -24,7 +24,6 @@ void vertex() {
  float k = min(s / HEART, 1.0);
  float t = k * near / max(deep - k * (deep - near), 0.01);
  vec3 p = mix(muzzle, tip, t);
- p.x += detour.x * smoothstep(detour.y * 0.25, detour.y, t) * (1.0 - smoothstep(detour.y * 1.25, min(detour.y * 1.25 + 0.45, 1.0), t));
  // Down in between their ranks.
  p.y = mix(muzzle.y, tip.y, pow(t, 1.3));
  float scale = dot(eye - p, LENS) / near;
@@ -50,4 +49,7 @@ void fragment() {
  vec4 c = texture(sheet, (vec2(mod(shot, 4.0), floor(shot * 0.25)) + q) * 0.25);
  ALBEDO = c.rgb;
  ALPHA = c.a * step(dry * 0.9, 1.0 - flat_at.y + 0.25);
+ // It breaks on what it strikes: a ragged end, never a straight cut.
+ float gone_by = (1.0 - flat_at.y) - HEART * (1.02 + 0.05 * sin(flat_at.x * 31.0 + shot * 2.1) + 0.04 * sin(flat_at.x * 67.0 - shot * 1.3));
+ ALPHA *= max(cloud, step(gone_by, 0.0));
 }

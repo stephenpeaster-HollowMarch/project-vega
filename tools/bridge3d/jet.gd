@@ -17,6 +17,7 @@ var lick_batch:=MultiMesh.new()
 # right art style" (Stephen, December 30). Off: the rolling stream, which he likes too.
 static var one_piece:=true
 var stream:MeshInstance3D
+var rest_of:MeshInstance3D # the same flame once more, what runs on behind a thing it hit
 func burning()->bool: return node.visible or (stream and stream.visible)
 const FRAMES:=16
 const PACE:=14.0 # pictures a second
@@ -56,6 +57,13 @@ func _init(parent:Node3D):
  stream.custom_aabb=AABB(Vector3(-60,-5,-260),Vector3(120,60,300))
  stream.hide()
  parent.add_child(stream)
+ rest_of=MeshInstance3D.new()
+ rest_of.mesh=stream.mesh
+ rest_of.material_override=ink.duplicate()
+ rest_of.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ rest_of.custom_aabb=stream.custom_aabb
+ rest_of.hide()
+ parent.add_child(rest_of)
 
 # The flame is really there: a strip that runs from her muzzle down into their
 # ranks and rises again as a cloud between them. On the screen the drawing keeps
@@ -72,81 +80,117 @@ func strip()->ArrayMesh:
     st.add_vertex(Vector3.ZERO)
  return st.commit()
 
-# FIRE THAT MEETS A THING (Stephen, 197, January 1: "Could we improve the way the flamethrower moves through objects"). It went into the canister
-# in front of her and came out behind it. Now it breaks on its front, climbs it, and runs round the side that is nearer to her aim.
+# FIRE THAT MEETS A THING (Stephen, 197, January 1: "Could we improve the way the flamethrower moves through objects", and about the first try:
+# "You're not just making the flames "avoid" the powerups, are you?"). It never swerves. It HITS the thing: a bright heart where it strikes, tongues
+# over the front, flames that wrap round both sides and over the top behind it, and what is left runs on behind it to the enemies. When she aims
+# at a power-up the jet goes at it. And the thing answers (goods.gdshader): it glows where it is hit, the soot stays and fades.
 static var flows:=false
-var bent:=0.0 # how far the jet swings aside now
-var bent_at:=-1.0
-var bent_to:=1.0 # and where on its way
-var gun_was:=Vector3.INF
-var met:=[] # what stands in its way: foot, half as wide, how tall, the side it runs round, where the straight jet hits (from its middle), how far along
-var touched:=[] # the last thing it met, for the tongues that still burn on it
-var met_from:=-1.0
-var met_till:=-1.0
-const MOST_ASIDE:=2.1 # metres. Fire is pressed aside by what it hits, it is no hose that is laid around a corner
-func meet(stage,muzzle:Vector3,to:Vector3,now:float):
- var before:=met
+var met:=[] # what it hits now: foot, half as wide, how tall, the item, where on its front
+var seared:={} # item: [how hot, how sooty, foot, where it was hit, half as wide, how tall, opened at]
+var burned_at:=-1.0
+func meet(stage,muzzle:Vector3,to:Vector3):
  met=[]
  for thing in stage.solids:
   var foot:Vector3=thing[0]
-  if foot.z>muzzle.z-.3 or foot.z<to.z: continue
+  var aimed:bool=stage.targeted!=null and thing[3]==stage.targeted
+  if foot.z>muzzle.z-.3 or foot.z<to.z and not aimed: continue
   var t:float=(muzzle.z-foot.z)/maxf(.1,muzzle.z-to.z)
   var off:float=lerpf(muzzle.x,to.x,t)-foot.x
-  if absf(off)>thing[1]*.92 or not met.is_empty() and met[0].z>foot.z: continue
-  # Round the side she aims at, unless the other edge is much nearer. On the same thing it stays on its side.
-  var side:=signf(to.x-foot.x) if absf(to.x-foot.x)>.4 else -signf(foot.x)
-  if side==0: side=1.0
-  if absf(side*(thing[1]+.35)-off)>MOST_ASIDE: side=-side
-  if not before.is_empty() and absf(before[0].x-foot.x)<.4 and absf(before[0].z-foot.z)<1.2 and absf(float(before[3])*(thing[1]+.35)-off)<MOST_ASIDE+.5: side=before[3]
-  met=[foot,thing[1],thing[2],side,off,t]
- if met.is_empty():
-  if not touched.is_empty():
-   # It rides on along the belt while the last tongues burn on it.
-   for thing in stage.solids: if absf(thing[0].x-touched[0].x)<.4 and absf(thing[0].z-touched[0].z)<1.2: touched[0]=thing[0]
-  return
- if now<met_from or now-met_till>.15 or touched.is_empty() or absf(touched[0].x-met[0].x)>.5: met_from=now
- met_till=now
- touched=met.duplicate()
+  if aimed: off=clampf((muzzle.x-foot.x)*.35,-thing[1]*.45,thing[1]*.45)
+  elif absf(off)>thing[1]*.9: continue
+  # The nearest one in its way takes it. Nothing behind it is hit as well.
+  if met.is_empty() or foot.z>met[0].z: met=[foot,thing[1],thing[2],thing[3],off]
 
-# Where the jet hits the front it bursts: tongues start at that very spot, fan out over the metal, most of them up and round the edge.
-func splash(since:float,hold:float,muzzle:Vector3,to:Vector3,now:float):
- if touched.is_empty(): return
- if now<met_from or now-met_till>.5:
-  touched=[]
-  return
- var foot:Vector3=touched[0]
- var half:float=touched[1]
- var side:float=touched[3]
- var t:float=touched[5]
- var hit:=Vector3(foot.x+clampf(touched[4],-half*.8,half*.8),lerpf(muzzle.y,to.y,pow(t,1.3)),foot.z)+LENS*1.7
- var rate:=34.0
- for k in 15:
-  var n:=floorf(now*rate)-k
-  var born:=n/rate
-  var u:=(now-born)/.40
-  if u<0 or u>1 or born<met_from or born>met_till+.01 or born<now-since+.06 or born>now+hold: continue
-  # From a little against the edge to flat round it, the most of them between.
-  var fan:=lerpf(-.45,1.55,pow(rnd(n,41),.85))
-  var tall:=lerpf(1.5,2.9,rnd(n,46))*(.55+.45*sin(PI*minf(1,u*1.3+.18)))
-  var lean:=-side*fan
-  var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
-  var at:=hit+Vector3((rnd(n,42)-.5)*.35,(rnd(n,43)-.5)*.35,0)+up*tall*.47
-  licks.append([at.z,at,tall*.9*(-1.0 if rnd(n,50)>.5 else 1.0),tall,lean,Color(.10+u*.80,0,0,1)])
- # The bright heart of it.
- if now-met_till<.03:
+# Heat and soot come and go, and a thing that breaks open while it burns lets the fire out.
+func sear(stage,now:float):
+ var dt:=clampf(now-burned_at,0,.1) if now>=burned_at else 0.0
+ if now<burned_at: seared.clear()
+ burned_at=now
+ if not met.is_empty():
+  if not seared.has(met[3]): seared[met[3]]=[0.0,0.0,met[0],met[4],met[1],met[2],-1.0]
+  var one:Array=seared[met[3]]
+  one[0]=minf(1,one[0]+dt*4.0)
+  one[1]=minf(1,one[1]+dt*.9)
+  one[3]=lerpf(one[3],met[4],1-exp(-dt*12))
+ for item in seared.keys():
+  var one:Array=seared[item]
+  if met.is_empty() or met[3]!=item: one[0]=maxf(0,one[0]-dt*1.1)
+  if item.hp>0 and one[0]<=0: one[1]=maxf(0,one[1]-dt*.35)
+  for thing in stage.solids: if thing[3]==item: one[2]=thing[0]
+  if item.hp<=0 and one[6]<0: one[6]=now if one[0]>.25 else 1e9
+  if item.hp<=0 and now-one[6]>.6 and one[6]<1e8 or item.hp<=0 and one[6]>1e8 or one[0]<=0 and one[1]<=0: seared.erase(item)
+ var list:PackedVector4Array=[]
+ for item in seared:
+  if list.size()>=6: break
+  var one:Array=seared[item]
+  if item.hp<=0: continue
+  list.append(Vector4(one[2].x,one[2].z,one[0],one[1]))
+  list.append(Vector4(one[3]/maxf(.1,one[4]*2.0),0,0,0))
+ stage.goods_paint.set_shader_parameter("sears",list.size()/2)
+ while list.size()<6: list.append(Vector4.ZERO)
+ stage.goods_paint.set_shader_parameter("sear",list)
+
+func wrap(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
+ for item in seared:
+  var one:Array=seared[item]
+  var foot:Vector3=one[2]
+  var half:float=one[4]
+  var high:float=one[5]
+  var hot:float=one[0]
+  if one[6]>=0 and one[6]<1e8:
+   # It breaks open and the fire bursts out with it.
+   var age:float=now-one[6]
+   for k in 14:
+    var u:=(age-rnd(k,61)*.12)/.42
+    if u<0 or u>1: continue
+    var lean:=lerpf(-1.5,1.5,(k+.5)/14.0)+(rnd(k,62)-.5)*.3
+    var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
+    var tall:=high*lerpf(.55,.95,rnd(k,63))
+    var at:=foot+UP*high*.35+LENS*.8+up*(tall*.47+high*.45*(1-pow(1-u,2)))
+    licks.append([at.z,at,tall*.9*(-1.0 if k%2 else 1.0),tall,lean,Color(.12+u*.80,0,0,1)])
+   continue
+  if hot<=.05: continue
+  var on:bool=not met.is_empty() and met[3]==item
+  # Behind it, round both sides and over the top: only what sticks out is seen, like the rim of a fire it stands in.
+  var rate:=30.0
+  for k in 16:
+   var n:=floorf(now*rate)-k
+   var u:=(now-n/rate)/.52
+   if u<0 or u>1 or rnd(n,70)>hot: continue
+   var what:=int(n)%3
+   var side:=-1.0 if what==0 else 1.0 if what==1 else 0.0
+   var x:=side*half*lerpf(.72,1.0,rnd(n,71)) if side!=0 else half*(rnd(n,71)-.5)*1.3
+   var low:=high*(lerpf(.02,.62,rnd(n,72)) if side!=0 else .74)
+   var tall:=high*lerpf(.38,.62,rnd(n,73))*(.6+.4*hot)
+   var lean:=-side*lerpf(.10,.55,rnd(n,74)) if side!=0 else (rnd(n,74)-.5)*.5
+   var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
+   var at:=Vector3(foot.x+x,0,foot.z)+UP*low+up*tall*.47-LENS*1.3
+   licks.append([at.z,at,tall*.9*(-1.0 if rnd(n,75)>.5 else 1.0),tall,lean,Color(.12+u*.80,0,0,1)])
+  if not on: continue
+  # On its front, from the very spot where the jet strikes: a few thin tongues over the metal, so the thing itself stays readable.
+  var hit:=foot+Vector3(one[3],0,0)+UP*high*.36+LENS*1.5
+  for k in 6:
+   var n:=floorf(now*17.0)-k
+   var u:=(now-n/17.0)/.34
+   if u<0 or u>1 or n/17.0<now-since+.05 or n/17.0>now+hold: continue
+   var lean:=(rnd(n,81)-.5)*3.6
+   var tall:=high*lerpf(.26,.44,rnd(n,82))
+   var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
+   var at:=hit+up*tall*.47
+   licks.append([at.z,at,tall*.7*(-1.0 if rnd(n,83)>.5 else 1.0),tall,lean,Color(.10+u*.70,0,0,1)])
   for k in 2:
    var beat:=.5+.5*sin(now*47.0+k*2.1)
-   puff(hit+LENS*.1,lerpf(.85,1.25,beat),lerpf(.85,1.25,beat),0,.28+.05*k,now*(3.0-5.0*k),.55,.95)
+   puff(hit+LENS*.1,high*lerpf(.24,.32,beat),high*lerpf(.24,.32,beat),0,.28+.05*k,now*(3.0-5.0*k),.55,.95)
 
-func pour(stage,muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
+func pour(stage,muzzle:Vector3,to:Vector3,since:float,hold:float,now:float,into:=stream,cloud:=1.0):
  var eye:Vector3=stage.cam.global_position
  var near:=(eye-muzzle).dot(LENS)
  var deep:=(eye-to).dot(LENS)
  if near<.1 or deep<.1: return
  # How long it looks at her own distance decides how big it is drawn.
  var tall:=clampf((eye+(to-eye)*near/deep-muzzle).length()/HEART,5.0,30.0)
- stream.show()
- var ink:ShaderMaterial=stream.material_override
+ into.show()
+ var ink:ShaderMaterial=into.material_override
  ink.set_shader_parameter("muzzle",muzzle)
  ink.set_shader_parameter("tip",to)
  ink.set_shader_parameter("wide",tall*.5625)
@@ -156,14 +200,7 @@ func pour(stage,muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
  ink.set_shader_parameter("dry",1-smoothstep(0,.22,hold))
  ink.set_shader_parameter("shot",float(int(now*PACE)%FRAMES))
  # Round the thing in its way: how far aside, and where along the way.
- var aside:=0.0 if met.is_empty() else clampf(float(met[3])*(float(met[1])+.35)-float(met[4]),-MOST_ASIDE,MOST_ASIDE)
- # It swings over and back quickly. When her gun changes sides it is another jet: nothing of the old bend goes along.
- var same:=now>=bent_at and now-bent_at<.3 and gun_was.distance_to(muzzle)<.7
- bent=lerpf(bent,aside,1-exp(-clampf(now-bent_at,0,.1)*(18.0 if not met.is_empty() else 34.0))) if same else aside
- bent_at=now
- gun_was=muzzle
- if not met.is_empty(): bent_to=float(met[5])
- ink.set_shader_parameter("detour",Vector2(bent,bent_to))
+ ink.set_shader_parameter("cloud",cloud)
 
 # Where it dives in between them it splashes, and fire licks up all around.
 func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float):
@@ -216,10 +253,11 @@ func sync(b,stage,muzzle:Vector3):
  var firing:bool=b.result=="" and b.drops and c.arm==c.FIRE and c.armed_at>0
  # The last smoke can be born 1.3 seconds after release and lasts CURL.
  # Run the first empty update to retire the old batches, including on rewind.
- if not firing and now>spent+1.3+CURL and puffs.is_empty() and licks.is_empty() and not burning(): return
+ if not firing and now>spent+1.3+CURL and puffs.is_empty() and licks.is_empty() and not burning() and seared.is_empty(): return
  puffs.clear()
  licks.clear()
  if stream: stream.hide()
+ if rest_of: rest_of.hide()
  if firing:
   var since:float=now-c.armed_at
   var hold:float=c.HOLD-since
@@ -235,10 +273,14 @@ func sync(b,stage,muzzle:Vector3):
   if stream:
    var land:=to
    if b.boss<=0: land.y=.7
-   if flows: meet(stage,muzzle,land,now)
+   if flows: meet(stage,muzzle,land)
    else: met=[]
-   pour(stage,muzzle,land,since,hold,now)
-   if flows: splash(since,hold,muzzle,land,now)
+   if met.is_empty(): pour(stage,muzzle,land,since,hold,now)
+   else:
+    # Up to the thing and no further, no cloud of its own there: what it does on the thing is drawn on the thing.
+    pour(stage,muzzle,met[0]+Vector3(met[4],0,0)+UP*met[2]*.36+LENS*1.2,since,hold,now,stream,0.0)
+    # The rest runs on, out from behind it.
+    if b.boss<=0: pour(stage,met[0]+Vector3(signf(land.x-met[0].x)*met[1]*.5,0,0)+UP*met[2]*.5-LENS*1.2,land,since-.08,hold,now,rest_of)
    if b.boss<=0: spread(stage.foe_world(270+(b.beam_x()-270)*.9,front),land,since,hold,now)
   for k in (0 if stream else int(LIFE*RATE)+1):
    var n:=first-k
@@ -267,6 +309,10 @@ func sync(b,stage,muzzle:Vector3):
     for j in 2:
      var u:=fposmod(caught*1.9+rnd(i,6+j),1.0)
      puff(spot+Vector3((rnd(i,8+j)-.5)*1.2,1.0+3.2*u,.3),lerpf(1.6,3.6,u),lerpf(1.6,3.6,u),0,.32+.6*u,TAU*rnd(i,10+j)+u*2,.15*(1-u),(1-smoothstep(.35,.55,caught))*sin(PI*clampf(u*1.1+.05,0,1))*.85)
+ if not firing: met=[]
+ if flows:
+  sear(stage,now)
+  if not seared.is_empty(): wrap(muzzle,muzzle,now-c.armed_at if firing else 9.0,c.HOLD-(now-c.armed_at) if firing else 0.0,now)
  if firing:
   lit=c.armed_at
   spent=now

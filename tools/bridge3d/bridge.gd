@@ -492,7 +492,7 @@ func find_target(b:Battle):
  if b.belt.still_chosen() and b.belt.chosen.y>=236 and b.marked<0: targeted=b.belt.chosen
  elif lane!=1: targeted=b.belt.focus[lane]
 
-# The solid things on the belts in this picture, for the fire that meets them (jet.gd): foot, half as wide, how tall.
+# The solid things on the belts in this picture, for the fire that meets them (jet.gd): foot, half as wide, how tall, which one.
 var solids:=[]
 func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,seconds:float,n:int)->int:
  var kind:=good_kind(item,lane)
@@ -516,7 +516,7 @@ func stock(slot:int,item:Battle.Conveyor.Pickup,lane:int,i:int,pos:Vector3,secon
   goods.set_instance_custom_data(slot,Color(kind-CAGE+OPEN,maxf(0,1-gone*5),0,0))
   return n
  goods.set_instance_transform(slot,Transform3D(Basis.IDENTITY.scaled(Vector3(size,size,size)),pos))
- if item.y<OUT_OF_REACH: solids.append([pos,size*.36,size*.90])
+ if item.y<OUT_OF_REACH: solids.append([pos,size*.36,size*.90,item])
  # Past the last row a shot can reach, a pickup turns into a faint ghost.
  tint.a=lerpf(1,.13,smoothstep(OUT_OF_REACH-6,OUT_OF_REACH+22,item.y))
  goods.set_instance_color(slot,tint)
