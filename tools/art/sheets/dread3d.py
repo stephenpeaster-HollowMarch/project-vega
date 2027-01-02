@@ -57,15 +57,15 @@ def lay(out):
     def load(f):
         im = Image.open(D + f).convert('RGB'); a = np.asarray(im).astype(float); g = np.median(np.concatenate([a[:12].reshape(-1, 3), a[-12:].reshape(-1, 3)]), 0)
         a = np.clip(a / g, 0, 1.15) * np.array(G); far = np.abs(a - np.array(G)).max(2); a[far < 9] = G; ys, xs = np.nonzero(far > 26); return Image.fromarray(a.clip(0, 255).astype('uint8')), (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
-    row = [('views/p1-side-left.jpg', 465), ('views/p1-quarter-left.jpg', 465), ('sheet3d/phase1-front.jpg', 465), ('sheet3d/phase1-quarter.jpg', 465), ('sheet3d/phase1-side.jpg', 465), ('views/p1-back.jpg', 465)]
+    row = [('sheet3d/phase1-side-left2.jpg', 465), ('sheet3d/phase1-quarter-left.jpg', 465), ('sheet3d/phase1-front2.jpg', 465), ('sheet3d/phase1-quarter2.jpg', 465), ('sheet3d/phase1-side2.jpg', 465), ('sheet3d/phase1-back2.jpg', 465)]
     cut = []
     for f, high in row:
         im, b = load(f); b = (max(0, b[0] - 6), max(0, b[1] - 6), min(im.width, b[2] + 6), min(im.height, b[3] + 6)); k = high / (b[3] - b[1]); c = im.crop(b); cut.append(c.resize((round(c.width * k), high), Image.LANCZOS))
     gap = (W - 60 - sum(c.width for c in cut)) / (len(cut) - 1); assert gap > -4, gap; x = 30.0
     for c in cut: sheet.paste(c, (round(x), 560 - c.height)); x += c.width + gap
     # each detail fills its frame: file, middle and width of the cut (share of the picture)
-    boxes = [('sheet3d/phase1-front.jpg', .50, .215, .46), ('sheet3d/phase1-front.jpg', .50, .395, .36), ('sheet3d/phase1-front.jpg', .185, .43, .36), ('sheet3d/phase1-side.jpg', .575, .405, .52),
-             ('sheet3d/phase1-front.jpg', .265, .235, .34), ('sheet3d/phase1-front.jpg', .295, .665, .36), ('sheet3d/phase1-front.jpg', .285, .845, .34), ('views/p1-back.jpg', .50, .33, .50)]
+    boxes = [('sheet3d/phase1-front2.jpg', .50, .215, .46), ('sheet3d/phase1-front2.jpg', .50, .395, .36), ('sheet3d/phase1-front2.jpg', .185, .43, .36), ('sheet3d/phase1-side2.jpg', .575, .405, .52),
+             ('sheet3d/phase1-front2.jpg', .265, .235, .34), ('sheet3d/phase1-front2.jpg', .295, .665, .36), ('sheet3d/phase1-front2.jpg', .285, .845, .34), ('sheet3d/phase1-back2.jpg', .50, .33, .50)]
     w, h = 655, 430
     for i, (f, cx, cy, wide) in enumerate(boxes):
         im, _ = load(f); cw = wide * im.width; ch = cw * h / w; x0, y0 = cx * im.width - cw / 2, cy * im.height - ch / 2
