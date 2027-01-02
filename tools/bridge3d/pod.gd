@@ -16,7 +16,7 @@ static var among:=0
 # 3: whoever stands in front of it is see-through from head to foot, three ranks of ghosts. 4, his pick of January 1, 9:33 PM ("I want see-through soldiers
 # after all"): exactly those whom the player would see IN FRONT of it turn see-through as whole soldiers, as they do in front of her (`before`), and a
 # little more where it stands itself. A window cut into them left soldiers without heads (a reviewer, January 1).
-var clears:=Vector4.ZERO # its middle in the world, and how clear the spot is where it stands: only once it is there, or a hole opens before it comes
+var clears:=Vector4.ZERO # its middle in the world, and how clear the spot is where it stands: it opens in the last tenth of a second, under the canister, so nobody sees a hole
 var turned:=0.0 # how far the soldiers in front of it have turned see-through: they begin a moment before it lands
 const HELMET:=.74 # of a soldier's whole picture, so high above his boots is the top of his helmet
 var tall:=1.0 # metres of that picture, bridge.gd says it
@@ -106,7 +106,7 @@ func sync(b,stage,hand:Vector3):
  var comes:bool=among>0 and b.drops and b.result=="" and c.lying and rest<0 and rest>-NEARS # still in the air, its shadow runs ahead of it
  parts[3].visible=(parts[3].visible or comes) and among>0
  parts[0].material_override=solid if among in [1,3,4] and lies else over
- clears=Vector4(stage.actor_world(c.at.x,c.at.y).x,high(),stage.actor_world(c.at.x,c.at.y).z,smoothstep(-.03,.16,rest)) if among==4 and b.drops and c.lying and rest>-.30 else Vector4(clears.x,clears.y,clears.z,maxf(0,clears.w-.34))
+ clears=Vector4(stage.actor_world(c.at.x,c.at.y).x,high(),stage.actor_world(c.at.x,c.at.y).z,smoothstep(-.12,.01,rest)) if among==4 and b.drops and c.lying and rest>-.30 else Vector4(clears.x,clears.y,clears.z,maxf(0,clears.w-.34))
  turned=smoothstep(-.30,-.02,rest) if among==4 and b.drops and c.lying else maxf(0,turned-.34)
  if stage.support: stage.support.set_shader_parameter("clear_at",clears)
  stands_at=Vector3.INF

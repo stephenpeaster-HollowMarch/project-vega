@@ -2,7 +2,7 @@
  "saw": "I do not like how the power up appears over the troops. Maybe they could just be kind of see through. Also, it should have a directional Shadow.",
  "real": "The canister lies between the soldiers. Who stands in front of it would hide it, so the player, who has to see it, looks through the ones in front, as through her own troops when she stands on a belt. Behind it they are hidden by it, and its shadow falls to the side like everybody's.",
  "why": "pod.gd paints the canister after all soldiers and without depth, so it always lies on top of them like a sticker. And it lands at her side, exactly where the ranks stand (cores.gd, drop), and nobody reacts to it. Its shadow was a round spot straight under it.",
- "objects": "That a heap of ghosts stands around the canister (my first try: three rows at 30 percent, the canister pale behind them). So only what really lies in front of it gets clear, strongly and with a soft edge, and the soldiers keep the rest of their bodies.",
- "plan": "The canister stands between the soldiers, and those in front of it are see-through where they would hide it, with a shadow to the side.",
+ "objects": "That a window is cut into the soldiers and they stand there without heads (my second try, the reviewer saw it at once), or that three rows of ghosts hide the canister (my first try). So whoever stands in front of it turns see-through as a WHOLE soldier, exactly as they already do in front of her, all others stay solid, and the canister is the clearest thing there.",
+ "plan": "Whole soldiers turn see-through as they already do when Vega stands among them, just before the canister lands between them, and its shadow begins at its foot.",
  "his_yes": "January 1, about 9:30 PM, pop-up: I want see-through soldiers after all"
 }
