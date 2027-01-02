@@ -24,12 +24,12 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## ORDER OF WORK, January 2, 5:50 AM (list of 2:27 AM, brought up to date during the night)
-1. [?] NYX AIMS AT THE ENEMIES (209, 207). READY FOR HIM: $S/kn/nyx_aim.mp4, stamped. One target for cannon and bolt, chosen once for every shot, lift over her head with key pictures. 12 films, 12 fresh reviews. Pop-up in the morning: make the drawings like this (recommended) / keep today's / Something is off. To tell him: rough stand-in, hair and cloth come with the drawings; about 70 to 130 drawings, $5 to $9.
-2. [?] VEGA, small correction (208): film of the stand-in ready, $S/kn/vega_raise.mp4: TODAY / A a little / B more. Recommended A. Then ONE drawing beside today's (order form art/checks/tickets/vega-run-raise-04.json is written and waits).
+1. [?] NYX AIMS AT THE ENEMIES (209, 207). READY FOR HIM: $S/kn/nyx_aim.mp4, stamped. Pop-up in the morning: make the drawings like this (recommended) / keep today's / Something is off. To tell him: rough stand-in, hair and cloth come with the drawings; about 70 to 130 drawings, $5 to $9. Before ordering: hips and one foot answer the lift (playbook, Relay 1469), Dead Cells article (Wren).
+2. [?] VEGA, small correction (208): TODAY beside NEW, $S/kn/vega_raise.mp4. Eight films during the night. NEW is the hold of her own standing drawing carried into the run. Dropped: 40 degrees (points past the road), 55 and 75 with the cannon tipped up (torch). To tell him: running outward her shot still leaves the cannon sideways (70 to 100 degrees, today 130 to 150), one drawing has one direction.
 3. [x] Glass ghosts and the see-through soldiers live (198).
 4. [~] Smoother: new shader list and the swarm loop are live. Codex's pickup mask (1345b) passed the full run, goes live with the next update. Skipped with numbers: caches for light_up and holograms, preloading of sounds on the select screen and beside the game. Open: od_start in a loading moment (Codex 1423).
 5. [?] THE FIRE HITS WHAT IT HITS (197): film ready, $S/kn/fire_hits.mp4, switched off in the live game (jet.gd flows=false) until his yes. Test flame.gd asks what one can see.
-6. [ ] Special soldiers run in like everybody else, they do not just stand there (146). NEXT IN WORK.
+6. [?] Special soldiers run in like everybody else, they do not just stand there (146). MY OWN FINDING: one line to him first, before anything is built.
 7. [~] Reference sheets: 12 of 20 cleared; boss 1's third version goes to him first (117, 130).
 8. [ ] One living world, effects still left: drone beams, sword blade, power gates, black hole, shield, pickup sparkle (78, 81).
 GROK (213), runs beside the ten: first ten assignments on the Relay since 3:21 AM (1317, docs/grok.md); 1 to 6 answered, 7 to 9 open; then the next ten.
