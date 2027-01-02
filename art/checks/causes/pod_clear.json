@@ -1,0 +1,8 @@
+{
+ "saw": "I do not like how the power up appears over the troops. Maybe they could just be kind of see through. Also, it should have a directional Shadow.",
+ "real": "The canister lies between the soldiers. Who stands in front of it would hide it, so the player, who has to see it, looks through the ones in front, as through her own troops when she stands on a belt. Behind it they are hidden by it, and its shadow falls to the side like everybody's.",
+ "why": "pod.gd paints the canister after all soldiers and without depth, so it always lies on top of them like a sticker. And it lands at her side, exactly where the ranks stand (cores.gd, drop), and nobody reacts to it. Its shadow was a round spot straight under it.",
+ "objects": "That a heap of ghosts stands around the canister (my first try: three rows at 30 percent, the canister pale behind them). So only what really lies in front of it gets clear, strongly and with a soft edge, and the soldiers keep the rest of their bodies.",
+ "plan": "The canister stands between the soldiers, and those in front of it are see-through where they would hide it, with a shadow to the side.",
+ "his_yes": "January 1, about 9:30 PM, pop-up: I want see-through soldiers after all"
+}

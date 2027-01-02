@@ -438,6 +438,7 @@ Notes read up to 1798851767931-4 (January 1, 8:02 PM).
       it breaks open the fire bursts out with it; (4) it stays readable: number, bar and outline are never covered. Whether the fire also takes hit points off a power-up is a rule of the game: ask him.
 
 198. BUILT, switched off (among in pod.gd), film is being made: the soldiers step aside before the canister lands and close ranks when it is gone, it has a shadow of its own. Soldiers turning see-through was tried first: a heap of ghosts. POWER-UP OVER THE TROOPS (note in the game, January 1, 7:58 PM, id 1798851500566-3, wave 1, Vega, at 104 s): "I do not like how the power up appears over the troops. Maybe they could just be kind of see through. Also, it should have a directional Shadow."
+    - HIS PICK January 1, about 9:30 PM, pop-up after the video of the soldiers who step aside: "I want see-through soldiers after all". So: the canister stands in their ranks, whoever stands in front of it turns see-through, with the directional shadow he asked for. The stepping aside stays switched off (among=1 in pod.gd). Video first.
 
 199. BUILT, 8:12 PM, goes with the next update, with a test that found two planted faults. CHEST SCENE: SHE STANDS STILL IN THE MIDDLE (note in the game, January 1, 8:02 PM, id 1798851767931-4, wave 2, Vega, at 203 s): "When in the treasure chest scene the character should be stuck in middle of road unable to run left and right, ensure the camera is snapped to its default position."
 
