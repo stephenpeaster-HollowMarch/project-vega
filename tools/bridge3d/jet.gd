@@ -219,7 +219,7 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
    if u<0 or u>1 or on and (n/rate_on<now-since+.05 or n/rate_on>now+hold) or rnd(n,86)>hot*1.2: continue
    # Flames climb: most of them run up over its front, a few lick sideways.
    var lean:=(rnd(n,81)-.5)*(3.2 if int(n)%4==0 else 1.5)
-   var tall:=high*lerpf(.34,.60,rnd(n,82))*(1.1 if close else 1.0)*(rim if item.hp<=0 else 1.0)
+   var tall:=high*lerpf(.34,.60,rnd(n,82))*(1.1 if close else 1.0)*(rim if item.hp<=0 else 1.0)*(1.0 if on else clampf(hot*1.3,0,1)) # without a jet it gets smaller and goes out
    var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
    var at:=hit+Vector3((rnd(n,84)-.5)*half*1.1,0,0)+up*tall*.47
    if near_ours(at,1.9,2.6): continue
@@ -364,6 +364,8 @@ func free_line(b,stage,muzzle:Vector3,land:Vector3,row_z:float,or_else:Vector3)-
 
 var plume:=0.0
 var arrived:=false
+var letting_go:=false
+var held:=Vector3.ZERO
 func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hold:float,now:float):
  var dt:=clampf(now-burned_at,0,.1) if now>=burned_at else 0.0
  var want:=aim(stage,muzzle,land)
@@ -377,15 +379,19 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
  if fresh: tip=want
  # At a boss it is the live fire, as it is: straight at him, with its cloud (found by filming his entrance, January 2).
  var at_him:bool=b.boss>0 and want==land
+ var goes:bool=letting_go and shut<1 and not at_him # while she lets go the jet stays where it was, it does not run on through what has just burst
+ if goes: want=tip
  tip=want if shut>=1 or at_him else tip.lerp(want,1-exp(-dt*11.0))
  meet(stage,muzzle,tip)
  # The thing in the way breaks or is taken: the flame shoots on from there, far away faster, and stops at once where the next thing stands.
  var stop:Vector3=tip if met.is_empty() else front(stage,met[0],met[2])+Vector3(met[4],0,0)+UP*met[2]*strike(muzzle.z-met[0].z)
  if not met.is_empty(): stop.x=clampf(stop.x,met[0].x-met[1]*.9,met[0].x+met[1]*.9) # on it, not beside its edge (found by the test on the left belt)
  stop.z=minf(stop.z,muzzle.z-2.0) # what stands right beside her has its front already behind the muzzle: the jet still leaves forwards
+ if goes: stop=held
+ held=stop
  var deep:=muzzle.z-stop.z
  var before:=reach
- reach=stop.z if fresh or at_him and met.is_empty() else maxf(stop.z,reach-(140.0+5.0*maxf(0,muzzle.z-reach))*dt)
+ reach=before if goes else stop.z if fresh or at_him and met.is_empty() else maxf(stop.z,reach-(140.0+5.0*maxf(0,muzzle.z-reach))*dt)
  var there:bool=reach<=stop.z+1.0
  arrived=there or not met.is_empty() and met[0].z>=muzzle.z-CLOSE
  # Out of a broken thing her own people come. She takes her finger off the trigger until they are out, and lets go again.
@@ -404,6 +410,7 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front_row:float,since:float,hol
   own=true
   shut=1.0
   why="swings over"
+ letting_go=own
  shut=0.0 if begins else move_toward(shut,1.0 if own else 0.0,dt*(9.0 if own else 16.0))
  if shut>0:
   if own: hold=lerpf(minf(hold,.22),0.0,shut) # it tears off the cannon only when it stops
