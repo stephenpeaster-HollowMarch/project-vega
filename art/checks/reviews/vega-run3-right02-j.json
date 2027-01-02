@@ -1,0 +1,69 @@
+{
+ "part1": [
+  "COUNT. 1 head, 2 arms, 2 legs, 2 hands, 2 boots, 0 horns, 1 cannon, 0 swords, 0 shields. Right hand: a straight index finger plus three curled fingers under the glove, thumb not seen. Left hand: four fingers, thumb not seen. Two chevrons on the right sleeve (left sleeve's chevrons out of view), one gold band on the braid, two belt pouches, two glowing side vents (one small segmented, one with three bars), one orange slit on top and two gold slits near the muzzle.",
+  "CARRY. Cannon, right side: right shoulder, orange sleeve with two chevrons, low bent elbow, ribbed black cuff, short strip of wrist, glove strap, glove, grip; the stock lies at that same shoulder. Cannon, left side: the left upper arm is hidden behind the body and the right arm, then the orange elbow shows under the right fist, ribbed cuff, bare forearm, glove, four fingers under the front part. Headset: on the head, cup over the right ear. Pouches: on the belt at the right and left hip.",
+  "TOUCH. The stock's lower end touches the front of the right shoulder and upper arm just above the first chevron. The right glove closes round the pistol grip directly below the body of the cannon, and its index finger lies along the lower edge of the trigger guard. The left palm lies under the barrel between the gold-edged block and the thick drum, with the fingertips up on the near side. The cannon's rear top edge covers the cheek; no contact of cheek and cannon seen.",
+  "POINT. The one weapon points to the right of the picture, about ten degrees up and slightly away from us; the muzzle opening itself cannot be seen.",
+  "LAYERS. Directly in front of the cannon: the right glove at the grip and four left fingers at the front, nothing else. Directly behind it: hair, cheek and collar behind the stock and the rear part, plain green behind the middle and the drum.",
+  "STRANGE. 1: the jacket looks like shiny solid satin, with only some brown patches low on the back where something dark shines through. 2: the four left fingers are bare, thin and end in sharp points like claws, without nails. 3: below the headset a thin skin-coloured curved line and two tiny skin-coloured wedges sit in the hair and cannot be read as ear, hoop or cheek."
+ ],
+ "holds": [
+  {
+   "grade": "ok",
+   "seen": "Laid over the 3D dummy at the same height, the cannon, stock, both hands and both forearms fall almost exactly on the planned places, and the cannon points right and a little up."
+  }
+ ],
+ "hands": {
+  "vega-shoulder-run": {
+   "weight": {
+    "grade": "small",
+    "seen": "The open stock sits at her right shoulder beside the head as in the approved view, but it throws no shadow and presses no fold into the sleeve, so enlarged it looks laid in front of the upper arm more than resting on it."
+   },
+   "right_hand": {
+    "grade": "small",
+    "seen": "The glove is closed round the grip with the back of the hand to us and the index finger straight along the lower rim of the trigger guard; enlarged, the three curled fingertips are only tiny skin-coloured specks and the end of the grip is a plain black stub behind the wrist that could pass for a strap."
+   },
+   "left_hand": {
+    "grade": "small",
+    "seen": "The palm is under the barrel just before the drum with four fingers up on the near side and the thumb hidden behind, but the fingers taper to sharp points without nails, the front one is spread away, and a stray pale line runs under the glove."
+   },
+   "both_arms": {
+    "grade": "ok",
+    "seen": "Both arms can be followed from sleeve to fingers, the left one coming out from behind the right arm at its elbow; the right glove and the left cuff are black on black where they overlap, but the ribbing keeps them apart."
+   }
+  }
+ },
+ "who": {
+  "vega": [
+   {
+    "grade": "small",
+    "seen": "Skin, silver tousled hair, single thick braid and the headset with its orange ring are right and the eyes are hidden by the view, but the braid has one long gold cuff where the sheet and the standing pose show at least two bands, and of the gold hoop only an unclear thin line is left."
+   },
+   {
+    "grade": "visible",
+    "seen": "The jacket has no mesh and reads as solid shiny orange satin even at 330 pixels, while the standing pose at the same size clearly shows the dark crop top through the back; cut, collar, cuffs, hem and the two chevrons are right, and its lower edges carry a yellow-green tint from the background."
+   },
+   {
+    "grade": "small",
+    "seen": "Black shorts, two pouches, bare thighs, knee-high laced boots, the outer gold buckle on the right boot and the fingerless gloves are all there, but the two gold pieces on the back of the belt are hollow buckle frames instead of the solid gold bars of the sheet."
+   },
+   {
+    "grade": "small",
+    "seen": "Shape, length, open stock, both side vents and gold trim follow the sheet and the muzzle faces away, but the curved gold trigger is only a thin straight sliver, the gold foot of the grip is missing, and the butt plate is brown instead of black."
+   },
+   {
+    "grade": "ok",
+    "seen": "One hand is at the grip and the other under the front, the barrel points the way she runs, and it passes neither through her head nor through her shoulder."
+   }
+  ]
+ },
+ "set": {
+  "grade": "ok",
+  "seen": "first picture of its set, nothing to compare"
+ },
+ "run": {
+  "grade": "ok",
+  "seen": "The body leans forward over the leading left leg, whose foot is about to land heel first with the toe raised, while the right leg trails with the sole turned back; both knees and ankles bend the right way, and the stride is rather short but matches the dummy."
+ },
+ "strange_for_a_player": "The jacket: it is see-through when she stands and looks like solid shiny orange cloth when she runs, so it would seem to change material between the two. Nothing in the hold, the limbs or the run stands out at game size."
+}

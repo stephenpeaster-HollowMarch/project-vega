@@ -1,0 +1,101 @@
+{
+ "scene": "the battle in the game: Vega runs",
+ "purpose": "drawing for the game",
+ "his_yes": "January 1, 11:39 PM, pop-up: \"Yes, like this\": one finished drawing of the approved hold",
+ "method": "one part mended: the mesh of the jacket, with a close-up of the mesh from the sheet",
+ "tries": 0,
+ "set_name": "vega-run-hold",
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/draft02j.jpg",
+   "take": "everything except the cloth of the jacket",
+   "ignore": "that the jacket looks like solid satin"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "her jacket: thin orange mesh, the black top and her arms show through",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/mesh-from-sheet.jpg",
+   "take": "the mesh of the jacket: how thin it is, its fine net, how the black top and her brown arm show through",
+   "ignore": "the pose, head and hair"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/stance/looks-from-behind.jpg",
+   "crop_of": "art/characters/vega/stance/neutral.jpg",
+   "take": "how the back of the jacket lets the black top and her back show through",
+   "ignore": "the grey areas, they are covered on purpose; the pose"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "acted_out": "vega-shoulder-run",
+   "carried_by": "her right shoulder, the left hand carries the front",
+   "touches": "stock on the shoulder, right hand round the grip, left palm under the barrel",
+   "points": "to the right and a little up",
+   "in_front": "her right hand at the grip, the fingers of her left hand",
+   "behind": "her head and hair at the back, nothing at the front"
+  }
+ ],
+ "look": [
+  {
+   "what": "stock and shoulder",
+   "picture": [
+    0.413,
+    0.075,
+    0.678,
+    0.325
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.48,
+    0.25,
+    0.66,
+    0.42
+   ]
+  },
+  {
+   "what": "right hand at the grip",
+   "picture": [
+    0.531,
+    0.119,
+    0.737,
+    0.325
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.56,
+    0.28,
+    0.7,
+    0.42
+   ]
+  },
+  {
+   "what": "left hand under the barrel",
+   "picture": [
+    0.619,
+    0.089,
+    0.943,
+    0.325
+   ],
+   "view": "art/characters/vega/hold/run-pose-02b.jpg",
+   "there": [
+    0.62,
+    0.26,
+    0.84,
+    0.42
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "The FIRST picture is a finished drawing of a woman who runs with a cannon on her shoulder. Redraw it exactly and change ONLY THE CLOTH OF HER ORANGE JACKET. Everything else stays exactly as it is, line by line and colour by colour: pose, both hands and every finger, gloves, cannon, head, hair, braid, headset, belt, pouches, shorts, legs, boots, place, size and green background. The jacket keeps its cut, its outline, its folds, its black collar, its black ribbed cuffs and hem and its two black chevrons on the sleeve. But now it looks like thick shiny satin. It is a THIN SEE-THROUGH ORANGE MESH, a fine net, exactly as in the THIRD picture. Through her back one clearly sees the black crop top underneath with its edge and straps, as a dark brown shape under the orange, and above and below it her brown back. Through the right sleeve one sees the darker shape of her brown upper arm and forearm inside the wider sleeve, the cloth beside the arm is lighter. A fine net pattern lies over it, only a few soft highlights on the folds, no satin shine. Under the mesh is only her body, never the green of the background, no green and no yellow edge on the jacket. Exactly two arms and two hands. Crisp dark ink outlines and flat steps of cel shading as in the FIRST picture. Nothing grey, no writing, flat solid pure green background."
+}
