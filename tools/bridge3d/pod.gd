@@ -91,7 +91,7 @@ func sync(b,stage,hand:Vector3):
  var comes:bool=among>0 and b.drops and b.result=="" and c.lying and rest<0 and rest>-NEARS # still in the air, its shadow runs ahead of it
  parts[3].visible=(parts[3].visible or comes) and among>0
  parts[0].material_override=solid if among in [1,3,4] and lies else over
- clears=Vector4(stage.actor_world(c.at.x,c.at.y).x,HIGH,stage.actor_world(c.at.x,c.at.y).z,smoothstep(0,.22,rest+.22)) if among==4 and b.drops and c.lying and rest>-.22 else Vector4(clears.x,clears.y,clears.z,maxf(0,clears.w-.08))
+ clears=Vector4(stage.actor_world(c.at.x,c.at.y).x,HIGH,stage.actor_world(c.at.x,c.at.y).z,smoothstep(0,.22,rest+.22)+smoothstep(0,.3,rest)) if among==4 and b.drops and c.lying and rest>-.22 else Vector4(clears.x,clears.y,clears.z,maxf(0,clears.w-.12))
  if stage.support: stage.support.set_shader_parameter("clear_at",clears)
  stands_at=Vector3.INF
  if b.drops and c.lying: place=stage.actor_world(c.at.x,c.at.y)

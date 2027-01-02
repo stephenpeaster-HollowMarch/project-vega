@@ -3,7 +3,7 @@
 // Instances are written far to near, so blending needs no sorting.
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform float clock;
-uniform vec4 clear_at = vec4(0.0); // what the player has to see through the soldiers in front of it: its middle in the world, and how strongly (Stephen, 198)
+uniform vec4 clear_at = vec4(0.0); // what the player has to see through the soldiers in front of it: its middle in the world, and how far: up to 1 the view opens, up to 2 the soldier in front of it comes back as glass (Stephen, 198)
 varying vec3 stands_in;
 varying float crown; // how high his helmet stands against that thing, in metres above its middle, as the player sees it
 uniform float newest;
@@ -176,7 +176,7 @@ float unveiled(vec3 eye) {
  vec2 on = there.xy - clear_at.xy;
  // The thing itself, and its shadow on the road to the right of it.
  float open = min(smoothstep(0.70, 1.0, length((on - vec2(0.10, -0.12)) / vec2(1.32, 1.34))), smoothstep(0.62, 1.0, length((on - vec2(0.80, -1.12)) / vec2(1.25, 0.66))));
- return mix(1.0, open, clear_at.w);
+ return mix(1.0, open, min(clear_at.w, 1.0));
 }
 #ifdef ONLY_DEPTH
 void fragment() {
@@ -216,7 +216,7 @@ void fragment() {
   vec2 w = vec2(2.2) / vec2(textureSize(sheet, 0));
   float within = min(min(texture(sheet, UV + vec2(w.x, 0.0)).a, texture(sheet, UV - vec2(w.x, 0.0)).a), min(texture(sheet, UV + vec2(0.0, w.y)).a, texture(sheet, UV - vec2(0.0, w.y)).a));
   float stays = 1.0 - smoothstep(0.60, 1.0, crown);
-  glass = mix(mix(0.03, mix(0.62, 0.30, smoothstep(0.2, 0.8, within)), stays), 1.0, glass);
+  glass = mix(mix(0.03, mix(0.76, 0.40, smoothstep(0.2, 0.8, within)), stays * clamp(clear_at.w - 1.0, 0.0, 1.0)), 1.0, glass);
  }
  if (inked > 0.0) {
   vec2 o = vec2(2.2) / vec2(textureSize(sheet, 0));
