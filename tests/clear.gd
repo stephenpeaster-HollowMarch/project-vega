@@ -62,7 +62,7 @@ func run():
    if i==319 and not c.lying and at.w>.01: wrong.append("the view stays open: %.2f"%at.w)
  if plant:
   print("Planted fault found: %d"%wrong.size() if wrong.size()>50 else "SCRIPT ERROR: the planted fault was NOT found")
-  quit()
+  quit(0 if wrong.size()>50 else 1)
   return
  assert(looked>200 and fronts>200,"never looked: %d, %d soldiers in front"%[looked,fronts])
  assert(wrong.is_empty(),"%d times, first: %s"%[wrong.size(),wrong[0] if wrong.size() else ""])

@@ -45,6 +45,7 @@ func _init():
   b.patient=record.state.get("patient",false)
   b.sparing=record.state.get("sparing",false)
   b.orderly=record.state.get("orderly",false)
+  b.punctual=record.state.get("punctual",false)
   b.fairer=record.state.get("fairer",false)
   b.taps_boss=record.state.get("taps_boss",false)
   b.slow=record.state.get("slow",false)

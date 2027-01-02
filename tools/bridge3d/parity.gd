@@ -262,6 +262,7 @@ func run():
   ref.one_ward=game.b.one_ward
   ref.sparing=game.b.sparing
   ref.orderly=game.b.orderly
+  ref.punctual=game.b.punctual
   ref.grabs=game.b.grabs
   ref.duels=game.b.duels
   ref.squadrons=game.b.squadrons
@@ -330,6 +331,7 @@ func run():
   replay.one_ward=ref.one_ward
   replay.sparing=ref.sparing
   replay.orderly=ref.orderly
+  replay.punctual=ref.punctual
   replay.grabs=ref.grabs
   replay.duels=ref.duels
   replay.squadrons=ref.squadrons

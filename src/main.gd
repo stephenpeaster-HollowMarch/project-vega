@@ -221,6 +221,7 @@ func begin_run():
  b.patient=b.straight
  b.sparing=b.fierce
  b.orderly=b.fierce
+ b.punctual=b.fierce
  b.taps_boss=b.fierce
  b.slow=b.fierce
  b.late_gates=b.fierce
@@ -878,6 +879,7 @@ func select(index: int):
  b.patient=b.straight
  b.sparing=b.fierce
  b.orderly=b.fierce
+ b.punctual=b.fierce
  b.taps_boss=b.fierce
  b.slow=b.fierce
  b.late_gates=b.fierce

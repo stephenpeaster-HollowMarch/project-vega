@@ -117,7 +117,7 @@ func run():
   if leaps<5: print("SCRIPT ERROR: the planted jumps were NOT found: %d"%leaps)
   if through<5: print("SCRIPT ERROR: the fire that goes through things was NOT found: %d"%through)
   print("Planted fault found: aimed in %d pictures, struck in %d"%[aimed,struck] if aimed>60 and struck==0 else "SCRIPT ERROR: the planted fault was NOT found, aimed %d, struck %d"%[aimed,struck])
-  quit()
+  quit(0 if sideways>=5 and backwards>=5 and gone_at_once>=3 and leaps>=5 and through>=5 and aimed>60 and struck==0 else 1)
   return
  assert(aimed>60,"she aimed at nothing: %d"%aimed)
  assert(struck>aimed*.9,"she aims at a power-up in %d pictures and the fire strikes it only in %d"%[aimed,struck])

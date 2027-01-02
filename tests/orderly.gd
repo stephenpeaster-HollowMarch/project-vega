@@ -3,8 +3,10 @@ const Battle=preload("res://src/battle.gd")
 const DT:=1.0/60
 # A special move is played to its end before the boss comes (Stephen, January 1, 205: "The boss came out during a black hole and it made the
 # camera and everything look really strange"). "-- plant" takes the rule away and wants this test to find the fault.
+# "-- late" takes away that he waits for one move only (January 2): then whoever has Overcharges keeps him away for ever, and that has to be found.
 var bad:=[]
 var plant:=false
+var late:=false
 func say(ok:bool,what:String):
  if not ok and bad.size()<200: bad.append(what)
 func start(hero:int,level:int)->Battle:
@@ -12,6 +14,7 @@ func start(hero:int,level:int)->Battle:
  b.set_level(level)
  for flag in ["second_wind","hive","yard","shop","guns","drops","fair","bites","swift","payout","brews","wears","rally","warded","elites","showy","slow","sparing"]: b.set(flag,true)
  b.orderly=not plant
+ b.punctual=not late
  b.invincible=true
  return b
 # The horde never reaches her here: this is about the boss alone.
@@ -21,6 +24,7 @@ func step(b:Battle):
  b.tick(DT)
 func _init():
  plant="plant" in OS.get_cmdline_user_args()
+ late="late" in OS.get_cmdline_user_args()
  var held:=0
  for hero in 2:
   for level in 3:
@@ -59,18 +63,29 @@ func _init():
    say(c.special_runs(),"%s, level %d: it does not fire when he stands"%[["Vega","Nyx"][hero],level])
    # Somebody who fires at every chance cannot keep him away.
    var times:=[]
-   for eager in [false,true]:
+   var kept:=false # a tap that came while he was on his way
+   for eager in [0,1,2]: # never, at every chance, at every chance with three Overcharges
     var d:=start(hero,level)
-    while d.boss<=0 and d.time<400 and d.result=="":
-     if eager and d.charge>=1: d.activate()
+    if eager==2: d.powers.owned[Battle.Powers.OVERCHARGE]=3
+    while d.boss<=0 and d.time<150 and d.result=="": # he is due after 92 seconds
+     if eager>0 and d.charge>=1:
+      kept=kept or d.boss_enters()
+      d.activate()
      step(d)
     times.append(d.time)
+   say(times[2]<times[0]+16,"%s, level %d: with three Overcharges and fired at every chance HE NEVER COMES, or after %.0f s, without it after %.0f s"%[["Vega","Nyx"][hero],level,times[2],times[0]])
    say(times[1]<times[0]+16,"%s, level %d: fired at every chance he comes after %.0f s, without it after %.0f s"%[["Vega","Nyx"][hero],level,times[1],times[0]])
-   print("%s, level %d: boss after %.1f s, fired at every chance after %.1f s"%[["Vega","Nyx"][hero],level,times[0],times[1]])
+   print("%s, level %d: boss after %.1f s, fired at every chance after %.1f s, with three Overcharges after %.1f s, a tap was kept: %s"%[["Vega","Nyx"][hero],level,times[0],times[1],times[2],kept])
  if plant:
   var found:=false
   for line in bad: found=found or "DURING THE MOVE" in line
   print("PLANTED FAULT FOUND" if found else "FAILED: the planted fault was not found")
+  quit(0 if found else 1)
+  return
+ if late:
+  var found:=false
+  for line in bad: found=found or "HE NEVER COMES" in line
+  print("PLANTED FAULT FOUND" if found else "FAILED: the planted fault was NOT found")
   quit(0 if found else 1)
   return
  for line in bad.slice(0,12): print("FAILED: ",line)

@@ -3,7 +3,7 @@ const Battle=preload("res://src/battle.gd")
 const DT:=1.0/60
 # How a run ramps up, measured with two players: a beginner who drifts about, taps
 # late and seldom, and a practised one who works the belts and faces the runners.
-# Arguments: "measure" prints the curves. Without it only the promises are checked.
+# Arguments: "measure" prints the curves. THIS FILE ONLY MEASURES, it checks nothing and is no test (found by Claude (Playbook), Relay 1323). The promises are checked in pace_rules.gd.
 func start(level:int,slow:bool,hero:int)->Battle:
  var b:=Battle.new(hero,true)
  b.set_level(level)

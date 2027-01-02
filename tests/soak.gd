@@ -1,7 +1,9 @@
 extends "res://tests/waves.gd"
 # Many whole runs with a careless player: random lanes, gates, powers and
 # sidesteps. Looks for stuck waves, a line out of order and lists that grow.
-# Arguments: first seed, how many.
+# Arguments: first seed, how many, and "played": then every switch stands as the real game sets it, read out of main.gd,
+# so a new one is in this test on the day it is in the game (January 2: until then no careless player had met the squadrons
+# together with guns and drops; found by Ember by reading, Relay 1329).
 func _init():
  var args:=OS.get_cmdline_user_args()
  var first:=int(args[0]) if args else 0
@@ -9,6 +11,12 @@ func _init():
  var ends:={}
  var worst:={"threats":0,"gone":0,"blasts":0,"shells":0,"time":0.0}
  var faults:=0
+ var played:=args.size()>2 and args[2]=="played"
+ var switches:=PackedStringArray()
+ if played:
+  var find:=RegEx.create_from_string("(?m)^ b\\.(\\w+)=b\\.(fierce|keen|straight)\\b")
+  for hit in find.search_all(FileAccess.get_file_as_string("res://src/main.gd")): if not hit.get_string(1) in switches: switches.append(hit.get_string(1))
+  assert(switches.size()>25,"the switches of the real game were not found")
  for n in range(first,first+many):
   var rng:=RandomNumberGenerator.new()
   rng.seed=n
@@ -41,6 +49,11 @@ func _init():
   b.hires=n%4==2
   b.step_back=n%2==0
   b.mild=n%5>1
+  if played:
+   b.preview=false
+   for name in switches:
+    assert(name in b,name)
+    b.set(name,true)
   if b.elites:
    b.recruits=12
    b.heavies.join(b,0,1+n%3)
@@ -59,6 +72,9 @@ func _init():
     if b.charge>=1 and rng.randf()<.6: b.activate()
    b.stand_x=move_toward(b.stand_x if is_finite(b.stand_x) else 270.0,goal,9.0)
    if b.open_spot()>=0 and rng.randf()<.012: b.mark(Battle.PLACES+b.open_spot())
+   # What a player has to tap in the real game: the boss once, and the chest. Sometimes late.
+   if played and b.wants_tap() and rng.randf()<.01: b.mark(Battle.BOSS_TAP)
+   if played and b.at_chest() and rng.randf()<.02: b.mark(Battle.HURRY)
    if sturdy:
     b.health=5
     b.wounds=0
@@ -79,6 +95,7 @@ func _init():
    faults+=1
    print("FAULT seed ",n," ",bad," at ",snappedf(b.time,.01)," stage ",b.stage)
   else: ends[b.result]=ends.get(b.result,0)+1
+ if played: print(switches.size()," switches as in the real game: ",", ".join(switches))
  print("Soak ",many," runs: ",ends," worst ",worst)
  assert(faults==0)
  print("Passed the soak test.")

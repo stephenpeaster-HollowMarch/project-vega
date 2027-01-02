@@ -70,7 +70,7 @@ func run():
     assert(shadow.visible and shadow.position.x>at.x+.2 and shadow.position.z>at.z+.2,"the shadow does not fall to the side")
  if plant:
   print("Planted fault found: a soldier stands %.2f m from the middle"%worst if worst<=1.25 else "SCRIPT ERROR: the planted fault was NOT found")
-  quit()
+  quit(0 if worst<=1.25 else 1)
   return
  assert(looked>1000,"nobody was looked at: %d"%looked)
  assert(worst>1.25,"a soldier stands %.2f m from the middle of the canister, in front of it"%worst)

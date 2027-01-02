@@ -899,6 +899,7 @@ func advance_stage():
   new_row()
  elif hazards: powers.draw(hash([kills,roundi(time*60),recruits]))
  boss_at=stage_from+wave_length()
+ has_waited=false
  first_id+=threats.size()-head
  gone.clear()
  threats.clear()
@@ -1549,9 +1550,19 @@ func burst_well():
 var orderly:=false
 const BOSS_WAITS:=8.0 # so long before him everything is still as in the battle: belts open, no count, no quiet
 func special_runs()->bool: return boost>0 or brewing() or well_open()
-func boss_enters()->bool: return orderly and fierce and not go_soon and time>=boss_at-.6 and time<boss_at+1.5
+# He waits for ONE move, not for the next one as well: with two Overcharges on easy it is full again after ten seconds, he waited thirteen,
+# and whoever fired at every chance never met him while the horde grew without end (January 2, found by a careless test player in the real
+# game's setup, a hint of Ember's). What is tapped after that is kept and fires as soon as he stands.
+var punctual:=false
+var has_waited:=false
+func boss_enters()->bool:
+ if not orderly or not fierce or go_soon: return false
+ if punctual and has_waited and boss<=0 and time<boss_at and boss_at-time<=BOSS_WAITS+.1 and not special_runs(): return true
+ return time>=boss_at-.6 and time<boss_at+1.5
 func hold_boss(dt:float):
- if orderly and boss<=0 and special_runs() and time<boss_at and time+BOSS_WAITS>boss_at: boss_at=maxf(boss_at+dt,time+BOSS_WAITS)
+ if orderly and boss<=0 and special_runs() and time<boss_at and time+BOSS_WAITS>boss_at:
+  boss_at=maxf(boss_at+dt,time+BOSS_WAITS)
+  has_waited=true
 
 func activate():
  if boss_enters(): return
