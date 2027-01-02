@@ -13,3 +13,6 @@ Out of time can also mean STUCK (Wren, Relay 1417): so a long test says how far 
 | January 2, 6:20 AM | tests/yard.gd _s | time limit (60 s), nothing said after 60 s | cause: the limit counted the clock, and a film and a reviewer ran beside it. Since 6:22 AM it counts computing time | passes |
 | January 2, 6:20 AM | tests/orderly.gd _p | time limit (110 s), nothing said after 110 s | the same cause | planted fault found |
 | January 2, 7:18 AM | tests/rejoice.gd  | 137 after 44 s | cause: killed for lack of memory, comparison films of mine filled /dev/shm (now cleared) | alone: passes |
+| January 2, 7:52 AM | tests/flame.gd _b | 137 after 78 s | cause: my own, three more tests started by hand beside the full run, out of memory | the whole run is repeated |
+| January 2, 7:52 AM | tests/glass.gd  | 137 after 64 s | cause: my own, three more tests started by hand beside the full run, out of memory | the whole run is repeated |
+| January 2, 7:53 AM | tests/clear.gd  | 137 after 98 s | cause: my own, three more tests started by hand beside the full run, out of memory | the whole run is repeated |

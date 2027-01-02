@@ -475,6 +475,13 @@ func sync(b,stage,muzzle:Vector3):
  if not firing and bed<=.02 and now>spent+1.3+CURL and puffs.is_empty() and licks.is_empty() and not burning() and seared.is_empty(): return
  puffs.clear()
  licks.clear()
+ if flows and now<burned_at: # a new run has begun: nothing of the old fire stands on the new road (flame_again.gd)
+  bed=0.0
+  plume=0.0
+  shut=0.0
+  tip=Vector3.INF
+  met=[]
+  seared.clear()
  glass=stage
  if stage.hero:
   her=stage.hero.position.x
