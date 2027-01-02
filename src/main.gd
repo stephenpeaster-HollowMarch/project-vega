@@ -937,6 +937,12 @@ func _physics_process(dt):
     var direction:=int(steer_keys.has(KEY_RIGHT) or steer_keys.has(KEY_D))-int(steer_keys.has(KEY_LEFT) or steer_keys.has(KEY_A))
     formation.goal=roundf(clampf(x+direction*Formation.RUN_SPEED*dt,Formation.MIN_X,Formation.MAX_X))
     b.lane=0 if formation.goal<138 else 2 if formation.goal>402 else 1
+   if b.at_chest():
+    # The chest is the show: she runs to the middle and stays there, the picture stands straight (Stephen, 199).
+    release_steering()
+    formation.goal=270
+    formation.goal_row=Formation.HOME
+    b.lane=1
    if b.aiming():
     # She takes her stand in the middle, right in front of him.
     release_steering()
@@ -2978,7 +2984,7 @@ func sunbreak_controls():
  hud.draw_colored_polygon(button,tint.darkened(.71) if ready or active else INK)
  hud.draw_polyline(button,tint if ready or active else BLUE,3)
  var fill:float=b.boost/(Battle.OVERDRIVE_TIME if selected==0 else Battle.REPULSE_TIME) if active else b.charge
- var desc:="READY IN %d s"%maxi(1,ceili((1-b.charge)*Battle.CHARGE_TIME))
+ var desc:="READY IN %d s"%maxi(1,ceili((1-b.charge)*Battle.CHARGE_TIME/b.tune.charge))
  if ready:
   desc="TAP  /  SPACE"
   if selected==1 and b.boss>0 and not b.fierce:

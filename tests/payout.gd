@@ -49,5 +49,39 @@ func run():
      seen+=1
      assert(piece.mesh!=null)
    assert(seen==Jackpot.spread(value).length() and seen>0,"%d: %d digits stand"%[value,seen])
+ # The overdrive fills as slowly as he asked (196): 25 s on easy, twice as long on medium, and 65 percent slower on hard.
+ for level in 3:
+  var c:=Battle.new(0,true)
+  c.fierce=true
+  c.set_level(level)
+  c.opening=Battle.Opening.NONE
+  c.charge=0
+  # The plain filling by itself: the smallest step of five seconds. Orbs and losses come on top.
+  var step_of:=INF
+  for n in 300:
+   c.health=5
+   c.threats.clear()
+   var had:float=c.charge
+   c.tick(1.0/60)
+   if c.charge>had: step_of=minf(step_of,c.charge-had)
+  var takes:=1.0/step_of/60.0
+  var wanted:float=[25.0,50.0,71.4][level]
+  assert(absf(takes-wanted)<1.0,"overdrive on level %d after %.1f s, not %.1f"%[level,takes,wanted])
+ # At the chest she stands in the middle, and is free again before the gates come (199).
+ var s:=Battle.new(0,true)
+ for flag in ["swift","shop","payout","showy","straight","patient"]: s.set(flag,true)
+ s.fierce=true
+ s.stages=3
+ s.hazards=true
+ s.set_level(1)
+ s.time=60
+ assert(not s.at_chest())
+ s.advance_stage()
+ s.cleared_at=s.time
+ assert(s.at_chest())
+ s.time=s.cleared_at+Jackpot.hop(s)-.05
+ assert(s.at_chest())
+ s.time=s.cleared_at+s.rest()-.05
+ assert(not s.at_chest(),"she is still held when the next thing begins")
  print("Payout passed: after a Continue the score counts up from zero, every digit stands")
  quit()

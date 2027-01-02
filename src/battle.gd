@@ -583,6 +583,10 @@ const BOSS_TAP:=148
 func on_boss()->bool: return boss_locked or not taps_boss
 func wants_tap()->bool: return taps_boss and not boss_locked and boss>0 and result=="" and not is_down()
 
+# From the fall of the boss until the last coin is hers: she stands in the middle of the road and only looks (Stephen, 199).
+func at_chest()->bool:
+ var age:=chest_age()
+ return age>=0 and age<rest()-.1 # the last coin is hers (Jackpot.hop)
 func chest_age()->float: return time-cleared_at if showy and shop and fierce and stage>0 and result=="" and not ranks.is_empty() else -1.0
 func hurry():
  var age:=chest_age()
@@ -727,7 +731,7 @@ var cache_number := 0
 var small_max := small_hp
 var cache_max := cache_hp
 const FLASH_TIME := .075
-const CHARGE_TIME := 25.0
+const CHARGE_TIME := 25.0 # on easy. Medium takes 50 s, hard 71 s: it came too fast (Stephen, 196, January 1)
 const OVERDRIVE_TIME := 5.0
 const REPULSE_TIME := .35
 # Hold fire until raiders reach this row, so the horde fills the road first.
@@ -939,9 +943,9 @@ const FAIR_COST:=[.6,.6,.7]
 enum Level { EASY, MEDIUM, HARD }
 const LEVELS:=["EASY","MEDIUM","HARD"]
 const TUNING:=[
- {"spawn":.72,"tough":.55,"boss":.5,"strike":.6,"price":.78,"pace":1.35,"traps":17,"aid":3,"rush":1.75,"mortar":1.7},
- {"spawn":1.0,"tough":1.0,"boss":1.0,"strike":1.0,"price":1.0,"pace":1.0,"traps":5,"aid":5,"rush":1.0,"mortar":1.0},
- {"spawn":1.0,"tough":1.08,"boss":1.0,"strike":1.2,"price":1.06,"pace":.88,"traps":4,"aid":11,"rush":1.0,"mortar":1.0}]
+ {"spawn":.72,"tough":.55,"boss":.5,"strike":.6,"price":.78,"pace":1.35,"traps":17,"aid":3,"rush":1.75,"mortar":1.7,"charge":1.0},
+ {"spawn":1.0,"tough":1.0,"boss":1.0,"strike":1.0,"price":1.0,"pace":1.0,"traps":5,"aid":5,"rush":1.0,"mortar":1.0,"charge":.50},
+ {"spawn":1.0,"tough":1.08,"boss":1.0,"strike":1.2,"price":1.06,"pace":.88,"traps":4,"aid":11,"rush":1.0,"mortar":1.0,"charge":.35}]
 var level:=Level.MEDIUM
 var tune:Dictionary=TUNING[Level.MEDIUM]
 
@@ -1826,7 +1830,7 @@ func tick(dt: float):
    chest_held+=dt
   elif shut<CHEST_LANDS: chest_held=0
  if opening!=Opening.NONE: tick_opening(dt)
- if not bare(): charge = minf(1, charge + dt * powers.charge_scale() / CHARGE_TIME)
+ if not bare(): charge = minf(1, charge + dt * powers.charge_scale() * tune.charge / CHARGE_TIME)
  if belt:
   # Closed early enough that the last soldiers roll past before he arrives.
   if fierce:
@@ -1997,7 +2001,7 @@ func tick(dt: float):
     if health==0: result="Boss broke through"
 
  # Every blow she takes feeds her power, unless it is already running.
- if fierce and boost<=0 and not well_open(): charge=minf(1,charge+casualties*PAIN+wounds*PAIN_LIFE)
+ if fierce and boost<=0 and not well_open(): charge=minf(1,charge+(casualties*PAIN+wounds*PAIN_LIFE)*tune.charge)
  if belt and (casualties or wounds): sync_targets()
 
 # The Dreadnought blankets the deck. The Queen can be sidestepped.

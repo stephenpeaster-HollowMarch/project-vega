@@ -2214,6 +2214,9 @@ func prewarm():
 # clock starts again too, so nothing here may wait for a time of the old one.
 var seen_battle:=0
 func plain_lens(b:Battle):
+ if looming>0 and b.boss<=0:
+  looming=0 # he is gone, the picture goes back to its place
+  aim_lens()
  if b.get_instance_id()==seen_battle: return
  seen_battle=b.get_instance_id()
  near_him=0
