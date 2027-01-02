@@ -36,8 +36,9 @@ Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 10. [ ] Determine the next ten.
 
 ## The ten (list 1, written December 31, 2:17 PM)
-RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1204.
+RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1214.
 LIVE January 2, 1:33 AM: see-through soldiers (198). Corrected 2:04 AM: glass ghosts when the squad got smaller (found by Codex).
+SECOND MAKER: Argus (Gemini) found the planted block and the stray finger tips without help (Relay 1212, January 2, 2:28 AM), the paid vision model did not. Every new heroine drawing goes to Argus by rl.py upload before Stephen sees it. From Argus: the stock should press a little into the jacket.
 NYX, HOLD AT THE HIP, kept for her turn (207, 209): pose.gd WHO=nyx, twist .9, out .3, back -2.0, over_bar 1.2, hy -.06, hx .14, hz .19, rise .08, lean -.06, view PI/2; left hand .019 short of the bar, wrists 63 and 73 degrees. Her skirt goes on the doll before any guide is made.
 PLAYBOOK (201): DONE, has a chat of its own since January 1, 9:59 PM. The update (196, 199) is live, 10:00 PM. CHECKED EVERY HOUR (Stephen, 10:03 PM: "periodically check in with the Claude in the Playbook game development chat"): playbook version last read 1798858869-6f64. Live January 2, 12:00 AM: 204 and 205. Now in this order: Vega's run with today's body, the new hold and the gun DOWNRANGE, first as a moving 3D doll on the real bridge, to him (208, his words January 2, 12:30 AM), then the drawings (203, 9); fire that stops at the thing (197); Nyx's hold AND her cannon downrange, standing too (207, 209, his words January 2, 12:32 AM); teaching (206, he is asked how).
 1. [x] **Prize and entrances live** (147, 150), 2:21 PM.

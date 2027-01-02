@@ -1144,5 +1144,21 @@
   ],
   "file": "vega_stand.jpg",
   "at": "2027-01-02 06:19"
+ },
+ "3d4461fdfed981b4aef817e0afebbc0e68a1345aa0e0f7a8acfba1bb1fe12d09": {
+  "game": "her cannon points up the road, standing pose new, run still a stand-in",
+  "art": "generated: her standing picture, by replicate google/nano-banana-3, order vega-stand-downrange-3, stamped; running she is a 3D stand-in, no drawing",
+  "small": [
+   "100 to 106: After the stop from the left a swarm of about ten shells crosses in front of her to the left. Physically right, they keep the speed she loses, and it is the mirror of the start to the right (39-41). But for about a fifth of a second it looks as if the cannon threw them out on the wrong side. Stronger than in the last film, where it was one or two, but shorter: the pale shell that hung beside her head until 117 is gone.",
+   "38 to 39, 53 to 54, 142 to 143: Cannon jumps up or down by 9 to 15 pixels in one picture at start and stop (38 to 39 and 142 to 143 measured now, 53 to 54 in the last round). The drawn run should begin and end at the height of the standing drawing.",
+   "38 to 39, 142 to 143: Sideways hop shared between cannon (8 to 10) and hips (6 to 8). In the drawn run both should sit where the standing drawing has them, then there is none.",
+   "39, 40, 136, 138: Running right, the standing foot is still left of the ring, the ring runs a little ahead of her. Less than in the last film: hips 10 to 15 left of its middle instead of 13 to 21.",
+   "43 to 49, 133 to 139: One old shell from the start hangs at her hair.",
+   "53 to 54, 103 to 104, 142 to 143: Left hand visible on the barrel in the stand-in, gone in the standing drawing.",
+   "54 to 78, 104 to 128: On the belts the soles are cut off in a straight line, 2 to 3 pixels higher than today (70, 76 measured now, the rest from before). Today has it a little weaker.",
+   "0 to 38, 143 to 167: Outline of the standing drawing stepped and dotted. Only seen enlarged, from the first round."
+  ],
+  "file": "vega_stand.mp4",
+  "at": "2027-01-02 07:30"
  }
 }

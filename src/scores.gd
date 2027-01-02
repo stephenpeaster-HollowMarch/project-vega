@@ -16,6 +16,9 @@ var strange:=false
 func _init(file:=""):
  path=file
  for row in HOUSE: rows.append([row[0],row[1],false])
+ read()
+
+func read():
  if path.is_empty() or not FileAccess.file_exists(path): return
  var data=JSON.parse_string(FileAccess.get_file_as_string(path))
  if not data is Dictionary:
@@ -26,10 +29,10 @@ func _init(file:=""):
  if not data.get("rows") is Array:
   strange=true
   return
- var read:=[]
+ var good:=[]
  for row in data.rows:
-  if row is Array and row.size()>=3 and row[0] is String and (row[1] is float or row[1] is int) and row[1]>=0 and row[2] is bool: read.append([clean(row[0]),int(row[1]),row[2]]+row.slice(3))
- if read.size()==MOST: rows=read
+  if row is Array and row.size()>=3 and row[0] is String and (row[1] is float or row[1] is int) and row[1]>=0 and row[2] is bool: good.append([clean(row[0]),int(row[1]),row[2]]+row.slice(3))
+ if good.size()==MOST: rows=good
  else: strange=true
 
 static func clean(text:String)->String:
@@ -47,6 +50,7 @@ func rank_of(score:int)->int:
  return -1
 
 func add(who:String,score:int)->int:
+ read() # the game may be open in a second tab that has saved since (January 2)
  var at:=rank_of(score)
  if at<0: return -1
  initials=clean(who)

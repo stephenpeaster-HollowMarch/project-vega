@@ -378,10 +378,25 @@ static func good_kind(item:Battle.Conveyor.Pickup,lane:int)->int:
 # Where the number floats: this many metres above the lid.
 var brass:RefCounted # empty shells
 # One leaves the cannon on her shoulder and flies out to the side.
+var hero_pace:=0.0 # how fast she moves sideways, metres a second
+var hero_from:=INF
+var hero_seen:=-1.0
+func measure_pace(now:float):
+ if hero_from<INF and now>hero_seen and now-hero_seen<.2: hero_pace=lerpf(hero_pace,(hero.position.x-hero_from)/(now-hero_seen),.5)
+ elif now!=hero_seen: hero_pace=0.0
+ hero_from=hero.position.x
+ hero_seen=now
 func eject(when:float,seed_id:int):
  var side:=-1.0 if film.state.begins_with("left") else 1.0
  var luck:=[fposmod(seed_id*.7549,1.0),fposmod(seed_id*.5698,1.0),fposmod(seed_id*.3247,1.0)]
- brass.throw(hero.position+Vector3(.62*side,4.15,.35),Vector3(side*(2.3+1.9*luck[0]),4.4+2.6*luck[1],.5+1.5*luck[2]),when,seed_id)
+ var from:=Vector3(.62*side,4.15,.35)
+ if film.port!=Vector2.ZERO: # measured in the drawing: the cannon up the road lies on her right shoulder both ways and throws them out of the box on its right side
+  side=1.0
+  from=Vector3(film.tip.x+film.port.x,film.tip.y+film.port.y,.35)
+ # An empty shell keeps the speed of the one who fires it: thrown out while she runs, it flies on with her and does not fall behind at once.
+ var along:=0.0 if film.port==Vector2.ZERO else clampf(hero_pace,-40.0,40.0)*.92 # measured: she runs faster than 9 metres a second, cut off there the shells fell behind and crossed her hair
+ if film.port!=Vector2.ZERO: from.x+=hero_pace*clampf(when-hero_seen,0.0,.4) # it leaves a moment after the shot: where she is then, not where she was
+ brass.throw(hero.position+from,Vector3(along+side*(2.3+1.9*luck[0]),4.4+2.6*luck[1],.5+1.5*luck[2]),when,seed_id)
 var signs:RefCounted # the pickups' bars
 # Where a pickup's foot is on its belt.
 func good_foot(lane:int,row:float)->Vector3: return world(supply_x(lane,row),row)+Vector3.UP*.1
@@ -2904,6 +2919,7 @@ func sync(b:Battle,x:float,formation):
  if power and no_storm:
   for layer in [power.behind,power.before,power.floor_marks]: layer.visible_instance_count=0
  lamps.sync(b,self,her_muzzle(b))
+ measure_pace(b.time)
  brass.tick(b.time)
  siege.light_up([march,support]+([clear_ink] if clear_ink else [])+[film.paint,nyx_film.paint,goods_paint,barrier.paint]+barrier.steel+([thresher.paint] if thresher else [])+coins.inks()+brass.inks+troops.inks+hornets.inks()+(sword.inks() if sword else []))
  brace_squad(b,t)

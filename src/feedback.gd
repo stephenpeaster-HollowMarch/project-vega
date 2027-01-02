@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Built:=preload("res://src/built.gd")
 
 const ENDPOINT = "https://vega-relay-hm.petitejelly6.chatgpt.site/playtest"
 const CYAN = Color("7ff6ff")
@@ -281,11 +282,11 @@ func open(game):
  var peak:=roundi(sorted[-1]/1000.0) if total else 0
  var state:=describe(game)
  var hero:String=game.PILOTS[game.selected]
- report={"nonce":Crypto.new().generate_random_bytes(16).hex_encode(),"build":"breakwater-03",
+ report={"nonce":Crypto.new().generate_random_bytes(16).hex_encode(),"build":Built.NAME,
   "hero":hero,"state":state,"tick":game.history.size(),"inputs":game.history.get_string_from_ascii(),
   "platform":OS.get_name(),"viewport":str(get_viewport().size),
   "quality":game.quality.step,"busy_us":game.busy_us,"frames":{"recent_us":ordered,"fps":fps,"max_ms":peak},"pace":paces()}
- summary.text="%s   /   %.1fs   /   %d enemies   /   %d allies\n%d FPS recent   ·   %d ms slowest frame" % [hero,b.time,state.enemies,b.recruits,fps,peak]
+ summary.text="%s   /   %.1fs   /   %d enemies   /   %d allies\n%d FPS recent   ·   %d ms slowest frame   ·   build %s" % [hero,b.time,state.enemies,b.recruits,fps,peak,Built.NAME]
  if game.battlefield: report["renderer"]="bridge-3d" if game.in_3d() else "bridge-2d"
  if hand_to_page(frame): return
  sent=false

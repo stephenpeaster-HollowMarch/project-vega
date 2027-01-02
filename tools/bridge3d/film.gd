@@ -49,6 +49,8 @@ var side:=1
 var who:="vega"
 var sheets:Array[Texture2D]=[]
 var tip:=Vector3(.62,4.55,-.4)
+var port:=Vector2.ZERO # from the muzzle to where the empty shells leave, metres; zero: the old cannon that points to the side
+func port_in(sheet:Dictionary)->Vector2: return Vector2(sheet.port[0],sheet.port[1])*TALL/float(sheet.tall) if sheet.has("port") else Vector2.ZERO
 
 func _init(parent:Node3D,name_of:="vega"):
  who=name_of
@@ -173,6 +175,7 @@ func stand(now:float,kick:float)->bool:
  paint.set_shader_parameter("fine",4.0)
  paint.set_shader_parameter("glow",kick)
  tip=Vector3(stance.tip[0]*unit,stance.tip[1]*unit*breath,TIPS[who][0].z)
+ port=port_in(stance)
  return true
 
 # Her run, today's poses drawn sharp: eight drawings a stride, at today's speed.
@@ -659,6 +662,7 @@ func pose(now:float,effort:float,speed:float,kick:float,cheer:float,fall:float,h
  tip=Vector3(lerpf(stand.x,run_at.x*side,reach),lerpf(stand.y,run_at.y,reach),stand.z)
  if who=="vega" and sharp and state!="idle" and vega_tip.is_empty(): tip=stood # the last steps of stopping show her stance: the shot hung in the air beside her, then it began a hand short of the barrel's end (January 1)
  if not vega_tip.is_empty(): tip=Vector3(vega_tip[0],vega_tip[1],0)*TALL/float(run_cuts.tall)+Vector3(0,aloft,stand.z) # measured in every drawing
+ if not vega_tip.is_empty(): port=port_in(run_cuts)
  # Nyx in the mirror has her cannon on the other side from the first step on (the shot burst out of her back, January 1), and in her
  # own drawings the end of the barrel is measured in every single one.
  if who=="nyx" and state.begins_with("left"): tip.x=lerpf(-stand.x,run_at.x*side,reach)

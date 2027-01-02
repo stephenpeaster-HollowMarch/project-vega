@@ -1,0 +1,62 @@
+{
+ "pictures": 48,
+ "holds": {
+  "grade": "small",
+  "seen": "Unchanged. Standing (38, 54, 104-108, 110, 143, 144): cannon on her right shoulder, right glove at the stock, elbow out to the right, left forearm and hand hidden by her body, so nothing shows what carries the front. Stand-in running both ways: left glove on the left side of the barrel, right glove at the stock; the left hand still disappears at each stop. The barrel points straight up the road in all 48, read by eye this time; measured in the earlier rounds, under 1 degree. Shots begin at the open end."
+ },
+ "limbs": "HOW I LOOKED THIS TIME, a short look: 48 new pictures enlarged (38-40, 43-54, 80, 82, 84, 86, 89, 91, 94, 96-108, 110, 133-144), most from head to hips, whole figure with feet only in 38, 39, 40, 84, 136, 138, 142, 143. runs.jpg as a whole (60 pictures, small). Of the film file 2 single pictures, they show the new version; not watched playing. Today's pictures not enlarged again, the 14 sheets not opened. What I say about standing outside these pictures comes from the earlier rounds. COUNTED: standing 2 upper arms, 1 visible hand, 2 legs, 1 cannon; stand-in 2 arms, 2 hands where not covered, 2 legs, 1 cannon; 2 boots wherever the feet were in the cut-out. Nothing missing, nothing doubled.",
+ "edges": "Nothing new. Heels on the road at rows 973 and 975 like today (9, 29, 160, measured). On the belt the soles still end in a straight line at row 969, today 971 to 972 (70, 76, measured). Stepped, dotted outline of the standing drawing: from the first round, not looked at again.",
+ "motion": "SIDEWAYS against the middle of the ring, measured, error about 2. Cannon: 38 to 39 from about 21 to 31, 142 to 143 from about 31 to 23, so a hop of 8 to 10. Hips: 38 to 39 from 7 left to 15 left, 142 to 143 from 12 left to 6 left, so a hop of 6 to 8. Before it was cannon 0 to 2 and hips 12 to 14, in the first film cannon 25 to 29. The hop is now shared, and neither half catches the eye beside the change of the whole figure. UP AND DOWN unchanged: lower end of the stock 38 to 39 from 721 to 736, 142 to 143 from 731 to 722. SHELLS, full run to the right: fresh ones start at the right edge of the cannon and stay there, moving away by only about 4 to 8 pixels per picture (136 to 138, read with a ruler by eye); before they fell back by about 31. Running left the same, they stay right of the cannon and drift off slowly (82-98). When she brakes on the right they fly on ahead to the right (139-142), as they really would.",
+ "covered": "Flash on the muzzle, up to about 8 pixels right of its middle (45, 48), otherwise closer. Pictures without flash (44, 49, 89, 94, 99, 104, 134, 139) show a complete muzzle. Shells cover hair and cannon for a moment at the start to the right (39, 40) and at the stop from the left (100-103); before and after nothing is missing there. Left forearm and hand hidden by the body when standing.",
+ "strange": [
+  "Stop from the left run: about ten shells (counted by eye) sweep from the right over cannon, hair and back to the left at once (100-103), hang left of her over the belt (102-105) and are gone at 107.",
+  "At full run to the right four or five shells fly beside the cannon in one tight clump (47-49, 137-139), because all have the same speed. Believable, but it looks a little like one thing.",
+  "One single shell from the start hangs at her hair and beside her head for about seven pictures (43-49, and again 133-139)."
+ ],
+ "faults": [
+  {
+   "pictures": "100 to 106",
+   "what": "After the stop from the left a swarm of about ten shells crosses in front of her to the left. Physically right, they keep the speed she loses, and it is the mirror of the start to the right (39-41). But for about a fifth of a second it looks as if the cannon threw them out on the wrong side. Stronger than in the last film, where it was one or two, but shorter: the pale shell that hung beside her head until 117 is gone.",
+   "grade": "small"
+  },
+  {
+   "pictures": "38 to 39, 53 to 54, 142 to 143",
+   "what": "Cannon jumps up or down by 9 to 15 pixels in one picture at start and stop (38 to 39 and 142 to 143 measured now, 53 to 54 in the last round). The drawn run should begin and end at the height of the standing drawing.",
+   "grade": "small"
+  },
+  {
+   "pictures": "38 to 39, 142 to 143",
+   "what": "Sideways hop shared between cannon (8 to 10) and hips (6 to 8). In the drawn run both should sit where the standing drawing has them, then there is none.",
+   "grade": "small"
+  },
+  {
+   "pictures": "39, 40, 136, 138",
+   "what": "Running right, the standing foot is still left of the ring, the ring runs a little ahead of her. Less than in the last film: hips 10 to 15 left of its middle instead of 13 to 21.",
+   "grade": "small"
+  },
+  {
+   "pictures": "43 to 49, 133 to 139",
+   "what": "One old shell from the start hangs at her hair.",
+   "grade": "small"
+  },
+  {
+   "pictures": "53 to 54, 103 to 104, 142 to 143",
+   "what": "Left hand visible on the barrel in the stand-in, gone in the standing drawing.",
+   "grade": "small"
+  },
+  {
+   "pictures": "54 to 78, 104 to 128",
+   "what": "On the belts the soles are cut off in a straight line, 2 to 3 pixels higher than today (70, 76 measured now, the rest from before). Today has it a little weaker.",
+   "grade": "small"
+  },
+  {
+   "pictures": "0 to 38, 143 to 167",
+   "what": "Outline of the standing drawing stepped and dotted. Only seen enlarged, from the first round.",
+   "grade": "small"
+  }
+ ],
+ "solves": {
+  "grade": "solves",
+  "why": "The cannon stays up the road standing and running, both ways, and the big swing at start and stop is gone. The shells now behave as they really would: they leave on the right side and keep her speed, and that is a real cure, not a hiding place. Nothing I saw in this round is graded visible or fatal any more. Still owed: the running half is a 3D stand-in, so the drawn run has to prove it, with cannon height, cannon side and hips taken from the standing drawing. What a player notices first, apart from the stand-in's looks: the cannon stays on the enemies, then the burst of shells flying past her to the left when she stops on the left side."
+ }
+}
