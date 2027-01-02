@@ -101,6 +101,10 @@ NEXT, before 5, his wishes:
        IN WORK since 7:48 PM, his yes in the same pop-up: **Vega gets the same rhythm**, he sees it before it goes in. In the game, off (vega_rhythm in film.gd):
        boot 3 to 0.6 metres a step; fresh review 7:56 PM found two old faults, both mended: the shot hung in the air after a stop, and her cannon jumped from shoulder to shoulder (now she swings it
        over her head, one new drawing). Filming again 8:02 PM, then review, build, video to him.
+       January 1, 9:17 PM: HELD BACK by the new rule ("mend the cause"). The reviewer: her boot does not stand, it only slides for a shorter time. MEASURED 9:27 PM: the road moves 54 pixels of a
+       drawing in every picture, a sprinter's foot stays down for 5 to 6 pictures, and Vega has two ground drawings a step. THE REAL CURE: five ground drawings a step (touch down, give way, under
+       the body, drive, toe off), for both sides and both directions, about 20 new drawings like Nyx (about $2.50), then the boot stands on its spot. In the same round: she pushes off with a bent
+       leg, shots in the air finish their flight, the turn in two drawings instead of one.
        SMALL, for the next round: a shot that falls into the turn jumps with the cannon; two nearly equal drawings in every second leap (17 and 0); the
        start step still slides.
 10. [ ] **Determine the next ten.**
