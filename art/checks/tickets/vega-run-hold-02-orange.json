@@ -14,7 +14,7 @@
  ],
  "refs": [
   {
-   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/draft02k-grey.jpg",
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/draft02k-neutral.jpg",
    "take": "everything except the colour of the jacket",
    "ignore": "the grey background, the pale salmon tone and the yellow rims of the jacket"
   },
