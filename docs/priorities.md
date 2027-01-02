@@ -24,7 +24,9 @@ How it is kept
 Marks: [ ] open, [~] in work, [?] waits for his pick, [x] done.
 
 ## The ten (list 1, written December 31, 2:17 PM)
-PLAYBOOK (201): DONE, has a chat of its own since January 1, 9:59 PM. The update (196, 199) is live, 10:00 PM. CHECKED EVERY HOUR (Stephen, 10:03 PM: "periodically check in with the Claude in the Playbook game development chat"): playbook version last read 1798858869-6f64. Live January 2, 12:00 AM: 204 and 205. Now in this order: Vega's run with today's body, the new hold and the gun DOWNRANGE, first as a moving 3D doll on the real bridge, to him (208, his words January 2, 12:30 AM), then the drawings (203, 9); see-through soldiers in one layer with a true shadow (198); fire that stops at the thing (197); Nyx's hold AND her cannon downrange, standing too (207, 209, his words January 2, 12:32 AM); teaching (206, he is asked how).
+RELAY (210, his wish January 2, 1:30 AM): looked at every 12 minutes, docs/relay-check.md. LAST ID READ: 1117.
+LIVE January 2, 1:33 AM: see-through soldiers (198).
+PLAYBOOK (201): DONE, has a chat of its own since January 1, 9:59 PM. The update (196, 199) is live, 10:00 PM. CHECKED EVERY HOUR (Stephen, 10:03 PM: "periodically check in with the Claude in the Playbook game development chat"): playbook version last read 1798858869-6f64. Live January 2, 12:00 AM: 204 and 205. Now in this order: Vega's run with today's body, the new hold and the gun DOWNRANGE, first as a moving 3D doll on the real bridge, to him (208, his words January 2, 12:30 AM), then the drawings (203, 9); fire that stops at the thing (197); Nyx's hold AND her cannon downrange, standing too (207, 209, his words January 2, 12:32 AM); teaching (206, he is asked how).
 1. [x] **Prize and entrances live** (147, 150), 2:21 PM.
 2. [x] **Tap the boss to lock on to him** (151) and thinner rings (154), live 2:42 PM. THE QTE IS NOT CHANGED.
 3. [x] **A song of its own for the Dreadnought and the Queen** (150), live 3:03 PM.
@@ -63,7 +65,7 @@ NEXT, before 5, his wishes:
        [x] LIVE January 1, 8:28 PM: **crash when the first chest opens** (195). A score below zero after a Continue, the golden digits have no minus.
        [~] **Overdrive slower** (196: half on medium, 65 percent slower on hard) and **she stands in the middle at the chest, the camera in its place** (199):
            built, tested, go live with the next update.
-       [~] **Power-up over the troops** (198): the soldiers step aside, the canister lies free with a shadow of its own. Fresh review once, mended, second look running
+       [x] LIVE January 2, 1:33 AM. **Power-up over the troops** (198): the soldiers step aside, the canister lies free with a shadow of its own. Fresh review once, mended, second look running
            since 8:47 PM. He sees it as a video before it goes in.
        [~] **Flamethrower through objects** (197): the fire breaks on the thing and runs round it. Built, switched off (flows in jet.gd), filmed 8:57 PM. Fresh review 9:04 PM: NO. The jet kinked round a thing it had already passed,
            and the splash burned beside the thing, not where the jet hits. Built anew 9:07 PM (bursts at the point of impact, dies down, never more than 2.1 m aside), to be filmed again.

@@ -3,6 +3,12 @@
 Newest first, Eastern Time. Every update of the game gets its notes here, and
 Stephen gets the same notes in the chat (his rule, December 29).
 
+## January 2, 1:33 AM
+- Power-ups that land among your soldiers can be seen. The canister lies on the road with a shadow of its own, and only the soldiers who stand in its way turn into blue glass with a dark outline. Once it is picked up they are solid again.
+- The canister makes a small hop when it lands.
+- KNOWN: the glass soldiers look a little flat and pale, the front one has no readable head while the canister lies there, and for a moment (0.15 s) the canister is hidden behind her hip when she takes it.
+- NOT CHECKED: Stephen's phone, and how fast it runs there. In a real browser on the computer it was looked at with the Fire power-up only.
+
 ## January 2, 12:00 AM
 - The boss waits for a special move. While Overdrive or the Black Hole runs he stays away, about eight seconds after it he comes. A special move tapped while he walks in is kept and fires as soon as he stands.
 - The announcer names the power-up at its gate: Barricade, Spread shot, Orbital strike, Ally armor, Boss breaker, Reinforcement, Overcharge, Fewer traps.
