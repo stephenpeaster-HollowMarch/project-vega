@@ -105,7 +105,7 @@ func meet(stage,muzzle:Vector3,to:Vector3):
 
 # Right beside her it is hit at the spot that is nearest to her muzzle IN THE PICTURE. It stands further back than the cannon, so the world and the picture do not agree about left and right.
 func beside(stage,muzzle:Vector3,foot:Vector3,half:float,high:float)->float:
- var on:Vector3=foot+UP*high*.36+LENS*face(high)
+ var on:Vector3=front(stage,foot,high)+UP*high*.36
  var a:float=stage.on_glass(on-Vector3(half*.85,0,0)).x
  var b:float=stage.on_glass(on+Vector3(half*.85,0,0)).x
  return lerpf(-.85,.85,clampf((stage.on_glass(muzzle).x-a)/maxf(.01,b-a),0,1))*half
@@ -117,13 +117,15 @@ const CLOSE:=12.5
 func crosses(stage,muzzle:Vector3,to:Vector3,foot:Vector3,half:float,high:float)->bool:
  var a:Vector2=stage.on_glass(muzzle)
  var b:Vector2=stage.on_glass(to)
- var mid:Vector2=stage.on_glass(foot+UP*high*.5)
+ var mid:Vector2=stage.on_glass(front(stage,foot,high)+UP*high*.5)
  var wide:=absf(stage.on_glass(foot+Vector3(half,0,0)).x-stage.on_glass(foot-Vector3(half,0,0)).x)*.5
  if absf(b.y-a.y)<1 or mid.y<minf(a.y,b.y)-wide or mid.y>maxf(a.y,b.y)+wide: return false
  return absf(lerpf(a.x,b.x,clampf((mid.y-a.y)/(b.y-a.y),0,1))-mid.x)<wide
 # Its picture stands nearer to the lens than its foot: goods.gdshader moves it there by .35 of its size. What burns ON it must lie in front of that.
 # Until January 2 the end of the jet and the flames on its front lay 1.5 in front of the foot, and that was behind it: nobody ever saw them (three reviewers: "the front stays clean").
 static func face(high:float)->float: return high*.39+.5
+# And it moves toward the camera where that really is, as the shader does it, not toward a fixed direction: she runs, the camera slides with her, for a boss it closes in (Kestrel, Relay 1426).
+func front(stage,foot:Vector3,high:float)->Vector3: return foot+(stage.cam.global_position-foot).normalized()*face(high)
 # Where the jet is meant to go: to the thing she shoots at, or else among them.
 func aim(stage,muzzle:Vector3,among:Vector3)->Vector3:
  for thing in stage.solids:
@@ -191,11 +193,11 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
    var lean:=-side*lerpf(.10,.55,rnd(n,74)) if side!=0 else (rnd(n,74)-.5)*.5
    var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
    var at:=Vector3(foot.x+x,0,foot.z)+UP*low+up*tall*.47-LENS*1.3
-   if close and ((at.x-foot.x-float(one[3]))*signf(her-muzzle.x)>half*.15 or absf(at.x-foot.x-float(one[3]))>half*1.1): continue
+   if close and (absf(at.x-foot.x-float(one[3]))>half*1.0 or absf(glass.on_glass(at).x-hair)<38.0): continue
    licks.append([at.z,at,tall*.9*(-1.0 if rnd(n,75)>.5 else 1.0),tall,lean,Color(.12+u*.80,0,0,1)])
   if not on: continue
   # On its front, from the very spot where the jet strikes: a few thin tongues over the metal, so the thing itself stays readable.
-  var hit:=foot+Vector3(one[3],0,0)+UP*high*.36+LENS*(face(high)+.3)
+  var hit:=front(glass,foot,high)+Vector3(one[3],0,0)+UP*high*.36+LENS*.3
   for k in 12:
    var rate_on:=32.0
    var n:=floorf(now*rate_on)-k
@@ -206,7 +208,7 @@ func wash(muzzle:Vector3,to:Vector3,since:float,hold:float,now:float):
    var tall:=high*lerpf(.34,.60,rnd(n,82))*(1.1 if close else 1.0)
    var up:=UP*cos(lean)-Vector3.RIGHT*sin(lean)
    var at:=hit+Vector3((rnd(n,84)-.5)*half*1.1,0,0)+up*tall*.47
-   if close and ((at.x-hit.x)*signf(her-muzzle.x)>half*.15 or absf(at.x-hit.x)>half*.9): continue # only on the side of the muzzle: on the other side is her head
+   if close and (absf(at.x-hit.x)>half*1.1 or absf(glass.on_glass(at).x-hair)<34.0): continue # it burns on the thing, but not behind her head
    licks.append([at.z,at,tall*.7*(-1.0 if rnd(n,83)>.5 else 1.0),tall,lean,Color(.10+u*.70,0,0,1)])
   for k in 2:
    var beat:=.5+.5*sin(now*47.0+k*2.1)
@@ -259,6 +261,8 @@ func torn(now:float):
 
 # Where it dives in between them it splashes, and fire licks up all around.
 var her:=INF # where she stands
+var glass # the stage, for the question where something is in the picture
+var hair:=INF # where her head is in the picture
 var mouth:=Vector3.INF # the muzzle a picture ago
 var people:=PackedVector3Array() # where those run who climbed out of something
 var nearest:=INF # nothing burns on the road nearer to her than this
@@ -289,6 +293,7 @@ func spread(first_row:Vector3,to:Vector3,since:float,hold:float,now:float,strong
 # Nothing burns where her own people stand or run.
 func ours(at:Vector3)->bool:
  if at.z>nearest: return true
+ if absf(at.x-her)<4.5 and at.z>nearest-8.0: return true # nor right behind her own head and braid
  for one in people: if absf(one.x-at.x)<3.6 and absf(one.z-at.z)<5.0: return true
  return false
 
@@ -319,13 +324,14 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front:float,since:float,hold:fl
  var dt:=clampf(now-burned_at,0,.1) if now>=burned_at else 0.0
  var want:=aim(stage,muzzle,land)
  # Where the drawing changes from running to standing the muzzle is suddenly on her other side: nothing is dragged along across her head, the jet begins anew.
- var fresh:bool=tip==Vector3.INF or since<.05 or now<burned_at or muzzle.distance_to(mouth)>2.0
+ var begins:bool=tip==Vector3.INF or since<.05 or now<burned_at
+ var fresh:bool=begins or muzzle.distance_to(mouth)>2.0
  mouth=muzzle
  if fresh: tip=want
  tip=want if shut>=1 else tip.lerp(want,1-exp(-dt*11.0))
  meet(stage,muzzle,tip)
  # The thing in the way breaks or is taken: the flame shoots on from there, far away faster, and stops at once where the next thing stands.
- var stop:Vector3=tip if met.is_empty() else met[0]+Vector3(met[4],0,0)+UP*met[2]*.36+LENS*face(met[2])
+ var stop:Vector3=tip if met.is_empty() else front(stage,met[0],met[2])+Vector3(met[4],0,0)+UP*met[2]*.36
  stop.z=minf(stop.z,muzzle.z-2.0) # what stands right beside her has its front already behind the muzzle: the jet still leaves forwards
  var deep:=muzzle.z-stop.z
  var before:=reach
@@ -341,7 +347,11 @@ func burn_on(b,stage,muzzle:Vector3,land:Vector3,front:float,since:float,hold:fl
  nearest=muzzle.z-9.0
  if own: people_at=now
  elif now>=people_at and now-people_at<.10: own=true
- shut=0.0 if fresh else move_toward(shut,1.0 if own else 0.0,dt*(9.0 if own else 8.0))
+ if fresh and not begins: # while she brings the cannon over to her other side nothing comes out of it
+  people_at=now
+  own=true
+  shut=1.0
+ shut=0.0 if begins else move_toward(shut,1.0 if own else 0.0,dt*(9.0 if own else 8.0))
  if shut>0:
   hold=lerpf(minf(hold,.22),0.0,shut)
   since=minf(since,lerpf(.16,-.03,shut))
@@ -379,7 +389,10 @@ func sync(b,stage,muzzle:Vector3):
  if not firing and bed<=.02 and now>spent+1.3+CURL and puffs.is_empty() and licks.is_empty() and not burning() and seared.is_empty() and loose.is_empty(): return
  puffs.clear()
  licks.clear()
- if stage.hero: her=stage.hero.position.x
+ glass=stage
+ if stage.hero:
+  her=stage.hero.position.x
+  hair=stage.on_glass(stage.hero.position+Vector3.UP*5.6).x
  if stage.joiners: people=stage.joiners.places
  if stream: stream.hide()
  if firing:

@@ -1,3 +1,7 @@
+import fcntl as _f,sys as _s
+_l=open('/dev/shm/firelook_1.lock','a')
+try: _f.flock(_l,_f.LOCK_EX|_f.LOCK_NB)
+except OSError: _s.exit('STILL FILMING: a film is cut only from finished pictures')
 # fire_duo.py OUT: the fire today beside new, full speed and then half -> OUT and /dev/shm/rev_fire
 import sys,glob,os,subprocess,shutil
 from PIL import Image,ImageDraw,ImageFont
@@ -13,7 +17,7 @@ def show(k,hold,note):
     for _ in range(hold): o.save(D+'/%04d.jpg'%n,quality=94); n+=1
 for k in range(N): show(k,1,'')
 for k in range(N): show(k,2,'HALF SPEED')
-r=int(2.5e6*8/(n/30)/1000); subprocess.run(['ffmpeg','-y','-v','error','-framerate','30','-i',D+'/%04d.jpg','-c:v','libx264','-preset','medium','-b:v',f'{r}k','-maxrate',f'{r*2}k','-bufsize',f'{r*2}k','-pix_fmt','yuv420p','-movflags','+faststart',OUT],check=True)
+r=int(2.85e6*8/(n/30)/1000); subprocess.run(['ffmpeg','-y','-v','error','-framerate','30','-i',D+'/%04d.jpg','-c:v','libx264','-preset','medium','-b:v',f'{r}k','-maxrate',f'{r*2}k','-bufsize',f'{r*2}k','-pix_fmt','yuv420p','-movflags','+faststart',OUT],check=True)
 R='/dev/shm/rev_fire'; os.makedirs(R,exist_ok=True); [os.remove(f) for f in glob.glob(R+'/*') if os.path.isfile(f)]
 for m,s in enumerate(range(0,N,12)):
     o=Image.new('RGB',(4*470,3*404))

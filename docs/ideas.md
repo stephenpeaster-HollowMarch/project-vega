@@ -112,3 +112,6 @@ A web game is mute when the switch on the side is set to silent, and nobody find
 Tried in the running game by Kestrel (Relay 1395): standing on the empty belt and standing in the middle look the same.
 Read in the code and checked: a capsule within reach gets an outline as soon as she stands in its lane. But when the stretch in front of her is empty, she aims at the middle again although she stands on the belt, and nothing says so. A beginner steps over, hits a gap, sees no change and learns that the belt is not for her.
 Idea: while she stands there, the arrows that are painted on the belt already light up one after the other toward the next capsule: "stay, it is coming". No new drawing. Not built.
+
+## Braver bosses: how short may a warning be? (Wren's source, Relay 1428; measured January 2)
+A fair warning = time to react + time until the player's answer works + a margin. By the rule of thumb of the source (0.25 s to react) about 0.6 seconds would be enough to be seen. Ours are never shorter than 2.27 seconds on normal and 1.6 on swift, a test guards that. Stephen wrote once that the melee attacks feel too slow and easy to dodge (made faster since). So on hard there is room for a boss with one quick blow among the long ones. His decision, nothing is built.

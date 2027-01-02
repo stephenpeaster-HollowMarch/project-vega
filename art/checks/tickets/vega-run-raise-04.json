@@ -1,0 +1,85 @@
+{
+ "scene": "the battle in the game: Vega runs",
+ "purpose": "one sample beside today's drawing, for his pick",
+ "his_yes": "January 2, 2:40 AM, chat: \"I think we can make minor corrections to her without dramatically changing the look. Don't you agree?\" and \"Sounds good\"",
+ "method": "grey doll only for cannon and right arm, her drawing of today for everything else",
+ "tries": 0,
+ "set_name": "vega-run-raise",
+ "subjects": [
+  {
+   "who": "vega",
+   "state": "",
+   "side": "from behind"
+  }
+ ],
+ "refs": [
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run4/guide-right-04.jpg",
+   "take": "only the cannon, the right arm and the right hand: where they are, how big, which way they point",
+   "ignore": "that it is a grey-orange doll, its loose jacket, its hair and braid, its face, its back, its legs, its blue-grey background"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run4/looks-right-04.jpg",
+   "crop_of": "art/characters/vega/run/right-04.jpg",
+   "take": "everything else: head, hair, braid, back, jacket, hips, both legs, both boots, their place and size in the picture, the line, the colours, the light",
+   "ignore": "the grey area, it is covered on purpose, and the green background"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/sheet.jpg",
+   "take": "the design of the cannon, the jacket, the gloves",
+   "ignore": "the poses and the layout"
+  },
+  {
+   "file": "https://raw.githubusercontent.com/stephenpeaster-HollowMarch/project-vega/claude/wave3-01/art/characters/vega/run3/mesh-from-sheet.jpg",
+   "take": "how the thin orange mesh of the jacket looks, chevrons on the sleeve",
+   "ignore": "the pose, head and hair"
+  }
+ ],
+ "holds": [
+  {
+   "thing": "cannon",
+   "acted_out": "vega-shoulder-run",
+   "carried_by": "her right shoulder, the left hand carries the heavy front from below (mostly hidden behind the cannon)",
+   "touches": "stock on the right shoulder close to her head, right hand round the pistol grip",
+   "points": "up and to the right, about 40 degrees above level, away from us up the road",
+   "in_front": "nothing",
+   "behind": "the left hand under the thick front part"
+  }
+ ],
+ "look": [
+  {
+   "what": "cannon, right hand and shoulder",
+   "picture": [
+    0.42,
+    0.14,
+    0.72,
+    0.45
+   ],
+   "view": "art/characters/vega/run4/guide-right-04.jpg",
+   "there": [
+    0.42,
+    0.14,
+    0.72,
+    0.45
+   ]
+  },
+  {
+   "what": "legs and boots",
+   "picture": [
+    0.24,
+    0.5,
+    0.6,
+    0.95
+   ],
+   "view": "art/characters/vega/run/right-04.jpg",
+   "there": [
+    0.24,
+    0.5,
+    0.6,
+    0.95
+   ]
+  }
+ ],
+ "set": [],
+ "prompt": "Draw the running woman of the SECOND picture again, the same drawing by the same hand, with ONE change: her cannon is raised and she holds it properly. WHAT STAYS exactly as in the SECOND picture, same size and same place: she runs to the right, seen from behind; her head with the silver white tousled hair, the thick braid with its gold band flying out to the left, her back, the cropped jacket of thin deep orange mesh with black ribbed hem, her waist, the black belt with gold loops, black shorts, a black pouch on each hip, both bare brown legs, both black boots with a gold buckle: her left leg stretched down and back to the left, her right leg bent with the boot lifted. Exactly two legs and two boots. WHAT CHANGES is the grey covered part of the SECOND picture: there belongs what the FIRST picture shows. THE FIRST PICTURE is a doll and only the guide for the cannon, the right arm and the right hand. The cannon points up and to the right, about forty degrees above level, away from us up the road. Its stock lies on top of her right shoulder close to her head, her head is at its left. Her right arm: the sleeve of the orange jacket with two black chevrons, the elbow low and out to the right, the forearm goes back up to the cannon, and her right hand in its black fingerless glove is closed round the pistol grip under the cannon. Her left arm goes forward in front of her and is hidden behind body and cannon, only the fingertips of the left glove show under the thick front part of the barrel. THE CANNON looks exactly as on the THIRD picture: black armoured body, gold trim, glowing orange vents, a thick round front part. The whole cannon is inside the picture, its open end at the upper right. Crisp dark ink outlines all the way round her and flat steps of cel shading, light from above, exactly the same hand as the SECOND picture. Warm brown skin, the same everywhere. The background is fully transparent. No shadow, no ground, no writing, nothing grey, nothing green."
+}

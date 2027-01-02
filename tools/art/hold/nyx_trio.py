@@ -1,3 +1,7 @@
+import fcntl as _f,sys as _s
+_l=open('/dev/shm/nyxfilm_B.lock','a')
+try: _f.flock(_l,_f.LOCK_EX|_f.LOCK_NB)
+except OSError: _s.exit('STILL FILMING: a film is cut only from finished pictures')
 import sys,glob,os,subprocess,shutil
 from PIL import Image,ImageDraw,ImageFont
 OUT=sys.argv[1]; names=[('today','TODAY',(255,214,90)),('B','NEW: SHE AIMS AT THE ENEMY',(140,255,170))]
@@ -11,7 +15,7 @@ def show(k,hold,note):
     for _ in range(hold): o.save(D+'/%04d.jpg'%n,quality=94); n+=1
 for k in range(0,N): show(k,1,'')
 for k in range(4,N): show(k,2,'HALF SPEED')
-r=int(2.5e6*8/(n/30)/1000); subprocess.run(['ffmpeg','-y','-v','error','-framerate','30','-i',D+'/%04d.jpg','-c:v','libx264','-preset','medium','-b:v',f'{r}k','-maxrate',f'{r*2}k','-bufsize',f'{r*2}k','-pix_fmt','yuv420p','-movflags','+faststart',OUT],check=True)
+r=int(2.85e6*8/(n/30)/1000); subprocess.run(['ffmpeg','-y','-v','error','-framerate','30','-i',D+'/%04d.jpg','-c:v','libx264','-preset','medium','-b:v',f'{r}k','-maxrate',f'{r*2}k','-bufsize',f'{r*2}k','-pix_fmt','yuv420p','-movflags','+faststart',OUT],check=True)
 os.makedirs('/dev/shm/rev_nyx',exist_ok=True); [os.remove(f) for f in glob.glob('/dev/shm/rev_nyx/*')]
 for m,s in enumerate(range(0,N,9)):
     o=Image.new('RGB',(3*538,3*438))

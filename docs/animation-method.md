@@ -92,3 +92,6 @@ hand of its sheet. Every move can be changed in minutes, every picture is sharp,
 - **Floor light belongs behind the feet.** The light walls of the red field shone through his shins.
 - **Measure before mending.** The fire sat at the right place the whole time; the blade was drawn over it.
 - **A change for one shot is looked at with the full volley as well.** Two places for two shells would have been two places for fourteen.
+
+## A blow or a lift: few key pictures, more before and after them, never in between (January 2)
+From Wren's research (Relay 1427: Dead Cells, animated by one man over a rough 3D figure). First the key pictures, as few as possible, until the movement reads. Then more time and more pictures BEFORE (she goes down and takes up the weight) and AFTER (she catches it, hair and cloth follow). Evenly spaced pictures in between make it stutter and weigh nothing: a fresh reviewer wrote exactly that about Nyx's lift with nine even pictures. It is different for running: there the way between IS the movement.
