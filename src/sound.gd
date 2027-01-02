@@ -130,20 +130,6 @@ func sample(name:String)->AudioStream:
  if not streams.has(name): streams[name]=load(DIR+name+".ogg")
  return streams[name]
 
-# In the browser a sound is unpacked COMPLETELY the first time it is played, in the middle of that picture: 23 ms for the start of Overdrive, measured by Codex
-# (January 2, Relay 1368; the hint came from Kestrel). So the long ones are unpacked while she is being chosen, one at a time, what comes first in a fight first.
-const HERS:=[["od_start","od_end","vega_ready"],["well_charge","well_shot","well_in","well_storm","well_out","nyx_ready"]]
-const SOON:=["powerup","boom","warning","squad","double","hundred","stomp","orbital","freeze","gate","freed","lock","drum","wall_up","d_launch","d_blast","repulse","queen","wall_down","jackpot","cheering"]
-var primed:={}
-func prime(hero:int)->bool: # true as long as there was one to do
- for name in HERS[clampi(hero,0,1)]+SOON:
-  if primed.has(name): continue
-  primed[name]=true
-  var one:=sample(name)
-  if one and not AudioServer.is_stream_registered_as_sample(one): AudioServer.register_stream_as_sample(one)
-  return true
- return false
-
 # Some recordings are much hotter than others. This brings them level, measured
 # against the music: pickups a little above it, wins more, danger clearly.
 # Balanced on recordings of whole minutes of play (tools/audio/mix): over time

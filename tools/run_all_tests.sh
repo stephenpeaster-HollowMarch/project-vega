@@ -10,7 +10,7 @@ t(){ slot; pace=; case $2 in tests/flame.gd|tests/pod.gd|tests/clear.gd|tests/le
 for n in start_weight pace_rules duel keen chest heavies ward rally second_wind pause conveyor battle formation reactions results portrait readability engagement assault waves threats quality score knock lesson hazards opening attack_cycle boss_routes well artillery_fight; do t Base tests/$n.gd "" 40 & done
 for m in 0 1 2; do t Base tests/artillery.gd "-- $m" 60 _$m & done
 for m in 0 1 2; do SWIFT=1 t Base tests/artillery.gd "-- $m" 60 _s$m & done; for n in yard second_wind; do SWIFT=1 t Base tests/$n.gd "" 60 _s & done; SWIFT=1 t Base tests/hive.gd "" 130 _s &
-t Base tests/orderly.gd "-- late" 90 _late & for n in 100 103 106 109; do t Base tests/soak.gd "-- $n 3 played" 120 _real$n & done; for n in conveyor_prices hires squadron sounds; do t Base tests/$n.gd "" 60 & done; t Base tests/soak.gd "-- 62 1" 40 &
+t Base tests/orderly.gd "-- late" 90 _late & for n in 100 103 106 109; do t Base tests/soak.gd "-- $n 3 played" 120 _real$n & done; for n in conveyor_prices hires squadron; do t Base tests/$n.gd "" 60 & done; t Base tests/soak.gd "-- 62 1" 40 &
 # A test nobody starts is no test (January 2: three had been forgotten). pace.gd only measures, compare and parity draw pictures for the eye.
 for f in Base/tests/*.gd; do n=$(basename $f .gd); [ $n = pace ] || grep -q "[ /]$n[. ;]" $S/par_src.sh || echo "FORGOTTEN $n"; done
  t Base tests/continue.gd "" 50 &
