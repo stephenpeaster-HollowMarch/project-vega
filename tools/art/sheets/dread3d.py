@@ -28,5 +28,30 @@ Even, soft light from all sides, so that every plate shows its own true colour: 
      'holds': [{'thing': 'two gatling cannons', 'carried_by': 'the ends of both forearms', 'touches': 'the round red collars', 'points': 'forward, away from his chest', 'in_front': 'nothing', 'behind': 'the forearm and its red pod'}],
      'look': [{'what': 'whole', 'picture': [0, 0, 1, 1], 'view': V + PHOTO % side, 'there': [0, 0, 1, 1]}], 'prompt': prompt}
     json.dump(t, open(R + 'art/checks/tickets/dread3d-%s.json' % side, 'w'), indent=1); return t
+# ---- the sheet itself: finished views side by side on one ground line, details enlarged from the same views. Only laid out, nothing drawn, turned or mended.
+def lay(out):
+    import numpy as np
+    from PIL import Image, ImageDraw
+    W, H, G = 2720, 1530, (229, 232, 237); sheet = Image.new('RGB', (W, H), G); d = ImageDraw.Draw(sheet); D = R + V
+    def load(f):
+        im = Image.open(D + f).convert('RGB'); a = np.asarray(im).astype(float); g = np.median(np.concatenate([a[:12].reshape(-1, 3), a[-12:].reshape(-1, 3)]), 0)
+        a = np.clip(a / g, 0, 1.15) * np.array(G); far = np.abs(a - np.array(G)).max(2); a[far < 9] = G; ys, xs = np.nonzero(far > 26); return Image.fromarray(a.clip(0, 255).astype('uint8')), (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+    row = [('views/p1-side-left.jpg', 465), ('views/p1-quarter-left.jpg', 465), ('sheet3d/phase1-front.jpg', 465), ('sheet3d/phase1-quarter.jpg', 465), ('sheet3d/phase1-side.jpg', 465), ('views/p1-back.jpg', 465)]
+    cut = []
+    for f, high in row:
+        im, b = load(f); b = (max(0, b[0] - 6), max(0, b[1] - 6), min(im.width, b[2] + 6), min(im.height, b[3] + 6)); k = high / (b[3] - b[1]); c = im.crop(b); cut.append(c.resize((round(c.width * k), high), Image.LANCZOS))
+    gap = (W - 60 - sum(c.width for c in cut)) / (len(cut) - 1); assert gap > -4, gap; x = 30.0
+    for c in cut: sheet.paste(c, (round(x), 560 - c.height)); x += c.width + gap
+    # each detail fills its frame: file, middle and width of the cut (share of the picture)
+    boxes = [('sheet3d/phase1-front.jpg', .50, .215, .46), ('sheet3d/phase1-front.jpg', .50, .395, .36), ('sheet3d/phase1-front.jpg', .185, .43, .36), ('sheet3d/phase1-side.jpg', .575, .405, .52),
+             ('sheet3d/phase1-front.jpg', .265, .235, .34), ('sheet3d/phase1-front.jpg', .295, .665, .36), ('sheet3d/phase1-front.jpg', .285, .845, .34), ('views/p1-back.jpg', .50, .33, .50)]
+    w, h = 655, 430
+    for i, (f, cx, cy, wide) in enumerate(boxes):
+        im, _ = load(f); cw = wide * im.width; ch = cw * h / w; x0, y0 = cx * im.width - cw / 2, cy * im.height - ch / 2
+        c = Image.new('RGB', (round(cw), round(ch)), G); c.paste(im, (-round(x0), -round(y0))); px, py = 20 + (i % 4) * 675, 640 + (i // 4) * 445
+        sheet.paste(c.resize((w, h), Image.LANCZOS), (px, py)); d.rectangle((px, py, px + w, py + h), outline=(70, 74, 84), width=3)
+    sheet.save(out, quality=94); print('sheet', sheet.size, 'gap', round(gap))
 if __name__ == '__main__':
-    for s in (sys.argv[1:] or S): t = write(s); print('[dread3d-%s]' % s, t['prompt'] if len(sys.argv) == 2 else 'written')
+    if sys.argv[1:2] == ['sheet']: lay(sys.argv[2])
+    else:
+        for s in (sys.argv[1:] or S): t = write(s); print('[dread3d-%s]' % s, t['prompt'] if len(sys.argv) == 2 else 'written')

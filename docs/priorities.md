@@ -73,7 +73,7 @@ NEXT, before 5, his wishes:
        contradict the approved front (cannon arm hangs down instead of lying across him).
        THE WAY FOR ALL THREE: photograph the solid 3D body of boss 1 in each state from every side and have it painted over, as done for
        his surface tonight. Then all arms are the same arm. HE HAS SAID YES (January 1): start.
-       January 1, 7:05 PM: photographs of the solid body from five sides (art/bosses/dreadnought/sheet3d), front, three-quarter and side painted over them: clean,
+       January 1, 7:04 PM: photographs of the solid body from five sides (art/bosses/dreadnought/sheet3d), front, three-quarter and side painted over them: clean,
        all arms the same. From behind it failed twice (fists; four legs): there his APPROVED view p1-back stays. NEXT: put the sheet of state one together from
        front, three-quarter (both sides), side, back; then two poses; fresh reviewer.
        crawler: waits for his word, six legs or eight. 
